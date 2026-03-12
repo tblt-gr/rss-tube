@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: rsstube_postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-rsstube}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-rsstube}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-rsstube}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - rsstube_dev_network
+
+volumes:
+  postgres_dev_data:
+    name: rsstube_postgres_dev_data
+
+networks:
+  rsstube_dev_network:
+    name: rsstube_dev_network

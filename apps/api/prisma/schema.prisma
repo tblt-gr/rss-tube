@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique @db.VarChar(100)
+  createdAt DateTime  @default(now()) @map("created_at")
+  channels  Channel[]
+
+  @@map("categories")
+}
+
+model Channel {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(255)
+  rssUrl       String    @unique @map("rss_url") @db.VarChar(500)
+  categoryId   Int?      @map("category_id")
+  filterShorts Boolean   @default(false) @map("filter_shorts")
+  filterLive   Boolean   @default(false) @map("filter_live")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  category     Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  videos       Video[]
+
+  @@map("channels")
+}
+
+model Video {
+  id            Int            @id @default(autoincrement())
+  youtubeId     String         @unique @map("youtube_id") @db.VarChar(20)
+  channelId     Int            @map("channel_id")
+  title         String         @db.VarChar(500)
+  description   String?        @db.Text
+  thumbnailUrl  String?        @map("thumbnail_url") @db.VarChar(500)
+  publishedAt   DateTime       @map("published_at")
+  duration      Int?
+  isHidden      Boolean        @default(false) @map("is_hidden")
+  isShort       Boolean        @default(false) @map("is_short")
+  isLive        Boolean        @default(false) @map("is_live")
+  watchedAt     DateTime?      @map("watched_at")
+  savedPosition Int?           @map("saved_position")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  channel       Channel        @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  playlistItems PlaylistItem[]
+
+  @@index([channelId])
+  @@index([publishedAt])
+  @@index([isHidden])
+  @@map("videos")
+}
+
+model Playlist {
+  id        Int            @id @default(autoincrement())
+  name      String         @db.VarChar(255)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  items     PlaylistItem[]
+
+  @@map("playlists")
+}
+
+model PlaylistItem {
+  id         Int      @id @default(autoincrement())
+  playlistId Int      @map("playlist_id")
+  videoId    Int      @map("video_id")
+  position   Int      @default(0)
+  addedAt    DateTime @default(now()) @map("added_at")
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  video      Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([playlistId, videoId])
+  @@index([playlistId, position])
+  @@map("playlist_items")
+}
+
+model Settings {
+  id                     Int     @id @default(1)
+  refreshIntervalMinutes Int     @default(15) @map("refresh_interval_minutes")
+  feedPeriodDays         Int     @default(30) @map("feed_period_days")
+  hideWatchedGlobal      Boolean @default(false) @map("hide_watched_global")
+  hideShortsGlobal       Boolean @default(false) @map("hide_shorts_global")
+  hideLiveGlobal         Boolean @default(false) @map("hide_live_global")
+
+  @@map("settings")
+}

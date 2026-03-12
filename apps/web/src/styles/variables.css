@@ -1,0 +1,37 @@
+:root {
+  /* Colors */
+  --bg-primary: #0f0f0f;
+  --bg-secondary: #1a1a1a;
+  --bg-elevated: #242424;
+  --border-color: #333333;
+  --text-primary: #e0e0e0;
+  --text-secondary: #aaaaaa;
+  --accent-red: #cc0000;
+  --accent-hover: #ff0000;
+
+  /* Layout dimensions */
+  --header-height: 56px;
+  --sidebar-width: 210px;
+  --card-width: 210px;
+  --card-thumbnail-height: 118px;
+
+  /* Typography */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 12px;
+  --spacing-lg: 16px;
+  --spacing-xl: 24px;
+
+  /* Borders */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+}

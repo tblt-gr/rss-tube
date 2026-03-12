@@ -1,0 +1,41 @@
+import { z } from 'zod'
+
+export const VideoSchema = z.object({
+  id: z.number().int().positive(),
+  youtubeId: z.string().min(1),
+  channelId: z.number().int().positive(),
+  channelName: z.string(),
+  title: z.string(),
+  description: z.string().nullable(),
+  thumbnailUrl: z.string().url().nullable(),
+  publishedAt: z.string().datetime(),
+  duration: z.number().int().nonnegative().nullable(),
+  isHidden: z.boolean(),
+  isShort: z.boolean(),
+  isLive: z.boolean(),
+  watchedAt: z.string().datetime().nullable(),
+  savedPosition: z.number().int().nonnegative().nullable(),
+  createdAt: z.string().datetime(),
+})
+
+export const VideoListQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+  categoryId: z.coerce.number().int().positive().optional(),
+  channelId: z.coerce.number().int().positive().optional(),
+  hideWatched: z.coerce.boolean().optional(),
+  hideShorts: z.coerce.boolean().optional(),
+  hideLive: z.coerce.boolean().optional(),
+})
+
+export const VideoListResponseSchema = z.object({
+  videos: z.array(VideoSchema),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  limit: z.number().int().positive(),
+  totalPages: z.number().int().nonnegative(),
+})
+
+export type Video = z.infer<typeof VideoSchema>
+export type VideoListQuery = z.infer<typeof VideoListQuerySchema>
+export type VideoListResponse = z.infer<typeof VideoListResponseSchema>

@@ -1,0 +1,64 @@
+import { create } from 'zustand'
+import type { Video } from '@shared/schemas/video.schema'
+
+type PlayerState = 'hidden' | 'mini' | 'extended' | 'fullscreen'
+
+interface PlayerStore {
+  currentVideo: Video | null
+  playerState: PlayerState
+  queue: Video[]
+  currentPosition: number
+  play: (video: Video) => void
+  setPlayerState: (state: PlayerState) => void
+  setQueue: (videos: Video[]) => void
+  playNext: () => void
+  playPrev: () => void
+  close: () => void
+  savePosition: (seconds: number) => void
+}
+
+export const usePlayerStore = create<PlayerStore>((set, get) => ({
+  currentVideo: null,
+  playerState: 'hidden',
+  queue: [],
+  currentPosition: 0,
+
+  play: (video) => {
+    const { queue } = get()
+    const idx = queue.findIndex((v) => v.id === video.id)
+    set({
+      currentVideo: video,
+      playerState: 'mini',
+      currentPosition: idx >= 0 ? idx : 0,
+    })
+  },
+
+  setPlayerState: (state) => set({ playerState: state }),
+
+  setQueue: (videos) => set({ queue: videos }),
+
+  playNext: () => {
+    const { queue, currentPosition } = get()
+    const nextIdx = currentPosition + 1
+    if (nextIdx < queue.length) {
+      set({ currentVideo: queue[nextIdx], currentPosition: nextIdx })
+    }
+  },
+
+  playPrev: () => {
+    const { queue, currentPosition } = get()
+    const prevIdx = currentPosition - 1
+    if (prevIdx >= 0) {
+      set({ currentVideo: queue[prevIdx], currentPosition: prevIdx })
+    }
+  },
+
+  close: () => set({ currentVideo: null, playerState: 'hidden', queue: [], currentPosition: 0 }),
+
+  savePosition: (seconds) => {
+    const { currentVideo } = get()
+    if (currentVideo) {
+      set({ currentVideo: { ...currentVideo, savedPosition: seconds } })
+    }
+  },
+}))

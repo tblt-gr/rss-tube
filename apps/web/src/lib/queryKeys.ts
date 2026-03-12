@@ -1,0 +1,23 @@
+export const queryKeys = {
+  videos: {
+    all: ['videos'] as const,
+    list: (params: Record<string, unknown>) => ['videos', 'list', params] as const,
+  },
+  channels: {
+    all: ['channels'] as const,
+    list: () => ['channels', 'list'] as const,
+    detail: (id: number) => ['channels', id] as const,
+  },
+  categories: {
+    all: ['categories'] as const,
+    list: () => ['categories', 'list'] as const,
+  },
+  playlists: {
+    all: ['playlists'] as const,
+    list: () => ['playlists', 'list'] as const,
+    detail: (id: number) => ['playlists', id] as const,
+  },
+  settings: {
+    all: ['settings'] as const,
+  },
+}

@@ -1,0 +1,28 @@
+import { z } from 'zod'
+
+export const ChannelSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().min(1).max(255),
+  rssUrl: z.string().url(),
+  categoryId: z.number().int().positive().nullable(),
+  filterShorts: z.boolean(),
+  filterLive: z.boolean(),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime(),
+})
+
+export const CreateChannelSchema = z.object({
+  rssUrl: z.string().url(),
+  categoryId: z.number().int().positive().optional(),
+})
+
+export const UpdateChannelSchema = z.object({
+  name: z.string().min(1).max(255).optional(),
+  categoryId: z.number().int().positive().nullable().optional(),
+  filterShorts: z.boolean().optional(),
+  filterLive: z.boolean().optional(),
+})
+
+export type Channel = z.infer<typeof ChannelSchema>
+export type CreateChannelDto = z.infer<typeof CreateChannelSchema>
+export type UpdateChannelDto = z.infer<typeof UpdateChannelSchema>
