@@ -6,7 +6,7 @@
     "dev": "docker compose -f docker-compose.dev.yml up",
     "dev:api": "pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
-    "build": "pnpm --filter shared build && pnpm --filter api build && pnpm --filter web build",
+    "build": "pnpm --filter api build && pnpm --filter web build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "docker:up": "docker compose up --build",
