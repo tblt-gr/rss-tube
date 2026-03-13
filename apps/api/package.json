@@ -24,6 +24,7 @@
     "@nestjs/core": "^10.4.0",
     "@nestjs/platform-fastify": "^10.4.0",
     "@nestjs/schedule": "^4.1.0",
+    "@nestjs/platform-socket.io": "^10.4.0",
     "@nestjs/websockets": "^10.4.0",
     "@prisma/client": "^5.20.0",
     "axios": "^1.7.0",
