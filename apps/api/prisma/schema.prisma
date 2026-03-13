@@ -21,6 +21,7 @@ model Channel {
   name         String    @db.VarChar(255)
   rssUrl       String    @unique @map("rss_url") @db.VarChar(500)
   categoryId   Int?      @map("category_id")
+  muted        Boolean   @default(false)
   filterShorts Boolean   @default(false) @map("filter_shorts")
   filterLive   Boolean   @default(false) @map("filter_live")
   createdAt    DateTime  @default(now()) @map("created_at")
