@@ -17,13 +17,14 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api exec prisma generate
       - uses: actions/cache/save@v4
         with:
           path: |
             node_modules
             apps/*/node_modules
             packages/*/node_modules
-          key: modules-${{ hashFiles('pnpm-lock.yaml') }}
+          key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
 
   lint:
     needs: install
@@ -40,7 +41,7 @@ jobs:
             node_modules
             apps/*/node_modules
             packages/*/node_modules
-          key: modules-${{ hashFiles('pnpm-lock.yaml') }}
+          key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
       - run: pnpm lint
 
   test:
@@ -58,7 +59,7 @@ jobs:
             node_modules
             apps/*/node_modules
             packages/*/node_modules
-          key: modules-${{ hashFiles('pnpm-lock.yaml') }}
+          key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
       - run: pnpm test
 
   build:
@@ -76,5 +77,5 @@ jobs:
             node_modules
             apps/*/node_modules
             packages/*/node_modules
-          key: modules-${{ hashFiles('pnpm-lock.yaml') }}
+          key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
       - run: pnpm build
