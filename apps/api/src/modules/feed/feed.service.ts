@@ -1,9 +1,13 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
+import pLimit from 'p-limit'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
+
+const RSS_CONCURRENCY = 5
+const RSS_MIN_FETCH_INTERVAL_MS = 15 * 60 * 1000 // 15 minutes
 
 export interface RefreshStatus {
   inProgress: boolean
@@ -70,18 +74,39 @@ export class FeedService implements OnModuleInit {
       const periodDate = new Date()
       periodDate.setDate(periodDate.getDate() - periodDays)
 
-      for (const channel of channels) {
-        this.currentChannel++
-        this.events.emitRefreshProgress(this.currentChannel, this.totalChannels)
+      const now = new Date()
+      const limit = pLimit(RSS_CONCURRENCY)
 
-        try {
-          const count = await this.refreshChannel(channel, periodDate)
-          newVideoCount += count
-        } catch (error) {
-          const message = error instanceof Error ? error.message : String(error)
-          this.logger.warn(
-            `Failed to fetch RSS for channel "${channel.name}" (id=${channel.id}): ${message}`,
-          )
+      const results = await Promise.allSettled(
+        channels.map((channel) =>
+          limit(async () => {
+            const channelIndex = ++this.currentChannel
+            this.events.emitRefreshProgress(channelIndex, this.totalChannels)
+
+            if (this.isRecentlyFetched(channel.lastFetchedAt, now)) {
+              this.logger.debug(
+                `Skipping "${channel.name}": fetched less than 15 min ago`,
+              )
+              return 0
+            }
+
+            const count = await this.refreshChannel(channel, periodDate)
+
+            await this.prisma.channel.update({
+              where: { id: channel.id },
+              data: { lastFetchedAt: now },
+            })
+
+            return count
+          }),
+        ),
+      )
+
+      for (const result of results) {
+        if (result.status === 'fulfilled') {
+          newVideoCount += result.value
+        } else {
+          this.logger.warn(`Channel fetch failed: ${result.reason}`)
         }
       }
 
@@ -100,6 +125,11 @@ export class FeedService implements OnModuleInit {
       this.currentChannel = 0
       this.totalChannels = 0
     }
+  }
+
+  private isRecentlyFetched(lastFetchedAt: Date | null, now: Date): boolean {
+    if (!lastFetchedAt) return false
+    return now.getTime() - lastFetchedAt.getTime() < RSS_MIN_FETCH_INTERVAL_MS
   }
 
   private async refreshChannel(
