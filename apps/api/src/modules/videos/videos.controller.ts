@@ -1,7 +1,14 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Query, UseGuards } from '@nestjs/common'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
-import { VideoListQuerySchema, type VideoListQuery, type VideoListResponse, type Video } from '@shared/schemas/video.schema.js'
+import {
+  VideoListQuerySchema,
+  HideVideoSchema,
+  type VideoListQuery,
+  type VideoListResponse,
+  type Video,
+  type HideVideoDto,
+} from '@shared/schemas/video.schema.js'
 import { VideosService } from './videos.service.js'
 
 @Controller('videos')
@@ -19,7 +26,7 @@ export class VideosController {
   @Patch(':id/hide')
   async hide(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { isHidden: boolean },
+    @Body(new ZodValidationPipe(HideVideoSchema)) body: HideVideoDto,
   ): Promise<Video> {
     return this.videosService.hide(id, body.isHidden)
   }

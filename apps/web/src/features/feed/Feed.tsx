@@ -19,7 +19,7 @@ export function Feed() {
   const [page, setPage] = useState(1)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const play = usePlayerStore((s) => s.play)
-  const hideVideo = useHideVideo()
+  const { mutate: hideVideo } = useHideVideo()
 
   const { data, isLoading, isError } = useFeedVideos({ page, limit: DEFAULT_LIMIT })
 
@@ -29,7 +29,7 @@ export function Feed() {
   )
 
   const handleHide = useCallback(
-    (video: Video) => hideVideo.mutate({ id: video.id, isHidden: true }),
+    (video: Video) => hideVideo({ id: video.id, isHidden: true }),
     [hideVideo],
   )
 
