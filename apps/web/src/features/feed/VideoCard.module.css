@@ -20,6 +20,63 @@
   object-fit: cover;
 }
 
+/* Hover action buttons on thumbnail */
+.hoverButton {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--border-radius-sm);
+  background: var(--overlay-button);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  z-index: 1;
+  color: var(--text-primary);
+}
+
+.hoverButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.container:hover .hoverButton {
+  opacity: 1;
+}
+
+.hideButton {
+  top: 4px;
+  left: 4px;
+}
+
+.watchLaterButton {
+  top: 4px;
+  right: 4px;
+}
+
+.queueButton {
+  top: 38px;
+  right: 4px;
+}
+
+.dotButton {
+  position: absolute;
+  bottom: 6px;
+  right: -8px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  color: var(--text-primary);
+}
+
+.container:hover .dotButton {
+  visibility: visible;
+}
+
 .info {
   margin: 4px 20px 6px 0;
 }
