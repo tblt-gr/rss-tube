@@ -2,13 +2,18 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
-import type { RefreshStatus } from 'shared'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 
 const RSS_CONCURRENCY = 5
 const RSS_MIN_FETCH_INTERVAL_MS = 15 * 60 * 1000 // 15 minutes
+
+export interface RefreshStatus {
+  inProgress: boolean
+  currentChannel: number
+  totalChannels: number
+}
 
 @Injectable()
 export class FeedService implements OnModuleInit {
@@ -141,7 +146,12 @@ export class FeedService implements OnModuleInit {
         continue
       }
 
-      const result = await this.prisma.video.upsert({
+      const existing = await this.prisma.video.findUnique({
+        where: { youtubeId: entry.youtubeId },
+        select: { id: true },
+      })
+
+      await this.prisma.video.upsert({
         where: { youtubeId: entry.youtubeId },
         update: {
           title: entry.title,
@@ -157,7 +167,7 @@ export class FeedService implements OnModuleInit {
         },
       })
 
-      if (result.createdAt.getTime() === result.updatedAt.getTime()) {
+      if (!existing) {
         newCount++
       }
     }
