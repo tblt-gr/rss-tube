@@ -42,6 +42,8 @@ jobs:
             apps/*/node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
+          restore-keys: |
+            modules-
       - run: pnpm lint
 
   test:
@@ -60,6 +62,8 @@ jobs:
             apps/*/node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
+          restore-keys: |
+            modules-
       - run: pnpm test
 
   build:
@@ -78,4 +82,6 @@ jobs:
             apps/*/node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
+          restore-keys: |
+            modules-
       - run: pnpm build
