@@ -5,6 +5,7 @@ export const VideoSchema = z.object({
   youtubeId: z.string().min(1),
   channelId: z.number().int().positive(),
   channelName: z.string(),
+  channelYoutubeUrl: z.string().nullable(),
   title: z.string(),
   description: z.string().nullable(),
   thumbnailUrl: z.string().url().nullable(),
@@ -36,6 +37,11 @@ export const VideoListResponseSchema = z.object({
   totalPages: z.number().int().nonnegative(),
 })
 
+export const HideVideoSchema = z.object({
+  isHidden: z.boolean(),
+})
+
 export type Video = z.infer<typeof VideoSchema>
+export type HideVideoDto = z.infer<typeof HideVideoSchema>
 export type VideoListQuery = z.infer<typeof VideoListQuerySchema>
 export type VideoListResponse = z.infer<typeof VideoListResponseSchema>
