@@ -1,0 +1,113 @@
+.container {
+  position: relative;
+  cursor: pointer;
+}
+
+.thumbnailWrapper {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  background: var(--bg-secondary);
+}
+
+.thumbnail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Hover action buttons on thumbnail */
+.hoverButton {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--border-radius-sm);
+  background: var(--overlay-button);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  z-index: 1;
+  color: var(--text-primary);
+}
+
+.hoverButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.container:hover .hoverButton {
+  opacity: 1;
+}
+
+.hideButton {
+  top: 4px;
+  left: 4px;
+}
+
+.watchLaterButton {
+  top: 4px;
+  right: 4px;
+}
+
+.queueButton {
+  top: 38px;
+  right: 4px;
+}
+
+.dotButton {
+  position: absolute;
+  bottom: 6px;
+  right: -8px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  color: var(--text-primary);
+}
+
+.container:hover .dotButton {
+  visibility: visible;
+}
+
+.info {
+  margin: 4px 20px 6px 0;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 20px;
+  height: 40px;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-right: 26px;
+}
+
+.channelName {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+
+.channelName:hover {
+  color: var(--text-primary);
+}
+
+.meta {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
