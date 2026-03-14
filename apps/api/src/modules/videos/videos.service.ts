@@ -1,0 +1,108 @@
+import { Injectable, NotFoundException } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
+import type { VideoListQuery, VideoListResponse, Video } from '@shared/schemas/video.schema.js'
+import { PrismaService } from '../../database/prisma.service.js'
+
+@Injectable()
+export class VideosService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(query: VideoListQuery): Promise<VideoListResponse> {
+    const where: Prisma.VideoWhereInput = {
+      isHidden: false,
+      channel: { muted: false },
+    }
+
+    if (query.categoryId) {
+      where.channel = { ...where.channel as object, categoryId: query.categoryId }
+    }
+
+    if (query.channelId) {
+      where.channelId = query.channelId
+    }
+
+    if (query.hideWatched) {
+      where.watchedAt = null
+    }
+
+    if (query.hideShorts) {
+      where.isShort = false
+    }
+
+    if (query.hideLive) {
+      where.isLive = false
+    }
+
+    const [videos, total] = await Promise.all([
+      this.prisma.video.findMany({
+        where,
+        orderBy: { publishedAt: 'desc' },
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+        include: { channel: { select: { name: true, rssUrl: true } } },
+      }),
+      this.prisma.video.count({ where }),
+    ])
+
+    return {
+      videos: videos.map((v) => this.toDto(v)),
+      total,
+      page: query.page,
+      limit: query.limit,
+      totalPages: Math.ceil(total / query.limit),
+    }
+  }
+
+  async hide(id: number, isHidden: boolean): Promise<Video> {
+    const video = await this.prisma.video.findUnique({ where: { id } })
+    if (!video) {
+      throw new NotFoundException(`Video with id ${id} not found`)
+    }
+
+    const updated = await this.prisma.video.update({
+      where: { id },
+      data: { isHidden },
+      include: { channel: { select: { name: true, rssUrl: true } } },
+    })
+
+    return this.toDto(updated)
+  }
+
+  private toDto(
+    video: {
+      id: number
+      youtubeId: string
+      channelId: number
+      title: string
+      description: string | null
+      thumbnailUrl: string | null
+      publishedAt: Date
+      duration: number | null
+      isHidden: boolean
+      isShort: boolean
+      isLive: boolean
+      watchedAt: Date | null
+      savedPosition: number | null
+      createdAt: Date
+      channel: { name: string; rssUrl: string }
+    },
+  ): Video {
+    return {
+      id: video.id,
+      youtubeId: video.youtubeId,
+      channelId: video.channelId,
+      channelName: video.channel.name,
+      title: video.title,
+      description: video.description,
+      thumbnailUrl: video.thumbnailUrl,
+      publishedAt: video.publishedAt.toISOString(),
+      duration: video.duration,
+      isHidden: video.isHidden,
+      isShort: video.isShort,
+      isLive: video.isLive,
+      watchedAt: video.watchedAt?.toISOString() ?? null,
+      savedPosition: video.savedPosition,
+      createdAt: video.createdAt.toISOString(),
+    }
+  }
+}
