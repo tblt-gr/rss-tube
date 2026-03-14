@@ -1,25 +1,32 @@
 :root {
-  /* Colors */
+  /* Colors — STYLE.md palette */
   --bg-primary: #0f0f0f;
-  --bg-secondary: #1a1a1a;
-  --bg-elevated: #242424;
-  --border-color: #333333;
-  --text-primary: #e0e0e0;
-  --text-secondary: #aaaaaa;
-  --accent-red: #cc0000;
-  --accent-hover: #ff0000;
+  --bg-secondary: #202020;
+  --bg-tertiary: #222222;
+  --bg-elevated: #272727;
+  --border-color: #353535;
+  --border-light: #2e2e2e;
+  --text-primary: #ececec;
+  --text-secondary: #aaa;
+  --accent-blue: #338cff;
+  --accent-red: #ff0000;
+  --hover-color: #383838;
+  --overlay-dark: rgba(0, 0, 0, 0.8);
+  --overlay-button: rgba(0, 0, 0, 0.85);
+  --scrollbar-color: #717171;
 
   /* Layout dimensions */
   --header-height: 56px;
   --sidebar-width: 210px;
-  --card-width: 210px;
-  --card-thumbnail-height: 118px;
+  --icons-size: 24px;
+  --popup-width: 350px;
 
   /* Typography */
-  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-size-sm: 12px;
   --font-size-base: 14px;
   --font-size-lg: 16px;
+  --font-size-xl: 18px;
 
   /* Spacing */
   --spacing-xs: 4px;
@@ -31,7 +38,10 @@
   /* Borders */
   --border-radius-sm: 4px;
   --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
 
   /* Transitions */
   --transition-fast: 150ms ease;
+  --transition-hover: 0.5s cubic-bezier(0.05, 0, 0, 1);
 }
