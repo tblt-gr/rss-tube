@@ -1,0 +1,68 @@
+import { Injectable, Logger } from '@nestjs/common'
+import axios from 'axios'
+import { XMLParser } from 'fast-xml-parser'
+
+export interface RssVideoEntry {
+  youtubeId: string
+  title: string
+  description: string | null
+  thumbnailUrl: string
+  publishedAt: Date
+  authorName: string
+  channelYoutubeId: string
+}
+
+@Injectable()
+export class RssService {
+  private readonly logger = new Logger(RssService.name)
+  private readonly parser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+  })
+
+  async fetchChannelVideos(rssUrl: string): Promise<RssVideoEntry[]> {
+    const response = await axios.get<string>(rssUrl, {
+      timeout: 15_000,
+      maxContentLength: 5 * 1024 * 1024, // 5 MB
+      maxBodyLength: 5 * 1024 * 1024,
+    })
+
+    const parsed = this.parser.parse(response.data)
+    const feed = parsed?.feed
+    if (!feed) {
+      return []
+    }
+
+    const rawEntries = feed.entry
+    if (!rawEntries) {
+      return []
+    }
+
+    const entries = Array.isArray(rawEntries) ? rawEntries : [rawEntries]
+
+    return entries.map((entry) => this.mapEntry(entry))
+  }
+
+  private mapEntry(entry: Record<string, unknown>): RssVideoEntry {
+    const youtubeId = entry['yt:videoId'] as string
+    const title = entry['title'] as string
+    const published = entry['published'] as string
+    const authorObj = entry['author'] as Record<string, unknown> | undefined
+    const authorName = (authorObj?.name as string) ?? ''
+    const channelYoutubeId = entry['yt:channelId'] as string
+
+    const mediaGroup = entry['media:group'] as Record<string, unknown> | undefined
+    const description = (mediaGroup?.['media:description'] as string) || null
+    const thumbnailUrl = `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
+
+    return {
+      youtubeId,
+      title,
+      description: description || null,
+      thumbnailUrl,
+      publishedAt: new Date(published),
+      authorName,
+      channelYoutubeId,
+    }
+  }
+}

@@ -5,6 +5,7 @@ export const ChannelSchema = z.object({
   name: z.string().min(1).max(255),
   rssUrl: z.string().url(),
   categoryId: z.number().int().positive().nullable(),
+  muted: z.boolean(),
   filterShorts: z.boolean(),
   filterLive: z.boolean(),
   createdAt: z.string().datetime(),
@@ -19,6 +20,7 @@ export const CreateChannelSchema = z.object({
 export const UpdateChannelSchema = z.object({
   name: z.string().min(1).max(255).optional(),
   categoryId: z.number().int().positive().nullable().optional(),
+  muted: z.boolean().optional(),
   filterShorts: z.boolean().optional(),
   filterLive: z.boolean().optional(),
 })
