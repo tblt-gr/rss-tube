@@ -92,6 +92,7 @@ export class VideosService {
       youtubeId: video.youtubeId,
       channelId: video.channelId,
       channelName: video.channel.name,
+      channelYoutubeUrl: this.extractChannelUrl(video.channel.rssUrl),
       title: video.title,
       description: video.description,
       thumbnailUrl: video.thumbnailUrl,
@@ -103,6 +104,16 @@ export class VideosService {
       watchedAt: video.watchedAt?.toISOString() ?? null,
       savedPosition: video.savedPosition,
       createdAt: video.createdAt.toISOString(),
+    }
+  }
+
+  private extractChannelUrl(rssUrl: string): string | null {
+    try {
+      const url = new URL(rssUrl)
+      const channelId = url.searchParams.get('channel_id')
+      return channelId ? `https://www.youtube.com/channel/${channelId}` : null
+    } catch {
+      return null
     }
   }
 }
