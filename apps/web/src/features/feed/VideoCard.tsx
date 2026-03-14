@@ -11,10 +11,6 @@ interface VideoCardProps {
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
 }
 
-function channelUrl(youtubeId: string): string {
-  return `https://www.youtube.com/watch?v=${youtubeId}`
-}
-
 export function VideoCard({
   video,
   onPlay,
@@ -91,15 +87,19 @@ export function VideoCard({
       </button>
 
       <div className={styles.info}>
-        <a
-          className={styles.channelName}
-          href={channelUrl(video.youtubeId)}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {video.channelName}
-        </a>
+        {video.channelYoutubeUrl ? (
+          <a
+            className={styles.channelName}
+            href={video.channelYoutubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {video.channelName}
+          </a>
+        ) : (
+          <span className={styles.channelName}>{video.channelName}</span>
+        )}
         <span className={styles.meta}>{formatRelativeDate(video.publishedAt)}</span>
       </div>
     </div>
