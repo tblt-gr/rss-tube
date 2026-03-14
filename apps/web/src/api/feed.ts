@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import type { VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
 
@@ -12,5 +12,16 @@ export function useFeedVideos(params: VideoListQuery) {
   return useQuery({
     queryKey: queryKeys.videos.list(params),
     queryFn: () => api.get<VideoListResponse>(`/videos?${buildSearchParams(params)}`),
+  })
+}
+
+export function useHideVideo() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, isHidden }: { id: number; isHidden: boolean }) =>
+      api.patch<Video>(`/videos/${id}/hide`, { isHidden }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
+    },
   })
 }
