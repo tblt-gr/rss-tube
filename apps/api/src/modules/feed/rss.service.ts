@@ -21,7 +21,11 @@ export class RssService {
   })
 
   async fetchChannelVideos(rssUrl: string): Promise<RssVideoEntry[]> {
-    const response = await axios.get<string>(rssUrl, { timeout: 15_000 })
+    const response = await axios.get<string>(rssUrl, {
+      timeout: 15_000,
+      maxContentLength: 5 * 1024 * 1024, // 5 MB
+      maxBodyLength: 5 * 1024 * 1024,
+    })
 
     const parsed = this.parser.parse(response.data)
     const feed = parsed?.feed

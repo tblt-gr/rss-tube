@@ -2,18 +2,13 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
+import type { RefreshStatus } from 'shared'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 
 const RSS_CONCURRENCY = 5
 const RSS_MIN_FETCH_INTERVAL_MS = 15 * 60 * 1000 // 15 minutes
-
-export interface RefreshStatus {
-  inProgress: boolean
-  currentChannel: number
-  totalChannels: number
-}
 
 @Injectable()
 export class FeedService implements OnModuleInit {
@@ -77,12 +72,11 @@ export class FeedService implements OnModuleInit {
       const now = new Date()
       const limit = pLimit(RSS_CONCURRENCY)
 
+      let processedCount = 0
+
       const results = await Promise.allSettled(
         channels.map((channel) =>
           limit(async () => {
-            const channelIndex = ++this.currentChannel
-            this.events.emitRefreshProgress(channelIndex, this.totalChannels)
-
             if (this.isRecentlyFetched(channel.lastFetchedAt, now)) {
               this.logger.debug(
                 `Skipping "${channel.name}": fetched less than 15 min ago`,
@@ -98,6 +92,9 @@ export class FeedService implements OnModuleInit {
             })
 
             return count
+          }).finally(() => {
+            this.currentChannel = ++processedCount
+            this.events.emitRefreshProgress(this.currentChannel, this.totalChannels)
           }),
         ),
       )
@@ -144,29 +141,23 @@ export class FeedService implements OnModuleInit {
         continue
       }
 
-      const existing = await this.prisma.video.findUnique({
+      const result = await this.prisma.video.upsert({
         where: { youtubeId: entry.youtubeId },
+        update: {
+          title: entry.title,
+          description: entry.description,
+        },
+        create: {
+          youtubeId: entry.youtubeId,
+          channelId: channel.id,
+          title: entry.title,
+          description: entry.description,
+          thumbnailUrl: entry.thumbnailUrl,
+          publishedAt: entry.publishedAt,
+        },
       })
 
-      if (existing) {
-        await this.prisma.video.update({
-          where: { youtubeId: entry.youtubeId },
-          data: {
-            title: entry.title,
-            description: entry.description,
-          },
-        })
-      } else {
-        await this.prisma.video.create({
-          data: {
-            youtubeId: entry.youtubeId,
-            channelId: channel.id,
-            title: entry.title,
-            description: entry.description,
-            thumbnailUrl: entry.thumbnailUrl,
-            publishedAt: entry.publishedAt,
-          },
-        })
+      if (result.createdAt.getTime() === result.updatedAt.getTime()) {
         newCount++
       }
     }
