@@ -1,0 +1,5 @@
+.container {
+  margin-left: calc(8% + var(--sidebar-width));
+  margin-right: 8%;
+  padding-top: var(--spacing-xl);
+}
