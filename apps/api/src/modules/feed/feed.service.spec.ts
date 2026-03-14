@@ -10,6 +10,7 @@ function createMockPrisma() {
       update: vi.fn(),
     },
     video: {
+      findUnique: vi.fn(),
       upsert: vi.fn(),
     },
   }
@@ -69,15 +70,6 @@ function makeChannel(overrides: Partial<Record<string, unknown>> = {}) {
   }
 }
 
-function makeUpsertResult(isNew: boolean) {
-  const now = new Date()
-  return {
-    id: 1,
-    createdAt: now,
-    updatedAt: isNew ? now : new Date(now.getTime() + 1000),
-  }
-}
-
 describe('FeedService', () => {
   let service: FeedService
   let prisma: ReturnType<typeof createMockPrisma>
@@ -89,6 +81,7 @@ describe('FeedService', () => {
     rss = createMockRss()
     events = createMockEvents()
     prisma.channel.update.mockResolvedValue({})
+    prisma.video.upsert.mockResolvedValue({})
 
     service = new FeedService(
       prisma as never,
@@ -111,7 +104,7 @@ describe('FeedService', () => {
     const channels = [makeChannel()]
     prisma.channel.findMany.mockResolvedValue(channels)
     rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
-    prisma.video.upsert.mockResolvedValue(makeUpsertResult(true))
+    prisma.video.findUnique.mockResolvedValue(null)
 
     const result = await service.refreshAll()
 
@@ -126,7 +119,7 @@ describe('FeedService', () => {
     const channels = [makeChannel()]
     prisma.channel.findMany.mockResolvedValue(channels)
     rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
-    prisma.video.upsert.mockResolvedValue(makeUpsertResult(false))
+    prisma.video.findUnique.mockResolvedValue({ id: 42 })
 
     const result = await service.refreshAll()
 
@@ -145,7 +138,7 @@ describe('FeedService', () => {
     const result = await service.refreshAll()
 
     expect(result.newVideos).toBe(0)
-    expect(prisma.video.upsert).not.toHaveBeenCalled()
+    expect(prisma.video.findUnique).not.toHaveBeenCalled()
   })
 
   it('should skip if refresh is already in progress', async () => {
@@ -171,7 +164,7 @@ describe('FeedService', () => {
     rss.fetchChannelVideos
       .mockRejectedValueOnce(new Error('Network error'))
       .mockResolvedValueOnce([makeEntry({ youtubeId: 'new123' })])
-    prisma.video.upsert.mockResolvedValue(makeUpsertResult(true))
+    prisma.video.findUnique.mockResolvedValue(null)
 
     const result = await service.refreshAll()
 
@@ -195,7 +188,7 @@ describe('FeedService', () => {
     const channels = [makeChannel({ lastFetchedAt: oldDate })]
     prisma.channel.findMany.mockResolvedValue(channels)
     rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
-    prisma.video.upsert.mockResolvedValue(makeUpsertResult(true))
+    prisma.video.findUnique.mockResolvedValue(null)
 
     const result = await service.refreshAll()
 
