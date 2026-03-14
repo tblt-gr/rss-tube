@@ -4,6 +4,8 @@ import { ScheduleModule } from '@nestjs/schedule'
 import { validateEnv } from './config/env.schema.js'
 import { PrismaModule } from './database/prisma.module.js'
 import { HealthController } from './health.controller.js'
+import { FeedModule } from './modules/feed/feed.module.js'
+import { VideosModule } from './modules/videos/videos.module.js'
 
 @Module({
   imports: [
@@ -13,6 +15,8 @@ import { HealthController } from './health.controller.js'
     }),
     ScheduleModule.forRoot(),
     PrismaModule,
+    FeedModule,
+    VideosModule,
   ],
   controllers: [HealthController],
 })
