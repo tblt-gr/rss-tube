@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { Video } from '@shared/schemas/video.schema'
-import { useFeedVideos } from '@/api/feed'
+import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlayerStore } from '@/stores/playerStore'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
 import { EmptyState } from './EmptyState'
@@ -19,12 +19,18 @@ export function Feed() {
   const [page, setPage] = useState(1)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const play = usePlayerStore((s) => s.play)
+  const hideVideo = useHideVideo()
 
   const { data, isLoading, isError } = useFeedVideos({ page, limit: DEFAULT_LIMIT })
 
   const handlePlay = useCallback(
     (video: Video) => play(video),
     [play],
+  )
+
+  const handleHide = useCallback(
+    (video: Video) => hideVideo.mutate({ id: video.id, isHidden: true }),
+    [hideVideo],
   )
 
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
@@ -69,7 +75,7 @@ export function Feed() {
             </svg>
           ),
           label: 'Masquer la vidéo',
-          onClick: () => {},
+          onClick: () => handleHide(menu.video),
         },
       ]
     : []
@@ -88,7 +94,12 @@ export function Feed() {
 
   return (
     <div className={styles.container}>
-      <FeedGrid videos={data.videos} onPlay={handlePlay} onContextMenu={handleContextMenu} />
+      <FeedGrid
+        videos={data.videos}
+        onPlay={handlePlay}
+        onHide={handleHide}
+        onContextMenu={handleContextMenu}
+      />
       <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
       {menu && (
         <ContextMenu
