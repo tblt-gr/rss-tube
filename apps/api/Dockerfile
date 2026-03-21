@@ -36,4 +36,4 @@ RUN npm install -g prisma
 RUN chown -R node:node /app
 USER node
 EXPOSE 3000
-CMD ["node", "dist/main"]
+CMD ["node", "dist/apps/api/src/main"]
