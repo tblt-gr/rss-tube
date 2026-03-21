@@ -89,6 +89,7 @@ export function Feed() {
         <>
           <FeedGrid
             videos={data.videos}
+            activeVideoId={menu?.video.id ?? null}
             onPlay={handlePlay}
             onHide={handleHide}
             onContextMenu={handleContextMenu}
