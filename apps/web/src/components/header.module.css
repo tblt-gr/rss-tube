@@ -11,9 +11,8 @@
 }
 
 .logo {
-  position: fixed;
-  left: 72px;
-  top: 18px;
+  display: flex;
+  align-items: center;
 }
 
 .logo img {
@@ -25,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  margin-left: 180px;
+  margin-left: var(--spacing-lg);
 }
 
 .rightGroup {
