@@ -56,7 +56,9 @@ export function useRefresh() {
       setError('Impossible de lancer le rafraîchissement')
       setTriggered(false)
     })
-  }, [isRefreshing])
+    // Force immediate status fetch to kick-start polling
+    queryClient.invalidateQueries({ queryKey: ['refresh', 'status'] })
+  }, [isRefreshing, queryClient])
 
   return { trigger, isRefreshing, progress, error, clearError: () => setError(null) }
 }
