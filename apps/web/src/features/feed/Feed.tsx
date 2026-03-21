@@ -3,7 +3,6 @@ import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlayerStore } from '@/stores/playerStore'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
-import { AddChannelDialog } from './AddChannelDialog'
 import { EmptyState } from './EmptyState'
 import { FeedGrid } from './FeedGrid'
 import { Pagination } from './Pagination'
@@ -19,7 +18,6 @@ interface MenuState {
 export function Feed() {
   const [page, setPage] = useState(1)
   const [menu, setMenu] = useState<MenuState | null>(null)
-  const [showAddChannel, setShowAddChannel] = useState(false)
   const play = usePlayerStore((s) => s.play)
   const { mutate: hideVideo } = useHideVideo()
 
@@ -84,16 +82,6 @@ export function Feed() {
 
   return (
     <div className={styles.container}>
-      <button
-        className={styles.addButton}
-        title="Ajouter une chaîne"
-        onClick={() => setShowAddChannel(true)}
-      >
-        <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
-          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z" />
-        </svg>
-      </button>
-
       {isLoading && <div className={styles.loading}>Chargement...</div>}
       {isError && <div className={styles.error}>Erreur de chargement du feed.</div>}
       {data?.videos.length === 0 && <EmptyState />}
@@ -116,7 +104,6 @@ export function Feed() {
           onClose={() => setMenu(null)}
         />
       )}
-      {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
     </div>
   )
 }
