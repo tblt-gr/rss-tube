@@ -113,7 +113,6 @@
 .searchButton img {
   width: var(--icons-size);
   height: var(--icons-size);
-  filter: invert(1);
 }
 
 .progressBar {
