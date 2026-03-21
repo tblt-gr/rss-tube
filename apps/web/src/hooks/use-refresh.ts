@@ -16,7 +16,7 @@ export function useRefresh() {
   const wasInProgressRef = useRef(false)
 
   const { data: status } = useQuery({
-    queryKey: ['refresh', 'status'],
+    queryKey: queryKeys.refresh.status,
     queryFn: () => api.get<RefreshStatus>('/feed/refresh/status'),
     refetchInterval: polling ? 1000 : false,
     refetchIntervalInBackground: true,
@@ -45,20 +45,16 @@ export function useRefresh() {
     if (isRefreshing) return
     setError(null)
     setPolling(true)
-    api
-      .post('/feed/refresh', {})
-      .then(() => {
-        // Fallback: if polling missed the in-progress state, clean up here
-        setPolling(false)
-        queryClient.invalidateQueries({ queryKey: ['refresh', 'status'] })
-        queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
-      })
-      .catch(() => {
-        setError('Impossible de lancer le rafraîchissement')
-        setPolling(false)
-      })
-    queryClient.invalidateQueries({ queryKey: ['refresh', 'status'] })
+    wasInProgressRef.current = true
+    queryClient.invalidateQueries({ queryKey: queryKeys.refresh.status })
+    api.post('/feed/refresh', {}).catch(() => {
+      setError('Impossible de lancer le rafraîchissement')
+      setPolling(false)
+      wasInProgressRef.current = false
+    })
   }, [isRefreshing, queryClient])
 
-  return { trigger, isRefreshing, progress, error, clearError: () => setError(null) }
+  const clearError = useCallback(() => setError(null), [])
+
+  return { trigger, isRefreshing, progress, error, clearError }
 }
