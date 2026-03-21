@@ -1,0 +1,131 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--header-height);
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  z-index: 3;
+}
+
+.logo {
+  position: fixed;
+  left: 72px;
+  top: 18px;
+}
+
+.logo img {
+  width: 89px;
+  height: 20px;
+}
+
+.leftGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-left: 180px;
+}
+
+.rightGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-left: auto;
+  margin-right: var(--spacing-xl);
+}
+
+.iconButton {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.iconButton:hover {
+  background: var(--hover-color);
+}
+
+.iconButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.iconButton img,
+.iconButton svg {
+  width: var(--icons-size);
+  height: var(--icons-size);
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.searchContainer {
+  display: flex;
+  width: 45.75%;
+  max-width: 635px;
+  margin: 0 auto;
+}
+
+.searchInput {
+  flex: 1;
+  padding: 9px 9px 9px 16px;
+  font-size: var(--font-size-lg);
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border-light);
+  border-right: none;
+  border-radius: 25px 0 0 25px;
+  outline: none;
+  font-family: inherit;
+}
+
+.searchInput::placeholder {
+  color: var(--text-secondary);
+}
+
+.searchButton {
+  padding: 6px 20px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: 0 25px 25px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.searchButton img {
+  width: var(--icons-size);
+  height: var(--icons-size);
+  filter: invert(1);
+}
+
+.progressBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent-red);
+  z-index: 1001;
+  transition: width 0.2s;
+  visibility: hidden;
+}
+
+.visible {
+  visibility: visible;
+}
