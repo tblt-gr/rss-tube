@@ -78,7 +78,7 @@
   width: 45.75%;
   max-width: 635px;
   margin: 0 auto;
-  background: #121212;
+  background: var(--bg-secondary);
   border-radius: 25px;
 }
 
