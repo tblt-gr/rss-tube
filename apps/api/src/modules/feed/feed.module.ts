@@ -8,6 +8,6 @@ import { WebsocketModule } from '../../websocket/websocket.module.js'
   imports: [WebsocketModule],
   controllers: [FeedController],
   providers: [FeedService, RssService],
-  exports: [FeedService],
+  exports: [FeedService, RssService],
 })
 export class FeedModule {}

@@ -25,6 +25,11 @@ export class RssService {
       timeout: 15_000,
       maxContentLength: 5 * 1024 * 1024, // 5 MB
       maxBodyLength: 5 * 1024 * 1024,
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        Accept: 'application/xml, text/xml, */*',
+      },
     })
 
     const parsed = this.parser.parse(response.data)
