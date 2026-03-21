@@ -23,19 +23,20 @@ export function Header() {
         style={{ width: `${progressPercent}%` }}
       />
       <header className={styles.header}>
-        <a
-          className={styles.logo}
-          href="https://www.youtube.com"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="/icons/YouTube-logo.png" alt="YouTube" />
-        </a>
-
         <div className={styles.leftGroup}>
           <button className={styles.iconButton} title="Menu">
             <img src="/icons/menu.png" alt="Menu" />
           </button>
+
+          <a
+            className={styles.logo}
+            href="https://www.youtube.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img src="/icons/YouTube-logo.png" alt="YouTube" />
+          </a>
+
           <button
             className={styles.iconButton}
             title="Rafraîchir"
