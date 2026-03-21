@@ -9,6 +9,7 @@ interface FeedGridProps {
   onWatchLater?: (video: Video) => void
   onAddToQueue?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
+  activeVideoId?: number | null
 }
 
 export function FeedGrid({
@@ -18,6 +19,7 @@ export function FeedGrid({
   onWatchLater,
   onAddToQueue,
   onContextMenu,
+  activeVideoId,
 }: FeedGridProps) {
   return (
     <div className={styles.grid}>
@@ -30,6 +32,7 @@ export function FeedGrid({
           onWatchLater={onWatchLater}
           onAddToQueue={onAddToQueue}
           onContextMenu={onContextMenu}
+          menuOpen={video.id === activeVideoId}
         />
       ))}
     </div>

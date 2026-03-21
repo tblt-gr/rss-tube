@@ -9,6 +9,7 @@ interface VideoCardProps {
   onWatchLater?: (video: Video) => void
   onAddToQueue?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
+  menuOpen?: boolean
 }
 
 export function VideoCard({
@@ -18,6 +19,7 @@ export function VideoCard({
   onWatchLater,
   onAddToQueue,
   onContextMenu,
+  menuOpen,
 }: VideoCardProps) {
   const stopAndCall = (e: React.MouseEvent, fn?: (v: Video) => void) => {
     e.stopPropagation()
@@ -25,7 +27,7 @@ export function VideoCard({
   }
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
       <div className={styles.thumbnailWrapper} onClick={() => onPlay(video)}>
         {video.thumbnailUrl && (
           <img
