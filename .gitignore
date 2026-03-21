@@ -13,6 +13,12 @@ node_modules/
 # Build outputs
 dist/
 build/
+*.tsbuildinfo
+
+# Generated files (shared package)
+packages/shared/src/**/*.js
+packages/shared/src/**/*.js.map
+packages/shared/src/**/*.d.ts
 
 # Logs
 *.log
