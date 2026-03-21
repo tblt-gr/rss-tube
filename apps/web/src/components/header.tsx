@@ -1,11 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { useRefresh } from '@/hooks/use-refresh'
 import styles from './header.module.css'
 
 export function Header() {
   const [showAddChannel, setShowAddChannel] = useState(false)
-  const { trigger, isRefreshing, progress } = useRefresh()
+  const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
+
+  useEffect(() => {
+    if (!error) return
+    const timer = setTimeout(clearError, 5000)
+    return () => clearTimeout(timer)
+  }, [error, clearError])
 
   const progressPercent =
     progress.total > 0 ? (progress.current / progress.total) * 100 : 0
@@ -72,6 +78,12 @@ export function Header() {
       </header>
 
       {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
+
+      {error && (
+        <div className={styles.errorToast} onClick={clearError}>
+          {error}
+        </div>
+      )}
     </>
   )
 }
