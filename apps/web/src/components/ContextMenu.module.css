@@ -5,7 +5,7 @@
 }
 
 .menu {
-  position: absolute;
+  position: fixed;
   background: var(--bg-secondary);
   border-radius: var(--border-radius-lg);
   padding: 8px 0;
