@@ -79,6 +79,8 @@
   width: 45.75%;
   max-width: 635px;
   margin: 0 auto;
+  background: #121212;
+  border-radius: 25px;
 }
 
 .searchInput {
