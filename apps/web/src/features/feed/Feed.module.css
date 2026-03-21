@@ -1,5 +1,35 @@
 .container {
-  margin-left: calc(8% + var(--sidebar-width));
+  position: relative;
+  margin-left: 8%;
   margin-right: 8%;
   padding-top: var(--spacing-xl);
+}
+
+.addButton {
+  position: fixed;
+  top: var(--spacing-lg);
+  right: var(--spacing-xl);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: opacity var(--transition-fast);
+}
+
+.addButton:hover {
+  opacity: 0.85;
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding-top: 120px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
 }

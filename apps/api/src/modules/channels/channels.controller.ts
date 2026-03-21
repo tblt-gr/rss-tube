@@ -1,0 +1,60 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common'
+import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
+import {
+  CreateChannelSchema,
+  UpdateChannelSchema,
+  type Channel,
+  type CreateChannelDto,
+  type UpdateChannelDto,
+} from '@shared/schemas/channel.schema.js'
+import { ChannelsService } from './channels.service.js'
+
+@Controller('channels')
+@UseGuards(AuthGuard)
+export class ChannelsController {
+  constructor(private readonly channelsService: ChannelsService) {}
+
+  @Post()
+  async create(
+    @Body(new ZodValidationPipe(CreateChannelSchema)) body: CreateChannelDto,
+  ): Promise<Channel> {
+    return this.channelsService.create(body)
+  }
+
+  @Get()
+  async findAll(): Promise<Channel[]> {
+    return this.channelsService.findAll()
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Channel> {
+    return this.channelsService.findOne(id)
+  }
+
+  @Patch(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(UpdateChannelSchema)) body: UpdateChannelDto,
+  ): Promise<Channel> {
+    return this.channelsService.update(id, body)
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.channelsService.remove(id)
+  }
+}
