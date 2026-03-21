@@ -73,7 +73,8 @@
   color: var(--text-primary);
 }
 
-.container:hover .dotButton {
+.container:hover .dotButton,
+.menuOpen .dotButton {
   visibility: visible;
 }
 
