@@ -16,6 +16,8 @@ export function useRefresh() {
   const triggeredRef = useRef(false)
 
   useEffect(() => {
+    socket.connect()
+
     function onProgress(data: RefreshProgress) {
       setIsRefreshing(true)
       setProgress(data)
@@ -34,6 +36,7 @@ export function useRefresh() {
     return () => {
       socket.off('refresh:progress', onProgress)
       socket.off('refresh:complete', onComplete)
+      socket.disconnect()
     }
   }, [queryClient])
 
