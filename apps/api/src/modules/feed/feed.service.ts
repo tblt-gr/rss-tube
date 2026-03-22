@@ -124,8 +124,6 @@ export class FeedService implements OnModuleInit {
       return { newVideos: newVideoCount }
     } finally {
       this.refreshInProgress = false
-      this.currentChannel = 0
-      this.totalChannels = 0
     }
   }
 

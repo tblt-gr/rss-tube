@@ -13,7 +13,7 @@ export function useRefresh() {
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
   const [polling, setPolling] = useState(false)
-  const wasInProgressRef = useRef(false)
+  const seenInProgressRef = useRef(false)
 
   const { data: status } = useQuery({
     queryKey: queryKeys.refresh.status,
@@ -24,16 +24,25 @@ export function useRefresh() {
 
   const serverInProgress = status?.inProgress ?? false
 
+  const pollStartRef = useRef(0)
+
   useEffect(() => {
+    if (!polling) return
+
     if (serverInProgress) {
-      wasInProgressRef.current = true
+      seenInProgressRef.current = true
     }
-    if (!serverInProgress && wasInProgressRef.current) {
-      wasInProgressRef.current = false
+
+    const shouldStop =
+      (!serverInProgress && seenInProgressRef.current) ||
+      (!serverInProgress && !seenInProgressRef.current && Date.now() - pollStartRef.current > 5000)
+
+    if (shouldStop) {
+      seenInProgressRef.current = false
       setPolling(false)
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     }
-  }, [serverInProgress, queryClient])
+  }, [serverInProgress, polling, queryClient])
 
   const isRefreshing = serverInProgress || polling
   const progress = {
@@ -44,13 +53,14 @@ export function useRefresh() {
   const trigger = useCallback(() => {
     if (isRefreshing) return
     setError(null)
+    seenInProgressRef.current = false
+    pollStartRef.current = Date.now()
     setPolling(true)
-    wasInProgressRef.current = true
     queryClient.invalidateQueries({ queryKey: queryKeys.refresh.status })
     api.post('/feed/refresh', {}).catch(() => {
       setError('Impossible de lancer le rafraîchissement')
       setPolling(false)
-      wasInProgressRef.current = false
+      seenInProgressRef.current = false
     })
   }, [isRefreshing, queryClient])
 
