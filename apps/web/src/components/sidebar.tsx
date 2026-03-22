@@ -43,8 +43,8 @@ export function Sidebar({ isOpen, onAddChannel }: SidebarProps) {
       {/* Abonnements link */}
       <button className={`${styles.listItem} ${styles.listItemActive}`}>
         <span className={styles.iconLeft}>
-          <svg viewBox="0 0 24 24">
-            <path d="M10,18v-6l5,3L10,18z M17,3H7v1h10V3z M20,6H4v1h16V6z M22,9H2v12h20V9z M3,10h18v10H3V10z" />
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10,18v-6l5,3L10,18z M17,3H7v1h10V3z M20,6H4v1h16V6z M22,9H2v12h20V9z" />
           </svg>
         </span>
         <span className={styles.itemName}>Abonnements</span>
