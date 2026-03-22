@@ -1,5 +1,8 @@
 legacy/
 docs/
+TECH.md
+STYLE.md
+issues.md
 
 # Env
 .env
