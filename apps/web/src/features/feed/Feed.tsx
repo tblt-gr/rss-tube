@@ -15,7 +15,11 @@ interface MenuState {
   anchor: HTMLElement
 }
 
-export function Feed() {
+interface FeedProps {
+  sidebarOpen?: boolean
+}
+
+export function Feed({ sidebarOpen = true }: FeedProps) {
   const [page, setPage] = useState(1)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const play = usePlayerStore((s) => s.play)
@@ -81,7 +85,7 @@ export function Feed() {
     : []
 
   return (
-    <div className={styles.container}>
+    <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       {isLoading && <div className={styles.loading}>Chargement...</div>}
       {isError && <div className={styles.error}>Erreur de chargement du feed.</div>}
       {data?.videos.length === 0 && <EmptyState />}

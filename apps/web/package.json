@@ -19,12 +19,14 @@
     "react-dom": "^19.0.0",
     "react-router-dom": "^6.26.0",
     "shared": "workspace:*",
+    "socket.io-client": "^4.8.3",
     "zod": "^3.23.0",
     "zustand": "^4.5.0"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.5.0",
     "@testing-library/react": "^16.0.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.0",
