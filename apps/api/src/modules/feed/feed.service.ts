@@ -9,18 +9,10 @@ import { EventsGateway } from '../../websocket/events.gateway.js'
 const RSS_CONCURRENCY = 5
 const RSS_MIN_FETCH_INTERVAL_MS = 15 * 60 * 1000 // 15 minutes
 
-export interface RefreshStatus {
-  inProgress: boolean
-  currentChannel: number
-  totalChannels: number
-}
-
 @Injectable()
 export class FeedService implements OnModuleInit {
   private readonly logger = new Logger(FeedService.name)
   private refreshInProgress = false
-  private currentChannel = 0
-  private totalChannels = 0
 
   constructor(
     private readonly prisma: PrismaService,
@@ -43,14 +35,6 @@ export class FeedService implements OnModuleInit {
     void this.refreshAll()
   }
 
-  getStatus(): RefreshStatus {
-    return {
-      inProgress: this.refreshInProgress,
-      currentChannel: this.currentChannel,
-      totalChannels: this.totalChannels,
-    }
-  }
-
   async refreshAll(): Promise<{ newVideos: number }> {
     if (this.refreshInProgress) {
       this.logger.warn('Refresh already in progress, skipping')
@@ -58,7 +42,6 @@ export class FeedService implements OnModuleInit {
     }
 
     this.refreshInProgress = true
-    this.currentChannel = 0
     let newVideoCount = 0
 
     try {
@@ -67,8 +50,8 @@ export class FeedService implements OnModuleInit {
         orderBy: { name: 'asc' },
       })
 
-      this.totalChannels = channels.length
-      this.logger.log(`Starting RSS refresh for ${channels.length} channels`)
+      const totalChannels = channels.length
+      this.logger.log(`Starting RSS refresh for ${totalChannels} channels`)
 
       const periodDays = this.config.get<number>('FEED_PERIOD_DAYS', 30)
       const periodDate = new Date()
@@ -98,8 +81,8 @@ export class FeedService implements OnModuleInit {
 
             return count
           }).finally(() => {
-            this.currentChannel = ++processedCount
-            this.events.emitRefreshProgress(this.currentChannel, this.totalChannels)
+            processedCount++
+            this.events.emitRefreshProgress(processedCount, totalChannels)
           }),
         ),
       )
