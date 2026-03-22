@@ -1,10 +1,12 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
-import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { useRefresh } from '@/hooks/use-refresh'
 import styles from './header.module.css'
 
-export function Header() {
-  const [showAddChannel, setShowAddChannel] = useState(false)
+interface HeaderProps {
+  onMenuToggle: () => void
+}
+
+export function Header({ onMenuToggle }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
 
@@ -40,7 +42,7 @@ export function Header() {
       />
       <header className={styles.header}>
         <div className={styles.leftGroup}>
-          <button className={styles.iconButton} title="Menu">
+          <button className={styles.iconButton} title="Menu" onClick={onMenuToggle}>
             <img src="/icons/menu.png" alt="Menu" />
           </button>
 
@@ -82,22 +84,11 @@ export function Header() {
         </form>
 
         <div className={styles.rightGroup}>
-          <button
-            className={styles.iconButton}
-            title="Ajouter une chaîne"
-            onClick={() => setShowAddChannel(true)}
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z" />
-            </svg>
-          </button>
           <button className={styles.iconButton} title="Paramètres">
             <img src="/icons/settings.png" alt="Paramètres" />
           </button>
         </div>
       </header>
-
-      {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
 
       {error && (
         <div
