@@ -5,6 +5,7 @@ import styles from './header.module.css'
 
 export function Header() {
   const [showAddChannel, setShowAddChannel] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
 
   useEffect(() => {
@@ -51,16 +52,33 @@ export function Header() {
           </button>
         </div>
 
-        <div className={styles.searchContainer}>
+        <form
+          className={styles.searchContainer}
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const query = searchQuery.trim()
+            if (!query) return
+            window.open(
+              `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
+              '_blank',
+              'noopener,noreferrer',
+            )
+            setSearchQuery('')
+          }}
+        >
           <input
             className={styles.searchInput}
             type="text"
             placeholder="Rechercher"
+            aria-label="Rechercher sur YouTube"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <button className={styles.searchButton}>
-            <img src="/icons/search.png" alt="Rechercher" />
+          <button className={styles.searchButton} type="submit" aria-label="Lancer la recherche">
+            <img src="/icons/search.png" alt="" />
           </button>
-        </div>
+        </form>
 
         <div className={styles.rightGroup}>
           <button
