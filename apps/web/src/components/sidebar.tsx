@@ -1,19 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels } from '@/api/channels'
 import styles from './sidebar.module.css'
 
 const INITIAL_VISIBLE_CHANNELS = 6
 const INITIAL_VISIBLE_PLAYLISTS = 2
+const LIST_ITEM_HEIGHT = 40
 
 interface SidebarProps {
   isOpen: boolean
-  onClose: () => void
   onAddChannel: () => void
 }
 
-export function Sidebar({ isOpen, onClose, onAddChannel }: SidebarProps) {
-  const sidebarRef = useRef<HTMLElement>(null)
+export function Sidebar({ isOpen, onAddChannel }: SidebarProps) {
   const { data: channels = [] } = useChannels()
 
   const [showAllChannels, setShowAllChannels] = useState(false)
@@ -32,110 +31,128 @@ export function Sidebar({ isOpen, onClose, onAddChannel }: SidebarProps) {
   const hasMoreChannels = channels.length > INITIAL_VISIBLE_CHANNELS
   const hasMorePlaylists = playlists.length > INITIAL_VISIBLE_PLAYLISTS
 
-  useEffect(() => {
-    if (!isOpen) return
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
   function getInitial(name: string) {
     return name.charAt(0).toUpperCase()
   }
 
   return (
-    <>
-      <div
-        className={`${styles.overlay}${isOpen ? ` ${styles.overlayVisible}` : ''}`}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-      <nav
-        ref={sidebarRef}
-        className={`${styles.sidebar}${isOpen ? ` ${styles.open}` : ''}`}
-        aria-label="Menu latéral"
-        aria-hidden={!isOpen}
-      >
-        <div className={styles.section}>
-          <div className={styles.sectionTitle}>Bibliothèque</div>
-          {visiblePlaylists.map((playlist) => (
-            <button key={playlist.id} className={styles.channelItem}>
-              <span className={styles.channelAvatar}>
-                <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                  <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z" />
-                </svg>
-              </span>
-              <span className={styles.channelName}>{playlist.name}</span>
-            </button>
-          ))}
-          {hasMorePlaylists && (
-            <button
-              className={styles.toggleButton}
-              onClick={() => setShowAllPlaylists((prev) => !prev)}
-            >
-              <span className={styles.toggleIcon}>
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  {showAllPlaylists ? (
-                    <path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z" />
-                  ) : (
-                    <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
-                  )}
-                </svg>
-              </span>
-              {showAllPlaylists
-                ? 'Afficher moins'
-                : `Afficher ${playlists.length - INITIAL_VISIBLE_PLAYLISTS} de plus`}
-            </button>
-          )}
-          <button className={styles.addButton} onClick={() => {}}>
-            <span className={styles.addIcon}>
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z" />
-              </svg>
-            </span>
-            Ajouter une playlist
-          </button>
-        </div>
+    <nav
+      className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}`}
+      aria-label="Menu latéral"
+    >
+      {/* Abonnements link */}
+      <button className={`${styles.listItem} ${styles.listItemActive}`}>
+        <span className={styles.iconLeft}>
+          <svg viewBox="0 0 24 24">
+            <path d="M10,18v-6l5,3L10,18z M17,3H7v1h10V3z M20,6H4v1h16V6z M22,9H2v12h20V9z M3,10h18v10H3V10z" />
+          </svg>
+        </span>
+        <span className={styles.itemName}>Abonnements</span>
+      </button>
 
-        <div className={styles.section}>
-          <div className={styles.sectionTitle}>Abonnements</div>
-          {visibleChannels.map((channel: Channel) => (
-            <button key={channel.id} className={styles.channelItem}>
-              <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
-              <span className={styles.channelName}>{channel.name}</span>
-            </button>
-          ))}
-          {hasMoreChannels && (
-            <button
-              className={styles.toggleButton}
-              onClick={() => setShowAllChannels((prev) => !prev)}
-            >
-              <span className={styles.toggleIcon}>
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  {showAllChannels ? (
-                    <path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z" />
-                  ) : (
-                    <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
-                  )}
-                </svg>
-              </span>
-              {showAllChannels
-                ? 'Afficher moins'
-                : `Afficher ${channels.length - INITIAL_VISIBLE_CHANNELS} de plus`}
-            </button>
-          )}
-          <button className={styles.addButton} onClick={onAddChannel}>
-            <span className={styles.addIcon}>
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z" />
+      <div className={styles.separator} />
+
+      {/* Bibliothèque */}
+      <div className={styles.sectionTitle}>Bibliothèque</div>
+      <div
+        className={!showAllPlaylists ? styles.collapsibleClosed : undefined}
+        style={
+          !showAllPlaylists
+            ? { maxHeight: INITIAL_VISIBLE_PLAYLISTS * LIST_ITEM_HEIGHT }
+            : undefined
+        }
+      >
+        {visiblePlaylists.map((playlist) => (
+          <button key={playlist.id} className={styles.listItem}>
+            <span className={styles.iconLeft}>
+              <svg viewBox="0 0 24 24">
+                <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z" />
               </svg>
             </span>
-            Ajouter une chaîne
+            <span className={styles.itemName}>{playlist.name}</span>
           </button>
-        </div>
-      </nav>
-    </>
+        ))}
+      </div>
+      {hasMorePlaylists && (
+        <button
+          className={styles.listItem}
+          onClick={() => setShowAllPlaylists((prev) => !prev)}
+        >
+          <span className={styles.iconLeft}>
+            <svg viewBox="0 0 24 24">
+              {showAllPlaylists ? (
+                <path d="M12,8.3L5.6,14.6l0.7,0.7L12,9.7l5.6,5.6l0.7-0.7L12,8.3z" />
+              ) : (
+                <path d="M12,15.7L5.6,9.4l0.7-0.7l5.6,5.6l5.6-5.6l0.7,0.7L12,15.7z" />
+              )}
+            </svg>
+          </span>
+          <span className={styles.itemName}>
+            {showAllPlaylists ? 'Moins' : 'Plus'}
+          </span>
+        </button>
+      )}
+      <button className={styles.listItem} onClick={() => {}}>
+        <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
+          <svg viewBox="0 0 24 24">
+            <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z M12,3c-4.96,0-9,4.04-9,9s4.04,9,9,9c4.96,0,9-4.04,9-9S16.96,3,12,3 M12,2 c5.52,0,10,4.48,10,10s-4.48,10-10,10C6.48,22,2,17.52,2,12S6.48,2,12,2L12,2z" />
+          </svg>
+        </span>
+        <span className={`${styles.itemName} ${styles.secondaryText}`}>
+          Ajouter une playlist
+        </span>
+      </button>
+
+      <div className={styles.separator} />
+
+      {/* Abonnements (chaînes) */}
+      <div className={styles.sectionTitle}>Abonnements</div>
+      <div
+        className={!showAllChannels ? styles.collapsibleClosed : undefined}
+        style={
+          !showAllChannels
+            ? { maxHeight: INITIAL_VISIBLE_CHANNELS * LIST_ITEM_HEIGHT }
+            : undefined
+        }
+      >
+        {visibleChannels.map((channel: Channel) => (
+          <button key={channel.id} className={styles.listItem}>
+            <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
+            <span className={styles.itemName}>{channel.name}</span>
+          </button>
+        ))}
+      </div>
+      {hasMoreChannels && (
+        <button
+          className={styles.listItem}
+          onClick={() => setShowAllChannels((prev) => !prev)}
+        >
+          <span className={styles.iconLeft}>
+            <svg viewBox="0 0 24 24">
+              {showAllChannels ? (
+                <path d="M12,8.3L5.6,14.6l0.7,0.7L12,9.7l5.6,5.6l0.7-0.7L12,8.3z" />
+              ) : (
+                <path d="M12,15.7L5.6,9.4l0.7-0.7l5.6,5.6l5.6-5.6l0.7,0.7L12,15.7z" />
+              )}
+            </svg>
+          </span>
+          <span className={styles.itemName}>
+            {showAllChannels ? 'Moins' : 'Plus'}
+          </span>
+        </button>
+      )}
+      <button className={styles.listItem} onClick={onAddChannel}>
+        <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
+          <svg viewBox="0 0 24 24">
+            <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z M12,3c-4.96,0-9,4.04-9,9s4.04,9,9,9c4.96,0,9-4.04,9-9S16.96,3,12,3 M12,2 c5.52,0,10,4.48,10,10s-4.48,10-10,10C6.48,22,2,17.52,2,12S6.48,2,12,2L12,2z" />
+          </svg>
+        </span>
+        <span className={`${styles.itemName} ${styles.secondaryText}`}>
+          Ajouter une chaîne
+        </span>
+      </button>
+
+      <div className={styles.separator} />
+    </nav>
   )
 }

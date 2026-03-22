@@ -18,24 +18,20 @@ const queryClient = new QueryClient({
 })
 
 export default function App() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
-  const closeSidebar = useCallback(() => setSidebarOpen(false), [])
 
-  const openAddChannel = useCallback(() => {
-    setShowAddChannel(true)
-    setSidebarOpen(false)
-  }, [])
+  const openAddChannel = useCallback(() => setShowAddChannel(true), [])
 
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Header onMenuToggle={toggleSidebar} />
-        <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} onAddChannel={openAddChannel} />
+        <Sidebar isOpen={sidebarOpen} onAddChannel={openAddChannel} />
         <Routes>
-          <Route path="/" element={<Feed />} />
+          <Route path="/" element={<Feed sidebarOpen={sidebarOpen} />} />
         </Routes>
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
       </BrowserRouter>
