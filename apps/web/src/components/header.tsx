@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { useRefresh } from '@/hooks/use-refresh'
 import styles from './header.module.css'
@@ -16,6 +16,21 @@ export function Header() {
 
   const progressPercent =
     progress.total > 0 ? (progress.current / progress.total) * 100 : 0
+
+  const handleSearch = useCallback(
+    (e: FormEvent) => {
+      e.preventDefault()
+      const query = searchQuery.trim()
+      if (!query) return
+      window.open(
+        `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
+        '_blank',
+        'noopener,noreferrer',
+      )
+      setSearchQuery('')
+    },
+    [searchQuery],
+  )
 
   return (
     <>
@@ -52,21 +67,7 @@ export function Header() {
           </button>
         </div>
 
-        <form
-          className={styles.searchContainer}
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault()
-            const query = searchQuery.trim()
-            if (!query) return
-            window.open(
-              `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
-              '_blank',
-              'noopener,noreferrer',
-            )
-            setSearchQuery('')
-          }}
-        >
+        <form className={styles.searchContainer} role="search" onSubmit={handleSearch}>
           <input
             className={styles.searchInput}
             type="text"
@@ -99,7 +100,13 @@ export function Header() {
       {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
 
       {error && (
-        <div className={styles.errorToast} onClick={clearError}>
+        <div
+          role="alert"
+          className={styles.errorToast}
+          onClick={clearError}
+          onKeyDown={(e) => e.key === 'Enter' && clearError()}
+          tabIndex={0}
+        >
           {error}
         </div>
       )}

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { Header } from './header'
 
 vi.mock('@/hooks/use-refresh', () => ({
@@ -22,6 +22,10 @@ describe('Header YouTube search', () => {
 
   beforeEach(() => {
     windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+  })
+
+  afterEach(() => {
+    windowOpenSpy.mockRestore()
   })
 
   it('opens YouTube search in new tab on form submit via Enter', async () => {
@@ -55,13 +59,14 @@ describe('Header YouTube search', () => {
     )
   })
 
-  it('clears the input after search', async () => {
+  it('clears the input after a successful search', async () => {
     const user = userEvent.setup()
     render(<Header />)
 
     const input = screen.getByRole('textbox', { name: /rechercher sur youtube/i })
     await user.type(input, 'test{Enter}')
 
+    expect(windowOpenSpy).toHaveBeenCalledOnce()
     expect(input).toHaveValue('')
   })
 
