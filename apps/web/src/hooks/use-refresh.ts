@@ -36,7 +36,7 @@ export function useRefresh() {
     setError(null)
     setIsRefreshing(true)
     setProgress({ current: 0, total: 0 })
-    api.post('/feed/refresh', {}).catch(() => {
+    api.post('/feed/refresh', { force: true }).catch(() => {
       setError('Impossible de lancer le rafraîchissement')
       setIsRefreshing(false)
     })

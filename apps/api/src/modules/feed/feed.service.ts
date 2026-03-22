@@ -35,7 +35,7 @@ export class FeedService implements OnModuleInit {
     void this.refreshAll()
   }
 
-  async refreshAll(): Promise<{ newVideos: number }> {
+  async refreshAll(force = false): Promise<{ newVideos: number }> {
     if (this.refreshInProgress) {
       this.logger.warn('Refresh already in progress, skipping')
       return { newVideos: 0 }
@@ -65,7 +65,7 @@ export class FeedService implements OnModuleInit {
       const results = await Promise.allSettled(
         channels.map((channel) =>
           limit(async () => {
-            if (this.isRecentlyFetched(channel.lastFetchedAt, now)) {
+            if (!force && this.isRecentlyFetched(channel.lastFetchedAt, now)) {
               this.logger.debug(
                 `Skipping "${channel.name}": fetched less than 15 min ago`,
               )
