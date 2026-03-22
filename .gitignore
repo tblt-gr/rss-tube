@@ -1,4 +1,8 @@
 legacy/
+docs/
+TECH.md
+STYLE.md
+issues.md
 
 # Env
 .env
@@ -39,3 +43,4 @@ coverage/
 # AI
 .claude
 .ai
+CLAUDE.md

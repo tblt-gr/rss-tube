@@ -17,9 +17,6 @@ export const queryKeys = {
     list: () => ['playlists', 'list'] as const,
     detail: (id: number) => ['playlists', id] as const,
   },
-  refresh: {
-    status: ['refresh', 'status'] as const,
-  },
   settings: {
     all: ['settings'] as const,
   },

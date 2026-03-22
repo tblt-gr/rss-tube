@@ -1,58 +1,46 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { socket } from '@/lib/socket'
 import { queryKeys } from '@/lib/queryKeys'
-
-interface RefreshStatus {
-  inProgress: boolean
-  currentChannel: number
-  totalChannels: number
-}
 
 export function useRefresh() {
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
-  const [polling, setPolling] = useState(false)
-  const wasInProgressRef = useRef(false)
-
-  const { data: status } = useQuery({
-    queryKey: queryKeys.refresh.status,
-    queryFn: () => api.get<RefreshStatus>('/feed/refresh/status'),
-    refetchInterval: polling ? 1000 : false,
-    refetchIntervalInBackground: true,
-  })
-
-  const serverInProgress = status?.inProgress ?? false
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [progress, setProgress] = useState({ current: 0, total: 0 })
 
   useEffect(() => {
-    if (serverInProgress) {
-      wasInProgressRef.current = true
+    function onProgress(data: { current: number; total: number }) {
+      setIsRefreshing(true)
+      setProgress({ current: data.current, total: data.total })
     }
-    if (!serverInProgress && wasInProgressRef.current) {
-      wasInProgressRef.current = false
-      setPolling(false)
+
+    function onComplete() {
+      setIsRefreshing(false)
+      setProgress({ current: 0, total: 0 })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     }
-  }, [serverInProgress, queryClient])
 
-  const isRefreshing = serverInProgress || polling
-  const progress = {
-    current: status?.currentChannel ?? 0,
-    total: status?.totalChannels ?? 0,
-  }
+    socket.on('refresh:progress', onProgress)
+    socket.on('refresh:complete', onComplete)
+
+    return () => {
+      socket.off('refresh:progress', onProgress)
+      socket.off('refresh:complete', onComplete)
+    }
+  }, [queryClient])
 
   const trigger = useCallback(() => {
     if (isRefreshing) return
     setError(null)
-    setPolling(true)
-    wasInProgressRef.current = true
-    queryClient.invalidateQueries({ queryKey: queryKeys.refresh.status })
-    api.post('/feed/refresh', {}).catch(() => {
+    setIsRefreshing(true)
+    setProgress({ current: 0, total: 0 })
+    api.post('/feed/refresh', { force: true }).catch(() => {
       setError('Impossible de lancer le rafraîchissement')
-      setPolling(false)
-      wasInProgressRef.current = false
+      setIsRefreshing(false)
     })
-  }, [isRefreshing, queryClient])
+  }, [isRefreshing])
 
   const clearError = useCallback(() => setError(null), [])
 
