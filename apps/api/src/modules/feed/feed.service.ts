@@ -6,8 +6,8 @@ import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 
-const RSS_CONCURRENCY = 5
-const RSS_MIN_FETCH_INTERVAL_MS = 15 * 60 * 1000 // 15 minutes
+const RSS_CONCURRENCY = 1
+const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
 
 @Injectable()
 export class FeedService implements OnModuleInit {
@@ -23,7 +23,7 @@ export class FeedService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const intervalMinutes = this.config.get<number>('REFRESH_INTERVAL_MINUTES', 15)
+    const intervalMinutes = this.config.get<number>('REFRESH_INTERVAL_MINUTES', 30)
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
     const interval = setInterval(
