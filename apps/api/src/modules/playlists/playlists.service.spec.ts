@@ -64,12 +64,19 @@ describe('PlaylistsService', () => {
   describe('create', () => {
     it('should create a playlist', async () => {
       const created = makePlaylist({ name: 'New Playlist' })
+      prisma.playlist.findUnique.mockResolvedValue(null)
       prisma.playlist.create.mockResolvedValue(created)
 
       const result = await service.create({ name: 'New Playlist' })
 
       expect(result.name).toBe('New Playlist')
       expect(result.isDefault).toBe(false)
+    })
+
+    it('should throw BadRequestException for duplicate name', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ name: 'Existing' }))
+
+      await expect(service.create({ name: 'Existing' })).rejects.toThrow(BadRequestException)
     })
   })
 
@@ -105,12 +112,22 @@ describe('PlaylistsService', () => {
 
   describe('update', () => {
     it('should rename a playlist', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.playlist.findUnique
+        .mockResolvedValueOnce(makePlaylist())
+        .mockResolvedValueOnce(null)
       prisma.playlist.update.mockResolvedValue(makePlaylist({ name: 'Renamed' }))
 
       const result = await service.update(1, { name: 'Renamed' })
 
       expect(result.name).toBe('Renamed')
+    })
+
+    it('should throw BadRequestException for duplicate name', async () => {
+      prisma.playlist.findUnique
+        .mockResolvedValueOnce(makePlaylist())
+        .mockResolvedValueOnce(makePlaylist({ id: 2, name: 'Taken' }))
+
+      await expect(service.update(1, { name: 'Taken' })).rejects.toThrow(BadRequestException)
     })
 
     it('should throw NotFoundException for unknown id', async () => {

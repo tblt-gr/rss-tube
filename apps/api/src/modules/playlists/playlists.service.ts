@@ -34,6 +34,10 @@ export class PlaylistsService implements OnModuleInit {
   }
 
   async create(dto: CreatePlaylistDto): Promise<Playlist> {
+    const existing = await this.prisma.playlist.findUnique({ where: { name: dto.name } })
+    if (existing) {
+      throw new BadRequestException('A playlist with this name already exists')
+    }
     const playlist = await this.prisma.playlist.create({
       data: { name: dto.name },
       include: { items: { select: { video: { select: { thumbnailUrl: true } } }, take: 1 } },
@@ -78,6 +82,12 @@ export class PlaylistsService implements OnModuleInit {
     const playlist = await this.prisma.playlist.findUnique({ where: { id } })
     if (!playlist) {
       throw new NotFoundException(`Playlist with id ${id} not found`)
+    }
+    if (dto.name && dto.name !== playlist.name) {
+      const duplicate = await this.prisma.playlist.findUnique({ where: { name: dto.name } })
+      if (duplicate) {
+        throw new BadRequestException('A playlist with this name already exists')
+      }
     }
     const updated = await this.prisma.playlist.update({
       where: { id },
