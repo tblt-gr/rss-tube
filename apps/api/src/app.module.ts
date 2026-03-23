@@ -6,6 +6,7 @@ import { PrismaModule } from './database/prisma.module.js'
 import { HealthController } from './health.controller.js'
 import { ChannelsModule } from './modules/channels/channels.module.js'
 import { FeedModule } from './modules/feed/feed.module.js'
+import { PlaylistsModule } from './modules/playlists/playlists.module.js'
 import { VideosModule } from './modules/videos/videos.module.js'
 
 @Module({
@@ -18,6 +19,7 @@ import { VideosModule } from './modules/videos/videos.module.js'
     PrismaModule,
     ChannelsModule,
     FeedModule,
+    PlaylistsModule,
     VideosModule,
   ],
   controllers: [HealthController],
