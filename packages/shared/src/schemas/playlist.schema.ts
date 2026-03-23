@@ -3,9 +3,11 @@ import { z } from 'zod'
 export const PlaylistSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().min(1).max(255),
+  isDefault: z.boolean(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   videoCount: z.number().int().nonnegative().optional(),
+  thumbnailUrl: z.string().nullable().optional(),
 })
 
 export const PlaylistItemSchema = z.object({
