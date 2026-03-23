@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useNavigate, useLocation } from 'react-router-dom'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels } from '@/api/channels'
+import { usePlaylists } from '@/api/playlists'
 import styles from './sidebar.module.css'
 
 const INITIAL_VISIBLE_CHANNELS = 6
@@ -10,15 +12,17 @@ const LIST_ITEM_HEIGHT = 40
 interface SidebarProps {
   isOpen: boolean
   onAddChannel: () => void
+  onAddPlaylist: () => void
 }
 
-export function Sidebar({ isOpen, onAddChannel }: SidebarProps) {
+export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
   const { data: channels = [] } = useChannels()
+  const { data: playlists = [] } = usePlaylists()
+  const navigate = useNavigate()
+  const location = useLocation()
 
   const [showAllChannels, setShowAllChannels] = useState(false)
   const [showAllPlaylists, setShowAllPlaylists] = useState(false)
-
-  const playlists: { id: number; name: string }[] = []
 
   const visibleChannels = showAllChannels
     ? channels
@@ -35,13 +39,18 @@ export function Sidebar({ isOpen, onAddChannel }: SidebarProps) {
     return name.charAt(0).toUpperCase()
   }
 
+  const isHome = location.pathname === '/'
+
   return (
     <nav
       className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}`}
       aria-label="Menu latéral"
     >
       {/* Abonnements link */}
-      <button className={`${styles.listItem} ${styles.listItemActive}`}>
+      <button
+        className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
+        onClick={() => navigate('/')}
+      >
         <span className={styles.iconLeft}>
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M10,18v-6l5,3L10,18z M17,3H7v1h10V3z M20,6H4v1h16V6z M22,9H2v12h20V9z" />
@@ -62,16 +71,23 @@ export function Sidebar({ isOpen, onAddChannel }: SidebarProps) {
             : undefined
         }
       >
-        {visiblePlaylists.map((playlist) => (
-          <button key={playlist.id} className={styles.listItem}>
-            <span className={styles.iconLeft}>
-              <svg viewBox="0 0 24 24">
-                <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z" />
-              </svg>
-            </span>
-            <span className={styles.itemName}>{playlist.name}</span>
-          </button>
-        ))}
+        {visiblePlaylists.map((playlist) => {
+          const isActive = location.pathname === `/playlist/${playlist.id}`
+          return (
+            <button
+              key={playlist.id}
+              className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
+              onClick={() => navigate(`/playlist/${playlist.id}`)}
+            >
+              <span className={styles.iconLeft}>
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z" />
+                </svg>
+              </span>
+              <span className={styles.itemName}>{playlist.name}</span>
+            </button>
+          )
+        })}
       </div>
       {hasMorePlaylists && (
         <button
@@ -92,7 +108,7 @@ export function Sidebar({ isOpen, onAddChannel }: SidebarProps) {
           </span>
         </button>
       )}
-      <button className={styles.listItem} onClick={() => {}}>
+      <button className={styles.listItem} onClick={onAddPlaylist}>
         <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
           <svg viewBox="0 0 24 24">
             <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z M12,3c-4.96,0-9,4.04-9,9s4.04,9,9,9c4.96,0,9-4.04,9-9S16.96,3,12,3 M12,2 c5.52,0,10,4.48,10,10s-4.48,10-10,10C6.48,22,2,17.52,2,12S6.48,2,12,2L12,2z" />

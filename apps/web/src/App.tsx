@@ -6,6 +6,8 @@ import { Header } from '@/components/header'
 import { Sidebar } from '@/components/sidebar'
 import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
+import { PlaylistDialog } from '@/features/playlist/PlaylistDialog'
+import { PlaylistView } from '@/features/playlist/PlaylistView'
 import '@/styles/global.css'
 
 const queryClient = new QueryClient({
@@ -20,20 +22,28 @@ const queryClient = new QueryClient({
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
+  const [showAddPlaylist, setShowAddPlaylist] = useState(false)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
 
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])
+  const openAddPlaylist = useCallback(() => setShowAddPlaylist(true), [])
 
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Header onMenuToggle={toggleSidebar} />
-        <Sidebar isOpen={sidebarOpen} onAddChannel={openAddChannel} />
+        <Sidebar
+          isOpen={sidebarOpen}
+          onAddChannel={openAddChannel}
+          onAddPlaylist={openAddPlaylist}
+        />
         <Routes>
           <Route path="/" element={<Feed sidebarOpen={sidebarOpen} />} />
+          <Route path="/playlist/:id" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
         </Routes>
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
+        {showAddPlaylist && <PlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
       </BrowserRouter>
       {import.meta.env.DEV && <ReactQueryDevtools />}
     </QueryClientProvider>
