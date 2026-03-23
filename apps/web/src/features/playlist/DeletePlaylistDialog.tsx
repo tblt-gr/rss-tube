@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useDeletePlaylist } from '@/api/playlists'
 import styles from './PlaylistDialog.module.css'
@@ -65,7 +66,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
     })
   }
 
-  return (
+  return createPortal(
     <div className={styles.overlay} onClick={handleClose} role="presentation">
       <dialog
         className={styles.dialog}
@@ -97,6 +98,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
           </button>
         </div>
       </dialog>
-    </div>
+    </div>,
+    document.body,
   )
 }
