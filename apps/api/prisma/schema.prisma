@@ -59,7 +59,7 @@ model Video {
 
 model Playlist {
   id        Int            @id @default(autoincrement())
-  name      String         @db.VarChar(255)
+  name      String         @unique @db.VarChar(255)
   isDefault Boolean        @default(false) @map("is_default")
   createdAt DateTime       @default(now()) @map("created_at")
   updatedAt DateTime       @updatedAt @map("updated_at")
