@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useCreatePlaylist, useUpdatePlaylist } from '@/api/playlists'
 import styles from './PlaylistDialog.module.css'
 
@@ -69,7 +70,7 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
     }
   }
 
-  return (
+  return createPortal(
     <div className={styles.overlay} onClick={handleClose} role="presentation">
       <dialog
         className={styles.dialog}
@@ -107,6 +108,7 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
           </div>
         </form>
       </dialog>
-    </div>
+    </div>,
+    document.body,
   )
 }
