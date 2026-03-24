@@ -11,7 +11,7 @@ import { Pagination } from './Pagination'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30
-const WATCH_LATER_NAME = 'A regarder plus tard'
+const WATCH_LATER_NAME = 'À regarder plus tard'
 
 interface MenuState {
   video: Video
@@ -78,7 +78,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7Z" />
             </svg>
           ),
-          label: 'Enregistrer dans "A regarder plus tard"',
+          label: 'Enregistrer dans "À regarder plus tard"',
           onClick: () => handleWatchLater(menu.video),
         },
         {

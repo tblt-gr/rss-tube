@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  type OnModuleInit,
 } from '@nestjs/common'
 import axios from 'axios'
 import { XMLParser } from 'fast-xml-parser'
@@ -19,9 +20,10 @@ import { PrismaService } from '../../database/prisma.service.js'
 const YOUTUBE_VIDEO_ID_REGEX =
   /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
 const RAW_VIDEO_ID_REGEX = /^[\w-]{11}$/
+const WATCH_LATER_NAME = 'À regarder plus tard'
 
 @Injectable()
-export class PlaylistsService {
+export class PlaylistsService implements OnModuleInit {
   private readonly logger = new Logger(PlaylistsService.name)
   private readonly xmlParser = new XMLParser({
     ignoreAttributes: false,
@@ -29,6 +31,16 @@ export class PlaylistsService {
   })
 
   constructor(private readonly prisma: PrismaService) {}
+
+  async onModuleInit() {
+    const existing = await this.prisma.playlist.findFirst({
+      where: { name: WATCH_LATER_NAME },
+    })
+    if (!existing) {
+      await this.prisma.playlist.create({ data: { name: WATCH_LATER_NAME } })
+      this.logger.log(`Default playlist "${WATCH_LATER_NAME}" created`)
+    }
+  }
 
   async create(dto: CreatePlaylistDto): Promise<Playlist> {
     const existing = await this.prisma.playlist.findFirst({
