@@ -18,7 +18,7 @@ export class ChannelsService {
     const existing = await this.prisma.channel.findUnique({
       where: { rssUrl: dto.rssUrl },
     })
-    if (existing) {
+    if (existing && !existing.muted) {
       throw new ConflictException('Channel with this RSS URL already exists')
     }
 
@@ -26,14 +26,24 @@ export class ChannelsService {
     const entries = await this.rss.fetchChannelVideos(dto.rssUrl)
     const channelName = entries[0]?.authorName ?? 'Unknown Channel'
 
-    const channel = await this.prisma.channel.create({
-      data: {
-        name: channelName,
-        rssUrl: dto.rssUrl,
-        categoryId: dto.categoryId ?? null,
-        lastFetchedAt: new Date(),
-      },
-    })
+    const channel = existing
+      ? await this.prisma.channel.update({
+          where: { id: existing.id },
+          data: {
+            name: channelName,
+            categoryId: dto.categoryId ?? null,
+            muted: false,
+            lastFetchedAt: new Date(),
+          },
+        })
+      : await this.prisma.channel.create({
+          data: {
+            name: channelName,
+            rssUrl: dto.rssUrl,
+            categoryId: dto.categoryId ?? null,
+            lastFetchedAt: new Date(),
+          },
+        })
 
     // Import videos from the RSS entries we already fetched
     const periodDays = this.config.get<number>('FEED_PERIOD_DAYS', 30)
