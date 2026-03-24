@@ -6,8 +6,8 @@ import { Header } from '@/components/header'
 import { Sidebar } from '@/components/sidebar'
 import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
-import { PlaylistDialog } from '@/features/playlist/PlaylistDialog'
-import { PlaylistView } from '@/features/playlist/PlaylistView'
+import { CreatePlaylistDialog } from '@/features/playlists/CreatePlaylistDialog'
+import { PlaylistView } from '@/features/playlists/PlaylistView'
 import '@/styles/global.css'
 
 const queryClient = new QueryClient({
@@ -40,10 +40,13 @@ export default function App() {
         />
         <Routes>
           <Route path="/" element={<Feed sidebarOpen={sidebarOpen} />} />
-          <Route path="/playlist/:id" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
+          <Route
+            path="/playlists/:id"
+            element={<PlaylistView sidebarOpen={sidebarOpen} />}
+          />
         </Routes>
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
-        {showAddPlaylist && <PlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
+        {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
       </BrowserRouter>
       {import.meta.env.DEV && <ReactQueryDevtools />}
     </QueryClientProvider>
