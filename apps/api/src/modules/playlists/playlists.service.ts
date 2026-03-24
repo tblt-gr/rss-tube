@@ -226,6 +226,7 @@ export class PlaylistsService implements OnModuleInit {
           data: {
             name: metadata.authorName,
             rssUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${metadata.channelYoutubeId}`,
+            muted: true,
           },
         })
       }
