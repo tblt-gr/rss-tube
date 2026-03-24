@@ -1,0 +1,98 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, it, expect, vi } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { PlaylistSelectorDialog } from './PlaylistSelectorDialog'
+
+const mockPlaylists = [
+  { id: 1, name: 'Watch Later', createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z', videoCount: 3 },
+  { id: 2, name: 'Favorites', createdAt: '2024-01-02T00:00:00.000Z', updatedAt: '2024-01-02T00:00:00.000Z', videoCount: 5 },
+]
+
+const mockAddVideo = vi.fn()
+
+vi.mock('@/api/playlists', () => ({
+  usePlaylists: () => ({
+    data: mockPlaylists,
+    isLoading: false,
+    isError: false,
+  }),
+  useAddVideoToPlaylist: () => ({
+    mutate: mockAddVideo,
+    isPending: false,
+  }),
+  useCreatePlaylist: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+    error: null,
+  }),
+}))
+
+function renderWithProviders(ui: React.ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+  )
+}
+
+describe('PlaylistSelectorDialog', () => {
+  it('renders the dialog title and playlists', () => {
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    expect(screen.getByText('Enregistrer dans...')).toBeInTheDocument()
+    expect(screen.getByText('Watch Later')).toBeInTheDocument()
+    expect(screen.getByText('Favorites')).toBeInTheDocument()
+  })
+
+  it('calls addVideo when a playlist is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    const watchLaterItem = screen.getByText('Watch Later').closest('button')!
+    await user.click(watchLaterItem)
+
+    expect(mockAddVideo).toHaveBeenCalledWith(
+      { playlistId: 1, videoId: 10 },
+      expect.any(Object),
+    )
+  })
+
+  it('calls onClose when close button is clicked', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={onClose} />,
+    )
+
+    const closeButton = screen.getByText('Fermer')
+    await user.click(closeButton)
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('calls onClose when Escape is pressed', async () => {
+    const user = userEvent.setup()
+    const onClose = vi.fn()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={onClose} />,
+    )
+
+    await user.keyboard('{Escape}')
+
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('shows the create playlist link', () => {
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    expect(screen.getByText('Creer une playlist')).toBeInTheDocument()
+  })
+})
