@@ -1,0 +1,198 @@
+.container {
+  position: relative;
+  margin-left: calc(8% + var(--sidebar-width));
+  margin-right: 8%;
+  padding-top: calc(var(--header-height) + var(--spacing-xl));
+}
+
+.containerNoMenu {
+  position: relative;
+  margin-left: 8%;
+  margin-right: 8%;
+  padding-top: calc(var(--header-height) + var(--spacing-xl));
+}
+
+.layout {
+  display: flex;
+  gap: 48px;
+}
+
+.sidePanel {
+  position: sticky;
+  top: calc(var(--header-height) + var(--spacing-xl));
+  width: 318px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+.thumbnail {
+  width: 100%;
+  min-height: 178px;
+  border-radius: var(--border-radius-xl);
+  object-fit: cover;
+  background: var(--bg-secondary);
+}
+
+.thumbnail:hover {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.playlistTitle {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: var(--spacing-lg);
+  word-break: break-word;
+}
+
+.playlistMeta {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-top: var(--spacing-xs);
+}
+
+.sidePanelActions {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+}
+
+.actionButton {
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-xl);
+  padding: 5px 12px;
+  font-size: 15px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.actionButton:hover {
+  background: var(--hover-color);
+}
+
+.actionButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.videoList {
+  display: flex;
+  flex-direction: column;
+}
+
+.videoItem {
+  display: grid;
+  grid-template-columns: 36px 120px auto 50px;
+  align-items: center;
+  padding: var(--spacing-sm) 0;
+  border-radius: var(--border-radius-lg);
+  cursor: pointer;
+  gap: var(--spacing-sm);
+}
+
+.videoItem:hover {
+  background: var(--bg-elevated);
+}
+
+.videoIndex {
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.videoThumbnail {
+  width: 120px;
+  height: 68px;
+  border-radius: var(--border-radius-sm);
+  object-fit: cover;
+  background: var(--bg-secondary);
+}
+
+.videoInfo {
+  min-width: 0;
+}
+
+.videoTitle {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.videoChannel {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-top: var(--spacing-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.videoActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.videoMenuButton {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--text-primary);
+  visibility: hidden;
+}
+
+.videoItem:hover .videoMenuButton {
+  visibility: visible;
+}
+
+.videoMenuButton:hover {
+  background: var(--hover-color);
+}
+
+.emptyMessage {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 60px 0;
+  font-size: var(--font-size-base);
+}
+
+.loading,
+.error {
+  text-align: center;
+  padding-top: 120px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+}
+
+@media (max-width: 745px) {
+  .layout {
+    flex-direction: column;
+    gap: var(--spacing-xl);
+  }
+
+  .sidePanel {
+    position: relative;
+    width: 100%;
+    top: auto;
+  }
+
+  .content {
+    width: 100%;
+  }
+}
