@@ -239,6 +239,7 @@ export class PlaylistsService implements OnModuleInit {
           description: metadata.description,
           thumbnailUrl: metadata.thumbnailUrl,
           publishedAt: metadata.publishedAt,
+          isHidden: true,
         },
         include: { channel: { select: { name: true, rssUrl: true } } },
       })
