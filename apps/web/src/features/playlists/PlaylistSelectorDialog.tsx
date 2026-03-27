@@ -1,5 +1,10 @@
-import { useMemo, useEffect, useState } from 'react'
-import { usePlaylists, useAddVideoToPlaylist, usePlaylistsContainingVideo } from '@/api/playlists'
+import { useEffect, useRef, useState } from 'react'
+import {
+  usePlaylists,
+  useAddVideoToPlaylist,
+  useRemoveVideoFromPlaylist,
+  usePlaylistsContainingVideo,
+} from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
@@ -16,13 +21,22 @@ export function PlaylistSelectorDialog({
   onClose,
 }: PlaylistSelectorDialogProps) {
   const { data: playlists = [] } = usePlaylists()
-  const { mutate: addVideo, isPending } = useAddVideoToPlaylist()
-  const { data: alreadyInIds = [] } = usePlaylistsContainingVideo(videoId)
-  const alreadyInSet = useMemo(() => new Set(alreadyInIds), [alreadyInIds])
-  const [addedIds, setAddedIds] = useState<Set<number>>(new Set())
+  const { data: alreadyInIds, isSuccess } = usePlaylistsContainingVideo(videoId)
+  const { mutate: addVideo } = useAddVideoToPlaylist()
+  const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
+  const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
+  const [pendingId, setPendingId] = useState<number | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const dialogRef = useFocusTrap()
+  const initializedRef = useRef(false)
+
+  useEffect(() => {
+    if (isSuccess && !initializedRef.current) {
+      setCheckedIds(new Set(alreadyInIds))
+      initializedRef.current = true
+    }
+  }, [isSuccess, alreadyInIds])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -38,25 +52,47 @@ export function PlaylistSelectorDialog({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose, showCreate])
 
-  const handleAdd = (playlistId: number) => {
-    if (addedIds.has(playlistId) || alreadyInSet.has(playlistId) || isPending) return
-
+  const handleToggle = (playlistId: number) => {
+    if (pendingId !== null) return
     setErrorMessage(null)
-    addVideo(
-      { playlistId, videoId },
-      {
-        onSuccess: () => {
-          setAddedIds((prev) => new Set([...prev, playlistId]))
+
+    const isChecked = checkedIds.has(playlistId)
+
+    if (isChecked) {
+      setPendingId(playlistId)
+      removeVideo(
+        { playlistId, videoId },
+        {
+          onSuccess: () => {
+            setCheckedIds((prev) => {
+              const next = new Set(prev)
+              next.delete(playlistId)
+              return next
+            })
+          },
+          onError: (error) => setErrorMessage(error.message),
+          onSettled: () => setPendingId(null),
         },
-        onError: (error) => {
-          if (error.message.includes('already')) {
-            setAddedIds((prev) => new Set([...prev, playlistId]))
-          } else {
-            setErrorMessage(error.message)
-          }
+      )
+    } else {
+      setPendingId(playlistId)
+      addVideo(
+        { playlistId, videoId },
+        {
+          onSuccess: () => {
+            setCheckedIds((prev) => new Set([...prev, playlistId]))
+          },
+          onError: (error) => {
+            if (error.message.includes('already')) {
+              setCheckedIds((prev) => new Set([...prev, playlistId]))
+            } else {
+              setErrorMessage(error.message)
+            }
+          },
+          onSettled: () => setPendingId(null),
         },
-      },
-    )
+      )
+    }
   }
 
   if (showCreate) {
@@ -80,50 +116,44 @@ export function PlaylistSelectorDialog({
             <div className={styles.emptyMessage}>Aucune playlist</div>
           )}
           {playlists.map((playlist) => {
-            const isAdded = addedIds.has(playlist.id)
-            const isAlreadyIn = alreadyInSet.has(playlist.id)
-            const itemClassName = [
-              styles.playlistItem,
-              isAdded ? styles.playlistItemDisabled : '',
-              isAlreadyIn && !isAdded ? styles.playlistItemAlreadyIn : '',
-            ]
-              .filter(Boolean)
-              .join(' ')
+            const isChecked = checkedIds.has(playlist.id)
+            const isPending = pendingId === playlist.id
             return (
               <button
                 key={playlist.id}
-                className={itemClassName}
-                onClick={() => handleAdd(playlist.id)}
-                disabled={isAdded || isAlreadyIn || isPending}
+                className={styles.playlistItem}
+                onClick={() => handleToggle(playlist.id)}
+                disabled={isPending || pendingId !== null}
                 aria-label={
-                  isAdded
-                    ? `"${videoTitle}" a ete ajoute a la playlist "${playlist.name}"`
-                    : isAlreadyIn
-                      ? `"${videoTitle}" est deja dans la playlist "${playlist.name}"`
-                      : `Ajouter "${videoTitle}" a la playlist "${playlist.name}"`
+                  isChecked
+                    ? `Retirer "${videoTitle}" de la playlist "${playlist.name}"`
+                    : `Ajouter "${videoTitle}" a la playlist "${playlist.name}"`
                 }
+                aria-pressed={isChecked}
               >
                 <span
-                  className={`${styles.checkbox}${isAdded ? ` ${styles.checkboxChecked}` : ''}`}
+                  className={`${styles.checkbox}${isChecked ? ` ${styles.checkboxChecked}` : ''}`}
                 >
-                  {isAdded && (
+                  {isChecked && (
                     <svg viewBox="0 0 24 24" fill="currentColor">
                       <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
                     </svg>
                   )}
                 </span>
                 <span className={styles.playlistName}>{playlist.name}</span>
-                {isAdded && <span className={styles.alreadyIn}>Ajoutee</span>}
-                {isAlreadyIn && !isAdded && (
-                  <span className={styles.alreadyIn}>Deja ajoutee</span>
-                )}
               </button>
             )
           })}
         </div>
 
         {errorMessage && (
-          <div style={{ color: 'var(--accent-red)', fontSize: 'var(--font-size-sm)', marginTop: 'var(--spacing-sm)' }}>
+          <div
+            style={{
+              color: 'var(--accent-red)',
+              fontSize: 'var(--font-size-sm)',
+              marginTop: 'var(--spacing-sm)',
+            }}
+          >
             {errorMessage}
           </div>
         )}
