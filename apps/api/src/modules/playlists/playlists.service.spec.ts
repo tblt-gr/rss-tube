@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ConflictException, NotFoundException } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
 import axiosLib from 'axios'
 import { PlaylistsService } from './playlists.service.js'
 
@@ -227,6 +228,22 @@ describe('PlaylistsService', () => {
 
       await expect(service.addVideo(1, 999)).rejects.toThrow(NotFoundException)
     })
+
+    it('should throw ConflictException if P2002 race condition occurs on create', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(makeVideo())
+      prisma.playlistItem.findUnique.mockResolvedValue(null)
+      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
+
+      const prismaError = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+        code: 'P2002',
+        clientVersion: '5.0.0',
+        meta: {},
+      })
+      prisma.playlistItem.create.mockRejectedValue(prismaError)
+
+      await expect(service.addVideo(1, 10)).rejects.toThrow(ConflictException)
+    })
   })
 
   describe('removeVideo', () => {
@@ -357,6 +374,23 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(null)
 
       await expect(service.addExternalVideo(999, youtubeUrl)).rejects.toThrow(NotFoundException)
+    })
+
+    it('should throw ConflictException if P2002 race condition occurs on create', async () => {
+      const existingVideo = makeVideo({ youtubeId })
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(existingVideo)
+      prisma.playlistItem.findUnique.mockResolvedValue(null)
+      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
+
+      const prismaError = new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+        code: 'P2002',
+        clientVersion: '5.0.0',
+        meta: {},
+      })
+      prisma.playlistItem.create.mockRejectedValue(prismaError)
+
+      await expect(service.addExternalVideo(1, youtubeUrl)).rejects.toThrow(ConflictException)
     })
   })
 
