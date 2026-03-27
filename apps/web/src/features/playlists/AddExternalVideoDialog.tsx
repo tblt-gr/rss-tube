@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAddExternalVideoToPlaylist } from '@/api/playlists'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
 import styles from './AddExternalVideoDialog.module.css'
 
@@ -17,6 +18,7 @@ export function AddExternalVideoDialog({
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState<PlaylistVideoResponse | null>(null)
   const { mutate, isPending, error } = useAddExternalVideoToPlaylist()
+  const dialogRef = useFocusTrap()
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -44,6 +46,7 @@ export function AddExternalVideoDialog({
   return (
     <div className={styles.overlay} onClick={onClose}>
       <form
+        ref={dialogRef as React.RefObject<HTMLFormElement>}
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
