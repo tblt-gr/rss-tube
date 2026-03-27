@@ -202,6 +202,14 @@ export class PlaylistsService implements OnModuleInit {
     })
   }
 
+  async findPlaylistsContainingVideo(videoId: number): Promise<number[]> {
+    const items = await this.prisma.playlistItem.findMany({
+      where: { videoId },
+      select: { playlistId: true },
+    })
+    return items.map((item) => item.playlistId)
+  }
+
   async addExternalVideo(playlistId: number, youtubeUrl: string): Promise<PlaylistVideoResponse> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
     if (!playlist) {

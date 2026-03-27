@@ -65,6 +65,15 @@
   background: transparent;
 }
 
+.playlistItemAlreadyIn {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.playlistItemAlreadyIn:hover {
+  background: transparent;
+}
+
 .checkbox {
   width: 18px;
   height: 18px;
