@@ -164,8 +164,17 @@
   align-items: center;
   padding: var(--spacing-sm) 0;
   border-radius: var(--border-radius-lg);
-  cursor: pointer;
   gap: var(--spacing-sm);
+}
+
+.videoPlayButton {
+  display: contents;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
 }
 
 .videoItem:hover {

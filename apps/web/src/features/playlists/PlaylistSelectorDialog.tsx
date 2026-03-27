@@ -1,5 +1,6 @@
-import { useMemo, useEffect, useRef, useState } from 'react'
+import { useMemo, useEffect, useState } from 'react'
 import { usePlaylists, useAddVideoToPlaylist, usePlaylistsContainingVideo } from '@/api/playlists'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 
@@ -21,7 +22,7 @@ export function PlaylistSelectorDialog({
   const [addedIds, setAddedIds] = useState<Set<number>>(new Set())
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
-  const dialogRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useFocusTrap()
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,7 +66,7 @@ export function PlaylistSelectorDialog({
   return (
     <div className={styles.overlay} onClick={onClose}>
       <div
-        ref={dialogRef}
+        ref={dialogRef as React.RefObject<HTMLDivElement>}
         className={styles.dialog}
         role="dialog"
         aria-modal="true"

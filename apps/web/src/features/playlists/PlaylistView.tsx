@@ -207,44 +207,45 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             )}
             <div className={styles.videoList}>
               {playlist.videos.map((item, index) => (
-                <div
-                  key={item.id}
-                  className={styles.videoItem}
-                  onClick={() => handlePlay(item.video)}
-                >
-                  <span className={styles.videoIndex}>{index + 1}</span>
-                  {item.video.thumbnailUrl ? (
-                    <img
-                      className={styles.videoThumbnail}
-                      src={item.video.thumbnailUrl}
-                      alt={item.video.title}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className={styles.videoThumbnail} />
-                  )}
-                  <div className={styles.videoInfo}>
-                    <div className={styles.videoTitle}>{item.video.title}</div>
-                    {item.video.channelYoutubeUrl ? (
-                      <a
-                        className={styles.videoChannel}
-                        href={item.video.channelYoutubeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {item.video.channelName}
-                      </a>
+                <div key={item.id} className={styles.videoItem}>
+                  <button
+                    className={styles.videoPlayButton}
+                    onClick={() => handlePlay(item.video)}
+                    aria-label={`Lire ${item.video.title}`}
+                  >
+                    <span className={styles.videoIndex}>{index + 1}</span>
+                    {item.video.thumbnailUrl ? (
+                      <img
+                        className={styles.videoThumbnail}
+                        src={item.video.thumbnailUrl}
+                        alt={item.video.title}
+                        loading="lazy"
+                      />
                     ) : (
-                      <span className={styles.videoChannel}>{item.video.channelName}</span>
+                      <div className={styles.videoThumbnail} />
                     )}
-                  </div>
+                    <div className={styles.videoInfo}>
+                      <div className={styles.videoTitle}>{item.video.title}</div>
+                      {item.video.channelYoutubeUrl ? (
+                        <a
+                          className={styles.videoChannel}
+                          href={item.video.channelYoutubeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {item.video.channelName}
+                        </a>
+                      ) : (
+                        <span className={styles.videoChannel}>{item.video.channelName}</span>
+                      )}
+                    </div>
+                  </button>
                   <div className={styles.videoActions}>
                     <button
                       className={styles.videoMenuButton}
                       aria-label={`Options pour ${item.video.title}`}
                       onClick={(e) => {
-                        e.stopPropagation()
                         handleContextMenu(item.video, e.currentTarget)
                       }}
                     >
