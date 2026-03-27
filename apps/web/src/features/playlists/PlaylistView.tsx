@@ -1,12 +1,16 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlaylist, useRemoveVideoFromPlaylist } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/playerStore'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
+import { PlaylistDialog } from '../playlist/PlaylistDialog'
+import { DeletePlaylistDialog } from '../playlist/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './PlaylistSelectorDialog'
 import styles from './PlaylistView.module.css'
+
+const WATCH_LATER_NAME = 'À regarder plus tard'
 
 interface MenuState {
   video: Video
@@ -25,7 +29,24 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const play = usePlayerStore((s) => s.play)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
+  const [showMenu, setShowMenu] = useState(false)
+  const [showRename, setShowRename] = useState(false)
+  const [showDelete, setShowDelete] = useState(false)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const menuWrapperRef = useRef<HTMLDivElement>(null)
+
+  const isWatchLater = playlist?.name === WATCH_LATER_NAME
+
+  useEffect(() => {
+    if (!showMenu) return
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuWrapperRef.current && !menuWrapperRef.current.contains(e.target as Node)) {
+        setShowMenu(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showMenu])
 
   const handlePlay = useCallback(
     (video: Video) => play(video),
@@ -112,14 +133,68 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 Tout lire
               </button>
               <button
-                className={styles.actionButton}
-                onClick={() => setShowAddExternal(true)}
-                aria-label="Ajouter une video"
+                className={styles.iconButton}
+                aria-label="Lecture aléatoire"
+                disabled
+                title="Bientôt disponible"
               >
                 <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z" />
+                  <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41ZM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5Zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13Z" />
                 </svg>
-                Ajouter
+              </button>
+              <div className={styles.menuWrapper} ref={menuWrapperRef}>
+                <button
+                  className={styles.iconButton}
+                  aria-label="Options"
+                  onClick={() => setShowMenu((prev) => !prev)}
+                  aria-expanded={showMenu}
+                  aria-haspopup="menu"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z" />
+                  </svg>
+                </button>
+                {showMenu && (
+                  <div className={styles.contextMenu} role="menu">
+                    <button
+                      className={styles.contextMenuItem}
+                      role="menuitem"
+                      onClick={() => {
+                        setShowMenu(false)
+                        setShowAddExternal(true)
+                      }}
+                    >
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z" />
+                      </svg>
+                      Ajouter une video
+                    </button>
+                    {!isWatchLater && (
+                      <button
+                        className={styles.contextMenuItem}
+                        role="menuitem"
+                        onClick={() => {
+                          setShowMenu(false)
+                          setShowDelete(true)
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z" />
+                        </svg>
+                        Supprimer la playlist
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button
+                className={styles.iconButton}
+                aria-label="Renommer la playlist"
+                onClick={() => setShowRename(true)}
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82Z" />
+                </svg>
               </button>
             </div>
           </div>
@@ -194,6 +269,19 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           videoId={saveToPlaylistVideo.id}
           videoTitle={saveToPlaylistVideo.title}
           onClose={() => setSaveToPlaylistVideo(null)}
+        />
+      )}
+
+      {showRename && playlist && (
+        <PlaylistDialog
+          playlist={{ id: playlist.id, name: playlist.name }}
+          onClose={() => setShowRename(false)}
+        />
+      )}
+      {showDelete && playlist && (
+        <DeletePlaylistDialog
+          playlist={{ id: playlist.id, name: playlist.name }}
+          onClose={() => setShowDelete(false)}
         />
       )}
     </div>
