@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ConflictException, NotFoundException } from '@nestjs/common'
+import axiosLib from 'axios'
 import { PlaylistsService } from './playlists.service.js'
+
+vi.mock('axios')
+const mockedAxios = axiosLib as unknown as { get: ReturnType<typeof vi.fn> }
 
 function createMockPrisma() {
   return {
@@ -239,6 +243,120 @@ describe('PlaylistsService', () => {
       prisma.playlistItem.findUnique.mockResolvedValue(null)
 
       await expect(service.removeVideo(1, 10)).rejects.toThrow(NotFoundException)
+    })
+  })
+
+  describe('update', () => {
+    it('should rename a playlist successfully', async () => {
+      const existing = makePlaylist({ name: 'Old Name' })
+      const updated = {
+        ...existing,
+        name: 'New Name',
+        _count: { items: 0 },
+      }
+      prisma.playlist.findUnique.mockResolvedValue(existing)
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.playlist.update.mockResolvedValue(updated)
+
+      const result = await service.update(1, { name: 'New Name' })
+
+      expect(result.name).toBe('New Name')
+      expect(prisma.playlist.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { name: 'New Name' },
+        include: { _count: { select: { items: true } } },
+      })
+    })
+
+    it('should throw ConflictException when new name already exists on another playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ name: 'Old Name' }))
+      prisma.playlist.findFirst.mockResolvedValue(makePlaylist({ id: 2, name: 'New Name' }))
+
+      await expect(service.update(1, { name: 'New Name' })).rejects.toThrow(ConflictException)
+    })
+
+    it('should throw NotFoundException when playlist does not exist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await expect(service.update(999, { name: 'Whatever' })).rejects.toThrow(NotFoundException)
+    })
+  })
+
+  describe('addExternalVideo', () => {
+    const youtubeUrl = 'https://www.youtube.com/watch?v=abc12345678'
+    const youtubeId = 'abc12345678'
+
+    function makeRssXml() {
+      return `<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
+        <entry>
+          <title>External Video</title>
+          <published>2024-03-01T00:00:00Z</published>
+          <yt:channelId>UCtest123</yt:channelId>
+          <author><name>Test Author</name></author>
+          <media:group><media:description>A description</media:description></media:group>
+        </entry>
+      </feed>`
+    }
+
+    it('should create channel and video then add to playlist when video not in DB', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(null)
+      mockedAxios.get = vi.fn().mockResolvedValue({ data: makeRssXml() })
+      prisma.channel.findFirst.mockResolvedValue(null)
+      prisma.channel.create.mockResolvedValue({ id: 5, name: 'Test Author', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123' })
+      prisma.video.create.mockResolvedValue(makeVideo({ youtubeId, isHidden: true, channel: { name: 'Test Author', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123' } }))
+      prisma.playlistItem.findUnique.mockResolvedValue(null)
+      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
+      prisma.playlistItem.create.mockResolvedValue({
+        id: 1,
+        playlistId: 1,
+        videoId: 10,
+        position: 0,
+        addedAt: new Date('2024-01-02'),
+      })
+
+      const result = await service.addExternalVideo(1, youtubeUrl)
+
+      expect(prisma.channel.create).toHaveBeenCalled()
+      expect(prisma.video.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ youtubeId, isHidden: true }) }),
+      )
+      expect(result.playlistItem.position).toBe(0)
+    })
+
+    it('should reuse existing video if already in DB', async () => {
+      const existingVideo = makeVideo({ youtubeId })
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(existingVideo)
+      prisma.playlistItem.findUnique.mockResolvedValue(null)
+      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: 2 } })
+      prisma.playlistItem.create.mockResolvedValue({
+        id: 2,
+        playlistId: 1,
+        videoId: 10,
+        position: 3,
+        addedAt: new Date('2024-01-02'),
+      })
+
+      const result = await service.addExternalVideo(1, youtubeUrl)
+
+      expect(prisma.video.create).not.toHaveBeenCalled()
+      expect(result.playlistItem.position).toBe(3)
+    })
+
+    it('should throw ConflictException when video is already in this playlist', async () => {
+      const existingVideo = makeVideo({ youtubeId })
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(existingVideo)
+      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1 })
+
+      await expect(service.addExternalVideo(1, youtubeUrl)).rejects.toThrow(ConflictException)
+    })
+
+    it('should throw NotFoundException when playlist does not exist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await expect(service.addExternalVideo(999, youtubeUrl)).rejects.toThrow(NotFoundException)
     })
   })
 
