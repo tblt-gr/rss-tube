@@ -236,7 +236,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                         {item.video.channelName}
                       </a>
                     ) : (
-                      <div className={styles.videoChannel}>{item.video.channelName}</div>
+                      <span className={styles.videoChannel}>{item.video.channelName}</span>
                     )}
                   </div>
                   <div className={styles.videoActions}>
