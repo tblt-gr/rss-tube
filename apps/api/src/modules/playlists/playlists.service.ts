@@ -1,81 +1,99 @@
 import {
-  BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
-  OnModuleInit,
+  type OnModuleInit,
 } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import { Prisma } from '@prisma/client'
+import axios from 'axios'
+import { XMLParser } from 'fast-xml-parser'
 import type {
-  CreatePlaylistDto,
   Playlist,
+  PlaylistWithVideos,
+  CreatePlaylistDto,
   UpdatePlaylistDto,
+  PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema.js'
 import type { Video } from '@shared/schemas/video.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 
+const YOUTUBE_VIDEO_ID_REGEX =
+  /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
+const RAW_VIDEO_ID_REGEX = /^[\w-]{11}$/
 const WATCH_LATER_NAME = 'À regarder plus tard'
 
 @Injectable()
 export class PlaylistsService implements OnModuleInit {
   private readonly logger = new Logger(PlaylistsService.name)
+  private readonly xmlParser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '@_',
+  })
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
+  ) {}
 
   async onModuleInit() {
     const existing = await this.prisma.playlist.findFirst({
-      where: { isDefault: true },
+      where: { name: WATCH_LATER_NAME },
     })
     if (!existing) {
-      await this.prisma.playlist.create({
-        data: { name: WATCH_LATER_NAME, isDefault: true },
-      })
-      this.logger.log('Default "Watch Later" playlist created')
+      await this.prisma.playlist.create({ data: { name: WATCH_LATER_NAME } })
+      this.logger.log(`Default playlist "${WATCH_LATER_NAME}" created`)
     }
   }
 
   async create(dto: CreatePlaylistDto): Promise<Playlist> {
-    const existing = await this.prisma.playlist.findUnique({ where: { name: dto.name } })
+    const existing = await this.prisma.playlist.findFirst({
+      where: { name: dto.name },
+    })
     if (existing) {
-      throw new BadRequestException('A playlist with this name already exists')
+      throw new ConflictException('Playlist name already exists')
     }
+
     const playlist = await this.prisma.playlist.create({
       data: { name: dto.name },
-      include: { items: { select: { video: { select: { thumbnailUrl: true } } }, take: 1 } },
+      include: { items: true },
     })
     return this.toDto(playlist)
   }
 
   async findAll(): Promise<Playlist[]> {
     const playlists = await this.prisma.playlist.findMany({
-      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
-      include: {
-        _count: { select: { items: true } },
-        items: {
-          select: { video: { select: { thumbnailUrl: true } } },
-          orderBy: { position: 'asc' },
-          take: 1,
-        },
-      },
+      orderBy: { createdAt: 'asc' },
+      include: { _count: { select: { items: true } } },
     })
-    return playlists.map((p) => this.toDto(p))
+    return playlists.map((p) => ({
+      id: p.id,
+      name: p.name,
+      createdAt: p.createdAt.toISOString(),
+      updatedAt: p.updatedAt.toISOString(),
+      videoCount: p._count.items,
+    }))
   }
 
-  async findOne(id: number): Promise<Playlist> {
+  async findOne(id: number): Promise<PlaylistWithVideos> {
     const playlist = await this.prisma.playlist.findUnique({
       where: { id },
       include: {
-        _count: { select: { items: true } },
         items: {
-          select: { video: { select: { thumbnailUrl: true } } },
           orderBy: { position: 'asc' },
-          take: 1,
+          include: {
+            video: {
+              include: { channel: { select: { name: true, rssUrl: true } } },
+            },
+          },
         },
       },
     })
     if (!playlist) {
       throw new NotFoundException(`Playlist with id ${id} not found`)
     }
-    return this.toDto(playlist)
+    return this.toDetailDto(playlist)
   }
 
   async update(id: number, dto: UpdatePlaylistDto): Promise<Playlist> {
@@ -83,59 +101,28 @@ export class PlaylistsService implements OnModuleInit {
     if (!playlist) {
       throw new NotFoundException(`Playlist with id ${id} not found`)
     }
-    if (dto.name && dto.name !== playlist.name) {
-      const duplicate = await this.prisma.playlist.findUnique({ where: { name: dto.name } })
-      if (duplicate) {
-        throw new BadRequestException('A playlist with this name already exists')
+
+    if (dto.name !== playlist.name) {
+      const existing = await this.prisma.playlist.findFirst({
+        where: { name: dto.name, id: { not: id } },
+      })
+      if (existing) {
+        throw new ConflictException('Playlist name already exists')
       }
     }
+
     const updated = await this.prisma.playlist.update({
       where: { id },
       data: { name: dto.name },
-      include: {
-        _count: { select: { items: true } },
-        items: {
-          select: { video: { select: { thumbnailUrl: true } } },
-          orderBy: { position: 'asc' },
-          take: 1,
-        },
-      },
+      include: { _count: { select: { items: true } } },
     })
-    return this.toDto(updated)
-  }
-
-  async findItems(id: number): Promise<Video[]> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id } })
-    if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${id} not found`)
+    return {
+      id: updated.id,
+      name: updated.name,
+      createdAt: updated.createdAt.toISOString(),
+      updatedAt: updated.updatedAt.toISOString(),
+      videoCount: updated._count.items,
     }
-    const items = await this.prisma.playlistItem.findMany({
-      where: { playlistId: id },
-      orderBy: { position: 'asc' },
-      include: {
-        video: {
-          include: { channel: true },
-        },
-      },
-    })
-    return items.map((item) => ({
-      id: item.video.id,
-      youtubeId: item.video.youtubeId,
-      channelId: item.video.channelId,
-      channelName: item.video.channel.name,
-      channelYoutubeUrl: null,
-      title: item.video.title,
-      description: item.video.description,
-      thumbnailUrl: item.video.thumbnailUrl,
-      publishedAt: item.video.publishedAt.toISOString(),
-      duration: item.video.duration,
-      isHidden: item.video.isHidden,
-      isShort: item.video.isShort,
-      isLive: item.video.isLive,
-      watchedAt: item.video.watchedAt?.toISOString() ?? null,
-      savedPosition: item.video.savedPosition,
-      createdAt: item.video.createdAt.toISOString(),
-    }))
   }
 
   async remove(id: number): Promise<void> {
@@ -143,31 +130,428 @@ export class PlaylistsService implements OnModuleInit {
     if (!playlist) {
       throw new NotFoundException(`Playlist with id ${id} not found`)
     }
-    if (playlist.isDefault) {
-      throw new BadRequestException('Cannot delete the default playlist')
-    }
     await this.prisma.playlist.delete({ where: { id } })
   }
 
-  private toDto(
-    playlist: {
-      id: number
-      name: string
-      isDefault: boolean
-      createdAt: Date
-      updatedAt: Date
-      _count?: { items: number }
-      items?: { video: { thumbnailUrl: string | null } }[]
-    },
-  ): Playlist {
+  async addVideo(playlistId: number, videoId: number): Promise<PlaylistVideoResponse> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+    if (!playlist) {
+      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    }
+
+    const video = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      include: { channel: { select: { name: true, rssUrl: true } } },
+    })
+    if (!video) {
+      throw new NotFoundException(`Video with id ${videoId} not found`)
+    }
+
+    const existing = await this.prisma.playlistItem.findUnique({
+      where: { playlistId_videoId: { playlistId, videoId } },
+    })
+    if (existing) {
+      throw new ConflictException('Video is already in this playlist')
+    }
+
+    const maxPosition = await this.prisma.playlistItem.aggregate({
+      where: { playlistId },
+      _max: { position: true },
+    })
+    const nextPosition = (maxPosition._max.position ?? -1) + 1
+
+    let item
+    try {
+      item = await this.prisma.playlistItem.create({
+        data: {
+          playlistId,
+          videoId,
+          position: nextPosition,
+        },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Video is already in this playlist')
+      }
+      throw error
+    }
+
+    return {
+      playlistItem: {
+        id: item.id,
+        playlistId: item.playlistId,
+        videoId: item.videoId,
+        position: item.position,
+        addedAt: item.addedAt.toISOString(),
+      },
+      video: this.videoToDto(video),
+    }
+  }
+
+  async removeVideo(playlistId: number, videoId: number): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+    if (!playlist) {
+      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    }
+
+    const item = await this.prisma.playlistItem.findUnique({
+      where: { playlistId_videoId: { playlistId, videoId } },
+    })
+    if (!item) {
+      throw new NotFoundException('Video is not in this playlist')
+    }
+
+    await this.prisma.playlistItem.delete({
+      where: { id: item.id },
+    })
+  }
+
+  async findPlaylistsContainingVideo(videoId: number): Promise<number[]> {
+    const items = await this.prisma.playlistItem.findMany({
+      where: { videoId },
+      select: { playlistId: true },
+    })
+    return items.map((item) => item.playlistId)
+  }
+
+  async addExternalVideo(playlistId: number, youtubeUrl: string): Promise<PlaylistVideoResponse> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+    if (!playlist) {
+      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    }
+
+    const youtubeId = this.extractVideoId(youtubeUrl)
+    if (!youtubeId) {
+      throw new NotFoundException('Could not extract a valid YouTube video ID from the provided URL')
+    }
+
+    // Check if the video already exists in the DB
+    let video = await this.prisma.video.findUnique({
+      where: { youtubeId },
+      include: { channel: { select: { name: true, rssUrl: true } } },
+    })
+
+    if (!video) {
+      // Fetch metadata from YouTube oEmbed + RSS
+      const metadata = await this.fetchVideoMetadata(youtubeId)
+
+      // Find or create a placeholder channel for external videos
+      const channelRssUrl = metadata.channelYoutubeId
+        ? `https://www.youtube.com/feeds/videos.xml?channel_id=${metadata.channelYoutubeId}`
+        : `external:video:${youtubeId}`
+
+      let channel = await this.prisma.channel.findFirst({
+        where: { rssUrl: channelRssUrl },
+      })
+
+      if (!channel) {
+        channel = await this.prisma.channel.create({
+          data: {
+            name: metadata.authorName,
+            rssUrl: channelRssUrl,
+            muted: true,
+          },
+        })
+      }
+
+      video = await this.prisma.video.create({
+        data: {
+          youtubeId,
+          channelId: channel.id,
+          title: metadata.title,
+          description: metadata.description,
+          thumbnailUrl: metadata.thumbnailUrl,
+          publishedAt: metadata.publishedAt,
+          isHidden: true,
+        },
+        include: { channel: { select: { name: true, rssUrl: true } } },
+      })
+    }
+
+    // Check if already in this playlist
+    const existing = await this.prisma.playlistItem.findUnique({
+      where: { playlistId_videoId: { playlistId, videoId: video.id } },
+    })
+    if (existing) {
+      throw new ConflictException('Video is already in this playlist')
+    }
+
+    const maxPosition = await this.prisma.playlistItem.aggregate({
+      where: { playlistId },
+      _max: { position: true },
+    })
+    const nextPosition = (maxPosition._max.position ?? -1) + 1
+
+    let item
+    try {
+      item = await this.prisma.playlistItem.create({
+        data: {
+          playlistId,
+          videoId: video.id,
+          position: nextPosition,
+        },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Video is already in this playlist')
+      }
+      throw error
+    }
+
+    return {
+      playlistItem: {
+        id: item.id,
+        playlistId: item.playlistId,
+        videoId: item.videoId,
+        position: item.position,
+        addedAt: item.addedAt.toISOString(),
+      },
+      video: this.videoToDto(video),
+    }
+  }
+
+  private extractVideoId(input: string): string | null {
+    const trimmed = input.trim()
+
+    const urlMatch = trimmed.match(YOUTUBE_VIDEO_ID_REGEX)
+    if (urlMatch) {
+      return urlMatch[1]
+    }
+
+    if (RAW_VIDEO_ID_REGEX.test(trimmed)) {
+      return trimmed
+    }
+
+    return null
+  }
+
+  private async fetchVideoMetadata(youtubeId: string): Promise<{
+    title: string
+    description: string | null
+    thumbnailUrl: string
+    publishedAt: Date
+    authorName: string
+    channelYoutubeId: string
+  }> {
+    // 1. YouTube Data API v3 (primary, if API key is configured)
+    const apiKey = this.configService.get<string>('GOOGLE_API_KEY')
+    if (apiKey) {
+      try {
+        const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet&key=${apiKey}`
+        const response = await axios.get<{
+          items: Array<{
+            snippet: {
+              title: string
+              description: string
+              channelId: string
+              channelTitle: string
+              publishedAt: string
+              thumbnails: {
+                medium?: { url: string }
+                high?: { url: string }
+              }
+            }
+          }>
+        }>(dataApiUrl, { timeout: 10_000, maxRedirects: 0, responseType: 'json' })
+
+        const item = response.data.items?.[0]
+        if (!item) {
+          throw new Error('No items returned from YouTube Data API')
+        }
+
+        const { snippet } = item
+        const thumbnailUrl =
+          snippet.thumbnails.medium?.url ??
+          snippet.thumbnails.high?.url ??
+          `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
+
+        return {
+          title: snippet.title,
+          description: snippet.description || null,
+          thumbnailUrl,
+          publishedAt: new Date(snippet.publishedAt),
+          authorName: snippet.channelTitle,
+          channelYoutubeId: snippet.channelId,
+        }
+      } catch (err) {
+        this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
+      }
+    }
+
+    // 2. RSS fallback
+    try {
+      // Try fetching from YouTube RSS (single video page embed)
+      const rssUrl = `https://www.youtube.com/feeds/videos.xml?video_id=${youtubeId}`
+      const response = await axios.get<string>(rssUrl, {
+        timeout: 15_000,
+        maxRedirects: 0,
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'application/xml, text/xml, */*',
+        },
+      })
+
+      const parsed = this.xmlParser.parse(response.data)
+      const feed = parsed?.feed
+      const entry = Array.isArray(feed?.entry) ? feed.entry[0] : feed?.entry
+
+      if (entry) {
+        const title = entry['title'] as string
+        const published = entry['published'] as string
+        const authorObj = entry['author'] as Record<string, unknown> | undefined
+        const authorName = (authorObj?.name as string) ?? 'Unknown'
+        const channelYoutubeId = (entry['yt:channelId'] as string) ?? ''
+        const mediaGroup = entry['media:group'] as Record<string, unknown> | undefined
+        const description = (mediaGroup?.['media:description'] as string) || null
+
+        return {
+          title,
+          description,
+          thumbnailUrl: `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`,
+          publishedAt: new Date(published),
+          authorName,
+          channelYoutubeId,
+        }
+      }
+    } catch (err) {
+      this.logger.warn(`Failed to fetch RSS metadata for video ${youtubeId}: ${err}`)
+    }
+
+    // 3. oEmbed final fallback
+    try {
+      const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${youtubeId}&format=json`
+      const response = await axios.get<{
+        title: string
+        author_name: string
+        author_url: string
+      }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 })
+
+      const channelMatch = response.data.author_url?.match(/\/channel\/(UC[\w-]+)/)
+      const channelYoutubeId = channelMatch ? channelMatch[1] : ''
+
+      return {
+        title: response.data.title,
+        description: null,
+        thumbnailUrl: `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`,
+        publishedAt: new Date(),
+        authorName: response.data.author_name,
+        channelYoutubeId,
+      }
+    } catch (err) {
+      this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
+    }
+
+    throw new NotFoundException(`Could not fetch metadata for YouTube video: ${youtubeId}`)
+  }
+
+  private toDto(playlist: {
+    id: number
+    name: string
+    createdAt: Date
+    updatedAt: Date
+    items: { id: number }[]
+  }): Playlist {
     return {
       id: playlist.id,
       name: playlist.name,
-      isDefault: playlist.isDefault,
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),
-      videoCount: playlist._count?.items ?? 0,
-      thumbnailUrl: playlist.items?.[0]?.video.thumbnailUrl ?? null,
+      videoCount: playlist.items.length,
+    }
+  }
+
+  private toDetailDto(playlist: {
+    id: number
+    name: string
+    createdAt: Date
+    updatedAt: Date
+    items: {
+      id: number
+      playlistId: number
+      videoId: number
+      position: number
+      addedAt: Date
+      video: {
+        id: number
+        youtubeId: string
+        channelId: number
+        title: string
+        description: string | null
+        thumbnailUrl: string | null
+        publishedAt: Date
+        duration: number | null
+        isHidden: boolean
+        isShort: boolean
+        isLive: boolean
+        watchedAt: Date | null
+        savedPosition: number | null
+        createdAt: Date
+        channel: { name: string; rssUrl: string }
+      }
+    }[]
+  }): PlaylistWithVideos {
+    return {
+      id: playlist.id,
+      name: playlist.name,
+      createdAt: playlist.createdAt.toISOString(),
+      updatedAt: playlist.updatedAt.toISOString(),
+      videoCount: playlist.items.length,
+      videos: playlist.items.map((item) => ({
+        id: item.id,
+        playlistId: item.playlistId,
+        videoId: item.videoId,
+        position: item.position,
+        addedAt: item.addedAt.toISOString(),
+        video: this.videoToDto(item.video),
+      })),
+    }
+  }
+
+  private videoToDto(video: {
+    id: number
+    youtubeId: string
+    channelId: number
+    title: string
+    description: string | null
+    thumbnailUrl: string | null
+    publishedAt: Date
+    duration: number | null
+    isHidden: boolean
+    isShort: boolean
+    isLive: boolean
+    watchedAt: Date | null
+    savedPosition: number | null
+    createdAt: Date
+    channel: { name: string; rssUrl: string }
+  }): Video {
+    return {
+      id: video.id,
+      youtubeId: video.youtubeId,
+      channelId: video.channelId,
+      channelName: video.channel.name,
+      channelYoutubeUrl: this.extractChannelUrl(video.channel.rssUrl),
+      title: video.title,
+      description: video.description,
+      thumbnailUrl: video.thumbnailUrl,
+      publishedAt: video.publishedAt.toISOString(),
+      duration: video.duration,
+      isHidden: video.isHidden,
+      isShort: video.isShort,
+      isLive: video.isLive,
+      watchedAt: video.watchedAt?.toISOString() ?? null,
+      savedPosition: video.savedPosition,
+      createdAt: video.createdAt.toISOString(),
+    }
+  }
+
+  private extractChannelUrl(rssUrl: string): string | null {
+    try {
+      const url = new URL(rssUrl)
+      const channelId = url.searchParams.get('channel_id')
+      return channelId ? `https://www.youtube.com/channel/${channelId}` : null
+    } catch {
+      return null
     }
   }
 }

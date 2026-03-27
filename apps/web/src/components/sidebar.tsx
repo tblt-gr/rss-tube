@@ -35,16 +35,16 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
   const hasMoreChannels = channels.length > INITIAL_VISIBLE_CHANNELS
   const hasMorePlaylists = playlists.length > INITIAL_VISIBLE_PLAYLISTS
 
+  const isHome = location.pathname === '/'
+
   function getInitial(name: string) {
     return name.charAt(0).toUpperCase()
   }
 
-  const isHome = location.pathname === '/'
-
   return (
     <nav
       className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}`}
-      aria-label="Menu latéral"
+      aria-label="Menu lateral"
     >
       {/* Abonnements link */}
       <button
@@ -61,8 +61,8 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
 
       <div className={styles.separator} />
 
-      {/* Bibliothèque */}
-      <div className={styles.sectionTitle}>Bibliothèque</div>
+      {/* Bibliotheque */}
+      <div className={styles.sectionTitle}>Bibliotheque</div>
       <div
         className={!showAllPlaylists ? styles.collapsibleClosed : undefined}
         style={
@@ -72,15 +72,15 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
         }
       >
         {visiblePlaylists.map((playlist) => {
-          const isActive = location.pathname === `/playlist/${playlist.id}`
+          const isActive = location.pathname === `/playlists/${playlist.id}`
           return (
             <button
               key={playlist.id}
               className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
-              onClick={() => navigate(`/playlist/${playlist.id}`)}
+              onClick={() => navigate(`/playlists/${playlist.id}`)}
             >
               <span className={styles.iconLeft}>
-                <svg viewBox="0 0 24 24">
+                <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z" />
                 </svg>
               </span>
@@ -121,7 +121,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
 
       <div className={styles.separator} />
 
-      {/* Abonnements (chaînes) */}
+      {/* Abonnements (chaines) */}
       <div className={styles.sectionTitle}>Abonnements</div>
       <div
         className={!showAllChannels ? styles.collapsibleClosed : undefined}
@@ -164,7 +164,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
           </svg>
         </span>
         <span className={`${styles.itemName} ${styles.secondaryText}`}>
-          Ajouter une chaîne
+          Ajouter une chaine
         </span>
       </button>
 

@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react'
+import { useCreatePlaylist } from '@/api/playlists'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
+import styles from './CreatePlaylistDialog.module.css'
+
+interface CreatePlaylistDialogProps {
+  onClose: () => void
+}
+
+export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
+  const [name, setName] = useState('')
+  const { mutate, isPending, error } = useCreatePlaylist()
+  const dialogRef = useFocusTrap()
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!name.trim()) return
+    mutate(
+      { name: name.trim() },
+      {
+        onSuccess: () => onClose(),
+      },
+    )
+  }
+
+  return (
+    <div className={styles.overlay} onClick={onClose}>
+      <form
+        ref={dialogRef as React.RefObject<HTMLFormElement>}
+        className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Creer une playlist"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={handleSubmit}
+      >
+        <div className={styles.title}>Nouvelle playlist</div>
+        <label className={styles.label} htmlFor="playlist-name">
+          Nom
+        </label>
+        <input
+          id="playlist-name"
+          className={styles.input}
+          type="text"
+          placeholder="Nom de la playlist"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoFocus
+        />
+        {error && <div className={styles.error}>{error.message}</div>}
+        <div className={styles.actions}>
+          <button type="button" className={styles.cancelButton} onClick={onClose}>
+            Annuler
+          </button>
+          <button
+            type="submit"
+            className={styles.submitButton}
+            disabled={!name.trim() || isPending}
+          >
+            {isPending ? 'Creation...' : 'Creer'}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}
