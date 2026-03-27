@@ -63,7 +63,7 @@ export function VideoCard({
 
         {/* Save to Playlist */}
         <button
-          className={`${styles.hoverButton} ${styles.queueButton}`}
+          className={`${styles.hoverButton} ${styles.saveToPlaylistButton}`}
           title="Enregistrer dans une playlist"
           onClick={(e) => stopAndCall(e, onSaveToPlaylist)}
         >
