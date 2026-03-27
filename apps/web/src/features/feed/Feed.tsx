@@ -66,15 +66,6 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
         {
           icon: (
             <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Zm14 0v-3h-2v3h-3v2h3v3h2v-3h3v-2h-3Z" />
-            </svg>
-          ),
-          label: 'Ajouter a la file d\'attente',
-          onClick: () => {},
-        },
-        {
-          icon: (
-            <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7Z" />
             </svg>
           ),
@@ -117,6 +108,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}
+            onSaveToPlaylist={handleSaveToPlaylist}
             onContextMenu={handleContextMenu}
           />
           <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
