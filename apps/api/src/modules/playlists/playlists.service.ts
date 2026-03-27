@@ -378,7 +378,7 @@ export class PlaylistsService implements OnModuleInit {
       }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 })
 
       const channelMatch = response.data.author_url?.match(/\/channel\/(UC[\w-]+)/)
-      const channelYoutubeId = channelMatch ? channelMatch[1] : 'UCunknown'
+      const channelYoutubeId = channelMatch ? channelMatch[1] : ''
 
       return {
         title: response.data.title,
