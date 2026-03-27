@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PlaylistSelectorDialog } from './PlaylistSelectorDialog'
 
@@ -10,6 +10,8 @@ const mockPlaylists = [
 ]
 
 const mockAddVideo = vi.fn()
+const mockRemoveVideo = vi.fn()
+const mockUsePlaylistsContainingVideo = vi.fn()
 
 vi.mock('@/api/playlists', () => ({
   usePlaylists: () => ({
@@ -21,6 +23,11 @@ vi.mock('@/api/playlists', () => ({
     mutate: mockAddVideo,
     isPending: false,
   }),
+  useRemoveVideoFromPlaylist: () => ({
+    mutate: mockRemoveVideo,
+    isPending: false,
+  }),
+  usePlaylistsContainingVideo: (videoId: number) => mockUsePlaylistsContainingVideo(videoId),
   useCreatePlaylist: () => ({
     mutate: vi.fn(),
     isPending: false,
@@ -38,6 +45,10 @@ function renderWithProviders(ui: React.ReactElement) {
 }
 
 describe('PlaylistSelectorDialog', () => {
+  beforeEach(() => {
+    mockUsePlaylistsContainingVideo.mockReturnValue({ data: [], isSuccess: true })
+  })
+
   it('renders the dialog title and playlists', () => {
     renderWithProviders(
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
@@ -48,7 +59,7 @@ describe('PlaylistSelectorDialog', () => {
     expect(screen.getByText('Favorites')).toBeInTheDocument()
   })
 
-  it('calls addVideo when a playlist is clicked', async () => {
+  it('calls addVideo when clicking an unchecked playlist', async () => {
     const user = userEvent.setup()
     renderWithProviders(
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
@@ -58,6 +69,22 @@ describe('PlaylistSelectorDialog', () => {
     await user.click(watchLaterItem)
 
     expect(mockAddVideo).toHaveBeenCalledWith(
+      { playlistId: 1, videoId: 10 },
+      expect.any(Object),
+    )
+  })
+
+  it('calls removeVideo when clicking a playlist the video is already in', async () => {
+    mockUsePlaylistsContainingVideo.mockReturnValue({ data: [1], isSuccess: true })
+    const user = userEvent.setup()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    const watchLaterItem = screen.getByText('Watch Later').closest('button')!
+    await user.click(watchLaterItem)
+
+    expect(mockRemoveVideo).toHaveBeenCalledWith(
       { playlistId: 1, videoId: 10 },
       expect.any(Object),
     )
