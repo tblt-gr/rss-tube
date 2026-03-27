@@ -225,7 +225,19 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   )}
                   <div className={styles.videoInfo}>
                     <div className={styles.videoTitle}>{item.video.title}</div>
-                    <div className={styles.videoChannel}>{item.video.channelName}</div>
+                    {item.video.channelYoutubeUrl ? (
+                      <a
+                        className={styles.videoChannel}
+                        href={item.video.channelYoutubeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {item.video.channelName}
+                      </a>
+                    ) : (
+                      <div className={styles.videoChannel}>{item.video.channelName}</div>
+                    )}
                   </div>
                   <div className={styles.videoActions}>
                     <button
