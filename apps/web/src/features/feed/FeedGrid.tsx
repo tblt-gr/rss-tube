@@ -7,7 +7,7 @@ interface FeedGridProps {
   onPlay: (video: Video) => void
   onHide?: (video: Video) => void
   onWatchLater?: (video: Video) => void
-  onAddToQueue?: (video: Video) => void
+  onSaveToPlaylist?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   activeVideoId?: number | null
 }
@@ -17,7 +17,7 @@ export function FeedGrid({
   onPlay,
   onHide,
   onWatchLater,
-  onAddToQueue,
+  onSaveToPlaylist,
   onContextMenu,
   activeVideoId,
 }: FeedGridProps) {
@@ -30,7 +30,7 @@ export function FeedGrid({
           onPlay={onPlay}
           onHide={onHide}
           onWatchLater={onWatchLater}
-          onAddToQueue={onAddToQueue}
+          onSaveToPlaylist={onSaveToPlaylist}
           onContextMenu={onContextMenu}
           menuOpen={video.id === activeVideoId}
         />

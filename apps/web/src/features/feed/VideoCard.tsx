@@ -7,7 +7,7 @@ interface VideoCardProps {
   onPlay: (video: Video) => void
   onHide?: (video: Video) => void
   onWatchLater?: (video: Video) => void
-  onAddToQueue?: (video: Video) => void
+  onSaveToPlaylist?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   menuOpen?: boolean
 }
@@ -17,7 +17,7 @@ export function VideoCard({
   onPlay,
   onHide,
   onWatchLater,
-  onAddToQueue,
+  onSaveToPlaylist,
   onContextMenu,
   menuOpen,
 }: VideoCardProps) {
@@ -61,14 +61,14 @@ export function VideoCard({
           </svg>
         </button>
 
-        {/* Add to Queue */}
+        {/* Save to Playlist */}
         <button
           className={`${styles.hoverButton} ${styles.queueButton}`}
-          title="Ajouter à la file d'attente"
-          onClick={(e) => stopAndCall(e, onAddToQueue)}
+          title="Enregistrer dans une playlist"
+          onClick={(e) => stopAndCall(e, onSaveToPlaylist)}
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Zm14 0v-3h-2v3h-3v2h3v3h2v-3h3v-2h-3Z" />
+            <path d="M14 10H2v2h12v-2Zm0-4H2v2h12V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM2 16h8v-2H2v2Z" />
           </svg>
         </button>
       </div>
