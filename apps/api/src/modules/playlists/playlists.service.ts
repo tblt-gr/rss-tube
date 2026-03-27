@@ -5,6 +5,7 @@ import {
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
 import axios from 'axios'
 import { XMLParser } from 'fast-xml-parser'
 import type {
@@ -47,7 +48,7 @@ export class PlaylistsService implements OnModuleInit {
       where: { name: dto.name },
     })
     if (existing) {
-      throw new ConflictException(`Playlist with name "${dto.name}" already exists`)
+      throw new ConflictException('Playlist name already exists')
     }
 
     const playlist = await this.prisma.playlist.create({
@@ -102,7 +103,7 @@ export class PlaylistsService implements OnModuleInit {
         where: { name: dto.name, id: { not: id } },
       })
       if (existing) {
-        throw new ConflictException(`Playlist with name "${dto.name}" already exists`)
+        throw new ConflictException('Playlist name already exists')
       }
     }
 
@@ -155,13 +156,21 @@ export class PlaylistsService implements OnModuleInit {
     })
     const nextPosition = (maxPosition._max.position ?? -1) + 1
 
-    const item = await this.prisma.playlistItem.create({
-      data: {
-        playlistId,
-        videoId,
-        position: nextPosition,
-      },
-    })
+    let item
+    try {
+      item = await this.prisma.playlistItem.create({
+        data: {
+          playlistId,
+          videoId,
+          position: nextPosition,
+        },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Video is already in this playlist')
+      }
+      throw error
+    }
 
     return {
       playlistItem: {
@@ -215,17 +224,19 @@ export class PlaylistsService implements OnModuleInit {
       const metadata = await this.fetchVideoMetadata(youtubeId)
 
       // Find or create a placeholder channel for external videos
+      const channelRssUrl = metadata.channelYoutubeId
+        ? `https://www.youtube.com/feeds/videos.xml?channel_id=${metadata.channelYoutubeId}`
+        : `external:video:${youtubeId}`
+
       let channel = await this.prisma.channel.findFirst({
-        where: {
-          rssUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${metadata.channelYoutubeId}`,
-        },
+        where: { rssUrl: channelRssUrl },
       })
 
       if (!channel) {
         channel = await this.prisma.channel.create({
           data: {
             name: metadata.authorName,
-            rssUrl: `https://www.youtube.com/feeds/videos.xml?channel_id=${metadata.channelYoutubeId}`,
+            rssUrl: channelRssUrl,
             muted: true,
           },
         })
@@ -259,13 +270,21 @@ export class PlaylistsService implements OnModuleInit {
     })
     const nextPosition = (maxPosition._max.position ?? -1) + 1
 
-    const item = await this.prisma.playlistItem.create({
-      data: {
-        playlistId,
-        videoId: video.id,
-        position: nextPosition,
-      },
-    })
+    let item
+    try {
+      item = await this.prisma.playlistItem.create({
+        data: {
+          playlistId,
+          videoId: video.id,
+          position: nextPosition,
+        },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException('Video is already in this playlist')
+      }
+      throw error
+    }
 
     return {
       playlistItem: {
@@ -307,6 +326,7 @@ export class PlaylistsService implements OnModuleInit {
       const rssUrl = `https://www.youtube.com/feeds/videos.xml?video_id=${youtubeId}`
       const response = await axios.get<string>(rssUrl, {
         timeout: 15_000,
+        maxRedirects: 0,
         headers: {
           'User-Agent':
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -347,7 +367,7 @@ export class PlaylistsService implements OnModuleInit {
         title: string
         author_name: string
         author_url: string
-      }>(oembedUrl, { timeout: 10_000 })
+      }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 })
 
       const channelMatch = response.data.author_url?.match(/\/channel\/(UC[\w-]+)/)
       const channelYoutubeId = channelMatch ? channelMatch[1] : 'UCunknown'
