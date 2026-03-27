@@ -56,23 +56,6 @@
   background: var(--hover-color);
 }
 
-.playlistItemDisabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.playlistItemDisabled:hover {
-  background: transparent;
-}
-
-.playlistItemAlreadyIn {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.playlistItemAlreadyIn:hover {
-  background: transparent;
-}
 
 .checkbox {
   width: 18px;
@@ -105,11 +88,6 @@
   white-space: nowrap;
 }
 
-.alreadyIn {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
 
 .separator {
   border-top: 1px solid var(--border-color);
