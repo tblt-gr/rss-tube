@@ -1,13 +1,12 @@
 import { z } from 'zod'
+import { VideoSchema } from './video.schema.js'
 
 export const PlaylistSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().min(1).max(255),
-  isDefault: z.boolean(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   videoCount: z.number().int().nonnegative().optional(),
-  thumbnailUrl: z.string().nullable().optional(),
 })
 
 export const PlaylistItemSchema = z.object({
@@ -16,6 +15,14 @@ export const PlaylistItemSchema = z.object({
   videoId: z.number().int().positive(),
   position: z.number().int().nonnegative(),
   addedAt: z.string().datetime(),
+})
+
+export const PlaylistWithVideosSchema = PlaylistSchema.extend({
+  videos: z.array(
+    PlaylistItemSchema.extend({
+      video: VideoSchema,
+    }),
+  ),
 })
 
 export const CreatePlaylistSchema = z.object({
@@ -30,8 +37,20 @@ export const AddVideoToPlaylistSchema = z.object({
   videoId: z.number().int().positive(),
 })
 
+export const AddExternalVideoToPlaylistSchema = z.object({
+  youtubeUrl: z.string().min(1),
+})
+
+export const PlaylistVideoResponseSchema = z.object({
+  playlistItem: PlaylistItemSchema,
+  video: VideoSchema,
+})
+
 export type Playlist = z.infer<typeof PlaylistSchema>
 export type PlaylistItem = z.infer<typeof PlaylistItemSchema>
+export type PlaylistWithVideos = z.infer<typeof PlaylistWithVideosSchema>
 export type CreatePlaylistDto = z.infer<typeof CreatePlaylistSchema>
 export type UpdatePlaylistDto = z.infer<typeof UpdatePlaylistSchema>
 export type AddVideoToPlaylistDto = z.infer<typeof AddVideoToPlaylistSchema>
+export type AddExternalVideoToPlaylistDto = z.infer<typeof AddExternalVideoToPlaylistSchema>
+export type PlaylistVideoResponse = z.infer<typeof PlaylistVideoResponseSchema>

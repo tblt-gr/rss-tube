@@ -1,0 +1,140 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.dialog {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-xl);
+  width: var(--popup-width);
+  max-width: 90vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: var(--spacing-xl);
+}
+
+.listContainer {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0 calc(-1 * var(--spacing-xl));
+  padding: 0 var(--spacing-xl);
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.listContainer:hover {
+  scrollbar-color: var(--scrollbar-color) transparent;
+}
+
+.playlistItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0 var(--spacing-lg);
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  gap: var(--spacing-md);
+}
+
+.playlistItem:hover {
+  background: var(--hover-color);
+}
+
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 2px solid var(--text-secondary);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.checkboxChecked {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+}
+
+.checkboxChecked svg {
+  width: 14px;
+  height: 14px;
+  color: white;
+}
+
+.playlistName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.separator {
+  border-top: 1px solid var(--border-color);
+  margin: var(--spacing-sm) 0;
+}
+
+.createLink {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0 var(--spacing-lg);
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  color: var(--accent-blue);
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  gap: var(--spacing-md);
+}
+
+.createLink:hover {
+  background: var(--hover-color);
+}
+
+.createLink svg {
+  width: 18px;
+  height: 18px;
+}
+
+.emptyMessage {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  text-align: center;
+  padding: var(--spacing-lg) 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-xl);
+}
+
+.closeButton {
+  padding: 8px 16px;
+  border-radius: var(--border-radius-sm);
+  color: var(--text-secondary);
+}
+
+.closeButton:hover {
+  background: var(--hover-color);
+}

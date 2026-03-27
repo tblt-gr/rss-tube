@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
-  CreatePlaylistDto,
   Playlist,
+  PlaylistWithVideos,
+  CreatePlaylistDto,
   UpdatePlaylistDto,
+  PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema'
-import type { Video } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
 
@@ -15,17 +16,11 @@ export function usePlaylists() {
   })
 }
 
-export function usePlaylist(id: number) {
+export function usePlaylist(id: number | null) {
   return useQuery({
-    queryKey: queryKeys.playlists.detail(id),
-    queryFn: () => api.get<Playlist>(`/playlists/${id}`),
-  })
-}
-
-export function usePlaylistItems(id: number) {
-  return useQuery({
-    queryKey: queryKeys.playlists.items(id),
-    queryFn: () => api.get<Video[]>(`/playlists/${id}/items`),
+    queryKey: queryKeys.playlists.detail(id!),
+    queryFn: () => api.get<PlaylistWithVideos>(`/playlists/${id}`),
+    enabled: id !== null,
   })
 }
 
@@ -54,6 +49,47 @@ export function useDeletePlaylist() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api.delete<void>(`/playlists/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    },
+  })
+}
+
+export function useAddVideoToPlaylist() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ playlistId, videoId }: { playlistId: number; videoId: number }) =>
+      api.post<PlaylistVideoResponse>(`/playlists/${playlistId}/videos`, { videoId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    },
+  })
+}
+
+export function useRemoveVideoFromPlaylist() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ playlistId, videoId }: { playlistId: number; videoId: number }) =>
+      api.delete<void>(`/playlists/${playlistId}/videos/${videoId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    },
+  })
+}
+
+export function usePlaylistsContainingVideo(videoId: number) {
+  return useQuery({
+    queryKey: queryKeys.playlists.containingVideo(videoId),
+    queryFn: () => api.get<number[]>(`/playlists/containing-video/${videoId}`),
+    enabled: videoId > 0,
+  })
+}
+
+export function useAddExternalVideoToPlaylist() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ playlistId, youtubeUrl }: { playlistId: number; youtubeUrl: string }) =>
+      api.post<PlaylistVideoResponse>(`/playlists/${playlistId}/videos/external`, { youtubeUrl }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
     },

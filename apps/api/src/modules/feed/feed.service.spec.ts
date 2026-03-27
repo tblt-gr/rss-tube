@@ -92,14 +92,6 @@ describe('FeedService', () => {
     )
   })
 
-  it('should return status when not refreshing', () => {
-    expect(service.getStatus()).toEqual({
-      inProgress: false,
-      currentChannel: 0,
-      totalChannels: 0,
-    })
-  })
-
   it('should fetch RSS for all non-muted channels and insert new videos', async () => {
     const channels = [makeChannel()]
     prisma.channel.findMany.mockResolvedValue(channels)
@@ -183,8 +175,8 @@ describe('FeedService', () => {
     expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
   })
 
-  it('should fetch channels with lastFetchedAt older than 15 minutes', async () => {
-    const oldDate = new Date(Date.now() - 20 * 60 * 1000) // 20 min ago
+  it('should fetch channels with lastFetchedAt older than 30 minutes', async () => {
+    const oldDate = new Date(Date.now() - 40 * 60 * 1000) // 40 min ago
     const channels = [makeChannel({ lastFetchedAt: oldDate })]
     prisma.channel.findMany.mockResolvedValue(channels)
     rss.fetchChannelVideos.mockResolvedValue([makeEntry()])

@@ -16,11 +16,16 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   CreatePlaylistSchema,
   UpdatePlaylistSchema,
-  type CreatePlaylistDto,
+  AddVideoToPlaylistSchema,
+  AddExternalVideoToPlaylistSchema,
   type Playlist,
+  type PlaylistWithVideos,
+  type CreatePlaylistDto,
   type UpdatePlaylistDto,
+  type AddVideoToPlaylistDto,
+  type AddExternalVideoToPlaylistDto,
+  type PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema.js'
-import type { Video } from '@shared/schemas/video.schema.js'
 import { PlaylistsService } from './playlists.service.js'
 
 @Controller('playlists')
@@ -40,14 +45,16 @@ export class PlaylistsController {
     return this.playlistsService.findAll()
   }
 
-  @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<Playlist> {
-    return this.playlistsService.findOne(id)
+  @Get('containing-video/:videoId')
+  async findPlaylistsContainingVideo(
+    @Param('videoId', ParseIntPipe) videoId: number,
+  ): Promise<number[]> {
+    return this.playlistsService.findPlaylistsContainingVideo(videoId)
   }
 
-  @Get(':id/items')
-  async findItems(@Param('id', ParseIntPipe) id: number): Promise<Video[]> {
-    return this.playlistsService.findItems(id)
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number): Promise<PlaylistWithVideos> {
+    return this.playlistsService.findOne(id)
   }
 
   @Patch(':id')
@@ -62,5 +69,31 @@ export class PlaylistsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.playlistsService.remove(id)
+  }
+
+  @Post(':id/videos')
+  async addVideo(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(AddVideoToPlaylistSchema)) body: AddVideoToPlaylistDto,
+  ): Promise<PlaylistVideoResponse> {
+    return this.playlistsService.addVideo(id, body.videoId)
+  }
+
+  @Delete(':id/videos/:videoId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removeVideo(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('videoId', ParseIntPipe) videoId: number,
+  ): Promise<void> {
+    return this.playlistsService.removeVideo(id, videoId)
+  }
+
+  @Post(':id/videos/external')
+  async addExternalVideo(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(AddExternalVideoToPlaylistSchema))
+    body: AddExternalVideoToPlaylistDto,
+  ): Promise<PlaylistVideoResponse> {
+    return this.playlistsService.addExternalVideo(id, body.youtubeUrl)
   }
 }
