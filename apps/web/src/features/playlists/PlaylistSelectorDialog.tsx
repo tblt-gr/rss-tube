@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useMemo, useEffect, useRef, useState } from 'react'
+import { usePlaylists, useAddVideoToPlaylist, usePlaylistsContainingVideo } from '@/api/playlists'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 
@@ -16,6 +16,8 @@ export function PlaylistSelectorDialog({
 }: PlaylistSelectorDialogProps) {
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideo, isPending } = useAddVideoToPlaylist()
+  const { data: alreadyInIds = [] } = usePlaylistsContainingVideo(videoId)
+  const alreadyInSet = useMemo(() => new Set(alreadyInIds), [alreadyInIds])
   const [addedIds, setAddedIds] = useState<Set<number>>(new Set())
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
@@ -36,7 +38,7 @@ export function PlaylistSelectorDialog({
   }, [onClose, showCreate])
 
   const handleAdd = (playlistId: number) => {
-    if (addedIds.has(playlistId) || isPending) return
+    if (addedIds.has(playlistId) || alreadyInSet.has(playlistId) || isPending) return
 
     setErrorMessage(null)
     addVideo(
@@ -78,13 +80,27 @@ export function PlaylistSelectorDialog({
           )}
           {playlists.map((playlist) => {
             const isAdded = addedIds.has(playlist.id)
+            const isAlreadyIn = alreadyInSet.has(playlist.id)
+            const itemClassName = [
+              styles.playlistItem,
+              isAdded ? styles.playlistItemDisabled : '',
+              isAlreadyIn && !isAdded ? styles.playlistItemAlreadyIn : '',
+            ]
+              .filter(Boolean)
+              .join(' ')
             return (
               <button
                 key={playlist.id}
-                className={`${styles.playlistItem}${isAdded ? ` ${styles.playlistItemDisabled}` : ''}`}
+                className={itemClassName}
                 onClick={() => handleAdd(playlist.id)}
-                disabled={isAdded || isPending}
-                aria-label={`Ajouter "${videoTitle}" a la playlist "${playlist.name}"`}
+                disabled={isAdded || isAlreadyIn || isPending}
+                aria-label={
+                  isAdded
+                    ? `"${videoTitle}" a ete ajoute a la playlist "${playlist.name}"`
+                    : isAlreadyIn
+                      ? `"${videoTitle}" est deja dans la playlist "${playlist.name}"`
+                      : `Ajouter "${videoTitle}" a la playlist "${playlist.name}"`
+                }
               >
                 <span
                   className={`${styles.checkbox}${isAdded ? ` ${styles.checkboxChecked}` : ''}`}
@@ -97,6 +113,9 @@ export function PlaylistSelectorDialog({
                 </span>
                 <span className={styles.playlistName}>{playlist.name}</span>
                 {isAdded && <span className={styles.alreadyIn}>Ajoutee</span>}
+                {isAlreadyIn && !isAdded && (
+                  <span className={styles.alreadyIn}>Deja ajoutee</span>
+                )}
               </button>
             )
           })}

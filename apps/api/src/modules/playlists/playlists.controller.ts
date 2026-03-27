@@ -45,6 +45,13 @@ export class PlaylistsController {
     return this.playlistsService.findAll()
   }
 
+  @Get('containing-video/:videoId')
+  async findPlaylistsContainingVideo(
+    @Param('videoId', ParseIntPipe) videoId: number,
+  ): Promise<number[]> {
+    return this.playlistsService.findPlaylistsContainingVideo(videoId)
+  }
+
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<PlaylistWithVideos> {
     return this.playlistsService.findOne(id)

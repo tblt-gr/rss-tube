@@ -77,6 +77,14 @@ export function useRemoveVideoFromPlaylist() {
   })
 }
 
+export function usePlaylistsContainingVideo(videoId: number) {
+  return useQuery({
+    queryKey: queryKeys.playlists.containingVideo(videoId),
+    queryFn: () => api.get<number[]>(`/playlists/containing-video/${videoId}`),
+    enabled: videoId > 0,
+  })
+}
+
 export function useAddExternalVideoToPlaylist() {
   const queryClient = useQueryClient()
   return useMutation({
