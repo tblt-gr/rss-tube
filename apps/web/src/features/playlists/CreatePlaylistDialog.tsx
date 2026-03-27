@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useCreatePlaylist } from '@/api/playlists'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 import styles from './CreatePlaylistDialog.module.css'
 
 interface CreatePlaylistDialogProps {
@@ -9,6 +10,7 @@ interface CreatePlaylistDialogProps {
 export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
   const [name, setName] = useState('')
   const { mutate, isPending, error } = useCreatePlaylist()
+  const dialogRef = useFocusTrap()
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -32,6 +34,7 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
   return (
     <div className={styles.overlay} onClick={onClose}>
       <form
+        ref={dialogRef as React.RefObject<HTMLFormElement>}
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
