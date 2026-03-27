@@ -5,6 +5,7 @@ import {
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { Prisma } from '@prisma/client'
 import axios from 'axios'
 import { XMLParser } from 'fast-xml-parser'
@@ -31,7 +32,10 @@ export class PlaylistsService implements OnModuleInit {
     attributeNamePrefix: '@_',
   })
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
+  ) {}
 
   async onModuleInit() {
     const existing = await this.prisma.playlist.findFirst({
@@ -329,6 +333,52 @@ export class PlaylistsService implements OnModuleInit {
     authorName: string
     channelYoutubeId: string
   }> {
+    // 1. YouTube Data API v3 (primary, if API key is configured)
+    const apiKey = this.configService.get<string>('GOOGLE_API_KEY')
+    if (apiKey) {
+      try {
+        const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet&key=${apiKey}`
+        const response = await axios.get<{
+          items: Array<{
+            snippet: {
+              title: string
+              description: string
+              channelId: string
+              channelTitle: string
+              publishedAt: string
+              thumbnails: {
+                medium?: { url: string }
+                high?: { url: string }
+              }
+            }
+          }>
+        }>(dataApiUrl, { timeout: 10_000, maxRedirects: 0, responseType: 'json' })
+
+        const item = response.data.items?.[0]
+        if (!item) {
+          throw new Error('No items returned from YouTube Data API')
+        }
+
+        const { snippet } = item
+        const thumbnailUrl =
+          snippet.thumbnails.medium?.url ??
+          snippet.thumbnails.high?.url ??
+          `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
+
+        return {
+          title: snippet.title,
+          description: snippet.description || null,
+          thumbnailUrl,
+          publishedAt: new Date(snippet.publishedAt),
+          authorName: snippet.channelTitle,
+          channelYoutubeId: snippet.channelId,
+        }
+      } catch (err) {
+        this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
+      }
+    }
+
+    // 2. RSS fallback
     try {
       // Try fetching from YouTube RSS (single video page embed)
       const rssUrl = `https://www.youtube.com/feeds/videos.xml?video_id=${youtubeId}`
@@ -368,7 +418,7 @@ export class PlaylistsService implements OnModuleInit {
       this.logger.warn(`Failed to fetch RSS metadata for video ${youtubeId}: ${err}`)
     }
 
-    // Fallback: use oEmbed
+    // 3. oEmbed final fallback
     try {
       const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${youtubeId}&format=json`
       const response = await axios.get<{

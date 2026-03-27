@@ -73,7 +73,8 @@ describe('PlaylistsService', () => {
 
   beforeEach(() => {
     prisma = createMockPrisma()
-    service = new PlaylistsService(prisma as never)
+    const configService = { get: vi.fn().mockReturnValue(undefined) }
+    service = new PlaylistsService(prisma as never, configService as never)
   })
 
   describe('create', () => {
