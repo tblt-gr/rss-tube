@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
 import { Header } from './header'
 
 vi.mock('@/hooks/use-refresh', () => ({
@@ -14,7 +14,7 @@ vi.mock('@/hooks/use-refresh', () => ({
 }))
 
 describe('Header YouTube search', () => {
-  let windowOpenSpy: ReturnType<typeof vi.spyOn>
+  let windowOpenSpy: MockInstance
 
   beforeEach(() => {
     windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
