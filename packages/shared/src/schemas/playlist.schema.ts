@@ -4,6 +4,7 @@ import { VideoSchema } from './video.schema.js'
 export const PlaylistSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().min(1).max(255),
+  thumbnailUrl: z.string().url().nullable().optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   videoCount: z.number().int().nonnegative().optional(),
@@ -40,6 +41,12 @@ export const AddVideoToPlaylistSchema = z.object({
 export const AddExternalVideoToPlaylistSchema = z.object({
   youtubeUrl: z.string().min(1),
 })
+
+export const MoveVideoInPlaylistSchema = z.object({ direction: z.enum(['first', 'last']) })
+export type MoveVideoInPlaylistDto = z.infer<typeof MoveVideoInPlaylistSchema>
+
+export const SetPlaylistThumbnailSchema = z.object({ videoId: z.number().int().positive() })
+export type SetPlaylistThumbnailDto = z.infer<typeof SetPlaylistThumbnailSchema>
 
 export const PlaylistVideoResponseSchema = z.object({
   playlistItem: PlaylistItemSchema,

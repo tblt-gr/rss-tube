@@ -58,12 +58,13 @@ model Video {
 }
 
 model Playlist {
-  id        Int            @id @default(autoincrement())
-  name      String         @unique @db.VarChar(255)
-  isDefault Boolean        @default(false) @map("is_default")
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @updatedAt @map("updated_at")
-  items     PlaylistItem[]
+  id           Int            @id @default(autoincrement())
+  name         String         @unique @db.VarChar(255)
+  isDefault    Boolean        @default(false) @map("is_default")
+  thumbnailUrl String?        @map("thumbnail_url") @db.VarChar(500)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+  items        PlaylistItem[]
 
   @@map("playlists")
 }

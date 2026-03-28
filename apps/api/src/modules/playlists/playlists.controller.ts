@@ -18,6 +18,8 @@ import {
   UpdatePlaylistSchema,
   AddVideoToPlaylistSchema,
   AddExternalVideoToPlaylistSchema,
+  MoveVideoInPlaylistSchema,
+  SetPlaylistThumbnailSchema,
   type Playlist,
   type PlaylistWithVideos,
   type CreatePlaylistDto,
@@ -25,6 +27,8 @@ import {
   type AddVideoToPlaylistDto,
   type AddExternalVideoToPlaylistDto,
   type PlaylistVideoResponse,
+  type MoveVideoInPlaylistDto,
+  type SetPlaylistThumbnailDto,
 } from '@shared/schemas/playlist.schema.js'
 import { PlaylistsService } from './playlists.service.js'
 
@@ -95,5 +99,24 @@ export class PlaylistsController {
     body: AddExternalVideoToPlaylistDto,
   ): Promise<PlaylistVideoResponse> {
     return this.playlistsService.addExternalVideo(id, body.youtubeUrl)
+  }
+
+  @Patch(':id/videos/:videoId/position')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async moveVideo(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('videoId', ParseIntPipe) videoId: number,
+    @Body(new ZodValidationPipe(MoveVideoInPlaylistSchema)) body: MoveVideoInPlaylistDto,
+  ): Promise<void> {
+    return this.playlistsService.moveVideo(id, videoId, body.direction)
+  }
+
+  @Patch(':id/thumbnail')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setThumbnail(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(SetPlaylistThumbnailSchema)) body: SetPlaylistThumbnailDto,
+  ): Promise<void> {
+    return this.playlistsService.setThumbnail(id, body.videoId)
   }
 }

@@ -33,9 +33,17 @@
   background: var(--bg-secondary);
 }
 
-.thumbnail:hover {
-  opacity: 0.8;
+.thumbnailButton {
+  background: none;
+  border: none;
+  padding: 0;
   cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+.thumbnailButton:hover .thumbnail {
+  opacity: 0.8;
 }
 
 .playlistTitle {

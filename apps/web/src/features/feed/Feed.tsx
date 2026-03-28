@@ -11,10 +11,10 @@ import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDia
 import { EmptyState } from './EmptyState'
 import { FeedGrid } from './FeedGrid'
 import { Pagination } from './Pagination'
+import { WATCH_LATER_NAME } from '@/lib/constants'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30
-const WATCH_LATER_NAME = 'À regarder plus tard'
 
 interface MenuState {
   video: Video
