@@ -145,7 +145,7 @@ describe('PlaylistSelectorDialog', () => {
     const [, options] = mockAddVideo.mock.calls[0]
     act(() => options.onSuccess())
 
-    expect(mockPush).toHaveBeenCalledWith('toast.addedToPlaylist')
+    expect(mockPush).toHaveBeenCalledWith('toast.addedToPlaylist', 'success', undefined)
   })
 
   it('pushes removedFromPlaylist toast on successful remove', async () => {
@@ -176,6 +176,6 @@ describe('PlaylistSelectorDialog', () => {
     const [, options] = mockAddVideo.mock.calls[0]
     act(() => options.onError(new Error('Video already in playlist')))
 
-    expect(mockPush).toHaveBeenCalledWith('toast.alreadyInPlaylist')
+    expect(mockPush).toHaveBeenCalledWith('toast.alreadyInPlaylist', 'success', undefined)
   })
 })

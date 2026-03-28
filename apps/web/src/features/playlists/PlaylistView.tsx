@@ -295,6 +295,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         <PlaylistSelectorDialog
           videoId={saveToPlaylistVideo.id}
           videoTitle={saveToPlaylistVideo.title}
+          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
           onClose={() => setSaveToPlaylistVideo(null)}
         />
       )}

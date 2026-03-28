@@ -14,12 +14,14 @@ import styles from './PlaylistSelectorDialog.module.css'
 interface PlaylistSelectorDialogProps {
   videoId: number
   videoTitle: string
+  videoThumbnailUrl?: string
   onClose: () => void
 }
 
 export function PlaylistSelectorDialog({
   videoId,
   videoTitle,
+  videoThumbnailUrl,
   onClose,
 }: PlaylistSelectorDialogProps) {
   const { t } = useTranslation()
@@ -87,12 +89,22 @@ export function PlaylistSelectorDialog({
         {
           onSuccess: () => {
             setCheckedIds((prev) => new Set([...prev, playlistId]))
-            if (playlist) push(t('toast.addedToPlaylist', { name: playlist.name }))
+            if (playlist)
+              push(
+                t('toast.addedToPlaylist', { name: playlist.name }),
+                'success',
+                videoThumbnailUrl,
+              )
           },
           onError: (error) => {
             if (error.message.includes('already')) {
               setCheckedIds((prev) => new Set([...prev, playlistId]))
-              if (playlist) push(t('toast.alreadyInPlaylist', { name: playlist.name }))
+              if (playlist)
+                push(
+                  t('toast.alreadyInPlaylist', { name: playlist.name }),
+                  'success',
+                  videoThumbnailUrl,
+                )
             } else {
               setErrorMessage(error.message)
             }

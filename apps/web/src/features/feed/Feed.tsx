@@ -54,7 +54,10 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
       if (watchLater) {
         addVideoToPlaylist(
           { playlistId: watchLater.id, videoId: video.id },
-          { onSuccess: () => push(t('toast.addedToWatchLater')) },
+          {
+            onSuccess: () =>
+              push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
+          },
         )
       }
     },
@@ -135,6 +138,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
         <PlaylistSelectorDialog
           videoId={saveToPlaylistVideo.id}
           videoTitle={saveToPlaylistVideo.title}
+          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
           onClose={() => setSaveToPlaylistVideo(null)}
         />
       )}

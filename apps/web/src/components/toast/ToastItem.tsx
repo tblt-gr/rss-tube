@@ -12,6 +12,7 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
 
   const className = [
     styles.toast,
+    toast.thumbnailUrl ? styles.toastWithThumb : '',
     toast.type === 'error' ? styles.toastError : '',
     toast.isExiting ? styles.toastExiting : '',
   ]
@@ -25,7 +26,15 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
       data-type={toast.type}
       data-exiting={toast.isExiting ? 'true' : undefined}
     >
-      <span>{toast.message}</span>
+      {toast.thumbnailUrl && (
+        <img
+          className={styles.thumb}
+          src={toast.thumbnailUrl}
+          alt=""
+          aria-hidden="true"
+        />
+      )}
+      <span className={styles.message}>{toast.message}</span>
       <button className={styles.closeButton} onClick={() => onDismiss(toast.id)}>
         {t('common.close')}
       </button>

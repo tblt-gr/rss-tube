@@ -5,11 +5,12 @@ export interface Toast {
   message: string
   type: 'success' | 'error'
   isExiting: boolean
+  thumbnailUrl?: string
 }
 
 interface ToastStore {
   toasts: Toast[]
-  push: (message: string, type?: 'success' | 'error') => void
+  push: (message: string, type?: 'success' | 'error', thumbnailUrl?: string) => void
   dismiss: (id: string) => void
 }
 
@@ -19,10 +20,10 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>()
 export const useToastStore = create<ToastStore>((set, get) => ({
   toasts: [],
 
-  push: (message, type = 'success') => {
+  push: (message, type = 'success', thumbnailUrl) => {
     const id = `toast-${++counter}`
     set((state) => ({
-      toasts: [...state.toasts, { id, message, type, isExiting: false }],
+      toasts: [...state.toasts, { id, message, type, isExiting: false, thumbnailUrl }],
     }))
 
     const exitTimer = setTimeout(() => {
