@@ -28,7 +28,7 @@ describe('Header YouTube search', () => {
     const user = userEvent.setup()
     render(<Header onMenuToggle={vi.fn()} />)
 
-    const input = screen.getByRole('textbox', { name: /rechercher sur youtube/i })
+    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
     await user.type(input, 'test query{Enter}')
 
     expect(windowOpenSpy).toHaveBeenCalledWith(
@@ -42,8 +42,8 @@ describe('Header YouTube search', () => {
     const user = userEvent.setup()
     render(<Header onMenuToggle={vi.fn()} />)
 
-    const input = screen.getByRole('textbox', { name: /rechercher sur youtube/i })
-    const button = screen.getByRole('button', { name: /lancer la recherche/i })
+    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
+    const button = screen.getByRole('button', { name: /header.searchSubmitAriaLabel/i })
 
     await user.type(input, 'react hooks')
     await user.click(button)
@@ -59,7 +59,7 @@ describe('Header YouTube search', () => {
     const user = userEvent.setup()
     render(<Header onMenuToggle={vi.fn()} />)
 
-    const input = screen.getByRole('textbox', { name: /rechercher sur youtube/i })
+    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
     await user.type(input, 'test{Enter}')
 
     expect(windowOpenSpy).toHaveBeenCalledOnce()
@@ -70,7 +70,7 @@ describe('Header YouTube search', () => {
     const user = userEvent.setup()
     render(<Header onMenuToggle={vi.fn()} />)
 
-    const input = screen.getByRole('textbox', { name: /rechercher sur youtube/i })
+    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
     await user.type(input, '   {Enter}')
 
     expect(windowOpenSpy).not.toHaveBeenCalled()
