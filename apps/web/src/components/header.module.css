@@ -58,20 +58,6 @@
   cursor: not-allowed;
 }
 
-.iconButton img,
-.iconButton svg {
-  width: var(--icons-size);
-  height: var(--icons-size);
-}
-
-.spinning {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
 
 .searchContainer {
   display: flex;
@@ -110,9 +96,8 @@
   justify-content: center;
 }
 
-.searchButton img {
-  width: var(--icons-size);
-  height: var(--icons-size);
+.searchButton svg {
+  color: var(--text-primary);
 }
 
 .progressBar {
