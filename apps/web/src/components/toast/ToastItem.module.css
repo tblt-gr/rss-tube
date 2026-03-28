@@ -24,6 +24,7 @@
   border-radius: 3px;
   padding: 8px 8px 8px 24px;
   height: 37px;
+  min-width: 280px;
   font-size: var(--font-size-base);
   color: var(--text-primary);
   animation: fadein 350ms linear;

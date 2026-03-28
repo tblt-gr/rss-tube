@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlaylist, useRemoveVideoFromPlaylist } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/playerStore'
+import { useToastStore } from '@/stores/toast.store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
 import { PlaylistDialog } from '../playlist/PlaylistDialog'
 import { DeletePlaylistDialog } from '../playlist/DeletePlaylistDialog'
@@ -29,6 +30,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { data: playlist, isLoading, isError } = usePlaylist(playlistId)
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const play = usePlayerStore((s) => s.play)
+  const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
@@ -62,9 +64,15 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const handleRemove = useCallback(
     (video: Video) => {
       if (playlistId === null) return
-      removeVideo({ playlistId, videoId: video.id })
+      removeVideo(
+        { playlistId, videoId: video.id },
+        {
+          onSuccess: () =>
+            push(t('toast.removedFromPlaylist', { name: playlist?.name ?? '' })),
+        },
+      )
     },
-    [playlistId, removeVideo],
+    [playlistId, removeVideo, push, t, playlist?.name],
   )
 
   const menuItems: ContextMenuEntry[] = menu
