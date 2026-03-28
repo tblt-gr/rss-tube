@@ -111,6 +111,20 @@
       "removeFromPlaylist": "Retirer de \"{{name}}\""
     }
   },
+  "toast": {
+    "close": "Fermer",
+    "addedToPlaylist": "Ajouté à « {{name}} »",
+    "removedFromPlaylist": "Retiré de « {{name}} »",
+    "addedToWatchLater": "Ajouté dans « À regarder plus tard »",
+    "alreadyInPlaylist": "Déjà dans « {{name}} »",
+    "playlistCreated": "Playlist « {{name}} » créée",
+    "playlistDeleted": "Playlist supprimée",
+    "playlistRenamed": "Playlist renommée en « {{name}} »",
+    "externalVideoAdded": "\"{{title}}\" ajouté à « {{playlistName}} »",
+    "videoHidden": "Vidéo masquée",
+    "channelAdded": "Chaîne « {{name}} » ajoutée",
+    "feedRefreshed": "Feed rafraîchi"
+  },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
     "minutes_one": "il y a {{count}} min",

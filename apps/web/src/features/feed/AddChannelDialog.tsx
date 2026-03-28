@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateChannel } from '@/api/channels'
+import { useToastStore } from '@/stores/toast.store'
 import styles from './AddChannelDialog.module.css'
 
 const YOUTUBE_RSS_PREFIX = 'https://www.youtube.com/feeds/videos.xml?channel_id='
@@ -37,6 +38,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   const { t } = useTranslation()
   const [input, setInput] = useState('')
   const { mutate, isPending, error } = useCreateChannel()
+  const push = useToastStore((s) => s.push)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -44,7 +46,10 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
     mutate(
       { rssUrl },
       {
-        onSuccess: () => onClose(),
+        onSuccess: (data) => {
+          push(t('toast.channelAdded', { name: data.name }))
+          onClose()
+        },
       },
     )
   }

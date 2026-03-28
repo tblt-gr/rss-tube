@@ -1,0 +1,51 @@
+@keyframes fadein {
+  from {
+    opacity: 0
+  }
+  to {
+    opacity: 1
+  }
+}
+
+@keyframes fadeout {
+  from {
+    opacity: 1
+  }
+  to {
+    opacity: 0
+  }
+}
+
+.toast {
+  position: fixed;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto 74px;
+  align-items: center;
+  background: var(--bg-tertiary);
+  border-radius: 3px;
+  padding: 8px 8px 8px 24px;
+  height: 37px;
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  animation: fadein 350ms linear;
+}
+
+.toastError {
+  background: var(--accent-red);
+}
+
+.toastExiting {
+  animation: fadeout 355ms linear forwards;
+}
+
+.closeButton {
+  color: var(--accent-blue);
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  padding: 0;
+  text-align: right;
+}

@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { PlaylistDialog } from './PlaylistDialog'
 
 const mockCreate = vi.fn()
 const mockUpdate = vi.fn()
+const mockPush = vi.fn()
 
 vi.mock('@/api/playlists', () => ({
   useCreatePlaylist: () => ({
@@ -19,7 +20,18 @@ vi.mock('@/api/playlists', () => ({
   }),
 }))
 
+vi.mock('@/stores/toast.store', () => ({
+  useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
+    selector({ push: mockPush }),
+}))
+
 describe('PlaylistDialog', () => {
+  beforeEach(() => {
+    mockCreate.mockReset()
+    mockUpdate.mockReset()
+    mockPush.mockReset()
+  })
+
   it('renders create mode by default', () => {
     render(<PlaylistDialog onClose={vi.fn()} />)
     expect(screen.getByText('playlistDialog.createTitle')).toBeInTheDocument()
@@ -76,5 +88,34 @@ describe('PlaylistDialog', () => {
   it('disables submit when input is empty', () => {
     render(<PlaylistDialog onClose={vi.fn()} />)
     expect(screen.getByRole('button', { name: /common.create/i })).toBeDisabled()
+  })
+
+  it('pushes playlistCreated toast on successful create', async () => {
+    const user = userEvent.setup()
+    render(<PlaylistDialog onClose={vi.fn()} />)
+
+    const input = screen.getByPlaceholderText('playlistDialog.namePlaceholder')
+    await user.type(input, 'My Playlist')
+    await user.click(screen.getByRole('button', { name: /common.create/i }))
+
+    const [, options] = mockCreate.mock.calls[0]
+    act(() => options.onSuccess())
+
+    expect(mockPush).toHaveBeenCalledWith('toast.playlistCreated')
+  })
+
+  it('pushes playlistRenamed toast on successful rename', async () => {
+    const user = userEvent.setup()
+    render(<PlaylistDialog onClose={vi.fn()} playlist={{ id: 5, name: 'Old' }} />)
+
+    const input = screen.getByDisplayValue('Old')
+    await user.clear(input)
+    await user.type(input, 'New Name')
+    await user.click(screen.getByRole('button', { name: /common.rename/i }))
+
+    const [, options] = mockUpdate.mock.calls[0]
+    act(() => options.onSuccess())
+
+    expect(mockPush).toHaveBeenCalledWith('toast.playlistRenamed')
   })
 })

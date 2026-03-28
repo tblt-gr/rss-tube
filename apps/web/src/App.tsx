@@ -8,6 +8,7 @@ import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
 import { CreatePlaylistDialog } from '@/features/playlists/CreatePlaylistDialog'
 import { PlaylistView } from '@/features/playlists/PlaylistView'
+import { ToastContainer } from '@/components/toast/ToastContainer'
 import '@/styles/global.css'
 
 const queryClient = new QueryClient({
@@ -48,6 +49,7 @@ export default function App() {
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
         {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
       </BrowserRouter>
+      <ToastContainer />
       {import.meta.env.DEV && <ReactQueryDevtools />}
     </QueryClientProvider>
   )

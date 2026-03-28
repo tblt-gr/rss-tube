@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAddExternalVideoToPlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useToastStore } from '@/stores/toast.store'
 import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
 import styles from './AddExternalVideoDialog.module.css'
 
@@ -20,6 +21,7 @@ export function AddExternalVideoDialog({
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState<PlaylistVideoResponse | null>(null)
   const { mutate, isPending, error } = useAddExternalVideoToPlaylist()
+  const push = useToastStore((s) => s.push)
   const dialogRef = useFocusTrap()
 
   useEffect(() => {
@@ -38,6 +40,12 @@ export function AddExternalVideoDialog({
       { playlistId, youtubeUrl: input.trim() },
       {
         onSuccess: (data) => {
+          push(
+            t('toast.externalVideoAdded', {
+              title: data.video.title,
+              playlistName,
+            }),
+          )
           setPreview(data)
           setInput('')
         },
