@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   usePlaylists,
   useAddVideoToPlaylist,
@@ -20,6 +21,7 @@ export function PlaylistSelectorDialog({
   videoTitle,
   onClose,
 }: PlaylistSelectorDialogProps) {
+  const { t } = useTranslation()
   const { data: playlists = [] } = usePlaylists()
   const { data: alreadyInIds, isSuccess } = usePlaylistsContainingVideo(videoId)
   const { mutate: addVideo } = useAddVideoToPlaylist()
@@ -106,14 +108,14 @@ export function PlaylistSelectorDialog({
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
-        aria-label="Enregistrer dans une playlist"
+        aria-label={t('playlistSelectorDialog.ariaLabel')}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={styles.title}>Enregistrer dans...</div>
+        <div className={styles.title}>{t('playlistSelectorDialog.title')}</div>
 
         <div className={styles.listContainer}>
           {playlists.length === 0 && (
-            <div className={styles.emptyMessage}>Aucune playlist</div>
+            <div className={styles.emptyMessage}>{t('playlistSelectorDialog.noPlaylists')}</div>
           )}
           {playlists.map((playlist) => {
             const isChecked = checkedIds.has(playlist.id)
@@ -126,8 +128,14 @@ export function PlaylistSelectorDialog({
                 disabled={isPending || pendingId !== null}
                 aria-label={
                   isChecked
-                    ? `Retirer "${videoTitle}" de la playlist "${playlist.name}"`
-                    : `Ajouter "${videoTitle}" a la playlist "${playlist.name}"`
+                    ? t('playlistSelectorDialog.removeAriaLabel', {
+                        title: videoTitle,
+                        name: playlist.name,
+                      })
+                    : t('playlistSelectorDialog.addAriaLabel', {
+                        title: videoTitle,
+                        name: playlist.name,
+                      })
                 }
                 aria-pressed={isChecked}
               >
@@ -163,17 +171,17 @@ export function PlaylistSelectorDialog({
         <button
           className={styles.createLink}
           onClick={() => setShowCreate(true)}
-          aria-label="Creer une nouvelle playlist"
+          aria-label={t('playlistSelectorDialog.createLinkAriaLabel')}
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z M12,3c-4.96,0-9,4.04-9,9s4.04,9,9,9c4.96,0,9-4.04,9-9S16.96,3,12,3 M12,2 c5.52,0,10,4.48,10,10s-4.48,10-10,10C6.48,22,2,17.52,2,12S6.48,2,12,2L12,2z" />
           </svg>
-          Creer une playlist
+          {t('playlistSelectorDialog.createLinkText')}
         </button>
 
         <div className={styles.actions}>
           <button className={styles.closeButton} onClick={onClose}>
-            Fermer
+            {t('common.close')}
           </button>
         </div>
       </div>
