@@ -20,6 +20,7 @@ function createMockPrisma() {
     playlistItem: {
       findUnique: vi.fn(),
       findMany: vi.fn(),
+      findFirst: vi.fn(),
       create: vi.fn(),
       delete: vi.fn(),
       update: vi.fn(),
@@ -33,6 +34,7 @@ function createMockPrisma() {
       findFirst: vi.fn(),
       create: vi.fn(),
     },
+    $transaction: vi.fn(),
   }
 }
 
@@ -255,11 +257,14 @@ describe('PlaylistsService', () => {
 
   describe('removeVideo', () => {
     it('should remove a video from a playlist', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
-      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1 })
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
+      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
+      // first item is a different video, so no thumbnail update needed
+      prisma.playlistItem.findFirst.mockResolvedValue({ id: 2, videoId: 99, video: makeVideo({ id: 99 }) })
       prisma.playlistItem.delete.mockResolvedValue({})
 
       await expect(service.removeVideo(1, 10)).resolves.toBeUndefined()
+      expect(prisma.playlistItem.delete).toHaveBeenCalledWith({ where: { id: 1 } })
     })
 
     it('should throw NotFoundException if video is not in playlist', async () => {
@@ -267,6 +272,65 @@ describe('PlaylistsService', () => {
       prisma.playlistItem.findUnique.mockResolvedValue(null)
 
       await expect(service.removeVideo(1, 10)).rejects.toThrow(NotFoundException)
+    })
+
+    it('should not update thumbnail if playlist has explicit thumbnailUrl', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: 'https://example.com/cover.jpg' }))
+      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
+      prisma.playlistItem.delete.mockResolvedValue({})
+
+      await service.removeVideo(1, 10)
+
+      expect(prisma.playlistItem.findFirst).not.toHaveBeenCalled()
+      expect(prisma.playlist.update).not.toHaveBeenCalled()
+    })
+
+    it('should update thumbnail to second video when removing first video (thumbnailUrl null)', async () => {
+      const secondVideo = makeVideo({ id: 20, thumbnailUrl: 'https://i3.ytimg.com/vi/secondvid/mqdefault.jpg' })
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
+      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
+      prisma.playlistItem.findFirst
+        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() }) // first item = target video
+        .mockResolvedValueOnce({ id: 2, videoId: 20, video: secondVideo }) // second item
+      prisma.playlist.update.mockResolvedValue(makePlaylist())
+      prisma.playlistItem.delete.mockResolvedValue({})
+
+      await service.removeVideo(1, 10)
+
+      expect(prisma.playlist.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { thumbnailUrl: 'https://i3.ytimg.com/vi/secondvid/mqdefault.jpg' },
+      })
+      expect(prisma.playlistItem.delete).toHaveBeenCalledWith({ where: { id: 1 } })
+    })
+
+    it('should set thumbnail to null when removing the only video (thumbnailUrl null)', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
+      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
+      prisma.playlistItem.findFirst
+        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() }) // first item = target video
+        .mockResolvedValueOnce(null) // no second item
+      prisma.playlist.update.mockResolvedValue(makePlaylist())
+      prisma.playlistItem.delete.mockResolvedValue({})
+
+      await service.removeVideo(1, 10)
+
+      expect(prisma.playlist.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { thumbnailUrl: null },
+      })
+    })
+
+    it('should not update thumbnail if removing a non-first video (thumbnailUrl null)', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
+      prisma.playlistItem.findUnique.mockResolvedValue({ id: 2, videoId: 10 })
+      // first item is a different video
+      prisma.playlistItem.findFirst.mockResolvedValue({ id: 1, videoId: 99, video: makeVideo({ id: 99 }) })
+      prisma.playlistItem.delete.mockResolvedValue({})
+
+      await service.removeVideo(1, 10)
+
+      expect(prisma.playlist.update).not.toHaveBeenCalled()
     })
   })
 
@@ -314,49 +378,70 @@ describe('PlaylistsService', () => {
         id: 5,
         playlistId: 1,
         videoId: 10,
-        position: 3,
+        position: 2,
         addedAt: new Date('2024-01-02'),
         ...overrides,
       }
     }
 
-    it('moves video to first position (minPosition - 1)', async () => {
+    it('re-normalizes positions and moves video to first (index 0)', async () => {
+      // 3 items with ids [3, 4, 5], target is id=5 (videoId=10) at position 2
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
-      prisma.playlistItem.findUnique.mockResolvedValue(makeItem({ position: 3 }))
-      prisma.playlistItem.aggregate.mockResolvedValue({ _min: { position: 2 }, _max: { position: 5 } })
-      prisma.playlistItem.update.mockResolvedValue(makeItem({ position: 1 }))
+      prisma.playlistItem.findUnique.mockResolvedValue(makeItem({ id: 5, position: 2 }))
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { id: 3 },
+        { id: 4 },
+        { id: 5 },
+      ])
+      prisma.playlistItem.update.mockResolvedValue({})
+      prisma.$transaction.mockImplementation((ops: unknown[]) => Promise.resolve(ops))
 
       await service.moveVideo(1, 10, 'first')
 
-      expect(prisma.playlistItem.update).toHaveBeenCalledWith({
-        where: { id: 5 },
-        data: { position: 1 },
-      })
+      // target (id=5) is moved first, then remaining items keep their relative order
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({ where: { id: 5 }, data: { position: 0 } })
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({ where: { id: 3 }, data: { position: 1 } })
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({ where: { id: 4 }, data: { position: 2 } })
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
     })
 
-    it('moves video to last position (maxPosition + 1)', async () => {
+    it('re-normalizes positions and moves video to last (final index)', async () => {
+      // 3 items with ids [5, 3, 4], target is id=5 (videoId=10) at position 0
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
-      prisma.playlistItem.findUnique.mockResolvedValue(makeItem({ position: 3 }))
-      prisma.playlistItem.aggregate.mockResolvedValue({ _min: { position: 2 }, _max: { position: 5 } })
-      prisma.playlistItem.update.mockResolvedValue(makeItem({ position: 6 }))
+      prisma.playlistItem.findUnique.mockResolvedValue(makeItem({ id: 5, position: 0 }))
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { id: 5 },
+        { id: 3 },
+        { id: 4 },
+      ])
+      prisma.playlistItem.update.mockResolvedValue({})
+      prisma.$transaction.mockImplementation((ops: unknown[]) => Promise.resolve(ops))
 
       await service.moveVideo(1, 10, 'last')
 
-      expect(prisma.playlistItem.update).toHaveBeenCalledWith({
-        where: { id: 5 },
-        data: { position: 6 },
-      })
+      // remaining items keep their relative order, target (id=5) goes last
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({ where: { id: 3 }, data: { position: 0 } })
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({ where: { id: 4 }, data: { position: 1 } })
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({ where: { id: 5 }, data: { position: 2 } })
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
     })
 
-    it('is a no-op when video is already at target position', async () => {
-      // item.position === minPosition - 1 means it's already "before first"
+    it('calls $transaction with one update per item', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
-      prisma.playlistItem.findUnique.mockResolvedValue(makeItem({ position: 1 }))
-      prisma.playlistItem.aggregate.mockResolvedValue({ _min: { position: 2 }, _max: { position: 5 } })
+      prisma.playlistItem.findUnique.mockResolvedValue(makeItem({ id: 5, position: 2 }))
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { id: 3 },
+        { id: 4 },
+        { id: 5 },
+      ])
+      prisma.playlistItem.update.mockResolvedValue({})
+      prisma.$transaction.mockImplementation((ops: unknown[]) => Promise.resolve(ops))
 
       await service.moveVideo(1, 10, 'first')
 
-      expect(prisma.playlistItem.update).not.toHaveBeenCalled()
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+      const ops = prisma.$transaction.mock.calls[0][0] as unknown[]
+      expect(ops).toHaveLength(3)
     })
 
     it('throws NotFoundException when playlist not found', async () => {

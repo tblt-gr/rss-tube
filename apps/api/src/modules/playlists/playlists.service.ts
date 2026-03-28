@@ -203,6 +203,25 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException('Video is not in this playlist')
     }
 
+    if (!playlist.thumbnailUrl) {
+      const firstItem = await this.prisma.playlistItem.findFirst({
+        where: { playlistId },
+        orderBy: { position: 'asc' },
+        include: { video: true },
+      })
+      if (firstItem?.videoId === videoId) {
+        const secondItem = await this.prisma.playlistItem.findFirst({
+          where: { playlistId, id: { not: firstItem.id } },
+          orderBy: { position: 'asc' },
+          include: { video: true },
+        })
+        await this.prisma.playlist.update({
+          where: { id: playlistId },
+          data: { thumbnailUrl: secondItem?.video.thumbnailUrl ?? null },
+        })
+      }
+    }
+
     await this.prisma.playlistItem.delete({
       where: { id: item.id },
     })
@@ -221,23 +240,27 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException('Video is not in this playlist')
     }
 
-    const aggregate = await this.prisma.playlistItem.aggregate({
+    const allItems = await this.prisma.playlistItem.findMany({
       where: { playlistId },
-      _min: { position: true },
-      _max: { position: true },
+      orderBy: { position: 'asc' },
+      select: { id: true },
     })
 
-    const newPosition =
-      direction === 'first'
-        ? (aggregate._min.position ?? 0) - 1
-        : (aggregate._max.position ?? 0) + 1
+    const ids = allItems.map((i) => i.id)
+    const currentIndex = ids.indexOf(item.id)
+    ids.splice(currentIndex, 1)
 
-    if (item.position === newPosition) return
+    if (direction === 'first') {
+      ids.unshift(item.id)
+    } else {
+      ids.push(item.id)
+    }
 
-    await this.prisma.playlistItem.update({
-      where: { id: item.id },
-      data: { position: newPosition },
-    })
+    await this.prisma.$transaction(
+      ids.map((id, position) =>
+        this.prisma.playlistItem.update({ where: { id }, data: { position } }),
+      ),
+    )
   }
 
   async setThumbnail(playlistId: number, videoId: number): Promise<void> {

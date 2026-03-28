@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
@@ -82,70 +82,74 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [playlistId, removeVideo, push, t, playlist?.name],
   )
 
-  const menuItems: ContextMenuEntry[] = menu
-    ? [
-        {
-          icon: <Icon name="queue-add" aria-hidden />,
-          label: t('playlistView.contextMenu.addToQueue'),
-          onClick: () => {},
-          disabled: true,
-        },
-        {
-          icon: <Icon name="save-to-playlist" aria-hidden />,
-          label: t('playlistView.contextMenu.saveToPlaylist'),
-          onClick: () => setSaveToPlaylistVideo(menu.video),
-        },
-        ...(playlistId !== null
-          ? [
-              { separator: true as const },
-              {
-                icon: <Icon name="delete" aria-hidden />,
-                label: t('playlistView.contextMenu.removeFromPlaylist', {
-                  name: playlist?.name ?? '',
-                }),
-                onClick: () => handleRemove(menu.video),
-              },
-              { separator: true as const },
-              {
-                icon: <Icon name="move-first" aria-hidden />,
-                label: t('playlistView.contextMenu.moveToFirst'),
-                onClick: () =>
-                  moveVideo(
-                    { playlistId, videoId: menu.video.id, direction: 'first' },
-                    {
-                      onSuccess: () => push(t('toast.movedToFirst')),
-                      onError: () => push(t('common.error'), 'error'),
-                    },
-                  ),
-              },
-              {
-                icon: <Icon name="move-last" aria-hidden />,
-                label: t('playlistView.contextMenu.moveToLast'),
-                onClick: () =>
-                  moveVideo(
-                    { playlistId, videoId: menu.video.id, direction: 'last' },
-                    {
-                      onSuccess: () => push(t('toast.movedToLast')),
-                      onError: () => push(t('common.error'), 'error'),
-                    },
-                  ),
-              },
-              {
-                icon: <Icon name="image" aria-hidden />,
-                label: t('playlistView.contextMenu.setAsThumbnail'),
-                onClick: () =>
-                  setThumbnail(
-                    { playlistId, videoId: menu.video.id },
-                    {
-                      onSuccess: () => push(t('toast.thumbnailSet')),
-                      onError: () => push(t('common.error'), 'error'),
-                    },
-                  ),
-              },
-            ]
-          : []),
-      ]
-    : []
+  const menuItems: ContextMenuEntry[] = useMemo(
+    () =>
+      menu
+        ? [
+            {
+              icon: <Icon name="queue-add" aria-hidden />,
+              label: t('playlistView.contextMenu.addToQueue'),
+              onClick: () => {},
+              disabled: true,
+            },
+            {
+              icon: <Icon name="save-to-playlist" aria-hidden />,
+              label: t('playlistView.contextMenu.saveToPlaylist'),
+              onClick: () => setSaveToPlaylistVideo(menu.video),
+            },
+            ...(playlistId !== null
+              ? [
+                  { separator: true as const },
+                  {
+                    icon: <Icon name="delete" aria-hidden />,
+                    label: t('playlistView.contextMenu.removeFromPlaylist', {
+                      name: playlist?.name ?? '',
+                    }),
+                    onClick: () => handleRemove(menu.video),
+                  },
+                  { separator: true as const },
+                  {
+                    icon: <Icon name="move-first" aria-hidden />,
+                    label: t('playlistView.contextMenu.moveToFirst'),
+                    onClick: () =>
+                      moveVideo(
+                        { playlistId, videoId: menu.video.id, direction: 'first' },
+                        {
+                          onSuccess: () => push(t('toast.movedToFirst')),
+                          onError: () => push(t('common.error'), 'error'),
+                        },
+                      ),
+                  },
+                  {
+                    icon: <Icon name="move-last" aria-hidden />,
+                    label: t('playlistView.contextMenu.moveToLast'),
+                    onClick: () =>
+                      moveVideo(
+                        { playlistId, videoId: menu.video.id, direction: 'last' },
+                        {
+                          onSuccess: () => push(t('toast.movedToLast')),
+                          onError: () => push(t('common.error'), 'error'),
+                        },
+                      ),
+                  },
+                  {
+                    icon: <Icon name="image" aria-hidden />,
+                    label: t('playlistView.contextMenu.setAsThumbnail'),
+                    onClick: () =>
+                      setThumbnail(
+                        { playlistId, videoId: menu.video.id },
+                        {
+                          onSuccess: () => push(t('toast.thumbnailSet')),
+                          onError: () => push(t('common.error'), 'error'),
+                        },
+                      ),
+                  },
+                ]
+              : []),
+          ]
+        : [],
+    [menu, playlistId, playlist?.name, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo],
+  )
 
   const firstThumbnail = playlist?.thumbnailUrl ?? playlist?.videos?.[0]?.video.thumbnailUrl
 
