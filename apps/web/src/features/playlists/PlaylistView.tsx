@@ -109,31 +109,35 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     }),
                     onClick: () => handleRemove(menu.video),
                   },
-                  { separator: true as const },
-                  {
-                    icon: <Icon name="move-first" aria-hidden />,
-                    label: t('playlistView.contextMenu.moveToFirst'),
-                    onClick: () =>
-                      moveVideo(
-                        { playlistId, videoId: menu.video.id, direction: 'first' },
+                  ...(playlist && playlist.videos.length > 1
+                    ? [
+                        { separator: true as const },
                         {
-                          onSuccess: () => push(t('toast.movedToFirst')),
-                          onError: () => push(t('common.error'), 'error'),
+                          icon: <Icon name="move-first" aria-hidden />,
+                          label: t('playlistView.contextMenu.moveToFirst'),
+                          onClick: () =>
+                            moveVideo(
+                              { playlistId, videoId: menu.video.id, direction: 'first' },
+                              {
+                                onSuccess: () => push(t('toast.movedToFirst')),
+                                onError: () => push(t('common.error'), 'error'),
+                              },
+                            ),
                         },
-                      ),
-                  },
-                  {
-                    icon: <Icon name="move-last" aria-hidden />,
-                    label: t('playlistView.contextMenu.moveToLast'),
-                    onClick: () =>
-                      moveVideo(
-                        { playlistId, videoId: menu.video.id, direction: 'last' },
                         {
-                          onSuccess: () => push(t('toast.movedToLast')),
-                          onError: () => push(t('common.error'), 'error'),
+                          icon: <Icon name="move-last" aria-hidden />,
+                          label: t('playlistView.contextMenu.moveToLast'),
+                          onClick: () =>
+                            moveVideo(
+                              { playlistId, videoId: menu.video.id, direction: 'last' },
+                              {
+                                onSuccess: () => push(t('toast.movedToLast')),
+                                onError: () => push(t('common.error'), 'error'),
+                              },
+                            ),
                         },
-                      ),
-                  },
+                      ]
+                    : []),
                   {
                     icon: <Icon name="image" aria-hidden />,
                     label: t('playlistView.contextMenu.setAsThumbnail'),
@@ -150,7 +154,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               : []),
           ]
         : [],
-    [menu, playlistId, playlist?.name, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo],
+    [menu, playlistId, playlist, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo],
   )
 
   const firstThumbnail = playlist?.thumbnailUrl ?? playlist?.videos?.[0]?.video.thumbnailUrl
