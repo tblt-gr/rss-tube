@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { socket } from '@/lib/socket'
 import { queryKeys } from '@/lib/queryKeys'
 
 export function useRefresh() {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
@@ -37,10 +39,10 @@ export function useRefresh() {
     setIsRefreshing(true)
     setProgress({ current: 0, total: 0 })
     api.post('/feed/refresh', { force: true }).catch(() => {
-      setError('Impossible de lancer le rafraîchissement')
+      setError(t('header.refreshError'))
       setIsRefreshing(false)
     })
-  }, [isRefreshing])
+  }, [isRefreshing, t])
 
   const clearError = useCallback(() => setError(null), [])
 

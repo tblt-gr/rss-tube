@@ -54,7 +54,7 @@ describe('PlaylistSelectorDialog', () => {
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
     )
 
-    expect(screen.getByText('Enregistrer dans...')).toBeInTheDocument()
+    expect(screen.getByText('playlistSelectorDialog.title')).toBeInTheDocument()
     expect(screen.getByText('Watch Later')).toBeInTheDocument()
     expect(screen.getByText('Favorites')).toBeInTheDocument()
   })
@@ -97,7 +97,7 @@ describe('PlaylistSelectorDialog', () => {
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={onClose} />,
     )
 
-    const closeButton = screen.getByText('Fermer')
+    const closeButton = screen.getByText('common.close')
     await user.click(closeButton)
 
     expect(onClose).toHaveBeenCalledOnce()
@@ -120,6 +120,6 @@ describe('PlaylistSelectorDialog', () => {
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
     )
 
-    expect(screen.getByText('Creer une playlist')).toBeInTheDocument()
+    expect(screen.getByText('playlistSelectorDialog.createLinkText')).toBeInTheDocument()
   })
 })

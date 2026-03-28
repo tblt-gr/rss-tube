@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import styles from './Pagination.module.css'
 
 interface PaginationProps {
@@ -7,6 +8,8 @@ interface PaginationProps {
 }
 
 export function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
+  const { t } = useTranslation()
+
   if (totalPages <= 1) return null
 
   return (
@@ -16,7 +19,7 @@ export function Pagination({ page, totalPages, onPageChange }: PaginationProps) 
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
       >
-        Précédent
+        {t('pagination.previous')}
       </button>
       <span className={styles.indicator}>
         {page} / {totalPages}
@@ -26,7 +29,7 @@ export function Pagination({ page, totalPages, onPageChange }: PaginationProps) 
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
       >
-        Suivant
+        {t('pagination.next')}
       </button>
     </div>
   )

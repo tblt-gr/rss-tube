@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
@@ -23,6 +24,7 @@ interface FeedProps {
 }
 
 export function Feed({ sidebarOpen = true }: FeedProps) {
+  const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
@@ -69,7 +71,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7Z" />
             </svg>
           ),
-          label: 'Enregistrer dans "À regarder plus tard"',
+          label: t('feed.contextMenu.watchLater'),
           onClick: () => handleWatchLater(menu.video),
         },
         {
@@ -78,7 +80,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
               <path d="M14 10H2v2h12v-2Zm0-4H2v2h12V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM2 16h8v-2H2v2Z" />
             </svg>
           ),
-          label: 'Enregistrer dans une playlist',
+          label: t('feed.contextMenu.saveToPlaylist'),
           onClick: () => handleSaveToPlaylist(menu.video),
         },
         { separator: true as const },
@@ -89,7 +91,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
               <line x1="3" y1="21" x2="21" y2="3" stroke="currentColor" strokeWidth="2" />
             </svg>
           ),
-          label: 'Masquer la video',
+          label: t('feed.contextMenu.hideVideo'),
           onClick: () => handleHide(menu.video),
         },
       ]
@@ -97,8 +99,8 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
-      {isLoading && <div className={styles.loading}>Chargement...</div>}
-      {isError && <div className={styles.error}>Erreur de chargement du feed.</div>}
+      {isLoading && <div className={styles.loading}>{t('feed.loading')}</div>}
+      {isError && <div className={styles.error}>{t('feed.error')}</div>}
       {data?.videos.length === 0 && <EmptyState />}
       {data && data.videos.length > 0 && (
         <>
