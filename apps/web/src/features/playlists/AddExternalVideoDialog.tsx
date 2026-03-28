@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAddExternalVideoToPlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
@@ -15,6 +16,7 @@ export function AddExternalVideoDialog({
   playlistName,
   onClose,
 }: AddExternalVideoDialogProps) {
+  const { t } = useTranslation()
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState<PlaylistVideoResponse | null>(null)
   const { mutate, isPending, error } = useAddExternalVideoToPlaylist()
@@ -50,25 +52,25 @@ export function AddExternalVideoDialog({
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
-        aria-label={`Ajouter une video a ${playlistName}`}
+        aria-label={t('addExternalVideoDialog.ariaLabel', { playlistName })}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
-        <div className={styles.title}>Ajouter une video</div>
+        <div className={styles.title}>{t('addExternalVideoDialog.title')}</div>
         <label className={styles.label} htmlFor="youtube-url">
-          URL YouTube ou ID de la video
+          {t('addExternalVideoDialog.label')}
         </label>
         <input
           id="youtube-url"
           className={styles.input}
           type="text"
-          placeholder="https://www.youtube.com/watch?v=... ou ID"
+          placeholder={t('addExternalVideoDialog.placeholder')}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           autoFocus
         />
         <div className={styles.hint}>
-          URL YouTube, URL courte (youtu.be/...) ou ID de la video (11 caracteres)
+          {t('addExternalVideoDialog.hint')}
         </div>
 
         {error && <div className={styles.error}>{error.message}</div>}
@@ -91,14 +93,14 @@ export function AddExternalVideoDialog({
 
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onClose}>
-            Fermer
+            {t('common.close')}
           </button>
           <button
             type="submit"
             className={styles.submitButton}
             disabled={!input.trim() || isPending}
           >
-            {isPending ? 'Ajout...' : 'Ajouter'}
+            {isPending ? t('common.adding') : t('common.add')}
           </button>
         </div>
       </form>
