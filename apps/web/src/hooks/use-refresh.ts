@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { socket } from '@/lib/socket'
 import { queryKeys } from '@/lib/queryKeys'
+import { useToastStore } from '@/stores/toast.store'
 
 export function useRefresh() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const push = useToastStore((s) => s.push)
   const [error, setError] = useState<string | null>(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [progress, setProgress] = useState({ current: 0, total: 0 })
@@ -22,6 +24,7 @@ export function useRefresh() {
       setIsRefreshing(false)
       setProgress({ current: 0, total: 0 })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
+      push(t('toast.feedRefreshed'))
     }
 
     socket.on('refresh:progress', onProgress)
@@ -31,7 +34,7 @@ export function useRefresh() {
       socket.off('refresh:progress', onProgress)
       socket.off('refresh:complete', onComplete)
     }
-  }, [queryClient])
+  }, [queryClient, push, t])
 
   const trigger = useCallback(() => {
     if (isRefreshing) return

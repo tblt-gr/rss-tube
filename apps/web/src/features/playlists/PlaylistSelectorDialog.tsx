@@ -7,18 +7,21 @@ import {
   usePlaylistsContainingVideo,
 } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useToastStore } from '@/stores/toast.store'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 
 interface PlaylistSelectorDialogProps {
   videoId: number
   videoTitle: string
+  videoThumbnailUrl?: string
   onClose: () => void
 }
 
 export function PlaylistSelectorDialog({
   videoId,
   videoTitle,
+  videoThumbnailUrl,
   onClose,
 }: PlaylistSelectorDialogProps) {
   const { t } = useTranslation()
@@ -26,6 +29,7 @@ export function PlaylistSelectorDialog({
   const { data: alreadyInIds, isSuccess } = usePlaylistsContainingVideo(videoId)
   const { mutate: addVideo } = useAddVideoToPlaylist()
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
+  const push = useToastStore((s) => s.push)
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
   const [pendingId, setPendingId] = useState<number | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -59,6 +63,7 @@ export function PlaylistSelectorDialog({
     setErrorMessage(null)
 
     const isChecked = checkedIds.has(playlistId)
+    const playlist = playlists.find((p) => p.id === playlistId)
 
     if (isChecked) {
       setPendingId(playlistId)
@@ -71,6 +76,7 @@ export function PlaylistSelectorDialog({
               next.delete(playlistId)
               return next
             })
+            if (playlist) push(t('toast.removedFromPlaylist', { name: playlist.name }))
           },
           onError: (error) => setErrorMessage(error.message),
           onSettled: () => setPendingId(null),
@@ -83,10 +89,22 @@ export function PlaylistSelectorDialog({
         {
           onSuccess: () => {
             setCheckedIds((prev) => new Set([...prev, playlistId]))
+            if (playlist)
+              push(
+                t('toast.addedToPlaylist', { name: playlist.name }),
+                'success',
+                videoThumbnailUrl,
+              )
           },
           onError: (error) => {
             if (error.message.includes('already')) {
               setCheckedIds((prev) => new Set([...prev, playlistId]))
+              if (playlist)
+                push(
+                  t('toast.alreadyInPlaylist', { name: playlist.name }),
+                  'success',
+                  videoThumbnailUrl,
+                )
             } else {
               setErrorMessage(error.message)
             }

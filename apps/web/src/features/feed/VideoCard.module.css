@@ -93,6 +93,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-right: 26px;
+  margin-top: 10px;
 }
 
 .channelName {

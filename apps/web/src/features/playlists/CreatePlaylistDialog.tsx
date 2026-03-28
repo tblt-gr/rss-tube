@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useToastStore } from '@/stores/toast.store'
 import styles from './CreatePlaylistDialog.module.css'
 
 interface CreatePlaylistDialogProps {
@@ -10,6 +11,7 @@ interface CreatePlaylistDialogProps {
 
 export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
   const { t } = useTranslation()
+  const push = useToastStore((s) => s.push)
   const [name, setName] = useState('')
   const { mutate, isPending, error } = useCreatePlaylist()
   const dialogRef = useFocusTrap()
@@ -28,7 +30,10 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
     mutate(
       { name: name.trim() },
       {
-        onSuccess: () => onClose(),
+        onSuccess: (data) => {
+          push(t('toast.playlistCreated', { name: data.name }))
+          onClose()
+        },
       },
     )
   }

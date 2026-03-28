@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist, useUpdatePlaylist } from '@/api/playlists'
+import { useToastStore } from '@/stores/toast.store'
 import styles from './PlaylistDialog.module.css'
 
 interface PlaylistDialogProps {
@@ -17,6 +18,7 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
+  const push = useToastStore((s) => s.push)
   const isEditing = !!playlist
   const isPending = isCreating || isUpdating
   const error = createError || updateError
@@ -66,9 +68,25 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (isEditing) {
-      update({ id: playlist.id, name }, { onSuccess: () => handleClose() })
+      update(
+        { id: playlist.id, name },
+        {
+          onSuccess: () => {
+            push(t('toast.playlistRenamed', { name }))
+            handleClose()
+          },
+        },
+      )
     } else {
-      create({ name }, { onSuccess: () => handleClose() })
+      create(
+        { name },
+        {
+          onSuccess: () => {
+            push(t('toast.playlistCreated', { name }))
+            handleClose()
+          },
+        },
+      )
     }
   }
 

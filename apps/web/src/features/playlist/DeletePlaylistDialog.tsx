@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDeletePlaylist } from '@/api/playlists'
+import { useToastStore } from '@/stores/toast.store'
 import styles from './PlaylistDialog.module.css'
 
 interface DeletePlaylistDialogProps {
@@ -14,6 +15,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { mutate, isPending } = useDeletePlaylist()
+  const push = useToastStore((s) => s.push)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
@@ -62,6 +64,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
   const handleDelete = () => {
     mutate(playlist.id, {
       onSuccess: () => {
+        push(t('toast.playlistDeleted'))
         handleClose()
         navigate('/')
       },

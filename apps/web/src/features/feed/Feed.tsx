@@ -4,6 +4,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/playerStore'
+import { useToastStore } from '@/stores/toast.store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
 import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
 import { EmptyState } from './EmptyState'
@@ -29,6 +30,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const play = usePlayerStore((s) => s.play)
+  const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
@@ -41,18 +43,32 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   )
 
   const handleHide = useCallback(
-    (video: Video) => hideVideo({ id: video.id, isHidden: true }),
-    [hideVideo],
+    (video: Video) =>
+      hideVideo({ id: video.id, isHidden: true }, { onSuccess: () => push(t('toast.videoHidden')) }),
+    [hideVideo, push, t],
   )
 
   const handleWatchLater = useCallback(
     (video: Video) => {
       const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
       if (watchLater) {
-        addVideoToPlaylist({ playlistId: watchLater.id, videoId: video.id })
+        addVideoToPlaylist(
+          { playlistId: watchLater.id, videoId: video.id },
+          {
+            onSuccess: () =>
+              push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
+            onError: (error: Error) => {
+              if (error.message.includes('already')) {
+                push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
+              } else {
+                push(error.message, 'error')
+              }
+            },
+          },
+        )
       }
     },
-    [playlists, addVideoToPlaylist],
+    [playlists, addVideoToPlaylist, push, t],
   )
 
   const handleSaveToPlaylist = useCallback((video: Video) => {
@@ -129,6 +145,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
         <PlaylistSelectorDialog
           videoId={saveToPlaylistVideo.id}
           videoTitle={saveToPlaylistVideo.title}
+          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
           onClose={() => setSaveToPlaylistVideo(null)}
         />
       )}
