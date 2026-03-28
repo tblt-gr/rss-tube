@@ -1,0 +1,129 @@
+{
+  "common": {
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "add": "Ajouter",
+    "adding": "Ajout...",
+    "create": "Créer",
+    "creating": "Création...",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "loading": "Chargement...",
+    "showMore": "Plus",
+    "showLess": "Moins"
+  },
+  "header": {
+    "refreshButton": "Rafraîchir",
+    "searchPlaceholder": "Rechercher",
+    "searchAriaLabel": "Rechercher sur YouTube",
+    "searchSubmitAriaLabel": "Lancer la recherche",
+    "settingsButton": "Paramètres",
+    "refreshError": "Impossible de lancer le rafraîchissement"
+  },
+  "sidebar": {
+    "navAriaLabel": "Menu lateral",
+    "subscriptionsLink": "Abonnements",
+    "librarySectionTitle": "Bibliothèque",
+    "subscriptionsSectionTitle": "Abonnements",
+    "addPlaylist": "Ajouter une playlist",
+    "addChannel": "Ajouter une chaîne"
+  },
+  "feed": {
+    "loading": "Chargement...",
+    "error": "Erreur de chargement du feed.",
+    "contextMenu": {
+      "watchLater": "Enregistrer dans \"À regarder plus tard\"",
+      "saveToPlaylist": "Enregistrer dans une playlist",
+      "hideVideo": "Masquer la vidéo"
+    }
+  },
+  "videoCard": {
+    "hideTitle": "Masquer",
+    "watchLaterTitle": "À regarder plus tard",
+    "saveToPlaylistTitle": "Enregistrer dans une playlist"
+  },
+  "emptyState": {
+    "title": "Pas de nouvelle notification !",
+    "descriptionLine1": "Les nouvelles vidéos de vos chaînes apparaîtront ici.",
+    "descriptionLine2": "Ajoutez des chaînes pour commencer."
+  },
+  "pagination": {
+    "previous": "Précédent",
+    "next": "Suivant"
+  },
+  "addChannelDialog": {
+    "title": "Ajouter une chaîne",
+    "label": "URL de la chaîne ou ID",
+    "hint": "URL YouTube, ID de chaîne (UC...) ou URL RSS directe",
+    "placeholder": "https://www.youtube.com/channel/UC... ou UC..."
+  },
+  "playlistDialog": {
+    "createTitle": "Créer une playlist",
+    "renameTitle": "Renommer la playlist",
+    "namePlaceholder": "Nom de la playlist",
+    "nameAriaLabel": "Nom de la playlist"
+  },
+  "deletePlaylistDialog": {
+    "title": "Supprimer la playlist",
+    "confirm": "Voulez-vous vraiment supprimer « {{name}} » ? Les vidéos ne seront pas supprimées."
+  },
+  "createPlaylistDialog": {
+    "title": "Nouvelle playlist",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Nom de la playlist",
+    "ariaLabel": "Créer une playlist"
+  },
+  "playlistSelectorDialog": {
+    "title": "Enregistrer dans...",
+    "ariaLabel": "Enregistrer dans une playlist",
+    "noPlaylists": "Aucune playlist",
+    "addAriaLabel": "Ajouter \"{{title}}\" à la playlist \"{{name}}\"",
+    "removeAriaLabel": "Retirer \"{{title}}\" de la playlist \"{{name}}\"",
+    "createLinkAriaLabel": "Créer une nouvelle playlist",
+    "createLinkText": "Créer une playlist"
+  },
+  "addExternalVideoDialog": {
+    "ariaLabel": "Ajouter une vidéo à {{playlistName}}",
+    "title": "Ajouter une vidéo",
+    "label": "URL YouTube ou ID de la vidéo",
+    "placeholder": "https://www.youtube.com/watch?v=... ou ID",
+    "hint": "URL YouTube, URL courte (youtu.be/...) ou ID de la vidéo (11 caractères)"
+  },
+  "playlistView": {
+    "loading": "Chargement...",
+    "error": "Erreur de chargement de la playlist.",
+    "thumbnailAlt": "Miniature de {{name}}",
+    "videoCount_one": "{{count}} vidéo",
+    "videoCount_other": "{{count}} vidéos",
+    "playAllAriaLabel": "Tout lire",
+    "playAllText": "Tout lire",
+    "shuffleAriaLabel": "Lecture aléatoire",
+    "shuffleComingSoon": "Bientôt disponible",
+    "optionsAriaLabel": "Options",
+    "addVideoMenuItem": "Ajouter une vidéo",
+    "deletePlaylistMenuItem": "Supprimer la playlist",
+    "renameAriaLabel": "Renommer la playlist",
+    "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
+    "playVideoAriaLabel": "Lire {{title}}",
+    "videoOptionsAriaLabel": "Options pour {{title}}",
+    "contextMenu": {
+      "saveToPlaylist": "Enregistrer dans une playlist",
+      "removeFromPlaylist": "Retirer de \"{{name}}\""
+    }
+  },
+  "relativeDate": {
+    "justNow": "il y a quelques secondes",
+    "minutes_one": "il y a {{count}} min",
+    "minutes_other": "il y a {{count}} min",
+    "hours_one": "il y a {{count}}h",
+    "hours_other": "il y a {{count}}h",
+    "days_one": "il y a {{count}} jour",
+    "days_other": "il y a {{count}} jours",
+    "weeks_one": "il y a {{count}} semaine",
+    "weeks_other": "il y a {{count}} semaines",
+    "months_one": "il y a {{count}} mois",
+    "months_other": "il y a {{count}} mois",
+    "years_one": "il y a {{count}} an",
+    "years_other": "il y a {{count}} ans"
+  }
+}

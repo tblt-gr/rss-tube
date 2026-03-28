@@ -15,8 +15,10 @@
   "dependencies": {
     "@tanstack/react-query": "^5.56.0",
     "@tanstack/react-query-devtools": "^5.56.0",
+    "i18next": "^26.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-i18next": "^17.0.1",
     "react-router-dom": "^6.26.0",
     "shared": "workspace:*",
     "socket.io-client": "^4.8.3",

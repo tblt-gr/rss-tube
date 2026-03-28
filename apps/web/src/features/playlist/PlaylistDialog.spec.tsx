@@ -22,13 +22,13 @@ vi.mock('@/api/playlists', () => ({
 describe('PlaylistDialog', () => {
   it('renders create mode by default', () => {
     render(<PlaylistDialog onClose={vi.fn()} />)
-    expect(screen.getByText('Créer une playlist')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /créer/i })).toBeInTheDocument()
+    expect(screen.getByText('playlistDialog.createTitle')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /common.create/i })).toBeInTheDocument()
   })
 
   it('renders rename mode when playlist is provided', () => {
     render(<PlaylistDialog onClose={vi.fn()} playlist={{ id: 1, name: 'Old Name' }} />)
-    expect(screen.getByText('Renommer la playlist')).toBeInTheDocument()
+    expect(screen.getByText('playlistDialog.renameTitle')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Old Name')).toBeInTheDocument()
   })
 
@@ -37,9 +37,9 @@ describe('PlaylistDialog', () => {
     const onClose = vi.fn()
     render(<PlaylistDialog onClose={onClose} />)
 
-    const input = screen.getByPlaceholderText('Nom de la playlist')
+    const input = screen.getByPlaceholderText('playlistDialog.namePlaceholder')
     await user.type(input, 'My Playlist')
-    await user.click(screen.getByRole('button', { name: /créer/i }))
+    await user.click(screen.getByRole('button', { name: /common.create/i }))
 
     expect(mockCreate).toHaveBeenCalledWith(
       { name: 'My Playlist' },
@@ -56,7 +56,7 @@ describe('PlaylistDialog', () => {
     const input = screen.getByDisplayValue('Old')
     await user.clear(input)
     await user.type(input, 'New Name')
-    await user.click(screen.getByRole('button', { name: /renommer/i }))
+    await user.click(screen.getByRole('button', { name: /common.rename/i }))
 
     expect(mockUpdate).toHaveBeenCalledWith(
       { id: 5, name: 'New Name' },
@@ -69,12 +69,12 @@ describe('PlaylistDialog', () => {
     const onClose = vi.fn()
     render(<PlaylistDialog onClose={onClose} />)
 
-    await user.click(screen.getByText('Annuler'))
+    await user.click(screen.getByText('common.cancel'))
     expect(onClose).toHaveBeenCalled()
   })
 
   it('disables submit when input is empty', () => {
     render(<PlaylistDialog onClose={vi.fn()} />)
-    expect(screen.getByRole('button', { name: /créer/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /common.create/i })).toBeDisabled()
   })
 })
