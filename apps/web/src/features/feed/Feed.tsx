@@ -60,6 +60,8 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             onError: (error: Error) => {
               if (error.message.includes('already')) {
                 push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
+              } else {
+                push(error.message, 'error')
               }
             },
           },
