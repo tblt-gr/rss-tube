@@ -1,8 +1,15 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { PlaylistSelectorDialog } from './PlaylistSelectorDialog'
+
+const mockPush = vi.fn()
+
+vi.mock('@/stores/toast.store', () => ({
+  useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
+    selector({ push: mockPush }),
+}))
 
 const mockPlaylists = [
   { id: 1, name: 'Watch Later', createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z', videoCount: 3 },
@@ -47,6 +54,9 @@ function renderWithProviders(ui: React.ReactElement) {
 describe('PlaylistSelectorDialog', () => {
   beforeEach(() => {
     mockUsePlaylistsContainingVideo.mockReturnValue({ data: [], isSuccess: true })
+    mockAddVideo.mockReset()
+    mockRemoveVideo.mockReset()
+    mockPush.mockReset()
   })
 
   it('renders the dialog title and playlists', () => {
@@ -54,7 +64,7 @@ describe('PlaylistSelectorDialog', () => {
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
     )
 
-    expect(screen.getByText('Enregistrer dans...')).toBeInTheDocument()
+    expect(screen.getByText('playlistSelectorDialog.title')).toBeInTheDocument()
     expect(screen.getByText('Watch Later')).toBeInTheDocument()
     expect(screen.getByText('Favorites')).toBeInTheDocument()
   })
@@ -97,7 +107,7 @@ describe('PlaylistSelectorDialog', () => {
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={onClose} />,
     )
 
-    const closeButton = screen.getByText('Fermer')
+    const closeButton = screen.getByText('common.close')
     await user.click(closeButton)
 
     expect(onClose).toHaveBeenCalledOnce()
@@ -120,6 +130,52 @@ describe('PlaylistSelectorDialog', () => {
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
     )
 
-    expect(screen.getByText('Creer une playlist')).toBeInTheDocument()
+    expect(screen.getByText('playlistSelectorDialog.createLinkText')).toBeInTheDocument()
+  })
+
+  it('pushes addedToPlaylist toast on successful add', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    const watchLaterItem = screen.getByText('Watch Later').closest('button')!
+    await user.click(watchLaterItem)
+
+    const [, options] = mockAddVideo.mock.calls[0]
+    act(() => options.onSuccess())
+
+    expect(mockPush).toHaveBeenCalledWith('toast.addedToPlaylist', 'success', undefined)
+  })
+
+  it('pushes removedFromPlaylist toast on successful remove', async () => {
+    mockUsePlaylistsContainingVideo.mockReturnValue({ data: [1], isSuccess: true })
+    const user = userEvent.setup()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    const watchLaterItem = screen.getByText('Watch Later').closest('button')!
+    await user.click(watchLaterItem)
+
+    const [, options] = mockRemoveVideo.mock.calls[0]
+    act(() => options.onSuccess())
+
+    expect(mockPush).toHaveBeenCalledWith('toast.removedFromPlaylist')
+  })
+
+  it('pushes alreadyInPlaylist toast on add error with "already" message', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    const watchLaterItem = screen.getByText('Watch Later').closest('button')!
+    await user.click(watchLaterItem)
+
+    const [, options] = mockAddVideo.mock.calls[0]
+    act(() => options.onError(new Error('Video already in playlist')))
+
+    expect(mockPush).toHaveBeenCalledWith('toast.alreadyInPlaylist', 'success', undefined)
   })
 })

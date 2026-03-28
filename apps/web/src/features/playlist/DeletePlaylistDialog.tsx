@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useDeletePlaylist } from '@/api/playlists'
+import { useToastStore } from '@/stores/toast.store'
 import styles from './PlaylistDialog.module.css'
 
 interface DeletePlaylistDialogProps {
@@ -10,8 +12,10 @@ interface DeletePlaylistDialogProps {
 }
 
 export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialogProps) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { mutate, isPending } = useDeletePlaylist()
+  const push = useToastStore((s) => s.push)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
@@ -60,6 +64,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
   const handleDelete = () => {
     mutate(playlist.id, {
       onSuccess: () => {
+        push(t('toast.playlistDeleted'))
         handleClose()
         navigate('/')
       },
@@ -77,15 +82,14 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.title} id="delete-dialog-title">
-          Supprimer la playlist
+          {t('deletePlaylistDialog.title')}
         </div>
         <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: '20px' }}>
-          Voulez-vous vraiment supprimer &laquo;&nbsp;{playlist.name}&nbsp;&raquo;&nbsp;?
-          Les vidéos ne seront pas supprimées.
+          {t('deletePlaylistDialog.confirm', { name: playlist.name })}
         </p>
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={handleClose}>
-            Annuler
+            {t('common.cancel')}
           </button>
           <button
             type="button"
@@ -94,7 +98,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
             disabled={isPending}
             style={{ color: 'var(--accent-red)' }}
           >
-            {isPending ? '...' : 'Supprimer'}
+            {isPending ? '...' : t('common.delete')}
           </button>
         </div>
       </dialog>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { formatRelativeDate } from '@/lib/relative-date'
 import styles from './VideoCard.module.css'
@@ -21,6 +22,8 @@ export function VideoCard({
   onContextMenu,
   menuOpen,
 }: VideoCardProps) {
+  const { t } = useTranslation()
+
   const stopAndCall = (e: React.MouseEvent, fn?: (v: Video) => void) => {
     e.stopPropagation()
     fn?.(video)
@@ -41,7 +44,7 @@ export function VideoCard({
         {/* Hide */}
         <button
           className={`${styles.hoverButton} ${styles.hideButton}`}
-          title="Masquer"
+          title={t('videoCard.hideTitle')}
           onClick={(e) => stopAndCall(e, onHide)}
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
@@ -53,7 +56,7 @@ export function VideoCard({
         {/* Watch Later */}
         <button
           className={`${styles.hoverButton} ${styles.watchLaterButton}`}
-          title="À regarder plus tard"
+          title={t('videoCard.watchLaterTitle')}
           onClick={(e) => stopAndCall(e, onWatchLater)}
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
@@ -64,7 +67,7 @@ export function VideoCard({
         {/* Save to Playlist */}
         <button
           className={`${styles.hoverButton} ${styles.saveToPlaylistButton}`}
-          title="Enregistrer dans une playlist"
+          title={t('videoCard.saveToPlaylistTitle')}
           onClick={(e) => stopAndCall(e, onSaveToPlaylist)}
         >
           <svg viewBox="0 0 24 24" fill="currentColor">
@@ -102,7 +105,7 @@ export function VideoCard({
         ) : (
           <span className={styles.channelName}>{video.channelName}</span>
         )}
-        <span className={styles.meta}>{formatRelativeDate(video.publishedAt)}</span>
+        <span className={styles.meta}>{formatRelativeDate(video.publishedAt, t)}</span>
       </div>
     </div>
   )

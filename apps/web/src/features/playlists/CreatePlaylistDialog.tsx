@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useToastStore } from '@/stores/toast.store'
 import styles from './CreatePlaylistDialog.module.css'
 
 interface CreatePlaylistDialogProps {
@@ -8,6 +10,8 @@ interface CreatePlaylistDialogProps {
 }
 
 export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
+  const { t } = useTranslation()
+  const push = useToastStore((s) => s.push)
   const [name, setName] = useState('')
   const { mutate, isPending, error } = useCreatePlaylist()
   const dialogRef = useFocusTrap()
@@ -26,7 +30,10 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
     mutate(
       { name: name.trim() },
       {
-        onSuccess: () => onClose(),
+        onSuccess: (data) => {
+          push(t('toast.playlistCreated', { name: data.name }))
+          onClose()
+        },
       },
     )
   }
@@ -38,19 +45,19 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
-        aria-label="Creer une playlist"
+        aria-label={t('createPlaylistDialog.ariaLabel')}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
-        <div className={styles.title}>Nouvelle playlist</div>
+        <div className={styles.title}>{t('createPlaylistDialog.title')}</div>
         <label className={styles.label} htmlFor="playlist-name">
-          Nom
+          {t('createPlaylistDialog.nameLabel')}
         </label>
         <input
           id="playlist-name"
           className={styles.input}
           type="text"
-          placeholder="Nom de la playlist"
+          placeholder={t('createPlaylistDialog.namePlaceholder')}
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoFocus
@@ -58,14 +65,14 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
         {error && <div className={styles.error}>{error.message}</div>}
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onClose}>
-            Annuler
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
             className={styles.submitButton}
             disabled={!name.trim() || isPending}
           >
-            {isPending ? 'Creation...' : 'Creer'}
+            {isPending ? t('common.creating') : t('common.create')}
           </button>
         </div>
       </form>

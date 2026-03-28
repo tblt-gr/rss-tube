@@ -1,4 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useRefresh } from '@/hooks/use-refresh'
 import styles from './header.module.css'
 
@@ -7,6 +8,7 @@ interface HeaderProps {
 }
 
 export function Header({ onMenuToggle }: HeaderProps) {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
 
@@ -57,13 +59,13 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
           <button
             className={styles.iconButton}
-            title="Rafraîchir"
+            title={t('header.refreshButton')}
             onClick={trigger}
             disabled={isRefreshing}
           >
             <img
               src="/icons/refresh.png"
-              alt="Rafraîchir"
+              alt={t('header.refreshButton')}
               className={isRefreshing ? styles.spinning : ''}
             />
           </button>
@@ -73,19 +75,23 @@ export function Header({ onMenuToggle }: HeaderProps) {
           <input
             className={styles.searchInput}
             type="text"
-            placeholder="Rechercher"
-            aria-label="Rechercher sur YouTube"
+            placeholder={t('header.searchPlaceholder')}
+            aria-label={t('header.searchAriaLabel')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <button className={styles.searchButton} type="submit" aria-label="Lancer la recherche">
+          <button
+            className={styles.searchButton}
+            type="submit"
+            aria-label={t('header.searchSubmitAriaLabel')}
+          >
             <img src="/icons/search.png" alt="" />
           </button>
         </form>
 
         <div className={styles.rightGroup}>
-          <button className={styles.iconButton} title="Paramètres">
-            <img src="/icons/settings.png" alt="Paramètres" />
+          <button className={styles.iconButton} title={t('header.settingsButton')}>
+            <img src="/icons/settings.png" alt={t('header.settingsButton')} />
           </button>
         </div>
       </header>

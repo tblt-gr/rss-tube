@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+
 const MINUTE = 60
 const HOUR = 3600
 const DAY = 86400
@@ -5,30 +7,30 @@ const WEEK = 604800
 const MONTH = 2592000
 const YEAR = 31536000
 
-export function formatRelativeDate(dateString: string): string {
+export function formatRelativeDate(dateString: string, t: TFunction): string {
   const seconds = Math.floor((Date.now() - new Date(dateString).getTime()) / 1000)
 
-  if (seconds < MINUTE) return 'il y a quelques secondes'
+  if (seconds < MINUTE) return t('relativeDate.justNow')
   if (seconds < HOUR) {
     const m = Math.floor(seconds / MINUTE)
-    return `il y a ${m} min`
+    return t('relativeDate.minutes', { count: m })
   }
   if (seconds < DAY) {
     const h = Math.floor(seconds / HOUR)
-    return `il y a ${h}h`
+    return t('relativeDate.hours', { count: h })
   }
   if (seconds < WEEK) {
     const d = Math.floor(seconds / DAY)
-    return `il y a ${d} jour${d > 1 ? 's' : ''}`
+    return t('relativeDate.days', { count: d })
   }
   if (seconds < MONTH) {
     const w = Math.floor(seconds / WEEK)
-    return `il y a ${w} semaine${w > 1 ? 's' : ''}`
+    return t('relativeDate.weeks', { count: w })
   }
   if (seconds < YEAR) {
     const mo = Math.floor(seconds / MONTH)
-    return `il y a ${mo} mois`
+    return t('relativeDate.months', { count: mo })
   }
   const y = Math.floor(seconds / YEAR)
-  return `il y a ${y} an${y > 1 ? 's' : ''}`
+  return t('relativeDate.years', { count: y })
 }

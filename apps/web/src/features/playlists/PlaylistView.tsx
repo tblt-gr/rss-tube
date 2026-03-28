@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlaylist, useRemoveVideoFromPlaylist } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/playerStore'
+import { useToastStore } from '@/stores/toast.store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
 import { PlaylistDialog } from '../playlist/PlaylistDialog'
 import { DeletePlaylistDialog } from '../playlist/DeletePlaylistDialog'
@@ -22,11 +24,13 @@ interface PlaylistViewProps {
 }
 
 export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
+  const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const playlistId = id ? Number(id) : null
   const { data: playlist, isLoading, isError } = usePlaylist(playlistId)
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const play = usePlayerStore((s) => s.play)
+  const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
@@ -60,9 +64,15 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const handleRemove = useCallback(
     (video: Video) => {
       if (playlistId === null) return
-      removeVideo({ playlistId, videoId: video.id })
+      removeVideo(
+        { playlistId, videoId: video.id },
+        {
+          onSuccess: () =>
+            push(t('toast.removedFromPlaylist', { name: playlist?.name ?? '' })),
+        },
+      )
     },
-    [playlistId, removeVideo],
+    [playlistId, removeVideo, push, t, playlist?.name],
   )
 
   const menuItems: ContextMenuEntry[] = menu
@@ -73,7 +83,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <path d="M14 10H2v2h12v-2Zm0-4H2v2h12V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM2 16h8v-2H2v2Z" />
             </svg>
           ),
-          label: 'Enregistrer dans une playlist',
+          label: t('playlistView.contextMenu.saveToPlaylist'),
           onClick: () => setSaveToPlaylistVideo(menu.video),
         },
         { separator: true as const },
@@ -83,7 +93,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z" />
             </svg>
           ),
-          label: `Retirer de "${playlist?.name ?? 'la playlist'}"`,
+          label: t('playlistView.contextMenu.removeFromPlaylist', {
+            name: playlist?.name ?? 'la playlist',
+          }),
           onClick: () => handleRemove(menu.video),
         },
       ]
@@ -93,8 +105,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
-      {isLoading && <div className={styles.loading}>Chargement...</div>}
-      {isError && <div className={styles.error}>Erreur de chargement de la playlist.</div>}
+      {isLoading && <div className={styles.loading}>{t('playlistView.loading')}</div>}
+      {isError && <div className={styles.error}>{t('playlistView.error')}</div>}
 
       {playlist && (
         <div className={styles.layout}>
@@ -103,7 +115,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <img
                 className={styles.thumbnail}
                 src={firstThumbnail}
-                alt={`Miniature de ${playlist.name}`}
+                alt={t('playlistView.thumbnailAlt', { name: playlist.name })}
                 onClick={() => {
                   if (playlist.videos.length > 0) {
                     handlePlay(playlist.videos[0].video)
@@ -115,7 +127,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             )}
             <div className={styles.playlistTitle}>{playlist.name}</div>
             <div className={styles.playlistMeta}>
-              {playlist.videoCount} video{(playlist.videoCount ?? 0) !== 1 ? 's' : ''}
+              {t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}
             </div>
             <div className={styles.sidePanelActions}>
               <button
@@ -125,18 +137,18 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     handlePlay(playlist.videos[0].video)
                   }
                 }}
-                aria-label="Tout lire"
+                aria-label={t('playlistView.playAllAriaLabel')}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M8 5v14l11-7z" />
                 </svg>
-                Tout lire
+                {t('playlistView.playAllText')}
               </button>
               <button
                 className={styles.iconButton}
-                aria-label="Lecture aléatoire"
+                aria-label={t('playlistView.shuffleAriaLabel')}
                 disabled
-                title="Bientôt disponible"
+                title={t('playlistView.shuffleComingSoon')}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41ZM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5Zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13Z" />
@@ -145,7 +157,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <div className={styles.menuWrapper} ref={menuWrapperRef}>
                 <button
                   className={styles.iconButton}
-                  aria-label="Options"
+                  aria-label={t('playlistView.optionsAriaLabel')}
                   onClick={() => setShowMenu((prev) => !prev)}
                   aria-expanded={showMenu}
                   aria-haspopup="menu"
@@ -167,7 +179,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       <svg viewBox="0 0 24 24" fill="currentColor">
                         <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z" />
                       </svg>
-                      Ajouter une video
+                      {t('playlistView.addVideoMenuItem')}
                     </button>
                     {!isWatchLater && (
                       <button
@@ -181,7 +193,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                         <svg viewBox="0 0 24 24" fill="currentColor">
                           <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z" />
                         </svg>
-                        Supprimer la playlist
+                        {t('playlistView.deletePlaylistMenuItem')}
                       </button>
                     )}
                   </div>
@@ -189,7 +201,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               </div>
               <button
                 className={styles.iconButton}
-                aria-label="Renommer la playlist"
+                aria-label={t('playlistView.renameAriaLabel')}
                 onClick={() => setShowRename(true)}
               >
                 <svg viewBox="0 0 24 24" fill="currentColor">
@@ -202,7 +214,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           <div className={styles.content}>
             {playlist.videos.length === 0 && (
               <div className={styles.emptyMessage}>
-                Cette playlist est vide. Ajoutez des videos pour commencer.
+                {t('playlistView.emptyPlaylist')}
               </div>
             )}
             <div className={styles.videoList}>
@@ -211,7 +223,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   <button
                     className={styles.videoPlayButton}
                     onClick={() => handlePlay(item.video)}
-                    aria-label={`Lire ${item.video.title}`}
+                    aria-label={t('playlistView.playVideoAriaLabel', { title: item.video.title })}
                   >
                     <span className={styles.videoIndex}>{index + 1}</span>
                     {item.video.thumbnailUrl ? (
@@ -244,7 +256,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   <div className={styles.videoActions}>
                     <button
                       className={styles.videoMenuButton}
-                      aria-label={`Options pour ${item.video.title}`}
+                      aria-label={t('playlistView.videoOptionsAriaLabel', {
+                        title: item.video.title,
+                      })}
                       onClick={(e) => {
                         handleContextMenu(item.video, e.currentTarget)
                       }}
@@ -281,6 +295,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         <PlaylistSelectorDialog
           videoId={saveToPlaylistVideo.id}
           videoTitle={saveToPlaylistVideo.title}
+          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
           onClose={() => setSaveToPlaylistVideo(null)}
         />
       )}
