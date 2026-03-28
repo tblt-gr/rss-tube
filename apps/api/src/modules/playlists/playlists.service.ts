@@ -283,6 +283,12 @@ export class PlaylistsService implements OnModuleInit {
     })
   }
 
+  async resetThumbnail(playlistId: number): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+    if (!playlist) throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    await this.prisma.playlist.update({ where: { id: playlistId }, data: { thumbnailUrl: null } })
+  }
+
   async findPlaylistsContainingVideo(videoId: number): Promise<number[]> {
     const items = await this.prisma.playlistItem.findMany({
       where: { videoId },

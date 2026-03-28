@@ -7,6 +7,7 @@ import {
   useRemoveVideoFromPlaylist,
   useMoveVideoInPlaylist,
   useSetPlaylistThumbnail,
+  useResetPlaylistThumbnail,
 } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
@@ -36,6 +37,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
+  const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
   const play = usePlayerStore((s) => s.play)
   const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
@@ -215,6 +217,25 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 </button>
                 {showMenu && (
                   <div className={styles.contextMenu} role="menu">
+                    {playlist.thumbnailUrl && (
+                      <button
+                        className={styles.contextMenuItem}
+                        role="menuitem"
+                        onClick={() => {
+                          setShowMenu(false)
+                          resetThumbnail(
+                            { playlistId: playlistId! },
+                            {
+                              onSuccess: () => push(t('toast.thumbnailReset')),
+                              onError: () => push(t('common.error'), 'error'),
+                            },
+                          )
+                        }}
+                      >
+                        <Icon name="image" aria-hidden />
+                        {t('playlistView.resetThumbnail')}
+                      </button>
+                    )}
                     <button
                       className={styles.contextMenuItem}
                       role="menuitem"

@@ -125,3 +125,12 @@ export function useSetPlaylistThumbnail() {
     },
   })
 }
+
+export function useResetPlaylistThumbnail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ playlistId }: { playlistId: number }) =>
+      api.delete(`/playlists/${playlistId}/thumbnail`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all }),
+  })
+}

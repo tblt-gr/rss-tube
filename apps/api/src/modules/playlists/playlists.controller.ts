@@ -119,4 +119,10 @@ export class PlaylistsController {
   ): Promise<void> {
     return this.playlistsService.setThumbnail(id, body.videoId)
   }
+
+  @Delete(':id/thumbnail')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resetThumbnail(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.playlistsService.resetThumbnail(id)
+  }
 }

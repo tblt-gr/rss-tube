@@ -494,6 +494,26 @@ describe('PlaylistsService', () => {
     })
   })
 
+  describe('resetThumbnail', () => {
+    it('resets thumbnailUrl to null', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: 'https://example.com/cover.jpg' }))
+      prisma.playlist.update.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
+
+      await service.resetThumbnail(1)
+
+      expect(prisma.playlist.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { thumbnailUrl: null },
+      })
+    })
+
+    it('throws NotFoundException when playlist not found', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await expect(service.resetThumbnail(999)).rejects.toThrow(NotFoundException)
+    })
+  })
+
   describe('addExternalVideo', () => {
     const youtubeUrl = 'https://www.youtube.com/watch?v=abc12345678'
     const youtubeId = 'abc12345678'

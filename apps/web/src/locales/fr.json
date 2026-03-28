@@ -102,6 +102,7 @@
     "shuffleComingSoon": "Bientôt disponible",
     "optionsAriaLabel": "Options",
     "addVideoMenuItem": "Ajouter une vidéo",
+    "resetThumbnail": "Réinitialiser la miniature",
     "deletePlaylistMenuItem": "Supprimer la playlist",
     "renameAriaLabel": "Renommer la playlist",
     "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
@@ -131,7 +132,8 @@
     "feedRefreshed": "Les abonnements ont été rafraîchis",
     "movedToFirst": "Vidéo déplacée en premier",
     "movedToLast": "Vidéo déplacée en dernier",
-    "thumbnailSet": "Miniature de la playlist mise à jour"
+    "thumbnailSet": "Miniature de la playlist mise à jour",
+    "thumbnailReset": "Miniature réinitialisée"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
