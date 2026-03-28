@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
+import { Icon } from './Icon'
 import styles from './sidebar.module.css'
 
 const INITIAL_VISIBLE_CHANNELS = 6
@@ -54,9 +55,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
         onClick={() => navigate('/')}
       >
         <span className={styles.iconLeft}>
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M10,18v-6l5,3L10,18z M17,3H7v1h10V3z M20,6H4v1h16V6z M22,9H2v12h20V9z" />
-          </svg>
+          <Icon name="subscriptions" aria-hidden />
         </span>
         <span className={styles.itemName}>{t('sidebar.subscriptionsLink')}</span>
       </button>
@@ -82,9 +81,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
               onClick={() => navigate(`/playlists/${playlist.id}`)}
             >
               <span className={styles.iconLeft}>
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z" />
-                </svg>
+                <Icon name="playlist" aria-hidden />
               </span>
               <span className={styles.itemName}>{playlist.name}</span>
             </button>
@@ -97,13 +94,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
           onClick={() => setShowAllPlaylists((prev) => !prev)}
         >
           <span className={styles.iconLeft}>
-            <svg viewBox="0 0 24 24">
-              {showAllPlaylists ? (
-                <path d="M12,8.3L5.6,14.6l0.7,0.7L12,9.7l5.6,5.6l0.7-0.7L12,8.3z" />
-              ) : (
-                <path d="M12,15.7L5.6,9.4l0.7-0.7l5.6,5.6l5.6-5.6l0.7,0.7L12,15.7z" />
-              )}
-            </svg>
+            <Icon name={showAllPlaylists ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
           <span className={styles.itemName}>
             {showAllPlaylists ? t('common.showLess') : t('common.showMore')}
@@ -112,9 +103,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
       )}
       <button className={styles.listItem} onClick={onAddPlaylist}>
         <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
-          <svg viewBox="0 0 24 24">
-            <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z M12,3c-4.96,0-9,4.04-9,9s4.04,9,9,9c4.96,0,9-4.04,9-9S16.96,3,12,3 M12,2 c5.52,0,10,4.48,10,10s-4.48,10-10,10C6.48,22,2,17.52,2,12S6.48,2,12,2L12,2z" />
-          </svg>
+          <Icon name="add-circle" aria-hidden />
         </span>
         <span className={`${styles.itemName} ${styles.secondaryText}`}>
           {t('sidebar.addPlaylist')}
@@ -146,13 +135,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
           onClick={() => setShowAllChannels((prev) => !prev)}
         >
           <span className={styles.iconLeft}>
-            <svg viewBox="0 0 24 24">
-              {showAllChannels ? (
-                <path d="M12,8.3L5.6,14.6l0.7,0.7L12,9.7l5.6,5.6l0.7-0.7L12,8.3z" />
-              ) : (
-                <path d="M12,15.7L5.6,9.4l0.7-0.7l5.6,5.6l5.6-5.6l0.7,0.7L12,15.7z" />
-              )}
-            </svg>
+            <Icon name={showAllChannels ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
           <span className={styles.itemName}>
             {showAllChannels ? t('common.showLess') : t('common.showMore')}
@@ -161,9 +144,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
       )}
       <button className={styles.listItem} onClick={onAddChannel}>
         <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
-          <svg viewBox="0 0 24 24">
-            <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z M12,3c-4.96,0-9,4.04-9,9s4.04,9,9,9c4.96,0,9-4.04,9-9S16.96,3,12,3 M12,2 c5.52,0,10,4.48,10,10s-4.48,10-10,10C6.48,22,2,17.52,2,12S6.48,2,12,2L12,2z" />
-          </svg>
+          <Icon name="add-circle" aria-hidden />
         </span>
         <span className={`${styles.itemName} ${styles.secondaryText}`}>
           {t('sidebar.addChannel')}

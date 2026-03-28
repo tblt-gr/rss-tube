@@ -7,8 +7,8 @@
 }
 
 .icon {
-  width: 100px;
-  height: 100px;
+  width: var(--icons-size-lg);
+  height: var(--icons-size-lg);
   color: #5a5a5a;
   margin-bottom: var(--spacing-lg);
 }

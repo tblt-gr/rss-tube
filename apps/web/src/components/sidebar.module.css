@@ -77,17 +77,8 @@
   justify-content: center;
 }
 
-.iconLeft svg {
-  width: var(--icons-size);
-  height: var(--icons-size);
-  fill: var(--text-primary);
-  stroke: var(--text-primary);
-  stroke-width: 0;
-}
-
 .iconLeftSecondary svg {
-  fill: var(--text-secondary);
-  stroke: var(--text-secondary);
+  color: var(--text-secondary);
 }
 
 .itemName {

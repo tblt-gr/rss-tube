@@ -6,6 +6,7 @@ import { usePlaylist, useRemoveVideoFromPlaylist } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
+import { Icon } from '@/components/Icon'
 import { PlaylistDialog } from '../playlist/PlaylistDialog'
 import { DeletePlaylistDialog } from '../playlist/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './AddExternalVideoDialog'
@@ -78,21 +79,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const menuItems: ContextMenuEntry[] = menu
     ? [
         {
-          icon: (
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M14 10H2v2h12v-2Zm0-4H2v2h12V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM2 16h8v-2H2v2Z" />
-            </svg>
-          ),
+          icon: <Icon name="save-to-playlist" aria-hidden />,
           label: t('playlistView.contextMenu.saveToPlaylist'),
           onClick: () => setSaveToPlaylistVideo(menu.video),
         },
         { separator: true as const },
         {
-          icon: (
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z" />
-            </svg>
-          ),
+          icon: <Icon name="delete" aria-hidden />,
           label: t('playlistView.contextMenu.removeFromPlaylist', {
             name: playlist?.name ?? 'la playlist',
           }),
@@ -139,9 +132,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 }}
                 aria-label={t('playlistView.playAllAriaLabel')}
               >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
+                <Icon name="play" aria-hidden />
                 {t('playlistView.playAllText')}
               </button>
               <button
@@ -150,9 +141,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 disabled
                 title={t('playlistView.shuffleComingSoon')}
               >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41ZM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5Zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13Z" />
-                </svg>
+                <Icon name="shuffle" aria-hidden />
               </button>
               <div className={styles.menuWrapper} ref={menuWrapperRef}>
                 <button
@@ -162,9 +151,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   aria-expanded={showMenu}
                   aria-haspopup="menu"
                 >
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z" />
-                  </svg>
+                  <Icon name="more-horiz" aria-hidden />
                 </button>
                 {showMenu && (
                   <div className={styles.contextMenu} role="menu">
@@ -176,9 +163,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                         setShowAddExternal(true)
                       }}
                     >
-                      <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z" />
-                      </svg>
+                      <Icon name="add" aria-hidden />
                       {t('playlistView.addVideoMenuItem')}
                     </button>
                     {!isWatchLater && (
@@ -190,9 +175,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           setShowDelete(true)
                         }}
                       >
-                        <svg viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z" />
-                        </svg>
+                        <Icon name="delete" aria-hidden />
                         {t('playlistView.deletePlaylistMenuItem')}
                       </button>
                     )}
@@ -204,9 +187,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 aria-label={t('playlistView.renameAriaLabel')}
                 onClick={() => setShowRename(true)}
               >
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82Z" />
-                </svg>
+                <Icon name="edit" aria-hidden />
               </button>
             </div>
           </div>
@@ -263,9 +244,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                         handleContextMenu(item.video, e.currentTarget)
                       }}
                     >
-                      <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                        <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2Zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z" />
-                      </svg>
+                      <Icon name="more-vert" aria-hidden />
                     </button>
                   </div>
                 </div>
