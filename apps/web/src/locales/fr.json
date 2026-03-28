@@ -116,6 +116,7 @@
     "removedFromPlaylist": "Retiré de « {{name}} »",
     "addedToWatchLater": "Ajouté dans « À regarder plus tard »",
     "alreadyInPlaylist": "Déjà dans « {{name}} »",
+    "alreadyInWatchLater": "Déjà dans « À regarder plus tard »",
     "playlistCreated": "Playlist « {{name}} » créée",
     "playlistDeleted": "Playlist supprimée",
     "playlistRenamed": "Playlist renommée en « {{name}} »",

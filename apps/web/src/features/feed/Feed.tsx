@@ -57,6 +57,11 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
           {
             onSuccess: () =>
               push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
+            onError: (error: Error) => {
+              if (error.message.includes('already')) {
+                push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
+              }
+            },
           },
         )
       }
