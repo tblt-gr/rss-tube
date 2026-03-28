@@ -11,16 +11,16 @@
 .dialog {
   background: var(--bg-elevated);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--border-radius-xl);
   padding: var(--spacing-xl);
   width: 420px;
   max-width: 90vw;
 }
 
 .title {
-  font-size: var(--font-size-lg);
+  font-size: 17px;
   font-weight: 600;
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
 }
 
 .label {
@@ -37,6 +37,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);
   color: var(--text-primary);
+  font-size: 15px;
   outline: none;
 }
 
