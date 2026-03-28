@@ -14,8 +14,9 @@ interface ToastStore {
 }
 
 let counter = 0
+const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
-export const useToastStore = create<ToastStore>((set) => ({
+export const useToastStore = create<ToastStore>((set, get) => ({
   toasts: [],
 
   push: (message, type = 'success') => {
@@ -24,22 +25,29 @@ export const useToastStore = create<ToastStore>((set) => ({
       toasts: [...state.toasts, { id, message, type, isExiting: false }],
     }))
 
-    setTimeout(() => {
-      set((state) => ({
-        toasts: state.toasts.map((t) => (t.id === id ? { ...t, isExiting: true } : t)),
-      }))
-      setTimeout(() => {
-        set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) }))
-      }, 355)
+    const exitTimer = setTimeout(() => {
+      timers.delete(id)
+      get().dismiss(id)
     }, 4300)
+    timers.set(id, exitTimer)
   },
 
   dismiss: (id) => {
-    set((state) => ({
-      toasts: state.toasts.map((t) => (t.id === id ? { ...t, isExiting: true } : t)),
-    }))
-    setTimeout(() => {
+    const existing = timers.get(id)
+    if (existing !== undefined) {
+      clearTimeout(existing)
+      timers.delete(id)
+    }
+
+    set((state) => {
+      if (!state.toasts.find((t) => t.id === id)) return state
+      return { toasts: state.toasts.map((t) => (t.id === id ? { ...t, isExiting: true } : t)) }
+    })
+
+    const removeTimer = setTimeout(() => {
+      timers.delete(id)
       set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) }))
     }, 355)
+    timers.set(id, removeTimer)
   },
 }))

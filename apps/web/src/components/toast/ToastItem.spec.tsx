@@ -26,7 +26,7 @@ describe('ToastItem', () => {
 
   it('renders the close button with accessible label', () => {
     render(<ToastItem toast={successToast} onDismiss={vi.fn()} />)
-    expect(screen.getByRole('button', { name: 'toast.close' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'common.close' })).toBeInTheDocument()
   })
 
   it('calls onDismiss with toast id when close button is clicked', async () => {
@@ -34,7 +34,7 @@ describe('ToastItem', () => {
     const onDismiss = vi.fn()
     render(<ToastItem toast={successToast} onDismiss={onDismiss} />)
 
-    await user.click(screen.getByRole('button', { name: 'toast.close' }))
+    await user.click(screen.getByRole('button', { name: 'common.close' }))
 
     expect(onDismiss).toHaveBeenCalledWith('toast-1')
   })

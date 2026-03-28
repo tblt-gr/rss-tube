@@ -17,8 +17,6 @@
 }
 
 .toast {
-  position: fixed;
-  bottom: 0;
   display: grid;
   grid-template-columns: auto 74px;
   align-items: center;

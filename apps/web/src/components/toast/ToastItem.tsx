@@ -21,16 +21,13 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
   return (
     <div
       className={className}
+      role={toast.type === 'error' ? 'alert' : 'status'}
       data-type={toast.type}
       data-exiting={toast.isExiting ? 'true' : undefined}
     >
       <span>{toast.message}</span>
-      <button
-        className={styles.closeButton}
-        onClick={() => onDismiss(toast.id)}
-        aria-label={t('toast.close')}
-      >
-        {t('toast.close')}
+      <button className={styles.closeButton} onClick={() => onDismiss(toast.id)}>
+        {t('common.close')}
       </button>
     </div>
   )

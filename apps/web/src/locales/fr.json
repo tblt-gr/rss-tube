@@ -112,7 +112,6 @@
     }
   },
   "toast": {
-    "close": "Fermer",
     "addedToPlaylist": "Ajouté à « {{name}} »",
     "removedFromPlaylist": "Retiré de « {{name}} »",
     "addedToWatchLater": "Ajouté dans « À regarder plus tard »",

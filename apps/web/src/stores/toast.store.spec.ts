@@ -114,4 +114,29 @@ describe('useToastStore', () => {
     })
     expect(useToastStore.getState().toasts).toHaveLength(0)
   })
+
+  it('dismiss before auto-dismiss cancels the auto-dismiss timer', () => {
+    act(() => {
+      useToastStore.getState().push('Early dismiss')
+    })
+
+    const id = useToastStore.getState().toasts[0].id
+
+    // Manually dismiss before the 4300ms auto-dismiss fires
+    act(() => {
+      useToastStore.getState().dismiss(id)
+    })
+
+    // Complete the dismiss animation
+    act(() => {
+      vi.advanceTimersByTime(355)
+    })
+    expect(useToastStore.getState().toasts).toHaveLength(0)
+
+    // Advance past original auto-dismiss time — should not re-add or error
+    act(() => {
+      vi.advanceTimersByTime(4300)
+    })
+    expect(useToastStore.getState().toasts).toHaveLength(0)
+  })
 })
