@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCreateChannel } from '@/api/channels'
 import styles from './AddChannelDialog.module.css'
 
@@ -33,6 +34,7 @@ interface AddChannelDialogProps {
 }
 
 export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
+  const { t } = useTranslation()
   const [input, setInput] = useState('')
   const { mutate, isPending, error } = useCreateChannel()
 
@@ -54,33 +56,33 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
-        <div className={styles.title}>Ajouter une chaîne</div>
+        <div className={styles.title}>{t('addChannelDialog.title')}</div>
         <label className={styles.label} htmlFor="channel-url">
-          URL de la chaîne ou ID
+          {t('addChannelDialog.label')}
         </label>
         <input
           id="channel-url"
           className={styles.input}
           type="text"
-          placeholder="https://www.youtube.com/channel/UC... ou UC..."
+          placeholder={t('addChannelDialog.placeholder')}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           autoFocus
         />
         <div className={styles.hint}>
-          URL YouTube, ID de chaîne (UC...) ou URL RSS directe
+          {t('addChannelDialog.hint')}
         </div>
         {error && <div className={styles.error}>{error.message}</div>}
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onClose}>
-            Annuler
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
             className={styles.submitButton}
             disabled={!input.trim() || isPending}
           >
-            {isPending ? 'Ajout...' : 'Ajouter'}
+            {isPending ? t('common.adding') : t('common.add')}
           </button>
         </div>
       </form>
