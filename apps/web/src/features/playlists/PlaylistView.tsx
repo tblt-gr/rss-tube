@@ -267,13 +267,15 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   </div>
                 )}
               </div>
-              <button
-                className={styles.iconButton}
-                aria-label={t('playlistView.renameAriaLabel')}
-                onClick={() => setShowRename(true)}
-              >
-                <Icon name="edit" aria-hidden />
-              </button>
+              {!isWatchLater && (
+                <button
+                  className={styles.iconButton}
+                  aria-label={t('playlistView.renameAriaLabel')}
+                  onClick={() => setShowRename(true)}
+                >
+                  <Icon name="edit" aria-hidden />
+                </button>
+              )}
             </div>
           </div>
 
