@@ -11,16 +11,16 @@
 .dialog {
   background: var(--bg-elevated);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-lg);
+  border-radius: var(--border-radius-xl);
   padding: var(--spacing-xl);
   width: 420px;
   max-width: 90vw;
 }
 
 .title {
-  font-size: var(--font-size-lg);
+  font-size: 17px;
   font-weight: 600;
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
 }
 
 .label {
@@ -37,6 +37,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);
   color: var(--text-primary);
+  font-size: 15px;
   outline: none;
 }
 
@@ -58,14 +59,22 @@
 
 .actions {
   display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-sm);
   margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-sm);
+}
+
+.cancelButton,
+.submitButton {
+  flex: 1;
+  height: 40px;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
 }
 
 .cancelButton {
-  padding: 8px 16px;
-  border-radius: var(--border-radius-sm);
   color: var(--text-secondary);
 }
 
@@ -74,15 +83,12 @@
 }
 
 .submitButton {
-  padding: 8px 16px;
-  border-radius: var(--border-radius-sm);
-  background: var(--accent-blue);
-  color: white;
+  color: var(--accent-blue);
   font-weight: 500;
 }
 
 .submitButton:hover {
-  opacity: 0.9;
+  background: var(--hover-color);
 }
 
 .submitButton:disabled {
