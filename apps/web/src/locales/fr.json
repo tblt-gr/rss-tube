@@ -32,7 +32,7 @@
     "loading": "Chargement...",
     "error": "Erreur de chargement du feed.",
     "contextMenu": {
-      "watchLater": "Enregistrer dans \"À regarder plus tard\"",
+      "watchLater": "Enregistrer dans À regarder plus tard",
       "saveToPlaylist": "Enregistrer dans une playlist",
       "hideVideo": "Masquer la vidéo"
     }
@@ -65,7 +65,7 @@
   },
   "deletePlaylistDialog": {
     "title": "Supprimer la playlist",
-    "confirm": "Voulez-vous vraiment supprimer « {{name}} » ? Les vidéos ne seront pas supprimées."
+    "confirm": "Voulez-vous vraiment supprimer {{name}} ? Les vidéos ne seront pas supprimées."
   },
   "createPlaylistDialog": {
     "title": "Nouvelle playlist",
@@ -77,8 +77,8 @@
     "title": "Enregistrer dans...",
     "ariaLabel": "Enregistrer dans une playlist",
     "noPlaylists": "Aucune playlist",
-    "addAriaLabel": "Ajouter \"{{title}}\" à la playlist \"{{name}}\"",
-    "removeAriaLabel": "Retirer \"{{title}}\" de la playlist \"{{name}}\"",
+    "addAriaLabel": "Ajouter {{title}} à la playlist {{name}}",
+    "removeAriaLabel": "Retirer {{title}} de la playlist {{name}}",
     "createLinkAriaLabel": "Créer une nouvelle playlist",
     "createLinkText": "Créer une playlist"
   },
@@ -108,22 +108,22 @@
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "contextMenu": {
       "saveToPlaylist": "Enregistrer dans une playlist",
-      "removeFromPlaylist": "Retirer de \"{{name}}\""
+      "removeFromPlaylist": "Retirer de {{name}}"
     }
   },
   "toast": {
-    "addedToPlaylist": "Ajouté à « {{name}} »",
-    "removedFromPlaylist": "Retiré de « {{name}} »",
-    "addedToWatchLater": "Ajouté dans « À regarder plus tard »",
-    "alreadyInPlaylist": "Déjà dans « {{name}} »",
-    "alreadyInWatchLater": "Déjà dans « À regarder plus tard »",
-    "playlistCreated": "Playlist « {{name}} » créée",
+    "addedToPlaylist": "Enregistrée dans {{name}}",
+    "removedFromPlaylist": "Supprimée de {{name}}",
+    "addedToWatchLater": "Enregistrée dans À regarder plus tard",
+    "alreadyInPlaylist": "Déjà présent dans {{name}}",
+    "alreadyInWatchLater": "Déjà présent dans À regarder plus tard",
+    "playlistCreated": "Playlist {{name}} créée",
     "playlistDeleted": "Playlist supprimée",
-    "playlistRenamed": "Playlist renommée en « {{name}} »",
-    "externalVideoAdded": "\"{{title}}\" ajouté à « {{playlistName}} »",
+    "playlistRenamed": "Playlist renommée en {{name}}",
+    "externalVideoAdded": "{{title}} ajouté dans {{playlistName}}",
     "videoHidden": "Vidéo masquée",
-    "channelAdded": "Chaîne « {{name}} » ajoutée",
-    "feedRefreshed": "Feed rafraîchi"
+    "channelAdded": "La chaîne {{name}} a été ajoutée",
+    "feedRefreshed": "Les abonnements ont été rafraîchis"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
