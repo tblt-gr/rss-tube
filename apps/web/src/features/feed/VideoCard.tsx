@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { formatRelativeDate } from '@/lib/relative-date'
+import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/Icon'
 import styles from './VideoCard.module.css'
 
@@ -9,7 +10,7 @@ interface VideoCardProps {
   onPlay: (video: Video) => void
   onHide?: (video: Video) => void
   onWatchLater?: (video: Video) => void
-  onSaveToPlaylist?: (video: Video) => void
+  onAddToQueue?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   menuOpen?: boolean
 }
@@ -19,7 +20,7 @@ export function VideoCard({
   onPlay,
   onHide,
   onWatchLater,
-  onSaveToPlaylist,
+  onAddToQueue,
   onContextMenu,
   menuOpen,
 }: VideoCardProps) {
@@ -60,13 +61,14 @@ export function VideoCard({
           <Icon name="watch-later" aria-hidden />
         </button>
 
-        {/* Save to Playlist */}
+        {/* Add to Queue */}
         <button
-          className={`${styles.hoverButton} ${styles.saveToPlaylistButton}`}
-          title={t('videoCard.saveToPlaylistTitle')}
-          onClick={(e) => stopAndCall(e, onSaveToPlaylist)}
+          className={`${styles.hoverButton} ${styles.addToQueueButton}`}
+          title={t('videoCard.addToQueueTitle')}
+          aria-label={t('videoCard.addToQueueTitle')}
+          onClick={(e) => stopAndCall(e, onAddToQueue)}
         >
-          <Icon name="save-to-playlist" aria-hidden />
+          <Icon name="queue-add" aria-hidden />
         </button>
       </div>
 
@@ -97,7 +99,10 @@ export function VideoCard({
         ) : (
           <span className={styles.channelName}>{video.channelName}</span>
         )}
-        <span className={styles.meta}>{formatRelativeDate(video.publishedAt, t)}</span>
+        <span className={styles.meta}>
+          {video.viewCount != null && `${formatViewCount(video.viewCount, t)} · `}
+          {formatRelativeDate(video.publishedAt, t)}
+        </span>
       </div>
     </div>
   )

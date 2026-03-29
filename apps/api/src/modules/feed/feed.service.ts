@@ -137,6 +137,7 @@ export class FeedService implements OnModuleInit {
         update: {
           title: entry.title,
           description: entry.description,
+          ...(entry.viewCount != null && { viewCount: entry.viewCount }),
         },
         create: {
           youtubeId: entry.youtubeId,
@@ -145,6 +146,7 @@ export class FeedService implements OnModuleInit {
           description: entry.description,
           thumbnailUrl: entry.thumbnailUrl,
           publishedAt: entry.publishedAt,
+          viewCount: entry.viewCount,
         },
       })
 

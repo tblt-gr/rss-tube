@@ -37,6 +37,48 @@ const SAMPLE_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
   </entry>
 </feed>`
 
+const SAMPLE_RSS_WITH_STATS_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
+      xmlns:media="http://search.yahoo.com/mrss/">
+  <title>Channel</title>
+  <entry>
+    <yt:videoId>vid1111111</yt:videoId>
+    <yt:channelId>UCtest1</yt:channelId>
+    <title>Video With Views</title>
+    <published>2024-01-01T00:00:00+00:00</published>
+    <author><name>Author</name></author>
+    <media:group>
+      <media:description>desc</media:description>
+      <media:community>
+        <media:statistics views="1234567"/>
+      </media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <yt:videoId>vid2222222</yt:videoId>
+    <yt:channelId>UCtest1</yt:channelId>
+    <title>Video With Negative Views</title>
+    <published>2024-01-02T00:00:00+00:00</published>
+    <author><name>Author</name></author>
+    <media:group>
+      <media:description>desc</media:description>
+      <media:community>
+        <media:statistics views="-5"/>
+      </media:community>
+    </media:group>
+  </entry>
+  <entry>
+    <yt:videoId>vid3333333</yt:videoId>
+    <yt:channelId>UCtest1</yt:channelId>
+    <title>Video Without Stats</title>
+    <published>2024-01-03T00:00:00+00:00</published>
+    <author><name>Author</name></author>
+    <media:group>
+      <media:description>desc</media:description>
+    </media:group>
+  </entry>
+</feed>`
+
 const EMPTY_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">
   <title>Empty Channel</title>
@@ -64,6 +106,7 @@ describe('RssService', () => {
       publishedAt: new Date('2009-10-25T06:57:33+00:00'),
       authorName: 'Rick Astley',
       channelYoutubeId: 'UCuAXFkgsw1L7xaCfnd5JJOw',
+      viewCount: null,
     })
   })
 
@@ -89,5 +132,23 @@ describe('RssService', () => {
     await expect(
       service.fetchChannelVideos('https://example.com/feed'),
     ).rejects.toThrow('Network Error')
+  })
+
+  it('should parse viewCount from media:statistics', async () => {
+    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
+    const videos = await service.fetchChannelVideos('https://example.com/feed')
+    expect(videos[0].viewCount).toBe(1234567)
+  })
+
+  it('should return null viewCount for negative views', async () => {
+    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
+    const videos = await service.fetchChannelVideos('https://example.com/feed')
+    expect(videos[1].viewCount).toBeNull()
+  })
+
+  it('should return null viewCount when media:statistics is absent', async () => {
+    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
+    const videos = await service.fetchChannelVideos('https://example.com/feed')
+    expect(videos[2].viewCount).toBeNull()
   })
 })
