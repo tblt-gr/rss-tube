@@ -10,6 +10,7 @@ export interface RssVideoEntry {
   publishedAt: Date
   authorName: string
   channelYoutubeId: string
+  viewCount: number | null
 }
 
 @Injectable()
@@ -60,6 +61,11 @@ export class RssService {
     const description = (mediaGroup?.['media:description'] as string) || null
     const thumbnailUrl = `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
 
+    const mediaCommunity = mediaGroup?.['media:community'] as Record<string, unknown> | undefined
+    const mediaStatistics = mediaCommunity?.['media:statistics'] as Record<string, unknown> | undefined
+    const parsed = mediaStatistics ? parseInt(mediaStatistics['@_views'] as string, 10) : NaN
+    const viewCount = Number.isNaN(parsed) ? null : parsed
+
     return {
       youtubeId,
       title,
@@ -68,6 +74,7 @@ export class RssService {
       publishedAt: new Date(published),
       authorName,
       channelYoutubeId,
+      viewCount,
     }
   }
 }

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { formatRelativeDate } from '@/lib/relative-date'
+import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/Icon'
 import styles from './VideoCard.module.css'
 
@@ -97,7 +98,10 @@ export function VideoCard({
         ) : (
           <span className={styles.channelName}>{video.channelName}</span>
         )}
-        <span className={styles.meta}>{formatRelativeDate(video.publishedAt, t)}</span>
+        <span className={styles.meta}>
+          {video.viewCount != null && `${formatViewCount(video.viewCount, t)} · `}
+          {formatRelativeDate(video.publishedAt, t)}
+        </span>
       </div>
     </div>
   )

@@ -42,7 +42,10 @@
   "videoCard": {
     "hideTitle": "Masquer",
     "watchLaterTitle": "À regarder plus tard",
-    "addToQueueTitle": "Ajouter à la file d'attente"
+    "addToQueueTitle": "Ajouter à la file d'attente",
+    "viewCountK": "{{value}} k vues",
+    "viewCountM": "{{value}} M vues",
+    "viewCountRaw": "{{value}} vues"
   },
   "emptyState": {
     "title": "Pas de nouvelle notification !",
