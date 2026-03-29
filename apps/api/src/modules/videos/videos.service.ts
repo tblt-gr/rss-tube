@@ -78,6 +78,7 @@ export class VideosService {
       thumbnailUrl: string | null
       publishedAt: Date
       duration: number | null
+      viewCount: number | null
       isHidden: boolean
       isShort: boolean
       isLive: boolean
@@ -98,6 +99,7 @@ export class VideosService {
       thumbnailUrl: video.thumbnailUrl,
       publishedAt: video.publishedAt.toISOString(),
       duration: video.duration,
+      viewCount: video.viewCount,
       isHidden: video.isHidden,
       isShort: video.isShort,
       isLive: video.isLive,
