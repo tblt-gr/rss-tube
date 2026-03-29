@@ -316,7 +316,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   aria-expanded={showSortMenu}
                   aria-haspopup="menu"
                 >
-                  <Icon name="add" aria-hidden />
+                  <Icon name="sort" aria-hidden />
                   {t('playlistView.sortAriaLabel')}
                 </button>
                 {showSortMenu && (
