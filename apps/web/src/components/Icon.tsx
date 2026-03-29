@@ -21,6 +21,10 @@ export type IconName =
   | 'delete'
   | 'add'
   | 'check'
+  | 'move-first'
+  | 'move-last'
+  | 'image'
+  | 'queue-add'
 
 const PATHS: Record<IconName, string> = {
   menu: 'M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z',
@@ -51,6 +55,12 @@ const PATHS: Record<IconName, string> = {
   delete: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z',
   add: 'M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z',
   check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z',
+  'move-first': 'M8 11h3v10h2V11h3l-4-4-4 4zM4 3v2h16V3H4z',
+  'move-last': 'M16 13h-3V3h-2v10H8l4 4 4-4zM4 19v2h16v-2H4z',
+  'image':
+    'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
+  'queue-add':
+    'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z',
 }
 
 interface IconProps {

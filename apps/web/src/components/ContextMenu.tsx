@@ -5,6 +5,7 @@ export interface ContextMenuItem {
   icon: React.ReactNode
   label: string
   onClick: () => void
+  disabled?: boolean
 }
 
 export interface ContextMenuSeparator {
@@ -23,16 +24,58 @@ function isSeparator(entry: ContextMenuEntry): entry is ContextMenuSeparator {
   return 'separator' in entry
 }
 
+function getMenuItems(menu: HTMLDivElement): HTMLButtonElement[] {
+  return Array.from(menu.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)'))
+}
+
 export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null)
 
+  const handleClose = () => {
+    onClose()
+    anchor.focus()
+  }
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') handleClose()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
+
+  // Auto-focus first enabled item on open
+  useEffect(() => {
+    const menu = menuRef.current
+    if (!menu) return
+    const first = getMenuItems(menu)[0]
+    if (first) first.focus()
+  }, [])
+
+  // Arrow-key navigation between menu items
+  useEffect(() => {
+    const menu = menuRef.current
+    if (!menu) return
+
+    const handleArrowKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      e.preventDefault()
+      const menuItems = getMenuItems(menu)
+      if (menuItems.length === 0) return
+      const focused = document.activeElement as HTMLButtonElement
+      const currentIndex = menuItems.indexOf(focused)
+      let nextIndex: number
+      if (e.key === 'ArrowDown') {
+        nextIndex = currentIndex === -1 || currentIndex === menuItems.length - 1 ? 0 : currentIndex + 1
+      } else {
+        nextIndex = currentIndex <= 0 ? menuItems.length - 1 : currentIndex - 1
+      }
+      menuItems[nextIndex].focus()
+    }
+
+    menu.addEventListener('keydown', handleArrowKey)
+    return () => menu.removeEventListener('keydown', handleArrowKey)
+  }, [])
 
   useEffect(() => {
     const menu = menuRef.current
@@ -57,8 +100,8 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
 
   return (
     <>
-      <div className={styles.overlay} onClick={onClose} />
-      <div ref={menuRef} className={styles.menu}>
+      <div className={styles.overlay} onClick={handleClose} />
+      <div ref={menuRef} className={styles.menu} role="menu">
         {items.map((entry, i) =>
           isSeparator(entry) ? (
             <div key={i} className={styles.separator} />
@@ -66,9 +109,11 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
             <button
               key={i}
               className={styles.item}
+              role="menuitem"
+              disabled={entry.disabled}
               onClick={() => {
                 entry.onClick()
-                onClose()
+                handleClose()
               }}
             >
               {entry.icon}

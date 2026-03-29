@@ -33,9 +33,17 @@
   background: var(--bg-secondary);
 }
 
-.thumbnail:hover {
-  opacity: 0.8;
+.thumbnailButton {
+  background: none;
+  border: none;
+  padding: 0;
   cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+.thumbnailButton:hover .thumbnail {
+  opacity: 0.8;
 }
 
 .playlistTitle {
@@ -115,7 +123,7 @@
   background: var(--bg-secondary);
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-sm) 0;
-  min-width: 200px;
+  min-width: 240px;
   box-shadow:
     0 2px 2px 0 rgba(0, 0, 0, 0.14),
     0 1px 5px 0 rgba(0, 0, 0, 0.12),
