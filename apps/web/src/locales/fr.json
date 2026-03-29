@@ -116,7 +116,6 @@
     "sort": {
       "dateAddedNewest": "Date d'ajout (plus récent)",
       "dateAddedOldest": "Date d'ajout (plus ancien)",
-      "mostPopular": "Plus populaire",
       "publishedNewest": "Date de publication (plus récent)",
       "publishedOldest": "Date de publication (plus ancien)"
     },

@@ -182,7 +182,7 @@ describe('PlaylistView — Sort', () => {
     expect(screen.getByRole('menu', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
   })
 
-  it('displays all 5 sort options', async () => {
+  it('displays all 4 sort options', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
@@ -190,19 +190,16 @@ describe('PlaylistView — Sort', () => {
     await user.click(sortButton)
 
     expect(
-      screen.getByRole('menuitem', { name: 'playlistView.sort.dateAddedNewest' }),
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('menuitem', { name: 'playlistView.sort.dateAddedOldest' }),
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('menuitem', { name: 'playlistView.sort.mostPopular' }),
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('menuitem', { name: 'playlistView.sort.publishedNewest' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('menuitem', { name: 'playlistView.sort.publishedOldest' }),
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }),
     ).toBeInTheDocument()
   })
 
@@ -212,7 +209,7 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitem', { name: 'playlistView.sort.dateAddedNewest' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
 
     expect(screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' })).not.toBeInTheDocument()
   })
@@ -225,7 +222,7 @@ describe('PlaylistView — Sort', () => {
     // After sort "date added newest": Beta (Mar), Gamma (Feb), Alpha (Jan)
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitem', { name: 'playlistView.sort.dateAddedNewest' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
 
     const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
     expect(titles[0]).toBe('Beta Video')
@@ -240,7 +237,7 @@ describe('PlaylistView — Sort', () => {
     // After sort "date added oldest": Alpha (Jan), Gamma (Feb), Beta (Mar)
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitem', { name: 'playlistView.sort.dateAddedOldest' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }))
 
     const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
     expect(titles[0]).toBe('Alpha Video')
@@ -256,7 +253,7 @@ describe('PlaylistView — Sort', () => {
     // Newest first: Alpha, Gamma, Beta
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitem', { name: 'playlistView.sort.publishedNewest' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }))
 
     const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
     expect(titles[0]).toBe('Alpha Video')
@@ -271,7 +268,7 @@ describe('PlaylistView — Sort', () => {
     // Oldest first: Beta (Jan), Gamma (Feb), Alpha (Mar)
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitem', { name: 'playlistView.sort.publishedOldest' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }))
 
     const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
     expect(titles[0]).toBe('Beta Video')
@@ -287,7 +284,7 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitem', { name: 'playlistView.sort.dateAddedNewest' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
 
     expect(mockPlaylist.videos.map((v) => v.position)).toEqual(originalPositions)
   })

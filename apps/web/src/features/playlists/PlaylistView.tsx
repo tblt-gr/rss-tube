@@ -1,11 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-
-type SortOrder =
-  | 'dateAddedNewest'
-  | 'dateAddedOldest'
-  | 'mostPopular'
-  | 'publishedNewest'
-  | 'publishedOldest'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
@@ -25,7 +18,10 @@ import { DeletePlaylistDialog } from '../playlist/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './PlaylistSelectorDialog'
 import { WATCH_LATER_NAME } from '@/lib/constants'
+import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
+
+type SortOrder = 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
 
 interface MenuState {
   video: Video
@@ -60,26 +56,16 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   const isWatchLater = playlist?.name === WATCH_LATER_NAME
 
-  useEffect(() => {
-    if (!showMenu) return
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuWrapperRef.current && !menuWrapperRef.current.contains(e.target as Node)) {
-        setShowMenu(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [showMenu])
+  useClickOutside(menuWrapperRef, showMenu, () => setShowMenu(false))
+  useClickOutside(sortMenuWrapperRef, showSortMenu, () => setShowSortMenu(false))
 
   useEffect(() => {
     if (!showSortMenu) return
-    const handleClickOutside = (e: MouseEvent) => {
-      if (sortMenuWrapperRef.current && !sortMenuWrapperRef.current.contains(e.target as Node)) {
-        setShowSortMenu(false)
-      }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSortMenu(false)
     }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
   }, [showSortMenu])
 
   const handlePlay = useCallback(
@@ -99,8 +85,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         return videos.sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
       case 'dateAddedOldest':
         return videos.sort((a, b) => new Date(a.addedAt).getTime() - new Date(b.addedAt).getTime())
-      case 'mostPopular':
-        return videos
       case 'publishedNewest':
         return videos.sort(
           (a, b) =>
@@ -253,48 +237,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               >
                 <Icon name="shuffle" aria-hidden />
               </button>
-              <div className={styles.menuWrapper} ref={sortMenuWrapperRef}>
-                <button
-                  className={styles.iconButton}
-                  aria-label={t('playlistView.sortAriaLabel')}
-                  onClick={() => setShowSortMenu((prev) => !prev)}
-                  aria-expanded={showSortMenu}
-                  aria-haspopup="menu"
-                >
-                  <Icon name="sort" aria-hidden />
-                </button>
-                {showSortMenu && (
-                  <div
-                    className={styles.contextMenu}
-                    role="menu"
-                    aria-label={t('playlistView.sortAriaLabel')}
-                  >
-                    {(
-                      [
-                        'dateAddedNewest',
-                        'dateAddedOldest',
-                        'mostPopular',
-                        'publishedNewest',
-                        'publishedOldest',
-                      ] as const
-                    ).map((option) => (
-                      <button
-                        key={option}
-                        className={styles.contextMenuItem}
-                        role="menuitem"
-                        aria-label={t(`playlistView.sort.${option}`)}
-                        disabled={option === 'mostPopular'}
-                        onClick={() => {
-                          setSortOrder(option)
-                          setShowSortMenu(false)
-                        }}
-                      >
-                        {t(`playlistView.sort.${option}`)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
               <div className={styles.menuWrapper} ref={menuWrapperRef}>
                 <button
                   className={styles.iconButton}
@@ -366,6 +308,48 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           </div>
 
           <div className={styles.content}>
+            <div className={styles.sortBar}>
+              <div className={styles.menuWrapper} ref={sortMenuWrapperRef}>
+                <button
+                  className={styles.actionButton}
+                  onClick={() => setShowSortMenu((prev) => !prev)}
+                  aria-expanded={showSortMenu}
+                  aria-haspopup="menu"
+                >
+                  <Icon name="add" aria-hidden />
+                  {t('playlistView.sortAriaLabel')}
+                </button>
+                {showSortMenu && (
+                  <div
+                    className={styles.contextMenu}
+                    role="menu"
+                    aria-label={t('playlistView.sortAriaLabel')}
+                  >
+                    {(
+                      [
+                        'dateAddedNewest',
+                        'dateAddedOldest',
+                        'publishedNewest',
+                        'publishedOldest',
+                      ] as const
+                    ).map((option) => (
+                      <button
+                        key={option}
+                        className={styles.contextMenuItem}
+                        role="menuitemradio"
+                        aria-checked={sortOrder === option}
+                        onClick={() => {
+                          setSortOrder(option)
+                          setShowSortMenu(false)
+                        }}
+                      >
+                        {t(`playlistView.sort.${option}`)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
             {playlist.videos.length === 0 && (
               <div className={styles.emptyMessage}>
                 {t('playlistView.emptyPlaylist')}
