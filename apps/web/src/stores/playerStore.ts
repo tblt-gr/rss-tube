@@ -37,7 +37,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
 
   setPlayerState: (state) => set({ playerState: state }),
 
-  addToQueue: (video) => set((state) => ({ queue: [...state.queue, video] })),
+  addToQueue: (video) =>
+    set((state) =>
+      state.queue.some((v) => v.id === video.id) ? state : { queue: [...state.queue, video] },
+    ),
 
   setQueue: (videos) => set({ queue: videos }),
 

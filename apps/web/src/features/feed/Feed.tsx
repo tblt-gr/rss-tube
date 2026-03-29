@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
@@ -81,31 +81,35 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
     setMenu({ video, anchor })
   }, [])
 
-  const menuItems: ContextMenuEntry[] = menu
-    ? [
-        {
-          icon: <Icon name="queue-add" aria-hidden />,
-          label: t('feed.contextMenu.addToQueue'),
-          onClick: () => addToQueue(menu.video),
-        },
-        {
-          icon: <Icon name="watch-later" aria-hidden />,
-          label: t('feed.contextMenu.watchLater'),
-          onClick: () => handleWatchLater(menu.video),
-        },
-        {
-          icon: <Icon name="save-to-playlist" aria-hidden />,
-          label: t('feed.contextMenu.saveToPlaylist'),
-          onClick: () => handleSaveToPlaylist(menu.video),
-        },
-        { separator: true as const },
-        {
-          icon: <Icon name="hide" showStrikethrough aria-hidden />,
-          label: t('feed.contextMenu.hideVideo'),
-          onClick: () => handleHide(menu.video),
-        },
-      ]
-    : []
+  const menuItems = useMemo<ContextMenuEntry[]>(
+    () =>
+      menu
+        ? [
+            {
+              icon: <Icon name="queue-add" aria-hidden />,
+              label: t('feed.contextMenu.addToQueue'),
+              onClick: () => addToQueue(menu.video),
+            },
+            {
+              icon: <Icon name="watch-later" aria-hidden />,
+              label: t('feed.contextMenu.watchLater'),
+              onClick: () => handleWatchLater(menu.video),
+            },
+            {
+              icon: <Icon name="save-to-playlist" aria-hidden />,
+              label: t('feed.contextMenu.saveToPlaylist'),
+              onClick: () => handleSaveToPlaylist(menu.video),
+            },
+            { separator: true as const },
+            {
+              icon: <Icon name="hide" showStrikethrough aria-hidden />,
+              label: t('feed.contextMenu.hideVideo'),
+              onClick: () => handleHide(menu.video),
+            },
+          ]
+        : [],
+    [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
+  )
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>

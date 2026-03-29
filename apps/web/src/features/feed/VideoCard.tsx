@@ -65,6 +65,7 @@ export function VideoCard({
         <button
           className={`${styles.hoverButton} ${styles.addToQueueButton}`}
           title={t('videoCard.addToQueueTitle')}
+          aria-label={t('videoCard.addToQueueTitle')}
           onClick={(e) => stopAndCall(e, onAddToQueue)}
         >
           <Icon name="queue-add" aria-hidden />
