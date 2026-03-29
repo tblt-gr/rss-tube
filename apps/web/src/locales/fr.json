@@ -33,6 +33,7 @@
     "loading": "Chargement...",
     "error": "Erreur de chargement du feed.",
     "contextMenu": {
+      "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans À regarder plus tard",
       "saveToPlaylist": "Enregistrer dans une playlist",
       "hideVideo": "Masquer la vidéo"
@@ -41,7 +42,7 @@
   "videoCard": {
     "hideTitle": "Masquer",
     "watchLaterTitle": "À regarder plus tard",
-    "saveToPlaylistTitle": "Enregistrer dans une playlist"
+    "addToQueueTitle": "Ajouter à la file d'attente"
   },
   "emptyState": {
     "title": "Pas de nouvelle notification !",

@@ -9,7 +9,7 @@ interface VideoCardProps {
   onPlay: (video: Video) => void
   onHide?: (video: Video) => void
   onWatchLater?: (video: Video) => void
-  onSaveToPlaylist?: (video: Video) => void
+  onAddToQueue?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   menuOpen?: boolean
 }
@@ -19,7 +19,7 @@ export function VideoCard({
   onPlay,
   onHide,
   onWatchLater,
-  onSaveToPlaylist,
+  onAddToQueue,
   onContextMenu,
   menuOpen,
 }: VideoCardProps) {
@@ -60,13 +60,13 @@ export function VideoCard({
           <Icon name="watch-later" aria-hidden />
         </button>
 
-        {/* Save to Playlist */}
+        {/* Add to Queue */}
         <button
-          className={`${styles.hoverButton} ${styles.saveToPlaylistButton}`}
-          title={t('videoCard.saveToPlaylistTitle')}
-          onClick={(e) => stopAndCall(e, onSaveToPlaylist)}
+          className={`${styles.hoverButton} ${styles.addToQueueButton}`}
+          title={t('videoCard.addToQueueTitle')}
+          onClick={(e) => stopAndCall(e, onAddToQueue)}
         >
-          <Icon name="save-to-playlist" aria-hidden />
+          <Icon name="queue-add" aria-hidden />
         </button>
       </div>
 

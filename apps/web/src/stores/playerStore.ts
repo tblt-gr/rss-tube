@@ -10,6 +10,7 @@ interface PlayerStore {
   currentPosition: number
   play: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
+  addToQueue: (video: Video) => void
   setQueue: (videos: Video[]) => void
   playNext: () => void
   playPrev: () => void
@@ -26,14 +27,16 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   play: (video) => {
     const { queue } = get()
     const idx = queue.findIndex((v) => v.id === video.id)
-    set({
-      currentVideo: video,
-      playerState: 'mini',
-      currentPosition: idx >= 0 ? idx : 0,
-    })
+    if (idx >= 0) {
+      set({ currentVideo: video, playerState: 'mini', currentPosition: idx })
+    } else {
+      set({ currentVideo: video, playerState: 'mini', queue: [video], currentPosition: 0 })
+    }
   },
 
   setPlayerState: (state) => set({ playerState: state }),
+
+  addToQueue: (video) => set((state) => ({ queue: [...state.queue, video] })),
 
   setQueue: (videos) => set({ queue: videos }),
 
