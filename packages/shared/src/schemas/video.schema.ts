@@ -11,6 +11,7 @@ export const VideoSchema = z.object({
   thumbnailUrl: z.string().url().nullable(),
   publishedAt: z.string().datetime(),
   duration: z.number().int().nonnegative().nullable(),
+  viewCount: z.number().int().nonnegative().nullable(),
   isHidden: z.boolean(),
   isShort: z.boolean(),
   isLive: z.boolean(),

@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRefresh } from '@/hooks/use-refresh'
+import { Icon } from './Icon'
 import styles from './header.module.css'
 
 interface HeaderProps {
@@ -45,7 +46,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
       <header className={styles.header}>
         <div className={styles.leftGroup}>
           <button className={styles.iconButton} title="Menu" onClick={onMenuToggle}>
-            <img src="/icons/menu.png" alt="Menu" />
+            <Icon name="menu" aria-hidden />
           </button>
 
           <a
@@ -63,11 +64,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
             onClick={trigger}
             disabled={isRefreshing}
           >
-            <img
-              src="/icons/refresh.png"
-              alt={t('header.refreshButton')}
-              className={isRefreshing ? styles.spinning : ''}
-            />
+            <Icon name="refresh" spinning={isRefreshing} aria-hidden />
           </button>
         </div>
 
@@ -85,13 +82,13 @@ export function Header({ onMenuToggle }: HeaderProps) {
             type="submit"
             aria-label={t('header.searchSubmitAriaLabel')}
           >
-            <img src="/icons/search.png" alt="" />
+            <Icon name="search" aria-hidden />
           </button>
         </form>
 
         <div className={styles.rightGroup}>
           <button className={styles.iconButton} title={t('header.settingsButton')}>
-            <img src="/icons/settings.png" alt={t('header.settingsButton')} />
+            <Icon name="settings" aria-hidden />
           </button>
         </div>
       </header>

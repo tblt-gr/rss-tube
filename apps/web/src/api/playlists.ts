@@ -5,6 +5,7 @@ import type {
   CreatePlaylistDto,
   UpdatePlaylistDto,
   PlaylistVideoResponse,
+  MoveVideoInPlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
@@ -93,5 +94,43 @@ export function useAddExternalVideoToPlaylist() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
     },
+  })
+}
+
+export function useMoveVideoInPlaylist() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      playlistId,
+      videoId,
+      direction,
+    }: {
+      playlistId: number
+      videoId: number
+      direction: MoveVideoInPlaylistDto['direction']
+    }) => api.patch(`/playlists/${playlistId}/videos/${videoId}/position`, { direction }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    },
+  })
+}
+
+export function useSetPlaylistThumbnail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ playlistId, videoId }: { playlistId: number; videoId: number }) =>
+      api.patch(`/playlists/${playlistId}/thumbnail`, { videoId }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    },
+  })
+}
+
+export function useResetPlaylistThumbnail() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ playlistId }: { playlistId: number }) =>
+      api.delete(`/playlists/${playlistId}/thumbnail`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all }),
   })
 }

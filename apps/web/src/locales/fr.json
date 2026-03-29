@@ -10,7 +10,8 @@
     "delete": "Supprimer",
     "loading": "Chargement...",
     "showMore": "Plus",
-    "showLess": "Moins"
+    "showLess": "Moins",
+    "error": "Une erreur est survenue"
   },
   "header": {
     "refreshButton": "Rafraîchir",
@@ -32,6 +33,7 @@
     "loading": "Chargement...",
     "error": "Erreur de chargement du feed.",
     "contextMenu": {
+      "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans À regarder plus tard",
       "saveToPlaylist": "Enregistrer dans une playlist",
       "hideVideo": "Masquer la vidéo"
@@ -40,7 +42,10 @@
   "videoCard": {
     "hideTitle": "Masquer",
     "watchLaterTitle": "À regarder plus tard",
-    "saveToPlaylistTitle": "Enregistrer dans une playlist"
+    "addToQueueTitle": "Ajouter à la file d'attente",
+    "viewCountK": "{{value}} k vues",
+    "viewCountM": "{{value}} M vues",
+    "viewCountRaw": "{{value}} vues"
   },
   "emptyState": {
     "title": "Pas de nouvelle notification !",
@@ -100,15 +105,27 @@
     "shuffleAriaLabel": "Lecture aléatoire",
     "shuffleComingSoon": "Bientôt disponible",
     "optionsAriaLabel": "Options",
+    "sortAriaLabel": "Trier",
     "addVideoMenuItem": "Ajouter une vidéo",
+    "resetThumbnail": "Réinitialiser la miniature",
     "deletePlaylistMenuItem": "Supprimer la playlist",
     "renameAriaLabel": "Renommer la playlist",
     "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
+    "sort": {
+      "dateAddedNewest": "Date d'ajout (plus récent)",
+      "dateAddedOldest": "Date d'ajout (plus ancien)",
+      "publishedNewest": "Date de publication (plus récent)",
+      "publishedOldest": "Date de publication (plus ancien)"
+    },
     "contextMenu": {
+      "addToQueue": "Ajouter à la file d'attente",
       "saveToPlaylist": "Enregistrer dans une playlist",
-      "removeFromPlaylist": "Retirer de {{name}}"
+      "removeFromPlaylist": "Retirer de {{name}}",
+      "moveToFirst": "Déplacer en premier",
+      "moveToLast": "Déplacer en dernier",
+      "setAsThumbnail": "Définir comme miniature"
     }
   },
   "toast": {
@@ -123,7 +140,11 @@
     "externalVideoAdded": "{{title}} ajouté dans {{playlistName}}",
     "videoHidden": "Vidéo masquée",
     "channelAdded": "La chaîne {{name}} a été ajoutée",
-    "feedRefreshed": "Les abonnements ont été rafraîchis"
+    "feedRefreshed": "Les abonnements ont été rafraîchis",
+    "movedToFirst": "Vidéo déplacée en premier",
+    "movedToLast": "Vidéo déplacée en dernier",
+    "thumbnailSet": "Miniature de la playlist mise à jour",
+    "thumbnailReset": "Miniature réinitialisée"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

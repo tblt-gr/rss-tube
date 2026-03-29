@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
@@ -6,14 +6,15 @@ import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
+import { Icon } from '@/components/Icon'
 import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
 import { EmptyState } from './EmptyState'
 import { FeedGrid } from './FeedGrid'
 import { Pagination } from './Pagination'
+import { WATCH_LATER_NAME } from '@/lib/constants'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30
-const WATCH_LATER_NAME = 'À regarder plus tard'
 
 interface MenuState {
   video: Video
@@ -30,6 +31,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const play = usePlayerStore((s) => s.play)
+  const addToQueue = usePlayerStore((s) => s.addToQueue)
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
@@ -79,39 +81,35 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
     setMenu({ video, anchor })
   }, [])
 
-  const menuItems: ContextMenuEntry[] = menu
-    ? [
-        {
-          icon: (
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7Z" />
-            </svg>
-          ),
-          label: t('feed.contextMenu.watchLater'),
-          onClick: () => handleWatchLater(menu.video),
-        },
-        {
-          icon: (
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M14 10H2v2h12v-2Zm0-4H2v2h12V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM2 16h8v-2H2v2Z" />
-            </svg>
-          ),
-          label: t('feed.contextMenu.saveToPlaylist'),
-          onClick: () => handleSaveToPlaylist(menu.video),
-        },
-        { separator: true as const },
-        {
-          icon: (
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5Zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5Zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3Z" />
-              <line x1="3" y1="21" x2="21" y2="3" stroke="currentColor" strokeWidth="2" />
-            </svg>
-          ),
-          label: t('feed.contextMenu.hideVideo'),
-          onClick: () => handleHide(menu.video),
-        },
-      ]
-    : []
+  const menuItems = useMemo<ContextMenuEntry[]>(
+    () =>
+      menu
+        ? [
+            {
+              icon: <Icon name="queue-add" aria-hidden />,
+              label: t('feed.contextMenu.addToQueue'),
+              onClick: () => addToQueue(menu.video),
+            },
+            {
+              icon: <Icon name="watch-later" aria-hidden />,
+              label: t('feed.contextMenu.watchLater'),
+              onClick: () => handleWatchLater(menu.video),
+            },
+            {
+              icon: <Icon name="save-to-playlist" aria-hidden />,
+              label: t('feed.contextMenu.saveToPlaylist'),
+              onClick: () => handleSaveToPlaylist(menu.video),
+            },
+            { separator: true as const },
+            {
+              icon: <Icon name="hide" showStrikethrough aria-hidden />,
+              label: t('feed.contextMenu.hideVideo'),
+              onClick: () => handleHide(menu.video),
+            },
+          ]
+        : [],
+    [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
+  )
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
@@ -126,7 +124,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}
-            onSaveToPlaylist={handleSaveToPlaylist}
+            onAddToQueue={addToQueue}
             onContextMenu={handleContextMenu}
           />
           <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />

@@ -70,6 +70,7 @@ export class PlaylistsService implements OnModuleInit {
     return playlists.map((p) => ({
       id: p.id,
       name: p.name,
+      thumbnailUrl: p.thumbnailUrl ?? null,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
       videoCount: p._count.items,
@@ -119,6 +120,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: updated.id,
       name: updated.name,
+      thumbnailUrl: updated.thumbnailUrl ?? null,
       createdAt: updated.createdAt.toISOString(),
       updatedAt: updated.updatedAt.toISOString(),
       videoCount: updated._count.items,
@@ -201,9 +203,90 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException('Video is not in this playlist')
     }
 
+    if (!playlist.thumbnailUrl) {
+      const firstItem = await this.prisma.playlistItem.findFirst({
+        where: { playlistId },
+        orderBy: { position: 'asc' },
+        include: { video: true },
+      })
+      if (firstItem?.videoId === videoId) {
+        const secondItem = await this.prisma.playlistItem.findFirst({
+          where: { playlistId, id: { not: firstItem.id } },
+          orderBy: { position: 'asc' },
+          include: { video: true },
+        })
+        await this.prisma.playlist.update({
+          where: { id: playlistId },
+          data: { thumbnailUrl: secondItem?.video.thumbnailUrl ?? null },
+        })
+      }
+    }
+
     await this.prisma.playlistItem.delete({
       where: { id: item.id },
     })
+  }
+
+  async moveVideo(playlistId: number, videoId: number, direction: 'first' | 'last'): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+    if (!playlist) {
+      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    }
+
+    const item = await this.prisma.playlistItem.findUnique({
+      where: { playlistId_videoId: { playlistId, videoId } },
+    })
+    if (!item) {
+      throw new NotFoundException('Video is not in this playlist')
+    }
+
+    const allItems = await this.prisma.playlistItem.findMany({
+      where: { playlistId },
+      orderBy: { position: 'asc' },
+      select: { id: true },
+    })
+
+    const ids = allItems.map((i) => i.id)
+    const currentIndex = ids.indexOf(item.id)
+    ids.splice(currentIndex, 1)
+
+    if (direction === 'first') {
+      ids.unshift(item.id)
+    } else {
+      ids.push(item.id)
+    }
+
+    await this.prisma.$transaction(
+      ids.map((id, position) =>
+        this.prisma.playlistItem.update({ where: { id }, data: { position } }),
+      ),
+    )
+  }
+
+  async setThumbnail(playlistId: number, videoId: number): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+    if (!playlist) {
+      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    }
+
+    const item = await this.prisma.playlistItem.findUnique({
+      where: { playlistId_videoId: { playlistId, videoId } },
+      include: { video: true },
+    })
+    if (!item) {
+      throw new NotFoundException('Video is not in this playlist')
+    }
+
+    await this.prisma.playlist.update({
+      where: { id: playlistId },
+      data: { thumbnailUrl: item.video.thumbnailUrl },
+    })
+  }
+
+  async resetThumbnail(playlistId: number): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+    if (!playlist) throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    await this.prisma.playlist.update({ where: { id: playlistId }, data: { thumbnailUrl: null } })
   }
 
   async findPlaylistsContainingVideo(videoId: number): Promise<number[]> {
@@ -448,6 +531,7 @@ export class PlaylistsService implements OnModuleInit {
   private toDto(playlist: {
     id: number
     name: string
+    thumbnailUrl?: string | null
     createdAt: Date
     updatedAt: Date
     items: { id: number }[]
@@ -455,6 +539,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: playlist.id,
       name: playlist.name,
+      thumbnailUrl: playlist.thumbnailUrl ?? null,
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist.items.length,
@@ -464,6 +549,7 @@ export class PlaylistsService implements OnModuleInit {
   private toDetailDto(playlist: {
     id: number
     name: string
+    thumbnailUrl?: string | null
     createdAt: Date
     updatedAt: Date
     items: {
@@ -481,6 +567,7 @@ export class PlaylistsService implements OnModuleInit {
         thumbnailUrl: string | null
         publishedAt: Date
         duration: number | null
+        viewCount: number | null
         isHidden: boolean
         isShort: boolean
         isLive: boolean
@@ -494,6 +581,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: playlist.id,
       name: playlist.name,
+      thumbnailUrl: playlist.thumbnailUrl ?? null,
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist.items.length,
@@ -517,6 +605,7 @@ export class PlaylistsService implements OnModuleInit {
     thumbnailUrl: string | null
     publishedAt: Date
     duration: number | null
+    viewCount: number | null
     isHidden: boolean
     isShort: boolean
     isLive: boolean
@@ -536,6 +625,7 @@ export class PlaylistsService implements OnModuleInit {
       thumbnailUrl: video.thumbnailUrl,
       publishedAt: video.publishedAt.toISOString(),
       duration: video.duration,
+      viewCount: video.viewCount,
       isHidden: video.isHidden,
       isShort: video.isShort,
       isLive: video.isLive,

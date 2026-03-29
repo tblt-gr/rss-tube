@@ -37,8 +37,8 @@
 }
 
 .hoverButton svg {
-  width: 18px;
-  height: 18px;
+  width: var(--icons-size-sm);
+  height: var(--icons-size-sm);
 }
 
 .container:hover .hoverButton {
@@ -55,7 +55,7 @@
   right: 4px;
 }
 
-.saveToPlaylistButton {
+.addToQueueButton {
   top: 38px;
   right: 4px;
 }
