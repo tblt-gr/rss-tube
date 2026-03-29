@@ -64,7 +64,7 @@ export class RssService {
     const mediaCommunity = mediaGroup?.['media:community'] as Record<string, unknown> | undefined
     const mediaStatistics = mediaCommunity?.['media:statistics'] as Record<string, unknown> | undefined
     const parsed = mediaStatistics ? parseInt(mediaStatistics['@_views'] as string, 10) : NaN
-    const viewCount = Number.isNaN(parsed) ? null : parsed
+    const viewCount = Number.isNaN(parsed) || parsed < 0 ? null : parsed
 
     return {
       youtubeId,

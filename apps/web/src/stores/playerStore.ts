@@ -25,12 +25,13 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   currentPosition: 0,
 
   play: (video) => {
-    const { queue } = get()
+    const { queue, playerState } = get()
     const idx = queue.findIndex((v) => v.id === video.id)
+    const newState = playerState === 'hidden' ? 'mini' : playerState
     if (idx >= 0) {
-      set({ currentVideo: video, playerState: 'mini', currentPosition: idx })
+      set({ currentVideo: video, playerState: newState, currentPosition: idx })
     } else {
-      set({ currentVideo: video, playerState: 'mini', queue: [video], currentPosition: 0 })
+      set({ currentVideo: video, playerState: newState, queue: [video], currentPosition: 0 })
     }
   },
 
