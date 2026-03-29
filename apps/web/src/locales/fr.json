@@ -105,6 +105,7 @@
     "shuffleAriaLabel": "Lecture aléatoire",
     "shuffleComingSoon": "Bientôt disponible",
     "optionsAriaLabel": "Options",
+    "sortAriaLabel": "Trier",
     "addVideoMenuItem": "Ajouter une vidéo",
     "resetThumbnail": "Réinitialiser la miniature",
     "deletePlaylistMenuItem": "Supprimer la playlist",
@@ -112,6 +113,12 @@
     "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
+    "sort": {
+      "dateAddedNewest": "Date d'ajout (plus récent)",
+      "dateAddedOldest": "Date d'ajout (plus ancien)",
+      "publishedNewest": "Date de publication (plus récent)",
+      "publishedOldest": "Date de publication (plus ancien)"
+    },
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "saveToPlaylist": "Enregistrer dans une playlist",

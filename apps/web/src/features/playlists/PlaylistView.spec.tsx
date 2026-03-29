@@ -24,39 +24,49 @@ const mockRemoveVideo = vi.fn()
 const mockMoveVideo = vi.fn()
 const mockSetThumbnail = vi.fn()
 
+const makeVideo = (
+  id: number,
+  title: string,
+  addedAt: string,
+  publishedAt: string,
+  position: number,
+) => ({
+  id: id * 10,
+  playlistId: 1,
+  videoId: id * 100,
+  position,
+  addedAt,
+  video: {
+    id: id * 100,
+    youtubeId: `vid${id}2345678`,
+    channelId: 1,
+    channelName: 'Test Channel',
+    channelYoutubeUrl: 'https://www.youtube.com/channel/UCtest',
+    title,
+    description: null,
+    thumbnailUrl: `https://i3.ytimg.com/vi/vid${id}2345678/mqdefault.jpg`,
+    publishedAt,
+    duration: null,
+    isHidden: false,
+    isShort: false,
+    isLive: false,
+    watchedAt: null,
+    savedPosition: null,
+    createdAt: '2024-01-01T00:00:00.000Z',
+  },
+})
+
 const mockPlaylist = {
   id: 1,
   name: 'Test Playlist',
   thumbnailUrl: 'https://example.com/cover.jpg',
-  videoCount: 1,
+  videoCount: 3,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
   videos: [
-    {
-      id: 10,
-      playlistId: 1,
-      videoId: 100,
-      position: 0,
-      addedAt: '2024-01-01T00:00:00.000Z',
-      video: {
-        id: 100,
-        youtubeId: 'abc12345678',
-        channelId: 1,
-        channelName: 'Test Channel',
-        channelYoutubeUrl: 'https://www.youtube.com/channel/UCtest',
-        title: 'Test Video',
-        description: null,
-        thumbnailUrl: 'https://i3.ytimg.com/vi/abc12345678/mqdefault.jpg',
-        publishedAt: '2024-01-01T00:00:00.000Z',
-        duration: null,
-        isHidden: false,
-        isShort: false,
-        isLive: false,
-        watchedAt: null,
-        savedPosition: null,
-        createdAt: '2024-01-01T00:00:00.000Z',
-      },
-    },
+    makeVideo(1, 'Alpha Video', '2024-01-01T00:00:00.000Z', '2024-03-01T00:00:00.000Z', 0),
+    makeVideo(2, 'Beta Video', '2024-03-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z', 1),
+    makeVideo(3, 'Gamma Video', '2024-02-01T00:00:00.000Z', '2024-02-01T00:00:00.000Z', 2),
   ],
 }
 
@@ -149,5 +159,147 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     act(() => options.onSuccess())
 
     expect(mockPush).toHaveBeenCalledWith('toast.thumbnailReset')
+  })
+})
+
+describe('PlaylistView — Sort', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+  })
+
+  it('renders a sort button', () => {
+    renderWithProviders()
+    expect(screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
+  })
+
+  it('opens sort menu when sort button is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+
+    expect(screen.getByRole('menu', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
+  })
+
+  it('displays all 4 sort options', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+
+    expect(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }),
+    ).toBeInTheDocument()
+  })
+
+  it('closes sort menu when a sort option is selected', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
+
+    expect(screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' })).not.toBeInTheDocument()
+  })
+
+  it('sorts videos by date added (newest first)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    // Default order is: Alpha (addedAt Jan), Beta (addedAt Mar), Gamma (addedAt Feb)
+    // After sort "date added newest": Beta (Mar), Gamma (Feb), Alpha (Jan)
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
+
+    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    expect(titles[0]).toBe('Beta Video')
+    expect(titles[1]).toBe('Gamma Video')
+    expect(titles[2]).toBe('Alpha Video')
+  })
+
+  it('sorts videos by date added (oldest first)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    // After sort "date added oldest": Alpha (Jan), Gamma (Feb), Beta (Mar)
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }))
+
+    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    expect(titles[0]).toBe('Alpha Video')
+    expect(titles[1]).toBe('Gamma Video')
+    expect(titles[2]).toBe('Beta Video')
+  })
+
+  it('sorts videos by publication date (newest first)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    // publishedAt: Alpha (Mar 2024), Gamma (Feb 2024), Beta (Jan 2024)
+    // Newest first: Alpha, Gamma, Beta
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }))
+
+    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    expect(titles[0]).toBe('Alpha Video')
+    expect(titles[1]).toBe('Gamma Video')
+    expect(titles[2]).toBe('Beta Video')
+  })
+
+  it('sorts videos by publication date (oldest first)', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    // Oldest first: Beta (Jan), Gamma (Feb), Alpha (Mar)
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }))
+
+    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    expect(titles[0]).toBe('Beta Video')
+    expect(titles[1]).toBe('Gamma Video')
+    expect(titles[2]).toBe('Alpha Video')
+  })
+
+  it('does not modify the underlying playlist data when sorting', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const originalPositions = mockPlaylist.videos.map((v) => v.position)
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
+
+    expect(mockPlaylist.videos.map((v) => v.position)).toEqual(originalPositions)
+  })
+
+  it('closes sort menu when clicking outside', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+
+    expect(screen.getByRole('menu', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
+
+    await user.click(document.body)
+
+    expect(screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' })).not.toBeInTheDocument()
   })
 })
