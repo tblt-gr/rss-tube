@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import {
   usePlaylists,
@@ -120,12 +121,12 @@ export function PlaylistSelectorDialog({
     return <CreatePlaylistDialog onClose={() => setShowCreate(false)} />
   }
 
-  return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div
-        ref={dialogRef as React.RefObject<HTMLDivElement>}
+  return createPortal(
+    <div className={styles.overlay} onClick={onClose} role="presentation">
+      <dialog
+        ref={dialogRef as React.RefObject<HTMLDialogElement>}
         className={styles.dialog}
-        role="dialog"
+        open
         aria-modal="true"
         aria-label={t('playlistSelectorDialog.ariaLabel')}
         onClick={(e) => e.stopPropagation()}
@@ -197,7 +198,8 @@ export function PlaylistSelectorDialog({
             {t('common.close')}
           </button>
         </div>
-      </div>
-    </div>
+      </dialog>
+    </div>,
+    document.body,
   )
 }
