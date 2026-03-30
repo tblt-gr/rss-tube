@@ -68,6 +68,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
         handleClose()
         navigate('/')
       },
+      onError: () => push(t('common.error'), 'error'),
     })
   }
 

@@ -18,3 +18,10 @@
   animation: shimmer 1.5s infinite linear;
   border-radius: var(--border-radius-sm);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    background: var(--bg-secondary);
+  }
+}

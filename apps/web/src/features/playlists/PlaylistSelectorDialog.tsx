@@ -80,7 +80,7 @@ export function PlaylistSelectorDialog({
             })
             if (playlist) push(t('toast.removedFromPlaylist', { name: playlist.name }))
           },
-          onError: (error) => setErrorMessage(error.message),
+          onError: () => setErrorMessage(t('common.error')),
           onSettled: () => setPendingId(null),
         },
       )
