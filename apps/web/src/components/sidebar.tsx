@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
+import { SidebarSkeleton } from './skeleton/SidebarSkeleton'
 import { Icon } from './Icon'
 import styles from './sidebar.module.css'
 
@@ -19,8 +20,8 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
   const { t } = useTranslation()
-  const { data: channels = [] } = useChannels()
-  const { data: playlists = [] } = usePlaylists()
+  const { data: channels = [], isLoading: isLoadingChannels } = useChannels()
+  const { data: playlists = [], isLoading: isLoadingPlaylists } = usePlaylists()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -72,6 +73,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
             : undefined
         }
       >
+        {isLoadingPlaylists && <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />}
         {visiblePlaylists.map((playlist) => {
           const isActive = location.pathname === `/playlists/${playlist.id}`
           return (
@@ -122,6 +124,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
             : undefined
         }
       >
+        {isLoadingChannels && <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />}
         {visibleChannels.map((channel: Channel) => (
           <button key={channel.id} className={styles.listItem}>
             <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>

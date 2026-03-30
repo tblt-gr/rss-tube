@@ -7,7 +7,9 @@
     "create": "Créer",
     "creating": "Création...",
     "rename": "Renommer",
+    "renaming": "Renommage...",
     "delete": "Supprimer",
+    "deleting": "Suppression...",
     "loading": "Chargement...",
     "showMore": "Plus",
     "showLess": "Moins",
@@ -66,7 +68,10 @@
     "createTitle": "Créer une playlist",
     "renameTitle": "Renommer la playlist",
     "namePlaceholder": "Nom de la playlist",
-    "nameAriaLabel": "Nom de la playlist"
+    "nameAriaLabel": "Nom de la playlist",
+    "error": {
+      "nameExists": "Une playlist avec ce nom existe déjà"
+    }
   },
   "deletePlaylistDialog": {
     "title": "Supprimer la playlist",

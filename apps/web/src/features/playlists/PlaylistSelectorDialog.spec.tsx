@@ -2,6 +2,7 @@ import { render, screen, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiError } from '@/lib/api'
 import { PlaylistSelectorDialog } from './PlaylistSelectorDialog'
 
 const mockPush = vi.fn()
@@ -174,7 +175,7 @@ describe('PlaylistSelectorDialog', () => {
     await user.click(watchLaterItem)
 
     const [, options] = mockAddVideo.mock.calls[0]
-    act(() => options.onError(new Error('Video already in playlist')))
+    act(() => options.onError(new ApiError('Video already in playlist', 409)))
 
     expect(mockPush).toHaveBeenCalledWith('toast.alreadyInPlaylist', 'success', undefined)
   })
