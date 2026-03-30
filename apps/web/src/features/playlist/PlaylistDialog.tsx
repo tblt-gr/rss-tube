@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist, useUpdatePlaylist } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast.store'
+import { ApiError } from '@/lib/api'
 import styles from './PlaylistDialog.module.css'
 
 interface PlaylistDialogProps {
@@ -113,7 +114,13 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
             autoFocus
             aria-label={t('playlistDialog.nameAriaLabel')}
           />
-          {error && <div className={styles.error}>{error.message}</div>}
+          {error && (
+            <div className={styles.error}>
+              {error instanceof ApiError && error.status === 409
+                ? t('playlistDialog.error.nameExists')
+                : t('common.error')}
+            </div>
+          )}
           <div className={styles.actions}>
             <button type="button" className={styles.cancelButton} onClick={handleClose}>
               {t('common.cancel')}
@@ -123,7 +130,13 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
               className={styles.submitButton}
               disabled={!name.trim() || isPending}
             >
-              {isPending ? '...' : isEditing ? t('common.rename') : t('common.create')}
+              {isPending
+                ? isEditing
+                  ? t('common.renaming')
+                  : t('common.creating')
+                : isEditing
+                  ? t('common.rename')
+                  : t('common.create')}
             </button>
           </div>
         </form>

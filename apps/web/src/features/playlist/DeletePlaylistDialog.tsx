@@ -98,7 +98,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
             disabled={isPending}
             style={{ color: 'var(--accent-red)' }}
           >
-            {isPending ? '...' : t('common.delete')}
+            {isPending ? t('common.deleting') : t('common.delete')}
           </button>
         </div>
       </dialog>

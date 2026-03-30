@@ -17,6 +17,7 @@ import { PlaylistDialog } from '../playlist/PlaylistDialog'
 import { DeletePlaylistDialog } from '../playlist/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './PlaylistSelectorDialog'
+import { PlaylistViewSkeleton } from '@/components/skeleton/PlaylistViewSkeleton'
 import { WATCH_LATER_NAME } from '@/lib/constants'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
@@ -189,7 +190,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
-      {isLoading && <div className={styles.loading}>{t('playlistView.loading')}</div>}
+      {isLoading && <PlaylistViewSkeleton />}
       {isError && <div className={styles.error}>{t('playlistView.error')}</div>}
 
       {playlist && (
