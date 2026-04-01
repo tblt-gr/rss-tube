@@ -74,7 +74,7 @@ export function ConfigTab() {
 
   return (
     <div className={styles.container}>
-      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <form id="config-form" className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="refresh-interval">
             {t('configTab.refreshIntervalLabel')}
@@ -180,13 +180,12 @@ export function ConfigTab() {
             }
           />
         </div>
-
-        <div className={styles.actions}>
-          <button type="submit" className={styles.submitButton} disabled={isPending}>
-            {isPending ? t('configTab.saving') : t('configTab.saveButton')}
-          </button>
-        </div>
       </form>
+      <div className={styles.actions}>
+        <button type="submit" form="config-form" className={styles.submitButton} disabled={isPending}>
+          {isPending ? t('configTab.saving') : t('configTab.saveButton')}
+        </button>
+      </div>
     </div>
   )
 }

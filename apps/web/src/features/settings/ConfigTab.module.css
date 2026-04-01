@@ -71,9 +71,9 @@
 .actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-sm);
+  padding: var(--spacing-sm) 48px;
   border-top: 1px solid var(--border-color);
+  margin: var(--spacing-xl) -48px 0 -48px;
 }
 
 /* Per STYLE.md §4.12 — bouton submit */

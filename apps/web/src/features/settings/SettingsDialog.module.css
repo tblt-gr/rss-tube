@@ -14,8 +14,8 @@
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-xl);
   width: min(900px, 95vw);
+  height: 600px;
   max-height: 90vh;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   position: relative;
