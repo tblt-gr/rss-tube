@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -48,8 +48,7 @@ describe('ConfigTab', () => {
     renderConfigTab()
 
     const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
-    await user.clear(input)
-    await user.type(input, '3')
+    fireEvent.change(input, { target: { value: '3' } })
 
     const submitButton = screen.getByRole('button', { name: /configTab.saveButton/ })
     await user.click(submitButton)
@@ -63,8 +62,7 @@ describe('ConfigTab', () => {
     renderConfigTab()
 
     const input = screen.getByLabelText(/configTab.feedPeriodLabel/)
-    await user.clear(input)
-    await user.type(input, '45')
+    fireEvent.change(input, { target: { value: '45' } })
 
     const submitButton = screen.getByRole('button', { name: /configTab.saveButton/ })
     await user.click(submitButton)
