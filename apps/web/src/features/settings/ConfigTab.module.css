@@ -6,6 +6,11 @@
 }
 
 .form {
+  display: flex;
+  flex-direction: column;
+}
+
+.fields {
   max-width: 500px;
   display: flex;
   flex-direction: column;
