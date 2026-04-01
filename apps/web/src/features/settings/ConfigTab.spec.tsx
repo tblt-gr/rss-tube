@@ -1,0 +1,93 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, it, expect, vi } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ConfigTab } from './ConfigTab'
+
+const mockMutate = vi.fn()
+const mockPush = vi.fn()
+
+vi.mock('@/api/settings', () => ({
+  useSettings: () => ({
+    data: {
+      refreshIntervalMinutes: 15,
+      feedPeriodDays: 7,
+      videosPerPage: 30,
+      defaultPlaybackSpeed: 1.0,
+    },
+  }),
+  useUpdateSettings: () => ({ mutate: mockMutate, isPending: false }),
+}))
+
+vi.mock('@/stores/toast.store', () => ({
+  useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
+    selector({ push: mockPush }),
+}))
+
+function renderConfigTab() {
+  const queryClient = new QueryClient()
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <ConfigTab />
+    </QueryClientProvider>,
+  )
+}
+
+describe('ConfigTab', () => {
+  it('renders all form fields', () => {
+    renderConfigTab()
+
+    expect(screen.getByLabelText(/configTab.refreshIntervalLabel/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/configTab.feedPeriodLabel/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/configTab.videosPerPageLabel/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/configTab.playbackSpeedLabel/)).toBeInTheDocument()
+  })
+
+  it('shows validation error when refresh interval is below 5', async () => {
+    const user = userEvent.setup()
+    renderConfigTab()
+
+    const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
+    await user.clear(input)
+    await user.type(input, '3')
+
+    const submitButton = screen.getByRole('button', { name: /configTab.saveButton/ })
+    await user.click(submitButton)
+
+    expect(screen.getByText('configTab.validationMinRefresh')).toBeInTheDocument()
+    expect(mockMutate).not.toHaveBeenCalled()
+  })
+
+  it('shows validation error when feed period exceeds 30', async () => {
+    const user = userEvent.setup()
+    renderConfigTab()
+
+    const input = screen.getByLabelText(/configTab.feedPeriodLabel/)
+    await user.clear(input)
+    await user.type(input, '45')
+
+    const submitButton = screen.getByRole('button', { name: /configTab.saveButton/ })
+    await user.click(submitButton)
+
+    expect(screen.getByText('configTab.validationMaxPeriod')).toBeInTheDocument()
+    expect(mockMutate).not.toHaveBeenCalled()
+  })
+
+  it('calls mutation on valid submit', async () => {
+    const user = userEvent.setup()
+    renderConfigTab()
+
+    const submitButton = screen.getByRole('button', { name: /configTab.saveButton/ })
+    await user.click(submitButton)
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        refreshIntervalMinutes: 15,
+        feedPeriodDays: 7,
+        videosPerPage: 30,
+        defaultPlaybackSpeed: 1.0,
+      }),
+      expect.any(Object),
+    )
+  })
+})

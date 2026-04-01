@@ -110,6 +110,20 @@ export class FeedService implements OnModuleInit {
     }
   }
 
+  updateSchedule(intervalMinutes: number): void {
+    try {
+      this.scheduler.deleteInterval('rss-refresh')
+    } catch {
+      // Interval may not exist yet
+    }
+    const interval = setInterval(
+      () => void this.refreshAll(),
+      intervalMinutes * 60 * 1000,
+    )
+    this.scheduler.addInterval('rss-refresh', interval)
+    this.logger.log(`RSS refresh interval updated to ${intervalMinutes} minutes`)
+  }
+
   private isRecentlyFetched(lastFetchedAt: Date | null, now: Date): boolean {
     if (!lastFetchedAt) return false
     return now.getTime() - lastFetchedAt.getTime() < RSS_MIN_FETCH_INTERVAL_MS

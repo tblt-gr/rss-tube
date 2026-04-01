@@ -1,0 +1,95 @@
+/* Per STYLE.md §4.12 */
+.container {
+  padding: 48px;
+  background: var(--bg-primary);
+  min-height: calc(100vh - 260px);
+}
+
+.form {
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.speedValue {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.input {
+  width: 100px;
+  padding: 9px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-primary);
+  font-size: 15px;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--accent-blue);
+}
+
+.unit {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+}
+
+.slider {
+  width: 300px;
+  accent-color: var(--accent-blue);
+  cursor: pointer;
+}
+
+.error {
+  font-size: var(--font-size-sm);
+  color: var(--accent-red);
+  margin: 0;
+}
+
+.actions {
+  margin-top: 8px;
+}
+
+/* Per STYLE.md §4.12 — bouton submit */
+.submitButton {
+  background: #272727;
+  border: none;
+  border-radius: 25px;
+  padding: 10px 25px;
+  font-size: var(--font-size-lg);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition-hover);
+}
+
+.submitButton:hover:not(:disabled) {
+  background: var(--hover-color);
+}
+
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
