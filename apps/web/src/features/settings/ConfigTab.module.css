@@ -1,6 +1,7 @@
 /* Per STYLE.md §4.12 */
 .container {
-  padding: 48px;
+  --_padding: 48px;
+  padding: var(--_padding);
   background: var(--bg-primary);
 }
 
@@ -71,9 +72,10 @@
 .actions {
   display: flex;
   justify-content: flex-end;
-  padding: var(--spacing-sm) 48px;
+  /* Negative margins cancel --_padding to make border-top span full container width */
+  padding: var(--spacing-sm) var(--_padding);
   border-top: 1px solid var(--border-color);
-  margin: var(--spacing-xl) -48px 0 -48px;
+  margin: var(--spacing-xl) calc(-1 * var(--_padding)) 0 calc(-1 * var(--_padding));
 }
 
 /* Per STYLE.md §4.12 — bouton submit */
