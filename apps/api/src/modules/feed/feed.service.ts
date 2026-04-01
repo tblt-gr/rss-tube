@@ -53,7 +53,8 @@ export class FeedService implements OnModuleInit {
       const totalChannels = channels.length
       this.logger.log(`Starting RSS refresh for ${totalChannels} channels`)
 
-      const periodDays = this.config.get<number>('FEED_PERIOD_DAYS', 30)
+      const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
+      const periodDays = settings?.feedPeriodDays ?? this.config.get<number>('FEED_PERIOD_DAYS', 30)
       const periodDate = new Date()
       periodDate.setDate(periodDate.getDate() - periodDays)
 
