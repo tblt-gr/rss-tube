@@ -7,17 +7,18 @@ import { ConfigTab } from './ConfigTab'
 const mockMutate = vi.fn()
 const mockPush = vi.fn()
 
-vi.mock('@/api/settings', () => ({
-  useSettings: () => ({
-    data: {
-      refreshIntervalMinutes: 15,
-      feedPeriodDays: 7,
-      videosPerPage: 30,
-      defaultPlaybackSpeed: 1.0,
-    },
-  }),
-  useUpdateSettings: () => ({ mutate: mockMutate, isPending: false }),
-}))
+vi.mock('@/api/settings', () => {
+  const settingsData = {
+    refreshIntervalMinutes: 15,
+    feedPeriodDays: 7,
+    videosPerPage: 30,
+    defaultPlaybackSpeed: 1.0,
+  }
+  return {
+    useSettings: () => ({ data: settingsData }),
+    useUpdateSettings: () => ({ mutate: mockMutate, isPending: false }),
+  }
+})
 
 vi.mock('@/stores/toast.store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
