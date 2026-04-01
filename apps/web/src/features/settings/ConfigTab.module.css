@@ -2,7 +2,6 @@
 .container {
   padding: 48px;
   background: var(--bg-primary);
-  min-height: calc(100vh - 260px);
 }
 
 .form {
@@ -70,17 +69,23 @@
 }
 
 .actions {
-  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-sm);
+  border-top: 1px solid var(--border-color);
 }
 
 /* Per STYLE.md §4.12 — bouton submit */
 .submitButton {
-  background: #272727;
+  height: 40px;
+  padding: 0 20px;
   border: none;
-  border-radius: 25px;
-  padding: 10px 25px;
-  font-size: var(--font-size-lg);
-  color: var(--text-primary);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--accent-blue);
   cursor: pointer;
   transition: background var(--transition-hover);
 }
