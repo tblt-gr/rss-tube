@@ -7,6 +7,7 @@ import { HealthController } from './health.controller.js'
 import { ChannelsModule } from './modules/channels/channels.module.js'
 import { FeedModule } from './modules/feed/feed.module.js'
 import { PlaylistsModule } from './modules/playlists/playlists.module.js'
+import { SettingsModule } from './modules/settings/settings.module.js'
 import { VideosModule } from './modules/videos/videos.module.js'
 
 @Module({
@@ -20,6 +21,7 @@ import { VideosModule } from './modules/videos/videos.module.js'
     ChannelsModule,
     FeedModule,
     PlaylistsModule,
+    SettingsModule,
     VideosModule,
   ],
   controllers: [HealthController],

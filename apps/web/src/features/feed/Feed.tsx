@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
@@ -16,7 +17,7 @@ import { ApiError } from '@/lib/api'
 import { WATCH_LATER_NAME } from '@/lib/constants'
 import styles from './Feed.module.css'
 
-const DEFAULT_LIMIT = 30
+const DEFAULT_LIMIT = 30 as const
 
 interface MenuState {
   video: Video
@@ -38,8 +39,10 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+  const { data: settings } = useSettings()
+  const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
-  const { data, isLoading, isError } = useFeedVideos({ page, limit: DEFAULT_LIMIT })
+  const { data, isLoading, isError } = useFeedVideos({ page, limit })
 
   const handlePlay = useCallback(
     (video: Video) => play(video),

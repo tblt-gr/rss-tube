@@ -6,9 +6,10 @@ import styles from './header.module.css'
 
 interface HeaderProps {
   onMenuToggle: () => void
+  onSettingsOpen: () => void
 }
 
-export function Header({ onMenuToggle }: HeaderProps) {
+export function Header({ onMenuToggle, onSettingsOpen }: HeaderProps) {
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
@@ -87,7 +88,12 @@ export function Header({ onMenuToggle }: HeaderProps) {
         </form>
 
         <div className={styles.rightGroup}>
-          <button className={styles.iconButton} title={t('header.settingsButton')}>
+          <button
+            className={styles.iconButton}
+            title={t('header.settingsButton')}
+            aria-label={t('header.settingsButton')}
+            onClick={onSettingsOpen}
+          >
             <Icon name="settings" aria-hidden />
           </button>
         </div>

@@ -8,6 +8,7 @@ import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
 import { CreatePlaylistDialog } from '@/features/playlists/CreatePlaylistDialog'
 import { PlaylistView } from '@/features/playlists/PlaylistView'
+import { SettingsDialog } from '@/features/settings/SettingsDialog'
 import { ToastContainer } from '@/components/toast/ToastContainer'
 import '@/styles/global.css'
 
@@ -24,6 +25,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
   const [showAddPlaylist, setShowAddPlaylist] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
 
@@ -33,7 +35,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Header onMenuToggle={toggleSidebar} />
+        <Header onMenuToggle={toggleSidebar} onSettingsOpen={() => setShowSettings(true)} />
         <Sidebar
           isOpen={sidebarOpen}
           onAddChannel={openAddChannel}
@@ -48,6 +50,7 @@ export default function App() {
         </Routes>
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
         {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
+        {showSettings && <SettingsDialog onClose={() => setShowSettings(false)} />}
       </BrowserRouter>
       <ToastContainer />
       {import.meta.env.DEV && <ReactQueryDevtools />}

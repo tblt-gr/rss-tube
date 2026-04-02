@@ -13,6 +13,9 @@ function createMockPrisma() {
       findUnique: vi.fn(),
       upsert: vi.fn(),
     },
+    settings: {
+      findUnique: vi.fn().mockResolvedValue({ feedPeriodDays: 30 }),
+    },
   }
 }
 
