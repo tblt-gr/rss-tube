@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
@@ -42,7 +42,12 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   const { data: settings } = useSettings()
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
-  const { data, isLoading, isError } = useFeedVideos({ page, limit })
+  const { data, isLoading, error } = useFeedVideos({ page, limit })
+
+  useEffect(() => {
+    if (!error) return
+    push(t('feed.loadError'), 'error')
+  }, [error, push, t])
 
   const handlePlay = useCallback(
     (video: Video) => play(video),
@@ -118,10 +123,9 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
-      {isLoading && <FeedSkeleton />}
-      {isError && <div className={styles.error}>{t('feed.error')}</div>}
-      {data?.videos.length === 0 && <EmptyState />}
-      {data && data.videos.length > 0 && (
+      {(isLoading || error) && <FeedSkeleton />}
+      {!error && data?.videos.length === 0 && <EmptyState />}
+      {!error && data && data.videos.length > 0 && (
         <>
           <FeedGrid
             videos={data.videos}
