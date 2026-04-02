@@ -5,7 +5,7 @@ import {
   UpdateSettingsSchema,
   type Settings,
   type UpdateSettingsDto,
-} from '@shared/schemas/settings.schema.js'
+} from '../../../../../packages/shared/src/schemas/settings.schema.js'
 import { SettingsService } from './settings.service.js'
 
 @Controller('settings')
