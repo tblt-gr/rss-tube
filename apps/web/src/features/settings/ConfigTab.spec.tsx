@@ -58,12 +58,26 @@ describe('ConfigTab', () => {
     expect(mockMutate).not.toHaveBeenCalled()
   })
 
-  it('shows validation error when feed period exceeds 30', async () => {
+  it('shows validation error when refresh interval exceeds 1440', async () => {
+    const user = userEvent.setup()
+    renderConfigTab()
+
+    const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
+    fireEvent.change(input, { target: { value: '9999' } })
+
+    const submitButton = screen.getByRole('button', { name: /configTab.saveButton/ })
+    await user.click(submitButton)
+
+    expect(screen.getByText('configTab.validationMaxRefresh')).toBeInTheDocument()
+    expect(mockMutate).not.toHaveBeenCalled()
+  })
+
+  it('shows validation error when feed period exceeds 365', async () => {
     const user = userEvent.setup()
     renderConfigTab()
 
     const input = screen.getByLabelText(/configTab.feedPeriodLabel/)
-    fireEvent.change(input, { target: { value: '45' } })
+    fireEvent.change(input, { target: { value: '400' } })
 
     const submitButton = screen.getByRole('button', { name: /configTab.saveButton/ })
     await user.click(submitButton)

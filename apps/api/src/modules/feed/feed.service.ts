@@ -23,7 +23,9 @@ export class FeedService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const intervalMinutes = this.config.get<number>('REFRESH_INTERVAL_MINUTES', 30)
+    const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
+    const intervalMinutes =
+      settings?.refreshIntervalMinutes ?? this.config.get<number>('REFRESH_INTERVAL_MINUTES', 30)
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
     const interval = setInterval(

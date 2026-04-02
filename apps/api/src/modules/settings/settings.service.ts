@@ -5,6 +5,8 @@ import { FeedService } from '../feed/feed.service.js'
 
 const SETTINGS_ID = 1
 
+// These defaults must stay in sync with the Prisma schema defaults and the
+// initial useState values in ConfigTab.tsx
 const DEFAULT_SETTINGS = {
   refreshIntervalMinutes: 15,
   feedPeriodDays: 30,

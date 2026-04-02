@@ -15,13 +15,18 @@ export function useFocusTrap(active = true) {
     const container = containerRef.current
     if (!container) return
 
-    const focusableElements = Array.from(
+    const initialFocusable = Array.from(
       container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS),
     )
-    focusableElements[0]?.focus()
+    initialFocusable[0]?.focus()
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || focusableElements.length === 0) return
+      if (e.key !== 'Tab') return
+      // Re-query on every Tab to include elements rendered after mount (e.g. after tab switch)
+      const focusableElements = Array.from(
+        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS),
+      )
+      if (focusableElements.length === 0) return
 
       const first = focusableElements[0]
       const last = focusableElements[focusableElements.length - 1]

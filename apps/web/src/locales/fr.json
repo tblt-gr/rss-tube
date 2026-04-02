@@ -156,7 +156,8 @@
     "saveButton": "Enregistrer",
     "saving": "Enregistrement...",
     "validationMinRefresh": "L'intervalle minimum est de 5 minutes",
-    "validationMaxPeriod": "La période maximum est de 30 jours",
+    "validationMaxRefresh": "L'intervalle maximum est de 1440 minutes",
+    "validationMaxPeriod": "La période maximum est de 365 jours",
     "validationMinPeriod": "La période minimum est de 1 jour",
     "validationMinVideosPerPage": "Le nombre minimum est de 1 vidéo",
     "validationMaxVideosPerPage": "Le nombre maximum est de 200 vidéos"

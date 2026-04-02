@@ -5,9 +5,9 @@ import { useToastStore } from '@/stores/toast.store'
 import styles from './ConfigTab.module.css'
 
 interface FormValues {
-  refreshIntervalMinutes: number
-  feedPeriodDays: number
-  videosPerPage: number
+  refreshIntervalMinutes: string
+  feedPeriodDays: string
+  videosPerPage: string
   defaultPlaybackSpeed: number
 }
 
@@ -23,10 +23,11 @@ export function ConfigTab() {
   const { mutate: updateSettings, isPending } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
 
+  // Default values mirror DEFAULT_SETTINGS in settings.service.ts and the Prisma schema defaults
   const [form, setForm] = useState<FormValues>({
-    refreshIntervalMinutes: 15,
-    feedPeriodDays: 30,
-    videosPerPage: 30,
+    refreshIntervalMinutes: '15',
+    feedPeriodDays: '30',
+    videosPerPage: '30',
     defaultPlaybackSpeed: 1.0,
   })
 
@@ -35,9 +36,9 @@ export function ConfigTab() {
   useEffect(() => {
     if (settings) {
       setForm({
-        refreshIntervalMinutes: settings.refreshIntervalMinutes,
-        feedPeriodDays: settings.feedPeriodDays,
-        videosPerPage: settings.videosPerPage,
+        refreshIntervalMinutes: String(settings.refreshIntervalMinutes),
+        feedPeriodDays: String(settings.feedPeriodDays),
+        videosPerPage: String(settings.videosPerPage),
         defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
       })
     }
@@ -45,17 +46,22 @@ export function ConfigTab() {
 
   function validate(values: FormValues): FormErrors {
     const errs: FormErrors = {}
-    if (values.refreshIntervalMinutes < 5) {
+    const refreshInterval = parseInt(values.refreshIntervalMinutes, 10)
+    if (isNaN(refreshInterval) || refreshInterval < 5) {
       errs.refreshIntervalMinutes = t('configTab.validationMinRefresh')
+    } else if (refreshInterval > 1440) {
+      errs.refreshIntervalMinutes = t('configTab.validationMaxRefresh')
     }
-    if (values.feedPeriodDays < 1) {
+    const feedPeriod = parseInt(values.feedPeriodDays, 10)
+    if (isNaN(feedPeriod) || feedPeriod < 1) {
       errs.feedPeriodDays = t('configTab.validationMinPeriod')
-    } else if (values.feedPeriodDays > 30) {
+    } else if (feedPeriod > 365) {
       errs.feedPeriodDays = t('configTab.validationMaxPeriod')
     }
-    if (values.videosPerPage < 1) {
+    const videosPerPage = parseInt(values.videosPerPage, 10)
+    if (isNaN(videosPerPage) || videosPerPage < 1) {
       errs.videosPerPage = t('configTab.validationMinVideosPerPage')
-    } else if (values.videosPerPage > 200) {
+    } else if (videosPerPage > 200) {
       errs.videosPerPage = t('configTab.validationMaxVideosPerPage')
     }
     return errs
@@ -67,9 +73,15 @@ export function ConfigTab() {
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
 
-    updateSettings(form, {
-      onSuccess: () => push(t('toast.settingsSaved')),
-    })
+    updateSettings(
+      {
+        refreshIntervalMinutes: parseInt(form.refreshIntervalMinutes, 10),
+        feedPeriodDays: parseInt(form.feedPeriodDays, 10),
+        videosPerPage: parseInt(form.videosPerPage, 10),
+        defaultPlaybackSpeed: form.defaultPlaybackSpeed,
+      },
+      { onSuccess: () => push(t('toast.settingsSaved')) },
+    )
   }
 
   return (
@@ -89,10 +101,7 @@ export function ConfigTab() {
                 max={1440}
                 value={form.refreshIntervalMinutes}
                 onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    refreshIntervalMinutes: parseInt(e.target.value, 10) || 0,
-                  }))
+                  setForm((prev) => ({ ...prev, refreshIntervalMinutes: e.target.value }))
                 }
               />
               <span className={styles.unit}>{t('configTab.refreshIntervalUnit')}</span>
@@ -114,13 +123,10 @@ export function ConfigTab() {
                 className={styles.input}
                 type="number"
                 min={1}
-                max={30}
+                max={365}
                 value={form.feedPeriodDays}
                 onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    feedPeriodDays: parseInt(e.target.value, 10) || 0,
-                  }))
+                  setForm((prev) => ({ ...prev, feedPeriodDays: e.target.value }))
                 }
               />
               <span className={styles.unit}>{t('configTab.feedPeriodUnit')}</span>
@@ -145,10 +151,7 @@ export function ConfigTab() {
                 max={200}
                 value={form.videosPerPage}
                 onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    videosPerPage: parseInt(e.target.value, 10) || 0,
-                  }))
+                  setForm((prev) => ({ ...prev, videosPerPage: e.target.value }))
                 }
               />
               <span className={styles.unit}>{t('configTab.videosPerPageUnit')}</span>

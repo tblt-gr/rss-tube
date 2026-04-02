@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const SettingsSchema = z.object({
   refreshIntervalMinutes: z.number().int().min(5).max(1440),
-  feedPeriodDays: z.number().int().min(1).max(30),
+  feedPeriodDays: z.number().int().min(1).max(365),
   hideWatchedGlobal: z.boolean(),
   hideShortsGlobal: z.boolean(),
   hideLiveGlobal: z.boolean(),

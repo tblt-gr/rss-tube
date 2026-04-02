@@ -91,6 +91,7 @@ export function Header({ onMenuToggle, onSettingsOpen }: HeaderProps) {
           <button
             className={styles.iconButton}
             title={t('header.settingsButton')}
+            aria-label={t('header.settingsButton')}
             onClick={onSettingsOpen}
           >
             <Icon name="settings" aria-hidden />
