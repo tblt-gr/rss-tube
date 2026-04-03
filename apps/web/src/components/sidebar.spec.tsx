@@ -35,8 +35,8 @@ function renderSidebar() {
 describe('Sidebar — error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
-    mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as ReturnType<typeof useChannels>)
-    mockUsePlaylists.mockReturnValue({ data: [], isLoading: false, error: null } as ReturnType<typeof usePlaylists>)
+    mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
+    mockUsePlaylists.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof usePlaylists>)
   })
 
   it('shows skeleton when channels are loading', () => {
@@ -52,7 +52,7 @@ describe('Sidebar — error handling', () => {
       data: undefined,
       isLoading: false,
       error: new Error('Network error'),
-    } as ReturnType<typeof useChannels>)
+    } as unknown as ReturnType<typeof useChannels>)
 
     const { container } = renderSidebar()
     const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
@@ -64,7 +64,7 @@ describe('Sidebar — error handling', () => {
       data: undefined,
       isLoading: false,
       error: new Error('Network error'),
-    } as ReturnType<typeof useChannels>)
+    } as unknown as ReturnType<typeof useChannels>)
 
     renderSidebar()
 
@@ -84,7 +84,7 @@ describe('Sidebar — error handling', () => {
       data: undefined,
       isLoading: false,
       error: new Error('Network error'),
-    } as ReturnType<typeof usePlaylists>)
+    } as unknown as ReturnType<typeof usePlaylists>)
 
     const { container } = renderSidebar()
     const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
@@ -96,7 +96,7 @@ describe('Sidebar — error handling', () => {
       data: undefined,
       isLoading: false,
       error: new Error('Network error'),
-    } as ReturnType<typeof usePlaylists>)
+    } as unknown as ReturnType<typeof usePlaylists>)
 
     renderSidebar()
 
