@@ -37,7 +37,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   const playlistId = id ? Number(id) : null
-  const { data: playlist, isLoading, isError } = usePlaylist(playlistId)
+  const { data: playlist, isLoading, error } = usePlaylist(playlistId)
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
@@ -59,6 +59,11 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   useClickOutside(menuWrapperRef, showMenu, () => setShowMenu(false))
   useClickOutside(sortMenuWrapperRef, showSortMenu, () => setShowSortMenu(false))
+
+  useEffect(() => {
+    if (!error) return
+    push(t('playlistView.loadError'), 'error')
+  }, [error, push, t])
 
   useEffect(() => {
     if (!showSortMenu) return
@@ -190,10 +195,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
-      {isLoading && <PlaylistViewSkeleton />}
-      {isError && <div className={styles.error}>{t('playlistView.error')}</div>}
+      {(isLoading || error) && <PlaylistViewSkeleton />}
 
-      {playlist && (
+      {!error && playlist && (
         <div className={styles.layout}>
           <div className={styles.sidePanel}>
             {firstThumbnail ? (

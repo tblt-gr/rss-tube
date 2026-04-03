@@ -29,7 +29,9 @@
     "librarySectionTitle": "Bibliothèque",
     "subscriptionsSectionTitle": "Abonnements",
     "addPlaylist": "Ajouter une playlist",
-    "addChannel": "Ajouter une chaîne"
+    "addChannel": "Ajouter une chaîne",
+    "channelsLoadError": "Impossible de charger les abonnements.",
+    "playlistsLoadError": "Impossible de charger les playlists."
   },
   "feed": {
     "loadError": "Impossible de charger le feed.",
@@ -101,6 +103,7 @@
   "playlistView": {
     "loading": "Chargement...",
     "error": "Erreur de chargement de la playlist.",
+    "loadError": "Impossible de charger la playlist.",
     "thumbnailAlt": "Miniature de {{name}}",
     "videoCount_one": "{{count}} vidéo",
     "videoCount_other": "{{count}} vidéos",

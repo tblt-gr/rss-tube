@@ -70,12 +70,14 @@ const mockPlaylist = {
   ],
 }
 
+let mockUsePlaylistReturn: { data: typeof mockPlaylist | undefined; isLoading: boolean; error: Error | null } = {
+  data: mockPlaylist,
+  isLoading: false,
+  error: null,
+}
+
 vi.mock('@/api/playlists', () => ({
-  usePlaylist: () => ({
-    data: mockPlaylist,
-    isLoading: false,
-    isError: false,
-  }),
+  usePlaylist: () => mockUsePlaylistReturn,
   useRemoveVideoFromPlaylist: () => ({ mutate: mockRemoveVideo }),
   useMoveVideoInPlaylist: () => ({ mutate: mockMoveVideo }),
   useSetPlaylistThumbnail: () => ({ mutate: mockSetThumbnail }),
@@ -101,6 +103,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockResetThumbnail.mockReset()
+    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
   it('shows "Reset thumbnail" menu item when thumbnailUrl is set', async () => {
@@ -165,6 +168,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
 describe('PlaylistView — Sort', () => {
   beforeEach(() => {
     mockPush.mockReset()
+    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
   it('renders a sort button', () => {
@@ -301,5 +305,27 @@ describe('PlaylistView — Sort', () => {
     await user.click(document.body)
 
     expect(screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' })).not.toBeInTheDocument()
+  })
+})
+
+describe('PlaylistView — Error handling', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockUsePlaylistReturn = { data: undefined, isLoading: false, error: new Error('fetch failed') }
+  })
+
+  it('shows skeleton on error', () => {
+    renderWithProviders()
+    expect(screen.getByTestId('playlist-skeleton-side-panel')).toBeInTheDocument()
+  })
+
+  it('pushes error toast when error occurs', () => {
+    renderWithProviders()
+    expect(mockPush).toHaveBeenCalledWith('playlistView.loadError', 'error')
+  })
+
+  it('does not show inline error div', () => {
+    renderWithProviders()
+    expect(screen.queryByText('playlistView.error')).not.toBeInTheDocument()
   })
 })
