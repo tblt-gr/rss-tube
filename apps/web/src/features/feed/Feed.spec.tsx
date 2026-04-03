@@ -47,7 +47,7 @@ describe('Feed — error handling', () => {
       isLoading: true,
       isError: false,
       error: null,
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     const { container } = renderFeed()
     const skeletonCards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
@@ -60,7 +60,7 @@ describe('Feed — error handling', () => {
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     const { container } = renderFeed()
 
@@ -74,7 +74,7 @@ describe('Feed — error handling', () => {
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     renderFeed()
 
@@ -88,7 +88,7 @@ describe('Feed — error handling', () => {
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     renderFeed()
 
@@ -97,11 +97,11 @@ describe('Feed — error handling', () => {
 
   it('pushes a toast on background refetch error (data already present)', () => {
     mockUseFeedVideos.mockReturnValue({
-      data: { videos: [], page: 1, totalPages: 1 },
+      data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     renderFeed()
 
@@ -110,11 +110,11 @@ describe('Feed — error handling', () => {
 
   it('does not push a toast when there is no error', () => {
     mockUseFeedVideos.mockReturnValue({
-      data: { videos: [], page: 1, totalPages: 1 },
+      data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: false,
       error: null,
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     renderFeed()
 
@@ -128,7 +128,7 @@ describe('Feed — error handling', () => {
       isLoading: false,
       isError: true,
       error,
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     renderFeed()
 
@@ -137,11 +137,11 @@ describe('Feed — error handling', () => {
 
   it('renders feed content when data is available and no error', () => {
     mockUseFeedVideos.mockReturnValue({
-      data: { videos: [], page: 1, totalPages: 1 },
+      data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: false,
       error: null,
-    } as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useFeedVideos>)
 
     const { container } = renderFeed()
     const skeletonCards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
