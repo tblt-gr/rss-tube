@@ -1,6 +1,16 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api'
 const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
@@ -13,7 +23,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: response.statusText }))
-    throw new Error(error.message ?? `HTTP ${response.status}`)
+    throw new ApiError(error.message ?? `HTTP ${response.status}`, response.status)
   }
 
   if (response.status === 204) return undefined as T

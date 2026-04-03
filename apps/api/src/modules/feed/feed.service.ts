@@ -23,7 +23,9 @@ export class FeedService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const intervalMinutes = this.config.get<number>('REFRESH_INTERVAL_MINUTES', 30)
+    const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
+    const intervalMinutes =
+      settings?.refreshIntervalMinutes ?? this.config.get<number>('REFRESH_INTERVAL_MINUTES', 30)
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
     const interval = setInterval(
@@ -53,7 +55,8 @@ export class FeedService implements OnModuleInit {
       const totalChannels = channels.length
       this.logger.log(`Starting RSS refresh for ${totalChannels} channels`)
 
-      const periodDays = this.config.get<number>('FEED_PERIOD_DAYS', 30)
+      const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
+      const periodDays = settings?.feedPeriodDays ?? this.config.get<number>('FEED_PERIOD_DAYS', 30)
       const periodDate = new Date()
       periodDate.setDate(periodDate.getDate() - periodDays)
 
@@ -108,6 +111,20 @@ export class FeedService implements OnModuleInit {
     } finally {
       this.refreshInProgress = false
     }
+  }
+
+  updateSchedule(intervalMinutes: number): void {
+    try {
+      this.scheduler.deleteInterval('rss-refresh')
+    } catch {
+      // Interval may not exist yet
+    }
+    const interval = setInterval(
+      () => void this.refreshAll(),
+      intervalMinutes * 60 * 1000,
+    )
+    this.scheduler.addInterval('rss-refresh', interval)
+    this.logger.log(`RSS refresh interval updated to ${intervalMinutes} minutes`)
   }
 
   private isRecentlyFetched(lastFetchedAt: Date | null, now: Date): boolean {

@@ -8,6 +8,7 @@ import {
 } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useToastStore } from '@/stores/toast.store'
+import { ApiError } from '@/lib/api'
 import { Icon } from '@/components/Icon'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
@@ -79,7 +80,7 @@ export function PlaylistSelectorDialog({
             })
             if (playlist) push(t('toast.removedFromPlaylist', { name: playlist.name }))
           },
-          onError: (error) => setErrorMessage(error.message),
+          onError: () => setErrorMessage(t('common.error')),
           onSettled: () => setPendingId(null),
         },
       )
@@ -98,7 +99,7 @@ export function PlaylistSelectorDialog({
               )
           },
           onError: (error) => {
-            if (error.message.includes('already')) {
+            if (error instanceof ApiError && error.status === 409) {
               setCheckedIds((prev) => new Set([...prev, playlistId]))
               if (playlist)
                 push(
@@ -107,7 +108,7 @@ export function PlaylistSelectorDialog({
                   videoThumbnailUrl,
                 )
             } else {
-              setErrorMessage(error.message)
+              setErrorMessage(t('common.error'))
             }
           },
           onSettled: () => setPendingId(null),
@@ -169,17 +170,7 @@ export function PlaylistSelectorDialog({
           })}
         </div>
 
-        {errorMessage && (
-          <div
-            style={{
-              color: 'var(--accent-red)',
-              fontSize: 'var(--font-size-sm)',
-              marginTop: 'var(--spacing-sm)',
-            }}
-          >
-            {errorMessage}
-          </div>
-        )}
+        {errorMessage && <div className={styles.error}>{errorMessage}</div>}
 
         <div className={styles.separator} />
 

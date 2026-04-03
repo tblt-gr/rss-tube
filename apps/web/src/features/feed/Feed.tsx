@@ -1,20 +1,23 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
 import { Icon } from '@/components/Icon'
 import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
+import { FeedSkeleton } from '@/components/skeleton/FeedSkeleton'
 import { EmptyState } from './EmptyState'
 import { FeedGrid } from './FeedGrid'
 import { Pagination } from './Pagination'
+import { ApiError } from '@/lib/api'
 import { WATCH_LATER_NAME } from '@/lib/constants'
 import styles from './Feed.module.css'
 
-const DEFAULT_LIMIT = 30
+const DEFAULT_LIMIT = 30 as const
 
 interface MenuState {
   video: Video
@@ -36,8 +39,15 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+  const { data: settings } = useSettings()
+  const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
-  const { data, isLoading, isError } = useFeedVideos({ page, limit: DEFAULT_LIMIT })
+  const { data, isLoading, error } = useFeedVideos({ page, limit })
+
+  useEffect(() => {
+    if (!error) return
+    push(t('feed.loadError'), 'error')
+  }, [error, push, t])
 
   const handlePlay = useCallback(
     (video: Video) => play(video),
@@ -60,10 +70,10 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             onSuccess: () =>
               push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
             onError: (error: Error) => {
-              if (error.message.includes('already')) {
+              if (error instanceof ApiError && error.status === 409) {
                 push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
               } else {
-                push(error.message, 'error')
+                push(t('common.error'), 'error')
               }
             },
           },
@@ -113,10 +123,9 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
-      {isLoading && <div className={styles.loading}>{t('feed.loading')}</div>}
-      {isError && <div className={styles.error}>{t('feed.error')}</div>}
-      {data?.videos.length === 0 && <EmptyState />}
-      {data && data.videos.length > 0 && (
+      {(isLoading || error) && <FeedSkeleton />}
+      {!error && data?.videos.length === 0 && <EmptyState />}
+      {!error && data && data.videos.length > 0 && (
         <>
           <FeedGrid
             videos={data.videos}

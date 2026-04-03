@@ -7,7 +7,9 @@
     "create": "Créer",
     "creating": "Création...",
     "rename": "Renommer",
+    "renaming": "Renommage...",
     "delete": "Supprimer",
+    "deleting": "Suppression...",
     "loading": "Chargement...",
     "showMore": "Plus",
     "showLess": "Moins",
@@ -27,11 +29,12 @@
     "librarySectionTitle": "Bibliothèque",
     "subscriptionsSectionTitle": "Abonnements",
     "addPlaylist": "Ajouter une playlist",
-    "addChannel": "Ajouter une chaîne"
+    "addChannel": "Ajouter une chaîne",
+    "channelsLoadError": "Impossible de charger les abonnements.",
+    "playlistsLoadError": "Impossible de charger les playlists."
   },
   "feed": {
-    "loading": "Chargement...",
-    "error": "Erreur de chargement du feed.",
+    "loadError": "Impossible de charger le feed.",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans À regarder plus tard",
@@ -66,7 +69,10 @@
     "createTitle": "Créer une playlist",
     "renameTitle": "Renommer la playlist",
     "namePlaceholder": "Nom de la playlist",
-    "nameAriaLabel": "Nom de la playlist"
+    "nameAriaLabel": "Nom de la playlist",
+    "error": {
+      "nameExists": "Une playlist avec ce nom existe déjà"
+    }
   },
   "deletePlaylistDialog": {
     "title": "Supprimer la playlist",
@@ -97,6 +103,7 @@
   "playlistView": {
     "loading": "Chargement...",
     "error": "Erreur de chargement de la playlist.",
+    "loadError": "Impossible de charger la playlist.",
     "thumbnailAlt": "Miniature de {{name}}",
     "videoCount_one": "{{count}} vidéo",
     "videoCount_other": "{{count}} vidéos",
@@ -114,6 +121,7 @@
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "sort": {
+      "position": "Ordre personnalisé",
       "dateAddedNewest": "Date d'ajout (plus récent)",
       "dateAddedOldest": "Date d'ajout (plus ancien)",
       "publishedNewest": "Date de publication (plus récent)",
@@ -127,6 +135,35 @@
       "moveToLast": "Déplacer en dernier",
       "setAsThumbnail": "Définir comme miniature"
     }
+  },
+  "settingsDialog": {
+    "title": "Paramètres",
+    "tabChannels": "Chaînes et filtres",
+    "tabCategories": "Catégories",
+    "tabConfig": "Configuration"
+  },
+  "channelsTab": {
+    "comingSoon": "Bientôt disponible."
+  },
+  "categoriesTab": {
+    "comingSoon": "Bientôt disponible."
+  },
+  "configTab": {
+    "refreshIntervalLabel": "Intervalle de rafraîchissement automatique",
+    "refreshIntervalUnit": "minutes",
+    "feedPeriodLabel": "Période de recherche des vidéos",
+    "feedPeriodUnit": "jours",
+    "videosPerPageLabel": "Nombre de vidéos par page",
+    "videosPerPageUnit": "vidéos",
+    "playbackSpeedLabel": "Vitesse de lecture par défaut",
+    "saveButton": "Enregistrer",
+    "saving": "Enregistrement...",
+    "validationMinRefresh": "L'intervalle minimum est de 5 minutes",
+    "validationMaxRefresh": "L'intervalle maximum est de 1440 minutes",
+    "validationMaxPeriod": "La période maximum est de 365 jours",
+    "validationMinPeriod": "La période minimum est de 1 jour",
+    "validationMinVideosPerPage": "Le nombre minimum est de 1 vidéo",
+    "validationMaxVideosPerPage": "Le nombre maximum est de 200 vidéos"
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",
@@ -144,7 +181,8 @@
     "movedToFirst": "Vidéo déplacée en premier",
     "movedToLast": "Vidéo déplacée en dernier",
     "thumbnailSet": "Miniature de la playlist mise à jour",
-    "thumbnailReset": "Miniature réinitialisée"
+    "thumbnailReset": "Miniature réinitialisée",
+    "settingsSaved": "Paramètres enregistrés"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

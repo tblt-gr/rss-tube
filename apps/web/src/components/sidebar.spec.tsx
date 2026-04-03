@@ -1,0 +1,110 @@
+import { render } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
+import { Sidebar } from './sidebar'
+
+const mockPush = vi.fn()
+
+vi.mock('@/stores/toast.store', () => ({
+  useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
+    selector({ push: mockPush }),
+}))
+
+vi.mock('@/api/channels', () => ({
+  useChannels: vi.fn(),
+}))
+
+vi.mock('@/api/playlists', () => ({
+  usePlaylists: vi.fn(),
+}))
+
+import { useChannels } from '@/api/channels'
+import { usePlaylists } from '@/api/playlists'
+
+const mockUseChannels = vi.mocked(useChannels)
+const mockUsePlaylists = vi.mocked(usePlaylists)
+
+function renderSidebar() {
+  return render(
+    <MemoryRouter>
+      <Sidebar isOpen onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
+    </MemoryRouter>,
+  )
+}
+
+describe('Sidebar — error handling', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
+    mockUsePlaylists.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof usePlaylists>)
+  })
+
+  it('shows skeleton when channels are loading', () => {
+    mockUseChannels.mockReturnValue({ data: undefined, isLoading: true, error: null } as ReturnType<typeof useChannels>)
+
+    const { container } = renderSidebar()
+    const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
+    expect(rows.length).toBeGreaterThan(0)
+  })
+
+  it('shows skeleton on channels error', () => {
+    mockUseChannels.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Network error'),
+    } as unknown as ReturnType<typeof useChannels>)
+
+    const { container } = renderSidebar()
+    const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
+    expect(rows.length).toBeGreaterThan(0)
+  })
+
+  it('pushes a toast on channels error', () => {
+    mockUseChannels.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Network error'),
+    } as unknown as ReturnType<typeof useChannels>)
+
+    renderSidebar()
+
+    expect(mockPush).toHaveBeenCalledWith('sidebar.channelsLoadError', 'error')
+  })
+
+  it('shows skeleton when playlists are loading', () => {
+    mockUsePlaylists.mockReturnValue({ data: undefined, isLoading: true, error: null } as ReturnType<typeof usePlaylists>)
+
+    const { container } = renderSidebar()
+    const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
+    expect(rows.length).toBeGreaterThan(0)
+  })
+
+  it('shows skeleton on playlists error', () => {
+    mockUsePlaylists.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Network error'),
+    } as unknown as ReturnType<typeof usePlaylists>)
+
+    const { container } = renderSidebar()
+    const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
+    expect(rows.length).toBeGreaterThan(0)
+  })
+
+  it('pushes a toast on playlists error', () => {
+    mockUsePlaylists.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('Network error'),
+    } as unknown as ReturnType<typeof usePlaylists>)
+
+    renderSidebar()
+
+    expect(mockPush).toHaveBeenCalledWith('sidebar.playlistsLoadError', 'error')
+  })
+
+  it('does not push a toast when there is no error', () => {
+    renderSidebar()
+    expect(mockPush).not.toHaveBeenCalled()
+  })
+})

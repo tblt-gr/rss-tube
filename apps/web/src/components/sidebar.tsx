@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
+import { useToastStore } from '@/stores/toast.store'
+import { SidebarSkeleton } from './skeleton/SidebarSkeleton'
 import { Icon } from './Icon'
 import styles from './sidebar.module.css'
 
@@ -19,10 +21,21 @@ interface SidebarProps {
 
 export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
   const { t } = useTranslation()
-  const { data: channels = [] } = useChannels()
-  const { data: playlists = [] } = usePlaylists()
+  const { data: channels = [], isLoading: isLoadingChannels, error: channelsError } = useChannels()
+  const { data: playlists = [], isLoading: isLoadingPlaylists, error: playlistsError } = usePlaylists()
+  const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    if (!channelsError) return
+    push(t('sidebar.channelsLoadError'), 'error')
+  }, [channelsError, push, t])
+
+  useEffect(() => {
+    if (!playlistsError) return
+    push(t('sidebar.playlistsLoadError'), 'error')
+  }, [playlistsError, push, t])
 
   const [showAllChannels, setShowAllChannels] = useState(false)
   const [showAllPlaylists, setShowAllPlaylists] = useState(false)
@@ -72,7 +85,8 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
             : undefined
         }
       >
-        {visiblePlaylists.map((playlist) => {
+        {(isLoadingPlaylists || playlistsError) && <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />}
+        {!playlistsError && visiblePlaylists.map((playlist) => {
           const isActive = location.pathname === `/playlists/${playlist.id}`
           return (
             <button
@@ -122,7 +136,8 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
             : undefined
         }
       >
-        {visibleChannels.map((channel: Channel) => (
+        {(isLoadingChannels || channelsError) && <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />}
+        {!channelsError && visibleChannels.map((channel: Channel) => (
           <button key={channel.id} className={styles.listItem}>
             <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
             <span className={styles.itemName}>{channel.name}</span>

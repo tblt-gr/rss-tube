@@ -1,0 +1,107 @@
+/* Per STYLE.md §4.12 */
+.container {
+  --_padding: 48px;
+  padding: var(--_padding);
+  background: var(--bg-primary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+.fields {
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.speedValue {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.input {
+  width: 100px;
+  padding: 9px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-primary);
+  font-size: 15px;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--accent-blue);
+}
+
+.unit {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+}
+
+.slider {
+  width: 300px;
+  accent-color: var(--accent-blue);
+  cursor: pointer;
+}
+
+.error {
+  font-size: var(--font-size-sm);
+  color: var(--accent-red);
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  /* Negative margins cancel --_padding to make border-top span full container width */
+  padding: var(--spacing-sm) var(--_padding);
+  border-top: 1px solid var(--border-color);
+  margin: var(--spacing-xl) calc(-1 * var(--_padding)) 0 calc(-1 * var(--_padding));
+}
+
+/* Per STYLE.md §4.12 — bouton submit */
+.submitButton {
+  height: 40px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--accent-blue);
+  cursor: pointer;
+  transition: background var(--transition-hover);
+}
+
+.submitButton:hover:not(:disabled) {
+  background: var(--hover-color);
+}
+
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

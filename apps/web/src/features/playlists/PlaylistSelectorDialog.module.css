@@ -116,6 +116,12 @@
   height: 18px;
 }
 
+.error {
+  font-size: var(--font-size-sm);
+  color: var(--accent-red);
+  margin-top: var(--spacing-sm);
+}
+
 .emptyMessage {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
