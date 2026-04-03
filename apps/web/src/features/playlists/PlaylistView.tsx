@@ -22,7 +22,7 @@ import { WATCH_LATER_NAME } from '@/lib/constants'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
 
-type SortOrder = 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
+type SortOrder = 'position' | 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
 
 interface MenuState {
   video: Video
@@ -48,7 +48,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showAddExternal, setShowAddExternal] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
   const [showSortMenu, setShowSortMenu] = useState(false)
-  const [sortOrder, setSortOrder] = useState<SortOrder>('dateAddedNewest')
+  const [sortOrder, setSortOrder] = useState<SortOrder>('position')
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
@@ -87,6 +87,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     if (!playlist) return []
     const videos = [...playlist.videos]
     switch (sortOrder) {
+      case 'position':
+        return videos
       case 'dateAddedNewest':
         return videos.sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
       case 'dateAddedOldest':
@@ -332,6 +334,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   >
                     {(
                       [
+                        'position',
                         'dateAddedNewest',
                         'dateAddedOldest',
                         'publishedNewest',

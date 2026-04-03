@@ -121,6 +121,7 @@
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "sort": {
+      "position": "Ordre personnalisé",
       "dateAddedNewest": "Date d'ajout (plus récent)",
       "dateAddedOldest": "Date d'ajout (plus ancien)",
       "publishedNewest": "Date de publication (plus récent)",
