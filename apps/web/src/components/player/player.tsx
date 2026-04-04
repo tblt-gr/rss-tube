@@ -151,6 +151,15 @@ export function Player() {
           <Icon name="fullscreen" aria-hidden />
         </button>
 
+        {/* Minimize button — overlay top-left, visible on hover in fullscreen mode only */}
+        <button
+          className={styles.minimizeButton}
+          onClick={handleMinimize}
+          aria-label={t('player.minimize')}
+        >
+          <Icon name="minimize" aria-hidden />
+        </button>
+
         {/* Close button — overlay top-right, visible on hover in mini mode only */}
         <button
           className={styles.closeButton}

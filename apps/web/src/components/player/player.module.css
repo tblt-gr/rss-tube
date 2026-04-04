@@ -125,6 +125,34 @@
   display: none;
 }
 
+/* Minimize button — top-left overlay on the video (fullscreen only) */
+.minimizeButton {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  opacity: 0;
+  transition: opacity var(--transition-hover);
+  z-index: 1;
+}
+
+.container[data-state='mini'] .minimizeButton {
+  display: none;
+}
+
+.videoSection:hover .minimizeButton {
+  opacity: 1;
+}
+
+.minimizeButton:focus-visible {
+  opacity: 1;
+}
+
 /* Close button — top-right overlay on the video (mini only) */
 .closeButton {
   position: absolute;
