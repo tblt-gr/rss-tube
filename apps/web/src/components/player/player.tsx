@@ -119,6 +119,22 @@ export function Player() {
               </button>
             </div>
           </div>
+          <div className={styles.quickActions}>
+            <button
+              className={styles.iconButton}
+              aria-label={t('videoCard.watchLaterTitle')}
+              disabled
+            >
+              <Icon name="watch-later" aria-hidden />
+            </button>
+            <button
+              className={styles.iconButton}
+              aria-label={t('player.saveToPlaylist')}
+              disabled
+            >
+              <Icon name="save-to-playlist" aria-hidden />
+            </button>
+          </div>
           {currentVideo.description && (
             <div className={styles.description}>{currentVideo.description}</div>
           )}

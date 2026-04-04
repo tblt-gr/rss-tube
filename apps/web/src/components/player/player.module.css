@@ -267,6 +267,36 @@
   background: var(--bg-elevated);
 }
 
+.quickActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.iconButton {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  transition: background var(--transition-hover);
+}
+
+.iconButton:hover {
+  background: var(--hover-color);
+}
+
+.iconButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.iconButton:disabled:hover {
+  background: var(--bg-elevated);
+}
 
 .description {
   font-size: 15px;
