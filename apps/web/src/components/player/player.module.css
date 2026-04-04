@@ -153,6 +153,11 @@
   opacity: 1;
 }
 
+.minimizeButton svg {
+  width: 48px;
+  height: 48px;
+}
+
 /* Close button — top-right overlay on the video (mini only) */
 .closeButton {
   position: absolute;
