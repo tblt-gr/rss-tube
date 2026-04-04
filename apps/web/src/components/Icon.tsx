@@ -32,7 +32,7 @@ export type IconName =
   | 'pip'
 
 const VIEW_BOXES: Partial<Record<IconName, string>> = {
-  minimize: '0 0 36 36',
+  minimize: '5 7 26 22',
 }
 
 const PATHS: Record<IconName, string> = {
