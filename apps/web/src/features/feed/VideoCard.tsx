@@ -4,6 +4,7 @@ import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/Icon'
 import { usePlayerStore } from '@/stores/playerStore'
+import { Equalizer } from '@/components/player/equalizer'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -27,7 +28,8 @@ export function VideoCard({
 }: VideoCardProps) {
   const { t } = useTranslation()
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
-  const isPlaying = currentVideoId === video.id
+  const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
+  const isCurrentVideo = currentVideoId === video.id
 
   const stopAndCall = (e: React.MouseEvent, fn?: (v: Video) => void) => {
     e.stopPropagation()
@@ -46,15 +48,13 @@ export function VideoCard({
           />
         )}
 
-        {isPlaying && (
+        {isCurrentVideo && (
           <>
-            {/* Now Playing overlay */}
             <div className={styles.nowPlayingOverlay}>
               {t('player.nowPlaying')}
             </div>
-            {/* Animated audio indicator */}
-            <div className={styles.audioIndicator} aria-hidden="true">
-              <span /><span /><span />
+            <div className={styles.equalizerWrapper} aria-hidden="true">
+              <Equalizer isPlaying={storeIsPlaying} />
             </div>
           </>
         )}
