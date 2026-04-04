@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlayerStore } from '@/stores/playerStore'
+import { useSettings } from '@/api/settings'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast.store'
 import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
@@ -63,6 +64,9 @@ export function Player() {
   const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
 
   const push = useToastStore((s) => s.push)
+  const { data: settings } = useSettings()
+  const playbackRate = settings?.defaultPlaybackSpeed ?? 1
+
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const [showPlaylistSelector, setShowPlaylistSelector] = useState(false)
@@ -132,6 +136,7 @@ export function Player() {
         <div className={styles.videoWrapper}>
           <YouTubeEmbed
             videoId={currentVideo.youtubeId}
+            playbackRate={playbackRate}
             onEnd={playNext}
             onStateChange={(state) => setIsPlaying(state === 1)}
           />

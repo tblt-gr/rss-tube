@@ -10,6 +10,7 @@ declare global {
 
 interface YouTubeEmbedProps {
   videoId: string
+  playbackRate?: number
   onReady?: () => void
   onEnd?: () => void
   onStateChange?: (state: number) => void
@@ -34,13 +35,15 @@ function loadApi(): Promise<void> {
   return apiLoadPromise
 }
 
-export function YouTubeEmbed({ videoId, onReady, onEnd, onStateChange }: YouTubeEmbedProps) {
+export function YouTubeEmbed({ videoId, playbackRate = 1, onReady, onEnd, onStateChange }: YouTubeEmbedProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YT.Player | null>(null)
   const callbacksRef = useRef({ onReady, onEnd, onStateChange })
   callbacksRef.current = { onReady, onEnd, onStateChange }
   const videoIdRef = useRef(videoId)
   videoIdRef.current = videoId
+  const playbackRateRef = useRef(playbackRate)
+  playbackRateRef.current = playbackRate
 
   const initPlayer = useCallback(() => {
     if (!containerRef.current) return
@@ -52,7 +55,10 @@ export function YouTubeEmbed({ videoId, onReady, onEnd, onStateChange }: YouTube
         rel: 0,
       },
       events: {
-        onReady: () => callbacksRef.current.onReady?.(),
+        onReady: () => {
+          playerRef.current?.setPlaybackRate(playbackRateRef.current)
+          callbacksRef.current.onReady?.()
+        },
         onStateChange: (e: YT.OnStateChangeEvent) => {
           callbacksRef.current.onStateChange?.(e.data)
           if (e.data === window.YT.PlayerState.ENDED) {
@@ -85,6 +91,13 @@ export function YouTubeEmbed({ videoId, onReady, onEnd, onStateChange }: YouTube
       player.loadVideoById(videoId)
     }
   }, [videoId])
+
+  useEffect(() => {
+    const player = playerRef.current
+    if (player && typeof player.setPlaybackRate === 'function') {
+      player.setPlaybackRate(playbackRate)
+    }
+  }, [playbackRate])
 
   return <div ref={containerRef} className={styles.container} />
 }
