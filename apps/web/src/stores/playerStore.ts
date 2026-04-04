@@ -4,6 +4,9 @@ import type { Video } from '@shared/schemas/video.schema'
 
 type PlayerState = 'hidden' | 'mini' | 'fullscreen'
 
+// Module-level ref — not persisted, wired by YouTubeEmbed on mount
+let _togglePlayback: (() => void) | null = null
+
 interface PlayerStore {
   currentVideo: Video | null
   playerState: PlayerState
@@ -19,6 +22,8 @@ interface PlayerStore {
   close: () => void
   savePosition: (seconds: number) => void
   setIsPlaying: (playing: boolean) => void
+  togglePlayback: () => void
+  setTogglePlayback: (fn: (() => void) | null) => void
 }
 
 export const usePlayerStore = create<PlayerStore>()(
@@ -76,6 +81,8 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       setIsPlaying: (playing) => set({ isPlaying: playing }),
+      setTogglePlayback: (fn) => { _togglePlayback = fn },
+      togglePlayback: () => _togglePlayback?.(),
     }),
     {
       name: 'player-store',

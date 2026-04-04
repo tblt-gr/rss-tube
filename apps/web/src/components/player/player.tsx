@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlayerStore } from '@/stores/playerStore'
+import { useSettings } from '@/api/settings'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast.store'
 import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
@@ -29,7 +30,7 @@ function ChannelAvatar({ name }: { name: string }) {
 
 export function Player() {
   const { t } = useTranslation()
-  const { currentVideo, playerState, queue, currentPosition, setPlayerState, close, playNext, setIsPlaying } =
+  const { currentVideo, playerState, queue, currentPosition, setPlayerState, close, playNext, setIsPlaying, setTogglePlayback } =
     usePlayerStore(
       useShallow((s) => ({
         currentVideo: s.currentVideo,
@@ -40,6 +41,7 @@ export function Player() {
         close: s.close,
         playNext: s.playNext,
         setIsPlaying: s.setIsPlaying,
+        setTogglePlayback: s.setTogglePlayback,
       })),
     )
 
@@ -63,6 +65,9 @@ export function Player() {
   const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
 
   const push = useToastStore((s) => s.push)
+  const { data: settings } = useSettings()
+  const playbackRate = settings?.defaultPlaybackSpeed ?? 1
+
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const [showPlaylistSelector, setShowPlaylistSelector] = useState(false)
@@ -132,8 +137,10 @@ export function Player() {
         <div className={styles.videoWrapper}>
           <YouTubeEmbed
             videoId={currentVideo.youtubeId}
+            playbackRate={playbackRate}
             onEnd={playNext}
             onStateChange={(state) => setIsPlaying(state === 1)}
+            onPlayerReady={({ togglePlayPause }) => setTogglePlayback(togglePlayPause)}
           />
         </div>
 
@@ -144,6 +151,15 @@ export function Player() {
           aria-label={t('player.fullscreen')}
         >
           <Icon name="fullscreen" aria-hidden />
+        </button>
+
+        {/* Minimize button — overlay top-left, visible on hover in fullscreen mode only */}
+        <button
+          className={styles.minimizeButton}
+          onClick={handleMinimize}
+          aria-label={t('player.minimize')}
+        >
+          <Icon name="minimize" width={48} height={48} aria-hidden />
         </button>
 
         {/* Close button — overlay top-right, visible on hover in mini mode only */}

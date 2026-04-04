@@ -66,6 +66,7 @@
   background: var(--bg-primary);
   z-index: 50;
   display: flex;
+  justify-content: center;
   overflow: hidden;
 }
 
@@ -113,13 +114,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
   color: var(--text-primary);
   opacity: 0;
-  transition:
-    opacity var(--transition-hover),
-    background var(--transition-hover);
+  transition: opacity var(--transition-hover);
   z-index: 1;
 }
 
@@ -128,23 +125,52 @@
   display: none;
 }
 
+/* Minimize button — top-left overlay on the video (fullscreen only) */
+.minimizeButton {
+  position: absolute;
+  top: calc(var(--spacing-xl) + 8px);
+  left: calc(23px + 8px);
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  opacity: 0;
+  transition: opacity var(--transition-hover);
+  z-index: 1;
+}
+
+.container[data-state='mini'] .minimizeButton {
+  display: none;
+}
+
+.videoSection:hover .minimizeButton {
+  opacity: 1;
+}
+
+.minimizeButton:focus-visible {
+  opacity: 1;
+}
+
+.minimizeButton svg {
+  width: 32px;
+  height: 32px;
+}
+
 /* Close button — top-right overlay on the video (mini only) */
 .closeButton {
   position: absolute;
   top: 8px;
-  right: 8px;
+  right: 0;
   width: 32px;
   height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
   color: var(--text-primary);
   opacity: 0;
-  transition:
-    opacity var(--transition-hover),
-    background var(--transition-hover);
+  transition: opacity var(--transition-hover);
   z-index: 1;
 }
 
@@ -156,20 +182,12 @@
   opacity: 1;
 }
 
-.closeButton:hover {
-  background: rgba(0, 0, 0, 0.75);
-}
-
 .closeButton:focus-visible {
   opacity: 1;
 }
 
 .videoSection:hover .expandButton {
   opacity: 1;
-}
-
-.expandButton:hover {
-  background: rgba(0, 0, 0, 0.75);
 }
 
 .expandButton:focus-visible {
