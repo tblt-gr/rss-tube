@@ -49,11 +49,11 @@ export function VideoCard({
         {isPlaying && (
           <>
             {/* Now Playing overlay */}
-            <div className={styles.nowPlayingOverlay} aria-label={t('player.nowPlaying')}>
+            <div className={styles.nowPlayingOverlay}>
               {t('player.nowPlaying')}
             </div>
             {/* Animated audio indicator */}
-            <div className={styles.audioIndicator} aria-hidden>
+            <div className={styles.audioIndicator} aria-hidden="true">
               <span /><span /><span />
             </div>
           </>

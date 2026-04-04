@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Video } from '@shared/schemas/video.schema'
 
-type PlayerState = 'hidden' | 'mini' | 'extended' | 'fullscreen'
+type PlayerState = 'hidden' | 'mini' | 'fullscreen'
 
 interface PlayerStore {
   currentVideo: Video | null
