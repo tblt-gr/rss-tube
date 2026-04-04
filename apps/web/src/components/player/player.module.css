@@ -114,13 +114,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
   color: var(--text-primary);
   opacity: 0;
-  transition:
-    opacity var(--transition-hover),
-    background var(--transition-hover);
+  transition: opacity var(--transition-hover);
   z-index: 1;
 }
 
@@ -133,19 +129,15 @@
 .closeButton {
   position: absolute;
   top: 8px;
-  right: 8px;
+  right: 0;
   width: 32px;
   height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  border-radius: 50%;
   color: var(--text-primary);
   opacity: 0;
-  transition:
-    opacity var(--transition-hover),
-    background var(--transition-hover);
+  transition: opacity var(--transition-hover);
   z-index: 1;
 }
 
@@ -157,20 +149,12 @@
   opacity: 1;
 }
 
-.closeButton:hover {
-  background: rgba(0, 0, 0, 0.75);
-}
-
 .closeButton:focus-visible {
   opacity: 1;
 }
 
 .videoSection:hover .expandButton {
   opacity: 1;
-}
-
-.expandButton:hover {
-  background: rgba(0, 0, 0, 0.75);
 }
 
 .expandButton:focus-visible {
