@@ -9,6 +9,7 @@ interface PlayerStore {
   playerState: PlayerState
   queue: Video[]
   currentPosition: number
+  isPlaying: boolean
   play: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
   addToQueue: (video: Video) => void
@@ -17,6 +18,7 @@ interface PlayerStore {
   playPrev: () => void
   close: () => void
   savePosition: (seconds: number) => void
+  setIsPlaying: (playing: boolean) => void
 }
 
 export const usePlayerStore = create<PlayerStore>()(
@@ -26,6 +28,7 @@ export const usePlayerStore = create<PlayerStore>()(
       playerState: 'hidden',
       queue: [],
       currentPosition: 0,
+      isPlaying: false,
 
       play: (video) => {
         const { queue, playerState } = get()
@@ -71,6 +74,8 @@ export const usePlayerStore = create<PlayerStore>()(
           set({ currentVideo: { ...currentVideo, savedPosition: seconds } })
         }
       },
+
+      setIsPlaying: (playing) => set({ isPlaying: playing }),
     }),
     {
       name: 'player-store',

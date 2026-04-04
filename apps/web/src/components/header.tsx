@@ -1,6 +1,8 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRefresh } from '@/hooks/use-refresh'
+import { usePlayerStore } from '@/stores/playerStore'
+import { Equalizer } from '@/components/player/equalizer'
 import { Icon } from './Icon'
 import styles from './header.module.css'
 
@@ -13,6 +15,8 @@ export function Header({ onMenuToggle, onSettingsOpen }: HeaderProps) {
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
+  const playerState = usePlayerStore((s) => s.playerState)
+  const isPlaying = usePlayerStore((s) => s.isPlaying)
 
   useEffect(() => {
     if (!error) return
@@ -88,6 +92,9 @@ export function Header({ onMenuToggle, onSettingsOpen }: HeaderProps) {
         </form>
 
         <div className={styles.rightGroup}>
+          {playerState === 'fullscreen' && (
+            <Equalizer isPlaying={isPlaying} aria-label={t('player.nowPlaying')} />
+          )}
           <button
             className={styles.iconButton}
             title={t('header.settingsButton')}

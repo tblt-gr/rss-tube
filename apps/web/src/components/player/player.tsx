@@ -30,6 +30,7 @@ export function Player() {
   const setPlayerState = usePlayerStore((s) => s.setPlayerState)
   const close = usePlayerStore((s) => s.close)
   const playNext = usePlayerStore((s) => s.playNext)
+  const setIsPlaying = usePlayerStore((s) => s.setIsPlaying)
 
   const handleClose = useCallback(() => {
     if (queue.length > 1) {
@@ -75,7 +76,11 @@ export function Player() {
        */}
       <div className={styles.videoSection}>
         <div className={styles.videoWrapper}>
-          <YouTubeEmbed videoId={currentVideo.youtubeId} onEnd={playNext} />
+          <YouTubeEmbed
+            videoId={currentVideo.youtubeId}
+            onEnd={playNext}
+            onStateChange={(state) => setIsPlaying(state === 1)}
+          />
         </div>
 
         {/* Expand button — overlay top-left, visible on hover in mini mode only */}
