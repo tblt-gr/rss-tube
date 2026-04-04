@@ -89,6 +89,7 @@ export function YouTubeEmbed({ videoId, playbackRate = 1, onReady, onEnd, onStat
     const player = playerRef.current
     if (player && typeof player.loadVideoById === 'function') {
       player.loadVideoById(videoId)
+      player.setPlaybackRate(playbackRateRef.current)
     }
   }, [videoId])
 
