@@ -29,6 +29,7 @@ export function VideoCard({
   const { t } = useTranslation()
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
+  const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const isCurrentVideo = currentVideoId === video.id
 
   const stopAndCall = (e: React.MouseEvent, fn?: (v: Video) => void) => {
@@ -38,7 +39,7 @@ export function VideoCard({
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
-      <div className={styles.thumbnailWrapper} onClick={() => onPlay(video)}>
+      <div className={styles.thumbnailWrapper} onClick={() => isCurrentVideo ? togglePlayback() : onPlay(video)}>
         {video.thumbnailUrl && (
           <img
             className={styles.thumbnail}

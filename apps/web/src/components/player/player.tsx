@@ -41,6 +41,7 @@ export function Player() {
         close: s.close,
         playNext: s.playNext,
         setIsPlaying: s.setIsPlaying,
+        setTogglePlayback: s.setTogglePlayback,
       })),
     )
 
@@ -139,6 +140,7 @@ export function Player() {
             playbackRate={playbackRate}
             onEnd={playNext}
             onStateChange={(state) => setIsPlaying(state === 1)}
+            onPlayerReady={({ togglePlayPause }) => setTogglePlayback(togglePlayPause)}
           />
         </div>
 
