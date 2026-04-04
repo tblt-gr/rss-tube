@@ -1,8 +1,9 @@
 import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
-import { MiniPlayer } from './mini-player'
-import { FullscreenPlayer } from './fullscreen-player'
+import { Icon } from '@/components/Icon'
+import { YouTubeEmbed } from './youtube-embed'
+import styles from './player.module.css'
 
 export function Player() {
   const { t } = useTranslation()
@@ -35,25 +36,83 @@ export function Player() {
 
   if (!currentVideo || playerState === 'hidden') return null
 
-  if (playerState === 'fullscreen') {
-    return (
-      <FullscreenPlayer
-        video={currentVideo}
-        onClose={handleClose}
-        onMinimize={handleMinimize}
-        onEnd={playNext}
-      />
-    )
-  }
-
   return (
-    <MiniPlayer
-      video={currentVideo}
-      queueSize={queue.length}
-      queuePosition={currentPosition}
-      onClose={handleClose}
-      onFullscreen={handleFullscreen}
-      onEnd={playNext}
-    />
+    <div
+      className={styles.container}
+      data-state={playerState}
+      role="region"
+      aria-label={t('player.regionLabel')}
+    >
+      {/*
+       * videoSection — always rendered, contains the single YouTubeEmbed instance.
+       * In mini mode: fills the upper portion of the mini player.
+       * In fullscreen mode: becomes the main scrollable column (video + metadata below).
+       */}
+      <div className={styles.videoSection}>
+        <div className={styles.videoWrapper}>
+          <YouTubeEmbed videoId={currentVideo.youtubeId} onEnd={playNext} />
+        </div>
+
+        {/* Expand button — overlay top-left, visible on hover in mini mode only */}
+        <button
+          className={styles.expandButton}
+          onClick={handleFullscreen}
+          aria-label={t('player.fullscreen')}
+        >
+          <Icon name="fullscreen" aria-hidden />
+        </button>
+
+        {/* Fullscreen metadata — shown below video only in fullscreen mode */}
+        <div className={styles.videoInfo}>
+          <div className={styles.videoTitle}>{currentVideo.title}</div>
+          <div className={styles.channelRow}>
+            <span className={styles.channelName}>{currentVideo.channelName}</span>
+          </div>
+          <div className={styles.actions}>
+            <button
+              className={styles.actionButton}
+              onClick={handleMinimize}
+              aria-label={t('player.minimize')}
+            >
+              <Icon name="minimize" aria-hidden />
+              {t('player.minimize')}
+            </button>
+            <button
+              className={styles.actionButton}
+              onClick={handleClose}
+              aria-label={t('player.close')}
+            >
+              <Icon name="close" aria-hidden />
+              {t('player.close')}
+            </button>
+          </div>
+          {currentVideo.description && (
+            <div className={styles.description}>{currentVideo.description}</div>
+          )}
+        </div>
+      </div>
+
+      {/* Mini controls bar — visible only in mini mode */}
+      <div className={styles.miniControls}>
+        <div className={styles.miniTitle}>{currentVideo.title}</div>
+        {queue.length > 1 && (
+          <span className={styles.queueInfo}>
+            {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+          </span>
+        )}
+        <button
+          className={styles.controlButton}
+          onClick={handleClose}
+          aria-label={t('player.close')}
+        >
+          <Icon name="close" aria-hidden />
+        </button>
+      </div>
+
+      {/* Side column — visible only in fullscreen mode (future queue panel) */}
+      <div className={styles.sideColumn}>
+        <div className={styles.sideColumnPlaceholder} />
+      </div>
+    </div>
   )
 }
