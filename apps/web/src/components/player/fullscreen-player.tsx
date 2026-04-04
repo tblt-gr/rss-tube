@@ -26,11 +26,11 @@ export function FullscreenPlayer({ video, onClose, onMinimize, onEnd }: Fullscre
             <span className={styles.channelName}>{video.channelName}</span>
           </div>
           <div className={styles.actions}>
-            <button className={styles.actionButton} onClick={onMinimize}>
+            <button className={styles.actionButton} onClick={onMinimize} aria-label={t('player.minimize')}>
               <Icon name="minimize" aria-hidden />
               {t('player.minimize')}
             </button>
-            <button className={styles.actionButton} onClick={onClose}>
+            <button className={styles.actionButton} onClick={onClose} aria-label={t('player.close')}>
               <Icon name="close" aria-hidden />
               {t('player.close')}
             </button>
