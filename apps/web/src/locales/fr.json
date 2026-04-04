@@ -42,6 +42,15 @@
       "hideVideo": "Masquer la vidéo"
     }
   },
+  "player": {
+    "regionLabel": "Lecteur vidéo",
+    "close": "Fermer le lecteur",
+    "closeConfirm": "Des vidéos sont en file d'attente. Fermer le lecteur ?",
+    "fullscreen": "Plein écran",
+    "minimize": "Réduire",
+    "nowPlaying": "Lecture en cours",
+    "queuePosition": "{{current}} / {{total}}"
+  },
   "videoCard": {
     "hideTitle": "Masquer",
     "watchLaterTitle": "À regarder plus tard",
