@@ -122,6 +122,15 @@ export function Player() {
           <Icon name="fullscreen" aria-hidden />
         </button>
 
+        {/* Close button — overlay top-right, visible on hover in mini mode only */}
+        <button
+          className={styles.closeButton}
+          onClick={handleClose}
+          aria-label={t('player.close')}
+        >
+          <Icon name="close" aria-hidden />
+        </button>
+
         {/* Fullscreen metadata — shown below video only in fullscreen mode */}
         <div className={styles.videoInfo}>
           <div className={styles.videoTitle}>{currentVideo.title}</div>

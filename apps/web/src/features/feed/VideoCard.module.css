@@ -40,6 +40,7 @@
   bottom: 6px;
   right: 6px;
   z-index: 3;
+  pointer-events: none;
 }
 
 /* Hover action buttons on thumbnail */
