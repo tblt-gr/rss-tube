@@ -1,13 +1,15 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import type { Video } from '@shared/schemas/video.schema'
 
-type PlayerState = 'hidden' | 'mini' | 'extended' | 'fullscreen'
+type PlayerState = 'hidden' | 'mini' | 'fullscreen'
 
 interface PlayerStore {
   currentVideo: Video | null
   playerState: PlayerState
   queue: Video[]
   currentPosition: number
+  isPlaying: boolean
   play: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
   addToQueue: (video: Video) => void
@@ -16,56 +18,73 @@ interface PlayerStore {
   playPrev: () => void
   close: () => void
   savePosition: (seconds: number) => void
+  setIsPlaying: (playing: boolean) => void
 }
 
-export const usePlayerStore = create<PlayerStore>((set, get) => ({
-  currentVideo: null,
-  playerState: 'hidden',
-  queue: [],
-  currentPosition: 0,
+export const usePlayerStore = create<PlayerStore>()(
+  persist(
+    (set, get) => ({
+      currentVideo: null,
+      playerState: 'hidden',
+      queue: [],
+      currentPosition: 0,
+      isPlaying: false,
 
-  play: (video) => {
-    const { queue, playerState } = get()
-    const idx = queue.findIndex((v) => v.id === video.id)
-    const newState = playerState === 'hidden' ? 'mini' : playerState
-    if (idx >= 0) {
-      set({ currentVideo: video, playerState: newState, currentPosition: idx })
-    } else {
-      set({ currentVideo: video, playerState: newState, queue: [video], currentPosition: 0 })
-    }
-  },
+      play: (video) => {
+        const { queue, playerState } = get()
+        const idx = queue.findIndex((v) => v.id === video.id)
+        const newState = playerState === 'hidden' ? 'mini' : playerState
+        if (idx >= 0) {
+          set({ currentVideo: video, playerState: newState, currentPosition: idx })
+        } else {
+          set({ currentVideo: video, playerState: newState, queue: [video], currentPosition: 0 })
+        }
+      },
 
-  setPlayerState: (state) => set({ playerState: state }),
+      setPlayerState: (state) => set({ playerState: state }),
 
-  addToQueue: (video) =>
-    set((state) =>
-      state.queue.some((v) => v.id === video.id) ? state : { queue: [...state.queue, video] },
-    ),
+      addToQueue: (video) =>
+        set((state) =>
+          state.queue.some((v) => v.id === video.id) ? state : { queue: [...state.queue, video] },
+        ),
 
-  setQueue: (videos) => set({ queue: videos }),
+      setQueue: (videos) => set({ queue: videos }),
 
-  playNext: () => {
-    const { queue, currentPosition } = get()
-    const nextIdx = currentPosition + 1
-    if (nextIdx < queue.length) {
-      set({ currentVideo: queue[nextIdx], currentPosition: nextIdx })
-    }
-  },
+      playNext: () => {
+        const { queue, currentPosition } = get()
+        const nextIdx = currentPosition + 1
+        if (nextIdx < queue.length) {
+          set({ currentVideo: queue[nextIdx], currentPosition: nextIdx })
+        }
+      },
 
-  playPrev: () => {
-    const { queue, currentPosition } = get()
-    const prevIdx = currentPosition - 1
-    if (prevIdx >= 0) {
-      set({ currentVideo: queue[prevIdx], currentPosition: prevIdx })
-    }
-  },
+      playPrev: () => {
+        const { queue, currentPosition } = get()
+        const prevIdx = currentPosition - 1
+        if (prevIdx >= 0) {
+          set({ currentVideo: queue[prevIdx], currentPosition: prevIdx })
+        }
+      },
 
-  close: () => set({ currentVideo: null, playerState: 'hidden', queue: [], currentPosition: 0 }),
+      close: () => set({ currentVideo: null, playerState: 'hidden', queue: [], currentPosition: 0 }),
 
-  savePosition: (seconds) => {
-    const { currentVideo } = get()
-    if (currentVideo) {
-      set({ currentVideo: { ...currentVideo, savedPosition: seconds } })
-    }
-  },
-}))
+      savePosition: (seconds) => {
+        const { currentVideo } = get()
+        if (currentVideo) {
+          set({ currentVideo: { ...currentVideo, savedPosition: seconds } })
+        }
+      },
+
+      setIsPlaying: (playing) => set({ isPlaying: playing }),
+    }),
+    {
+      name: 'player-store',
+      partialize: (state) => ({
+        currentVideo: state.currentVideo,
+        playerState: state.playerState === 'fullscreen' ? 'mini' : state.playerState,
+        queue: state.queue,
+        currentPosition: state.currentPosition,
+      }),
+    },
+  ),
+)

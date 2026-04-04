@@ -10,6 +10,7 @@ import { CreatePlaylistDialog } from '@/features/playlists/CreatePlaylistDialog'
 import { PlaylistView } from '@/features/playlists/PlaylistView'
 import { SettingsDialog } from '@/features/settings/SettingsDialog'
 import { ToastContainer } from '@/components/toast/ToastContainer'
+import { Player } from '@/components/player/player'
 import '@/styles/global.css'
 
 const queryClient = new QueryClient({
@@ -52,6 +53,7 @@ export default function App() {
         {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
         {showSettings && <SettingsDialog onClose={() => setShowSettings(false)} />}
       </BrowserRouter>
+      <Player />
       <ToastContainer />
       {import.meta.env.DEV && <ReactQueryDevtools />}
     </QueryClientProvider>

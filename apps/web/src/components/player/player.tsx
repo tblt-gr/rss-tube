@@ -1,0 +1,257 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
+import { usePlayerStore } from '@/stores/playerStore'
+import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useToastStore } from '@/stores/toast.store'
+import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
+import { ApiError } from '@/lib/api'
+import { WATCH_LATER_NAME } from '@/lib/constants'
+import { Icon } from '@/components/Icon'
+import { YouTubeEmbed } from './youtube-embed'
+import styles from './player.module.css'
+
+const AVATAR_COLORS = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#f57c00']
+
+function ChannelAvatar({ name }: { name: string }) {
+  const initial = name.charAt(0).toUpperCase()
+  const colorIndex = name.charCodeAt(0) % AVATAR_COLORS.length
+  return (
+    <div
+      className={styles.channelAvatar}
+      style={{ background: AVATAR_COLORS[colorIndex] }}
+      aria-hidden="true"
+    >
+      {initial}
+    </div>
+  )
+}
+
+export function Player() {
+  const { t } = useTranslation()
+  const { currentVideo, playerState, queue, currentPosition, setPlayerState, close, playNext, setIsPlaying } =
+    usePlayerStore(
+      useShallow((s) => ({
+        currentVideo: s.currentVideo,
+        playerState: s.playerState,
+        queue: s.queue,
+        currentPosition: s.currentPosition,
+        setPlayerState: s.setPlayerState,
+        close: s.close,
+        playNext: s.playNext,
+        setIsPlaying: s.setIsPlaying,
+      })),
+    )
+
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  const handleClose = useCallback(() => {
+    if (queue.length > 1) {
+      setShowCloseConfirm(true)
+      return
+    }
+    close()
+  }, [queue.length, close])
+
+  const handleConfirmClose = useCallback(() => {
+    setShowCloseConfirm(false)
+    close()
+  }, [close])
+
+  const handleFullscreen = useCallback(() => setPlayerState('fullscreen'), [setPlayerState])
+  const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
+
+  const push = useToastStore((s) => s.push)
+  const { data: playlists = [] } = usePlaylists()
+  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+  const [showPlaylistSelector, setShowPlaylistSelector] = useState(false)
+
+  const handleWatchLater = useCallback(() => {
+    if (!currentVideo) return
+    const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
+    if (!watchLater) return
+    addVideoToPlaylist(
+      { playlistId: watchLater.id, videoId: currentVideo.id },
+      {
+        onSuccess: () =>
+          push(t('toast.addedToWatchLater'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onError: (error: Error) => {
+          if (error instanceof ApiError && error.status === 409) {
+            push(t('toast.alreadyInWatchLater'), 'success', currentVideo.thumbnailUrl ?? undefined)
+          } else {
+            push(t('common.error'), 'error')
+          }
+        },
+      },
+    )
+  }, [currentVideo, playlists, addVideoToPlaylist, push, t])
+
+  const [isEntering, setIsEntering] = useState(true)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsEntering(false))
+    return () => cancelAnimationFrame(id)
+  }, [])
+
+  // Move focus into the player container when entering fullscreen
+  useEffect(() => {
+    if (playerState === 'fullscreen') {
+      containerRef.current?.focus()
+    }
+  }, [playerState])
+
+  useEffect(() => {
+    if (playerState === 'hidden') return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        if (playerState === 'fullscreen') handleMinimize()
+        else handleClose()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [playerState, handleClose, handleMinimize])
+
+  if (!currentVideo || playerState === 'hidden') return null
+
+  return (
+    <div
+      ref={containerRef}
+      className={`${styles.container}${isEntering ? ` ${styles.entering}` : ''}`}
+      data-state={playerState}
+      role="region"
+      aria-label={t('player.regionLabel')}
+      tabIndex={-1}
+    >
+      {/*
+       * videoSection — always rendered, contains the single YouTubeEmbed instance.
+       * In mini mode: fills the upper portion of the mini player.
+       * In fullscreen mode: becomes the main scrollable column (video + metadata below).
+       */}
+      <div className={styles.videoSection}>
+        <div className={styles.videoWrapper}>
+          <YouTubeEmbed
+            videoId={currentVideo.youtubeId}
+            onEnd={playNext}
+            onStateChange={(state) => setIsPlaying(state === 1)}
+          />
+        </div>
+
+        {/* Expand button — overlay top-left, visible on hover in mini mode only */}
+        <button
+          className={styles.expandButton}
+          onClick={handleFullscreen}
+          aria-label={t('player.fullscreen')}
+        >
+          <Icon name="fullscreen" aria-hidden />
+        </button>
+
+        {/* Close button — overlay top-right, visible on hover in mini mode only */}
+        <button
+          className={styles.closeButton}
+          onClick={handleClose}
+          aria-label={t('player.close')}
+        >
+          <Icon name="close" aria-hidden />
+        </button>
+
+        {/* Fullscreen metadata — shown below video only in fullscreen mode */}
+        <div className={styles.videoInfo}>
+          <div className={styles.videoTitle}>{currentVideo.title}</div>
+          <div className={styles.channelRow}>
+            {/* Gauche : avatar + nom */}
+            <div className={styles.channelInfo}>
+              <ChannelAvatar name={currentVideo.channelName} />
+              <span className={styles.channelName}>{currentVideo.channelName}</span>
+            </div>
+            {/* Droite : boutons */}
+            <div className={styles.channelActions}>
+              <button
+                className={styles.actionButton}
+                onClick={handleMinimize}
+                aria-label={t('player.minimize')}
+              >
+                <Icon name="minimize" aria-hidden />
+                {t('player.minimize')}
+              </button>
+              <button
+                className={styles.actionButton}
+                onClick={handleClose}
+                aria-label={t('player.close')}
+              >
+                <Icon name="close" aria-hidden />
+                {t('player.close')}
+              </button>
+            </div>
+          </div>
+          <div className={styles.quickActions}>
+            <button
+              className={styles.iconButton}
+              aria-label={t('videoCard.watchLaterTitle')}
+              onClick={handleWatchLater}
+            >
+              <Icon name="watch-later" aria-hidden />
+            </button>
+            <button
+              className={styles.iconButton}
+              aria-label={t('player.saveToPlaylist')}
+              onClick={() => setShowPlaylistSelector(true)}
+            >
+              <Icon name="save-to-playlist" aria-hidden />
+            </button>
+          </div>
+          {currentVideo.description && (
+            <div className={styles.description}>{currentVideo.description}</div>
+          )}
+        </div>
+      </div>
+
+      {/* Mini controls bar — visible only in mini mode */}
+      <div className={styles.miniControls}>
+        <div className={styles.miniTitle}>{currentVideo.title}</div>
+        {queue.length > 1 && (
+          <span className={styles.queueInfo}>
+            {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+          </span>
+        )}
+        <button
+          className={styles.controlButton}
+          onClick={handleClose}
+          aria-label={t('player.close')}
+        >
+          <Icon name="close" aria-hidden />
+        </button>
+      </div>
+
+      {/* Side column — visible only in fullscreen mode (future queue panel) */}
+      <div className={styles.sideColumn}>
+        <div className={styles.sideColumnPlaceholder} />
+      </div>
+
+      {showPlaylistSelector && currentVideo && (
+        <PlaylistSelectorDialog
+          videoId={currentVideo.id}
+          videoTitle={currentVideo.title}
+          videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
+          onClose={() => setShowPlaylistSelector(false)}
+        />
+      )}
+
+      {showCloseConfirm && (
+        <div className={styles.confirmOverlay} role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div className={styles.confirmDialog}>
+            <p id="confirm-title" className={styles.confirmMessage}>{t('player.closeConfirm')}</p>
+            <div className={styles.confirmActions}>
+              <button className={styles.confirmCancel} onClick={() => setShowCloseConfirm(false)}>
+                {t('common.cancel')}
+              </button>
+              <button className={styles.confirmOk} onClick={handleConfirmClose}>
+                {t('common.confirm')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

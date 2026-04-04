@@ -13,7 +13,6 @@ export function Header({ onMenuToggle, onSettingsOpen }: HeaderProps) {
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
-
   useEffect(() => {
     if (!error) return
     const timer = setTimeout(clearError, 5000)

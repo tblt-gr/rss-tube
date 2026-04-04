@@ -13,7 +13,8 @@
     "loading": "Chargement...",
     "showMore": "Plus",
     "showLess": "Moins",
-    "error": "Une erreur est survenue"
+    "error": "Une erreur est survenue",
+    "confirm": "Confirmer"
   },
   "header": {
     "refreshButton": "Rafraîchir",
@@ -41,6 +42,16 @@
       "saveToPlaylist": "Enregistrer dans une playlist",
       "hideVideo": "Masquer la vidéo"
     }
+  },
+  "player": {
+    "regionLabel": "Lecteur vidéo",
+    "close": "Fermer le lecteur",
+    "closeConfirm": "Des vidéos sont en file d'attente. Fermer le lecteur ?",
+    "fullscreen": "Plein écran",
+    "minimize": "Réduire",
+    "saveToPlaylist": "Sauvegarder",
+    "nowPlaying": "EN COURS DE LECTURE",
+    "queuePosition": "{{current}} / {{total}}"
   },
   "videoCard": {
     "hideTitle": "Masquer",
