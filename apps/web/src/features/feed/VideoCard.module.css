@@ -92,7 +92,7 @@
   justify-content: center;
   opacity: 0;
   transition: opacity var(--transition-fast);
-  z-index: 1;
+  z-index: 4;
   color: var(--text-primary);
 }
 
