@@ -128,8 +128,8 @@
 /* Minimize button — top-left overlay on the video (fullscreen only) */
 .minimizeButton {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: calc(var(--spacing-xl) + 8px);
+  left: calc(23px + 8px);
   width: 32px;
   height: 32px;
   display: flex;
