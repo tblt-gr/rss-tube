@@ -198,6 +198,7 @@
 .channelRow {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--spacing-md);
   margin-bottom: var(--spacing-lg);
 }
@@ -215,16 +216,31 @@
   flex-shrink: 0;
 }
 
+.channelInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+
 .channelName {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
-.actions {
+.nowPlayingBadge {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--accent-blue);
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+
+.channelActions {
   display: flex;
-  justify-content: flex-start;
+  align-items: center;
   gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-lg);
+  flex-shrink: 0;
 }
 
 .actionButton {
@@ -251,9 +267,6 @@
   background: var(--bg-elevated);
 }
 
-.actionButtonClose {
-  margin-left: auto;
-}
 
 .description {
   font-size: 15px;

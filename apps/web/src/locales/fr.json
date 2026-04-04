@@ -49,7 +49,7 @@
     "fullscreen": "Plein écran",
     "minimize": "Réduire",
     "saveToPlaylist": "Sauvegarder",
-    "nowPlaying": "Lecture en cours",
+    "nowPlaying": "EN COURS DE LECTURE",
     "queuePosition": "{{current}} / {{total}}"
   },
   "videoCard": {

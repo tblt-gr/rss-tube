@@ -91,42 +91,33 @@ export function Player() {
         <div className={styles.videoInfo}>
           <div className={styles.videoTitle}>{currentVideo.title}</div>
           <div className={styles.channelRow}>
-            <ChannelAvatar name={currentVideo.channelName} />
-            <span className={styles.channelName}>{currentVideo.channelName}</span>
-          </div>
-          <div className={styles.actions}>
-            <button
-              className={styles.actionButton}
-              aria-label={t('videoCard.watchLaterTitle')}
-              disabled
-            >
-              <Icon name="watch-later" aria-hidden />
-              {t('videoCard.watchLaterTitle')}
-            </button>
-            <button
-              className={styles.actionButton}
-              onClick={handleMinimize}
-              aria-label={t('player.minimize')}
-            >
-              <Icon name="minimize" aria-hidden />
-              {t('player.minimize')}
-            </button>
-            <button
-              className={styles.actionButton}
-              aria-label={t('player.saveToPlaylist')}
-              disabled
-            >
-              <Icon name="save-to-playlist" aria-hidden />
-              {t('player.saveToPlaylist')}
-            </button>
-            <button
-              className={`${styles.actionButton} ${styles.actionButtonClose}`}
-              onClick={handleClose}
-              aria-label={t('player.close')}
-            >
-              <Icon name="close" aria-hidden />
-              {t('player.close')}
-            </button>
+            {/* Gauche : avatar + nom + badge */}
+            <div className={styles.channelInfo}>
+              <ChannelAvatar name={currentVideo.channelName} />
+              <span className={styles.channelName}>{currentVideo.channelName}</span>
+              <span className={styles.nowPlayingBadge}>
+                {t('player.nowPlaying')}
+              </span>
+            </div>
+            {/* Droite : boutons */}
+            <div className={styles.channelActions}>
+              <button
+                className={styles.actionButton}
+                onClick={handleMinimize}
+                aria-label={t('player.minimize')}
+              >
+                <Icon name="minimize" aria-hidden />
+                {t('player.minimize')}
+              </button>
+              <button
+                className={styles.actionButton}
+                onClick={handleClose}
+                aria-label={t('player.close')}
+              >
+                <Icon name="close" aria-hidden />
+                {t('player.close')}
+              </button>
+            </div>
           </div>
           {currentVideo.description && (
             <div className={styles.description}>{currentVideo.description}</div>
