@@ -159,7 +159,7 @@ export function Player() {
           onClick={handleMinimize}
           aria-label={t('player.minimize')}
         >
-          <Icon name="minimize" width={32} height={32} aria-hidden />
+          <Icon name="minimize" width={48} height={48} aria-hidden />
         </button>
 
         {/* Close button — overlay top-right, visible on hover in mini mode only */}

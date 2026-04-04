@@ -130,8 +130,8 @@
   position: absolute;
   top: calc(var(--spacing-xl) + 8px);
   left: calc(23px + 8px);
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
