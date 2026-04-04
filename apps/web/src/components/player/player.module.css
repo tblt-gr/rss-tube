@@ -66,6 +66,7 @@
   background: var(--bg-primary);
   z-index: 50;
   display: flex;
+  justify-content: center;
   overflow: hidden;
 }
 
