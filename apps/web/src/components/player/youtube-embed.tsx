@@ -67,7 +67,7 @@ export function YouTubeEmbed({ videoId, onReady, onEnd, onStateChange }: YouTube
       playerRef.current?.destroy()
       playerRef.current = null
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     const player = playerRef.current
