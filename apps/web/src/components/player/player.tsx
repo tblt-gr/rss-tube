@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
+import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useToastStore } from '@/stores/toast.store'
+import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
+import { ApiError } from '@/lib/api'
+import { WATCH_LATER_NAME } from '@/lib/constants'
 import { Icon } from '@/components/Icon'
 import { YouTubeEmbed } from './youtube-embed'
 import styles from './player.module.css'
@@ -41,6 +46,31 @@ export function Player() {
 
   const handleFullscreen = useCallback(() => setPlayerState('fullscreen'), [setPlayerState])
   const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
+
+  const push = useToastStore((s) => s.push)
+  const { data: playlists = [] } = usePlaylists()
+  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+  const [showPlaylistSelector, setShowPlaylistSelector] = useState(false)
+
+  const handleWatchLater = useCallback(() => {
+    if (!currentVideo) return
+    const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
+    if (!watchLater) return
+    addVideoToPlaylist(
+      { playlistId: watchLater.id, videoId: currentVideo.id },
+      {
+        onSuccess: () =>
+          push(t('toast.addedToWatchLater'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onError: (error: Error) => {
+          if (error instanceof ApiError && error.status === 409) {
+            push(t('toast.alreadyInWatchLater'), 'success', currentVideo.thumbnailUrl ?? undefined)
+          } else {
+            push(t('common.error'), 'error')
+          }
+        },
+      },
+    )
+  }, [currentVideo, playlists, addVideoToPlaylist, push, t])
 
   const [isEntering, setIsEntering] = useState(true)
   useEffect(() => {
@@ -96,13 +126,10 @@ export function Player() {
         <div className={styles.videoInfo}>
           <div className={styles.videoTitle}>{currentVideo.title}</div>
           <div className={styles.channelRow}>
-            {/* Gauche : avatar + nom + badge */}
+            {/* Gauche : avatar + nom */}
             <div className={styles.channelInfo}>
               <ChannelAvatar name={currentVideo.channelName} />
               <span className={styles.channelName}>{currentVideo.channelName}</span>
-              <span className={styles.nowPlayingBadge}>
-                {t('player.nowPlaying')}
-              </span>
             </div>
             {/* Droite : boutons */}
             <div className={styles.channelActions}>
@@ -128,14 +155,14 @@ export function Player() {
             <button
               className={styles.iconButton}
               aria-label={t('videoCard.watchLaterTitle')}
-              disabled
+              onClick={handleWatchLater}
             >
               <Icon name="watch-later" aria-hidden />
             </button>
             <button
               className={styles.iconButton}
               aria-label={t('player.saveToPlaylist')}
-              disabled
+              onClick={() => setShowPlaylistSelector(true)}
             >
               <Icon name="save-to-playlist" aria-hidden />
             </button>
@@ -167,6 +194,15 @@ export function Player() {
       <div className={styles.sideColumn}>
         <div className={styles.sideColumnPlaceholder} />
       </div>
+
+      {showPlaylistSelector && currentVideo && (
+        <PlaylistSelectorDialog
+          videoId={currentVideo.id}
+          videoTitle={currentVideo.title}
+          videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
+          onClose={() => setShowPlaylistSelector(false)}
+        />
+      )}
     </div>
   )
 }

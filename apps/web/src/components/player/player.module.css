@@ -228,14 +228,6 @@
   color: var(--text-secondary);
 }
 
-.nowPlayingBadge {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  color: var(--accent-blue);
-  white-space: nowrap;
-  letter-spacing: 0.05em;
-}
-
 .channelActions {
   display: flex;
   align-items: center;
@@ -270,6 +262,7 @@
 .quickActions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-lg);
 }
