@@ -30,7 +30,7 @@ function ChannelAvatar({ name }: { name: string }) {
 
 export function Player() {
   const { t } = useTranslation()
-  const { currentVideo, playerState, queue, currentPosition, setPlayerState, close, playNext, setIsPlaying } =
+  const { currentVideo, playerState, queue, currentPosition, setPlayerState, close, playNext, setIsPlaying, setTogglePlayback } =
     usePlayerStore(
       useShallow((s) => ({
         currentVideo: s.currentVideo,
