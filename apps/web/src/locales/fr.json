@@ -48,6 +48,7 @@
     "closeConfirm": "Des vidéos sont en file d'attente. Fermer le lecteur ?",
     "fullscreen": "Plein écran",
     "minimize": "Réduire",
+    "saveToPlaylist": "Sauvegarder",
     "nowPlaying": "Lecture en cours",
     "queuePosition": "{{current}} / {{total}}"
   },

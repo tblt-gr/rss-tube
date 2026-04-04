@@ -202,6 +202,19 @@
   margin-bottom: var(--spacing-lg);
 }
 
+.channelAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
 .channelName {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
@@ -209,6 +222,7 @@
 
 .actions {
   display: flex;
+  justify-content: flex-start;
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-lg);
 }
@@ -226,6 +240,19 @@
 
 .actionButton:hover {
   background: var(--hover-color);
+}
+
+.actionButton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.actionButton:disabled:hover {
+  background: var(--bg-elevated);
+}
+
+.actionButtonClose {
+  margin-left: auto;
 }
 
 .description {

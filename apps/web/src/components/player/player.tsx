@@ -5,6 +5,22 @@ import { Icon } from '@/components/Icon'
 import { YouTubeEmbed } from './youtube-embed'
 import styles from './player.module.css'
 
+const AVATAR_COLORS = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#f57c00']
+
+function ChannelAvatar({ name }: { name: string }) {
+  const initial = name.charAt(0).toUpperCase()
+  const colorIndex = name.charCodeAt(0) % AVATAR_COLORS.length
+  return (
+    <div
+      className={styles.channelAvatar}
+      style={{ background: AVATAR_COLORS[colorIndex] }}
+      aria-hidden="true"
+    >
+      {initial}
+    </div>
+  )
+}
+
 export function Player() {
   const { t } = useTranslation()
   const currentVideo = usePlayerStore((s) => s.currentVideo)
@@ -75,9 +91,18 @@ export function Player() {
         <div className={styles.videoInfo}>
           <div className={styles.videoTitle}>{currentVideo.title}</div>
           <div className={styles.channelRow}>
+            <ChannelAvatar name={currentVideo.channelName} />
             <span className={styles.channelName}>{currentVideo.channelName}</span>
           </div>
           <div className={styles.actions}>
+            <button
+              className={styles.actionButton}
+              aria-label={t('videoCard.watchLaterTitle')}
+              disabled
+            >
+              <Icon name="watch-later" aria-hidden />
+              {t('videoCard.watchLaterTitle')}
+            </button>
             <button
               className={styles.actionButton}
               onClick={handleMinimize}
@@ -88,6 +113,14 @@ export function Player() {
             </button>
             <button
               className={styles.actionButton}
+              aria-label={t('player.saveToPlaylist')}
+              disabled
+            >
+              <Icon name="save-to-playlist" aria-hidden />
+              {t('player.saveToPlaylist')}
+            </button>
+            <button
+              className={`${styles.actionButton} ${styles.actionButtonClose}`}
               onClick={handleClose}
               aria-label={t('player.close')}
             >
