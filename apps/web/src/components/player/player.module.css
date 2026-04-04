@@ -350,6 +350,64 @@
 }
 
 /* =========================================================
+   Close confirmation dialog
+   ========================================================= */
+.confirmOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.confirmDialog {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-xl);
+  width: 320px;
+  max-width: 90%;
+}
+
+.confirmMessage {
+  font-size: var(--font-size-base);
+  margin-bottom: var(--spacing-xl);
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.confirmCancel {
+  padding: 6px 14px;
+  border-radius: var(--border-radius-xl);
+  font-size: var(--font-size-base);
+  background: var(--bg-secondary);
+  transition: background var(--transition-hover);
+}
+
+.confirmCancel:hover {
+  background: var(--hover-color);
+}
+
+.confirmOk {
+  padding: 6px 14px;
+  border-radius: var(--border-radius-xl);
+  font-size: var(--font-size-base);
+  background: var(--accent-color);
+  color: white;
+  transition: opacity var(--transition-hover);
+}
+
+.confirmOk:hover {
+  opacity: 0.85;
+}
+
+/* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */
 @media (max-width: 1015px) {

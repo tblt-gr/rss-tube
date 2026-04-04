@@ -13,7 +13,8 @@
     "loading": "Chargement...",
     "showMore": "Plus",
     "showLess": "Moins",
-    "error": "Une erreur est survenue"
+    "error": "Une erreur est survenue",
+    "confirm": "Confirmer"
   },
   "header": {
     "refreshButton": "Rafraîchir",

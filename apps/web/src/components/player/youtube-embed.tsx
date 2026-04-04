@@ -21,9 +21,13 @@ function loadApi(): Promise<void> {
   if (window.YT?.Player) return Promise.resolve()
   if (apiLoadPromise) return apiLoadPromise
 
-  apiLoadPromise = new Promise<void>((resolve) => {
+  apiLoadPromise = new Promise<void>((resolve, reject) => {
     const script = document.createElement('script')
     script.src = 'https://www.youtube.com/iframe_api'
+    script.onerror = () => {
+      apiLoadPromise = null
+      reject(new Error('Failed to load YouTube IFrame API'))
+    }
     window.onYouTubeIframeAPIReady = () => resolve()
     document.head.appendChild(script)
   })
@@ -35,11 +39,13 @@ export function YouTubeEmbed({ videoId, onReady, onEnd, onStateChange }: YouTube
   const playerRef = useRef<YT.Player | null>(null)
   const callbacksRef = useRef({ onReady, onEnd, onStateChange })
   callbacksRef.current = { onReady, onEnd, onStateChange }
+  const videoIdRef = useRef(videoId)
+  videoIdRef.current = videoId
 
-  const initPlayer = useCallback((id: string) => {
+  const initPlayer = useCallback(() => {
     if (!containerRef.current) return
     playerRef.current = new window.YT.Player(containerRef.current, {
-      videoId: id,
+      videoId: videoIdRef.current,
       playerVars: {
         autoplay: 1,
         modestbranding: 1,
@@ -59,9 +65,13 @@ export function YouTubeEmbed({ videoId, onReady, onEnd, onStateChange }: YouTube
 
   useEffect(() => {
     let cancelled = false
-    loadApi().then(() => {
-      if (!cancelled) initPlayer(videoId)
-    })
+    loadApi()
+      .then(() => {
+        if (!cancelled) initPlayer()
+      })
+      .catch(() => {
+        // API failed to load — apiLoadPromise was reset, next call will retry
+      })
     return () => {
       cancelled = true
       playerRef.current?.destroy()

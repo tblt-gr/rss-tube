@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { usePlayerStore } from '@/stores/playerStore'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast.store'
@@ -28,21 +29,35 @@ function ChannelAvatar({ name }: { name: string }) {
 
 export function Player() {
   const { t } = useTranslation()
-  const currentVideo = usePlayerStore((s) => s.currentVideo)
-  const playerState = usePlayerStore((s) => s.playerState)
-  const queue = usePlayerStore((s) => s.queue)
-  const currentPosition = usePlayerStore((s) => s.currentPosition)
-  const setPlayerState = usePlayerStore((s) => s.setPlayerState)
-  const close = usePlayerStore((s) => s.close)
-  const playNext = usePlayerStore((s) => s.playNext)
-  const setIsPlaying = usePlayerStore((s) => s.setIsPlaying)
+  const { currentVideo, playerState, queue, currentPosition, setPlayerState, close, playNext, setIsPlaying } =
+    usePlayerStore(
+      useShallow((s) => ({
+        currentVideo: s.currentVideo,
+        playerState: s.playerState,
+        queue: s.queue,
+        currentPosition: s.currentPosition,
+        setPlayerState: s.setPlayerState,
+        close: s.close,
+        playNext: s.playNext,
+        setIsPlaying: s.setIsPlaying,
+      })),
+    )
+
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   const handleClose = useCallback(() => {
     if (queue.length > 1) {
-      if (!window.confirm(t('player.closeConfirm'))) return
+      setShowCloseConfirm(true)
+      return
     }
     close()
-  }, [queue.length, close, t])
+  }, [queue.length, close])
+
+  const handleConfirmClose = useCallback(() => {
+    setShowCloseConfirm(false)
+    close()
+  }, [close])
 
   const handleFullscreen = useCallback(() => setPlayerState('fullscreen'), [setPlayerState])
   const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
@@ -78,10 +93,17 @@ export function Player() {
     return () => cancelAnimationFrame(id)
   }, [])
 
+  // Move focus into the player container when entering fullscreen
+  useEffect(() => {
+    if (playerState === 'fullscreen') {
+      containerRef.current?.focus()
+    }
+  }, [playerState])
+
   useEffect(() => {
     if (playerState === 'hidden') return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
         if (playerState === 'fullscreen') handleMinimize()
         else handleClose()
       }
@@ -94,10 +116,12 @@ export function Player() {
 
   return (
     <div
+      ref={containerRef}
       className={`${styles.container}${isEntering ? ` ${styles.entering}` : ''}`}
       data-state={playerState}
       role="region"
       aria-label={t('player.regionLabel')}
+      tabIndex={-1}
     >
       {/*
        * videoSection — always rendered, contains the single YouTubeEmbed instance.
@@ -211,6 +235,22 @@ export function Player() {
           videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
           onClose={() => setShowPlaylistSelector(false)}
         />
+      )}
+
+      {showCloseConfirm && (
+        <div className={styles.confirmOverlay} role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+          <div className={styles.confirmDialog}>
+            <p id="confirm-title" className={styles.confirmMessage}>{t('player.closeConfirm')}</p>
+            <div className={styles.confirmActions}>
+              <button className={styles.confirmCancel} onClick={() => setShowCloseConfirm(false)}>
+                {t('common.cancel')}
+              </button>
+              <button className={styles.confirmOk} onClick={handleConfirmClose}>
+                {t('common.confirm')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
