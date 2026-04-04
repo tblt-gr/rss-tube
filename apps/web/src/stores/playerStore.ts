@@ -76,7 +76,7 @@ export const usePlayerStore = create<PlayerStore>()(
       name: 'player-store',
       partialize: (state) => ({
         currentVideo: state.currentVideo,
-        playerState: state.playerState,
+        playerState: state.playerState === 'fullscreen' ? 'mini' : state.playerState,
         queue: state.queue,
         currentPosition: state.currentPosition,
       }),

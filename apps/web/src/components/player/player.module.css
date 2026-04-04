@@ -14,7 +14,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  animation: popIn var(--player-pop-in-duration) forwards;
 }
 
 @keyframes popIn {
@@ -26,6 +25,10 @@
     transform: translateY(0);
     opacity: 1;
   }
+}
+
+.entering[data-state='mini'] {
+  animation: popIn var(--player-pop-in-duration) forwards;
 }
 
 /* Video area fills available height above the controls bar */
@@ -69,7 +72,7 @@
 /* Main column: video + metadata below */
 .container[data-state='fullscreen'] .videoSection {
   flex: 1;
-  max-width: 125vh;
+  max-width: min(125vh, calc(100% - var(--player-queue-width)));
   padding: var(--spacing-xl) 23px 0 23px;
   display: flex;
   flex-direction: column;
@@ -92,6 +95,7 @@
 /* Side column visible in fullscreen mode */
 .container[data-state='fullscreen'] .sideColumn {
   width: var(--player-queue-width);
+  min-width: 0;
   padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-xl) 0;
   display: flex;
   flex-direction: column;
@@ -130,6 +134,10 @@
 
 .expandButton:hover {
   background: rgba(0, 0, 0, 0.75);
+}
+
+.expandButton:focus-visible {
+  opacity: 1;
 }
 
 /* =========================================================

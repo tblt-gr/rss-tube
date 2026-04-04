@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
 import { Icon } from '@/components/Icon'
@@ -25,20 +25,29 @@ export function Player() {
   const handleFullscreen = useCallback(() => setPlayerState('fullscreen'), [setPlayerState])
   const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
 
+  const [isEntering, setIsEntering] = useState(true)
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setIsEntering(false))
+    return () => cancelAnimationFrame(id)
+  }, [])
+
   useEffect(() => {
     if (playerState === 'hidden') return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose()
+      if (e.key === 'Escape') {
+        if (playerState === 'fullscreen') handleMinimize()
+        else handleClose()
+      }
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [playerState, handleClose])
+  }, [playerState, handleClose, handleMinimize])
 
   if (!currentVideo || playerState === 'hidden') return null
 
   return (
     <div
-      className={styles.container}
+      className={`${styles.container}${isEntering ? ` ${styles.entering}` : ''}`}
       data-state={playerState}
       role="region"
       aria-label={t('player.regionLabel')}
