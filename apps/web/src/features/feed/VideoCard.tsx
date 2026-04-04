@@ -3,6 +3,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/Icon'
+import { usePlayerStore } from '@/stores/playerStore'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -25,6 +26,8 @@ export function VideoCard({
   menuOpen,
 }: VideoCardProps) {
   const { t } = useTranslation()
+  const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
+  const isPlaying = currentVideoId === video.id
 
   const stopAndCall = (e: React.MouseEvent, fn?: (v: Video) => void) => {
     e.stopPropagation()
@@ -41,6 +44,19 @@ export function VideoCard({
             alt={video.title}
             loading="lazy"
           />
+        )}
+
+        {isPlaying && (
+          <>
+            {/* Now Playing overlay */}
+            <div className={styles.nowPlayingOverlay} aria-label={t('player.nowPlaying')}>
+              {t('player.nowPlaying')}
+            </div>
+            {/* Animated audio indicator */}
+            <div className={styles.audioIndicator} aria-hidden>
+              <span /><span /><span />
+            </div>
+          </>
         )}
 
         {/* Hide */}
