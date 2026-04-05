@@ -149,9 +149,12 @@ export function Player() {
         if (playerState === 'fullscreen') handleMinimize()
         else handleClose()
       }
-      if (e.key === 'i' && playerState === 'fullscreen' && !e.defaultPrevented) {
+      if (e.key === 'i' && !e.defaultPrevented) {
         const tag = (e.target as HTMLElement).tagName
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') handleMinimize()
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          if (playerState === 'fullscreen') handleMinimize()
+          else if (playerState === 'mini') handleFullscreen()
+        }
       }
     }
     document.addEventListener('keydown', handleKeyDown)
