@@ -1,20 +1,17 @@
 import { useTranslation } from 'react-i18next'
+import type { Marker } from '@shared/schemas/marker.schema'
 import { formatSeconds } from '@/lib/description-parser'
+import { Icon } from '@/components/Icon'
 import { CollapsibleSection } from './CollapsibleSection'
 import styles from './MarkersPanel.module.css'
-
-interface Marker {
-  id: number
-  seconds: number
-  note: string
-}
 
 interface MarkersPanelProps {
   markers: Marker[]
   onMarkerClick: (seconds: number) => void
+  onDeleteMarker: (markerId: number) => void
 }
 
-export function MarkersPanel({ markers, onMarkerClick }: MarkersPanelProps) {
+export function MarkersPanel({ markers, onMarkerClick, onDeleteMarker }: MarkersPanelProps) {
   const { t } = useTranslation()
 
   return (
@@ -27,11 +24,18 @@ export function MarkersPanel({ markers, onMarkerClick }: MarkersPanelProps) {
             <li key={marker.id} className={styles.item}>
               <button
                 className={styles.markerButton}
-                onClick={() => onMarkerClick(marker.seconds)}
-                aria-label={t('player.markerAt', { time: formatSeconds(marker.seconds) })}
+                onClick={() => onMarkerClick(marker.position)}
+                aria-label={t('player.markerAt', { time: formatSeconds(marker.position) })}
               >
-                <span className={styles.timecode}>{formatSeconds(marker.seconds)}</span>
+                <span className={styles.timecode}>{formatSeconds(marker.position)}</span>
                 <span className={styles.note}>{marker.note}</span>
+              </button>
+              <button
+                className={styles.deleteButton}
+                onClick={() => onDeleteMarker(marker.id)}
+                aria-label={t('player.deleteMarker')}
+              >
+                <Icon name="close" aria-hidden />
               </button>
             </li>
           ))}

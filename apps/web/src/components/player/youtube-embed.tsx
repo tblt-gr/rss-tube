@@ -17,6 +17,7 @@ interface YouTubeEmbedProps {
   onPlayerReady?: (controls: {
     togglePlayPause: () => void
     seekTo: (seconds: number) => void
+    getCurrentTime: () => number
   }) => void
 }
 
@@ -82,6 +83,7 @@ export function YouTubeEmbed({
             seekTo: (seconds: number) => {
               playerRef.current?.seekTo(seconds, true)
             },
+            getCurrentTime: () => playerRef.current?.getCurrentTime() ?? 0,
           })
         },
         onStateChange: (e: YT.OnStateChangeEvent) => {

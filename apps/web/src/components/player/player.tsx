@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useSettings } from '@/api/settings'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useMarkers, useDeleteMarker } from '@/api/markers'
 import { useToastStore } from '@/stores/toast.store'
 import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
 import { ApiError } from '@/lib/api'
@@ -15,6 +16,7 @@ import { Icon } from '@/components/Icon'
 import { YouTubeEmbed } from './youtube-embed'
 import { VideoDescription } from './VideoDescription'
 import { PlayerSidePanel } from './PlayerSidePanel'
+import { AddMarkerDialog } from './AddMarkerDialog'
 import styles from './player.module.css'
 
 const AVATAR_COLORS = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#f57c00']
@@ -46,6 +48,7 @@ export function Player() {
     setIsPlaying,
     setTogglePlayback,
     setSeekTo,
+    setGetCurrentTime,
   } = usePlayerStore(
     useShallow((s) => ({
       currentVideo: s.currentVideo,
@@ -58,11 +61,32 @@ export function Player() {
       setIsPlaying: s.setIsPlaying,
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
+      setGetCurrentTime: s.setGetCurrentTime,
     })),
   )
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
+  const [showAddMarker, setShowAddMarker] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+
+  const push = useToastStore((s) => s.push)
+
+  const markersQuery = useMarkers(currentVideo?.id ?? null)
+  const deleteMarkerMutation = useDeleteMarker()
+
+  const handleDeleteMarker = useCallback(
+    (markerId: number) => {
+      if (!currentVideo) return
+      deleteMarkerMutation.mutate(
+        { videoId: currentVideo.id, markerId },
+        {
+          onSuccess: () => push(t('toast.markerDeleted'), 'success'),
+          onError: () => push(t('common.error'), 'error'),
+        },
+      )
+    },
+    [currentVideo, deleteMarkerMutation, push, t],
+  )
 
   const handleClose = useCallback(() => {
     if (queue.length > 1) {
@@ -80,7 +104,6 @@ export function Player() {
   const handleFullscreen = useCallback(() => setPlayerState('fullscreen'), [setPlayerState])
   const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
 
-  const push = useToastStore((s) => s.push)
   const { data: settings } = useSettings()
   const playbackRate = settings?.defaultPlaybackSpeed ?? 1
 
@@ -184,9 +207,10 @@ export function Player() {
             playbackRate={playbackRate}
             onEnd={playNext}
             onStateChange={(state) => setIsPlaying(state === 1)}
-            onPlayerReady={({ togglePlayPause, seekTo }) => {
+            onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
               setTogglePlayback(togglePlayPause)
               setSeekTo(seekTo)
+              setGetCurrentTime(getCurrentTime)
             }}
           />
         </div>
@@ -238,6 +262,18 @@ export function Player() {
             <div className={styles.channelActions}>
               <button
                 className={styles.iconButton}
+                aria-label={t('player.addMarker')}
+                onClick={() => {
+                  if (usePlayerStore.getState().isPlaying) {
+                    usePlayerStore.getState().togglePlayback()
+                  }
+                  setShowAddMarker(true)
+                }}
+              >
+                <Icon name="bookmark-add" aria-hidden />
+              </button>
+              <button
+                className={styles.iconButton}
                 aria-label={t('videoCard.watchLaterTitle')}
                 onClick={handleWatchLater}
               >
@@ -284,11 +320,16 @@ export function Player() {
       <div className={styles.sideColumn}>
         <PlayerSidePanel
           chapters={chapters}
-          markers={[]}
+          markers={markersQuery.data ?? []}
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}
+          onDeleteMarker={handleDeleteMarker}
         />
       </div>
+
+      {showAddMarker && currentVideo && (
+        <AddMarkerDialog videoId={currentVideo.id} onClose={() => setShowAddMarker(false)} />
+      )}
 
       {showPlaylistSelector && currentVideo && (
         <PlaylistSelectorDialog

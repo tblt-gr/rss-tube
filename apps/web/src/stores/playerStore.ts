@@ -7,6 +7,7 @@ type PlayerState = 'hidden' | 'mini' | 'fullscreen'
 // Module-level ref — not persisted, wired by YouTubeEmbed on mount
 let _togglePlayback: (() => void) | null = null
 let _seekTo: ((seconds: number) => void) | null = null
+let _getCurrentTime: (() => number) | null = null
 
 interface PlayerStore {
   currentVideo: Video | null
@@ -27,6 +28,8 @@ interface PlayerStore {
   setTogglePlayback: (fn: (() => void) | null) => void
   seekTo: (seconds: number) => void
   setSeekTo: (fn: (seconds: number) => void) => void
+  getCurrentTime: () => number
+  setGetCurrentTime: (fn: () => number) => void
 }
 
 export const usePlayerStore = create<PlayerStore>()(
@@ -77,6 +80,7 @@ export const usePlayerStore = create<PlayerStore>()(
       close: () => {
         _seekTo = null
         _togglePlayback = null
+        _getCurrentTime = null
         set({ currentVideo: null, playerState: 'hidden', queue: [], currentPosition: 0 })
       },
 
@@ -96,6 +100,10 @@ export const usePlayerStore = create<PlayerStore>()(
         _seekTo = fn
       },
       seekTo: (seconds) => _seekTo?.(seconds),
+      setGetCurrentTime: (fn) => {
+        _getCurrentTime = fn
+      },
+      getCurrentTime: () => _getCurrentTime?.() ?? 0,
     }),
     {
       name: 'player-store',

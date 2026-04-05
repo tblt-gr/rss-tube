@@ -1,0 +1,34 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api } from '@/lib/api'
+import { queryKeys } from '@/lib/queryKeys'
+import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema'
+
+export function useMarkers(videoId: number | null) {
+  return useQuery({
+    queryKey: queryKeys.markers.list(videoId!),
+    queryFn: () => api.get<Marker[]>(`/videos/${videoId}/markers`),
+    enabled: videoId !== null,
+  })
+}
+
+export function useCreateMarker() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ videoId, dto }: { videoId: number; dto: CreateMarkerDto }) =>
+      api.post<Marker>(`/videos/${videoId}/markers`, dto),
+    onSuccess: (_, { videoId }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
+    },
+  })
+}
+
+export function useDeleteMarker() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ videoId, markerId }: { videoId: number; markerId: number }) =>
+      api.delete<void>(`/videos/${videoId}/markers/${markerId}`),
+    onSuccess: (_, { videoId }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
+    },
+  })
+}

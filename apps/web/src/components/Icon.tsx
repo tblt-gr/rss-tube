@@ -30,9 +30,11 @@ export type IconName =
   | 'fullscreen'
   | 'minimize'
   | 'pip'
+  | 'bookmark-add'
 
 const VIEW_BOXES: Partial<Record<IconName, string>> = {
   minimize: '5 7 26 22',
+  'bookmark-add': '0 -960 960 960',
 }
 
 const PATHS: Record<IconName, string> = {
@@ -77,6 +79,8 @@ const PATHS: Record<IconName, string> = {
   minimize:
     'M25,17 L17,17 L17,23 L25,23 L25,17 L25,17 Z M29,25 L29,10.98 C29,9.88 28.1,9 27,9 L9,9 C7.9,9 7,9.88 7,10.98 L7,25 C7,26.1 7.9,27 9,27 L27,27 C28.1,27 29,26.1 29,25 L29,25 Z M27,25.02 L9,25.02 L9,10.97 L27,10.97 L27,25.02 L27,25.02 Z',
   pip: 'M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z',
+  'bookmark-add':
+    'M200-120v-665q0-24 18-42t42-18h290v60H260v574l220-93 220 93v-334h60v425L480-240 200-120Zm60-665h290-290Zm440 180v-90h-90v-60h90v-90h60v90h90v60h-90v90h-60Z',
 }
 
 interface IconProps {

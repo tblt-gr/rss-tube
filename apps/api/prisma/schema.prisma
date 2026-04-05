@@ -51,11 +51,24 @@ model Video {
   createdAt     DateTime       @default(now()) @map("created_at")
   channel       Channel        @relation(fields: [channelId], references: [id], onDelete: Cascade)
   playlistItems PlaylistItem[]
+  markers       Marker[]
 
   @@index([channelId])
   @@index([publishedAt])
   @@index([isHidden])
   @@map("videos")
+}
+
+model Marker {
+  id        Int      @id @default(autoincrement())
+  videoId   Int      @map("video_id")
+  position  Int
+  note      String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, position])
+  @@map("markers")
 }
 
 model Playlist {
