@@ -28,20 +28,21 @@ export function parseTokens(text: string): DescriptionToken[] {
       tokens.push({ type: 'text', content: before })
     }
 
-    const match = m[0]
-    if (match.startsWith('http://') || match.startsWith('https://')) {
+    const raw = m[0]
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+      const match = raw.replace(/[.,!?)\]]+$/, '')
       tokens.push({ type: 'url', content: match, href: match })
-    } else if (match.startsWith('#')) {
+    } else if (raw.startsWith('#')) {
       tokens.push({
         type: 'hashtag',
-        content: match,
-        href: `https://www.youtube.com/hashtag/${match.slice(1)}`,
+        content: raw,
+        href: `https://www.youtube.com/hashtag/${raw.slice(1)}`,
       })
     } else {
-      tokens.push({ type: 'timecode', content: match, seconds: parseTimecode(match) })
+      tokens.push({ type: 'timecode', content: raw, seconds: parseTimecode(raw) })
     }
 
-    lastIndex = m.index + match.length
+    lastIndex = m.index + raw.length
   }
 
   const remaining = text.slice(lastIndex)

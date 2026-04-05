@@ -7,7 +7,7 @@
   background: var(--bg-primary);
   display: flex;
   align-items: center;
-  z-index: 3;
+  z-index: 50;
 }
 
 .logo {

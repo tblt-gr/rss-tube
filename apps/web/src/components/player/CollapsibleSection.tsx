@@ -39,11 +39,9 @@ export function CollapsibleSection({
           </svg>
         </span>
       </button>
-      {expanded && (
-        <div id={bodyId} role="region" aria-label={title} className={styles.body}>
-          {children}
-        </div>
-      )}
+      <div id={bodyId} role="region" aria-label={title} className={styles.body} hidden={!expanded}>
+        {children}
+      </div>
     </div>
   )
 }

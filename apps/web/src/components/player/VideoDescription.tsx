@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { parseTokens } from '@/lib/description-parser'
 import styles from './VideoDescription.module.css'
 
@@ -7,9 +8,9 @@ interface VideoDescriptionProps {
 }
 
 export function VideoDescription({ description, onTimecodeClick }: VideoDescriptionProps) {
-  if (!description) return null
+  const tokens = useMemo(() => (description ? parseTokens(description) : []), [description])
 
-  const tokens = parseTokens(description)
+  if (!description) return null
 
   return (
     <div className={styles.container}>

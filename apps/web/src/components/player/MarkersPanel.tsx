@@ -28,7 +28,7 @@ export function MarkersPanel({ markers, onMarkerClick }: MarkersPanelProps) {
               <button
                 className={styles.markerButton}
                 onClick={() => onMarkerClick(marker.seconds)}
-                aria-label={t('player.chapterAt', { time: formatSeconds(marker.seconds) })}
+                aria-label={t('player.markerAt', { time: formatSeconds(marker.seconds) })}
               >
                 <span className={styles.timecode}>{formatSeconds(marker.seconds)}</span>
                 <span className={styles.note}>{marker.note}</span>

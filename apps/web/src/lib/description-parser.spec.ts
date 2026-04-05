@@ -42,6 +42,17 @@ describe('parseTokens', () => {
     ])
   })
 
+  it('strips trailing punctuation from URLs', () => {
+    const dot = parseTokens('See https://example.com.')
+    expect(dot.find((t) => t.type === 'url')?.href).toBe('https://example.com')
+
+    const paren = parseTokens('(see https://example.com)')
+    expect(paren.find((t) => t.type === 'url')?.href).toBe('https://example.com')
+
+    const comma = parseTokens('https://example.com/path?q=1,')
+    expect(comma.find((t) => t.type === 'url')?.href).toBe('https://example.com/path?q=1')
+  })
+
   it('detects hashtag token', () => {
     const tokens = parseTokens('Tags: #music #rock')
     expect(tokens).toEqual([

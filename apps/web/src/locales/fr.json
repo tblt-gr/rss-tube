@@ -55,7 +55,8 @@
     "chapters": "Chapitres",
     "markers": "Marqueurs",
     "noMarkers": "Aucun marqueur pour cette vidéo",
-    "chapterAt": "Aller à {{time}}"
+    "chapterAt": "Aller à {{time}}",
+    "markerAt": "Aller au marqueur {{time}}"
   },
   "videoCard": {
     "hideTitle": "Masquer",

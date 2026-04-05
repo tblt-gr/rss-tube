@@ -76,6 +76,7 @@ export const usePlayerStore = create<PlayerStore>()(
 
       close: () => {
         _seekTo = null
+        _togglePlayback = null
         set({ currentVideo: null, playerState: 'hidden', queue: [], currentPosition: 0 })
       },
 
