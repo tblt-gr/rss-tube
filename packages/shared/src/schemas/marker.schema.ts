@@ -9,7 +9,7 @@ export const MarkerSchema = z.object({
 })
 
 export const CreateMarkerSchema = z.object({
-  position: z.number().int().nonnegative(),
+  position: z.number().int().nonnegative().max(86400),
   note: z.string().max(500).optional(),
 })
 

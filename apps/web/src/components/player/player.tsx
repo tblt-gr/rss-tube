@@ -75,9 +75,15 @@ export function Player() {
   const handleDeleteMarker = useCallback(
     (markerId: number) => {
       if (!currentVideo) return
-      deleteMarkerMutation.mutate({ videoId: currentVideo.id, markerId })
+      deleteMarkerMutation.mutate(
+        { videoId: currentVideo.id, markerId },
+        {
+          onSuccess: () => push(t('toast.markerDeleted'), 'success'),
+          onError: () => push(t('common.error'), 'error'),
+        },
+      )
     },
-    [currentVideo, deleteMarkerMutation],
+    [currentVideo, deleteMarkerMutation, push, t],
   )
 
   const handleClose = useCallback(() => {

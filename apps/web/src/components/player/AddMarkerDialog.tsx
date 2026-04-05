@@ -16,7 +16,10 @@ export function AddMarkerDialog({ videoId, onClose }: AddMarkerDialogProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const [note, setNote] = useState('')
-  const [position] = useState(() => Math.floor(usePlayerStore.getState().getCurrentTime()))
+  const [position] = useState(() => {
+    const t = usePlayerStore.getState().getCurrentTime()
+    return typeof t === 'number' && isFinite(t) ? Math.floor(t) : 0
+  })
   const { mutate, isPending } = useCreateMarker()
   const dialogRef = useFocusTrap()
   const titleId = useId()
@@ -61,11 +64,9 @@ export function AddMarkerDialog({ videoId, onClose }: AddMarkerDialogProps) {
           id="marker-note"
           className={styles.textarea}
           placeholder={t('addMarkerDialog.notePlaceholder')}
-          aria-label={t('addMarkerDialog.noteLabel')}
           value={note}
           maxLength={500}
           onChange={(e) => setNote(e.target.value)}
-          autoFocus
         />
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onClose}>
