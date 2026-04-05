@@ -288,6 +288,12 @@
   color: var(--text-secondary);
 }
 
+.videoMeta {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-md);
+}
+
 .channelActions {
   display: flex;
   align-items: center;

@@ -9,6 +9,8 @@ import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDia
 import { ApiError } from '@/lib/api'
 import { WATCH_LATER_NAME } from '@/lib/constants'
 import { extractChapters } from '@/lib/description-parser'
+import { formatRelativeDate } from '@/lib/relative-date'
+import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/Icon'
 import { YouTubeEmbed } from './youtube-embed'
 import { VideoDescription } from './VideoDescription'
@@ -231,6 +233,10 @@ export function Player() {
                 <Icon name="save-to-playlist" aria-hidden />
               </button>
             </div>
+          </div>
+          <div className={styles.videoMeta}>
+            {currentVideo.viewCount != null && `${formatViewCount(currentVideo.viewCount, t)} · `}
+            {formatRelativeDate(currentVideo.publishedAt, t)}
           </div>
           <VideoDescription
             description={currentVideo.description}
