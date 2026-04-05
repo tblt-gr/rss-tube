@@ -262,6 +262,16 @@ export function Player() {
             <div className={styles.channelActions}>
               <button
                 className={styles.iconButton}
+                aria-label={t('player.addMarker')}
+                onClick={() => {
+                  usePlayerStore.getState().togglePlayback()
+                  setShowAddMarker(true)
+                }}
+              >
+                <Icon name="bookmark-add" aria-hidden />
+              </button>
+              <button
+                className={styles.iconButton}
                 aria-label={t('videoCard.watchLaterTitle')}
                 onClick={handleWatchLater}
               >
@@ -273,16 +283,6 @@ export function Player() {
                 onClick={() => setShowPlaylistSelector(true)}
               >
                 <Icon name="save-to-playlist" aria-hidden />
-              </button>
-              <button
-                className={styles.iconButton}
-                aria-label={t('player.addMarker')}
-                onClick={() => {
-                  usePlayerStore.getState().togglePlayback()
-                  setShowAddMarker(true)
-                }}
-              >
-                <Icon name="add-circle" aria-hidden />
               </button>
             </div>
           </div>
