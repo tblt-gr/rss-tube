@@ -1,7 +1,7 @@
 .container {
   font-size: 15px;
   line-height: 20px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   white-space: pre-wrap;
   background: var(--bg-elevated);
   border-radius: var(--border-radius-lg);
