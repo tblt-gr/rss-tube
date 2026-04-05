@@ -10,7 +10,7 @@
 }
 
 .link {
-  color: var(--accent-color);
+  color: var(--accent-blue);
   text-decoration: none;
 }
 
@@ -19,7 +19,7 @@
 }
 
 .timecodeBtn {
-  color: var(--accent-color);
+  color: var(--accent-blue);
   font-size: inherit;
   font-family: inherit;
   text-decoration: none;
