@@ -264,7 +264,9 @@ export function Player() {
                 className={styles.iconButton}
                 aria-label={t('player.addMarker')}
                 onClick={() => {
-                  usePlayerStore.getState().togglePlayback()
+                  if (usePlayerStore.getState().isPlaying) {
+                    usePlayerStore.getState().togglePlayback()
+                  }
                   setShowAddMarker(true)
                 }}
               >
