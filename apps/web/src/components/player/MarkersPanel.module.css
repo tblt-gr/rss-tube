@@ -11,6 +11,8 @@
 }
 
 .item {
+  display: flex;
+  align-items: center;
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -22,7 +24,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   padding: 6px 12px;
   font-size: 14px;
   line-height: 18px;
@@ -46,4 +49,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.deleteButton {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  padding: 4px;
+  border-radius: var(--border-radius-sm);
+  opacity: 0;
+  transition: opacity var(--transition-hover);
+}
+
+.item:hover .deleteButton {
+  opacity: 1;
+}
+
+.deleteButton:hover {
+  color: var(--text-primary);
 }

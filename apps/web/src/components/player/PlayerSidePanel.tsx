@@ -1,11 +1,6 @@
+import type { Marker } from '@shared/schemas/marker.schema'
 import { ChaptersPanel } from './ChaptersPanel'
 import { MarkersPanel } from './MarkersPanel'
-
-interface Marker {
-  id: number
-  seconds: number
-  note: string
-}
 
 interface Chapter {
   seconds: number
@@ -17,6 +12,7 @@ interface PlayerSidePanelProps {
   markers: Marker[]
   onChapterClick: (seconds: number) => void
   onMarkerClick: (seconds: number) => void
+  onDeleteMarker: (markerId: number) => void
 }
 
 export function PlayerSidePanel({
@@ -24,11 +20,12 @@ export function PlayerSidePanel({
   markers,
   onChapterClick,
   onMarkerClick,
+  onDeleteMarker,
 }: PlayerSidePanelProps) {
   return (
     <>
       <ChaptersPanel chapters={chapters} onChapterClick={onChapterClick} />
-      <MarkersPanel markers={markers} onMarkerClick={onMarkerClick} />
+      <MarkersPanel markers={markers} onMarkerClick={onMarkerClick} onDeleteMarker={onDeleteMarker} />
     </>
   )
 }

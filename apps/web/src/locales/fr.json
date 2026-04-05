@@ -56,7 +56,17 @@
     "markers": "Marqueurs",
     "noMarkers": "Aucun marqueur pour cette vidéo",
     "chapterAt": "Aller à {{time}}",
-    "markerAt": "Aller au marqueur {{time}}"
+    "markerAt": "Aller au marqueur {{time}}",
+    "addMarker": "Ajouter un marqueur",
+    "deleteMarker": "Supprimer le marqueur"
+  },
+  "addMarkerDialog": {
+    "ariaLabel": "Ajouter un marqueur",
+    "title": "Marqueur à {{time}}",
+    "notePlaceholder": "Note (optionnelle)",
+    "noteLabel": "Note",
+    "confirm": "Ajouter",
+    "cancel": "Annuler"
   },
   "videoCard": {
     "hideTitle": "Masquer",
@@ -198,7 +208,9 @@
     "movedToLast": "Vidéo déplacée en dernier",
     "thumbnailSet": "Miniature de la playlist mise à jour",
     "thumbnailReset": "Miniature réinitialisée",
-    "settingsSaved": "Paramètres enregistrés"
+    "settingsSaved": "Paramètres enregistrés",
+    "markerSaved": "Marqueur ajouté à {{time}}",
+    "markerDeleted": "Marqueur supprimé"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
