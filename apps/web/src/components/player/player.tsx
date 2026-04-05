@@ -217,38 +217,20 @@ export function Player() {
             {/* Droite : boutons */}
             <div className={styles.channelActions}>
               <button
-                className={styles.actionButton}
-                onClick={handleMinimize}
-                aria-label={t('player.minimize')}
+                className={styles.iconButton}
+                aria-label={t('videoCard.watchLaterTitle')}
+                onClick={handleWatchLater}
               >
-                <Icon name="minimize" aria-hidden />
-                {t('player.minimize')}
+                <Icon name="watch-later" aria-hidden />
               </button>
               <button
-                className={styles.actionButton}
-                onClick={handleClose}
-                aria-label={t('player.close')}
+                className={styles.iconButton}
+                aria-label={t('player.saveToPlaylist')}
+                onClick={() => setShowPlaylistSelector(true)}
               >
-                <Icon name="close" aria-hidden />
-                {t('player.close')}
+                <Icon name="save-to-playlist" aria-hidden />
               </button>
             </div>
-          </div>
-          <div className={styles.quickActions}>
-            <button
-              className={styles.iconButton}
-              aria-label={t('videoCard.watchLaterTitle')}
-              onClick={handleWatchLater}
-            >
-              <Icon name="watch-later" aria-hidden />
-            </button>
-            <button
-              className={styles.iconButton}
-              aria-label={t('player.saveToPlaylist')}
-              onClick={() => setShowPlaylistSelector(true)}
-            >
-              <Icon name="save-to-playlist" aria-hidden />
-            </button>
           </div>
           <VideoDescription
             description={currentVideo.description}

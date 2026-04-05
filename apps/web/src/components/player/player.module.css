@@ -295,38 +295,6 @@
   flex-shrink: 0;
 }
 
-.actionButton {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  background: var(--bg-elevated);
-  border-radius: var(--border-radius-xl);
-  padding: 5px 12px;
-  font-size: 15px;
-  transition: background var(--transition-hover);
-}
-
-.actionButton:hover {
-  background: var(--hover-color);
-}
-
-.actionButton:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.actionButton:disabled:hover {
-  background: var(--bg-elevated);
-}
-
-.quickActions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-lg);
-}
-
 .iconButton {
   width: 36px;
   height: 36px;
