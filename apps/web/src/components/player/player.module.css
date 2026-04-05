@@ -79,6 +79,12 @@
   flex-direction: column;
   overflow-y: auto;
   position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.container[data-state='fullscreen'] .videoSection:hover {
+  scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
 /* 16/9 video wrapper */
@@ -279,7 +285,14 @@
 
 .channelName {
   font-size: var(--font-size-base);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.videoMeta {
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
+  margin-bottom: var(--spacing-md);
 }
 
 .channelActions {
@@ -287,38 +300,6 @@
   align-items: center;
   gap: var(--spacing-sm);
   flex-shrink: 0;
-}
-
-.actionButton {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  background: var(--bg-elevated);
-  border-radius: var(--border-radius-xl);
-  padding: 5px 12px;
-  font-size: 15px;
-  transition: background var(--transition-hover);
-}
-
-.actionButton:hover {
-  background: var(--hover-color);
-}
-
-.actionButton:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.actionButton:disabled:hover {
-  background: var(--bg-elevated);
-}
-
-.quickActions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-lg);
 }
 
 .iconButton {
@@ -356,16 +337,8 @@
 }
 
 /* =========================================================
-   Side column (queue — future)
+   Side column
    ========================================================= */
-.sideColumnPlaceholder {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
 
 /* =========================================================
    Close confirmation dialog

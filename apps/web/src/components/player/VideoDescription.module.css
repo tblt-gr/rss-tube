@@ -1,0 +1,33 @@
+.container {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-md);
+  word-break: break-word;
+}
+
+.link {
+  color: var(--accent-blue);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.timecodeBtn {
+  color: var(--accent-blue);
+  font-size: inherit;
+  font-family: inherit;
+  text-decoration: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.timecodeBtn:hover {
+  text-decoration: underline;
+}
