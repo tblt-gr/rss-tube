@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { usePlayerStore } from '@/stores/playerStore'
@@ -8,8 +8,11 @@ import { useToastStore } from '@/stores/toast.store'
 import { PlaylistSelectorDialog } from '@/features/playlists/PlaylistSelectorDialog'
 import { ApiError } from '@/lib/api'
 import { WATCH_LATER_NAME } from '@/lib/constants'
+import { extractChapters } from '@/lib/description-parser'
 import { Icon } from '@/components/Icon'
 import { YouTubeEmbed } from './youtube-embed'
+import { VideoDescription } from './VideoDescription'
+import { PlayerSidePanel } from './PlayerSidePanel'
 import styles from './player.module.css'
 
 const AVATAR_COLORS = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#f57c00']
@@ -30,20 +33,31 @@ function ChannelAvatar({ name }: { name: string }) {
 
 export function Player() {
   const { t } = useTranslation()
-  const { currentVideo, playerState, queue, currentPosition, setPlayerState, close, playNext, setIsPlaying, setTogglePlayback } =
-    usePlayerStore(
-      useShallow((s) => ({
-        currentVideo: s.currentVideo,
-        playerState: s.playerState,
-        queue: s.queue,
-        currentPosition: s.currentPosition,
-        setPlayerState: s.setPlayerState,
-        close: s.close,
-        playNext: s.playNext,
-        setIsPlaying: s.setIsPlaying,
-        setTogglePlayback: s.setTogglePlayback,
-      })),
-    )
+  const {
+    currentVideo,
+    playerState,
+    queue,
+    currentPosition,
+    setPlayerState,
+    close,
+    playNext,
+    setIsPlaying,
+    setTogglePlayback,
+    setSeekTo,
+  } = usePlayerStore(
+    useShallow((s) => ({
+      currentVideo: s.currentVideo,
+      playerState: s.playerState,
+      queue: s.queue,
+      currentPosition: s.currentPosition,
+      setPlayerState: s.setPlayerState,
+      close: s.close,
+      playNext: s.playNext,
+      setIsPlaying: s.setIsPlaying,
+      setTogglePlayback: s.setTogglePlayback,
+      setSeekTo: s.setSeekTo,
+    })),
+  )
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -91,6 +105,15 @@ export function Player() {
       },
     )
   }, [currentVideo, playlists, addVideoToPlaylist, push, t])
+
+  const handleTimecodeClick = useCallback((seconds: number) => {
+    usePlayerStore.getState().seekTo(seconds)
+  }, [])
+
+  const chapters = useMemo(
+    () => extractChapters(currentVideo?.description ?? ''),
+    [currentVideo?.description],
+  )
 
   const [isEntering, setIsEntering] = useState(true)
   useEffect(() => {
@@ -140,7 +163,10 @@ export function Player() {
             playbackRate={playbackRate}
             onEnd={playNext}
             onStateChange={(state) => setIsPlaying(state === 1)}
-            onPlayerReady={({ togglePlayPause }) => setTogglePlayback(togglePlayPause)}
+            onPlayerReady={({ togglePlayPause, seekTo }) => {
+              setTogglePlayback(togglePlayPause)
+              setSeekTo(seekTo)
+            }}
           />
         </div>
 
@@ -163,11 +189,7 @@ export function Player() {
         </button>
 
         {/* Close button — overlay top-right, visible on hover in mini mode only */}
-        <button
-          className={styles.closeButton}
-          onClick={handleClose}
-          aria-label={t('player.close')}
-        >
+        <button className={styles.closeButton} onClick={handleClose} aria-label={t('player.close')}>
           <Icon name="close" aria-hidden />
         </button>
 
@@ -216,9 +238,10 @@ export function Player() {
               <Icon name="save-to-playlist" aria-hidden />
             </button>
           </div>
-          {currentVideo.description && (
-            <div className={styles.description}>{currentVideo.description}</div>
-          )}
+          <VideoDescription
+            description={currentVideo.description}
+            onTimecodeClick={handleTimecodeClick}
+          />
         </div>
       </div>
 
@@ -239,9 +262,14 @@ export function Player() {
         </button>
       </div>
 
-      {/* Side column — visible only in fullscreen mode (future queue panel) */}
+      {/* Side column — visible only in fullscreen mode */}
       <div className={styles.sideColumn}>
-        <div className={styles.sideColumnPlaceholder} />
+        <PlayerSidePanel
+          chapters={chapters}
+          markers={[]}
+          onChapterClick={handleTimecodeClick}
+          onMarkerClick={handleTimecodeClick}
+        />
       </div>
 
       {showPlaylistSelector && currentVideo && (
@@ -254,9 +282,16 @@ export function Player() {
       )}
 
       {showCloseConfirm && (
-        <div className={styles.confirmOverlay} role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div
+          className={styles.confirmOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-title"
+        >
           <div className={styles.confirmDialog}>
-            <p id="confirm-title" className={styles.confirmMessage}>{t('player.closeConfirm')}</p>
+            <p id="confirm-title" className={styles.confirmMessage}>
+              {t('player.closeConfirm')}
+            </p>
             <div className={styles.confirmActions}>
               <button className={styles.confirmCancel} onClick={() => setShowCloseConfirm(false)}>
                 {t('common.cancel')}

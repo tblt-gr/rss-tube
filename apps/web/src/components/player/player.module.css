@@ -356,16 +356,8 @@
 }
 
 /* =========================================================
-   Side column (queue — future)
+   Side column
    ========================================================= */
-.sideColumnPlaceholder {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-}
 
 /* =========================================================
    Close confirmation dialog

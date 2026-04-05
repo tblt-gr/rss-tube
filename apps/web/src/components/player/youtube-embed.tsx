@@ -14,7 +14,10 @@ interface YouTubeEmbedProps {
   onReady?: () => void
   onEnd?: () => void
   onStateChange?: (state: number) => void
-  onPlayerReady?: (controls: { togglePlayPause: () => void }) => void
+  onPlayerReady?: (controls: {
+    togglePlayPause: () => void
+    seekTo: (seconds: number) => void
+  }) => void
 }
 
 let apiLoadPromise: Promise<void> | null = null
@@ -36,7 +39,14 @@ function loadApi(): Promise<void> {
   return apiLoadPromise
 }
 
-export function YouTubeEmbed({ videoId, playbackRate = 1, onReady, onEnd, onStateChange, onPlayerReady }: YouTubeEmbedProps) {
+export function YouTubeEmbed({
+  videoId,
+  playbackRate = 1,
+  onReady,
+  onEnd,
+  onStateChange,
+  onPlayerReady,
+}: YouTubeEmbedProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YT.Player | null>(null)
   const callbacksRef = useRef({ onReady, onEnd, onStateChange, onPlayerReady })
@@ -68,6 +78,9 @@ export function YouTubeEmbed({ videoId, playbackRate = 1, onReady, onEnd, onStat
               } else {
                 player.playVideo()
               }
+            },
+            seekTo: (seconds: number) => {
+              playerRef.current?.seekTo(seconds, true)
             },
           })
         },

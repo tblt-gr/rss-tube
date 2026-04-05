@@ -1,0 +1,51 @@
+.container {
+  width: 100%;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: auto 24px;
+  align-items: center;
+  padding: 13px 16px;
+  cursor: pointer;
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  transition: background var(--transition-hover);
+}
+
+.header:hover {
+  background: var(--hover-color);
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.chevron {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.chevron.expanded {
+  transform: rotate(180deg);
+}
+
+.body {
+  max-height: 460px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.body:hover {
+  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+}

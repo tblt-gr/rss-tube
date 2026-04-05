@@ -51,7 +51,11 @@
     "minimize": "Réduire",
     "saveToPlaylist": "Sauvegarder",
     "nowPlaying": "EN COURS DE LECTURE",
-    "queuePosition": "{{current}} / {{total}}"
+    "queuePosition": "{{current}} / {{total}}",
+    "chapters": "Chapitres",
+    "markers": "Marqueurs",
+    "noMarkers": "Aucun marqueur pour cette vidéo",
+    "chapterAt": "Aller à {{time}}"
   },
   "videoCard": {
     "hideTitle": "Masquer",
