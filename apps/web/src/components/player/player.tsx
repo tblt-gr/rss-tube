@@ -214,7 +214,18 @@ export function Player() {
             {/* Gauche : avatar + nom */}
             <div className={styles.channelInfo}>
               <ChannelAvatar name={currentVideo.channelName} />
-              <span className={styles.channelName}>{currentVideo.channelName}</span>
+              {currentVideo.channelYoutubeUrl ? (
+                <a
+                  className={styles.channelName}
+                  href={currentVideo.channelYoutubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {currentVideo.channelName}
+                </a>
+              ) : (
+                <span className={styles.channelName}>{currentVideo.channelName}</span>
+              )}
             </div>
             {/* Droite : boutons */}
             <div className={styles.channelActions}>

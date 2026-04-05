@@ -285,7 +285,8 @@
 
 .channelName {
   font-size: var(--font-size-base);
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .videoMeta {
