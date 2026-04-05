@@ -1,8 +1,8 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
 import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
+import { DEFAULT_FEED_PERIOD_DAYS } from '../../config/defaults.js'
 
 @Injectable()
 export class ChannelsService {
@@ -11,7 +11,6 @@ export class ChannelsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rss: RssService,
-    private readonly config: ConfigService,
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
@@ -46,7 +45,7 @@ export class ChannelsService {
         })
 
     // Import videos from the RSS entries we already fetched
-    const periodDays = this.config.get<number>('FEED_PERIOD_DAYS', 30)
+    const periodDays = DEFAULT_FEED_PERIOD_DAYS
     const periodDate = new Date()
     periodDate.setDate(periodDate.getDate() - periodDays)
 

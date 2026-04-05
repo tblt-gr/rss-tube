@@ -19,16 +19,6 @@ function createMockPrisma() {
   }
 }
 
-function createMockConfig() {
-  const values: Record<string, unknown> = {
-    REFRESH_INTERVAL_MINUTES: 15,
-    FEED_PERIOD_DAYS: 7,
-  }
-  return {
-    get: vi.fn((key: string, defaultValue?: unknown) => values[key] ?? defaultValue),
-  }
-}
-
 function createMockScheduler() {
   return {
     addInterval: vi.fn(),
@@ -89,7 +79,6 @@ describe('FeedService', () => {
     service = new FeedService(
       prisma as never,
       rss as unknown as RssService,
-      createMockConfig() as never,
       createMockScheduler() as never,
       events as unknown as EventsGateway,
     )
