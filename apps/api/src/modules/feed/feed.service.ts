@@ -1,10 +1,10 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
+import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '../../config/defaults.js'
 
 const RSS_CONCURRENCY = 1
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
@@ -17,7 +17,6 @@ export class FeedService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rss: RssService,
-    private readonly config: ConfigService,
     private readonly scheduler: SchedulerRegistry,
     private readonly events: EventsGateway,
   ) {}
@@ -25,7 +24,7 @@ export class FeedService implements OnModuleInit {
   async onModuleInit() {
     const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
     const intervalMinutes =
-      settings?.refreshIntervalMinutes ?? this.config.get<number>('REFRESH_INTERVAL_MINUTES', 30)
+      settings?.refreshIntervalMinutes ?? DEFAULT_REFRESH_INTERVAL_MINUTES
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
     const interval = setInterval(
@@ -56,7 +55,7 @@ export class FeedService implements OnModuleInit {
       this.logger.log(`Starting RSS refresh for ${totalChannels} channels`)
 
       const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
-      const periodDays = settings?.feedPeriodDays ?? this.config.get<number>('FEED_PERIOD_DAYS', 30)
+      const periodDays = settings?.feedPeriodDays ?? DEFAULT_FEED_PERIOD_DAYS
       const periodDate = new Date()
       periodDate.setDate(periodDate.getDate() - periodDays)
 

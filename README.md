@@ -58,8 +58,6 @@ cp .env.example .env
 | `DATABASE_URL`             | URL de connexion Prisma                       | —              |
 | `API_TOKEN`                | Token Bearer pour l'API (min. 32 chars)       | —              |
 | `GOOGLE_API_KEY`           | Clé YouTube Data API v3 (optionnelle)         | —              |
-| `REFRESH_INTERVAL_MINUTES` | Intervalle de rafraîchissement des flux RSS   | `15`           |
-| `FEED_PERIOD_DAYS`         | Période d'affichage des vidéos dans le feed   | `7`            |
 | `VITE_API_URL`             | URL de l'API côté frontend                    | `http://localhost:3000` |
 | `VITE_API_TOKEN`           | Token Bearer utilisé par le frontend          | —              |
 
