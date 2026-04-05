@@ -79,6 +79,12 @@
   flex-direction: column;
   overflow-y: auto;
   position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.container[data-state='fullscreen'] .videoSection:hover {
+  scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
 /* 16/9 video wrapper */

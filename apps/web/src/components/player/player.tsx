@@ -128,6 +128,18 @@ export function Player() {
     }
   }, [playerState])
 
+  // Prevent background page from scrolling in fullscreen mode
+  useEffect(() => {
+    if (playerState === 'fullscreen') {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [playerState])
+
   useEffect(() => {
     if (playerState === 'hidden') return
     const handleKeyDown = (e: KeyboardEvent) => {
