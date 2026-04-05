@@ -69,6 +69,8 @@ export function Player() {
   const [showAddMarker, setShowAddMarker] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
+  const push = useToastStore((s) => s.push)
+
   const markersQuery = useMarkers(currentVideo?.id ?? null)
   const deleteMarkerMutation = useDeleteMarker()
 
@@ -102,7 +104,6 @@ export function Player() {
   const handleFullscreen = useCallback(() => setPlayerState('fullscreen'), [setPlayerState])
   const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
 
-  const push = useToastStore((s) => s.push)
   const { data: settings } = useSettings()
   const playbackRate = settings?.defaultPlaybackSpeed ?? 1
 
