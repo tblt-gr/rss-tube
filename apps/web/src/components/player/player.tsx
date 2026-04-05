@@ -149,6 +149,10 @@ export function Player() {
         if (playerState === 'fullscreen') handleMinimize()
         else handleClose()
       }
+      if (e.key === 'i' && playerState === 'fullscreen' && !e.defaultPrevented) {
+        const tag = (e.target as HTMLElement).tagName
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') handleMinimize()
+      }
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
