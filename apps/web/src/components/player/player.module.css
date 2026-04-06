@@ -42,6 +42,7 @@
 .container[data-state='mini'] .videoWrapper {
   width: 100%;
   height: 100%;
+  position: relative;
 }
 
 /* Fullscreen metadata hidden in mini mode */
@@ -92,6 +93,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   flex-shrink: 0;
+  position: relative;
 }
 
 /* Mini controls bar hidden in fullscreen mode */
@@ -106,6 +108,50 @@
   padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-xl) 0;
   display: flex;
   flex-direction: column;
+}
+
+/* =========================================================
+   Prev/Next navigation buttons — centered vertically on left/right edges of the video
+   ========================================================= */
+.prevButton,
+.nextButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--transition-hover);
+  z-index: 1;
+}
+
+.prevButton {
+  left: 8px;
+}
+
+.nextButton {
+  right: 8px;
+}
+
+.videoWrapper:hover .prevButton,
+.videoWrapper:hover .nextButton {
+  opacity: 1;
+}
+
+.prevButton:hover,
+.nextButton:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.prevButton:focus-visible,
+.nextButton:focus-visible {
+  opacity: 1;
 }
 
 /* =========================================================

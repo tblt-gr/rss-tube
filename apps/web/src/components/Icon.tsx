@@ -31,6 +31,8 @@ export type IconName =
   | 'minimize'
   | 'pip'
   | 'bookmark-add'
+  | 'skip-prev'
+  | 'skip-next'
 
 const VIEW_BOXES: Partial<Record<IconName, string>> = {
   minimize: '5 7 26 22',
@@ -81,6 +83,8 @@ const PATHS: Record<IconName, string> = {
   pip: 'M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z',
   'bookmark-add':
     'M200-120v-665q0-24 18-42t42-18h290v60H260v574l220-93 220 93v-334h60v425L480-240 200-120Zm60-665h290-290Zm440 180v-90h-90v-60h90v-90h60v90h90v60h-90v90h-60Z',
+  'skip-prev': 'M6 6h2v12H6zm3.5 6 8.5 6V6z',
+  'skip-next': 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
 }
 
 interface IconProps {

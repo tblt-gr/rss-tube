@@ -46,6 +46,7 @@ export function Player() {
     setPlayerState,
     close,
     playNext,
+    playPrev,
     setIsPlaying,
     setTogglePlayback,
     setSeekTo,
@@ -59,6 +60,7 @@ export function Player() {
       setPlayerState: s.setPlayerState,
       close: s.close,
       playNext: s.playNext,
+      playPrev: s.playPrev,
       setIsPlaying: s.setIsPlaying,
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
@@ -244,6 +246,24 @@ export function Player() {
               setGetCurrentTime(getCurrentTime)
             }}
           />
+          {currentPosition > 0 && (
+            <button
+              className={styles.prevButton}
+              onClick={playPrev}
+              aria-label={t('player.prevVideo')}
+            >
+              <Icon name="skip-prev" aria-hidden />
+            </button>
+          )}
+          {currentPosition < queue.length - 1 && (
+            <button
+              className={styles.nextButton}
+              onClick={playNext}
+              aria-label={t('player.nextVideo')}
+            >
+              <Icon name="skip-next" aria-hidden />
+            </button>
+          )}
         </div>
 
         {/* Expand button — overlay top-left, visible on hover in mini mode only */}
