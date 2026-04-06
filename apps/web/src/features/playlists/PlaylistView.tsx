@@ -85,7 +85,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     const videos = [...playlist.videos]
     switch (sortOrder) {
       case 'position':
-        return videos
+        return videos.sort((a, b) => b.position - a.position)
       case 'dateAddedNewest':
         return videos.sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
       case 'dateAddedOldest':
