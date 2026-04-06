@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/playerStore'
+import { useToastStore } from '@/stores/toast.store'
 import { Icon } from '@/components/Icon'
 import { CollapsibleSection } from './CollapsibleSection'
 import styles from './QueuePanel.module.css'
@@ -13,6 +14,7 @@ interface QueuePanelProps {
 
 export function QueuePanel({ onWatchLater: _onWatchLater, onSaveToPlaylist: _onSaveToPlaylist }: QueuePanelProps) {
   const { t } = useTranslation()
+  const push = useToastStore((s) => s.push)
 
   const { queue, currentPosition, play, removeFromQueue, clearQueue } = usePlayerStore(
     useShallow((s) => ({
@@ -82,7 +84,10 @@ export function QueuePanel({ onWatchLater: _onWatchLater, onSaveToPlaylist: _onS
                 <button
                   className={styles.removeButton}
                   aria-label={t('player.removeFromQueue')}
-                  onClick={() => removeFromQueue(video.id)}
+                  onClick={() => {
+                    removeFromQueue(video.id)
+                    push(t('toast.removedFromQueue'))
+                  }}
                 >
                   <Icon name="close" aria-hidden />
                 </button>

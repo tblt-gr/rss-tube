@@ -98,7 +98,10 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             {
               icon: <Icon name="queue-add" aria-hidden />,
               label: t('feed.contextMenu.addToQueue'),
-              onClick: () => addToQueue(menu.video),
+              onClick: () => {
+                addToQueue(menu.video)
+                push(t('toast.addedToQueue'))
+              },
             },
             {
               icon: <Icon name="watch-later" aria-hidden />,

@@ -44,6 +44,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
+  const setQueue = usePlayerStore((s) => s.setQueue)
   const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
@@ -128,7 +129,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             {
               icon: <Icon name="queue-add" aria-hidden />,
               label: t('playlistView.contextMenu.addToQueue'),
-              onClick: () => addToQueue(menu.video),
+              onClick: () => {
+                addToQueue(menu.video)
+                push(t('toast.addedToQueue'))
+              },
             },
             {
               icon: <Icon name="save-to-playlist" aria-hidden />,
@@ -206,7 +210,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <button
                 className={styles.thumbnailButton}
                 onClick={() => {
-                  if (playlist.videos.length > 0) handlePlay(playlist.videos[0].video)
+                  if (sortedVideos.length === 0) return
+                  const videos = sortedVideos.map((item) => item.video)
+                  setQueue(videos)
+                  play(videos[0])
                 }}
                 aria-label={t('playlistView.playAllAriaLabel')}
               >
@@ -227,9 +234,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <button
                 className={styles.actionButton}
                 onClick={() => {
-                  if (playlist.videos.length > 0) {
-                    handlePlay(playlist.videos[0].video)
-                  }
+                  if (sortedVideos.length === 0) return
+                  const videos = sortedVideos.map((item) => item.video)
+                  setQueue(videos)
+                  play(videos[0])
                 }}
                 aria-label={t('playlistView.playAllAriaLabel')}
               >
@@ -239,8 +247,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <button
                 className={styles.iconButton}
                 aria-label={t('playlistView.shuffleAriaLabel')}
-                disabled
-                title={t('playlistView.shuffleComingSoon')}
+                onClick={() => {
+                  if (sortedVideos.length === 0) return
+                  const shuffled = [...sortedVideos].sort(() => Math.random() - 0.5)
+                  const videos = shuffled.map((item) => item.video)
+                  setQueue(videos)
+                  play(videos[0])
+                }}
               >
                 <Icon name="shuffle" aria-hidden />
               </button>
