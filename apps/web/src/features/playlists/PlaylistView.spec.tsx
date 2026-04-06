@@ -354,32 +354,36 @@ describe('PlaylistView — Playback', () => {
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
-  it('play all loads entire playlist as queue and plays first video', async () => {
+  it('play all loads entire playlist as queue (descending) and plays first displayed video', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
     const playAllButton = screen.getByRole('button', { name: 'playlistView.playAllAriaLabel' })
     await user.click(playAllButton)
 
-    expect(mockSetQueue).toHaveBeenCalledWith(
-      mockPlaylist.videos.map((item) => item.video),
-    )
-    expect(mockPlay).toHaveBeenCalledWith(mockPlaylist.videos[0].video)
+    // Videos are sorted by position descending: positions 2, 1, 0
+    const sortedVideos = [...mockPlaylist.videos]
+      .sort((a, b) => b.position - a.position)
+      .map((item) => item.video)
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[0])
   })
 
   it('clicking a video loads entire playlist as queue and plays that video', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const secondVideo = mockPlaylist.videos[1].video
+    // Descending order: [position 2 = Gamma, position 1 = Beta, position 0 = Alpha]
+    // playButtons[1] is Beta Video (position 1)
+    const sortedVideos = [...mockPlaylist.videos]
+      .sort((a, b) => b.position - a.position)
+      .map((item) => item.video)
     const playButtons = screen.getAllByRole('button', {
       name: (name) => name.startsWith('playlistView.playVideoAriaLabel'),
     })
     await user.click(playButtons[1])
 
-    expect(mockSetQueue).toHaveBeenCalledWith(
-      mockPlaylist.videos.map((item) => item.video),
-    )
-    expect(mockPlay).toHaveBeenCalledWith(secondVideo)
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
   })
 })
