@@ -14,14 +14,16 @@ vi.mock('@/stores/toast.store', () => ({
 
 const mockPlay = vi.fn()
 const mockAddToQueue = vi.fn()
+const mockSetQueue = vi.fn()
 
 vi.mock('@/stores/playerStore', () => ({
   usePlayerStore: (
     selector: (s: {
       play: typeof mockPlay
       addToQueue: typeof mockAddToQueue
+      setQueue: typeof mockSetQueue
     }) => unknown,
-  ) => selector({ play: mockPlay, addToQueue: mockAddToQueue }),
+  ) => selector({ play: mockPlay, addToQueue: mockAddToQueue, setQueue: mockSetQueue }),
 }))
 
 const mockResetThumbnail = vi.fn()
@@ -109,6 +111,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockPush.mockReset()
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
+    mockSetQueue.mockReset()
     mockResetThumbnail.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
@@ -177,6 +180,7 @@ describe('PlaylistView — Sort', () => {
     mockPush.mockReset()
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
+    mockSetQueue.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
@@ -322,6 +326,7 @@ describe('PlaylistView — Error handling', () => {
     mockPush.mockReset()
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
+    mockSetQueue.mockReset()
     mockUsePlaylistReturn = { data: undefined, isLoading: false, error: new Error('fetch failed') }
   })
 
@@ -338,5 +343,85 @@ describe('PlaylistView — Error handling', () => {
   it('does not show inline error div', () => {
     renderWithProviders()
     expect(screen.queryByText('playlistView.error')).not.toBeInTheDocument()
+  })
+})
+
+describe('PlaylistView — Move video', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockMoveVideo.mockReset()
+    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+  })
+
+  async function openContextMenuForFirstVideo() {
+    const user = userEvent.setup()
+    renderWithProviders()
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('playlistView.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+    return user
+  }
+
+  it('moveToFirst calls API with direction last (display is descending)', async () => {
+    const user = await openContextMenuForFirstVideo()
+    await user.click(await screen.findByText('playlistView.contextMenu.moveToFirst'))
+
+    expect(mockMoveVideo).toHaveBeenCalledWith(
+      expect.objectContaining({ direction: 'last' }),
+      expect.any(Object),
+    )
+  })
+
+  it('moveToLast calls API with direction first (display is descending)', async () => {
+    const user = await openContextMenuForFirstVideo()
+    await user.click(await screen.findByText('playlistView.contextMenu.moveToLast'))
+
+    expect(mockMoveVideo).toHaveBeenCalledWith(
+      expect.objectContaining({ direction: 'first' }),
+      expect.any(Object),
+    )
+  })
+})
+
+describe('PlaylistView — Playback', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockPlay.mockReset()
+    mockSetQueue.mockReset()
+    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+  })
+
+  it('play all loads entire playlist as queue (descending) and plays first displayed video', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const playAllButton = screen.getByRole('button', { name: 'playlistView.playAllAriaLabel' })
+    await user.click(playAllButton)
+
+    // Videos are sorted by position descending: positions 2, 1, 0
+    const sortedVideos = [...mockPlaylist.videos]
+      .sort((a, b) => b.position - a.position)
+      .map((item) => item.video)
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[0])
+  })
+
+  it('clicking a video loads entire playlist as queue and plays that video', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    // Descending order: [position 2 = Gamma, position 1 = Beta, position 0 = Alpha]
+    // playButtons[1] is Beta Video (position 1)
+    const sortedVideos = [...mockPlaylist.videos]
+      .sort((a, b) => b.position - a.position)
+      .map((item) => item.video)
+    const playButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('playlistView.playVideoAriaLabel'),
+    })
+    await user.click(playButtons[1])
+
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
   })
 })

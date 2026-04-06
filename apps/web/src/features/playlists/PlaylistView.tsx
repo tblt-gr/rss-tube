@@ -44,6 +44,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
+  const setQueue = usePlayerStore((s) => s.setQueue)
   const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
@@ -75,11 +76,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [showSortMenu])
 
-  const handlePlay = useCallback(
-    (video: Video) => play(video),
-    [play],
-  )
-
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
     setMenu({ video, anchor })
   }, [])
@@ -89,7 +85,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     const videos = [...playlist.videos]
     switch (sortOrder) {
       case 'position':
-        return videos
+        return videos.sort((a, b) => b.position - a.position)
       case 'dateAddedNewest':
         return videos.sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
       case 'dateAddedOldest':
@@ -106,6 +102,15 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         )
     }
   }, [playlist, sortOrder])
+
+  const handlePlay = useCallback(
+    (video: Video) => {
+      const videos = sortedVideos.map((item) => item.video)
+      setQueue(videos)
+      play(video)
+    },
+    [sortedVideos, setQueue, play],
+  )
 
   const handleRemove = useCallback(
     (video: Video) => {
@@ -152,11 +157,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     ? [
                         { separator: true as const },
                         {
+                          // API direction is ascending (first=lowest position, last=highest).
+                          // Display is descending, so "move to first" in UI = highest position = API 'last'.
                           icon: <Icon name="move-first" aria-hidden />,
                           label: t('playlistView.contextMenu.moveToFirst'),
                           onClick: () =>
                             moveVideo(
-                              { playlistId, videoId: menu.video.id, direction: 'first' },
+                              { playlistId, videoId: menu.video.id, direction: 'last' },
                               {
                                 onSuccess: () => push(t('toast.movedToFirst')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -168,7 +175,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToLast'),
                           onClick: () =>
                             moveVideo(
-                              { playlistId, videoId: menu.video.id, direction: 'last' },
+                              { playlistId, videoId: menu.video.id, direction: 'first' },
                               {
                                 onSuccess: () => push(t('toast.movedToLast')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -196,7 +203,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [menu, playlistId, playlist, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo, addToQueue],
   )
 
-  const firstThumbnail = playlist?.thumbnailUrl ?? playlist?.videos?.[0]?.video.thumbnailUrl
+  // sortedVideos is position-descending, so [0] is the last added video
+  const firstThumbnail = playlist?.thumbnailUrl ?? sortedVideos[0]?.video.thumbnailUrl
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
@@ -209,9 +217,11 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <button
                 className={styles.thumbnailButton}
                 onClick={() => {
-                  if (playlist.videos.length > 0) handlePlay(playlist.videos[0].video)
+                  if (sortedVideos.length === 0) return
+                  const videos = sortedVideos.map((item) => item.video)
+                  setQueue(videos)
+                  play(videos[0])
                 }}
-                aria-label={t('playlistView.playAllAriaLabel')}
               >
                 <img
                   className={styles.thumbnail}
@@ -230,9 +240,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <button
                 className={styles.actionButton}
                 onClick={() => {
-                  if (playlist.videos.length > 0) {
-                    handlePlay(playlist.videos[0].video)
-                  }
+                  if (sortedVideos.length === 0) return
+                  const videos = sortedVideos.map((item) => item.video)
+                  setQueue(videos)
+                  play(videos[0])
                 }}
                 aria-label={t('playlistView.playAllAriaLabel')}
               >
@@ -242,8 +253,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <button
                 className={styles.iconButton}
                 aria-label={t('playlistView.shuffleAriaLabel')}
-                disabled
-                title={t('playlistView.shuffleComingSoon')}
+                onClick={() => {
+                  if (sortedVideos.length === 0) return
+                  const shuffled = [...sortedVideos].sort(() => Math.random() - 0.5)
+                  const videos = shuffled.map((item) => item.video)
+                  setQueue(videos)
+                  play(videos[0])
+                }}
               >
                 <Icon name="shuffle" aria-hidden />
               </button>
