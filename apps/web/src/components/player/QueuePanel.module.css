@@ -10,17 +10,54 @@
   color: var(--text-secondary);
 }
 
-.clearButton {
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.actionButton {
   font-size: 13px;
-  color: var(--accent-blue);
-  background: transparent;
-  padding: 4px 8px;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  padding: 4px 10px;
   border-radius: var(--border-radius-sm);
   transition: background var(--transition-hover);
   flex-shrink: 0;
 }
 
-.clearButton:hover {
+.actionButton:hover {
+  background: var(--hover-color);
+}
+
+.savePickerWrapper {
+  position: relative;
+}
+
+.savePicker {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius-lg);
+  padding: 8px 0;
+  min-width: 200px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  z-index: 10;
+}
+
+.savePickerItem {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
+  font-size: 14px;
+  color: var(--text-primary);
+  text-align: left;
+  transition: background var(--transition-hover);
+}
+
+.savePickerItem:hover {
   background: var(--hover-color);
 }
 

@@ -1,9 +1,12 @@
-import { useState, useMemo } from 'react'
+import { useState, useRef, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
+import type { Playlist } from '@shared/schemas/playlist.schema'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
+import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useClickOutside } from '@/hooks/use-click-outside'
 import { Icon } from '@/components/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
 import { CollapsibleSection } from './CollapsibleSection'
@@ -19,6 +22,8 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
   const push = useToastStore((s) => s.push)
 
   const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
+  const [showSavePicker, setShowSavePicker] = useState(false)
+  const savePickerRef = useRef<HTMLDivElement>(null)
 
   const { queue, currentPosition, play, removeFromQueue, clearQueue } = usePlayerStore(
     useShallow((s) => ({
@@ -29,6 +34,19 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
       clearQueue: s.clearQueue,
     })),
   )
+
+  const { data: playlists = [] } = usePlaylists()
+  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+
+  useClickOutside(savePickerRef, showSavePicker, () => setShowSavePicker(false))
+
+  const handleSaveToPlaylist = (playlist: Playlist) => {
+    for (const v of queue) {
+      addVideoToPlaylist({ playlistId: playlist.id, videoId: v.id })
+    }
+    push(t('toast.queueSavedToPlaylist', { name: playlist.name }))
+    setShowSavePicker(false)
+  }
 
   const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
@@ -65,17 +83,41 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
       <CollapsibleSection title={t('player.queue')}>
         <div className={styles.header}>
           <span className={styles.subtitle}>
-            {t('player.queueCount', { count: queue.length })}
+            {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
           </span>
-          {queue.length > 0 && (
-            <button
-              className={styles.clearButton}
-              aria-label={t('player.clearQueue')}
-              onClick={clearQueue}
-            >
-              {t('player.clearQueue')}
-            </button>
-          )}
+          <div className={styles.headerActions}>
+            <div className={styles.savePickerWrapper} ref={savePickerRef}>
+              <button
+                className={styles.actionButton}
+                onClick={() => setShowSavePicker((prev) => !prev)}
+              >
+                {t('player.saveQueue')}
+              </button>
+              {showSavePicker && (
+                <div className={styles.savePicker} role="menu">
+                  {playlists.map((playlist) => (
+                    <button
+                      key={playlist.id}
+                      className={styles.savePickerItem}
+                      role="menuitem"
+                      onClick={() => handleSaveToPlaylist(playlist)}
+                    >
+                      {playlist.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {queue.length > 0 && (
+              <button
+                className={styles.actionButton}
+                aria-label={t('player.clearQueue')}
+                onClick={clearQueue}
+              >
+                {t('player.clearQueue')}
+              </button>
+            )}
+          </div>
         </div>
 
         {queue.length === 0 ? (
