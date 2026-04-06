@@ -124,7 +124,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.3);
   border-radius: 50%;
   opacity: 0;
   transition: opacity var(--transition-hover);
@@ -142,11 +142,6 @@
 .videoWrapper:hover .prevButton,
 .videoWrapper:hover .nextButton {
   opacity: 1;
-}
-
-.prevButton:hover,
-.nextButton:hover {
-  background: rgba(0, 0, 0, 0.7);
 }
 
 .prevButton:focus-visible,

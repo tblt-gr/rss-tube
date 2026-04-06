@@ -91,7 +91,7 @@ describe('QueuePanel', () => {
     const mockPlay = vi.fn()
     usePlayerStore.setState({ play: mockPlay } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
     renderPanel()
-    await user.click(screen.getByRole('button', { name: 'Video 2' }))
+    await user.click(screen.getAllByRole('button', { name: /player\.playQueueVideo/ })[1])
     expect(mockPlay).toHaveBeenCalledWith(v2)
   })
 

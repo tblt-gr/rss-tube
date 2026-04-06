@@ -36,16 +36,17 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
   )
 
   const { data: playlists = [] } = usePlaylists()
-  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+  const { mutateAsync: addVideoToPlaylist } = useAddVideoToPlaylist()
 
   useClickOutside(savePickerRef, showSavePicker, () => setShowSavePicker(false))
 
-  const handleSaveToPlaylist = (playlist: Playlist) => {
-    for (const v of queue) {
-      addVideoToPlaylist({ playlistId: playlist.id, videoId: v.id })
+  const handleSaveToPlaylist = async (playlist: Playlist) => {
+    try {
+      await Promise.all(queue.map((v) => addVideoToPlaylist({ playlistId: playlist.id, videoId: v.id })))
+      push(t('toast.queueSavedToPlaylist', { name: playlist.name }))
+    } finally {
+      setShowSavePicker(false)
     }
-    push(t('toast.queueSavedToPlaylist', { name: playlist.name }))
-    setShowSavePicker(false)
   }
 
   const menuItems = useMemo<ContextMenuEntry[]>(
@@ -89,17 +90,18 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
             <div className={styles.savePickerWrapper} ref={savePickerRef}>
               <button
                 className={styles.actionButton}
+                aria-haspopup="true"
+                aria-expanded={showSavePicker}
                 onClick={() => setShowSavePicker((prev) => !prev)}
               >
                 {t('player.saveQueue')}
               </button>
               {showSavePicker && (
-                <div className={styles.savePicker} role="menu">
+                <div className={styles.savePicker}>
                   {playlists.map((playlist) => (
                     <button
                       key={playlist.id}
                       className={styles.savePickerItem}
-                      role="menuitem"
                       onClick={() => handleSaveToPlaylist(playlist)}
                     >
                       {playlist.name}
@@ -108,71 +110,65 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
                 </div>
               )}
             </div>
-            {queue.length > 0 && (
-              <button
-                className={styles.actionButton}
-                aria-label={t('player.clearQueue')}
-                onClick={clearQueue}
-              >
-                {t('player.clearQueue')}
-              </button>
-            )}
+            <button
+              className={styles.actionButton}
+              aria-label={t('player.clearQueue')}
+              onClick={clearQueue}
+            >
+              {t('player.clearQueue')}
+            </button>
           </div>
         </div>
 
-        {queue.length === 0 ? (
-          <p className={styles.empty}>{t('player.queueEmpty')}</p>
-        ) : (
-          <ul role="list" className={styles.list}>
-            {queue.map((video, index) => {
-              const isActive = index === currentPosition
-              return (
-                <li
-                  key={video.id}
-                  className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}`}
-                  aria-current={isActive ? 'true' : undefined}
+        <ul role="list" className={styles.list}>
+          {queue.map((video, index) => {
+            const isActive = index === currentPosition
+            return (
+              <li
+                key={video.id}
+                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                <span className={styles.position} aria-hidden="true">
+                  {index + 1}
+                </span>
+
+                {video.thumbnailUrl ? (
+                  <img
+                    className={styles.thumbnail}
+                    src={video.thumbnailUrl}
+                    alt={video.title}
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
+                )}
+
+                <button
+                  className={styles.playButton}
+                  onClick={() => play(video)}
+                  aria-label={t('player.playQueueVideo', { title: video.title })}
                 >
-                  <span className={styles.position} aria-hidden="true">
-                    {index + 1}
-                  </span>
+                  <span className={styles.videoTitle}>{video.title}</span>
+                  <span className={styles.channelName}>{video.channelName}</span>
+                </button>
 
-                  {video.thumbnailUrl ? (
-                    <img
-                      className={styles.thumbnail}
-                      src={video.thumbnailUrl}
-                      alt={video.title}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
-                  )}
-
-                  <button
-                    className={styles.playButton}
-                    onClick={() => play(video)}
-                    aria-label={t('player.playQueueVideo', { title: video.title })}
-                  >
-                    <span className={styles.videoTitle}>{video.title}</span>
-                    <span className={styles.channelName}>{video.channelName}</span>
-                  </button>
-
-                  <button
-                    className={styles.menuButton}
-                    aria-label={t('player.queueItemOptions', { title: video.title })}
-                    aria-haspopup="menu"
-                    aria-expanded={menu?.video.id === video.id}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setMenu({ video, anchor: e.currentTarget })
-                    }}
-                  >
-                    <Icon name="more-vert" aria-hidden />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
+                <button
+                  className={styles.menuButton}
+                  aria-label={t('player.queueItemOptions', { title: video.title })}
+                  aria-haspopup="menu"
+                  aria-expanded={menu?.video.id === video.id}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setMenu({ video, anchor: e.currentTarget })
+                  }}
+                >
+                  <Icon name="more-vert" aria-hidden />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
       </CollapsibleSection>
 
       {menu && (
