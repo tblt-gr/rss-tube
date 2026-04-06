@@ -13,17 +13,15 @@ vi.mock('@/stores/toast.store', () => ({
 }))
 
 const mockPlay = vi.fn()
-const mockSetQueue = vi.fn()
 const mockAddToQueue = vi.fn()
 
 vi.mock('@/stores/playerStore', () => ({
   usePlayerStore: (
     selector: (s: {
       play: typeof mockPlay
-      setQueue: typeof mockSetQueue
       addToQueue: typeof mockAddToQueue
     }) => unknown,
-  ) => selector({ play: mockPlay, setQueue: mockSetQueue, addToQueue: mockAddToQueue }),
+  ) => selector({ play: mockPlay, addToQueue: mockAddToQueue }),
 }))
 
 const mockResetThumbnail = vi.fn()
@@ -110,7 +108,6 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockPlay.mockReset()
-    mockSetQueue.mockReset()
     mockAddToQueue.mockReset()
     mockResetThumbnail.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
@@ -179,7 +176,6 @@ describe('PlaylistView — Sort', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockPlay.mockReset()
-    mockSetQueue.mockReset()
     mockAddToQueue.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
@@ -325,7 +321,6 @@ describe('PlaylistView — Error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockPlay.mockReset()
-    mockSetQueue.mockReset()
     mockAddToQueue.mockReset()
     mockUsePlaylistReturn = { data: undefined, isLoading: false, error: new Error('fetch failed') }
   })
