@@ -32,42 +32,36 @@ export function VideoCard({
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const isCurrentVideo = currentVideoId === video.id
 
-  const stopAndCall = (e: React.MouseEvent, fn?: (v: Video) => void) => {
-    e.stopPropagation()
-    fn?.(video)
-  }
-
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
-      <div className={styles.thumbnailWrapper} onClick={(e) => {
-        if ((e.target as Element).closest('button')) return
-        isCurrentVideo ? togglePlayback() : onPlay(video)
-      }}>
-        {video.thumbnailUrl && (
-          <img
-            className={styles.thumbnail}
-            src={video.thumbnailUrl}
-            alt={video.title}
-            loading="lazy"
-          />
-        )}
+      <div className={styles.thumbnailArea}>
+        <div className={styles.thumbnailWrapper} onClick={() => isCurrentVideo ? togglePlayback() : onPlay(video)}>
+          {video.thumbnailUrl && (
+            <img
+              className={styles.thumbnail}
+              src={video.thumbnailUrl}
+              alt={video.title}
+              loading="lazy"
+            />
+          )}
 
-        {isCurrentVideo && (
-          <>
-            <div className={styles.nowPlayingOverlay}>
-              {t('player.nowPlaying')}
-            </div>
-            <div className={styles.equalizerWrapper} aria-hidden="true">
-              <Equalizer isPlaying={storeIsPlaying} />
-            </div>
-          </>
-        )}
+          {isCurrentVideo && (
+            <>
+              <div className={styles.nowPlayingOverlay}>
+                {t('player.nowPlaying')}
+              </div>
+              <div className={styles.equalizerWrapper} aria-hidden="true">
+                <Equalizer isPlaying={storeIsPlaying} />
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Hide */}
         <button
           className={`${styles.hoverButton} ${styles.hideButton}`}
           title={t('videoCard.hideTitle')}
-          onClick={(e) => stopAndCall(e, onHide)}
+          onClick={() => onHide?.(video)}
         >
           <Icon name="hide" showStrikethrough aria-hidden />
         </button>
@@ -76,7 +70,7 @@ export function VideoCard({
         <button
           className={`${styles.hoverButton} ${styles.watchLaterButton}`}
           title={t('videoCard.watchLaterTitle')}
-          onClick={(e) => stopAndCall(e, onWatchLater)}
+          onClick={() => onWatchLater?.(video)}
         >
           <Icon name="watch-later" aria-hidden />
         </button>
@@ -86,7 +80,7 @@ export function VideoCard({
           className={`${styles.hoverButton} ${styles.addToQueueButton}`}
           title={t('videoCard.addToQueueTitle')}
           aria-label={t('videoCard.addToQueueTitle')}
-          onClick={(e) => stopAndCall(e, onAddToQueue)}
+          onClick={() => onAddToQueue?.(video)}
         >
           <Icon name="queue-add" aria-hidden />
         </button>
