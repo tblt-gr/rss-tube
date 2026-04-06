@@ -117,6 +117,37 @@ describe('usePlayerStore — removeFromQueue', () => {
   })
 })
 
+describe('usePlayerStore — addToQueue', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      currentVideo: null,
+      playerState: 'hidden',
+      queue: [],
+      currentPosition: 0,
+    })
+  })
+
+  it('adds a video to the queue without opening the player', () => {
+    act(() => {
+      usePlayerStore.getState().addToQueue(v1)
+    })
+    const { queue, currentVideo, playerState } = usePlayerStore.getState()
+    expect(queue).toHaveLength(1)
+    expect(queue[0].id).toBe(v1.id)
+    expect(currentVideo).toBeNull()
+    expect(playerState).toBe('hidden')
+  })
+
+  it('does not add the same video twice', () => {
+    act(() => {
+      usePlayerStore.getState().addToQueue(v1)
+      usePlayerStore.getState().addToQueue(v1)
+    })
+    const { queue } = usePlayerStore.getState()
+    expect(queue).toHaveLength(1)
+  })
+})
+
 describe('usePlayerStore — clearQueue', () => {
   beforeEach(() => {
     usePlayerStore.setState({
@@ -127,15 +158,15 @@ describe('usePlayerStore — clearQueue', () => {
     })
   })
 
-  it('clears queue and closes the player', () => {
+  it('clears queue items without stopping playback', () => {
     resetStore([v1, v2, v3], 1)
     act(() => {
       usePlayerStore.getState().clearQueue()
     })
     const { queue, currentVideo, playerState, currentPosition } = usePlayerStore.getState()
     expect(queue).toHaveLength(0)
-    expect(currentVideo).toBeNull()
-    expect(playerState).toBe('hidden')
+    expect(currentVideo?.id).toBe(v2.id)
+    expect(playerState).toBe('mini')
     expect(currentPosition).toBe(0)
   })
 })

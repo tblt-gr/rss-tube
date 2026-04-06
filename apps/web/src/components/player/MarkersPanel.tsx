@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import type { Marker } from '@shared/schemas/marker.schema'
-import { usePlayerStore } from '@/stores/playerStore'
 import { formatSeconds } from '@/lib/description-parser'
 import { Icon } from '@/components/Icon'
 import { CollapsibleSection } from './CollapsibleSection'
@@ -14,23 +13,9 @@ interface MarkersPanelProps {
 
 export function MarkersPanel({ markers, onMarkerClick, onDeleteMarker }: MarkersPanelProps) {
   const { t } = useTranslation()
-  const currentVideo = usePlayerStore((s) => s.currentVideo)
-  const addToQueue = usePlayerStore((s) => s.addToQueue)
 
   return (
     <CollapsibleSection title={t('player.markers')}>
-      {currentVideo && (
-        <div className={styles.addToQueueRow}>
-          <button
-            className={styles.addToQueueButton}
-            aria-label={t('player.addCurrentToQueue')}
-            onClick={() => addToQueue(currentVideo)}
-          >
-            <Icon name="queue-add" aria-hidden />
-            {t('player.addCurrentToQueue')}
-          </button>
-        </div>
-      )}
       {markers.length === 0 ? (
         <p className={styles.empty}>{t('player.noMarkers')}</p>
       ) : (

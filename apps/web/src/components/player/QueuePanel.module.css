@@ -47,9 +47,9 @@
 .item {
   display: grid;
   grid-template-columns: 24px 100px auto 45px;
-  height: 56px;
-  padding: 8px 0;
+  min-height: 56px;
   align-items: center;
+  overflow: hidden;
   transition: background var(--transition-hover);
 }
 

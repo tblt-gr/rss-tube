@@ -100,7 +100,7 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       clearQueue: () => {
-        get().close()
+        set({ queue: [], currentPosition: 0 })
       },
 
       close: () => {
