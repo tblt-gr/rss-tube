@@ -15,8 +15,12 @@ const makeVideo = (id: number): Video => ({
   publishedAt: new Date().toISOString(),
   duration: null,
   isHidden: false,
+  isShort: false,
+  isLive: false,
   savedPosition: null,
   viewCount: null,
+  watchedAt: null,
+  createdAt: new Date().toISOString(),
 })
 
 const v1 = makeVideo(1)
