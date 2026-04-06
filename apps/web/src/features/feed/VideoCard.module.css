@@ -3,6 +3,8 @@
   cursor: pointer;
 }
 
+/* Hover buttons (hoverButton) are absolutely positioned relative to this element.
+   Do not add padding or border — it would shift button positions off the thumbnail. */
 .thumbnailArea {
   position: relative;
   width: 100%;
