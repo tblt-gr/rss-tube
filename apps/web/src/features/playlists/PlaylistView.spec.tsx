@@ -346,6 +346,44 @@ describe('PlaylistView — Error handling', () => {
   })
 })
 
+describe('PlaylistView — Move video', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockMoveVideo.mockReset()
+    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+  })
+
+  async function openContextMenuForFirstVideo() {
+    const user = userEvent.setup()
+    renderWithProviders()
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('playlistView.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+    return user
+  }
+
+  it('moveToFirst calls API with direction last (display is descending)', async () => {
+    const user = await openContextMenuForFirstVideo()
+    await user.click(await screen.findByText('playlistView.contextMenu.moveToFirst'))
+
+    expect(mockMoveVideo).toHaveBeenCalledWith(
+      expect.objectContaining({ direction: 'last' }),
+      expect.any(Object),
+    )
+  })
+
+  it('moveToLast calls API with direction first (display is descending)', async () => {
+    const user = await openContextMenuForFirstVideo()
+    await user.click(await screen.findByText('playlistView.contextMenu.moveToLast'))
+
+    expect(mockMoveVideo).toHaveBeenCalledWith(
+      expect.objectContaining({ direction: 'first' }),
+      expect.any(Object),
+    )
+  })
+})
+
 describe('PlaylistView — Playback', () => {
   beforeEach(() => {
     mockPush.mockReset()
