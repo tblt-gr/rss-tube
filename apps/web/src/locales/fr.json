@@ -61,8 +61,8 @@
     "deleteMarker": "Supprimer le marqueur",
     "queue": "File d'attente",
     "queueEmpty": "La file d'attente est vide",
-    "queueRemaining_one": "{{count}} vidéo restante",
-    "queueRemaining_other": "{{count}} vidéos restantes",
+    "queueCount_one": "{{count}} vidéo",
+    "queueCount_other": "{{count}} vidéos",
     "removeFromQueue": "Retirer de la file d'attente",
     "clearQueue": "Vider la file d'attente"
   },

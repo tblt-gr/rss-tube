@@ -39,7 +39,10 @@ export function VideoCard({
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
-      <div className={styles.thumbnailWrapper} onClick={() => isCurrentVideo ? togglePlayback() : onPlay(video)}>
+      <div className={styles.thumbnailWrapper} onClick={(e) => {
+        if ((e.target as Element).closest('button')) return
+        isCurrentVideo ? togglePlayback() : onPlay(video)
+      }}>
         {video.thumbnailUrl && (
           <img
             className={styles.thumbnail}
