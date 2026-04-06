@@ -161,7 +161,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToFirst'),
                           onClick: () =>
                             moveVideo(
-                              { playlistId, videoId: menu.video.id, direction: 'first' },
+                              { playlistId, videoId: menu.video.id, direction: 'last' },
                               {
                                 onSuccess: () => push(t('toast.movedToFirst')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -173,7 +173,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToLast'),
                           onClick: () =>
                             moveVideo(
-                              { playlistId, videoId: menu.video.id, direction: 'last' },
+                              { playlistId, videoId: menu.video.id, direction: 'first' },
                               {
                                 onSuccess: () => push(t('toast.movedToLast')),
                                 onError: () => push(t('common.error'), 'error'),
