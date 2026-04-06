@@ -1,34 +1,29 @@
-.header {
+.actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px 8px 16px;
+  padding: 0 8px 4px;
 }
 
-.subtitle {
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.headerActions {
+.ghostButton {
   display: flex;
   align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.actionButton {
-  font-size: 13px;
-  color: var(--text-primary);
-  background: var(--bg-elevated);
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 6px 8px;
   border-radius: var(--border-radius-sm);
+  font-size: 13px;
+  color: var(--text-secondary);
   transition: background var(--transition-hover);
-  flex-shrink: 0;
 }
 
-.actionButton:hover {
+.ghostButton:hover {
   background: var(--hover-color);
+}
+
+.ghostButton svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .savePickerWrapper {

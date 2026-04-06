@@ -193,7 +193,7 @@ describe('QueuePanel', () => {
     const mockClear = vi.fn()
     usePlayerStore.setState({ clearQueue: mockClear } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
     renderPanel()
-    await user.click(screen.getByRole('button', { name: 'player.clearQueue' }))
+    await user.click(screen.getByRole('button', { name: /player\.clearQueue/ }))
     expect(mockClear).toHaveBeenCalled()
   })
 

@@ -81,43 +81,38 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
 
   return (
     <>
-      <CollapsibleSection title={t('player.queue')}>
-        <div className={styles.header}>
-          <span className={styles.subtitle}>
-            {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
-          </span>
-          <div className={styles.headerActions}>
-            <div className={styles.savePickerWrapper} ref={savePickerRef}>
-              <button
-                className={styles.actionButton}
-                aria-haspopup="true"
-                aria-expanded={showSavePicker}
-                onClick={() => setShowSavePicker((prev) => !prev)}
-              >
-                {t('player.saveQueue')}
-              </button>
-              {showSavePicker && (
-                <div className={styles.savePicker}>
-                  {playlists.map((playlist) => (
-                    <button
-                      key={playlist.id}
-                      className={styles.savePickerItem}
-                      onClick={() => handleSaveToPlaylist(playlist)}
-                    >
-                      {playlist.name}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+      <CollapsibleSection
+        title={t('player.queue')}
+        titleMeta={t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+      >
+        <div className={styles.actions}>
+          <div className={styles.savePickerWrapper} ref={savePickerRef}>
             <button
-              className={styles.actionButton}
-              aria-label={t('player.clearQueue')}
-              onClick={clearQueue}
+              className={styles.ghostButton}
+              aria-haspopup="true"
+              aria-expanded={showSavePicker}
+              onClick={() => setShowSavePicker((prev) => !prev)}
             >
-              {t('player.clearQueue')}
+              <Icon name="bookmark-add" aria-hidden />
+              {t('player.saveQueue')}
             </button>
+            {showSavePicker && (
+              <div className={styles.savePicker}>
+                {playlists.map((playlist) => (
+                  <button
+                    key={playlist.id}
+                    className={styles.savePickerItem}
+                    onClick={() => handleSaveToPlaylist(playlist)}
+                  >
+                    {playlist.name}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+          <button className={styles.ghostButton} onClick={clearQueue}>
+            {t('player.clearQueue')}
+          </button>
         </div>
 
         <ul role="list" className={styles.list}>

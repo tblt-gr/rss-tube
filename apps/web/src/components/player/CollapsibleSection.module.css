@@ -3,9 +3,9 @@
 }
 
 .header {
-  display: grid;
-  grid-template-columns: auto 24px;
+  display: flex;
   align-items: center;
+  gap: 8px;
   padding: 13px 16px;
   cursor: pointer;
   width: 100%;
@@ -24,6 +24,11 @@
   color: var(--text-primary);
 }
 
+.titleMeta {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .chevron {
   width: 24px;
   height: 24px;
@@ -33,6 +38,7 @@
   color: var(--text-secondary);
   transition: transform 0.3s ease;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .chevron.expanded {

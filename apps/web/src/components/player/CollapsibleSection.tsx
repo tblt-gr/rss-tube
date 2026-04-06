@@ -3,12 +3,14 @@ import styles from './CollapsibleSection.module.css'
 
 interface CollapsibleSectionProps {
   title: string
+  titleMeta?: string
   children: ReactNode
   defaultExpanded?: boolean
 }
 
 export function CollapsibleSection({
   title,
+  titleMeta,
   children,
   defaultExpanded = true,
 }: CollapsibleSectionProps) {
@@ -24,6 +26,7 @@ export function CollapsibleSection({
         onClick={() => setExpanded((prev) => !prev)}
       >
         <span className={styles.title}>{title}</span>
+        {titleMeta && <span className={styles.titleMeta}>{titleMeta}</span>}
         <span
           className={`${styles.chevron}${expanded ? ` ${styles.expanded}` : ''}`}
           aria-hidden="true"
