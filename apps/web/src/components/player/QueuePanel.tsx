@@ -1,14 +1,12 @@
-import { useState, useRef, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
-import type { Playlist } from '@shared/schemas/playlist.schema'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
-import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
-import { useClickOutside } from '@/hooks/use-click-outside'
 import { Icon } from '@/components/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
+import { QueuePlaylistSelectorDialog } from '@/features/playlists/QueuePlaylistSelectorDialog'
 import { CollapsibleSection } from './CollapsibleSection'
 import styles from './QueuePanel.module.css'
 
@@ -22,8 +20,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
   const push = useToastStore((s) => s.push)
 
   const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
-  const [showSavePicker, setShowSavePicker] = useState(false)
-  const savePickerRef = useRef<HTMLDivElement>(null)
+  const [showSaveDialog, setShowSaveDialog] = useState(false)
 
   const { queue, currentPosition, play, removeFromQueue, clearQueue } = usePlayerStore(
     useShallow((s) => ({
@@ -34,20 +31,6 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
       clearQueue: s.clearQueue,
     })),
   )
-
-  const { data: playlists = [] } = usePlaylists()
-  const { mutateAsync: addVideoToPlaylist } = useAddVideoToPlaylist()
-
-  useClickOutside(savePickerRef, showSavePicker, () => setShowSavePicker(false))
-
-  const handleSaveToPlaylist = async (playlist: Playlist) => {
-    try {
-      await Promise.all(queue.map((v) => addVideoToPlaylist({ playlistId: playlist.id, videoId: v.id })))
-      push(t('toast.queueSavedToPlaylist', { name: playlist.name }))
-    } finally {
-      setShowSavePicker(false)
-    }
-  }
 
   const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
@@ -86,30 +69,13 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
         titleMeta={t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
       >
         <div className={styles.actions}>
-          <div className={styles.savePickerWrapper} ref={savePickerRef}>
-            <button
-              className={styles.ghostButton}
-              aria-haspopup="true"
-              aria-expanded={showSavePicker}
-              onClick={() => setShowSavePicker((prev) => !prev)}
-            >
-              <Icon name="bookmark-add" aria-hidden />
-              {t('player.saveQueue')}
-            </button>
-            {showSavePicker && (
-              <div className={styles.savePicker}>
-                {playlists.map((playlist) => (
-                  <button
-                    key={playlist.id}
-                    className={styles.savePickerItem}
-                    onClick={() => handleSaveToPlaylist(playlist)}
-                  >
-                    {playlist.name}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <button
+            className={styles.ghostButton}
+            onClick={() => setShowSaveDialog(true)}
+          >
+            <Icon name="bookmark-add" aria-hidden />
+            {t('player.saveQueue')}
+          </button>
           <button className={styles.ghostButton} onClick={clearQueue}>
             {t('player.clearQueue')}
           </button>
@@ -171,6 +137,13 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
           anchor={menu.anchor}
           items={menuItems}
           onClose={() => setMenu(null)}
+        />
+      )}
+
+      {showSaveDialog && (
+        <QueuePlaylistSelectorDialog
+          queue={queue}
+          onClose={() => setShowSaveDialog(false)}
         />
       )}
     </>

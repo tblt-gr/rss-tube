@@ -26,41 +26,6 @@
   flex-shrink: 0;
 }
 
-.savePickerWrapper {
-  position: relative;
-}
-
-.savePicker {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  background: var(--bg-secondary);
-  border-radius: var(--border-radius-lg);
-  padding: 8px 0;
-  min-width: 200px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  z-index: 10;
-}
-
-.savePickerItem {
-  display: block;
-  width: 100%;
-  padding: 8px 16px;
-  font-size: 14px;
-  color: var(--text-primary);
-  text-align: left;
-  transition: background var(--transition-hover);
-}
-
-.savePickerItem:hover {
-  background: var(--hover-color);
-}
-
-.empty {
-  padding: 12px 16px;
-  font-size: 14px;
-  color: var(--text-secondary);
-}
 
 .list {
   list-style: none;
