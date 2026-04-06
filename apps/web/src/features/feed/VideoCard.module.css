@@ -54,6 +54,7 @@
   align-items: center;
   justify-content: center;
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--transition-fast);
   z-index: 4;
   color: var(--text-primary);
@@ -66,6 +67,7 @@
 
 .container:hover .hoverButton {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .hideButton {

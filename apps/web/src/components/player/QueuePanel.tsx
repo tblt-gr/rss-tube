@@ -26,7 +26,9 @@ export function QueuePanel({ onWatchLater: _onWatchLater, onSaveToPlaylist: _onS
     })),
   )
 
-  const remainingCount = queue.length - currentPosition - 1
+  const remainingCount = Math.max(0, queue.length - currentPosition - 1)
+
+  if (queue.length <= 1) return null
 
   return (
     <CollapsibleSection title={t('player.queue')}>

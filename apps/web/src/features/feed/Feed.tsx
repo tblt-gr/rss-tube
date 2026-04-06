@@ -83,6 +83,14 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
     [playlists, addVideoToPlaylist, push, t],
   )
 
+  const handleAddToQueue = useCallback(
+    (video: Video) => {
+      addToQueue(video)
+      push(t('toast.addedToQueue'))
+    },
+    [addToQueue, push, t],
+  )
+
   const handleSaveToPlaylist = useCallback((video: Video) => {
     setSaveToPlaylistVideo(video)
   }, [])
@@ -136,7 +144,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}
-            onAddToQueue={addToQueue}
+            onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
           />
           <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />

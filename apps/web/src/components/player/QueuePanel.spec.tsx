@@ -45,9 +45,9 @@ describe('QueuePanel', () => {
     })
   })
 
-  it('shows empty message when queue is empty', () => {
-    renderPanel()
-    expect(screen.getByText('player.queueEmpty')).toBeInTheDocument()
+  it('renders nothing when queue is empty', () => {
+    const { container } = renderPanel()
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('renders queue items', () => {
@@ -123,8 +123,14 @@ describe('QueuePanel', () => {
     expect(mockClear).toHaveBeenCalled()
   })
 
-  it('does not show clear button when queue is empty', () => {
-    renderPanel()
-    expect(screen.queryByRole('button', { name: 'player.clearQueue' })).not.toBeInTheDocument()
+  it('renders nothing when queue has one video', () => {
+    usePlayerStore.setState({
+      queue: [v1],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const { container } = renderPanel()
+    expect(container).toBeEmptyDOMElement()
   })
 })
