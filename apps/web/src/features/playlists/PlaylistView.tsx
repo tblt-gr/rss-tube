@@ -219,7 +219,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   setQueue(videos)
                   play(videos[0])
                 }}
-                aria-label={t('playlistView.playAllAriaLabel')}
               >
                 <img
                   className={styles.thumbnail}
