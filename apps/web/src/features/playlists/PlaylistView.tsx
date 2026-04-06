@@ -76,15 +76,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [showSortMenu])
 
-  const handlePlay = useCallback(
-    (video: Video) => {
-      const videos = sortedVideos.map((item) => item.video)
-      setQueue(videos)
-      play(video)
-    },
-    [sortedVideos, setQueue, play],
-  )
-
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
     setMenu({ video, anchor })
   }, [])
@@ -111,6 +102,15 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         )
     }
   }, [playlist, sortOrder])
+
+  const handlePlay = useCallback(
+    (video: Video) => {
+      const videos = sortedVideos.map((item) => item.video)
+      setQueue(videos)
+      play(video)
+    },
+    [sortedVideos, setQueue, play],
+  )
 
   const handleRemove = useCallback(
     (video: Video) => {
