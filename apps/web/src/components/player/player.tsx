@@ -321,7 +321,7 @@ export function Player() {
                   setShowAddMarker(true)
                 }}
               >
-                <Icon name="watch-later" aria-hidden />
+                <Icon name="marker" aria-hidden />
               </button>
               <button
                 className={styles.iconButton}
