@@ -14,14 +14,16 @@ vi.mock('@/stores/toast.store', () => ({
 
 const mockPlay = vi.fn()
 const mockAddToQueue = vi.fn()
+const mockSetQueue = vi.fn()
 
 vi.mock('@/stores/playerStore', () => ({
   usePlayerStore: (
     selector: (s: {
       play: typeof mockPlay
       addToQueue: typeof mockAddToQueue
+      setQueue: typeof mockSetQueue
     }) => unknown,
-  ) => selector({ play: mockPlay, addToQueue: mockAddToQueue }),
+  ) => selector({ play: mockPlay, addToQueue: mockAddToQueue, setQueue: mockSetQueue }),
 }))
 
 const mockResetThumbnail = vi.fn()
@@ -109,6 +111,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockPush.mockReset()
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
+    mockSetQueue.mockReset()
     mockResetThumbnail.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
@@ -177,6 +180,7 @@ describe('PlaylistView — Sort', () => {
     mockPush.mockReset()
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
+    mockSetQueue.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
@@ -322,6 +326,7 @@ describe('PlaylistView — Error handling', () => {
     mockPush.mockReset()
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
+    mockSetQueue.mockReset()
     mockUsePlaylistReturn = { data: undefined, isLoading: false, error: new Error('fetch failed') }
   })
 
@@ -338,5 +343,43 @@ describe('PlaylistView — Error handling', () => {
   it('does not show inline error div', () => {
     renderWithProviders()
     expect(screen.queryByText('playlistView.error')).not.toBeInTheDocument()
+  })
+})
+
+describe('PlaylistView — Playback', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockPlay.mockReset()
+    mockSetQueue.mockReset()
+    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+  })
+
+  it('play all loads entire playlist as queue and plays first video', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const playAllButton = screen.getByRole('button', { name: 'playlistView.playAllAriaLabel' })
+    await user.click(playAllButton)
+
+    expect(mockSetQueue).toHaveBeenCalledWith(
+      mockPlaylist.videos.map((item) => item.video),
+    )
+    expect(mockPlay).toHaveBeenCalledWith(mockPlaylist.videos[0].video)
+  })
+
+  it('clicking a video loads entire playlist as queue and plays that video', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const secondVideo = mockPlaylist.videos[1].video
+    const playButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('playlistView.playVideoAriaLabel'),
+    })
+    await user.click(playButtons[1])
+
+    expect(mockSetQueue).toHaveBeenCalledWith(
+      mockPlaylist.videos.map((item) => item.video),
+    )
+    expect(mockPlay).toHaveBeenCalledWith(secondVideo)
   })
 })
