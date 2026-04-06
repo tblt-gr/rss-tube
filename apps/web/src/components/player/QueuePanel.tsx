@@ -73,7 +73,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
             className={styles.ghostButton}
             onClick={() => setShowSaveDialog(true)}
           >
-            <Icon name="bookmark-add" aria-hidden />
+            <Icon name="watch-later" aria-hidden />
             {t('player.saveQueue')}
           </button>
           <button className={styles.ghostButton} onClick={clearQueue}>
