@@ -64,7 +64,8 @@
     "queueCount_one": "{{count}} vidéo",
     "queueCount_other": "{{count}} vidéos",
     "removeFromQueue": "Retirer de la file d'attente",
-    "clearQueue": "Vider la file d'attente"
+    "clearQueue": "Vider la file d'attente",
+    "queueItemOptions": "Options pour {{title}}"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",

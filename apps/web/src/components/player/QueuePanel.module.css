@@ -117,7 +117,7 @@
   white-space: nowrap;
 }
 
-.removeButton {
+.menuButton {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -130,11 +130,11 @@
   transition: opacity var(--transition-hover);
 }
 
-.item:hover .removeButton,
-.item:focus-within .removeButton {
+.item:hover .menuButton,
+.item:focus-within .menuButton {
   opacity: 1;
 }
 
-.removeButton:hover {
+.menuButton:hover {
   color: var(--text-primary);
 }

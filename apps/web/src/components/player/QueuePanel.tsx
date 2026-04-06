@@ -1,9 +1,11 @@
+import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
 import { Icon } from '@/components/Icon'
+import { ContextMenu, type ContextMenuEntry } from '@/components/ContextMenu'
 import { CollapsibleSection } from './CollapsibleSection'
 import styles from './QueuePanel.module.css'
 
@@ -12,9 +14,11 @@ interface QueuePanelProps {
   onSaveToPlaylist: (video: Video) => void
 }
 
-export function QueuePanel({ onWatchLater: _onWatchLater, onSaveToPlaylist: _onSaveToPlaylist }: QueuePanelProps) {
+export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
+
+  const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
 
   const { queue, currentPosition, play, removeFromQueue, clearQueue } = usePlayerStore(
     useShallow((s) => ({
@@ -26,76 +30,114 @@ export function QueuePanel({ onWatchLater: _onWatchLater, onSaveToPlaylist: _onS
     })),
   )
 
+  const menuItems = useMemo<ContextMenuEntry[]>(
+    () =>
+      menu
+        ? [
+            {
+              icon: <Icon name="watch-later" aria-hidden />,
+              label: t('feed.contextMenu.watchLater'),
+              onClick: () => onWatchLater(menu.video),
+            },
+            {
+              icon: <Icon name="save-to-playlist" aria-hidden />,
+              label: t('feed.contextMenu.saveToPlaylist'),
+              onClick: () => onSaveToPlaylist(menu.video),
+            },
+            { separator: true as const },
+            {
+              icon: <Icon name="delete" aria-hidden />,
+              label: t('player.removeFromQueue'),
+              onClick: () => {
+                removeFromQueue(menu.video.id)
+                push(t('toast.removedFromQueue'))
+              },
+            },
+          ]
+        : [],
+    [menu, onWatchLater, onSaveToPlaylist, removeFromQueue, push, t],
+  )
+
   if (queue.length <= 1) return null
 
   return (
-    <CollapsibleSection title={t('player.queue')}>
-      <div className={styles.header}>
-        <span className={styles.subtitle}>
-          {t('player.queueCount', { count: queue.length })}
-        </span>
-        {queue.length > 0 && (
-          <button
-            className={styles.clearButton}
-            aria-label={t('player.clearQueue')}
-            onClick={clearQueue}
-          >
-            {t('player.clearQueue')}
-          </button>
+    <>
+      <CollapsibleSection title={t('player.queue')}>
+        <div className={styles.header}>
+          <span className={styles.subtitle}>
+            {t('player.queueCount', { count: queue.length })}
+          </span>
+          {queue.length > 0 && (
+            <button
+              className={styles.clearButton}
+              aria-label={t('player.clearQueue')}
+              onClick={clearQueue}
+            >
+              {t('player.clearQueue')}
+            </button>
+          )}
+        </div>
+
+        {queue.length === 0 ? (
+          <p className={styles.empty}>{t('player.queueEmpty')}</p>
+        ) : (
+          <ul role="list" className={styles.list}>
+            {queue.map((video, index) => {
+              const isActive = index === currentPosition
+              return (
+                <li
+                  key={video.id}
+                  className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}`}
+                  aria-current={isActive ? 'true' : undefined}
+                >
+                  <span className={styles.position} aria-hidden="true">
+                    {index + 1}
+                  </span>
+
+                  {video.thumbnailUrl ? (
+                    <img
+                      className={styles.thumbnail}
+                      src={video.thumbnailUrl}
+                      alt={video.title}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
+                  )}
+
+                  <button
+                    className={styles.playButton}
+                    onClick={() => play(video)}
+                    aria-label={video.title}
+                  >
+                    <span className={styles.videoTitle}>{video.title}</span>
+                    <span className={styles.channelName}>{video.channelName}</span>
+                  </button>
+
+                  <button
+                    className={styles.menuButton}
+                    aria-label={t('player.queueItemOptions', { title: video.title })}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setMenu({ video, anchor: e.currentTarget })
+                    }}
+                  >
+                    <Icon name="more-vert" aria-hidden />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         )}
-      </div>
+      </CollapsibleSection>
 
-      {queue.length === 0 ? (
-        <p className={styles.empty}>{t('player.queueEmpty')}</p>
-      ) : (
-        <ul role="list" className={styles.list}>
-          {queue.map((video, index) => {
-            const isActive = index === currentPosition
-            return (
-              <li
-                key={video.id}
-                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}`}
-                aria-current={isActive ? 'true' : undefined}
-              >
-                <span className={styles.position} aria-hidden="true">
-                  {index + 1}
-                </span>
-
-                {video.thumbnailUrl ? (
-                  <img
-                    className={styles.thumbnail}
-                    src={video.thumbnailUrl}
-                    alt={video.title}
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
-                )}
-
-                <button
-                  className={styles.playButton}
-                  onClick={() => play(video)}
-                  aria-label={video.title}
-                >
-                  <span className={styles.videoTitle}>{video.title}</span>
-                  <span className={styles.channelName}>{video.channelName}</span>
-                </button>
-
-                <button
-                  className={styles.removeButton}
-                  aria-label={t('player.removeFromQueue')}
-                  onClick={() => {
-                    removeFromQueue(video.id)
-                    push(t('toast.removedFromQueue'))
-                  }}
-                >
-                  <Icon name="close" aria-hidden />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+      {menu && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          onClose={() => setMenu(null)}
+        />
       )}
-    </CollapsibleSection>
+    </>
   )
 }

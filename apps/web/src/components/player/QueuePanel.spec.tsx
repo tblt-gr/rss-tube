@@ -29,9 +29,12 @@ const v1 = makeVideo(1)
 const v2 = makeVideo(2)
 const v3 = makeVideo(3)
 
-function renderPanel() {
+function renderPanel(props?: { onWatchLater?: (v: Video) => void; onSaveToPlaylist?: (v: Video) => void }) {
   return render(
-    <QueuePanel onWatchLater={vi.fn()} onSaveToPlaylist={vi.fn()} />,
+    <QueuePanel
+      onWatchLater={props?.onWatchLater ?? vi.fn()}
+      onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
+    />,
   )
 }
 
@@ -92,7 +95,75 @@ describe('QueuePanel', () => {
     expect(mockPlay).toHaveBeenCalledWith(v2)
   })
 
-  it('calls removeFromQueue when clicking remove button', async () => {
+  it('renders a three-dot menu button for each item', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    expect(menuButtons).toHaveLength(2)
+  })
+
+  it('opens context menu with expected entries when clicking three-dot button', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    expect(screen.getByText('feed.contextMenu.watchLater')).toBeInTheDocument()
+    expect(screen.getByText('feed.contextMenu.saveToPlaylist')).toBeInTheDocument()
+    expect(screen.getByText('player.removeFromQueue')).toBeInTheDocument()
+  })
+
+  it('calls onWatchLater when selecting Watch Later from context menu', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockWatchLater = vi.fn()
+    renderPanel({ onWatchLater: mockWatchLater })
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('feed.contextMenu.watchLater'))
+    expect(mockWatchLater).toHaveBeenCalledWith(v1)
+  })
+
+  it('calls onSaveToPlaylist when selecting Save to playlist from context menu', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockSaveToPlaylist = vi.fn()
+    renderPanel({ onSaveToPlaylist: mockSaveToPlaylist })
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('feed.contextMenu.saveToPlaylist'))
+    expect(mockSaveToPlaylist).toHaveBeenCalledWith(v1)
+  })
+
+  it('calls removeFromQueue when selecting Remove from context menu', async () => {
     const user = userEvent.setup()
     usePlayerStore.setState({
       queue: [v1, v2],
@@ -103,8 +174,11 @@ describe('QueuePanel', () => {
     const mockRemove = vi.fn()
     usePlayerStore.setState({ removeFromQueue: mockRemove } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
     renderPanel()
-    const removeButtons = screen.getAllByRole('button', { name: 'player.removeFromQueue' })
-    await user.click(removeButtons[0])
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('player.removeFromQueue'))
     expect(mockRemove).toHaveBeenCalledWith(v1.id)
   })
 
