@@ -117,6 +117,8 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
                   <button
                     className={styles.menuButton}
                     aria-label={t('player.queueItemOptions', { title: video.title })}
+                    aria-haspopup="menu"
+                    aria-expanded={menu?.video.id === video.id}
                     onClick={(e) => {
                       e.stopPropagation()
                       setMenu({ video, anchor: e.currentTarget })
