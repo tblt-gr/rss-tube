@@ -43,6 +43,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
   const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
   const play = usePlayerStore((s) => s.play)
+  const addToQueue = usePlayerStore((s) => s.addToQueue)
   const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
@@ -127,8 +128,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             {
               icon: <Icon name="queue-add" aria-hidden />,
               label: t('playlistView.contextMenu.addToQueue'),
-              onClick: () => {},
-              disabled: true,
+              onClick: () => addToQueue(menu.video),
             },
             {
               icon: <Icon name="save-to-playlist" aria-hidden />,
@@ -190,7 +190,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               : []),
           ]
         : [],
-    [menu, playlistId, playlist, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo],
+    [menu, playlistId, playlist, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo, addToQueue],
   )
 
   const firstThumbnail = playlist?.thumbnailUrl ?? playlist?.videos?.[0]?.video.thumbnailUrl

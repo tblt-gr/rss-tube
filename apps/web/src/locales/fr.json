@@ -58,7 +58,14 @@
     "chapterAt": "Aller à {{time}}",
     "markerAt": "Aller au marqueur {{time}}",
     "addMarker": "Ajouter un marqueur",
-    "deleteMarker": "Supprimer le marqueur"
+    "deleteMarker": "Supprimer le marqueur",
+    "queue": "File d'attente",
+    "queueEmpty": "La file d'attente est vide",
+    "queueRemaining_one": "{{count}} vidéo restante",
+    "queueRemaining_other": "{{count}} vidéos restantes",
+    "removeFromQueue": "Retirer de la file d'attente",
+    "clearQueue": "Vider la file d'attente",
+    "addCurrentToQueue": "Ajouter à la file d'attente"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
@@ -210,7 +217,9 @@
     "thumbnailReset": "Miniature réinitialisée",
     "settingsSaved": "Paramètres enregistrés",
     "markerSaved": "Marqueur ajouté à {{time}}",
-    "markerDeleted": "Marqueur supprimé"
+    "markerDeleted": "Marqueur supprimé",
+    "addedToQueue": "Ajoutée à la file d'attente",
+    "removedFromQueue": "Retirée de la file d'attente"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

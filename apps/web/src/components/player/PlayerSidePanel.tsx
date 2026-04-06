@@ -1,4 +1,6 @@
 import type { Marker } from '@shared/schemas/marker.schema'
+import type { Video } from '@shared/schemas/video.schema'
+import { QueuePanel } from './QueuePanel'
 import { ChaptersPanel } from './ChaptersPanel'
 import { MarkersPanel } from './MarkersPanel'
 
@@ -13,6 +15,8 @@ interface PlayerSidePanelProps {
   onChapterClick: (seconds: number) => void
   onMarkerClick: (seconds: number) => void
   onDeleteMarker: (markerId: number) => void
+  onWatchLater: (video: Video) => void
+  onSaveToPlaylist: (video: Video) => void
 }
 
 export function PlayerSidePanel({
@@ -21,9 +25,12 @@ export function PlayerSidePanel({
   onChapterClick,
   onMarkerClick,
   onDeleteMarker,
+  onWatchLater,
+  onSaveToPlaylist,
 }: PlayerSidePanelProps) {
   return (
     <>
+      <QueuePanel onWatchLater={onWatchLater} onSaveToPlaylist={onSaveToPlaylist} />
       <ChaptersPanel chapters={chapters} onChapterClick={onChapterClick} />
       <MarkersPanel markers={markers} onMarkerClick={onMarkerClick} onDeleteMarker={onDeleteMarker} />
     </>

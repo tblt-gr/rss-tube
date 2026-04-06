@@ -1,3 +1,23 @@
+.addToQueueRow {
+  padding: 4px 12px 8px 12px;
+}
+
+.addToQueueButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--accent-blue);
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: var(--border-radius-sm);
+  transition: background var(--transition-hover);
+}
+
+.addToQueueButton:hover {
+  background: var(--hover-color);
+}
+
 .empty {
   padding: 12px 16px;
   font-size: 14px;

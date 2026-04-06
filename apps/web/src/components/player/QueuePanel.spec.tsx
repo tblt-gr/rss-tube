@@ -1,0 +1,126 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { QueuePanel } from './QueuePanel'
+import { usePlayerStore } from '@/stores/playerStore'
+import type { Video } from '@shared/schemas/video.schema'
+
+const makeVideo = (id: number): Video => ({
+  id,
+  youtubeId: `yt${id}`,
+  channelId: 1,
+  channelName: 'Channel',
+  channelYoutubeUrl: null,
+  title: `Video ${id}`,
+  description: null,
+  thumbnailUrl: null,
+  publishedAt: new Date().toISOString(),
+  duration: null,
+  isHidden: false,
+  savedPosition: null,
+  viewCount: null,
+})
+
+const v1 = makeVideo(1)
+const v2 = makeVideo(2)
+const v3 = makeVideo(3)
+
+function renderPanel() {
+  return render(
+    <QueuePanel onWatchLater={vi.fn()} onSaveToPlaylist={vi.fn()} />,
+  )
+}
+
+describe('QueuePanel', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      queue: [],
+      currentPosition: 0,
+      currentVideo: null,
+      playerState: 'hidden',
+    })
+  })
+
+  it('shows empty message when queue is empty', () => {
+    renderPanel()
+    expect(screen.getByText('player.queueEmpty')).toBeInTheDocument()
+  })
+
+  it('renders queue items', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    expect(screen.getByText('Video 1')).toBeInTheDocument()
+    expect(screen.getByText('Video 2')).toBeInTheDocument()
+    expect(screen.getByText('Video 3')).toBeInTheDocument()
+  })
+
+  it('marks the active item with aria-current', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 1,
+      currentVideo: v2,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).not.toHaveAttribute('aria-current')
+    expect(items[1]).toHaveAttribute('aria-current', 'true')
+    expect(items[2]).not.toHaveAttribute('aria-current')
+  })
+
+  it('calls play when clicking a queue item', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockPlay = vi.fn()
+    usePlayerStore.setState({ play: mockPlay } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'Video 2' }))
+    expect(mockPlay).toHaveBeenCalledWith(v2)
+  })
+
+  it('calls removeFromQueue when clicking remove button', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockRemove = vi.fn()
+    usePlayerStore.setState({ removeFromQueue: mockRemove } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    renderPanel()
+    const removeButtons = screen.getAllByRole('button', { name: 'player.removeFromQueue' })
+    await user.click(removeButtons[0])
+    expect(mockRemove).toHaveBeenCalledWith(v1.id)
+  })
+
+  it('calls clearQueue when clicking clear button', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockClear = vi.fn()
+    usePlayerStore.setState({ clearQueue: mockClear } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.clearQueue' }))
+    expect(mockClear).toHaveBeenCalled()
+  })
+
+  it('does not show clear button when queue is empty', () => {
+    renderPanel()
+    expect(screen.queryByRole('button', { name: 'player.clearQueue' })).not.toBeInTheDocument()
+  })
+})
