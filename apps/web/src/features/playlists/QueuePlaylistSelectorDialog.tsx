@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { ApiError } from '@/lib/api'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useToastStore } from '@/stores/toast.store'
 import { Icon } from '@/components/Icon'
@@ -27,7 +28,14 @@ export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSel
     setPendingId(playlistId)
     const playlist = playlists.find((p) => p.id === playlistId)
     try {
-      await Promise.all(queue.map((v) => addVideo({ playlistId, videoId: v.id })))
+      await Promise.all(
+        queue.map((v) =>
+          addVideo({ playlistId, videoId: v.id }).catch((err) => {
+            if (err instanceof ApiError && err.status === 409) return
+            throw err
+          }),
+        ),
+      )
       if (playlist) push(t('toast.queueSavedToPlaylist', { name: playlist.name }))
       onClose()
     } finally {
