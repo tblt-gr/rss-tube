@@ -14,33 +14,31 @@ interface MarkersPanelProps {
 export function MarkersPanel({ markers, onMarkerClick, onDeleteMarker }: MarkersPanelProps) {
   const { t } = useTranslation()
 
+  if (markers.length === 0) return null
+
   return (
     <CollapsibleSection title={t('player.markers')}>
-      {markers.length === 0 ? (
-        <p className={styles.empty}>{t('player.noMarkers')}</p>
-      ) : (
-        <ul role="list" className={styles.list}>
-          {markers.map((marker) => (
-            <li key={marker.id} className={styles.item}>
-              <button
-                className={styles.markerButton}
-                onClick={() => onMarkerClick(marker.position)}
-                aria-label={t('player.markerAt', { time: formatSeconds(marker.position) })}
-              >
-                <span className={styles.timecode}>{formatSeconds(marker.position)}</span>
-                <span className={styles.note}>{marker.note}</span>
-              </button>
-              <button
-                className={styles.deleteButton}
-                onClick={() => onDeleteMarker(marker.id)}
-                aria-label={t('player.deleteMarker')}
-              >
-                <Icon name="close" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul role="list" className={styles.list}>
+        {markers.map((marker) => (
+          <li key={marker.id} className={styles.item}>
+            <button
+              className={styles.markerButton}
+              onClick={() => onMarkerClick(marker.position)}
+              aria-label={t('player.markerAt', { time: formatSeconds(marker.position) })}
+            >
+              <span className={styles.timecode}>{formatSeconds(marker.position)}</span>
+              <span className={styles.note}>{marker.note}</span>
+            </button>
+            <button
+              className={styles.deleteButton}
+              onClick={() => onDeleteMarker(marker.id)}
+              aria-label={t('player.deleteMarker')}
+            >
+              <Icon name="close" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
     </CollapsibleSection>
   )
 }

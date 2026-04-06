@@ -83,6 +83,14 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
     [playlists, addVideoToPlaylist, push, t],
   )
 
+  const handleAddToQueue = useCallback(
+    (video: Video) => {
+      addToQueue(video)
+      push(t('toast.addedToQueue'))
+    },
+    [addToQueue, push, t],
+  )
+
   const handleSaveToPlaylist = useCallback((video: Video) => {
     setSaveToPlaylistVideo(video)
   }, [])
@@ -98,7 +106,10 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             {
               icon: <Icon name="queue-add" aria-hidden />,
               label: t('feed.contextMenu.addToQueue'),
-              onClick: () => addToQueue(menu.video),
+              onClick: () => {
+                addToQueue(menu.video)
+                push(t('toast.addedToQueue'))
+              },
             },
             {
               icon: <Icon name="watch-later" aria-hidden />,
@@ -112,7 +123,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             },
             { separator: true as const },
             {
-              icon: <Icon name="hide" showStrikethrough aria-hidden />,
+              icon: <Icon name="hide" aria-hidden />,
               label: t('feed.contextMenu.hideVideo'),
               onClick: () => handleHide(menu.video),
             },
@@ -133,7 +144,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}
-            onAddToQueue={addToQueue}
+            onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
           />
           <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />

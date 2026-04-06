@@ -21,6 +21,8 @@ interface PlayerStore {
   setQueue: (videos: Video[]) => void
   playNext: () => void
   playPrev: () => void
+  removeFromQueue: (videoId: number) => void
+  clearQueue: () => void
   close: () => void
   savePosition: (seconds: number) => void
   setIsPlaying: (playing: boolean) => void
@@ -54,10 +56,17 @@ export const usePlayerStore = create<PlayerStore>()(
 
       setPlayerState: (state) => set({ playerState: state }),
 
-      addToQueue: (video) =>
-        set((state) =>
-          state.queue.some((v) => v.id === video.id) ? state : { queue: [...state.queue, video] },
-        ),
+      addToQueue: (video) => {
+        const { queue, playerState } = get()
+        if (queue.some((v) => v.id === video.id)) return
+        const newQueue = [...queue, video]
+        if (playerState === 'hidden') {
+          // No active playback — auto-start playing the added video
+          set({ queue: newQueue, currentVideo: video, playerState: 'mini', currentPosition: newQueue.length - 1 })
+        } else {
+          set({ queue: newQueue })
+        }
+      },
 
       setQueue: (videos) => set({ queue: videos }),
 
@@ -75,6 +84,31 @@ export const usePlayerStore = create<PlayerStore>()(
         if (prevIdx >= 0) {
           set({ currentVideo: queue[prevIdx], currentPosition: prevIdx })
         }
+      },
+
+      removeFromQueue: (videoId) => {
+        const { queue, currentPosition } = get()
+        const removedIdx = queue.findIndex((v) => v.id === videoId)
+        if (removedIdx < 0) return
+        const newQueue = queue.filter((v) => v.id !== videoId)
+        if (removedIdx === currentPosition) {
+          if (newQueue.length === 0) {
+            get().close()
+          } else {
+            // The item that shifted into removedIdx becomes the new current
+            const newPos = Math.min(removedIdx, newQueue.length - 1)
+            set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos] })
+          }
+        } else if (removedIdx < currentPosition) {
+          const newPos = currentPosition - 1
+          set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos] })
+        } else {
+          set({ queue: newQueue })
+        }
+      },
+
+      clearQueue: () => {
+        set({ queue: [], currentPosition: 0 })
       },
 
       close: () => {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
+import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useSettings } from '@/api/settings'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
@@ -45,6 +46,7 @@ export function Player() {
     setPlayerState,
     close,
     playNext,
+    playPrev,
     setIsPlaying,
     setTogglePlayback,
     setSeekTo,
@@ -58,6 +60,7 @@ export function Player() {
       setPlayerState: s.setPlayerState,
       close: s.close,
       playNext: s.playNext,
+      playPrev: s.playPrev,
       setIsPlaying: s.setIsPlaying,
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
@@ -110,6 +113,7 @@ export function Player() {
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const [showPlaylistSelector, setShowPlaylistSelector] = useState(false)
+  const [queueSaveVideo, setQueueSaveVideo] = useState<Video | null>(null)
 
   const handleWatchLater = useCallback(() => {
     if (!currentVideo) return
@@ -130,6 +134,35 @@ export function Player() {
       },
     )
   }, [currentVideo, playlists, addVideoToPlaylist, push, t])
+
+  const handleQueueWatchLater = useCallback(
+    (video: Video) => {
+      const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
+      if (!watchLater) return
+      addVideoToPlaylist(
+        { playlistId: watchLater.id, videoId: video.id },
+        {
+          onSuccess: () =>
+            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
+          onError: (error: Error) => {
+            if (error instanceof ApiError && error.status === 409) {
+              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
+            } else {
+              push(t('common.error'), 'error')
+            }
+          },
+        },
+      )
+    },
+    [playlists, addVideoToPlaylist, push, t],
+  )
+
+  const handleQueueSaveToPlaylist = useCallback(
+    (video: Video) => {
+      setQueueSaveVideo(video)
+    },
+    [setQueueSaveVideo],
+  )
 
   const handleTimecodeClick = useCallback((seconds: number) => {
     usePlayerStore.getState().seekTo(seconds)
@@ -213,6 +246,24 @@ export function Player() {
               setGetCurrentTime(getCurrentTime)
             }}
           />
+          {currentPosition > 0 && (
+            <button
+              className={styles.prevButton}
+              onClick={playPrev}
+              aria-label={t('player.prevVideo')}
+            >
+              <Icon name="skip-prev" aria-hidden />
+            </button>
+          )}
+          {currentPosition < queue.length - 1 && (
+            <button
+              className={styles.nextButton}
+              onClick={playNext}
+              aria-label={t('player.nextVideo')}
+            >
+              <Icon name="skip-next" aria-hidden />
+            </button>
+          )}
         </div>
 
         {/* Expand button — overlay top-left, visible on hover in mini mode only */}
@@ -270,7 +321,7 @@ export function Player() {
                   setShowAddMarker(true)
                 }}
               >
-                <Icon name="bookmark-add" aria-hidden />
+                <Icon name="marker" aria-hidden />
               </button>
               <button
                 className={styles.iconButton}
@@ -324,6 +375,8 @@ export function Player() {
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}
           onDeleteMarker={handleDeleteMarker}
+          onWatchLater={handleQueueWatchLater}
+          onSaveToPlaylist={handleQueueSaveToPlaylist}
         />
       </div>
 
@@ -337,6 +390,15 @@ export function Player() {
           videoTitle={currentVideo.title}
           videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
           onClose={() => setShowPlaylistSelector(false)}
+        />
+      )}
+
+      {queueSaveVideo && (
+        <PlaylistSelectorDialog
+          videoId={queueSaveVideo.id}
+          videoTitle={queueSaveVideo.title}
+          videoThumbnailUrl={queueSaveVideo.thumbnailUrl ?? undefined}
+          onClose={() => setQueueSaveVideo(null)}
         />
       )}
 

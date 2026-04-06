@@ -1,0 +1,210 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { QueuePanel } from './QueuePanel'
+import { usePlayerStore } from '@/stores/playerStore'
+import type { Video } from '@shared/schemas/video.schema'
+
+const makeVideo = (id: number): Video => ({
+  id,
+  youtubeId: `yt${id}`,
+  channelId: 1,
+  channelName: 'Channel',
+  channelYoutubeUrl: null,
+  title: `Video ${id}`,
+  description: null,
+  thumbnailUrl: null,
+  publishedAt: new Date().toISOString(),
+  duration: null,
+  isHidden: false,
+  isShort: false,
+  isLive: false,
+  savedPosition: null,
+  viewCount: null,
+  watchedAt: null,
+  createdAt: new Date().toISOString(),
+})
+
+const v1 = makeVideo(1)
+const v2 = makeVideo(2)
+const v3 = makeVideo(3)
+
+function renderPanel(props?: { onWatchLater?: (v: Video) => void; onSaveToPlaylist?: (v: Video) => void }) {
+  return render(
+    <QueuePanel
+      onWatchLater={props?.onWatchLater ?? vi.fn()}
+      onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
+    />,
+  )
+}
+
+describe('QueuePanel', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      queue: [],
+      currentPosition: 0,
+      currentVideo: null,
+      playerState: 'hidden',
+    })
+  })
+
+  it('renders nothing when queue is empty', () => {
+    const { container } = renderPanel()
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('renders queue items', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    expect(screen.getByText('Video 1')).toBeInTheDocument()
+    expect(screen.getByText('Video 2')).toBeInTheDocument()
+    expect(screen.getByText('Video 3')).toBeInTheDocument()
+  })
+
+  it('marks the active item with aria-current', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 1,
+      currentVideo: v2,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).not.toHaveAttribute('aria-current')
+    expect(items[1]).toHaveAttribute('aria-current', 'true')
+    expect(items[2]).not.toHaveAttribute('aria-current')
+  })
+
+  it('calls play when clicking a queue item', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockPlay = vi.fn()
+    usePlayerStore.setState({ play: mockPlay } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    renderPanel()
+    await user.click(screen.getAllByRole('button', { name: /player\.playQueueVideo/ })[1])
+    expect(mockPlay).toHaveBeenCalledWith(v2)
+  })
+
+  it('renders a three-dot menu button for each item', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    expect(menuButtons).toHaveLength(2)
+  })
+
+  it('opens context menu with expected entries when clicking three-dot button', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    expect(screen.getByText('feed.contextMenu.watchLater')).toBeInTheDocument()
+    expect(screen.getByText('feed.contextMenu.saveToPlaylist')).toBeInTheDocument()
+    expect(screen.getByText('player.removeFromQueue')).toBeInTheDocument()
+  })
+
+  it('calls onWatchLater when selecting Watch Later from context menu', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockWatchLater = vi.fn()
+    renderPanel({ onWatchLater: mockWatchLater })
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('feed.contextMenu.watchLater'))
+    expect(mockWatchLater).toHaveBeenCalledWith(v1)
+  })
+
+  it('calls onSaveToPlaylist when selecting Save to playlist from context menu', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockSaveToPlaylist = vi.fn()
+    renderPanel({ onSaveToPlaylist: mockSaveToPlaylist })
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('feed.contextMenu.saveToPlaylist'))
+    expect(mockSaveToPlaylist).toHaveBeenCalledWith(v1)
+  })
+
+  it('calls removeFromQueue when selecting Remove from context menu', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockRemove = vi.fn()
+    usePlayerStore.setState({ removeFromQueue: mockRemove } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('player.removeFromQueue'))
+    expect(mockRemove).toHaveBeenCalledWith(v1.id)
+  })
+
+  it('calls clearQueue when clicking clear button', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const mockClear = vi.fn()
+    usePlayerStore.setState({ clearQueue: mockClear } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: /player\.clearQueue/ }))
+    expect(mockClear).toHaveBeenCalled()
+  })
+
+  it('renders nothing when queue has one video', () => {
+    usePlayerStore.setState({
+      queue: [v1],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    const { container } = renderPanel()
+    expect(container).toBeEmptyDOMElement()
+  })
+})

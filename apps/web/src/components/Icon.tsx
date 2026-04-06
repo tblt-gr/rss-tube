@@ -30,11 +30,13 @@ export type IconName =
   | 'fullscreen'
   | 'minimize'
   | 'pip'
-  | 'bookmark-add'
+  | 'marker'
+  | 'skip-prev'
+  | 'skip-next'
 
 const VIEW_BOXES: Partial<Record<IconName, string>> = {
   minimize: '5 7 26 22',
-  'bookmark-add': '0 -960 960 960',
+  marker: '0 -960 960 960',
 }
 
 const PATHS: Record<IconName, string> = {
@@ -53,8 +55,9 @@ const PATHS: Record<IconName, string> = {
     'M17,13h-4v4h-2v-4H7v-2h4V7h2v4h4V13z M12,3c-4.96,0-9,4.04-9,9s4.04,9,9,9c4.96,0,9-4.04,9-9S16.96,3,12,3 M12,2 c5.52,0,10,4.48,10,10s-4.48,10-10,10C6.48,22,2,17.52,2,12S6.48,2,12,2L12,2z',
   'watch-later':
     'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7Z',
-  'save-to-playlist': 'M14 10H2v2h12v-2Zm0-4H2v2h12V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM2 16h8v-2H2v2Z',
-  hide: 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5Zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5Zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3Z',
+  'save-to-playlist':
+    'M19 2H5a2 2 0 00-2 2v16.887c0 1.266 1.382 2.048 2.469 1.399L12 18.366l6.531 3.919c1.087.652 2.469-.131 2.469-1.397V4a2 2 0 00-2-2ZM5 20.233V4h14v16.233l-6.485-3.89-.515-.309-.515.309L5 20.233Z',
+  hide: 'M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 018.246 12.605L4.755 6.661A8.99 8.99 0 0112 3ZM3.754 8.393l15.491 8.944A9 9 0 013.754 8.393Z',
   'more-vert':
     'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2Zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z',
   play: 'M8 5v14l11-7z',
@@ -71,7 +74,7 @@ const PATHS: Record<IconName, string> = {
   'image':
     'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
   'queue-add':
-    'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z',
+    'M21,16h-7v-1h7V16z M21,11H9v1h12V11z M21,7H3v1h18V7z M10,15l-7-4v8L10,15z',
   sort: 'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
   close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   fullscreen:
@@ -79,16 +82,16 @@ const PATHS: Record<IconName, string> = {
   minimize:
     'M25,17 L17,17 L17,23 L25,23 L25,17 L25,17 Z M29,25 L29,10.98 C29,9.88 28.1,9 27,9 L9,9 C7.9,9 7,9.88 7,10.98 L7,25 C7,26.1 7.9,27 9,27 L27,27 C28.1,27 29,26.1 29,25 L29,25 Z M27,25.02 L9,25.02 L9,10.97 L27,10.97 L27,25.02 L27,25.02 Z',
   pip: 'M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z',
-  'bookmark-add':
+  marker:
     'M200-120v-665q0-24 18-42t42-18h290v60H260v574l220-93 220 93v-334h60v425L480-240 200-120Zm60-665h290-290Zm440 180v-90h-90v-60h90v-90h60v90h90v60h-90v90h-60Z',
+  'skip-prev': 'M6 6h2v12H6zm3.5 6 8.5 6V6z',
+  'skip-next': 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
 }
 
 interface IconProps {
   name: IconName
-  /** Extra SVG path for composite icons (e.g. hide = eye + strikethrough) */
+  /** Extra SVG path for composite icons */
   extraPath?: string
-  /** Whether to render a strikethrough line over the icon (e.g. hide = eye + strikethrough) */
-  showStrikethrough?: boolean
   spinning?: boolean
   className?: string
   width?: number | string
@@ -100,7 +103,6 @@ interface IconProps {
 export function Icon({
   name,
   extraPath,
-  showStrikethrough,
   spinning,
   className,
   width,
@@ -126,17 +128,6 @@ export function Icon({
     >
       <path d={PATHS[name]} />
       {extraPath && <path d={extraPath} />}
-      {showStrikethrough && (
-        <line
-          x1="3"
-          y1="21"
-          x2="21"
-          y2="3"
-          stroke="currentColor"
-          strokeWidth="2"
-          fill="none"
-        />
-      )}
     </svg>
   )
 }

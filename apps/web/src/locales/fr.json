@@ -58,7 +58,18 @@
     "chapterAt": "Aller à {{time}}",
     "markerAt": "Aller au marqueur {{time}}",
     "addMarker": "Ajouter un marqueur",
-    "deleteMarker": "Supprimer le marqueur"
+    "deleteMarker": "Supprimer le marqueur",
+    "queue": "File d'attente",
+    "queueEmpty": "La file d'attente est vide",
+    "queueCount_one": "{{count}} vidéo",
+    "queueCount_other": "{{count}} vidéos",
+    "removeFromQueue": "Retirer de la file d'attente",
+    "clearQueue": "Supprimer",
+    "saveQueue": "Enregistrer",
+    "queueItemOptions": "Options pour {{title}}",
+    "playQueueVideo": "Lire {{title}}",
+    "prevVideo": "Vidéo précédente",
+    "nextVideo": "Vidéo suivante"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
@@ -210,7 +221,10 @@
     "thumbnailReset": "Miniature réinitialisée",
     "settingsSaved": "Paramètres enregistrés",
     "markerSaved": "Marqueur ajouté à {{time}}",
-    "markerDeleted": "Marqueur supprimé"
+    "markerDeleted": "Marqueur supprimé",
+    "addedToQueue": "Ajoutée à la file d'attente",
+    "removedFromQueue": "Retirée de la file d'attente",
+    "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

@@ -3,6 +3,13 @@
   cursor: pointer;
 }
 
+/* Hover buttons (hoverButton) are absolutely positioned relative to this element.
+   Do not add padding or border — it would shift button positions off the thumbnail. */
+.thumbnailArea {
+  position: relative;
+  width: 100%;
+}
+
 .thumbnailWrapper {
   position: relative;
   width: 100%;
@@ -54,6 +61,7 @@
   align-items: center;
   justify-content: center;
   opacity: 0;
+  pointer-events: none;
   transition: opacity var(--transition-fast);
   z-index: 4;
   color: var(--text-primary);
@@ -64,8 +72,9 @@
   height: var(--icons-size-sm);
 }
 
-.container:hover .hoverButton {
+.thumbnailArea:hover .hoverButton {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .hideButton {
