@@ -63,7 +63,7 @@ export function VideoCard({
           title={t('videoCard.hideTitle')}
           onClick={() => onHide?.(video)}
         >
-          <Icon name="hide" showStrikethrough aria-hidden />
+          <Icon name="hide" aria-hidden />
         </button>
 
         {/* Watch Later */}

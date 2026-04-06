@@ -54,7 +54,7 @@ const PATHS: Record<IconName, string> = {
   'watch-later':
     'M19 2H5a2 2 0 00-2 2v16.887c0 1.266 1.382 2.048 2.469 1.399L12 18.366l6.531 3.919c1.087.652 2.469-.131 2.469-1.397V4a2 2 0 00-2-2ZM5 20.233V4h14v16.233l-6.485-3.89-.515-.309-.515.309L5 20.233Z',
   'save-to-playlist': 'M14 10H2v2h12v-2Zm0-4H2v2h12V6Zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4ZM2 16h8v-2H2v2Z',
-  hide: 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5Zm0 12.5c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5Zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3Z',
+  hide: 'M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 018.246 12.605L4.755 6.661A8.99 8.99 0 0112 3ZM3.754 8.393l15.491 8.944A9 9 0 013.754 8.393Z',
   'more-vert':
     'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2Zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2Z',
   play: 'M8 5v14l11-7z',
@@ -85,10 +85,8 @@ const PATHS: Record<IconName, string> = {
 
 interface IconProps {
   name: IconName
-  /** Extra SVG path for composite icons (e.g. hide = eye + strikethrough) */
+  /** Extra SVG path for composite icons */
   extraPath?: string
-  /** Whether to render a strikethrough line over the icon (e.g. hide = eye + strikethrough) */
-  showStrikethrough?: boolean
   spinning?: boolean
   className?: string
   width?: number | string
@@ -100,7 +98,6 @@ interface IconProps {
 export function Icon({
   name,
   extraPath,
-  showStrikethrough,
   spinning,
   className,
   width,
@@ -126,17 +123,6 @@ export function Icon({
     >
       <path d={PATHS[name]} />
       {extraPath && <path d={extraPath} />}
-      {showStrikethrough && (
-        <line
-          x1="3"
-          y1="21"
-          x2="21"
-          y2="3"
-          stroke="currentColor"
-          strokeWidth="2"
-          fill="none"
-        />
-      )}
     </svg>
   )
 }

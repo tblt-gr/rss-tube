@@ -123,7 +123,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
             },
             { separator: true as const },
             {
-              icon: <Icon name="hide" showStrikethrough aria-hidden />,
+              icon: <Icon name="hide" aria-hidden />,
               label: t('feed.contextMenu.hideVideo'),
               onClick: () => handleHide(menu.video),
             },

@@ -69,13 +69,4 @@ describe('Icon', () => {
     expect(svg?.getAttribute('class')).toContain('my-custom-class')
   })
 
-  it('renders a strikethrough line when showStrikethrough is true', () => {
-    const { container } = render(<Icon name="hide" showStrikethrough />)
-    expect(container.querySelector('line')).not.toBeNull()
-  })
-
-  it('does not render a strikethrough line by default', () => {
-    const { container } = render(<Icon name="hide" />)
-    expect(container.querySelector('line')).toBeNull()
-  })
 })
