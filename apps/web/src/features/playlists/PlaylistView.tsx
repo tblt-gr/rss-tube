@@ -157,6 +157,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     ? [
                         { separator: true as const },
                         {
+                          // API direction is ascending (first=lowest position, last=highest).
+                          // Display is descending, so "move to first" in UI = highest position = API 'last'.
                           icon: <Icon name="move-first" aria-hidden />,
                           label: t('playlistView.contextMenu.moveToFirst'),
                           onClick: () =>
@@ -201,7 +203,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [menu, playlistId, playlist, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo, addToQueue],
   )
 
-  const firstThumbnail = playlist?.thumbnailUrl ?? playlist?.videos?.[0]?.video.thumbnailUrl
+  // sortedVideos is position-descending, so [0] is the last added video
+  const firstThumbnail = playlist?.thumbnailUrl ?? sortedVideos[0]?.video.thumbnailUrl
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
