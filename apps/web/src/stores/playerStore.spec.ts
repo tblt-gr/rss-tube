@@ -67,7 +67,9 @@ describe('usePlayerStore — removeFromQueue', () => {
     expect(queue).toHaveLength(2)
     expect(queue.map((v) => v.id)).toEqual([2, 3])
     expect(currentPosition).toBe(1)
+    // currentVideo must remain the same video (v3) even though its index shifted
     expect(currentVideo?.id).toBe(3)
+    expect(currentVideo).toEqual(queue[currentPosition])
   })
 
   it('removes current video and advances to the next one when next exists', () => {

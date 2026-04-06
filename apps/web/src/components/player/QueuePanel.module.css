@@ -58,11 +58,11 @@
 }
 
 .itemActive {
-  background: #303030;
+  background: var(--bg-elevated);
 }
 
 .itemActive:hover {
-  background: #383838;
+  background: var(--hover-color);
 }
 
 .position {

@@ -93,7 +93,8 @@ export const usePlayerStore = create<PlayerStore>()(
             set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos] })
           }
         } else if (removedIdx < currentPosition) {
-          set({ queue: newQueue, currentPosition: currentPosition - 1 })
+          const newPos = currentPosition - 1
+          set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos] })
         } else {
           set({ queue: newQueue })
         }

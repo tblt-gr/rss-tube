@@ -159,7 +159,7 @@ export function Player() {
     (video: Video) => {
       setQueueSaveVideo(video)
     },
-    [],
+    [setQueueSaveVideo],
   )
 
   const handleTimecodeClick = useCallback((seconds: number) => {

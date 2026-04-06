@@ -108,7 +108,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
                   <button
                     className={styles.playButton}
                     onClick={() => play(video)}
-                    aria-label={video.title}
+                    aria-label={t('player.playQueueVideo', { title: video.title })}
                   >
                     <span className={styles.videoTitle}>{video.title}</span>
                     <span className={styles.channelName}>{video.channelName}</span>
