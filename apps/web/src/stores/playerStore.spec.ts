@@ -129,15 +129,29 @@ describe('usePlayerStore — addToQueue', () => {
     })
   })
 
-  it('adds a video to the queue without opening the player', () => {
+  it('auto-starts playback when player is hidden', () => {
     act(() => {
       usePlayerStore.getState().addToQueue(v1)
     })
-    const { queue, currentVideo, playerState } = usePlayerStore.getState()
+    const { queue, currentVideo, playerState, currentPosition } = usePlayerStore.getState()
     expect(queue).toHaveLength(1)
     expect(queue[0].id).toBe(v1.id)
-    expect(currentVideo).toBeNull()
-    expect(playerState).toBe('hidden')
+    expect(currentVideo?.id).toBe(v1.id)
+    expect(playerState).toBe('mini')
+    expect(currentPosition).toBe(0)
+  })
+
+  it('adds to queue without changing playback when player is active', () => {
+    usePlayerStore.setState({ currentVideo: v1, playerState: 'mini', queue: [v1], currentPosition: 0 })
+    act(() => {
+      usePlayerStore.getState().addToQueue(v2)
+    })
+    const { queue, currentVideo, playerState, currentPosition } = usePlayerStore.getState()
+    expect(queue).toHaveLength(2)
+    expect(queue[1].id).toBe(v2.id)
+    expect(currentVideo?.id).toBe(v1.id)
+    expect(playerState).toBe('mini')
+    expect(currentPosition).toBe(0)
   })
 
   it('does not add the same video twice', () => {
