@@ -43,7 +43,7 @@ export const HideVideoSchema = z.object({
 })
 
 export const SavePositionSchema = z.object({
-  position: z.number().int().nonnegative(),
+  position: z.number().int().nonnegative().max(86400),
 })
 
 export type Video = z.infer<typeof VideoSchema>

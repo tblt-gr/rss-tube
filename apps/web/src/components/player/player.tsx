@@ -83,6 +83,11 @@ export function Player() {
   // Track which video's position has already been restored to avoid re-seeking on play/pause
   const restoredForVideoRef = useRef<number | null>(null)
 
+  // Reset restore guard whenever the active video changes
+  useEffect(() => {
+    restoredForVideoRef.current = null
+  }, [currentVideo?.id])
+
   // Restore saved position on first play of each video
   const handleStateChange = useCallback(
     (state: number) => {
@@ -92,6 +97,9 @@ export function Player() {
         const savedPos = currentVideo?.savedPosition ?? 0
         if (savedPos > 0) {
           if (currentVideo?.duration != null && savedPos >= currentVideo.duration) {
+            // Position is at or past end — clear it and advance to next video
+            updateVideoPosition({ videoId: currentVideo.id, position: 0 })
+            savePosition(0)
             playNext()
           } else {
             usePlayerStore.getState().seekTo(savedPos)
@@ -99,7 +107,7 @@ export function Player() {
         }
       }
     },
-    [setIsPlaying, currentVideo, playNext],
+    [setIsPlaying, currentVideo, playNext, savePosition, updateVideoPosition],
   )
 
   // Periodic position save while playing (every 5s)

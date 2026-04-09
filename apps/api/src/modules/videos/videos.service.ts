@@ -110,17 +110,8 @@ export class VideosService {
     }
   }
 
-  async updatePosition(id: number, dto: SavePositionDto): Promise<Video> {
-    const video = await this.prisma.video.findUnique({ where: { id } })
-    if (!video) {
-      throw new NotFoundException(`Video with id ${id} not found`)
-    }
-    const updated = await this.prisma.video.update({
-      where: { id },
-      data: { savedPosition: dto.position },
-      include: { channel: { select: { name: true, rssUrl: true } } },
-    })
-    return this.toDto(updated)
+  async updatePosition(id: number, dto: SavePositionDto): Promise<void> {
+    await this.prisma.video.updateMany({ where: { id }, data: { savedPosition: dto.position } })
   }
 
   async findMarkers(videoId: number): Promise<Marker[]> {

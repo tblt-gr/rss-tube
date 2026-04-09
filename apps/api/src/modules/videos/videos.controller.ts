@@ -44,10 +44,11 @@ export class VideosController {
   }
 
   @Patch(':id/position')
+  @HttpCode(HttpStatus.NO_CONTENT)
   async updatePosition(
     @Param('id', ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(SavePositionSchema)) body: SavePositionDto,
-  ): Promise<Video> {
+  ): Promise<void> {
     return this.videosService.updatePosition(id, body)
   }
 
