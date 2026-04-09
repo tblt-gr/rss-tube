@@ -382,6 +382,34 @@
    ========================================================= */
 
 /* =========================================================
+   Video error overlay
+   ========================================================= */
+.videoErrorOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  z-index: 2;
+  color: var(--text-primary);
+  text-align: center;
+  padding: var(--spacing-md);
+}
+
+.youtubeLink {
+  color: var(--accent-red);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.youtubeLink:hover {
+  opacity: 0.85;
+}
+
+/* =========================================================
    Close confirmation dialog
    ========================================================= */
 .confirmOverlay {

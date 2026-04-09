@@ -8,6 +8,9 @@ declare global {
   }
 }
 
+const MAX_RETRIES = 3
+const RETRY_DELAYS = [2000, 4000, 8000]
+
 interface YouTubeEmbedProps {
   videoId: string
   playbackRate?: number
@@ -19,6 +22,7 @@ interface YouTubeEmbedProps {
     seekTo: (seconds: number) => void
     getCurrentTime: () => number
   }) => void
+  onMaxRetriesReached?: () => void
 }
 
 let apiLoadPromise: Promise<void> | null = null
@@ -47,15 +51,19 @@ export function YouTubeEmbed({
   onEnd,
   onStateChange,
   onPlayerReady,
+  onMaxRetriesReached,
 }: YouTubeEmbedProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YT.Player | null>(null)
-  const callbacksRef = useRef({ onReady, onEnd, onStateChange, onPlayerReady })
-  callbacksRef.current = { onReady, onEnd, onStateChange, onPlayerReady }
+  const callbacksRef = useRef({ onReady, onEnd, onStateChange, onPlayerReady, onMaxRetriesReached })
+  callbacksRef.current = { onReady, onEnd, onStateChange, onPlayerReady, onMaxRetriesReached }
   const videoIdRef = useRef(videoId)
   videoIdRef.current = videoId
   const playbackRateRef = useRef(playbackRate)
   playbackRateRef.current = playbackRate
+
+  const retryCountRef = useRef(0)
+  const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const initPlayer = useCallback(() => {
     if (!containerRef.current) return
@@ -92,6 +100,17 @@ export function YouTubeEmbed({
             callbacksRef.current.onEnd?.()
           }
         },
+        onError: () => {
+          if (retryCountRef.current < MAX_RETRIES) {
+            const delay = RETRY_DELAYS[retryCountRef.current] ?? 8000
+            retryCountRef.current++
+            retryTimeoutRef.current = setTimeout(() => {
+              playerRef.current?.loadVideoById(videoIdRef.current)
+            }, delay)
+          } else {
+            callbacksRef.current.onMaxRetriesReached?.()
+          }
+        },
       },
     })
   }, [])
@@ -107,12 +126,18 @@ export function YouTubeEmbed({
       })
     return () => {
       cancelled = true
+      if (retryTimeoutRef.current !== null) clearTimeout(retryTimeoutRef.current)
       playerRef.current?.destroy()
       playerRef.current = null
     }
   }, [])
 
   useEffect(() => {
+    retryCountRef.current = 0
+    if (retryTimeoutRef.current !== null) {
+      clearTimeout(retryTimeoutRef.current)
+      retryTimeoutRef.current = null
+    }
     const player = playerRef.current
     if (player && typeof player.loadVideoById === 'function') {
       player.loadVideoById(videoId)

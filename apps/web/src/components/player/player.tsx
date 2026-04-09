@@ -75,6 +75,7 @@ export function Player() {
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
+  const [videoError, setVideoError] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
   const push = useToastStore((s) => s.push)
@@ -238,6 +239,11 @@ export function Player() {
     [currentVideo?.description],
   )
 
+  // Reset error state when the video changes
+  useEffect(() => {
+    setVideoError(false)
+  }, [currentVideo?.id])
+
   const [isEntering, setIsEntering] = useState(true)
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsEntering(false))
@@ -308,7 +314,21 @@ export function Player() {
               setSeekTo(seekTo)
               setGetCurrentTime(getCurrentTime)
             }}
+            onMaxRetriesReached={() => setVideoError(true)}
           />
+          {videoError && (
+            <div className={styles.videoErrorOverlay} role="alert">
+              <p>{t('player.videoError')}</p>
+              <a
+                href={`https://www.youtube.com/watch?v=${currentVideo.youtubeId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.youtubeLink}
+              >
+                {t('player.openOnYoutube')}
+              </a>
+            </div>
+          )}
           {currentPosition > 0 && (
             <button
               className={styles.prevButton}

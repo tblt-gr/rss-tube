@@ -69,7 +69,9 @@
     "queueItemOptions": "Options pour {{title}}",
     "playQueueVideo": "Lire {{title}}",
     "prevVideo": "Vidéo précédente",
-    "nextVideo": "Vidéo suivante"
+    "nextVideo": "Vidéo suivante",
+    "videoError": "Impossible de charger cette vidéo.",
+    "openOnYoutube": "Ouvrir sur YouTube"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
