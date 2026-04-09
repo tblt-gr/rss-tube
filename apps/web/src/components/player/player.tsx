@@ -80,15 +80,12 @@ export function Player() {
   const push = useToastStore((s) => s.push)
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
 
-  // Track which video's position has already been restored to avoid re-seeking on play/pause
   const restoredForVideoRef = useRef<number | null>(null)
 
-  // Reset restore guard whenever the active video changes
   useEffect(() => {
     restoredForVideoRef.current = null
   }, [currentVideo?.id])
 
-  // Restore saved position on first play of each video
   const handleStateChange = useCallback(
     (state: number) => {
       setIsPlaying(state === 1)
@@ -97,7 +94,6 @@ export function Player() {
         const savedPos = currentVideo?.savedPosition ?? 0
         if (savedPos > 0) {
           if (currentVideo?.duration != null && savedPos >= currentVideo.duration) {
-            // Position is at or past end — clear it and advance to next video
             updateVideoPosition({ videoId: currentVideo.id, position: 0 })
             savePosition(0)
             playNext()
@@ -110,7 +106,6 @@ export function Player() {
     [setIsPlaying, currentVideo, playNext, savePosition, updateVideoPosition],
   )
 
-  // Periodic position save while playing (every 5s)
   useEffect(() => {
     if (!isPlaying || !currentVideo) return
     const interval = setInterval(() => {
@@ -228,14 +223,12 @@ export function Player() {
     return () => cancelAnimationFrame(id)
   }, [])
 
-  // Move focus into the player container when entering fullscreen
   useEffect(() => {
     if (playerState === 'fullscreen') {
       containerRef.current?.focus()
     }
   }, [playerState])
 
-  // Prevent background page from scrolling in fullscreen mode
   useEffect(() => {
     if (playerState === 'fullscreen') {
       document.body.style.overflow = 'hidden'
