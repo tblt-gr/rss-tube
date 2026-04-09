@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useSettings } from '@/api/settings'
+import { useUpdateVideoPosition } from '@/api/videos'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useMarkers, useDeleteMarker } from '@/api/markers'
 import { useToastStore } from '@/stores/toast.store'
@@ -43,10 +44,12 @@ export function Player() {
     playerState,
     queue,
     currentPosition,
+    isPlaying,
     setPlayerState,
     close,
     playNext,
     playPrev,
+    savePosition,
     setIsPlaying,
     setTogglePlayback,
     setSeekTo,
@@ -57,10 +60,12 @@ export function Player() {
       playerState: s.playerState,
       queue: s.queue,
       currentPosition: s.currentPosition,
+      isPlaying: s.isPlaying,
       setPlayerState: s.setPlayerState,
       close: s.close,
       playNext: s.playNext,
       playPrev: s.playPrev,
+      savePosition: s.savePosition,
       setIsPlaying: s.setIsPlaying,
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
@@ -73,6 +78,66 @@ export function Player() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   const push = useToastStore((s) => s.push)
+  const { mutate: updateVideoPosition } = useUpdateVideoPosition()
+
+  const restoredForVideoRef = useRef<number | null>(null)
+  const videoRestoreRef = useRef<{ videoId: number; restored: boolean }>({ videoId: -1, restored: false })
+
+  useEffect(() => {
+    restoredForVideoRef.current = null
+    videoRestoreRef.current = { videoId: currentVideo?.id ?? -1, restored: false }
+  }, [currentVideo?.id])
+
+  useEffect(() => {
+    if (!currentVideo || !isPlaying) return
+    if (videoRestoreRef.current.videoId === currentVideo.id && videoRestoreRef.current.restored) return
+
+    const savedPos = currentVideo.savedPosition ?? 0
+    if (savedPos > 0) {
+      if (currentVideo.duration != null && savedPos >= currentVideo.duration) {
+        updateVideoPosition({ videoId: currentVideo.id, position: 0 })
+        savePosition(0)
+        playNext()
+      } else {
+        usePlayerStore.getState().seekTo(savedPos)
+        videoRestoreRef.current = { videoId: currentVideo.id, restored: true }
+      }
+    } else {
+      videoRestoreRef.current = { videoId: currentVideo.id, restored: true }
+    }
+  }, [currentVideo?.id, isPlaying])
+
+  const handleStateChange = useCallback(
+    (state: number) => {
+      setIsPlaying(state === 1)
+      if (state === 1 && restoredForVideoRef.current !== currentVideo?.id) {
+        restoredForVideoRef.current = currentVideo?.id ?? null
+        const savedPos = currentVideo?.savedPosition ?? 0
+        if (savedPos > 0) {
+          if (currentVideo?.duration != null && savedPos >= currentVideo.duration) {
+            updateVideoPosition({ videoId: currentVideo.id, position: 0 })
+            savePosition(0)
+            playNext()
+          } else {
+            usePlayerStore.getState().seekTo(savedPos)
+          }
+        }
+      }
+    },
+    [setIsPlaying, currentVideo, playNext, savePosition, updateVideoPosition],
+  )
+
+  useEffect(() => {
+    if (!isPlaying || !currentVideo) return
+    const interval = setInterval(() => {
+      const pos = usePlayerStore.getState().getCurrentTime()
+      if (pos > 0) {
+        savePosition(Math.floor(pos))
+        updateVideoPosition({ videoId: currentVideo.id, position: Math.floor(pos) })
+      }
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [isPlaying, currentVideo?.id, savePosition, updateVideoPosition])
 
   const markersQuery = useMarkers(currentVideo?.id ?? null)
   const deleteMarkerMutation = useDeleteMarker()
@@ -179,14 +244,12 @@ export function Player() {
     return () => cancelAnimationFrame(id)
   }, [])
 
-  // Move focus into the player container when entering fullscreen
   useEffect(() => {
     if (playerState === 'fullscreen') {
       containerRef.current?.focus()
     }
   }, [playerState])
 
-  // Prevent background page from scrolling in fullscreen mode
   useEffect(() => {
     if (playerState === 'fullscreen') {
       document.body.style.overflow = 'hidden'
@@ -239,7 +302,7 @@ export function Player() {
             videoId={currentVideo.youtubeId}
             playbackRate={playbackRate}
             onEnd={playNext}
-            onStateChange={(state) => setIsPlaying(state === 1)}
+            onStateChange={handleStateChange}
             onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
               setTogglePlayback(togglePlayPause)
               setSeekTo(seekTo)

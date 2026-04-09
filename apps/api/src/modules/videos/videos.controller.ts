@@ -17,10 +17,12 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   VideoListQuerySchema,
   HideVideoSchema,
+  SavePositionSchema,
   type VideoListQuery,
   type VideoListResponse,
   type Video,
   type HideVideoDto,
+  type SavePositionDto,
 } from '@shared/schemas/video.schema.js'
 import {
   CreateMarkerSchema,
@@ -39,6 +41,15 @@ export class VideosController {
     @Query(new ZodValidationPipe(VideoListQuerySchema)) query: VideoListQuery,
   ): Promise<VideoListResponse> {
     return this.videosService.findAll(query)
+  }
+
+  @Patch(':id/position')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async updatePosition(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(SavePositionSchema)) body: SavePositionDto,
+  ): Promise<void> {
+    return this.videosService.updatePosition(id, body)
   }
 
   @Patch(':id/hide')

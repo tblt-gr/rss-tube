@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
-import type { VideoListQuery, VideoListResponse, Video } from '@shared/schemas/video.schema.js'
+import type { VideoListQuery, VideoListResponse, Video, SavePositionDto } from '@shared/schemas/video.schema.js'
 import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 
@@ -108,6 +108,10 @@ export class VideosService {
       savedPosition: video.savedPosition,
       createdAt: video.createdAt.toISOString(),
     }
+  }
+
+  async updatePosition(id: number, dto: SavePositionDto): Promise<void> {
+    await this.prisma.video.updateMany({ where: { id }, data: { savedPosition: dto.position } })
   }
 
   async findMarkers(videoId: number): Promise<Marker[]> {
