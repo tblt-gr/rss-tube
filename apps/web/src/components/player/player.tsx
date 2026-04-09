@@ -81,10 +81,31 @@ export function Player() {
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
 
   const restoredForVideoRef = useRef<number | null>(null)
+  const videoRestoreRef = useRef<{ videoId: number; restored: boolean }>({ videoId: -1, restored: false })
 
   useEffect(() => {
     restoredForVideoRef.current = null
+    videoRestoreRef.current = { videoId: currentVideo?.id ?? -1, restored: false }
   }, [currentVideo?.id])
+
+  useEffect(() => {
+    if (!currentVideo || !isPlaying) return
+    if (videoRestoreRef.current.videoId === currentVideo.id && videoRestoreRef.current.restored) return
+
+    const savedPos = currentVideo.savedPosition ?? 0
+    if (savedPos > 0) {
+      if (currentVideo.duration != null && savedPos >= currentVideo.duration) {
+        updateVideoPosition({ videoId: currentVideo.id, position: 0 })
+        savePosition(0)
+        playNext()
+      } else {
+        usePlayerStore.getState().seekTo(savedPos)
+        videoRestoreRef.current = { videoId: currentVideo.id, restored: true }
+      }
+    } else {
+      videoRestoreRef.current = { videoId: currentVideo.id, restored: true }
+    }
+  }, [currentVideo?.id, isPlaying])
 
   const handleStateChange = useCallback(
     (state: number) => {
