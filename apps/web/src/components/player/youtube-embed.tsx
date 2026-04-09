@@ -101,7 +101,6 @@ export function YouTubeEmbed({
           }
         },
         onError: (e: YT.OnErrorEvent) => {
-          // Fatal codes: 2 = invalid param, 100 = not found/private, 101/150 = not embeddable
           const fatalCodes = [2, 100, 101, 150]
           if (fatalCodes.includes(e.data) || retryCountRef.current >= MAX_RETRIES) {
             callbacksRef.current.onMaxRetriesReached?.()
@@ -111,7 +110,6 @@ export function YouTubeEmbed({
           const delay = RETRY_DELAYS[retryCountRef.current] ?? 8000
           retryCountRef.current++
           retryTimeoutRef.current = setTimeout(() => {
-            // Guard against stale retry if video changed during the delay
             if (videoIdRef.current === attemptForVideoId) {
               playerRef.current?.loadVideoById(videoIdRef.current)
             }

@@ -239,7 +239,6 @@ export function Player() {
     [currentVideo?.description],
   )
 
-  // Reset error state when the video changes
   useEffect(() => {
     setVideoError(false)
   }, [currentVideo?.id])
