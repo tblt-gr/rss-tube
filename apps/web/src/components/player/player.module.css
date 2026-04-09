@@ -250,6 +250,7 @@
   padding: var(--spacing-sm) var(--spacing-md);
   gap: var(--spacing-sm);
   background: var(--bg-secondary);
+  height: 76px;
 }
 
 .miniTitle {

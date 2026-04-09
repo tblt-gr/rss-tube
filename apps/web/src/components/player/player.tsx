@@ -303,7 +303,6 @@ export function Player() {
        */}
       <div className={styles.videoSection}>
         <div className={styles.videoWrapper}>
-          <div {...(videoError ? { inert: true } : {})}>
             <YouTubeEmbed
               videoId={currentVideo.youtubeId}
               playbackRate={playbackRate}
@@ -316,7 +315,6 @@ export function Player() {
               }}
               onMaxRetriesReached={() => setVideoError(true)}
             />
-          </div>
           {videoError && (
             <div className={styles.videoErrorOverlay} role="alert">
               <p>{t('player.videoError')}</p>
