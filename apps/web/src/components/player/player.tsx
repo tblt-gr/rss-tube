@@ -304,18 +304,20 @@ export function Player() {
        */}
       <div className={styles.videoSection}>
         <div className={styles.videoWrapper}>
-          <YouTubeEmbed
-            videoId={currentVideo.youtubeId}
-            playbackRate={playbackRate}
-            onEnd={playNext}
-            onStateChange={handleStateChange}
-            onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
-              setTogglePlayback(togglePlayPause)
-              setSeekTo(seekTo)
-              setGetCurrentTime(getCurrentTime)
-            }}
-            onMaxRetriesReached={() => setVideoError(true)}
-          />
+          <div {...(videoError ? { inert: true } : {})}>
+            <YouTubeEmbed
+              videoId={currentVideo.youtubeId}
+              playbackRate={playbackRate}
+              onEnd={playNext}
+              onStateChange={handleStateChange}
+              onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
+                setTogglePlayback(togglePlayPause)
+                setSeekTo(seekTo)
+                setGetCurrentTime(getCurrentTime)
+              }}
+              onMaxRetriesReached={() => setVideoError(true)}
+            />
+          </div>
           {videoError && (
             <div className={styles.videoErrorOverlay} role="alert">
               <p>{t('player.videoError')}</p>
