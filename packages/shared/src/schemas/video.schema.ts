@@ -42,7 +42,12 @@ export const HideVideoSchema = z.object({
   isHidden: z.boolean(),
 })
 
+export const SavePositionSchema = z.object({
+  position: z.number().int().nonnegative(),
+})
+
 export type Video = z.infer<typeof VideoSchema>
 export type HideVideoDto = z.infer<typeof HideVideoSchema>
+export type SavePositionDto = z.infer<typeof SavePositionSchema>
 export type VideoListQuery = z.infer<typeof VideoListQuerySchema>
 export type VideoListResponse = z.infer<typeof VideoListResponseSchema>

@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useSettings } from '@/api/settings'
+import { useUpdateVideoPosition } from '@/api/videos'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useMarkers, useDeleteMarker } from '@/api/markers'
 import { useToastStore } from '@/stores/toast.store'
@@ -43,10 +44,12 @@ export function Player() {
     playerState,
     queue,
     currentPosition,
+    isPlaying,
     setPlayerState,
     close,
     playNext,
     playPrev,
+    savePosition,
     setIsPlaying,
     setTogglePlayback,
     setSeekTo,
@@ -57,10 +60,12 @@ export function Player() {
       playerState: s.playerState,
       queue: s.queue,
       currentPosition: s.currentPosition,
+      isPlaying: s.isPlaying,
       setPlayerState: s.setPlayerState,
       close: s.close,
       playNext: s.playNext,
       playPrev: s.playPrev,
+      savePosition: s.savePosition,
       setIsPlaying: s.setIsPlaying,
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
@@ -73,6 +78,42 @@ export function Player() {
   const containerRef = useRef<HTMLDivElement>(null)
 
   const push = useToastStore((s) => s.push)
+  const { mutate: updateVideoPosition } = useUpdateVideoPosition()
+
+  // Track which video's position has already been restored to avoid re-seeking on play/pause
+  const restoredForVideoRef = useRef<number | null>(null)
+
+  // Restore saved position on first play of each video
+  const handleStateChange = useCallback(
+    (state: number) => {
+      setIsPlaying(state === 1)
+      if (state === 1 && restoredForVideoRef.current !== currentVideo?.id) {
+        restoredForVideoRef.current = currentVideo?.id ?? null
+        const savedPos = currentVideo?.savedPosition ?? 0
+        if (savedPos > 0) {
+          if (currentVideo?.duration != null && savedPos >= currentVideo.duration) {
+            playNext()
+          } else {
+            usePlayerStore.getState().seekTo(savedPos)
+          }
+        }
+      }
+    },
+    [setIsPlaying, currentVideo, playNext],
+  )
+
+  // Periodic position save while playing (every 5s)
+  useEffect(() => {
+    if (!isPlaying || !currentVideo) return
+    const interval = setInterval(() => {
+      const pos = usePlayerStore.getState().getCurrentTime()
+      if (pos > 0) {
+        savePosition(Math.floor(pos))
+        updateVideoPosition({ videoId: currentVideo.id, position: Math.floor(pos) })
+      }
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [isPlaying, currentVideo?.id, savePosition, updateVideoPosition])
 
   const markersQuery = useMarkers(currentVideo?.id ?? null)
   const deleteMarkerMutation = useDeleteMarker()
@@ -239,7 +280,7 @@ export function Player() {
             videoId={currentVideo.youtubeId}
             playbackRate={playbackRate}
             onEnd={playNext}
-            onStateChange={(state) => setIsPlaying(state === 1)}
+            onStateChange={handleStateChange}
             onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
               setTogglePlayback(togglePlayPause)
               setSeekTo(seekTo)
