@@ -315,32 +315,13 @@ export class PlaylistsService implements OnModuleInit {
     })
 
     if (!video) {
-      // Fetch metadata from YouTube oEmbed + RSS
       const metadata = await this.fetchVideoMetadata(youtubeId)
-
-      // Find or create a placeholder channel for external videos
-      const channelRssUrl = metadata.channelYoutubeId
-        ? `https://www.youtube.com/feeds/videos.xml?channel_id=${metadata.channelYoutubeId}`
-        : `external:video:${youtubeId}`
-
-      let channel = await this.prisma.channel.findFirst({
-        where: { rssUrl: channelRssUrl },
-      })
-
-      if (!channel) {
-        channel = await this.prisma.channel.create({
-          data: {
-            name: metadata.authorName,
-            rssUrl: channelRssUrl,
-            muted: true,
-          },
-        })
-      }
 
       video = await this.prisma.video.create({
         data: {
           youtubeId,
-          channelId: channel.id,
+          channelId: null,
+          channelName: metadata.authorName,
           title: metadata.title,
           description: metadata.description,
           thumbnailUrl: metadata.thumbnailUrl,
