@@ -164,7 +164,7 @@
   color: var(--text-primary);
   opacity: 0;
   transition: opacity var(--transition-hover);
-  z-index: 1;
+  z-index: 3;
 }
 
 /* Only show expand button in mini mode */
@@ -185,7 +185,7 @@
   color: var(--text-primary);
   opacity: 0;
   transition: opacity var(--transition-hover);
-  z-index: 1;
+  z-index: 3;
 }
 
 .container[data-state='mini'] .minimizeButton {
@@ -218,7 +218,7 @@
   color: var(--text-primary);
   opacity: 0;
   transition: opacity var(--transition-hover);
-  z-index: 1;
+  z-index: 3;
 }
 
 .container[data-state='fullscreen'] .closeButton {
