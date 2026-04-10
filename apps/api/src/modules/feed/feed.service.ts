@@ -158,6 +158,7 @@ export class FeedService implements OnModuleInit {
         create: {
           youtubeId: entry.youtubeId,
           channelId: channel.id,
+          channelName: channel.name,
           title: entry.title,
           description: entry.description,
           thumbnailUrl: entry.thumbnailUrl,
