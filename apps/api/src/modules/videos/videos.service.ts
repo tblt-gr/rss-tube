@@ -73,7 +73,7 @@ export class VideosService {
     video: {
       id: number
       youtubeId: string
-      channelId: number
+      channelId: number | null
       title: string
       description: string | null
       thumbnailUrl: string | null
@@ -86,15 +86,15 @@ export class VideosService {
       watchedAt: Date | null
       savedPosition: number | null
       createdAt: Date
-      channel: { name: string; rssUrl: string }
+      channel: { name: string; rssUrl: string } | null
     },
   ): Video {
     return {
       id: video.id,
       youtubeId: video.youtubeId,
       channelId: video.channelId,
-      channelName: video.channel.name,
-      channelYoutubeUrl: this.extractChannelUrl(video.channel.rssUrl),
+      channelName: video.channel?.name ?? '',
+      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? ''),
       title: video.title,
       description: video.description,
       thumbnailUrl: video.thumbnailUrl,

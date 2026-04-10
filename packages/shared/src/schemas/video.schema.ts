@@ -3,7 +3,7 @@ import { z } from 'zod'
 export const VideoSchema = z.object({
   id: z.number().int().positive(),
   youtubeId: z.string().min(1),
-  channelId: z.number().int().positive(),
+  channelId: z.number().int().positive().nullable(),
   channelName: z.string(),
   channelYoutubeUrl: z.string().nullable(),
   title: z.string(),
