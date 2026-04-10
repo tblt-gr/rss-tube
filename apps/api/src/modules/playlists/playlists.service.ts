@@ -85,7 +85,7 @@ export class PlaylistsService implements OnModuleInit {
           orderBy: { position: 'asc' },
           include: {
             video: {
-              include: { channel: { select: { name: true, rssUrl: true } } },
+              include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
             },
           },
         },
@@ -143,7 +143,7 @@ export class PlaylistsService implements OnModuleInit {
 
     const video = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { name: true, rssUrl: true } } },
+      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
     })
     if (!video) {
       throw new NotFoundException(`Video with id ${videoId} not found`)
@@ -311,7 +311,7 @@ export class PlaylistsService implements OnModuleInit {
     // Check if the video already exists in the DB
     let video = await this.prisma.video.findUnique({
       where: { youtubeId },
-      include: { channel: { select: { name: true, rssUrl: true } } },
+      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
     })
 
     if (!video) {
@@ -347,7 +347,7 @@ export class PlaylistsService implements OnModuleInit {
           publishedAt: metadata.publishedAt,
           isHidden: true,
         },
-        include: { channel: { select: { name: true, rssUrl: true } } },
+        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
       })
     }
 
@@ -574,7 +574,7 @@ export class PlaylistsService implements OnModuleInit {
         watchedAt: Date | null
         savedPosition: number | null
         createdAt: Date
-        channel: { name: string; rssUrl: string } | null
+        channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
       }
     }[]
   }): PlaylistWithVideos {
@@ -612,7 +612,7 @@ export class PlaylistsService implements OnModuleInit {
     watchedAt: Date | null
     savedPosition: number | null
     createdAt: Date
-    channel: { name: string; rssUrl: string } | null
+    channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
   }): Video {
     return {
       id: video.id,
@@ -620,6 +620,7 @@ export class PlaylistsService implements OnModuleInit {
       channelId: video.channelId,
       channelName: video.channel?.name ?? '',
       channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? ''),
+      channelAvatarUrl: video.channel?.avatarUrl ?? null,
       title: video.title,
       description: video.description,
       thumbnailUrl: video.thumbnailUrl,

@@ -6,6 +6,7 @@ export const VideoSchema = z.object({
   channelId: z.number().int().positive().nullable(),
   channelName: z.string(),
   channelYoutubeUrl: z.string().nullable(),
+  channelAvatarUrl: z.string().url().nullable(),
   title: z.string(),
   description: z.string().nullable(),
   thumbnailUrl: z.string().url().nullable(),
