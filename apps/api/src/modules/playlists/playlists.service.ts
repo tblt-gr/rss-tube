@@ -332,8 +332,8 @@ export class PlaylistsService implements OnModuleInit {
         },
         include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
       })
-    } else if (!video.channelYoutubeUrl && !video.channel) {
-      // Backfill channel URL and avatar for existing external videos missing this data
+    } else if (!video.channelYoutubeUrl) {
+      // Backfill channel URL and avatar for videos added before these fields existed
       const metadata = await this.fetchVideoMetadata(youtubeId)
       video = await this.prisma.video.update({
         where: { youtubeId },
