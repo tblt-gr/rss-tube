@@ -9,6 +9,11 @@ vi.mock('@/api/settings', () => ({
   useUpdateSettings: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
+vi.mock('@/api/channels', () => ({
+  useChannels: () => ({ data: [], isLoading: false }),
+  useUpdateChannel: () => ({ mutate: vi.fn() }),
+}))
+
 function renderDialog(onClose = vi.fn()) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -67,6 +72,6 @@ describe('SettingsDialog', () => {
     await user.click(channelsTab)
 
     expect(channelsTab).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('channelsTab.comingSoon')).toBeInTheDocument()
+    expect(screen.getByText('channelsTab.emptyState')).toBeInTheDocument()
   })
 })

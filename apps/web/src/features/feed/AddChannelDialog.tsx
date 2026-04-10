@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiError } from '@/lib/api'
 import { useCreateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast.store'
 import styles from './AddChannelDialog.module.css'
@@ -37,11 +38,13 @@ interface AddChannelDialogProps {
 export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   const { t } = useTranslation()
   const [input, setInput] = useState('')
-  const { mutate, isPending, error } = useCreateChannel()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const { mutate, isPending } = useCreateChannel()
   const push = useToastStore((s) => s.push)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    setErrorMessage(null)
     const rssUrl = toRssUrl(input)
     mutate(
       { rssUrl },
@@ -49,6 +52,13 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))
           onClose()
+        },
+        onError: (err) => {
+          if (err instanceof ApiError && err.status === 409) {
+            setErrorMessage(t('addChannelDialog.errorAlreadyExists'))
+          } else {
+            setErrorMessage(err.message)
+          }
         },
       },
     )
@@ -77,7 +87,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
         <div className={styles.hint}>
           {t('addChannelDialog.hint')}
         </div>
-        {error && <div className={styles.error}>{error.message}</div>}
+        {errorMessage && <div className={styles.error}>{errorMessage}</div>}
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onClose}>
             {t('common.cancel')}

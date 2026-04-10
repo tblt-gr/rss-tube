@@ -102,7 +102,8 @@
     "title": "Ajouter une chaîne",
     "label": "URL de la chaîne ou ID",
     "hint": "URL YouTube, ID de chaîne (UC...) ou URL RSS directe",
-    "placeholder": "https://www.youtube.com/channel/UC... ou UC..."
+    "placeholder": "https://www.youtube.com/channel/UC... ou UC...",
+    "errorAlreadyExists": "Cette chaîne est déjà dans vos abonnements."
   },
   "playlistDialog": {
     "createTitle": "Créer une playlist",
@@ -181,7 +182,24 @@
     "tabConfig": "Configuration"
   },
   "channelsTab": {
-    "comingSoon": "Bientôt disponible."
+    "emptyState": "Aucune chaîne. Utilisez le bouton \"Ajouter une chaîne\" dans le menu latéral.",
+    "muteButton": "Désactiver",
+    "unmuteButton": "Réactiver",
+    "editButton": "Modifier",
+    "deleteButton": "Supprimer",
+    "mutedBadge": "Désactivée"
+  },
+  "editChannelDialog": {
+    "title": "Modifier la chaîne",
+    "nameLabel": "Nom",
+    "avatarLabel": "URL de l'avatar (optionnel)",
+    "avatarPlaceholder": "https://...",
+    "saveButton": "Enregistrer",
+    "saving": "Enregistrement..."
+  },
+  "deleteChannelDialog": {
+    "title": "Supprimer la chaîne",
+    "confirm": "Voulez-vous vraiment supprimer {{name}} ? Les vidéos seront retirées du feed mais resteront dans les playlists."
   },
   "categoriesTab": {
     "comingSoon": "Bientôt disponible."
@@ -215,6 +233,10 @@
     "externalVideoAdded": "{{title}} ajouté dans {{playlistName}}",
     "videoHidden": "Vidéo masquée",
     "channelAdded": "La chaîne {{name}} a été ajoutée",
+    "channelUpdated": "Chaîne {{name}} mise à jour",
+    "channelDeleted": "Chaîne {{name}} supprimée",
+    "channelMuted": "Chaîne {{name}} désactivée",
+    "channelUnmuted": "Chaîne {{name}} réactivée",
     "feedRefreshed": "Les abonnements ont été rafraîchis",
     "movedToFirst": "Vidéo déplacée en premier",
     "movedToLast": "Vidéo déplacée en dernier",

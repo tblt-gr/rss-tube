@@ -95,6 +95,10 @@ export class ChannelsService {
 
   async remove(id: number): Promise<void> {
     await this.findOne(id)
+    await this.prisma.video.updateMany({
+      where: { channelId: id },
+      data: { isHidden: true, channelId: null },
+    })
     await this.prisma.channel.delete({ where: { id } })
   }
 
@@ -102,6 +106,7 @@ export class ChannelsService {
     id: number
     name: string
     rssUrl: string
+    avatarUrl: string | null
     categoryId: number | null
     muted: boolean
     filterShorts: boolean
@@ -113,6 +118,7 @@ export class ChannelsService {
       id: channel.id,
       name: channel.name,
       rssUrl: channel.rssUrl,
+      avatarUrl: channel.avatarUrl,
       categoryId: channel.categoryId,
       muted: channel.muted,
       filterShorts: channel.filterShorts,
