@@ -105,14 +105,27 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
                   <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
                 )}
 
-                <button
-                  className={styles.playButton}
-                  onClick={() => play(video)}
-                  aria-label={t('player.playQueueVideo', { title: video.title })}
-                >
-                  <span className={styles.videoTitle}>{video.title}</span>
-                  <span className={styles.channelName}>{video.channelName}</span>
-                </button>
+                <div className={styles.videoInfo}>
+                  <button
+                    className={styles.playButton}
+                    onClick={() => play(video)}
+                    aria-label={t('player.playQueueVideo', { title: video.title })}
+                  >
+                    <span className={styles.videoTitle}>{video.title}</span>
+                  </button>
+                  {video.channelYoutubeUrl ? (
+                    <a
+                      className={styles.channelName}
+                      href={video.channelYoutubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {video.channelName}
+                    </a>
+                  ) : (
+                    <span className={styles.channelName}>{video.channelName}</span>
+                  )}
+                </div>
 
                 <button
                   className={styles.menuButton}
