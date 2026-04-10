@@ -14,7 +14,23 @@ export const ChannelSchema = z.object({
 })
 
 export const CreateChannelSchema = z.object({
-  rssUrl: z.string().url(),
+  rssUrl: z
+    .string()
+    .url()
+    .refine(
+      (url) => {
+        const parsed = new URL(url)
+        const isHttps = parsed.protocol === 'https:'
+        const isYouTube =
+          parsed.hostname === 'youtube.com' ||
+          parsed.hostname === 'www.youtube.com' ||
+          parsed.hostname === 'youtu.be'
+        return isHttps && isYouTube
+      },
+      {
+        message: 'rssUrl must be an HTTPS URL from YouTube domains',
+      }
+    ),
   categoryId: z.number().int().positive().optional(),
 })
 
