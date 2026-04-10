@@ -21,11 +21,11 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !isPending) onClose()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [onClose, isPending])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,6 +41,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
           push(t('toast.channelUpdated', { name: data.name }))
           onClose()
         },
+        onError: () => push(t('common.error'), 'error'),
       },
     )
   }
