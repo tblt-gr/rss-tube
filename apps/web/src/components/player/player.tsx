@@ -313,7 +313,10 @@ export function Player() {
                 setSeekTo(seekTo)
                 setGetCurrentTime(getCurrentTime)
               }}
-              onMaxRetriesReached={() => setVideoError(true)}
+              onMaxRetriesReached={() => {
+                if (currentPosition < queue.length - 1) playNext()
+                else setVideoError(true)
+              }}
             />
           {videoError && (
             <div className={styles.videoErrorOverlay} role="alert">
