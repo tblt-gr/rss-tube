@@ -322,6 +322,8 @@ export class PlaylistsService implements OnModuleInit {
           youtubeId,
           channelId: null,
           channelName: metadata.authorName,
+          channelAvatarUrl: metadata.channelAvatarUrl,
+          channelYoutubeUrl: metadata.channelYoutubeUrl,
           title: metadata.title,
           description: metadata.description,
           thumbnailUrl: metadata.thumbnailUrl,
@@ -396,6 +398,8 @@ export class PlaylistsService implements OnModuleInit {
     publishedAt: Date
     authorName: string
     channelYoutubeId: string
+    channelYoutubeUrl: string | null
+    channelAvatarUrl: string | null
   }> {
     // 1. YouTube Data API v3 (primary, if API key is configured)
     const apiKey = this.configService.get<string>('GOOGLE_API_KEY')
@@ -429,6 +433,17 @@ export class PlaylistsService implements OnModuleInit {
           snippet.thumbnails.high?.url ??
           `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
 
+        let channelAvatarUrl: string | null = null
+        try {
+          const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?id=${snippet.channelId}&part=snippet&key=${apiKey}`
+          const chRes = await axios.get<{
+            items: Array<{ snippet: { thumbnails: { default?: { url: string } } } }>
+          }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' })
+          channelAvatarUrl = chRes.data.items?.[0]?.snippet?.thumbnails?.default?.url ?? null
+        } catch (err) {
+          this.logger.warn(`Failed to fetch channel avatar for ${snippet.channelId}: ${err}`)
+        }
+
         return {
           title: snippet.title,
           description: snippet.description || null,
@@ -436,6 +451,8 @@ export class PlaylistsService implements OnModuleInit {
           publishedAt: new Date(snippet.publishedAt),
           authorName: snippet.channelTitle,
           channelYoutubeId: snippet.channelId,
+          channelYoutubeUrl: `https://www.youtube.com/channel/${snippet.channelId}`,
+          channelAvatarUrl,
         }
       } catch (err) {
         this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
@@ -476,6 +493,8 @@ export class PlaylistsService implements OnModuleInit {
           publishedAt: new Date(published),
           authorName,
           channelYoutubeId,
+          channelYoutubeUrl: channelYoutubeId ? `https://www.youtube.com/channel/${channelYoutubeId}` : null,
+          channelAvatarUrl: null,
         }
       }
     } catch (err) {
@@ -501,6 +520,8 @@ export class PlaylistsService implements OnModuleInit {
         publishedAt: new Date(),
         authorName: response.data.author_name,
         channelYoutubeId,
+        channelYoutubeUrl: channelYoutubeId ? `https://www.youtube.com/channel/${channelYoutubeId}` : null,
+        channelAvatarUrl: null,
       }
     } catch (err) {
       this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
@@ -544,6 +565,8 @@ export class PlaylistsService implements OnModuleInit {
         youtubeId: string
         channelId: number | null
         channelName: string
+        channelAvatarUrl: string | null
+        channelYoutubeUrl: string | null
         title: string
         description: string | null
         thumbnailUrl: string | null
@@ -583,6 +606,8 @@ export class PlaylistsService implements OnModuleInit {
     youtubeId: string
     channelId: number | null
     channelName: string
+    channelAvatarUrl: string | null
+    channelYoutubeUrl: string | null
     title: string
     description: string | null
     thumbnailUrl: string | null
@@ -602,8 +627,8 @@ export class PlaylistsService implements OnModuleInit {
       youtubeId: video.youtubeId,
       channelId: video.channelId,
       channelName: video.channel?.name ?? video.channelName,
-      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? ''),
-      channelAvatarUrl: video.channel?.avatarUrl ?? null,
+      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? '') ?? video.channelYoutubeUrl,
+      channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
       title: video.title,
       description: video.description,
       thumbnailUrl: video.thumbnailUrl,

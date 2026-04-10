@@ -75,6 +75,8 @@ export class VideosService {
       youtubeId: string
       channelId: number | null
       channelName: string
+      channelAvatarUrl: string | null
+      channelYoutubeUrl: string | null
       title: string
       description: string | null
       thumbnailUrl: string | null
@@ -95,8 +97,8 @@ export class VideosService {
       youtubeId: video.youtubeId,
       channelId: video.channelId,
       channelName: video.channel?.name ?? video.channelName,
-      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? ''),
-      channelAvatarUrl: video.channel?.avatarUrl ?? null,
+      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? '') ?? video.channelYoutubeUrl,
+      channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
       title: video.title,
       description: video.description,
       thumbnailUrl: video.thumbnailUrl,
