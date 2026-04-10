@@ -139,7 +139,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
         {(isLoadingChannels || channelsError) && <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />}
         {!channelsError && visibleChannels.map((channel: Channel) => (
           <button key={channel.id} className={styles.listItem}>
-            {channel.avatarUrl ? (
+            {channel.avatarUrl?.startsWith('https://') ? (
               <img
                 src={channel.avatarUrl}
                 alt={channel.name}

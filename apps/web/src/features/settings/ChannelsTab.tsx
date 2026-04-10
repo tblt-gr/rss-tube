@@ -53,7 +53,7 @@ export function ChannelsTab() {
         {channels.map((channel) => (
           <li key={channel.id} className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}>
             <span className={styles.avatar} aria-hidden>
-              {channel.avatarUrl ? (
+              {channel.avatarUrl?.startsWith('https://') ? (
                 <img
                   src={channel.avatarUrl}
                   alt={channel.name}
