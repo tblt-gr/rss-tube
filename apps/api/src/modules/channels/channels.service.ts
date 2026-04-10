@@ -95,11 +95,13 @@ export class ChannelsService {
 
   async remove(id: number): Promise<void> {
     await this.findOne(id)
-    await this.prisma.video.updateMany({
-      where: { channelId: id },
-      data: { isHidden: true, channelId: null },
-    })
-    await this.prisma.channel.delete({ where: { id } })
+    await this.prisma.$transaction([
+      this.prisma.video.updateMany({
+        where: { channelId: id },
+        data: { isHidden: true, channelId: null },
+      }),
+      this.prisma.channel.delete({ where: { id } }),
+    ])
   }
 
   private toDto(channel: {
