@@ -75,6 +75,7 @@ export function Player() {
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
+  const [videoError, setVideoError] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
   const push = useToastStore((s) => s.push)
@@ -238,6 +239,10 @@ export function Player() {
     [currentVideo?.description],
   )
 
+  useEffect(() => {
+    setVideoError(false)
+  }, [currentVideo?.id])
+
   const [isEntering, setIsEntering] = useState(true)
   useEffect(() => {
     const id = requestAnimationFrame(() => setIsEntering(false))
@@ -298,17 +303,34 @@ export function Player() {
        */}
       <div className={styles.videoSection}>
         <div className={styles.videoWrapper}>
-          <YouTubeEmbed
-            videoId={currentVideo.youtubeId}
-            playbackRate={playbackRate}
-            onEnd={playNext}
-            onStateChange={handleStateChange}
-            onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
-              setTogglePlayback(togglePlayPause)
-              setSeekTo(seekTo)
-              setGetCurrentTime(getCurrentTime)
-            }}
-          />
+            <YouTubeEmbed
+              videoId={currentVideo.youtubeId}
+              playbackRate={playbackRate}
+              onEnd={playNext}
+              onStateChange={handleStateChange}
+              onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
+                setTogglePlayback(togglePlayPause)
+                setSeekTo(seekTo)
+                setGetCurrentTime(getCurrentTime)
+              }}
+              onMaxRetriesReached={() => {
+                if (currentPosition < queue.length - 1) playNext()
+                else setVideoError(true)
+              }}
+            />
+          {videoError && (
+            <div className={styles.videoErrorOverlay} role="alert">
+              <p>{t('player.videoError')}</p>
+              <a
+                href={`https://www.youtube.com/watch?v=${currentVideo.youtubeId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.youtubeLink}
+              >
+                {t('player.openOnYoutube')}
+              </a>
+            </div>
+          )}
           {currentPosition > 0 && (
             <button
               className={styles.prevButton}

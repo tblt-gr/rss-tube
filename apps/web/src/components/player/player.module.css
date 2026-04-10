@@ -164,7 +164,7 @@
   color: var(--text-primary);
   opacity: 0;
   transition: opacity var(--transition-hover);
-  z-index: 1;
+  z-index: 3;
 }
 
 /* Only show expand button in mini mode */
@@ -185,7 +185,7 @@
   color: var(--text-primary);
   opacity: 0;
   transition: opacity var(--transition-hover);
-  z-index: 1;
+  z-index: 3;
 }
 
 .container[data-state='mini'] .minimizeButton {
@@ -218,7 +218,7 @@
   color: var(--text-primary);
   opacity: 0;
   transition: opacity var(--transition-hover);
-  z-index: 1;
+  z-index: 3;
 }
 
 .container[data-state='fullscreen'] .closeButton {
@@ -250,6 +250,7 @@
   padding: var(--spacing-sm) var(--spacing-md);
   gap: var(--spacing-sm);
   background: var(--bg-secondary);
+  height: 76px;
 }
 
 .miniTitle {
@@ -380,6 +381,40 @@
 /* =========================================================
    Side column
    ========================================================= */
+
+/* =========================================================
+   Video error overlay
+   ========================================================= */
+.videoErrorOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  z-index: 2;
+  color: var(--text-primary);
+  text-align: center;
+  padding: var(--spacing-md);
+}
+
+.youtubeLink {
+  color: var(--accent-red);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.youtubeLink:hover {
+  opacity: 0.85;
+}
+
+.youtubeLink:focus-visible {
+  outline: 2px solid var(--accent-red);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
 
 /* =========================================================
    Close confirmation dialog
