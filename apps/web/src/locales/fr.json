@@ -178,8 +178,8 @@
       "setAsThumbnail": "Définir comme miniature"
     }
   },
-  "settingsDialog": {
-    "title": "Paramètres",
+  "settingsPage": {
+    "ariaLabel": "Navigation des paramètres",
     "tabChannels": "Chaînes et filtres",
     "tabCategories": "Catégories",
     "tabConfig": "Configuration"
