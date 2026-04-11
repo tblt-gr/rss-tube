@@ -10,12 +10,14 @@ function createMockPrisma() {
       update: vi.fn(),
     },
     video: {
-      findUnique: vi.fn(),
-      upsert: vi.fn(),
+      findMany: vi.fn(),
+      createMany: vi.fn(),
+      update: vi.fn(),
     },
     settings: {
       findUnique: vi.fn().mockResolvedValue({ feedPeriodDays: 30 }),
     },
+    $transaction: vi.fn(),
   }
 }
 
@@ -74,7 +76,9 @@ describe('FeedService', () => {
     rss = createMockRss()
     events = createMockEvents()
     prisma.channel.update.mockResolvedValue({})
-    prisma.video.upsert.mockResolvedValue({})
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 0 })
+    prisma.$transaction.mockResolvedValue([])
 
     service = new FeedService(
       prisma as never,
@@ -88,12 +92,13 @@ describe('FeedService', () => {
     const channels = [makeChannel()]
     prisma.channel.findMany.mockResolvedValue(channels)
     rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
-    prisma.video.findUnique.mockResolvedValue(null)
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 1 })
 
     const result = await service.refreshAll()
 
     expect(result.newVideos).toBe(1)
-    expect(prisma.video.upsert).toHaveBeenCalledOnce()
+    expect(prisma.video.createMany).toHaveBeenCalledOnce()
     expect(events.emitRefreshProgress).toHaveBeenCalledWith(1, 1)
     expect(events.emitRefreshComplete).toHaveBeenCalledWith(1)
     expect(events.emitNewVideosAvailable).toHaveBeenCalledWith(1)
@@ -103,12 +108,13 @@ describe('FeedService', () => {
     const channels = [makeChannel()]
     prisma.channel.findMany.mockResolvedValue(channels)
     rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
-    prisma.video.findUnique.mockResolvedValue({ id: 42 })
+    prisma.video.findMany.mockResolvedValue([{ youtubeId: 'vid123' }])
+    prisma.video.createMany.mockResolvedValue({ count: 0 })
 
     const result = await service.refreshAll()
 
     expect(result.newVideos).toBe(0)
-    expect(prisma.video.upsert).toHaveBeenCalled()
+    expect(prisma.$transaction).toHaveBeenCalled()
   })
 
   it('should skip videos older than the configured period', async () => {
@@ -122,7 +128,7 @@ describe('FeedService', () => {
     const result = await service.refreshAll()
 
     expect(result.newVideos).toBe(0)
-    expect(prisma.video.findUnique).not.toHaveBeenCalled()
+    expect(prisma.video.findMany).not.toHaveBeenCalled()
   })
 
   it('should skip if refresh is already in progress', async () => {
@@ -148,7 +154,8 @@ describe('FeedService', () => {
     rss.fetchChannelVideos
       .mockRejectedValueOnce(new Error('Network error'))
       .mockResolvedValueOnce([makeEntry({ youtubeId: 'new123' })])
-    prisma.video.findUnique.mockResolvedValue(null)
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 1 })
 
     const result = await service.refreshAll()
 
@@ -172,7 +179,8 @@ describe('FeedService', () => {
     const channels = [makeChannel({ lastFetchedAt: oldDate })]
     prisma.channel.findMany.mockResolvedValue(channels)
     rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
-    prisma.video.findUnique.mockResolvedValue(null)
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 1 })
 
     const result = await service.refreshAll()
 
