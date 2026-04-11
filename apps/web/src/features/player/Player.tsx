@@ -292,11 +292,6 @@ export function Player() {
       aria-label={t('player.regionLabel')}
       tabIndex={-1}
     >
-      {/*
-       * videoSection — always rendered, contains the single YouTubeEmbed instance.
-       * In mini mode: fills the upper portion of the mini player.
-       * In fullscreen mode: becomes the main scrollable column (video + metadata below).
-       */}
       <div className={styles.videoSection}>
         <div className={styles.videoWrapper}>
             <YouTubeEmbed
@@ -347,7 +342,6 @@ export function Player() {
           )}
         </div>
 
-        {/* Expand button — overlay top-left, visible on hover in mini mode only */}
         <button
           className={styles.expandButton}
           onClick={handleFullscreen}
@@ -356,7 +350,6 @@ export function Player() {
           <Icon name="fullscreen" aria-hidden />
         </button>
 
-        {/* Minimize button — overlay top-left, visible on hover in fullscreen mode only */}
         <button
           className={styles.minimizeButton}
           onClick={handleMinimize}
@@ -365,16 +358,13 @@ export function Player() {
           <Icon name="minimize" width={48} height={48} aria-hidden />
         </button>
 
-        {/* Close button — overlay top-right, visible on hover in mini mode only */}
         <button className={styles.closeButton} onClick={handleClose} aria-label={t('player.close')}>
           <Icon name="close" aria-hidden />
         </button>
 
-        {/* Fullscreen metadata — shown below video only in fullscreen mode */}
         <div className={styles.videoInfo}>
           <div className={styles.videoTitle}>{currentVideo.title}</div>
           <div className={styles.channelRow}>
-            {/* Gauche : avatar + nom */}
             <div className={styles.channelInfo}>
               <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} />
               {currentVideo.channelYoutubeUrl ? (
@@ -390,7 +380,6 @@ export function Player() {
                 <span className={styles.channelName}>{currentVideo.channelName}</span>
               )}
             </div>
-            {/* Droite : boutons */}
             <div className={styles.channelActions}>
               <button
                 className={styles.iconButton}
@@ -431,7 +420,6 @@ export function Player() {
         </div>
       </div>
 
-      {/* Mini controls bar — visible only in mini mode */}
       <div className={styles.miniControls}>
         <div className={styles.miniTitle}>{currentVideo.title}</div>
         {queue.length > 1 && (
@@ -448,7 +436,6 @@ export function Player() {
         </button>
       </div>
 
-      {/* Side column — visible only in fullscreen mode */}
       <div className={styles.sideColumn}>
         <PlayerSidePanel
           chapters={chapters}

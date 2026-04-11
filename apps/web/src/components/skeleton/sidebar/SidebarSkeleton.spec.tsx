@@ -37,7 +37,6 @@ describe('SidebarSkeleton', () => {
     const { container } = render(<SidebarSkeleton count={1} />)
     const row = container.querySelector('[data-testid="sidebar-skeleton-row"]') as HTMLElement
     expect(row).not.toBeNull()
-    // Row should have a style or class that sets 40px height
     expect(row.className).toMatch(/row/)
   })
 })

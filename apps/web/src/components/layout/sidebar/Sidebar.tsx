@@ -62,7 +62,6 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
       className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}`}
       aria-label={t('sidebar.navAriaLabel')}
     >
-      {/* Abonnements link */}
       <button
         className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
         onClick={() => navigate('/')}
@@ -75,7 +74,6 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
 
       <div className={styles.separator} />
 
-      {/* Bibliotheque */}
       <div className={styles.sectionTitle}>{t('sidebar.librarySectionTitle')}</div>
       <div
         className={!showAllPlaylists ? styles.collapsibleClosed : undefined}
@@ -126,7 +124,6 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
 
       <div className={styles.separator} />
 
-      {/* Abonnements (chaines) */}
       <div className={styles.sectionTitle}>{t('sidebar.subscriptionsSectionTitle')}</div>
       <div
         className={!showAllChannels ? styles.collapsibleClosed : undefined}

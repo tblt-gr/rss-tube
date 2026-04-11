@@ -116,7 +116,6 @@ export class FeedService implements OnModuleInit {
     try {
       this.scheduler.deleteInterval('rss-refresh')
     } catch {
-      // Interval may not exist yet
     }
     const interval = setInterval(
       () => void this.refreshAll(),

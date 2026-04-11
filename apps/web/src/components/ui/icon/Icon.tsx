@@ -99,7 +99,6 @@ const PATHS: Record<IconName, string> = {
 
 interface IconProps {
   name: IconName
-  /** Extra SVG path for composite icons */
   extraPath?: string
   spinning?: boolean
   className?: string

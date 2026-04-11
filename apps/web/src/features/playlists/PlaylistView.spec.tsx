@@ -235,8 +235,6 @@ describe('PlaylistView — Sort', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    // Default order is: Alpha (addedAt Jan), Beta (addedAt Mar), Gamma (addedAt Feb)
-    // After sort "date added newest": Beta (Mar), Gamma (Feb), Alpha (Jan)
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
     await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
@@ -251,7 +249,6 @@ describe('PlaylistView — Sort', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    // After sort "date added oldest": Alpha (Jan), Gamma (Feb), Beta (Mar)
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
     await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }))
@@ -266,8 +263,6 @@ describe('PlaylistView — Sort', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    // publishedAt: Alpha (Mar 2024), Gamma (Feb 2024), Beta (Jan 2024)
-    // Newest first: Alpha, Gamma, Beta
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
     await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }))
@@ -282,7 +277,6 @@ describe('PlaylistView — Sort', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    // Oldest first: Beta (Jan), Gamma (Feb), Alpha (Mar)
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
     await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }))
@@ -399,7 +393,6 @@ describe('PlaylistView — Playback', () => {
     const playAllButton = screen.getByRole('button', { name: 'playlistView.playAllAriaLabel' })
     await user.click(playAllButton)
 
-    // Videos are sorted by position descending: positions 2, 1, 0
     const sortedVideos = [...mockPlaylist.videos]
       .sort((a, b) => b.position - a.position)
       .map((item) => item.video)
@@ -411,8 +404,6 @@ describe('PlaylistView — Playback', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    // Descending order: [position 2 = Gamma, position 1 = Beta, position 0 = Alpha]
-    // playButtons[1] is Beta Video (position 1)
     const sortedVideos = [...mockPlaylist.videos]
       .sort((a, b) => b.position - a.position)
       .map((item) => item.video)

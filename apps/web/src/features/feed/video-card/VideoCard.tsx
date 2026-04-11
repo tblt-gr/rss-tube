@@ -57,7 +57,6 @@ export function VideoCard({
           )}
         </div>
 
-        {/* Hide */}
         <button
           className={`${styles.hoverButton} ${styles.hideButton}`}
           title={t('videoCard.hideTitle')}
@@ -66,7 +65,6 @@ export function VideoCard({
           <Icon name="hide" aria-hidden />
         </button>
 
-        {/* Watch Later */}
         <button
           className={`${styles.hoverButton} ${styles.watchLaterButton}`}
           title={t('videoCard.watchLaterTitle')}
@@ -75,7 +73,6 @@ export function VideoCard({
           <Icon name="watch-later" aria-hidden />
         </button>
 
-        {/* Add to Queue */}
         <button
           className={`${styles.hoverButton} ${styles.addToQueueButton}`}
           title={t('videoCard.addToQueueTitle')}
@@ -88,7 +85,6 @@ export function VideoCard({
 
       <div className={styles.title}>{video.title}</div>
 
-      {/* Three-dot menu */}
       <button
         className={styles.dotButton}
         onClick={(e) => {
