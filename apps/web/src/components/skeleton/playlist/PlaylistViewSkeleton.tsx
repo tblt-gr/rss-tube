@@ -1,0 +1,35 @@
+import { Skeleton } from '../Skeleton'
+import styles from './PlaylistViewSkeleton.module.css'
+
+interface PlaylistViewSkeletonProps {
+  videoCount?: number
+}
+
+export function PlaylistViewSkeleton({ videoCount = 6 }: PlaylistViewSkeletonProps) {
+  return (
+    <div aria-hidden="true" className={styles.layout}>
+      <div className={styles.sidePanel} data-testid="playlist-skeleton-side-panel">
+        <div data-testid="playlist-skeleton-thumbnail" className={styles.thumbnail}>
+          <Skeleton width="100%" height={178} borderRadius="var(--border-radius-xl)" />
+        </div>
+        <div className={styles.sideMeta}>
+          <Skeleton width="70%" height={24} />
+          <Skeleton width="40%" height={12} />
+        </div>
+      </div>
+
+      <div className={styles.content}>
+        {Array.from({ length: videoCount }, (_, i) => (
+          <div key={i} className={styles.videoItem} data-testid="playlist-skeleton-video-item">
+            <Skeleton width={24} height={14} />
+            <Skeleton width={120} height={68} borderRadius="var(--border-radius-sm)" />
+            <div className={styles.videoInfo}>
+              <Skeleton width="80%" height={14} />
+              <Skeleton width="50%" height={12} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

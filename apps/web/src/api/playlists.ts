@@ -8,7 +8,7 @@ import type {
   MoveVideoInPlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
-import { queryKeys } from '@/lib/queryKeys'
+import { queryKeys } from '@/lib/query-keys'
 
 export function usePlaylists() {
   return useQuery({

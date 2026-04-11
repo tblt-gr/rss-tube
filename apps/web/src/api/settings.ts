@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { api } from '@/lib/api'
-import { queryKeys } from '@/lib/queryKeys'
+import { queryKeys } from '@/lib/query-keys'
 
 export function useSettings() {
   return useQuery({

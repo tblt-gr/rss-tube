@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
-import { queryKeys } from '@/lib/queryKeys'
+import { queryKeys } from '@/lib/query-keys'
 
 function buildSearchParams(params: VideoListQuery): string {
   const entries = Object.entries(params).filter(([_, v]) => v !== undefined)

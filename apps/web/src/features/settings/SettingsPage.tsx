@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/ui/icon/Icon'
 import styles from './SettingsPage.module.css'
 
 interface SettingsPageProps {

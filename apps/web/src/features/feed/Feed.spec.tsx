@@ -4,12 +4,12 @@ import { Feed } from './Feed'
 
 const mockPush = vi.fn()
 
-vi.mock('@/stores/toast.store', () => ({
+vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
 }))
 
-vi.mock('@/stores/playerStore', () => ({
+vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (selector: (s: { play: () => void; addToQueue: () => void }) => unknown) =>
     selector({ play: vi.fn(), addToQueue: vi.fn() }),
 }))
