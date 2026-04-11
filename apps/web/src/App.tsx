@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Header } from '@/components/header'
 import { Sidebar } from '@/components/sidebar'
 import { AddChannelDialog } from '@/features/feed/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
 import { CreatePlaylistDialog } from '@/features/playlists/CreatePlaylistDialog'
 import { PlaylistView } from '@/features/playlists/PlaylistView'
-import { SettingsDialog } from '@/features/settings/SettingsDialog'
+import { CategoriesTab } from '@/features/settings/CategoriesTab'
+import { ChannelsTab } from '@/features/settings/ChannelsTab'
+import { ConfigTab } from '@/features/settings/ConfigTab'
+import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/ToastContainer'
 import { Player } from '@/components/player/player'
 import '@/styles/global.css'
@@ -26,7 +29,6 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
   const [showAddPlaylist, setShowAddPlaylist] = useState(false)
-  const [showSettings, setShowSettings] = useState(false)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
 
@@ -35,8 +37,8 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Header onMenuToggle={toggleSidebar} onSettingsOpen={() => setShowSettings(true)} />
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Header onMenuToggle={toggleSidebar} />
         <Sidebar
           isOpen={sidebarOpen}
           onAddChannel={openAddChannel}
@@ -48,10 +50,15 @@ export default function App() {
             path="/playlists/:id"
             element={<PlaylistView sidebarOpen={sidebarOpen} />}
           />
+          <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>
+            <Route index element={<Navigate to="channels" replace />} />
+            <Route path="channels" element={<ChannelsTab />} />
+            <Route path="categories" element={<CategoriesTab />} />
+            <Route path="configurations" element={<ConfigTab />} />
+          </Route>
         </Routes>
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
         {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
-        {showSettings && <SettingsDialog onClose={() => setShowSettings(false)} />}
       </BrowserRouter>
       <Player />
       <ToastContainer />

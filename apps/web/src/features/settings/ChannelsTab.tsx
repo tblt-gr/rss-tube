@@ -1,12 +1,119 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Channel } from '@shared/schemas/channel.schema'
+import { useChannels, useUpdateChannel } from '@/api/channels'
+import { useToastStore } from '@/stores/toast.store'
+import { EditChannelDialog } from './EditChannelDialog'
+import { DeleteChannelDialog } from './DeleteChannelDialog'
 import styles from './ChannelsTab.module.css'
 
 export function ChannelsTab() {
   const { t } = useTranslation()
+  const push = useToastStore((s) => s.push)
+  const { data: channels = [], isLoading } = useChannels()
+  const { mutate: updateChannel } = useUpdateChannel()
+  const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
+  const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
+
+  const handleToggleMute = (channel: Channel) => {
+    const nextMuted = !channel.muted
+    updateChannel(
+      { id: channel.id, muted: nextMuted },
+      {
+        onSuccess: (data) => {
+          push(
+            nextMuted
+              ? t('toast.channelMuted', { name: data.name })
+              : t('toast.channelUnmuted', { name: data.name }),
+          )
+        },
+      },
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <div className={styles.container}>
+        <p className={styles.loading}>{t('common.loading')}</p>
+      </div>
+    )
+  }
+
+  if (channels.length === 0) {
+    return (
+      <div className={styles.container}>
+        <p className={styles.emptyState}>{t('channelsTab.emptyState')}</p>
+      </div>
+    )
+  }
 
   return (
     <div className={styles.container}>
-      <p className={styles.placeholder}>{t('channelsTab.comingSoon')}</p>
+      <ul className={styles.list} role="list">
+        {channels.map((channel) => (
+          <li key={channel.id} className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}>
+            <span className={styles.avatar} aria-hidden>
+              {channel.avatarUrl?.startsWith('https://') ? (
+                <img
+                  src={channel.avatarUrl}
+                  alt={channel.name}
+                  className={styles.avatarImg}
+                />
+              ) : (
+                <span className={styles.avatarInitial}>
+                  {channel.name.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </span>
+            <span className={styles.name}>
+              {channel.name}
+              {channel.muted && (
+                <span className={styles.mutedBadge}>{t('channelsTab.mutedBadge')}</span>
+              )}
+            </span>
+            <span className={styles.actions}>
+              <button
+                type="button"
+                className={styles.actionButton}
+                onClick={() => handleToggleMute(channel)}
+                aria-label={
+                  channel.muted
+                    ? t('channelsTab.unmuteButton')
+                    : t('channelsTab.muteButton')
+                }
+              >
+                {channel.muted ? t('channelsTab.unmuteButton') : t('channelsTab.muteButton')}
+              </button>
+              <button
+                type="button"
+                className={styles.actionButton}
+                onClick={() => setEditingChannel(channel)}
+                aria-label={t('channelsTab.editButton')}
+              >
+                {t('channelsTab.editButton')}
+              </button>
+              <button
+                type="button"
+                className={`${styles.actionButton} ${styles.deleteButton}`}
+                onClick={() => setDeletingChannel(channel)}
+                aria-label={t('channelsTab.deleteButton')}
+              >
+                {t('channelsTab.deleteButton')}
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {editingChannel && (
+        <EditChannelDialog channel={editingChannel} onClose={() => setEditingChannel(null)} />
+      )}
+      {deletingChannel && (
+        <DeleteChannelDialog
+          channel={deletingChannel}
+          onClose={() => setDeletingChannel(null)}
+        />
+      )}
     </div>
   )
 }

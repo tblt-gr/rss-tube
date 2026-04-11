@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCreateChannel } from '@/api/channels'
 import { useAddExternalVideoToPlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { useToastStore } from '@/stores/toast.store'
@@ -20,7 +21,9 @@ export function AddExternalVideoDialog({
   const { t } = useTranslation()
   const [input, setInput] = useState('')
   const [preview, setPreview] = useState<PlaylistVideoResponse | null>(null)
+  const [subscribeChecked, setSubscribeChecked] = useState(false)
   const { mutate, isPending, error } = useAddExternalVideoToPlaylist()
+  const { mutate: createChannel } = useCreateChannel()
   const push = useToastStore((s) => s.push)
   const dialogRef = useFocusTrap()
 
@@ -48,6 +51,29 @@ export function AddExternalVideoDialog({
           )
           setPreview(data)
           setInput('')
+
+          if (subscribeChecked && data.video.channelYoutubeUrl) {
+            const channelId = data.video.channelYoutubeUrl.split('/channel/')[1]
+            if (!channelId) {
+              push(t('addExternalVideoDialog.subscribeError', { error: 'invalid URL' }), 'error')
+              return
+            }
+            const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`
+            createChannel(
+              { rssUrl },
+              {
+                onSuccess: (channel) => {
+                  push(t('addExternalVideoDialog.subscribeSuccess', { channelName: channel.name }))
+                },
+                onError: (err) => {
+                  push(
+                    t('addExternalVideoDialog.subscribeError', { error: err.message }),
+                    'error',
+                  )
+                },
+              },
+            )
+          }
         },
       },
     )
@@ -80,6 +106,16 @@ export function AddExternalVideoDialog({
         <div className={styles.hint}>
           {t('addExternalVideoDialog.hint')}
         </div>
+
+        <label className={styles.checkboxLabel} htmlFor="subscribe-checkbox">
+          <input
+            id="subscribe-checkbox"
+            type="checkbox"
+            checked={subscribeChecked}
+            onChange={(e) => setSubscribeChecked(e.target.checked)}
+          />
+          {t('addExternalVideoDialog.subscribeCheckbox')}
+        </label>
 
         {error && <div className={styles.error}>{error.message}</div>}
 

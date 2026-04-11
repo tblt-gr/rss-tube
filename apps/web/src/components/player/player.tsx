@@ -21,17 +21,13 @@ import { PlayerSidePanel } from './PlayerSidePanel'
 import { AddMarkerDialog } from './AddMarkerDialog'
 import styles from './player.module.css'
 
-const AVATAR_COLORS = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#f57c00']
-
-function ChannelAvatar({ name }: { name: string }) {
+function ChannelAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
   const initial = name.charAt(0).toUpperCase()
-  const colorIndex = name.charCodeAt(0) % AVATAR_COLORS.length
+  if (avatarUrl?.startsWith('https://')) {
+    return <img src={avatarUrl} alt={name} className={styles.channelAvatar} aria-hidden="true" />
+  }
   return (
-    <div
-      className={styles.channelAvatar}
-      style={{ background: AVATAR_COLORS[colorIndex] }}
-      aria-hidden="true"
-    >
+    <div className={styles.channelAvatar} aria-hidden="true">
       {initial}
     </div>
   )
@@ -380,7 +376,7 @@ export function Player() {
           <div className={styles.channelRow}>
             {/* Gauche : avatar + nom */}
             <div className={styles.channelInfo}>
-              <ChannelAvatar name={currentVideo.channelName} />
+              <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} />
               {currentVideo.channelYoutubeUrl ? (
                 <a
                   className={styles.channelName}

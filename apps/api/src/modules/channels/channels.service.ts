@@ -57,6 +57,7 @@ export class ChannelsService {
         create: {
           youtubeId: entry.youtubeId,
           channelId: channel.id,
+          channelName: channel.name,
           title: entry.title,
           description: entry.description,
           thumbnailUrl: entry.thumbnailUrl,
@@ -95,13 +96,20 @@ export class ChannelsService {
 
   async remove(id: number): Promise<void> {
     await this.findOne(id)
-    await this.prisma.channel.delete({ where: { id } })
+    await this.prisma.$transaction([
+      this.prisma.video.updateMany({
+        where: { channelId: id },
+        data: { isHidden: true, channelId: null },
+      }),
+      this.prisma.channel.delete({ where: { id } }),
+    ])
   }
 
   private toDto(channel: {
     id: number
     name: string
     rssUrl: string
+    avatarUrl: string | null
     categoryId: number | null
     muted: boolean
     filterShorts: boolean
@@ -113,6 +121,7 @@ export class ChannelsService {
       id: channel.id,
       name: channel.name,
       rssUrl: channel.rssUrl,
+      avatarUrl: channel.avatarUrl,
       categoryId: channel.categoryId,
       muted: channel.muted,
       filterShorts: channel.filterShorts,

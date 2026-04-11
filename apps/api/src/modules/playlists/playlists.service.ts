@@ -85,7 +85,7 @@ export class PlaylistsService implements OnModuleInit {
           orderBy: { position: 'asc' },
           include: {
             video: {
-              include: { channel: { select: { name: true, rssUrl: true } } },
+              include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
             },
           },
         },
@@ -143,7 +143,7 @@ export class PlaylistsService implements OnModuleInit {
 
     const video = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { name: true, rssUrl: true } } },
+      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
     })
     if (!video) {
       throw new NotFoundException(`Video with id ${videoId} not found`)
@@ -311,43 +311,37 @@ export class PlaylistsService implements OnModuleInit {
     // Check if the video already exists in the DB
     let video = await this.prisma.video.findUnique({
       where: { youtubeId },
-      include: { channel: { select: { name: true, rssUrl: true } } },
+      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
     })
 
     if (!video) {
-      // Fetch metadata from YouTube oEmbed + RSS
       const metadata = await this.fetchVideoMetadata(youtubeId)
-
-      // Find or create a placeholder channel for external videos
-      const channelRssUrl = metadata.channelYoutubeId
-        ? `https://www.youtube.com/feeds/videos.xml?channel_id=${metadata.channelYoutubeId}`
-        : `external:video:${youtubeId}`
-
-      let channel = await this.prisma.channel.findFirst({
-        where: { rssUrl: channelRssUrl },
-      })
-
-      if (!channel) {
-        channel = await this.prisma.channel.create({
-          data: {
-            name: metadata.authorName,
-            rssUrl: channelRssUrl,
-            muted: true,
-          },
-        })
-      }
 
       video = await this.prisma.video.create({
         data: {
           youtubeId,
-          channelId: channel.id,
+          channelId: null,
+          channelName: metadata.authorName,
+          channelAvatarUrl: metadata.channelAvatarUrl,
+          channelYoutubeUrl: metadata.channelYoutubeUrl,
           title: metadata.title,
           description: metadata.description,
           thumbnailUrl: metadata.thumbnailUrl,
           publishedAt: metadata.publishedAt,
           isHidden: true,
         },
-        include: { channel: { select: { name: true, rssUrl: true } } },
+        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      })
+    } else if (!video.channelYoutubeUrl) {
+      // Backfill channel URL and avatar for videos added before these fields existed
+      const metadata = await this.fetchVideoMetadata(youtubeId)
+      video = await this.prisma.video.update({
+        where: { youtubeId },
+        data: {
+          channelYoutubeUrl: metadata.channelYoutubeUrl,
+          channelAvatarUrl: metadata.channelAvatarUrl,
+        },
+        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
       })
     }
 
@@ -415,6 +409,8 @@ export class PlaylistsService implements OnModuleInit {
     publishedAt: Date
     authorName: string
     channelYoutubeId: string
+    channelYoutubeUrl: string | null
+    channelAvatarUrl: string | null
   }> {
     // 1. YouTube Data API v3 (primary, if API key is configured)
     const apiKey = this.configService.get<string>('GOOGLE_API_KEY')
@@ -448,6 +444,17 @@ export class PlaylistsService implements OnModuleInit {
           snippet.thumbnails.high?.url ??
           `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
 
+        let channelAvatarUrl: string | null = null
+        try {
+          const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?id=${snippet.channelId}&part=snippet&key=${apiKey}`
+          const chRes = await axios.get<{
+            items: Array<{ snippet: { thumbnails: { default?: { url: string } } } }>
+          }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' })
+          channelAvatarUrl = chRes.data.items?.[0]?.snippet?.thumbnails?.default?.url ?? null
+        } catch (err) {
+          this.logger.warn(`Failed to fetch channel avatar for ${snippet.channelId}: ${err}`)
+        }
+
         return {
           title: snippet.title,
           description: snippet.description || null,
@@ -455,6 +462,8 @@ export class PlaylistsService implements OnModuleInit {
           publishedAt: new Date(snippet.publishedAt),
           authorName: snippet.channelTitle,
           channelYoutubeId: snippet.channelId,
+          channelYoutubeUrl: `https://www.youtube.com/channel/${snippet.channelId}`,
+          channelAvatarUrl,
         }
       } catch (err) {
         this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
@@ -488,6 +497,14 @@ export class PlaylistsService implements OnModuleInit {
         const mediaGroup = entry['media:group'] as Record<string, unknown> | undefined
         const description = (mediaGroup?.['media:description'] as string) || null
 
+        let channelAvatarUrl: string | null = null
+        if (channelYoutubeId) {
+          const meta = await this.resolveChannelMeta(
+            `https://www.youtube.com/channel/${channelYoutubeId}`,
+          )
+          channelAvatarUrl = meta.avatarUrl
+        }
+
         return {
           title,
           description,
@@ -495,6 +512,10 @@ export class PlaylistsService implements OnModuleInit {
           publishedAt: new Date(published),
           authorName,
           channelYoutubeId,
+          channelYoutubeUrl: channelYoutubeId
+            ? `https://www.youtube.com/channel/${channelYoutubeId}`
+            : null,
+          channelAvatarUrl,
         }
       }
     } catch (err) {
@@ -510,8 +531,22 @@ export class PlaylistsService implements OnModuleInit {
         author_url: string
       }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 })
 
+      let channelYoutubeId = ''
+      let channelYoutubeUrl: string | null = null
+      let channelAvatarUrl: string | null = null
+
       const channelMatch = response.data.author_url?.match(/\/channel\/(UC[\w-]+)/)
-      const channelYoutubeId = channelMatch ? channelMatch[1] : ''
+      if (channelMatch) {
+        channelYoutubeId = channelMatch[1]
+        channelYoutubeUrl = `https://www.youtube.com/channel/${channelYoutubeId}`
+      } else if (response.data.author_url) {
+        const meta = await this.resolveChannelMeta(response.data.author_url)
+        if (meta.channelId) {
+          channelYoutubeId = meta.channelId
+          channelYoutubeUrl = `https://www.youtube.com/channel/${meta.channelId}`
+        }
+        channelAvatarUrl = meta.avatarUrl
+      }
 
       return {
         title: response.data.title,
@@ -520,6 +555,8 @@ export class PlaylistsService implements OnModuleInit {
         publishedAt: new Date(),
         authorName: response.data.author_name,
         channelYoutubeId,
+        channelYoutubeUrl,
+        channelAvatarUrl,
       }
     } catch (err) {
       this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
@@ -561,7 +598,10 @@ export class PlaylistsService implements OnModuleInit {
       video: {
         id: number
         youtubeId: string
-        channelId: number
+        channelId: number | null
+        channelName: string
+        channelAvatarUrl: string | null
+        channelYoutubeUrl: string | null
         title: string
         description: string | null
         thumbnailUrl: string | null
@@ -574,7 +614,7 @@ export class PlaylistsService implements OnModuleInit {
         watchedAt: Date | null
         savedPosition: number | null
         createdAt: Date
-        channel: { name: string; rssUrl: string }
+        channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
       }
     }[]
   }): PlaylistWithVideos {
@@ -599,7 +639,10 @@ export class PlaylistsService implements OnModuleInit {
   private videoToDto(video: {
     id: number
     youtubeId: string
-    channelId: number
+    channelId: number | null
+    channelName: string
+    channelAvatarUrl: string | null
+    channelYoutubeUrl: string | null
     title: string
     description: string | null
     thumbnailUrl: string | null
@@ -612,14 +655,15 @@ export class PlaylistsService implements OnModuleInit {
     watchedAt: Date | null
     savedPosition: number | null
     createdAt: Date
-    channel: { name: string; rssUrl: string }
+    channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
   }): Video {
     return {
       id: video.id,
       youtubeId: video.youtubeId,
       channelId: video.channelId,
-      channelName: video.channel.name,
-      channelYoutubeUrl: this.extractChannelUrl(video.channel.rssUrl),
+      channelName: video.channel?.name ?? video.channelName,
+      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? '') ?? video.channelYoutubeUrl,
+      channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
       title: video.title,
       description: video.description,
       thumbnailUrl: video.thumbnailUrl,
@@ -642,6 +686,32 @@ export class PlaylistsService implements OnModuleInit {
       return channelId ? `https://www.youtube.com/channel/${channelId}` : null
     } catch {
       return null
+    }
+  }
+
+  private async resolveChannelMeta(
+    channelPageUrl: string,
+  ): Promise<{ channelId: string | null; avatarUrl: string | null }> {
+    try {
+      const response = await axios.get<string>(channelPageUrl, {
+        timeout: 10_000,
+        maxRedirects: 3,
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'text/html',
+        },
+      })
+      const html = response.data
+      const canonicalMatch = html.match(
+        /<link[^>]+rel="canonical"[^>]+href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]+)"/,
+      )
+      const channelId = canonicalMatch?.[1] ?? null
+      const avatarMatch = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)
+      const avatarUrl = avatarMatch?.[1] ?? null
+      return { channelId, avatarUrl }
+    } catch {
+      return { channelId: null, avatarUrl: null }
     }
   }
 }

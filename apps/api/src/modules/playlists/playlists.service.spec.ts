@@ -66,7 +66,11 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     watchedAt: null,
     savedPosition: null,
     createdAt: new Date('2024-01-15'),
-    channel: { name: 'Test Channel', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest' },
+    channelName: 'Test Channel',
+    channelYoutubeUrl: 'https://www.youtube.com/channel/UCtest',
+    channelAvatarUrl: null,
+    channel: { name: 'Test Channel', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest', avatarUrl: null },
+    viewCount: null,
     ...overrides,
   }
 }
@@ -530,13 +534,11 @@ describe('PlaylistsService', () => {
       </feed>`
     }
 
-    it('should create channel and video then add to playlist when video not in DB', async () => {
+    it('should create video without placeholder channel when video not in DB', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       mockedAxios.get = vi.fn().mockResolvedValue({ data: makeRssXml() })
-      prisma.channel.findFirst.mockResolvedValue(null)
-      prisma.channel.create.mockResolvedValue({ id: 5, name: 'Test Author', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123' })
-      prisma.video.create.mockResolvedValue(makeVideo({ youtubeId, isHidden: true, channel: { name: 'Test Author', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123' } }))
+      prisma.video.create.mockResolvedValue(makeVideo({ youtubeId, isHidden: true, channelId: null, channelName: 'Test Author' }))
       prisma.playlistItem.findUnique.mockResolvedValue(null)
       prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
       prisma.playlistItem.create.mockResolvedValue({
@@ -549,9 +551,15 @@ describe('PlaylistsService', () => {
 
       const result = await service.addExternalVideo(1, youtubeUrl)
 
-      expect(prisma.channel.create).toHaveBeenCalled()
       expect(prisma.video.create).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ youtubeId, isHidden: true }) }),
+        expect.objectContaining({
+          data: expect.objectContaining({
+            youtubeId,
+            channelId: null,
+            channelName: 'Test Author',
+            isHidden: true,
+          }),
+        }),
       )
       expect(result.playlistItem.position).toBe(0)
     })

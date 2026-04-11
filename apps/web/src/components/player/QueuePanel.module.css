@@ -84,13 +84,16 @@
   flex-shrink: 0;
 }
 
-.playButton {
+.videoInfo {
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
   height: 100%;
   padding: 0 8px;
+}
+
+.playButton {
   text-align: left;
 }
 

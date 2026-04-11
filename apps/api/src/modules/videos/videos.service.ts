@@ -40,7 +40,7 @@ export class VideosService {
         orderBy: { publishedAt: 'desc' },
         skip: (query.page - 1) * query.limit,
         take: query.limit,
-        include: { channel: { select: { name: true, rssUrl: true } } },
+        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
       }),
       this.prisma.video.count({ where }),
     ])
@@ -63,7 +63,7 @@ export class VideosService {
     const updated = await this.prisma.video.update({
       where: { id },
       data: { isHidden },
-      include: { channel: { select: { name: true, rssUrl: true } } },
+      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
     })
 
     return this.toDto(updated)
@@ -73,7 +73,10 @@ export class VideosService {
     video: {
       id: number
       youtubeId: string
-      channelId: number
+      channelId: number | null
+      channelName: string
+      channelAvatarUrl: string | null
+      channelYoutubeUrl: string | null
       title: string
       description: string | null
       thumbnailUrl: string | null
@@ -86,15 +89,16 @@ export class VideosService {
       watchedAt: Date | null
       savedPosition: number | null
       createdAt: Date
-      channel: { name: string; rssUrl: string }
+      channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
     },
   ): Video {
     return {
       id: video.id,
       youtubeId: video.youtubeId,
       channelId: video.channelId,
-      channelName: video.channel.name,
-      channelYoutubeUrl: this.extractChannelUrl(video.channel.rssUrl),
+      channelName: video.channel?.name ?? video.channelName,
+      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? '') ?? video.channelYoutubeUrl,
+      channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
       title: video.title,
       description: video.description,
       thumbnailUrl: video.thumbnailUrl,

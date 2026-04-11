@@ -9,6 +9,7 @@ const makeVideo = (id: number): Video => ({
   channelId: 1,
   channelName: 'Channel',
   channelYoutubeUrl: null,
+  channelAvatarUrl: null,
   title: `Video ${id}`,
   description: null,
   thumbnailUrl: null,

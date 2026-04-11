@@ -17,18 +17,19 @@ model Category {
 }
 
 model Channel {
-  id           Int       @id @default(autoincrement())
-  name         String    @db.VarChar(255)
-  rssUrl       String    @unique @map("rss_url") @db.VarChar(500)
-  categoryId   Int?      @map("category_id")
-  muted        Boolean   @default(false)
-  filterShorts Boolean   @default(false) @map("filter_shorts")
-  filterLive   Boolean   @default(false) @map("filter_live")
+  id            Int       @id @default(autoincrement())
+  name          String    @db.VarChar(255)
+  rssUrl        String    @unique @map("rss_url") @db.VarChar(500)
+  avatarUrl     String?   @map("avatar_url") @db.VarChar(500)
+  categoryId    Int?      @map("category_id")
+  muted         Boolean   @default(false)
+  filterShorts  Boolean   @default(false) @map("filter_shorts")
+  filterLive    Boolean   @default(false) @map("filter_live")
   lastFetchedAt DateTime? @map("last_fetched_at")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
   category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  videos       Video[]
+  videos        Video[]
 
   @@map("channels")
 }
@@ -36,7 +37,10 @@ model Channel {
 model Video {
   id            Int            @id @default(autoincrement())
   youtubeId     String         @unique @map("youtube_id") @db.VarChar(20)
-  channelId     Int            @map("channel_id")
+  channelId        Int?    @map("channel_id")
+  channelName      String  @default("") @map("channel_name") @db.VarChar(255)
+  channelAvatarUrl String? @map("channel_avatar_url") @db.VarChar(500)
+  channelYoutubeUrl String? @map("channel_youtube_url") @db.VarChar(500)
   title         String         @db.VarChar(500)
   description   String?        @db.Text
   thumbnailUrl  String?        @map("thumbnail_url") @db.VarChar(500)
@@ -49,7 +53,7 @@ model Video {
   watchedAt     DateTime?      @map("watched_at")
   savedPosition Int?           @map("saved_position")
   createdAt     DateTime       @default(now()) @map("created_at")
-  channel       Channel        @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  channel       Channel?       @relation(fields: [channelId], references: [id], onDelete: SetNull)
   playlistItems PlaylistItem[]
   markers       Marker[]
 
