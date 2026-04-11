@@ -4,7 +4,7 @@ import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/ui/Icon'
 import { usePlayerStore } from '@/stores/player-store'
-import { Equalizer } from '@/components/player/Equalizer'
+import { Equalizer } from '@/features/player/Equalizer'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
