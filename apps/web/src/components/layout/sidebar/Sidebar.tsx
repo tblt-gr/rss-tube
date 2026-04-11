@@ -6,7 +6,7 @@ import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast-store'
 import { SidebarSkeleton } from '../../skeleton/sidebar/SidebarSkeleton'
-import { Icon } from '../../ui/Icon'
+import { Icon } from '../../ui/icon/Icon'
 import styles from './Sidebar.module.css'
 
 const INITIAL_VISIBLE_CHANNELS = 6

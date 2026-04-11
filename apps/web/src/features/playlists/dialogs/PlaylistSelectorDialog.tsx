@@ -9,7 +9,7 @@ import {
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
 import { ApiError } from '@/lib/api'
-import { Icon } from '@/components/ui/Icon'
+import { Icon } from '@/components/ui/icon/Icon'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 
