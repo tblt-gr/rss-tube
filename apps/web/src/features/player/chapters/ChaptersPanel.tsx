@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { formatSeconds } from '@/lib/description-parser'
-import { CollapsibleSection } from '../CollapsibleSection'
+import { CollapsibleSection } from '../collapsible-section/CollapsibleSection'
 import styles from './ChaptersPanel.module.css'
 
 interface Chapter {
