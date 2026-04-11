@@ -37,7 +37,7 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true }}>
         <Header onMenuToggle={toggleSidebar} />
         <Sidebar
           isOpen={sidebarOpen}
@@ -54,7 +54,7 @@ export default function App() {
             <Route index element={<Navigate to="channels" replace />} />
             <Route path="channels" element={<ChannelsTab />} />
             <Route path="categories" element={<CategoriesTab />} />
-            <Route path="config" element={<ConfigTab />} />
+            <Route path="configurations" element={<ConfigTab />} />
           </Route>
         </Routes>
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
