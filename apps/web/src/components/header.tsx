@@ -1,16 +1,17 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
 import { Icon } from './Icon'
 import styles from './header.module.css'
 
 interface HeaderProps {
   onMenuToggle: () => void
-  onSettingsOpen: () => void
 }
 
-export function Header({ onMenuToggle, onSettingsOpen }: HeaderProps) {
+export function Header({ onMenuToggle }: HeaderProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
   useEffect(() => {
@@ -91,7 +92,7 @@ export function Header({ onMenuToggle, onSettingsOpen }: HeaderProps) {
             className={styles.iconButton}
             title={t('header.settingsButton')}
             aria-label={t('header.settingsButton')}
-            onClick={onSettingsOpen}
+            onClick={() => navigate('/settings/channels')}
           >
             <Icon name="settings" aria-hidden />
           </button>

@@ -13,6 +13,10 @@ vi.mock('@/hooks/use-refresh', () => ({
   }),
 }))
 
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => vi.fn(),
+}))
+
 describe('Header YouTube search', () => {
   let windowOpenSpy: MockInstance
 
@@ -26,7 +30,7 @@ describe('Header YouTube search', () => {
 
   it('opens YouTube search in new tab on form submit via Enter', async () => {
     const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} onSettingsOpen={vi.fn()} />)
+    render(<Header onMenuToggle={vi.fn()} />)
 
     const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
     await user.type(input, 'test query{Enter}')
@@ -40,7 +44,7 @@ describe('Header YouTube search', () => {
 
   it('opens YouTube search in new tab on button click', async () => {
     const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} onSettingsOpen={vi.fn()} />)
+    render(<Header onMenuToggle={vi.fn()} />)
 
     const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
     const button = screen.getByRole('button', { name: /header.searchSubmitAriaLabel/i })
@@ -57,7 +61,7 @@ describe('Header YouTube search', () => {
 
   it('clears the input after a successful search', async () => {
     const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} onSettingsOpen={vi.fn()} />)
+    render(<Header onMenuToggle={vi.fn()} />)
 
     const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
     await user.type(input, 'test{Enter}')
@@ -68,7 +72,7 @@ describe('Header YouTube search', () => {
 
   it('does not open YouTube for empty or whitespace-only query', async () => {
     const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} onSettingsOpen={vi.fn()} />)
+    render(<Header onMenuToggle={vi.fn()} />)
 
     const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
     await user.type(input, '   {Enter}')
