@@ -19,17 +19,17 @@ import {
 } from '@shared/schemas/marker.schema.js'
 import { MarkersService } from './markers.service.js'
 
-@Controller('videos')
+@Controller('videos/:videoId/markers')
 @UseGuards(AuthGuard)
 export class MarkersController {
   constructor(private readonly markersService: MarkersService) {}
 
-  @Get(':videoId/markers')
+  @Get()
   async getMarkers(@Param('videoId', ParseIntPipe) videoId: number): Promise<Marker[]> {
     return this.markersService.findMarkers(videoId)
   }
 
-  @Post(':videoId/markers')
+  @Post()
   @HttpCode(HttpStatus.CREATED)
   async createMarker(
     @Param('videoId', ParseIntPipe) videoId: number,
@@ -38,7 +38,7 @@ export class MarkersController {
     return this.markersService.createMarker(videoId, body)
   }
 
-  @Delete(':videoId/markers/:markerId')
+  @Delete(':markerId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteMarker(
     @Param('videoId', ParseIntPipe) videoId: number,
