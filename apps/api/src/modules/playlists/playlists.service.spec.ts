@@ -66,7 +66,11 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     watchedAt: null,
     savedPosition: null,
     createdAt: new Date('2024-01-15'),
-    channel: { name: 'Test Channel', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest' },
+    channelName: 'Test Channel',
+    channelYoutubeUrl: 'https://www.youtube.com/channel/UCtest',
+    channelAvatarUrl: null,
+    channel: { name: 'Test Channel', rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest', avatarUrl: null },
+    viewCount: null,
     ...overrides,
   }
 }
