@@ -90,6 +90,17 @@
   margin-top: var(--spacing-xs);
 }
 
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
 .error {
   font-size: var(--font-size-sm);
   color: var(--accent-red);

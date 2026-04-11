@@ -138,7 +138,10 @@
     "title": "Ajouter une vidéo",
     "label": "URL YouTube ou ID de la vidéo",
     "placeholder": "https://www.youtube.com/watch?v=... ou ID",
-    "hint": "URL YouTube, URL courte (youtu.be/...) ou ID de la vidéo (11 caractères)"
+    "hint": "URL YouTube, URL courte (youtu.be/...) ou ID de la vidéo (11 caractères)",
+    "subscribeCheckbox": "S'abonner à la chaîne",
+    "subscribeSuccess": "Abonné à {{channelName}}",
+    "subscribeError": "Impossible de s'abonner à la chaîne : {{error}}"
   },
   "playlistView": {
     "loading": "Chargement...",
