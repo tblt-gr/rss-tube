@@ -182,7 +182,7 @@
     "ariaLabel": "Navigation des paramètres",
     "tabChannels": "Chaînes et filtres",
     "tabCategories": "Catégories",
-    "tabConfig": "Configuration"
+    "tabConfig": "Configurations"
   },
   "channelsTab": {
     "emptyState": "Aucune chaîne. Utilisez le bouton \"Ajouter une chaîne\" dans le menu latéral.",

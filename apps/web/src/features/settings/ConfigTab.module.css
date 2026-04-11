@@ -1,7 +1,5 @@
-/* Per STYLE.md §4.12 */
 .container {
   --_padding: 48px;
-  padding: var(--_padding);
   background: var(--bg-primary);
 }
 
@@ -11,10 +9,10 @@
 }
 
 .fields {
-  max-width: 500px;
   display: flex;
   flex-direction: column;
   gap: 28px;
+  width: 100%;
 }
 
 .field {
@@ -77,13 +75,11 @@
 .actions {
   display: flex;
   justify-content: flex-end;
-  /* Negative margins cancel --_padding to make border-top span full container width */
-  padding: var(--spacing-sm) var(--_padding);
+  padding: var(--spacing-sm) 0;
   border-top: 1px solid var(--border-color);
-  margin: var(--spacing-xl) calc(-1 * var(--_padding)) 0 calc(-1 * var(--_padding));
+  margin-top: var(--spacing-xl);
 }
 
-/* Per STYLE.md §4.12 — bouton submit */
 .submitButton {
   height: 40px;
   padding: 0 20px;

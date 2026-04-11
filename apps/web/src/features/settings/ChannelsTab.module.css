@@ -1,7 +1,5 @@
 .container {
-  padding: 48px;
   background: var(--bg-primary);
-  min-height: calc(100vh - 260px);
 }
 
 .loading,

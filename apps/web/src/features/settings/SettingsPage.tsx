@@ -24,7 +24,7 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           <Icon name="category" aria-hidden />
           {t('settingsPage.tabCategories')}
         </NavLink>
-        <NavLink to="/settings/config" className={tabClass}>
+        <NavLink to="/settings/configurations" className={tabClass}>
           <Icon name="new-releases" aria-hidden />
           {t('settingsPage.tabConfig')}
         </NavLink>
