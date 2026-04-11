@@ -1,14 +1,12 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   HttpCode,
   HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
-  Post,
   Query,
   UseGuards,
 } from '@nestjs/common'
@@ -24,11 +22,6 @@ import {
   type HideVideoDto,
   type SavePositionDto,
 } from '@shared/schemas/video.schema.js'
-import {
-  CreateMarkerSchema,
-  type Marker,
-  type CreateMarkerDto,
-} from '@shared/schemas/marker.schema.js'
 import { VideosService } from './videos.service.js'
 
 @Controller('videos')
@@ -60,26 +53,4 @@ export class VideosController {
     return this.videosService.hide(id, body.isHidden)
   }
 
-  @Get(':videoId/markers')
-  async getMarkers(@Param('videoId', ParseIntPipe) videoId: number): Promise<Marker[]> {
-    return this.videosService.findMarkers(videoId)
-  }
-
-  @Post(':videoId/markers')
-  @HttpCode(HttpStatus.CREATED)
-  async createMarker(
-    @Param('videoId', ParseIntPipe) videoId: number,
-    @Body(new ZodValidationPipe(CreateMarkerSchema)) body: CreateMarkerDto,
-  ): Promise<Marker> {
-    return this.videosService.createMarker(videoId, body)
-  }
-
-  @Delete(':videoId/markers/:markerId')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async deleteMarker(
-    @Param('videoId', ParseIntPipe) videoId: number,
-    @Param('markerId', ParseIntPipe) markerId: number,
-  ): Promise<void> {
-    return this.videosService.deleteMarker(videoId, markerId)
-  }
 }
