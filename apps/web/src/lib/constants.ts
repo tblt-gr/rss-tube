@@ -1,1 +1,1 @@
-export const WATCH_LATER_NAME = 'À regarder plus tard'
+export { WATCH_LATER_NAME } from '@shared/constants.js'

@@ -7,7 +7,7 @@ export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findMarkers(videoId: number): Promise<Marker[]> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId } })
+    const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
     if (!video) {
       throw new NotFoundException(`Video with id ${videoId} not found`)
     }
@@ -19,7 +19,7 @@ export class MarkersService {
   }
 
   async createMarker(videoId: number, dto: CreateMarkerDto): Promise<Marker> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId } })
+    const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
     if (!video) {
       throw new NotFoundException(`Video with id ${videoId} not found`)
     }

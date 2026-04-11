@@ -2,7 +2,7 @@ import { ConflictException, Injectable, Logger, NotFoundException } from '@nestj
 import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
-import { DEFAULT_FEED_PERIOD_DAYS } from '../../config/defaults.js'
+import { SettingsService } from '../settings/settings.service.js'
 
 @Injectable()
 export class ChannelsService {
@@ -11,6 +11,7 @@ export class ChannelsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rss: RssService,
+    private readonly settingsService: SettingsService,
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
@@ -43,25 +44,47 @@ export class ChannelsService {
           },
         })
 
-    const periodDays = DEFAULT_FEED_PERIOD_DAYS
+    const settings = await this.settingsService.findOne()
     const periodDate = new Date()
-    periodDate.setDate(periodDate.getDate() - periodDays)
+    periodDate.setDate(periodDate.getDate() - settings.feedPeriodDays)
 
-    for (const entry of entries) {
-      if (entry.publishedAt < periodDate) continue
-      await this.prisma.video.upsert({
-        where: { youtubeId: entry.youtubeId },
-        update: { title: entry.title, description: entry.description },
-        create: {
-          youtubeId: entry.youtubeId,
+    const filtered = entries.filter((e) => e.publishedAt >= periodDate)
+
+    if (filtered.length > 0) {
+      const youtubeIds = filtered.map((e) => e.youtubeId)
+
+      const existingVideos = await this.prisma.video.findMany({
+        where: { youtubeId: { in: youtubeIds } },
+        select: { youtubeId: true },
+      })
+      const existingIds = new Set(existingVideos.map((v) => v.youtubeId))
+
+      const newEntries = filtered.filter((e) => !existingIds.has(e.youtubeId))
+      const existingEntries = filtered.filter((e) => existingIds.has(e.youtubeId))
+
+      await this.prisma.video.createMany({
+        data: newEntries.map((e) => ({
+          youtubeId: e.youtubeId,
           channelId: channel.id,
           channelName: channel.name,
-          title: entry.title,
-          description: entry.description,
-          thumbnailUrl: entry.thumbnailUrl,
-          publishedAt: entry.publishedAt,
-        },
+          title: e.title,
+          description: e.description,
+          thumbnailUrl: e.thumbnailUrl,
+          publishedAt: e.publishedAt,
+        })),
+        skipDuplicates: true,
       })
+
+      if (existingEntries.length > 0) {
+        await this.prisma.$transaction(
+          existingEntries.map((e) =>
+            this.prisma.video.update({
+              where: { youtubeId: e.youtubeId },
+              data: { title: e.title, description: e.description },
+            }),
+          ),
+        )
+      }
     }
 
     this.logger.log(`Channel created: "${channel.name}" (${channel.rssUrl}) with ${entries.length} videos`)

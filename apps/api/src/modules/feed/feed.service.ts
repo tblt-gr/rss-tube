@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common'
+import { Injectable, Logger, type OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
 import { PrismaService } from '../../database/prisma.service.js'
@@ -10,7 +10,7 @@ const RSS_CONCURRENCY = 1
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
 
 @Injectable()
-export class FeedService implements OnModuleInit {
+export class FeedService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(FeedService.name)
   private refreshInProgress = false
 
@@ -69,7 +69,7 @@ export class FeedService implements OnModuleInit {
           limit(async () => {
             if (!force && this.isRecentlyFetched(channel.lastFetchedAt, now)) {
               this.logger.debug(
-                `Skipping "${channel.name}": fetched less than 15 min ago`,
+                `Skipping "${channel.name}": fetched less than 30 min ago`,
               )
               return 0
             }
@@ -125,6 +125,12 @@ export class FeedService implements OnModuleInit {
     this.logger.log(`RSS refresh interval updated to ${intervalMinutes} minutes`)
   }
 
+  async onModuleDestroy() {
+    try {
+      this.scheduler.deleteInterval('rss-refresh')
+    } catch {}
+  }
+
   private isRecentlyFetched(lastFetchedAt: Date | null, now: Date): boolean {
     if (!lastFetchedAt) return false
     return now.getTime() - lastFetchedAt.getTime() < RSS_MIN_FETCH_INTERVAL_MS
@@ -135,42 +141,50 @@ export class FeedService implements OnModuleInit {
     periodDate: Date,
   ): Promise<number> {
     const entries = await this.rss.fetchChannelVideos(channel.rssUrl)
-    let newCount = 0
 
-    for (const entry of entries) {
-      if (entry.publishedAt < periodDate) {
-        continue
-      }
+    const filtered = entries.filter((e) => e.publishedAt >= periodDate)
+    if (filtered.length === 0) return 0
 
-      const existing = await this.prisma.video.findUnique({
-        where: { youtubeId: entry.youtubeId },
-        select: { id: true },
-      })
+    const youtubeIds = filtered.map((e) => e.youtubeId)
 
-      await this.prisma.video.upsert({
-        where: { youtubeId: entry.youtubeId },
-        update: {
-          title: entry.title,
-          description: entry.description,
-          ...(entry.viewCount != null && { viewCount: entry.viewCount }),
-        },
-        create: {
-          youtubeId: entry.youtubeId,
-          channelId: channel.id,
-          channelName: channel.name,
-          title: entry.title,
-          description: entry.description,
-          thumbnailUrl: entry.thumbnailUrl,
-          publishedAt: entry.publishedAt,
-          viewCount: entry.viewCount,
-        },
-      })
+    const existing = await this.prisma.video.findMany({
+      where: { youtubeId: { in: youtubeIds } },
+      select: { youtubeId: true },
+    })
+    const existingIds = new Set(existing.map((v) => v.youtubeId))
 
-      if (!existing) {
-        newCount++
-      }
+    const newEntries = filtered.filter((e) => !existingIds.has(e.youtubeId))
+    const existingEntries = filtered.filter((e) => existingIds.has(e.youtubeId))
+
+    await this.prisma.video.createMany({
+      data: newEntries.map((e) => ({
+        youtubeId: e.youtubeId,
+        channelId: channel.id,
+        channelName: channel.name,
+        title: e.title,
+        description: e.description,
+        thumbnailUrl: e.thumbnailUrl,
+        publishedAt: e.publishedAt,
+        viewCount: e.viewCount,
+      })),
+      skipDuplicates: true,
+    })
+
+    if (existingEntries.length > 0) {
+      await this.prisma.$transaction(
+        existingEntries.map((e) =>
+          this.prisma.video.update({
+            where: { youtubeId: e.youtubeId },
+            data: {
+              title: e.title,
+              description: e.description,
+              ...(e.viewCount != null && { viewCount: e.viewCount }),
+            },
+          }),
+        ),
+      )
     }
 
-    return newCount
+    return newEntries.length
   }
 }

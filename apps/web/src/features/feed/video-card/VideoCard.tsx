@@ -35,7 +35,11 @@ export function VideoCard({
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
       <div className={styles.thumbnailArea}>
-        <div className={styles.thumbnailWrapper} onClick={() => isCurrentVideo ? togglePlayback() : onPlay(video)}>
+        <button
+          className={styles.thumbnailWrapper}
+          onClick={() => isCurrentVideo ? togglePlayback() : onPlay(video)}
+          aria-label={isCurrentVideo ? t('player.nowPlaying') : video.title}
+        >
           {video.thumbnailUrl && (
             <img
               className={styles.thumbnail}
@@ -55,11 +59,12 @@ export function VideoCard({
               </div>
             </>
           )}
-        </div>
+        </button>
 
         <button
           className={`${styles.hoverButton} ${styles.hideButton}`}
           title={t('videoCard.hideTitle')}
+          aria-label={t('videoCard.hideTitle')}
           onClick={() => onHide?.(video)}
         >
           <Icon name="hide" aria-hidden />
@@ -68,6 +73,7 @@ export function VideoCard({
         <button
           className={`${styles.hoverButton} ${styles.watchLaterButton}`}
           title={t('videoCard.watchLaterTitle')}
+          aria-label={t('videoCard.watchLaterTitle')}
           onClick={() => onWatchLater?.(video)}
         >
           <Icon name="watch-later" aria-hidden />
@@ -87,6 +93,7 @@ export function VideoCard({
 
       <button
         className={styles.dotButton}
+        aria-label={t('videoCard.moreOptions')}
         onClick={(e) => {
           e.stopPropagation()
           onContextMenu?.(video, e.currentTarget)

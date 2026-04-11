@@ -5,10 +5,7 @@ import {
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
 import { Prisma } from '@prisma/client'
-import axios from 'axios'
-import { XMLParser } from 'fast-xml-parser'
 import type {
   Playlist,
   PlaylistWithVideos,
@@ -16,25 +13,22 @@ import type {
   UpdatePlaylistDto,
   PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema.js'
-import type { Video } from '@shared/schemas/video.schema.js'
+import { WATCH_LATER_NAME } from '@shared/constants.js'
 import { PrismaService } from '../../database/prisma.service.js'
+import { videoToDto } from '../videos/video.mapper.js'
+import { YoutubeMetadataService } from './youtube-metadata.service.js'
 
 const YOUTUBE_VIDEO_ID_REGEX =
   /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
 const RAW_VIDEO_ID_REGEX = /^[\w-]{11}$/
-const WATCH_LATER_NAME = 'À regarder plus tard'
 
 @Injectable()
 export class PlaylistsService implements OnModuleInit {
   private readonly logger = new Logger(PlaylistsService.name)
-  private readonly xmlParser = new XMLParser({
-    ignoreAttributes: false,
-    attributeNamePrefix: '@_',
-  })
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly configService: ConfigService,
+    private readonly youtubeMetadata: YoutubeMetadataService,
   ) {}
 
   async onModuleInit() {
@@ -57,9 +51,8 @@ export class PlaylistsService implements OnModuleInit {
 
     const playlist = await this.prisma.playlist.create({
       data: { name: dto.name },
-      include: { items: true },
     })
-    return this.toDto(playlist)
+    return this.toDto({ ...playlist, items: [] })
   }
 
   async findAll(): Promise<Playlist[]> {
@@ -186,7 +179,7 @@ export class PlaylistsService implements OnModuleInit {
         position: item.position,
         addedAt: item.addedAt.toISOString(),
       },
-      video: this.videoToDto(video),
+      video: videoToDto(video),
     }
   }
 
@@ -207,13 +200,13 @@ export class PlaylistsService implements OnModuleInit {
       const firstItem = await this.prisma.playlistItem.findFirst({
         where: { playlistId },
         orderBy: { position: 'asc' },
-        include: { video: true },
+        include: { video: { select: { thumbnailUrl: true } } },
       })
       if (firstItem?.videoId === videoId) {
         const secondItem = await this.prisma.playlistItem.findFirst({
           where: { playlistId, id: { not: firstItem.id } },
           orderBy: { position: 'asc' },
-          include: { video: true },
+          include: { video: { select: { thumbnailUrl: true } } },
         })
         await this.prisma.playlist.update({
           where: { id: playlistId },
@@ -314,7 +307,7 @@ export class PlaylistsService implements OnModuleInit {
     })
 
     if (!video) {
-      const metadata = await this.fetchVideoMetadata(youtubeId)
+      const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
 
       video = await this.prisma.video.create({
         data: {
@@ -332,8 +325,7 @@ export class PlaylistsService implements OnModuleInit {
         include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
       })
     } else if (!video.channelYoutubeUrl) {
-      // Backfill channel URL and avatar for videos added before these fields existed
-      const metadata = await this.fetchVideoMetadata(youtubeId)
+      const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
       video = await this.prisma.video.update({
         where: { youtubeId },
         data: {
@@ -381,7 +373,7 @@ export class PlaylistsService implements OnModuleInit {
         position: item.position,
         addedAt: item.addedAt.toISOString(),
       },
-      video: this.videoToDto(video),
+      video: videoToDto(video),
     }
   }
 
@@ -398,168 +390,6 @@ export class PlaylistsService implements OnModuleInit {
     }
 
     return null
-  }
-
-  private async fetchVideoMetadata(youtubeId: string): Promise<{
-    title: string
-    description: string | null
-    thumbnailUrl: string
-    publishedAt: Date
-    authorName: string
-    channelYoutubeId: string
-    channelYoutubeUrl: string | null
-    channelAvatarUrl: string | null
-  }> {
-    // 1. YouTube Data API v3 (primary, if API key is configured)
-    const apiKey = this.configService.get<string>('GOOGLE_API_KEY')
-    if (apiKey) {
-      try {
-        const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet&key=${apiKey}`
-        const response = await axios.get<{
-          items: Array<{
-            snippet: {
-              title: string
-              description: string
-              channelId: string
-              channelTitle: string
-              publishedAt: string
-              thumbnails: {
-                medium?: { url: string }
-                high?: { url: string }
-              }
-            }
-          }>
-        }>(dataApiUrl, { timeout: 10_000, maxRedirects: 0, responseType: 'json' })
-
-        const item = response.data.items?.[0]
-        if (!item) {
-          throw new Error('No items returned from YouTube Data API')
-        }
-
-        const { snippet } = item
-        const thumbnailUrl =
-          snippet.thumbnails.medium?.url ??
-          snippet.thumbnails.high?.url ??
-          `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
-
-        let channelAvatarUrl: string | null = null
-        try {
-          const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?id=${snippet.channelId}&part=snippet&key=${apiKey}`
-          const chRes = await axios.get<{
-            items: Array<{ snippet: { thumbnails: { default?: { url: string } } } }>
-          }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' })
-          channelAvatarUrl = chRes.data.items?.[0]?.snippet?.thumbnails?.default?.url ?? null
-        } catch (err) {
-          this.logger.warn(`Failed to fetch channel avatar for ${snippet.channelId}: ${err}`)
-        }
-
-        return {
-          title: snippet.title,
-          description: snippet.description || null,
-          thumbnailUrl,
-          publishedAt: new Date(snippet.publishedAt),
-          authorName: snippet.channelTitle,
-          channelYoutubeId: snippet.channelId,
-          channelYoutubeUrl: `https://www.youtube.com/channel/${snippet.channelId}`,
-          channelAvatarUrl,
-        }
-      } catch (err) {
-        this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
-      }
-    }
-
-    // 2. RSS fallback
-    try {
-      const rssUrl = `https://www.youtube.com/feeds/videos.xml?video_id=${youtubeId}`
-      const response = await axios.get<string>(rssUrl, {
-        timeout: 15_000,
-        maxRedirects: 0,
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-          Accept: 'application/xml, text/xml, */*',
-        },
-      })
-
-      const parsed = this.xmlParser.parse(response.data)
-      const feed = parsed?.feed
-      const entry = Array.isArray(feed?.entry) ? feed.entry[0] : feed?.entry
-
-      if (entry) {
-        const title = entry['title'] as string
-        const published = entry['published'] as string
-        const authorObj = entry['author'] as Record<string, unknown> | undefined
-        const authorName = (authorObj?.name as string) ?? 'Unknown'
-        const channelYoutubeId = (entry['yt:channelId'] as string) ?? ''
-        const mediaGroup = entry['media:group'] as Record<string, unknown> | undefined
-        const description = (mediaGroup?.['media:description'] as string) || null
-
-        let channelAvatarUrl: string | null = null
-        if (channelYoutubeId) {
-          const meta = await this.resolveChannelMeta(
-            `https://www.youtube.com/channel/${channelYoutubeId}`,
-          )
-          channelAvatarUrl = meta.avatarUrl
-        }
-
-        return {
-          title,
-          description,
-          thumbnailUrl: `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`,
-          publishedAt: new Date(published),
-          authorName,
-          channelYoutubeId,
-          channelYoutubeUrl: channelYoutubeId
-            ? `https://www.youtube.com/channel/${channelYoutubeId}`
-            : null,
-          channelAvatarUrl,
-        }
-      }
-    } catch (err) {
-      this.logger.warn(`Failed to fetch RSS metadata for video ${youtubeId}: ${err}`)
-    }
-
-    // 3. oEmbed final fallback
-    try {
-      const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${youtubeId}&format=json`
-      const response = await axios.get<{
-        title: string
-        author_name: string
-        author_url: string
-      }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 })
-
-      let channelYoutubeId = ''
-      let channelYoutubeUrl: string | null = null
-      let channelAvatarUrl: string | null = null
-
-      const channelMatch = response.data.author_url?.match(/\/channel\/(UC[\w-]+)/)
-      if (channelMatch) {
-        channelYoutubeId = channelMatch[1]
-        channelYoutubeUrl = `https://www.youtube.com/channel/${channelYoutubeId}`
-      } else if (response.data.author_url) {
-        const meta = await this.resolveChannelMeta(response.data.author_url)
-        if (meta.channelId) {
-          channelYoutubeId = meta.channelId
-          channelYoutubeUrl = `https://www.youtube.com/channel/${meta.channelId}`
-        }
-        channelAvatarUrl = meta.avatarUrl
-      }
-
-      return {
-        title: response.data.title,
-        description: null,
-        thumbnailUrl: `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`,
-        publishedAt: new Date(),
-        authorName: response.data.author_name,
-        channelYoutubeId,
-        channelYoutubeUrl,
-        channelAvatarUrl,
-      }
-    } catch (err) {
-      this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
-    }
-
-    throw new NotFoundException(`Could not fetch metadata for YouTube video: ${youtubeId}`)
   }
 
   private toDto(playlist: {
@@ -628,87 +458,8 @@ export class PlaylistsService implements OnModuleInit {
         videoId: item.videoId,
         position: item.position,
         addedAt: item.addedAt.toISOString(),
-        video: this.videoToDto(item.video),
+        video: videoToDto(item.video),
       })),
-    }
-  }
-
-  private videoToDto(video: {
-    id: number
-    youtubeId: string
-    channelId: number | null
-    channelName: string
-    channelAvatarUrl: string | null
-    channelYoutubeUrl: string | null
-    title: string
-    description: string | null
-    thumbnailUrl: string | null
-    publishedAt: Date
-    duration: number | null
-    viewCount: number | null
-    isHidden: boolean
-    isShort: boolean
-    isLive: boolean
-    watchedAt: Date | null
-    savedPosition: number | null
-    createdAt: Date
-    channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
-  }): Video {
-    return {
-      id: video.id,
-      youtubeId: video.youtubeId,
-      channelId: video.channelId,
-      channelName: video.channel?.name ?? video.channelName,
-      channelYoutubeUrl: this.extractChannelUrl(video.channel?.rssUrl ?? '') ?? video.channelYoutubeUrl,
-      channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
-      title: video.title,
-      description: video.description,
-      thumbnailUrl: video.thumbnailUrl,
-      publishedAt: video.publishedAt.toISOString(),
-      duration: video.duration,
-      viewCount: video.viewCount,
-      isHidden: video.isHidden,
-      isShort: video.isShort,
-      isLive: video.isLive,
-      watchedAt: video.watchedAt?.toISOString() ?? null,
-      savedPosition: video.savedPosition,
-      createdAt: video.createdAt.toISOString(),
-    }
-  }
-
-  private extractChannelUrl(rssUrl: string): string | null {
-    try {
-      const url = new URL(rssUrl)
-      const channelId = url.searchParams.get('channel_id')
-      return channelId ? `https://www.youtube.com/channel/${channelId}` : null
-    } catch {
-      return null
-    }
-  }
-
-  private async resolveChannelMeta(
-    channelPageUrl: string,
-  ): Promise<{ channelId: string | null; avatarUrl: string | null }> {
-    try {
-      const response = await axios.get<string>(channelPageUrl, {
-        timeout: 10_000,
-        maxRedirects: 3,
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-          Accept: 'text/html',
-        },
-      })
-      const html = response.data
-      const canonicalMatch = html.match(
-        /<link[^>]+rel="canonical"[^>]+href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]+)"/,
-      )
-      const channelId = canonicalMatch?.[1] ?? null
-      const avatarMatch = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)
-      const avatarUrl = avatarMatch?.[1] ?? null
-      return { channelId, avatarUrl }
-    } catch {
-      return { channelId: null, avatarUrl: null }
     }
   }
 }

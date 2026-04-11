@@ -85,7 +85,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
         <div className={styles.title} id="delete-dialog-title">
           {t('deletePlaylistDialog.title')}
         </div>
-        <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: '20px' }}>
+        <p className={styles.deleteConfirmText}>
           {t('deletePlaylistDialog.confirm', { name: playlist.name })}
         </p>
         <div className={styles.actions}>
@@ -94,10 +94,9 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
           </button>
           <button
             type="button"
-            className={styles.submitButton}
+            className={`${styles.submitButton} ${styles.deleteSubmitButton}`}
             onClick={handleDelete}
             disabled={isPending}
-            style={{ color: 'var(--accent-red)' }}
           >
             {isPending ? t('common.deleting') : t('common.delete')}
           </button>
