@@ -1,5 +1,5 @@
 import type { Video } from '@shared/schemas/video.schema'
-import { VideoCard } from './video-card/VideoCard'
+import { VideoCard } from '../video-card/VideoCard'
 import styles from './FeedGrid.module.css'
 
 interface FeedGridProps {
