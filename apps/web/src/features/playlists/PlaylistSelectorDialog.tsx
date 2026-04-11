@@ -6,10 +6,10 @@ import {
   useRemoveVideoFromPlaylist,
   usePlaylistsContainingVideo,
 } from '@/api/playlists'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast.store'
 import { ApiError } from '@/lib/api'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 

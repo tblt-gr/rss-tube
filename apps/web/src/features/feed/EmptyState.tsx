@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/ui/Icon'
 import styles from './EmptyState.module.css'
 
 export function EmptyState() {

@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
-import { Sidebar } from './sidebar'
+import { Sidebar } from './Sidebar'
 
 const mockPush = vi.fn()
 

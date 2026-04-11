@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { Marker } from '@shared/schemas/marker.schema'
 import { formatSeconds } from '@/lib/description-parser'
-import { Icon } from '@/components/Icon'
+import { Icon } from '@/components/ui/Icon'
 import { CollapsibleSection } from './CollapsibleSection'
 import styles from './MarkersPanel.module.css'
 

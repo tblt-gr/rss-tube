@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useDeleteChannel } from '@/api/channels'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast.store'
 import styles from './DeleteChannelDialog.module.css'
 

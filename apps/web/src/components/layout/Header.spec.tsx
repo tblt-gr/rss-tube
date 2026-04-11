@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
-import { Header } from './header'
+import { Header } from './Header'
 
 vi.mock('@/hooks/use-refresh', () => ({
   useRefresh: () => ({

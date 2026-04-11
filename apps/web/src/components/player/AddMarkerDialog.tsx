@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateMarker } from '@/api/markers'
-import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { usePlayerStore } from '@/stores/playerStore'
 import { useToastStore } from '@/stores/toast.store'
 import { formatSeconds } from '@/lib/description-parser'
