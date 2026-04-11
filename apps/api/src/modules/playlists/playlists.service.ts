@@ -497,6 +497,14 @@ export class PlaylistsService implements OnModuleInit {
         const mediaGroup = entry['media:group'] as Record<string, unknown> | undefined
         const description = (mediaGroup?.['media:description'] as string) || null
 
+        let channelAvatarUrl: string | null = null
+        if (channelYoutubeId) {
+          const meta = await this.resolveChannelMeta(
+            `https://www.youtube.com/channel/${channelYoutubeId}`,
+          )
+          channelAvatarUrl = meta.avatarUrl
+        }
+
         return {
           title,
           description,
@@ -504,8 +512,10 @@ export class PlaylistsService implements OnModuleInit {
           publishedAt: new Date(published),
           authorName,
           channelYoutubeId,
-          channelYoutubeUrl: channelYoutubeId ? `https://www.youtube.com/channel/${channelYoutubeId}` : null,
-          channelAvatarUrl: null,
+          channelYoutubeUrl: channelYoutubeId
+            ? `https://www.youtube.com/channel/${channelYoutubeId}`
+            : null,
+          channelAvatarUrl,
         }
       }
     } catch (err) {
@@ -521,8 +531,22 @@ export class PlaylistsService implements OnModuleInit {
         author_url: string
       }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 })
 
+      let channelYoutubeId = ''
+      let channelYoutubeUrl: string | null = null
+      let channelAvatarUrl: string | null = null
+
       const channelMatch = response.data.author_url?.match(/\/channel\/(UC[\w-]+)/)
-      const channelYoutubeId = channelMatch ? channelMatch[1] : ''
+      if (channelMatch) {
+        channelYoutubeId = channelMatch[1]
+        channelYoutubeUrl = `https://www.youtube.com/channel/${channelYoutubeId}`
+      } else if (response.data.author_url) {
+        const meta = await this.resolveChannelMeta(response.data.author_url)
+        if (meta.channelId) {
+          channelYoutubeId = meta.channelId
+          channelYoutubeUrl = `https://www.youtube.com/channel/${meta.channelId}`
+        }
+        channelAvatarUrl = meta.avatarUrl
+      }
 
       return {
         title: response.data.title,
@@ -531,8 +555,8 @@ export class PlaylistsService implements OnModuleInit {
         publishedAt: new Date(),
         authorName: response.data.author_name,
         channelYoutubeId,
-        channelYoutubeUrl: channelYoutubeId ? `https://www.youtube.com/channel/${channelYoutubeId}` : null,
-        channelAvatarUrl: null,
+        channelYoutubeUrl,
+        channelAvatarUrl,
       }
     } catch (err) {
       this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
@@ -662,6 +686,32 @@ export class PlaylistsService implements OnModuleInit {
       return channelId ? `https://www.youtube.com/channel/${channelId}` : null
     } catch {
       return null
+    }
+  }
+
+  private async resolveChannelMeta(
+    channelPageUrl: string,
+  ): Promise<{ channelId: string | null; avatarUrl: string | null }> {
+    try {
+      const response = await axios.get<string>(channelPageUrl, {
+        timeout: 10_000,
+        maxRedirects: 3,
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'text/html',
+        },
+      })
+      const html = response.data
+      const canonicalMatch = html.match(
+        /<link[^>]+rel="canonical"[^>]+href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]+)"/,
+      )
+      const channelId = canonicalMatch?.[1] ?? null
+      const avatarMatch = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)
+      const avatarUrl = avatarMatch?.[1] ?? null
+      return { channelId, avatarUrl }
+    } catch {
+      return { channelId: null, avatarUrl: null }
     }
   }
 }

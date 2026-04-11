@@ -312,10 +312,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--text-secondary);
+  background: var(--bg-tertiary);
   color: var(--background-color);
   font-size: 16px;
-  font-weight: 600;
   flex-shrink: 0;
   object-fit: cover;
 }
