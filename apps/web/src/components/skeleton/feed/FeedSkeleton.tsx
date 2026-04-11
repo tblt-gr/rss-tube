@@ -1,4 +1,4 @@
-import { Skeleton } from './Skeleton'
+import { Skeleton } from '../Skeleton'
 import styles from './FeedSkeleton.module.css'
 
 interface FeedSkeletonProps {

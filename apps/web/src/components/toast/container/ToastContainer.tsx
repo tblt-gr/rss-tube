@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useToastStore } from '@/stores/toast-store'
-import { ToastItem } from './ToastItem'
+import { ToastItem } from '../item/ToastItem'
 import styles from './ToastContainer.module.css'
 
 export function ToastContainer() {
