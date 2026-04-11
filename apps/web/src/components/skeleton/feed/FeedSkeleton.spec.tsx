@@ -5,7 +5,6 @@ import { FeedSkeleton } from './FeedSkeleton'
 describe('FeedSkeleton', () => {
   it('renders the default number of skeleton cards (10)', () => {
     const { container } = render(<FeedSkeleton />)
-    // Each card has a thumbnail placeholder and text bars
     const cards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
     expect(cards).toHaveLength(10)
   })

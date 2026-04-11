@@ -21,7 +21,6 @@ export class ChannelsService {
       throw new ConflictException('Channel with this RSS URL already exists')
     }
 
-    // Fetch RSS to get channel name
     const entries = await this.rss.fetchChannelVideos(dto.rssUrl)
     const channelName = entries[0]?.authorName ?? 'Unknown Channel'
 
@@ -44,7 +43,6 @@ export class ChannelsService {
           },
         })
 
-    // Import videos from the RSS entries we already fetched
     const periodDays = DEFAULT_FEED_PERIOD_DAYS
     const periodDate = new Date()
     periodDate.setDate(periodDate.getDate() - periodDays)

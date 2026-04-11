@@ -10,12 +10,10 @@ const YOUTUBE_RSS_PREFIX = 'https://www.youtube.com/feeds/videos.xml?channel_id=
 function toRssUrl(input: string): string {
   const trimmed = input.trim()
 
-  // Already an RSS URL
   if (trimmed.startsWith('https://www.youtube.com/feeds/videos.xml')) {
     return trimmed
   }
 
-  // YouTube channel URL — extract channel ID
   const channelMatch = trimmed.match(
     /youtube\.com\/channel\/(UC[\w-]+)/,
   )
@@ -23,7 +21,6 @@ function toRssUrl(input: string): string {
     return `${YOUTUBE_RSS_PREFIX}${channelMatch[1]}`
   }
 
-  // Raw channel ID
   if (trimmed.startsWith('UC') && /^UC[\w-]+$/.test(trimmed)) {
     return `${YOUTUBE_RSS_PREFIX}${trimmed}`
   }

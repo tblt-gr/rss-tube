@@ -44,7 +44,6 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
-  // Auto-focus first enabled item on open
   useEffect(() => {
     const menu = menuRef.current
     if (!menu) return
@@ -52,7 +51,6 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
     if (first) first.focus()
   }, [])
 
-  // Arrow-key navigation between menu items
   useEffect(() => {
     const menu = menuRef.current
     if (!menu) return

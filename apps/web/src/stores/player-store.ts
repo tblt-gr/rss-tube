@@ -61,7 +61,6 @@ export const usePlayerStore = create<PlayerStore>()(
         if (queue.some((v) => v.id === video.id)) return
         const newQueue = [...queue, video]
         if (playerState === 'hidden') {
-          // No active playback — auto-start playing the added video
           set({ queue: newQueue, currentVideo: video, playerState: 'mini', currentPosition: newQueue.length - 1 })
         } else {
           set({ queue: newQueue })

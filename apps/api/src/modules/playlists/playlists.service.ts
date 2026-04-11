@@ -308,7 +308,6 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException('Could not extract a valid YouTube video ID from the provided URL')
     }
 
-    // Check if the video already exists in the DB
     let video = await this.prisma.video.findUnique({
       where: { youtubeId },
       include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
@@ -345,7 +344,6 @@ export class PlaylistsService implements OnModuleInit {
       })
     }
 
-    // Check if already in this playlist
     const existing = await this.prisma.playlistItem.findUnique({
       where: { playlistId_videoId: { playlistId, videoId: video.id } },
     })
@@ -472,7 +470,6 @@ export class PlaylistsService implements OnModuleInit {
 
     // 2. RSS fallback
     try {
-      // Try fetching from YouTube RSS (single video page embed)
       const rssUrl = `https://www.youtube.com/feeds/videos.xml?video_id=${youtubeId}`
       const response = await axios.get<string>(rssUrl, {
         timeout: 15_000,
