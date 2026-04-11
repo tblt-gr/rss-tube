@@ -6,10 +6,10 @@ import { PrismaModule } from './database/prisma.module.js'
 import { HealthController } from './health.controller.js'
 import { ChannelsModule } from './modules/channels/channels.module.js'
 import { FeedModule } from './modules/feed/feed.module.js'
+import { MarkersModule } from './modules/markers/markers.module.js'
 import { PlaylistsModule } from './modules/playlists/playlists.module.js'
 import { SettingsModule } from './modules/settings/settings.module.js'
 import { VideosModule } from './modules/videos/videos.module.js'
-import { MarkersModule } from './modules/markers/markers.module.js'
 
 @Module({
   imports: [
@@ -21,10 +21,10 @@ import { MarkersModule } from './modules/markers/markers.module.js'
     PrismaModule,
     ChannelsModule,
     FeedModule,
+    MarkersModule,
     PlaylistsModule,
     SettingsModule,
     VideosModule,
-    MarkersModule,
   ],
   controllers: [HealthController],
 })
