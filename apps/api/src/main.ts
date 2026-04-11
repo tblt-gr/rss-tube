@@ -10,7 +10,7 @@ async function bootstrap() {
     new FastifyAdapter({ logger: process.env.NODE_ENV !== 'production' }),
   )
 
-  await app.register(helmet as any)
+  await app.register(helmet as unknown as Parameters<typeof app.register>[0])
 
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
