@@ -7,7 +7,7 @@ import { PlaylistView } from './PlaylistView'
 
 const mockPush = vi.fn()
 
-vi.mock('@/stores/toast.store', () => ({
+vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
 }))
@@ -16,7 +16,7 @@ const mockPlay = vi.fn()
 const mockAddToQueue = vi.fn()
 const mockSetQueue = vi.fn()
 
-vi.mock('@/stores/playerStore', () => ({
+vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (
     selector: (s: {
       play: typeof mockPlay

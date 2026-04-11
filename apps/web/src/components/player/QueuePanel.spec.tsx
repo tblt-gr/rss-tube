@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { QueuePanel } from './QueuePanel'
-import { usePlayerStore } from '@/stores/playerStore'
+import { usePlayerStore } from '@/stores/player-store'
 import type { Video } from '@shared/schemas/video.schema'
 
 const makeVideo = (id: number): Video => ({

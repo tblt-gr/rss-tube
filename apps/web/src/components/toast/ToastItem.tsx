@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { Toast } from '@/stores/toast.store'
+import type { Toast } from '@/stores/toast-store'
 import styles from './ToastItem.module.css'
 
 interface ToastItemProps {

@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ToastContainer } from './ToastContainer'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 
-vi.mock('@/stores/toast.store', () => ({
+vi.mock('@/stores/toast-store', () => ({
   useToastStore: vi.fn(),
 }))
 

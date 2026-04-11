@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 import styles from './ConfigTab.module.css'
 
 interface FormValues {

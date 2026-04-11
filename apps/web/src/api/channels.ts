@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
 import { api } from '@/lib/api'
-import { queryKeys } from '@/lib/queryKeys'
+import { queryKeys } from '@/lib/query-keys'
 
 export function useChannels() {
   return useQuery({

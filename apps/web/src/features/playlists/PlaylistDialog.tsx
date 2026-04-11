@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist, useUpdatePlaylist } from '@/api/playlists'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 import { ApiError } from '@/lib/api'
 import styles from './PlaylistDialog.module.css'
 

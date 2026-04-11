@@ -20,7 +20,7 @@ vi.mock('@/api/settings', () => {
   }
 })
 
-vi.mock('@/stores/toast.store', () => ({
+vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
 }))

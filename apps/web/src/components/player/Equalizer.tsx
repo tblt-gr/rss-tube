@@ -1,4 +1,4 @@
-import styles from './equalizer.module.css'
+import styles from './Equalizer.module.css'
 
 interface EqualizerProps {
   isPlaying: boolean

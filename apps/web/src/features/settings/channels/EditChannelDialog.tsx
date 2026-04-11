@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useUpdateChannel } from '@/api/channels'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 import styles from './EditChannelDialog.module.css'
 
 interface EditChannelDialogProps {

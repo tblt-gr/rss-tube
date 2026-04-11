@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
-import { queryKeys } from '@/lib/queryKeys'
+import { queryKeys } from '@/lib/query-keys'
 import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema'
 
 export function useMarkers(videoId: number | null) {

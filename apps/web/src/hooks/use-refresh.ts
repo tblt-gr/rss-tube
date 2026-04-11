@@ -3,8 +3,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
 import { socket } from '@/lib/socket'
-import { queryKeys } from '@/lib/queryKeys'
-import { useToastStore } from '@/stores/toast.store'
+import { queryKeys } from '@/lib/query-keys'
+import { useToastStore } from '@/stores/toast-store'
 
 export function useRefresh() {
   const { t } = useTranslation()

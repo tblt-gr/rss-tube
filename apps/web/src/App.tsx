@@ -13,7 +13,7 @@ import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 import { ConfigTab } from '@/features/settings/config/ConfigTab'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/ToastContainer'
-import { Player } from '@/components/player/player'
+import { Player } from '@/components/player/Player'
 import '@/styles/global.css'
 
 const queryClient = new QueryClient({

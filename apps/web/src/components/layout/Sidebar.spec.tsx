@@ -5,7 +5,7 @@ import { Sidebar } from './Sidebar'
 
 const mockPush = vi.fn()
 
-vi.mock('@/stores/toast.store', () => ({
+vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
 }))

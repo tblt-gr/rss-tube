@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDeletePlaylist } from '@/api/playlists'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 import styles from './PlaylistDialog.module.css'
 
 interface DeletePlaylistDialogProps {

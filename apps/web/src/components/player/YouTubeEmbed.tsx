@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react'
-import styles from './youtube-embed.module.css'
+import styles from './YouTubeEmbed.module.css'
 
 declare global {
   interface Window {

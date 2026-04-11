@@ -7,7 +7,7 @@ import {
   usePlaylistsContainingVideo,
 } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 import { ApiError } from '@/lib/api'
 import { Icon } from '@/components/ui/Icon'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'

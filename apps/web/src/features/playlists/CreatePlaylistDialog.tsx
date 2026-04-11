@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 import styles from './CreatePlaylistDialog.module.css'
 
 interface CreatePlaylistDialogProps {

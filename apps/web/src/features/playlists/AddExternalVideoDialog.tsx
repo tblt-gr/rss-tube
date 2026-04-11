@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useCreateChannel } from '@/api/channels'
 import { useAddExternalVideoToPlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
-import { useToastStore } from '@/stores/toast.store'
+import { useToastStore } from '@/stores/toast-store'
 import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
 import styles from './AddExternalVideoDialog.module.css'
 

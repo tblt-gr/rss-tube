@@ -3,8 +3,8 @@ import type { Video } from '@shared/schemas/video.schema'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/ui/Icon'
-import { usePlayerStore } from '@/stores/playerStore'
-import { Equalizer } from '@/components/player/equalizer'
+import { usePlayerStore } from '@/stores/player-store'
+import { Equalizer } from '@/components/player/Equalizer'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {

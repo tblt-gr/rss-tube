@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import { ToastItem } from './ToastItem'
-import type { Toast } from '@/stores/toast.store'
+import type { Toast } from '@/stores/toast-store'
 
 const successToast: Toast = {
   id: 'toast-1',

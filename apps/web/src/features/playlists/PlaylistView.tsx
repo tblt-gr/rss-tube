@@ -9,8 +9,8 @@ import {
   useSetPlaylistThumbnail,
   useResetPlaylistThumbnail,
 } from '@/api/playlists'
-import { usePlayerStore } from '@/stores/playerStore'
-import { useToastStore } from '@/stores/toast.store'
+import { usePlayerStore } from '@/stores/player-store'
+import { useToastStore } from '@/stores/toast-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/ContextMenu'
 import { Icon } from '@/components/ui/Icon'
 import { PlaylistDialog } from './PlaylistDialog'
