@@ -1,7 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import type { VideoListQuery, VideoListResponse, Video, SavePositionDto } from '@shared/schemas/video.schema.js'
-import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 
 @Injectable()
@@ -116,53 +115,6 @@ export class VideosService {
 
   async updatePosition(id: number, dto: SavePositionDto): Promise<void> {
     await this.prisma.video.updateMany({ where: { id }, data: { savedPosition: dto.position } })
-  }
-
-  async findMarkers(videoId: number): Promise<Marker[]> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId } })
-    if (!video) {
-      throw new NotFoundException(`Video with id ${videoId} not found`)
-    }
-    const markers = await this.prisma.marker.findMany({
-      where: { videoId },
-      orderBy: { position: 'asc' },
-    })
-    return markers.map((m) => this.markerToDto(m))
-  }
-
-  async createMarker(videoId: number, dto: CreateMarkerDto): Promise<Marker> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId } })
-    if (!video) {
-      throw new NotFoundException(`Video with id ${videoId} not found`)
-    }
-    const created = await this.prisma.marker.create({
-      data: { videoId, position: dto.position, note: dto.note ?? null },
-    })
-    return this.markerToDto(created)
-  }
-
-  async deleteMarker(videoId: number, markerId: number): Promise<void> {
-    const marker = await this.prisma.marker.findFirst({ where: { id: markerId, videoId } })
-    if (!marker) {
-      throw new NotFoundException(`Marker with id ${markerId} not found for video ${videoId}`)
-    }
-    await this.prisma.marker.delete({ where: { id: markerId } })
-  }
-
-  private markerToDto(marker: {
-    id: number
-    videoId: number
-    position: number
-    note: string | null
-    createdAt: Date
-  }): Marker {
-    return {
-      id: marker.id,
-      videoId: marker.videoId,
-      position: marker.position,
-      note: marker.note,
-      createdAt: marker.createdAt.toISOString(),
-    }
   }
 
   private extractChannelUrl(rssUrl: string): string | null {
