@@ -14,7 +14,6 @@ import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
 import { ApiError } from '@/lib/api'
-import { WATCH_LATER_NAME } from '@/lib/constants'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -62,7 +61,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
 
   const handleWatchLater = useCallback(
     (video: Video) => {
-      const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
+      const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
       if (!watchLater) {
         push(t('common.error'), 'error')
         return

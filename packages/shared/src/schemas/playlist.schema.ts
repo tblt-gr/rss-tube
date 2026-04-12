@@ -1,9 +1,13 @@
 import { z } from 'zod'
 import { VideoSchema } from './video.schema.js'
 
+export const PlaylistTypeSchema = z.enum(['DEFAULT', 'WATCH_LATER'])
+export type PlaylistType = z.infer<typeof PlaylistTypeSchema>
+
 export const PlaylistSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().min(1).max(255),
+  type: PlaylistTypeSchema,
   thumbnailUrl: z.string().url().nullable().optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
