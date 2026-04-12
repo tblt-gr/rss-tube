@@ -15,11 +15,12 @@ const LIST_ITEM_HEIGHT = 40
 
 interface SidebarProps {
   isOpen: boolean
+  isOverlay?: boolean
   onAddChannel: () => void
   onAddPlaylist: () => void
 }
 
-export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
+export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist }: SidebarProps) {
   const { t } = useTranslation()
   const { data: channels = [], isLoading: isLoadingChannels, error: channelsError } = useChannels()
   const { data: playlists = [], isLoading: isLoadingPlaylists, error: playlistsError } = usePlaylists()
@@ -70,7 +71,7 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
 
   return (
     <nav
-      className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}`}
+      className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}${isOverlay ? ` ${styles.overlay}` : ''}`}
       aria-label={t('sidebar.navAriaLabel')}
     >
       <button

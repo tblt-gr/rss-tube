@@ -22,6 +22,10 @@
   display: none;
 }
 
+.overlay {
+  z-index: 55;
+}
+
 .separator {
   margin: 12px 0;
   border-top: 1px solid var(--border-color);
