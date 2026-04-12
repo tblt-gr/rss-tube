@@ -232,6 +232,10 @@
   text-overflow: ellipsis;
 }
 
+.videoChannel:hover {
+  color: var(--text-primary);
+}
+
 .videoActions {
   display: flex;
   align-items: center;

@@ -118,6 +118,10 @@
   white-space: nowrap;
 }
 
+.channelName:hover {
+  color: var(--text-primary);
+}
+
 .menuButton {
   display: flex;
   align-items: center;

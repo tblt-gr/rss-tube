@@ -332,6 +332,10 @@
   font-weight: 600;
 }
 
+.channelName:hover {
+  color: var(--text-primary);
+}
+
 .videoMeta {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
