@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
 import { CreatePlaylistDialog } from '@/features/playlists/dialogs/CreatePlaylistDialog'
@@ -29,6 +30,25 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
   const [showAddPlaylist, setShowAddPlaylist] = useState(false)
+  const playerState = usePlayerStore((s) => s.playerState)
+  const isMinimizing = usePlayerStore((s) => s.isMinimizing)
+  const completeMinimize = usePlayerStore((s) => s.completeMinimize)
+  const sidebarOpenBeforeFullscreen = useRef(true)
+
+  useEffect(() => {
+    if (playerState === PLAYER_STATE.FULLSCREEN) {
+      sidebarOpenBeforeFullscreen.current = sidebarOpen
+      setSidebarOpen(false)
+    }
+  }, [playerState])
+
+  useEffect(() => {
+    if (!isMinimizing) return
+    setSidebarOpen(sidebarOpenBeforeFullscreen.current)
+    requestAnimationFrame(() => completeMinimize())
+  }, [isMinimizing, completeMinimize])
+
+  const sidebarIsOverlay = playerState === PLAYER_STATE.FULLSCREEN && sidebarOpen
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
 
@@ -41,6 +61,7 @@ export default function App() {
         <Header onMenuToggle={toggleSidebar} />
         <Sidebar
           isOpen={sidebarOpen}
+          isOverlay={sidebarIsOverlay}
           onAddChannel={openAddChannel}
           onAddPlaylist={openAddPlaylist}
         />

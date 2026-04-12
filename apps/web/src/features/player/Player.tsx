@@ -3,7 +3,7 @@ import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
-import { usePlayerStore } from '@/stores/player-store'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
 import { useUpdateVideoPosition } from '@/api/videos'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
@@ -42,6 +42,7 @@ export function Player() {
     currentPosition,
     isPlaying,
     setPlayerState,
+    minimize,
     close,
     playNext,
     playPrev,
@@ -58,6 +59,7 @@ export function Player() {
       currentPosition: s.currentPosition,
       isPlaying: s.isPlaying,
       setPlayerState: s.setPlayerState,
+      minimize: s.minimize,
       close: s.close,
       playNext: s.playNext,
       playPrev: s.playPrev,
@@ -154,8 +156,8 @@ export function Player() {
     close()
   }, [close])
 
-  const handleFullscreen = useCallback(() => setPlayerState('fullscreen'), [setPlayerState])
-  const handleMinimize = useCallback(() => setPlayerState('mini'), [setPlayerState])
+  const handleFullscreen = useCallback(() => setPlayerState(PLAYER_STATE.FULLSCREEN), [setPlayerState])
+  const handleMinimize = useCallback(() => minimize(), [minimize])
 
   const { data: settings } = useSettings()
   const playbackRate = settings?.defaultPlaybackSpeed ?? 1
@@ -240,13 +242,13 @@ export function Player() {
   }, [])
 
   useEffect(() => {
-    if (playerState === 'fullscreen') {
+    if (playerState === PLAYER_STATE.FULLSCREEN) {
       containerRef.current?.focus()
     }
   }, [playerState])
 
   useEffect(() => {
-    if (playerState === 'fullscreen') {
+    if (playerState === PLAYER_STATE.FULLSCREEN) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
@@ -257,21 +259,21 @@ export function Player() {
   }, [playerState])
 
   useEffect(() => {
-    if (playerState === 'hidden') return
+    if (playerState === PLAYER_STATE.HIDDEN) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) {
         if (showCloseConfirm) {
           setShowCloseConfirm(false)
           return
         }
-        if (playerState === 'fullscreen') handleMinimize()
+        if (playerState === PLAYER_STATE.FULLSCREEN) handleMinimize()
         else handleClose()
       }
       if (e.key === 'i' && !e.defaultPrevented) {
         const tag = (e.target as HTMLElement).tagName
         if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-          if (playerState === 'fullscreen') handleMinimize()
-          else if (playerState === 'mini') handleFullscreen()
+          if (playerState === PLAYER_STATE.FULLSCREEN) handleMinimize()
+          else if (playerState === PLAYER_STATE.MINI) handleFullscreen()
         }
       }
     }
@@ -279,7 +281,7 @@ export function Player() {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [playerState, showCloseConfirm, handleClose, handleMinimize])
 
-  if (!currentVideo || playerState === 'hidden') return null
+  if (!currentVideo || playerState === PLAYER_STATE.HIDDEN) return null
 
   return (
     <div

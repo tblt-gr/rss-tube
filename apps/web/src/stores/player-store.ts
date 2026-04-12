@@ -2,7 +2,13 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Video } from '@shared/schemas/video.schema'
 
-type PlayerState = 'hidden' | 'mini' | 'fullscreen'
+export const PLAYER_STATE = {
+  HIDDEN: 'hidden',
+  MINI: 'mini',
+  FULLSCREEN: 'fullscreen',
+} as const
+
+export type PlayerState = (typeof PLAYER_STATE)[keyof typeof PLAYER_STATE]
 
 // Module-level ref — not persisted, wired by YouTubeEmbed on mount
 let _togglePlayback: (() => void) | null = null
@@ -12,11 +18,14 @@ let _getCurrentTime: (() => number) | null = null
 interface PlayerStore {
   currentVideo: Video | null
   playerState: PlayerState
+  isMinimizing: boolean
   queue: Video[]
   currentPosition: number
   isPlaying: boolean
   play: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
+  minimize: () => void
+  completeMinimize: () => void
   addToQueue: (video: Video) => void
   setQueue: (videos: Video[]) => void
   playNext: () => void
@@ -39,6 +48,7 @@ export const usePlayerStore = create<PlayerStore>()(
     (set, get) => ({
       currentVideo: null,
       playerState: 'hidden',
+      isMinimizing: false,
       queue: [],
       currentPosition: 0,
       isPlaying: false,
@@ -46,7 +56,7 @@ export const usePlayerStore = create<PlayerStore>()(
       play: (video) => {
         const { queue, playerState } = get()
         const idx = queue.findIndex((v) => v.id === video.id)
-        const newState = playerState === 'hidden' ? 'mini' : playerState
+        const newState = playerState === PLAYER_STATE.HIDDEN ? PLAYER_STATE.MINI : playerState
         if (idx >= 0) {
           set({ currentVideo: video, playerState: newState, currentPosition: idx })
         } else {
@@ -56,12 +66,16 @@ export const usePlayerStore = create<PlayerStore>()(
 
       setPlayerState: (state) => set({ playerState: state }),
 
+      minimize: () => set({ isMinimizing: true }),
+
+      completeMinimize: () => set({ playerState: PLAYER_STATE.MINI, isMinimizing: false }),
+
       addToQueue: (video) => {
         const { queue, playerState } = get()
         if (queue.some((v) => v.id === video.id)) return
         const newQueue = [...queue, video]
-        if (playerState === 'hidden') {
-          set({ queue: newQueue, currentVideo: video, playerState: 'mini', currentPosition: newQueue.length - 1 })
+        if (playerState === PLAYER_STATE.HIDDEN) {
+          set({ queue: newQueue, currentVideo: video, playerState: PLAYER_STATE.MINI, currentPosition: newQueue.length - 1 })
         } else {
           set({ queue: newQueue })
         }
@@ -114,7 +128,7 @@ export const usePlayerStore = create<PlayerStore>()(
         _seekTo = null
         _togglePlayback = null
         _getCurrentTime = null
-        set({ currentVideo: null, playerState: 'hidden', queue: [], currentPosition: 0 })
+        set({ currentVideo: null, playerState: PLAYER_STATE.HIDDEN, queue: [], currentPosition: 0 })
       },
 
       savePosition: (seconds) => {
@@ -142,7 +156,7 @@ export const usePlayerStore = create<PlayerStore>()(
       name: 'player-store',
       partialize: (state) => ({
         currentVideo: state.currentVideo,
-        playerState: state.playerState === 'fullscreen' ? 'mini' : state.playerState,
+        playerState: state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
         queue: state.queue,
         currentPosition: state.currentPosition,
       }),
