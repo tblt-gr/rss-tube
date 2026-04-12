@@ -31,16 +31,22 @@ export default function App() {
   const [showAddChannel, setShowAddChannel] = useState(false)
   const [showAddPlaylist, setShowAddPlaylist] = useState(false)
   const playerState = usePlayerStore((s) => s.playerState)
+  const isMinimizing = usePlayerStore((s) => s.isMinimizing)
+  const completeMinimize = usePlayerStore((s) => s.completeMinimize)
   const sidebarOpenBeforeFullscreen = useRef(true)
 
   useEffect(() => {
     if (playerState === PLAYER_STATE.FULLSCREEN) {
       sidebarOpenBeforeFullscreen.current = sidebarOpen
       setSidebarOpen(false)
-    } else if (playerState === PLAYER_STATE.MINI) {
-      setSidebarOpen(sidebarOpenBeforeFullscreen.current)
     }
   }, [playerState])
+
+  useEffect(() => {
+    if (!isMinimizing) return
+    setSidebarOpen(sidebarOpenBeforeFullscreen.current)
+    requestAnimationFrame(() => completeMinimize())
+  }, [isMinimizing, completeMinimize])
 
   const sidebarIsOverlay = playerState === PLAYER_STATE.FULLSCREEN && sidebarOpen
 

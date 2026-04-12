@@ -42,6 +42,7 @@ export function Player() {
     currentPosition,
     isPlaying,
     setPlayerState,
+    minimize,
     close,
     playNext,
     playPrev,
@@ -58,6 +59,7 @@ export function Player() {
       currentPosition: s.currentPosition,
       isPlaying: s.isPlaying,
       setPlayerState: s.setPlayerState,
+      minimize: s.minimize,
       close: s.close,
       playNext: s.playNext,
       playPrev: s.playPrev,
@@ -155,7 +157,7 @@ export function Player() {
   }, [close])
 
   const handleFullscreen = useCallback(() => setPlayerState(PLAYER_STATE.FULLSCREEN), [setPlayerState])
-  const handleMinimize = useCallback(() => setPlayerState(PLAYER_STATE.MINI), [setPlayerState])
+  const handleMinimize = useCallback(() => minimize(), [minimize])
 
   const { data: settings } = useSettings()
   const playbackRate = settings?.defaultPlaybackSpeed ?? 1

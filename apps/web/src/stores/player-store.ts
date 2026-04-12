@@ -18,11 +18,14 @@ let _getCurrentTime: (() => number) | null = null
 interface PlayerStore {
   currentVideo: Video | null
   playerState: PlayerState
+  isMinimizing: boolean
   queue: Video[]
   currentPosition: number
   isPlaying: boolean
   play: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
+  minimize: () => void
+  completeMinimize: () => void
   addToQueue: (video: Video) => void
   setQueue: (videos: Video[]) => void
   playNext: () => void
@@ -45,6 +48,7 @@ export const usePlayerStore = create<PlayerStore>()(
     (set, get) => ({
       currentVideo: null,
       playerState: 'hidden',
+      isMinimizing: false,
       queue: [],
       currentPosition: 0,
       isPlaying: false,
@@ -61,6 +65,10 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       setPlayerState: (state) => set({ playerState: state }),
+
+      minimize: () => set({ isMinimizing: true }),
+
+      completeMinimize: () => set({ playerState: PLAYER_STATE.MINI, isMinimizing: false }),
 
       addToQueue: (video) => {
         const { queue, playerState } = get()
