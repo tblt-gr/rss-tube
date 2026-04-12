@@ -206,6 +206,26 @@ describe('ChannelsService', () => {
       expect(prisma.video.createMany).not.toHaveBeenCalled()
     })
 
+    it('should forward categoryId when creating a new channel', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123', categoryId: 5 }
+      const entry = makeRssEntry()
+      const channel = makeChannel({ categoryId: 5 })
+
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([entry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.create(dto)
+
+      expect(prisma.channel.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ categoryId: 5 }),
+      })
+      expect(result.categoryId).toBe(5)
+    })
+
     it('should throw ConflictException on an already-active channel', async () => {
       const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
       const activeChannel = makeChannel({ muted: false })
@@ -272,6 +292,21 @@ describe('ChannelsService', () => {
       })
       expect(result.name).toBe('Renamed Channel')
       expect(result.filterShorts).toBe(true)
+    })
+
+    it('should pass single-field DTO through without mutation', async () => {
+      const channel = makeChannel()
+      const updated = makeChannel({ filterLive: true })
+      prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.channel.update.mockResolvedValue(updated)
+
+      const result = await service.update(1, { filterLive: true })
+
+      expect(prisma.channel.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { filterLive: true },
+      })
+      expect(result.filterLive).toBe(true)
     })
 
     it('should throw NotFoundException when channel does not exist', async () => {
