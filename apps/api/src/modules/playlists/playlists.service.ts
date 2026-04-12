@@ -14,6 +14,7 @@ import type {
   PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema'
 import { WATCH_LATER_NAME } from '@shared/constants'
+import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 import { YoutubeMetadataService } from './youtube-metadata.service.js'
@@ -33,10 +34,12 @@ export class PlaylistsService implements OnModuleInit {
 
   async onModuleInit() {
     const existing = await this.prisma.playlist.findFirst({
-      where: { name: WATCH_LATER_NAME },
+      where: { type: PlaylistType.WATCH_LATER },
     })
     if (!existing) {
-      await this.prisma.playlist.create({ data: { name: WATCH_LATER_NAME } })
+      await this.prisma.playlist.create({
+        data: { name: WATCH_LATER_NAME, type: PlaylistType.WATCH_LATER },
+      })
       this.logger.log(`Default playlist "${WATCH_LATER_NAME}" created`)
     }
   }
@@ -63,6 +66,7 @@ export class PlaylistsService implements OnModuleInit {
     return playlists.map((p) => ({
       id: p.id,
       name: p.name,
+      type: p.type,
       thumbnailUrl: p.thumbnailUrl ?? null,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
@@ -113,6 +117,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: updated.id,
       name: updated.name,
+      type: updated.type,
       thumbnailUrl: updated.thumbnailUrl ?? null,
       createdAt: updated.createdAt.toISOString(),
       updatedAt: updated.updatedAt.toISOString(),
@@ -395,6 +400,7 @@ export class PlaylistsService implements OnModuleInit {
   private toDto(playlist: {
     id: number
     name: string
+    type: PlaylistType
     thumbnailUrl?: string | null
     createdAt: Date
     updatedAt: Date
@@ -403,6 +409,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: playlist.id,
       name: playlist.name,
+      type: playlist.type,
       thumbnailUrl: playlist.thumbnailUrl ?? null,
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),
@@ -413,6 +420,7 @@ export class PlaylistsService implements OnModuleInit {
   private toDetailDto(playlist: {
     id: number
     name: string
+    type: PlaylistType
     thumbnailUrl?: string | null
     createdAt: Date
     updatedAt: Date
@@ -448,6 +456,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: playlist.id,
       name: playlist.name,
+      type: playlist.type,
       thumbnailUrl: playlist.thumbnailUrl ?? null,
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),

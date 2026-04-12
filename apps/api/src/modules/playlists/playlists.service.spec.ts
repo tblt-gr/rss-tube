@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ConflictException, NotFoundException } from '@nestjs/common'
-import { Prisma } from '@prisma/client'
+import { Prisma, PlaylistType } from '@prisma/client'
 import { PlaylistsService } from './playlists.service.js'
 
 function createMockPrisma() {
@@ -45,6 +45,7 @@ function makePlaylist(overrides: Partial<Record<string, unknown>> = {}) {
   return {
     id: 1,
     name: 'My Playlist',
+    type: PlaylistType.DEFAULT,
     thumbnailUrl: null,
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
@@ -89,6 +90,34 @@ describe('PlaylistsService', () => {
     service = new PlaylistsService(prisma as never, youtubeMetadata as never)
   })
 
+  describe('onModuleInit', () => {
+    it('should create Watch Later playlist if it does not exist', async () => {
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.playlist.create.mockResolvedValue(
+        makePlaylist({ name: 'À regarder plus tard', type: PlaylistType.WATCH_LATER }),
+      )
+
+      await service.onModuleInit()
+
+      expect(prisma.playlist.findFirst).toHaveBeenCalledWith({
+        where: { type: PlaylistType.WATCH_LATER },
+      })
+      expect(prisma.playlist.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ type: PlaylistType.WATCH_LATER }),
+      })
+    })
+
+    it('should not create Watch Later playlist if it already exists', async () => {
+      prisma.playlist.findFirst.mockResolvedValue(
+        makePlaylist({ name: 'À regarder plus tard', type: PlaylistType.WATCH_LATER }),
+      )
+
+      await service.onModuleInit()
+
+      expect(prisma.playlist.create).not.toHaveBeenCalled()
+    })
+  })
+
   describe('create', () => {
     it('should create a playlist', async () => {
       prisma.playlist.findFirst.mockResolvedValue(null)
@@ -113,6 +142,7 @@ describe('PlaylistsService', () => {
         {
           id: 1,
           name: 'Playlist A',
+          type: PlaylistType.DEFAULT,
           thumbnailUrl: 'https://example.com/thumb.jpg',
           createdAt: new Date('2024-01-01'),
           updatedAt: new Date('2024-01-01'),
@@ -121,6 +151,7 @@ describe('PlaylistsService', () => {
         {
           id: 2,
           name: 'Playlist B',
+          type: PlaylistType.DEFAULT,
           thumbnailUrl: null,
           createdAt: new Date('2024-02-01'),
           updatedAt: new Date('2024-02-01'),
@@ -346,6 +377,7 @@ describe('PlaylistsService', () => {
       const updated = {
         ...existing,
         name: 'New Name',
+        type: PlaylistType.DEFAULT,
         thumbnailUrl: null,
         _count: { items: 0 },
       }

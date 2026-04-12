@@ -18,7 +18,6 @@ import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
-import { WATCH_LATER_NAME } from '@/lib/constants'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
 
@@ -57,7 +56,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const menuWrapperRef = useRef<HTMLDivElement>(null)
   const sortMenuWrapperRef = useRef<HTMLDivElement>(null)
 
-  const isWatchLater = playlist?.name === WATCH_LATER_NAME
+  const isWatchLater = playlist?.type === 'WATCH_LATER'
 
   useClickOutside(menuWrapperRef, showMenu, () => setShowMenu(false))
   useClickOutside(sortMenuWrapperRef, showSortMenu, () => setShowSortMenu(false))

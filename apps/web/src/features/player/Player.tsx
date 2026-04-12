@@ -11,7 +11,6 @@ import { useMarkers, useDeleteMarker } from '@/api/markers'
 import { useToastStore } from '@/stores/toast-store'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { ApiError } from '@/lib/api'
-import { WATCH_LATER_NAME } from '@/lib/constants'
 import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
@@ -168,7 +167,7 @@ export function Player() {
 
   const handleWatchLater = useCallback(() => {
     if (!currentVideo) return
-    const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
+    const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
     if (!watchLater) {
       push(t('common.error'), 'error')
       return
@@ -191,7 +190,7 @@ export function Player() {
 
   const handleQueueWatchLater = useCallback(
     (video: Video) => {
-      const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
+      const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
       if (!watchLater) {
         push(t('common.error'), 'error')
         return
