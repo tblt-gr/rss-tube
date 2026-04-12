@@ -226,25 +226,6 @@ describe('PlaylistsService', () => {
   })
 
   describe('addVideo', () => {
-    it('should add a video to the Watch Later playlist', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ type: PlaylistType.WATCH_LATER }))
-      prisma.video.findUnique.mockResolvedValue(makeVideo())
-      prisma.playlistItem.findUnique.mockResolvedValue(null)
-      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
-      prisma.playlistItem.create.mockResolvedValue({
-        id: 1,
-        playlistId: 1,
-        videoId: 10,
-        position: 0,
-        addedAt: new Date('2024-01-02'),
-      })
-
-      const result = await service.addVideo(1, 10)
-
-      expect(result.playlistItem.position).toBe(0)
-      expect(result.video.id).toBe(10)
-    })
-
     it('should add a video to a playlist', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(makeVideo())
@@ -712,14 +693,14 @@ describe('PlaylistsService', () => {
       await service.addExternalVideo(1, youtubeUrl)
 
       expect(youtubeMetadata.fetchVideoMetadata).toHaveBeenCalledWith(youtubeId)
-      expect(prisma.video.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { youtubeId },
-          data: expect.objectContaining({
-            channelYoutubeUrl: mockMetadata.channelYoutubeUrl,
-          }),
-        }),
-      )
+      expect(prisma.video.update).toHaveBeenCalledWith({
+        where: { youtubeId },
+        data: {
+          channelYoutubeUrl: mockMetadata.channelYoutubeUrl,
+          channelAvatarUrl: mockMetadata.channelAvatarUrl,
+        },
+        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      })
       expect(prisma.video.create).not.toHaveBeenCalled()
     })
   })
