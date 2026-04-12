@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ConflictException, NotFoundException } from '@nestjs/common'
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common'
 import { Prisma, PlaylistType } from '@prisma/client'
 import { PlaylistsService } from './playlists.service.js'
 
@@ -213,6 +213,15 @@ describe('PlaylistsService', () => {
 
       await expect(service.remove(999)).rejects.toThrow(NotFoundException)
     })
+
+    it('should throw ForbiddenException when trying to delete Watch Later playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(
+        makePlaylist({ type: PlaylistType.WATCH_LATER }),
+      )
+
+      await expect(service.remove(1)).rejects.toThrow(ForbiddenException)
+      expect(prisma.playlist.delete).not.toHaveBeenCalled()
+    })
   })
 
   describe('addVideo', () => {
@@ -407,6 +416,15 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(null)
 
       await expect(service.update(999, { name: 'Whatever' })).rejects.toThrow(NotFoundException)
+    })
+
+    it('should throw ForbiddenException when trying to rename Watch Later playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(
+        makePlaylist({ name: 'À regarder plus tard', type: PlaylistType.WATCH_LATER }),
+      )
+
+      await expect(service.update(1, { name: 'New Name' })).rejects.toThrow(ForbiddenException)
+      expect(prisma.playlist.update).not.toHaveBeenCalled()
     })
   })
 

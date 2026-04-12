@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -99,6 +100,9 @@ export class PlaylistsService implements OnModuleInit {
     if (!playlist) {
       throw new NotFoundException(`Playlist with id ${id} not found`)
     }
+    if (playlist.type === PlaylistType.WATCH_LATER) {
+      throw new ForbiddenException('The Watch Later playlist cannot be renamed')
+    }
 
     if (dto.name !== playlist.name) {
       const existing = await this.prisma.playlist.findFirst({
@@ -129,6 +133,9 @@ export class PlaylistsService implements OnModuleInit {
     const playlist = await this.prisma.playlist.findUnique({ where: { id } })
     if (!playlist) {
       throw new NotFoundException(`Playlist with id ${id} not found`)
+    }
+    if (playlist.type === PlaylistType.WATCH_LATER) {
+      throw new ForbiddenException('The Watch Later playlist cannot be deleted')
     }
     await this.prisma.playlist.delete({ where: { id } })
   }
