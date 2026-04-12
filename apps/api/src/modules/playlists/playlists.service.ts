@@ -12,8 +12,8 @@ import type {
   CreatePlaylistDto,
   UpdatePlaylistDto,
   PlaylistVideoResponse,
-} from '@shared/schemas/playlist.schema.js'
-import { WATCH_LATER_NAME } from '@shared/constants.js'
+} from '@shared/schemas/playlist.schema'
+import { WATCH_LATER_NAME } from '@shared/constants'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 import { YoutubeMetadataService } from './youtube-metadata.service.js'

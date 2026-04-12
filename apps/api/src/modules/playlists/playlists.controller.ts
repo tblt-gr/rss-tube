@@ -29,7 +29,7 @@ import {
   type PlaylistVideoResponse,
   type MoveVideoInPlaylistDto,
   type SetPlaylistThumbnailDto,
-} from '@shared/schemas/playlist.schema.js'
+} from '@shared/schemas/playlist.schema'
 import { PlaylistsService } from './playlists.service.js'
 
 @Controller('playlists')

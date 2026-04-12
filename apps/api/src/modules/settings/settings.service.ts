@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema.js'
+import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { FeedService } from '../feed/feed.service.js'
 import {

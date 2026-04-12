@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
-import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema.js'
+import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'

@@ -24,7 +24,7 @@ vi.mock('../../common/pipes/zod-validation.pipe.js', () => ({
   },
 }))
 
-vi.mock('@shared/schemas/settings.schema.js', () => ({
+vi.mock('@shared/schemas/settings.schema', () => ({
   UpdateSettingsSchema: {},
 }))
 

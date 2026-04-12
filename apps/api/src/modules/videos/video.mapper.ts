@@ -1,4 +1,4 @@
-import type { Video } from '@shared/schemas/video.schema.js'
+import type { Video } from '@shared/schemas/video.schema'
 
 export type VideoWithChannel = {
   id: number

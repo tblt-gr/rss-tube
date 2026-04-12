@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema.js'
+import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 
 @Injectable()

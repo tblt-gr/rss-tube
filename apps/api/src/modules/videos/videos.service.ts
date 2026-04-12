@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
-import type { VideoListQuery, VideoListResponse, Video, SavePositionDto } from '@shared/schemas/video.schema.js'
+import type { VideoListQuery, VideoListResponse, Video, SavePositionDto } from '@shared/schemas/video.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from './video.mapper.js'
 

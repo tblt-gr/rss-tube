@@ -19,7 +19,7 @@ import {
   type Channel,
   type CreateChannelDto,
   type UpdateChannelDto,
-} from '@shared/schemas/channel.schema.js'
+} from '@shared/schemas/channel.schema'
 import { ChannelsService } from './channels.service.js'
 
 @Controller('channels')

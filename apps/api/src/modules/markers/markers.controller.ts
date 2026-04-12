@@ -16,7 +16,7 @@ import {
   CreateMarkerSchema,
   type Marker,
   type CreateMarkerDto,
-} from '@shared/schemas/marker.schema.js'
+} from '@shared/schemas/marker.schema'
 import { MarkersService } from './markers.service.js'
 
 @Controller('videos/:videoId/markers')
