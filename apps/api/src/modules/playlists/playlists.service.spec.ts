@@ -25,6 +25,7 @@ function createMockPrisma() {
     video: {
       findUnique: vi.fn(),
       create: vi.fn(),
+      update: vi.fn(),
     },
     channel: {
       findFirst: vi.fn(),
@@ -240,6 +241,9 @@ describe('PlaylistsService', () => {
 
       const result = await service.addVideo(1, 10)
 
+      expect(prisma.playlistItem.create).toHaveBeenCalledWith({
+        data: { playlistId: 1, videoId: 10, position: 0 },
+      })
       expect(result.playlistItem.position).toBe(0)
       expect(result.video.id).toBe(10)
     })
@@ -627,6 +631,7 @@ describe('PlaylistsService', () => {
 
       const result = await service.addExternalVideo(1, youtubeUrl)
 
+      expect(youtubeMetadata.fetchVideoMetadata).not.toHaveBeenCalled()
       expect(prisma.video.create).not.toHaveBeenCalled()
       expect(result.playlistItem.position).toBe(3)
     })
@@ -661,6 +666,98 @@ describe('PlaylistsService', () => {
       prisma.playlistItem.create.mockRejectedValue(prismaError)
 
       await expect(service.addExternalVideo(1, youtubeUrl)).rejects.toThrow(ConflictException)
+    })
+
+    it('should throw NotFoundException when URL contains no valid YouTube video ID', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+
+      await expect(service.addExternalVideo(1, 'https://example.com/not-a-video')).rejects.toThrow(
+        NotFoundException,
+      )
+      expect(youtubeMetadata.fetchVideoMetadata).not.toHaveBeenCalled()
+    })
+
+    it('should update channelYoutubeUrl metadata when video exists without it', async () => {
+      const existingVideo = makeVideo({ youtubeId, channelYoutubeUrl: null })
+      const updatedVideo = makeVideo({ youtubeId, channelYoutubeUrl: mockMetadata.channelYoutubeUrl })
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(existingVideo)
+      youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
+      prisma.video.update.mockResolvedValue(updatedVideo)
+      prisma.playlistItem.findUnique.mockResolvedValue(null)
+      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
+      prisma.playlistItem.create.mockResolvedValue({
+        id: 1,
+        playlistId: 1,
+        videoId: 10,
+        position: 0,
+        addedAt: new Date('2024-01-02'),
+      })
+
+      const result = await service.addExternalVideo(1, youtubeUrl)
+
+      expect(youtubeMetadata.fetchVideoMetadata).toHaveBeenCalledWith(youtubeId)
+      expect(prisma.video.update).toHaveBeenCalledWith({
+        where: { youtubeId },
+        data: {
+          channelYoutubeUrl: mockMetadata.channelYoutubeUrl,
+          channelAvatarUrl: mockMetadata.channelAvatarUrl,
+        },
+        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      })
+      expect(prisma.video.create).not.toHaveBeenCalled()
+      expect(result.playlistItem.position).toBe(0)
+      expect(result.video.id).toBe(10)
+    })
+  })
+
+  describe('findPlaylistsContainingVideo', () => {
+    it('should return playlist IDs containing the video', async () => {
+      prisma.playlistItem.findMany.mockResolvedValue([{ playlistId: 1 }, { playlistId: 3 }])
+
+      const result = await service.findPlaylistsContainingVideo(10)
+
+      expect(result).toEqual([1, 3])
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith({
+        where: { videoId: 10 },
+        select: { playlistId: true },
+      })
+    })
+
+    it('should return empty array when video is not in any playlist', async () => {
+      prisma.playlistItem.findMany.mockResolvedValue([])
+
+      const result = await service.findPlaylistsContainingVideo(999)
+
+      expect(result).toEqual([])
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith({
+        where: { videoId: 999 },
+        select: { playlistId: true },
+      })
+    })
+  })
+
+  describe('addExternalVideo (raw YouTube ID)', () => {
+    it('should accept a raw 11-character video ID without URL parsing', async () => {
+      const rawId = 'abc12345678'
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ youtubeId: rawId }))
+      prisma.playlistItem.findUnique.mockResolvedValue(null)
+      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
+      prisma.playlistItem.create.mockResolvedValue({
+        id: 1,
+        playlistId: 1,
+        videoId: 10,
+        position: 0,
+        addedAt: new Date('2024-01-02'),
+      })
+
+      const result = await service.addExternalVideo(1, rawId)
+
+      expect(prisma.video.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { youtubeId: rawId } }),
+      )
+      expect(result.playlistItem.position).toBe(0)
     })
   })
 })
