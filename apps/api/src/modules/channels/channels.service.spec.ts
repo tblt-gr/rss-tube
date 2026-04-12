@@ -1,0 +1,202 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { ConflictException, NotFoundException } from '@nestjs/common'
+import { ChannelsService } from './channels.service.js'
+
+function createMockPrisma() {
+  return {
+    channel: {
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    },
+    video: {
+      findMany: vi.fn(),
+      createMany: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
+    },
+    $transaction: vi.fn(),
+  }
+}
+
+function createMockRss() {
+  return {
+    fetchChannelVideos: vi.fn(),
+  }
+}
+
+function createMockSettings() {
+  return {
+    findOne: vi.fn(),
+  }
+}
+
+function makeChannel(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    id: 1,
+    name: 'Test Channel',
+    rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
+    avatarUrl: null,
+    categoryId: null,
+    muted: false,
+    filterShorts: false,
+    filterLive: false,
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-01'),
+    ...overrides,
+  }
+}
+
+function makeRssEntry(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    youtubeId: 'abc12345678',
+    title: 'Test Video',
+    description: 'A test video',
+    thumbnailUrl: 'https://i3.ytimg.com/vi/abc12345678/mqdefault.jpg',
+    publishedAt: new Date('2024-01-15'),
+    authorName: 'Test Channel',
+    ...overrides,
+  }
+}
+
+describe('ChannelsService', () => {
+  let service: ChannelsService
+  let prisma: ReturnType<typeof createMockPrisma>
+  let rss: ReturnType<typeof createMockRss>
+  let settingsService: ReturnType<typeof createMockSettings>
+
+  beforeEach(() => {
+    prisma = createMockPrisma()
+    rss = createMockRss()
+    settingsService = createMockSettings()
+    service = new ChannelsService(prisma as never, rss as never, settingsService as never)
+  })
+
+  describe('create', () => {
+    it('should create a new channel subscription (happy path)', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const entry = makeRssEntry()
+      const channel = makeChannel()
+
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([entry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.create(dto)
+
+      expect(prisma.channel.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          name: 'Test Channel',
+          rssUrl: dto.rssUrl,
+        }),
+      })
+      expect(result.id).toBe(1)
+      expect(result.name).toBe('Test Channel')
+      expect(result.createdAt).toBe('2024-01-01T00:00:00.000Z')
+    })
+
+    it('should re-enable a previously muted channel', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const entry = makeRssEntry()
+      const mutedChannel = makeChannel({ muted: true })
+      const reenabledChannel = makeChannel({ muted: false })
+
+      prisma.channel.findUnique.mockResolvedValue(mutedChannel)
+      rss.fetchChannelVideos.mockResolvedValue([entry])
+      prisma.channel.update.mockResolvedValue(reenabledChannel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.create(dto)
+
+      expect(prisma.channel.create).not.toHaveBeenCalled()
+      expect(prisma.channel.update).toHaveBeenCalledWith({
+        where: { id: mutedChannel.id },
+        data: expect.objectContaining({ muted: false }),
+      })
+      expect(result.muted).toBe(false)
+    })
+
+    it('should throw ConflictException on an already-active channel', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const activeChannel = makeChannel({ muted: false })
+
+      prisma.channel.findUnique.mockResolvedValue(activeChannel)
+
+      await expect(service.create(dto)).rejects.toThrow(ConflictException)
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('findOne', () => {
+    it('should throw NotFoundException when channel does not exist', async () => {
+      prisma.channel.findUnique.mockResolvedValue(null)
+
+      await expect(service.findOne(999)).rejects.toThrow(NotFoundException)
+    })
+
+    it('should return the channel when it exists', async () => {
+      const channel = makeChannel()
+      prisma.channel.findUnique.mockResolvedValue(channel)
+
+      const result = await service.findOne(1)
+
+      expect(result.id).toBe(1)
+      expect(result.name).toBe('Test Channel')
+    })
+  })
+
+  describe('update', () => {
+    it('should update channel fields (happy path)', async () => {
+      const channel = makeChannel()
+      const updated = makeChannel({ name: 'Renamed Channel', filterShorts: true })
+      prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.channel.update.mockResolvedValue(updated)
+
+      const result = await service.update(1, { name: 'Renamed Channel', filterShorts: true })
+
+      expect(prisma.channel.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { name: 'Renamed Channel', filterShorts: true },
+      })
+      expect(result.name).toBe('Renamed Channel')
+      expect(result.filterShorts).toBe(true)
+    })
+
+    it('should throw NotFoundException when channel does not exist', async () => {
+      prisma.channel.findUnique.mockResolvedValue(null)
+
+      await expect(service.update(999, { name: 'New Name' })).rejects.toThrow(NotFoundException)
+      expect(prisma.channel.update).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('remove', () => {
+    it('should soft-delete videos and delete channel in a transaction', async () => {
+      const channel = makeChannel()
+      prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.$transaction.mockResolvedValue([{ count: 2 }, channel])
+      prisma.video.updateMany.mockReturnValue({ count: 2 })
+      prisma.channel.delete.mockReturnValue(channel)
+
+      await expect(service.remove(1)).resolves.toBeUndefined()
+
+      expect(prisma.$transaction).toHaveBeenCalledWith([
+        expect.anything(),
+        expect.anything(),
+      ])
+    })
+
+    it('should throw NotFoundException when channel does not exist', async () => {
+      prisma.channel.findUnique.mockResolvedValue(null)
+
+      await expect(service.remove(999)).rejects.toThrow(NotFoundException)
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+  })
+})
