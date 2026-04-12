@@ -17,6 +17,7 @@
     "confirm": "Confirmer"
   },
   "header": {
+    "menuButton": "Menu",
     "refreshButton": "Rafraîchir",
     "searchPlaceholder": "Rechercher",
     "searchAriaLabel": "Rechercher sur YouTube",
@@ -85,6 +86,7 @@
     "hideTitle": "Masquer",
     "watchLaterTitle": "À regarder plus tard",
     "addToQueueTitle": "Ajouter à la file d'attente",
+    "moreOptions": "Plus d'options",
     "viewCountK": "{{value}} k vues",
     "viewCountM": "{{value}} M vues",
     "viewCountRaw": "{{value}} vues"

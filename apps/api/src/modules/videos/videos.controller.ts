@@ -21,7 +21,7 @@ import {
   type Video,
   type HideVideoDto,
   type SavePositionDto,
-} from '@shared/schemas/video.schema.js'
+} from '@shared/schemas/video.schema'
 import { VideosService } from './videos.service.js'
 
 @Controller('videos')

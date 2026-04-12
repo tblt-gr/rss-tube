@@ -13,10 +13,13 @@
 .thumbnailWrapper {
   position: relative;
   width: 100%;
-  padding-top: 56.25%;
+  padding: 56.25% 0 0 0;
   border-radius: var(--border-radius-md);
   overflow: hidden;
   background: var(--bg-secondary);
+  border: none;
+  cursor: pointer;
+  display: block;
 }
 
 .thumbnail {

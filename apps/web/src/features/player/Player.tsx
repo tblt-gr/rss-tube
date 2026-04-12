@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
@@ -73,36 +74,24 @@ export function Player() {
   const [showAddMarker, setShowAddMarker] = useState(false)
   const [videoError, setVideoError] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const confirmDialogRef = useFocusTrap(showCloseConfirm)
 
   const push = useToastStore((s) => s.push)
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
 
   const restoredForVideoRef = useRef<number | null>(null)
-  const videoRestoreRef = useRef<{ videoId: number; restored: boolean }>({ videoId: -1, restored: false })
+
+  useEffect(() => {
+    return () => {
+      setTogglePlayback(null)
+      setSeekTo(null)
+      setGetCurrentTime(null)
+    }
+  }, [])
 
   useEffect(() => {
     restoredForVideoRef.current = null
-    videoRestoreRef.current = { videoId: currentVideo?.id ?? -1, restored: false }
   }, [currentVideo?.id])
-
-  useEffect(() => {
-    if (!currentVideo || !isPlaying) return
-    if (videoRestoreRef.current.videoId === currentVideo.id && videoRestoreRef.current.restored) return
-
-    const savedPos = currentVideo.savedPosition ?? 0
-    if (savedPos > 0) {
-      if (currentVideo.duration != null && savedPos >= currentVideo.duration) {
-        updateVideoPosition({ videoId: currentVideo.id, position: 0 })
-        savePosition(0)
-        playNext()
-      } else {
-        usePlayerStore.getState().seekTo(savedPos)
-        videoRestoreRef.current = { videoId: currentVideo.id, restored: true }
-      }
-    } else {
-      videoRestoreRef.current = { videoId: currentVideo.id, restored: true }
-    }
-  }, [currentVideo?.id, isPlaying])
 
   const handleStateChange = useCallback(
     (state: number) => {
@@ -180,7 +169,10 @@ export function Player() {
   const handleWatchLater = useCallback(() => {
     if (!currentVideo) return
     const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
-    if (!watchLater) return
+    if (!watchLater) {
+      push(t('common.error'), 'error')
+      return
+    }
     addVideoToPlaylist(
       { playlistId: watchLater.id, videoId: currentVideo.id },
       {
@@ -200,7 +192,10 @@ export function Player() {
   const handleQueueWatchLater = useCallback(
     (video: Video) => {
       const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
-      if (!watchLater) return
+      if (!watchLater) {
+        push(t('common.error'), 'error')
+        return
+      }
       addVideoToPlaylist(
         { playlistId: watchLater.id, videoId: video.id },
         {
@@ -266,6 +261,10 @@ export function Player() {
     if (playerState === 'hidden') return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !e.defaultPrevented) {
+        if (showCloseConfirm) {
+          setShowCloseConfirm(false)
+          return
+        }
         if (playerState === 'fullscreen') handleMinimize()
         else handleClose()
       }
@@ -279,7 +278,7 @@ export function Player() {
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [playerState, handleClose, handleMinimize])
+  }, [playerState, showCloseConfirm, handleClose, handleMinimize])
 
   if (!currentVideo || playerState === 'hidden') return null
 
@@ -472,6 +471,7 @@ export function Player() {
 
       {showCloseConfirm && (
         <div
+          ref={confirmDialogRef as React.RefObject<HTMLDivElement>}
           className={styles.confirmOverlay}
           role="dialog"
           aria-modal="true"

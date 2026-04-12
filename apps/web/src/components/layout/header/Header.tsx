@@ -46,7 +46,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
       />
       <header className={styles.header}>
         <div className={styles.leftGroup}>
-          <button className={styles.iconButton} title="Menu" onClick={onMenuToggle}>
+          <button className={styles.iconButton} aria-label={t('header.menuButton')} onClick={onMenuToggle}>
             <Icon name="menu" aria-hidden />
           </button>
 

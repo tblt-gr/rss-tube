@@ -86,3 +86,13 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.deleteConfirmText {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 20px;
+}
+
+.deleteSubmitButton {
+  color: var(--accent-red);
+}

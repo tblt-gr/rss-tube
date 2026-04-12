@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import styles from './ContextMenu.module.css'
 
 export interface ContextMenuItem {
@@ -31,10 +31,10 @@ function getMenuItems(menu: HTMLDivElement): HTMLButtonElement[] {
 export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null)
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     onClose()
     anchor.focus()
-  }
+  }, [anchor, onClose])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -42,7 +42,7 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [handleClose])
 
   useEffect(() => {
     const menu = menuRef.current

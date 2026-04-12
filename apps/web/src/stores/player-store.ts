@@ -29,9 +29,9 @@ interface PlayerStore {
   togglePlayback: () => void
   setTogglePlayback: (fn: (() => void) | null) => void
   seekTo: (seconds: number) => void
-  setSeekTo: (fn: (seconds: number) => void) => void
+  setSeekTo: (fn: ((seconds: number) => void) | null) => void
   getCurrentTime: () => number
-  setGetCurrentTime: (fn: () => number) => void
+  setGetCurrentTime: (fn: (() => number) | null) => void
 }
 
 export const usePlayerStore = create<PlayerStore>()(

@@ -63,22 +63,24 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   const handleWatchLater = useCallback(
     (video: Video) => {
       const watchLater = playlists.find((p) => p.name === WATCH_LATER_NAME)
-      if (watchLater) {
-        addVideoToPlaylist(
-          { playlistId: watchLater.id, videoId: video.id },
-          {
-            onSuccess: () =>
-              push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
-            onError: (error: Error) => {
-              if (error instanceof ApiError && error.status === 409) {
-                push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
-              } else {
-                push(t('common.error'), 'error')
-              }
-            },
-          },
-        )
+      if (!watchLater) {
+        push(t('common.error'), 'error')
+        return
       }
+      addVideoToPlaylist(
+        { playlistId: watchLater.id, videoId: video.id },
+        {
+          onSuccess: () =>
+            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
+          onError: (error: Error) => {
+            if (error instanceof ApiError && error.status === 409) {
+              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
+            } else {
+              push(t('common.error'), 'error')
+            }
+          },
+        },
+      )
     },
     [playlists, addVideoToPlaylist, push, t],
   )

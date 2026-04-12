@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -18,7 +19,17 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server
 
+  constructor(private readonly configService: ConfigService) {}
+
   handleConnection(client: Socket) {
+    const auth = client.handshake.auth?.token as string | undefined
+    const header = client.handshake.headers?.authorization?.replace('Bearer ', '')
+    const token = auth ?? header
+    const apiToken = this.configService.get<string>('API_TOKEN')
+    if (!token || token !== apiToken) {
+      client.disconnect(true)
+      return
+    }
     this.logger.debug(`Client connected: ${client.id}`)
   }
 

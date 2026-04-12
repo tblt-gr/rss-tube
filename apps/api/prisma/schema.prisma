@@ -31,6 +31,7 @@ model Channel {
   category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   videos        Video[]
 
+  @@index([categoryId])
   @@map("channels")
 }
 
@@ -60,6 +61,7 @@ model Video {
   @@index([channelId])
   @@index([publishedAt])
   @@index([isHidden])
+  @@index([watchedAt])
   @@map("videos")
 }
 

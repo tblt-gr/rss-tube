@@ -57,6 +57,17 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
     return name.charAt(0).toUpperCase()
   }
 
+  function getChannelYoutubeUrl(rssUrl: string): string | null {
+    try {
+      const url = new URL(rssUrl)
+      const channelId = url.searchParams.get('channel_id')
+      if (channelId) return `https://www.youtube.com/channel/${channelId}`
+    } catch {
+      return null
+    }
+    return null
+  }
+
   return (
     <nav
       className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}`}
@@ -134,20 +145,31 @@ export function Sidebar({ isOpen, onAddChannel, onAddPlaylist }: SidebarProps) {
         }
       >
         {(isLoadingChannels || channelsError) && <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />}
-        {!channelsError && visibleChannels.map((channel: Channel) => (
-          <button key={channel.id} className={styles.listItem}>
-            {channel.avatarUrl?.startsWith('https://') ? (
-              <img
-                src={channel.avatarUrl}
-                alt={channel.name}
-                className={styles.channelAvatarImg}
-              />
-            ) : (
-              <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
-            )}
-            <span className={styles.itemName}>{channel.name}</span>
-          </button>
-        ))}
+        {!channelsError && visibleChannels.map((channel: Channel) => {
+          const youtubeUrl = getChannelYoutubeUrl(channel.rssUrl)
+          return (
+            <button
+              key={channel.id}
+              className={styles.listItem}
+              onClick={
+                youtubeUrl
+                  ? () => window.open(youtubeUrl, '_blank', 'noopener,noreferrer')
+                  : undefined
+              }
+            >
+              {channel.avatarUrl?.startsWith('https://') ? (
+                <img
+                  src={channel.avatarUrl}
+                  alt={channel.name}
+                  className={styles.channelAvatarImg}
+                />
+              ) : (
+                <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
+              )}
+              <span className={styles.itemName}>{channel.name}</span>
+            </button>
+          )
+        })}
       </div>
       {hasMoreChannels && (
         <button

@@ -1,11 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ConflictException, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
-import axiosLib from 'axios'
 import { PlaylistsService } from './playlists.service.js'
-
-vi.mock('axios')
-const mockedAxios = axiosLib as unknown as { get: ReturnType<typeof vi.fn> }
 
 function createMockPrisma() {
   return {
@@ -35,6 +31,13 @@ function createMockPrisma() {
       create: vi.fn(),
     },
     $transaction: vi.fn(),
+  }
+}
+
+function createMockYoutubeMetadata() {
+  return {
+    fetchVideoMetadata: vi.fn(),
+    resolveChannelMeta: vi.fn(),
   }
 }
 
@@ -78,11 +81,12 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
 describe('PlaylistsService', () => {
   let service: PlaylistsService
   let prisma: ReturnType<typeof createMockPrisma>
+  let youtubeMetadata: ReturnType<typeof createMockYoutubeMetadata>
 
   beforeEach(() => {
     prisma = createMockPrisma()
-    const configService = { get: vi.fn().mockReturnValue(undefined) }
-    service = new PlaylistsService(prisma as never, configService as never)
+    youtubeMetadata = createMockYoutubeMetadata()
+    service = new PlaylistsService(prisma as never, youtubeMetadata as never)
   })
 
   describe('create', () => {
@@ -293,8 +297,8 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
       prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
       prisma.playlistItem.findFirst
-        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() }) // first item = target video
-        .mockResolvedValueOnce({ id: 2, videoId: 20, video: secondVideo }) // second item
+        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() })
+        .mockResolvedValueOnce({ id: 2, videoId: 20, video: secondVideo })
       prisma.playlist.update.mockResolvedValue(makePlaylist())
       prisma.playlistItem.delete.mockResolvedValue({})
 
@@ -311,8 +315,8 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
       prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
       prisma.playlistItem.findFirst
-        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() }) // first item = target video
-        .mockResolvedValueOnce(null) // no second item
+        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() })
+        .mockResolvedValueOnce(null)
       prisma.playlist.update.mockResolvedValue(makePlaylist())
       prisma.playlistItem.delete.mockResolvedValue({})
 
@@ -516,22 +520,21 @@ describe('PlaylistsService', () => {
     const youtubeUrl = 'https://www.youtube.com/watch?v=abc12345678'
     const youtubeId = 'abc12345678'
 
-    function makeRssXml() {
-      return `<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
-        <entry>
-          <title>External Video</title>
-          <published>2024-03-01T00:00:00Z</published>
-          <yt:channelId>UCtest123</yt:channelId>
-          <author><name>Test Author</name></author>
-          <media:group><media:description>A description</media:description></media:group>
-        </entry>
-      </feed>`
+    const mockMetadata = {
+      title: 'External Video',
+      description: 'A description',
+      thumbnailUrl: 'https://i3.ytimg.com/vi/abc12345678/mqdefault.jpg',
+      publishedAt: new Date('2024-03-01'),
+      authorName: 'Test Author',
+      channelYoutubeId: 'UCtest123',
+      channelYoutubeUrl: 'https://www.youtube.com/channel/UCtest123',
+      channelAvatarUrl: null,
     }
 
     it('should create video without placeholder channel when video not in DB', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
-      mockedAxios.get = vi.fn().mockResolvedValue({ data: makeRssXml() })
+      youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
       prisma.video.create.mockResolvedValue(makeVideo({ youtubeId, isHidden: true, channelId: null, channelName: 'Test Author' }))
       prisma.playlistItem.findUnique.mockResolvedValue(null)
       prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
@@ -610,5 +613,4 @@ describe('PlaylistsService', () => {
       await expect(service.addExternalVideo(1, youtubeUrl)).rejects.toThrow(ConflictException)
     })
   })
-
 })

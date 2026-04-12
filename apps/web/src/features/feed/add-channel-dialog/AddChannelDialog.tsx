@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/lib/api'
 import { useCreateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
 import styles from './AddChannelDialog.module.css'
 
 const YOUTUBE_RSS_PREFIX = 'https://www.youtube.com/feeds/videos.xml?channel_id='
@@ -38,6 +39,15 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const { mutate, isPending } = useCreateChannel()
   const push = useToastStore((s) => s.push)
+  const dialogRef = useFocusTrap()
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isPending) onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, isPending])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -64,11 +74,15 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   return (
     <div className={styles.overlay} onClick={onClose}>
       <form
+        ref={dialogRef as React.RefObject<HTMLFormElement>}
         className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-channel-dialog-title"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
-        <div className={styles.title}>{t('addChannelDialog.title')}</div>
+        <div className={styles.title} id="add-channel-dialog-title">{t('addChannelDialog.title')}</div>
         <label className={styles.label} htmlFor="channel-url">
           {t('addChannelDialog.label')}
         </label>

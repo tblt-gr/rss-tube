@@ -21,8 +21,8 @@ export function ChaptersPanel({ chapters, onChapterClick }: ChaptersPanelProps) 
   return (
     <CollapsibleSection title={t('player.chapters')}>
       <ul role="list" className={styles.list}>
-        {chapters.map((chapter, index) => (
-          <li key={index} className={styles.item}>
+        {chapters.map((chapter) => (
+          <li key={chapter.seconds} className={styles.item}>
             <button
               className={styles.chapterButton}
               onClick={() => onChapterClick(chapter.seconds)}

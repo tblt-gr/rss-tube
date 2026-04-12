@@ -27,12 +27,18 @@ export function useRefresh() {
       push(t('toast.feedRefreshed'))
     }
 
+    function onDisconnect() {
+      setIsRefreshing(false)
+    }
+
     socket.on('refresh:progress', onProgress)
     socket.on('refresh:complete', onComplete)
+    socket.on('disconnect', onDisconnect)
 
     return () => {
       socket.off('refresh:progress', onProgress)
       socket.off('refresh:complete', onComplete)
+      socket.off('disconnect', onDisconnect)
     }
   }, [queryClient, push, t])
 

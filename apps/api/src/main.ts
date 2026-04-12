@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
+import helmet from '@fastify/helmet'
 import { AppModule } from './app.module.js'
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js'
 
@@ -9,8 +10,10 @@ async function bootstrap() {
     new FastifyAdapter({ logger: process.env.NODE_ENV !== 'production' }),
   )
 
+  await app.register(helmet as unknown as Parameters<typeof app.register>[0])
+
   app.enableCors({
-    origin: process.env.NODE_ENV === 'production' ? false : '*',
+    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   })
 

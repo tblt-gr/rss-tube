@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common'
-import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema.js'
+import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { FeedService } from '../feed/feed.service.js'
+import {
+  DEFAULT_FEED_PERIOD_DAYS,
+  DEFAULT_REFRESH_INTERVAL_MINUTES,
+} from '../../config/defaults.js'
 
 const SETTINGS_ID = 1
 
-// These defaults must stay in sync with the Prisma schema defaults and the
-// initial useState values in ConfigTab.tsx
 const DEFAULT_SETTINGS = {
-  refreshIntervalMinutes: 15,
-  feedPeriodDays: 30,
+  refreshIntervalMinutes: DEFAULT_REFRESH_INTERVAL_MINUTES,
+  feedPeriodDays: DEFAULT_FEED_PERIOD_DAYS,
   hideWatchedGlobal: false,
   hideShortsGlobal: false,
   hideLiveGlobal: false,
