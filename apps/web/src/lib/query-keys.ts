@@ -7,6 +7,7 @@ export const queryKeys = {
     all: ['channels'] as const,
     list: () => ['channels', 'list'] as const,
     detail: (id: number) => ['channels', id] as const,
+    filters: (channelId: number) => ['channels', channelId, 'filters'] as const,
   },
   categories: {
     all: ['categories'] as const,

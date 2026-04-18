@@ -5,6 +5,7 @@ import { useChannels, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { EditChannelDialog } from './EditChannelDialog'
 import { DeleteChannelDialog } from './DeleteChannelDialog'
+import { ChannelFiltersDialog } from './ChannelFiltersDialog'
 import styles from './ChannelsTab.module.css'
 
 export function ChannelsTab() {
@@ -14,6 +15,7 @@ export function ChannelsTab() {
   const { mutate: updateChannel } = useUpdateChannel()
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
+  const [filtersChannel, setFiltersChannel] = useState<Channel | null>(null)
 
   const handleToggleMute = (channel: Channel) => {
     const nextMuted = !channel.muted
@@ -87,6 +89,14 @@ export function ChannelsTab() {
               <button
                 type="button"
                 className={styles.actionButton}
+                onClick={() => setFiltersChannel(channel)}
+                aria-label={t('channelsTab.filtersButton')}
+              >
+                {t('channelsTab.filtersButton')}
+              </button>
+              <button
+                type="button"
+                className={styles.actionButton}
                 onClick={() => setEditingChannel(channel)}
                 aria-label={t('channelsTab.editButton')}
               >
@@ -105,6 +115,9 @@ export function ChannelsTab() {
         ))}
       </ul>
 
+      {filtersChannel && (
+        <ChannelFiltersDialog channel={filtersChannel} onClose={() => setFiltersChannel(null)} />
+      )}
       {editingChannel && (
         <EditChannelDialog channel={editingChannel} onClose={() => setEditingChannel(null)} />
       )}

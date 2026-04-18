@@ -13,6 +13,7 @@ function createMockPrisma() {
       findMany: vi.fn(),
       createMany: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
     },
     settings: {
       findUnique: vi.fn().mockResolvedValue({ feedPeriodDays: 30 }),
@@ -61,6 +62,7 @@ function makeChannel(overrides: Partial<Record<string, unknown>> = {}) {
     rssUrl: 'https://example.com/rss/a',
     muted: false,
     lastFetchedAt: null,
+    filters: [],
     ...overrides,
   }
 }
@@ -78,6 +80,7 @@ describe('FeedService', () => {
     prisma.channel.update.mockResolvedValue({})
     prisma.video.findMany.mockResolvedValue([])
     prisma.video.createMany.mockResolvedValue({ count: 0 })
+    prisma.video.updateMany.mockResolvedValue({ count: 0 })
     prisma.$transaction.mockResolvedValue([])
 
     service = new FeedService(
@@ -216,5 +219,71 @@ describe('FeedService', () => {
     expect(result.newVideos).toBe(0)
     expect(rss.fetchChannelVideos).toHaveBeenCalledTimes(10)
     expect(events.emitRefreshProgress).toHaveBeenCalledTimes(10)
+  })
+
+  describe('channel filters', () => {
+    it('should not create videos excluded by a BLACKLIST filter', async () => {
+      const channels = [
+        makeChannel({
+          filters: [{ field: 'TITLE', mode: 'BLACKLIST', expressions: ['spam'] }],
+        }),
+      ]
+      prisma.channel.findMany.mockResolvedValue(channels)
+      rss.fetchChannelVideos.mockResolvedValue([
+        makeEntry({ youtubeId: 'spam1', title: 'Spam video' }),
+        makeEntry({ youtubeId: 'good1', title: 'Good video' }),
+      ])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.refreshAll()
+
+      expect(result.newVideos).toBe(1)
+      const createManyCall = prisma.video.createMany.mock.calls[0][0]
+      expect(createManyCall.data).toHaveLength(1)
+      expect(createManyCall.data[0].youtubeId).toBe('good1')
+    })
+
+    it('should hide existing videos that are filtered out', async () => {
+      const channels = [
+        makeChannel({
+          filters: [{ field: 'TITLE', mode: 'BLACKLIST', expressions: ['spam'] }],
+        }),
+      ]
+      prisma.channel.findMany.mockResolvedValue(channels)
+      rss.fetchChannelVideos.mockResolvedValue([
+        makeEntry({ youtubeId: 'spam1', title: 'Spam video' }),
+      ])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 0 })
+
+      await service.refreshAll()
+
+      expect(prisma.video.updateMany).toHaveBeenCalledWith({
+        where: { youtubeId: { in: ['spam1'] }, channelId: 1, isHidden: false },
+        data: { isHidden: true },
+      })
+    })
+
+    it('should not create videos excluded by a WHITELIST filter', async () => {
+      const channels = [
+        makeChannel({
+          filters: [{ field: 'TITLE', mode: 'WHITELIST', expressions: ['tutorial'] }],
+        }),
+      ]
+      prisma.channel.findMany.mockResolvedValue(channels)
+      rss.fetchChannelVideos.mockResolvedValue([
+        makeEntry({ youtubeId: 'tut1', title: 'Tutorial video' }),
+        makeEntry({ youtubeId: 'vlog1', title: 'Vlog today' }),
+      ])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.refreshAll()
+
+      expect(result.newVideos).toBe(1)
+      const createManyCall = prisma.video.createMany.mock.calls[0][0]
+      expect(createManyCall.data[0].youtubeId).toBe('tut1')
+    })
   })
 })
