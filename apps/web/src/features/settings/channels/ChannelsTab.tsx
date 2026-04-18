@@ -15,7 +15,10 @@ export function ChannelsTab() {
   const { mutate: updateChannel } = useUpdateChannel()
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
-  const [filtersChannel, setFiltersChannel] = useState<Channel | null>(null)
+  const [filtersChannelId, setFiltersChannelId] = useState<number | null>(null)
+  const filtersChannel = filtersChannelId !== null
+    ? (channels.find((c) => c.id === filtersChannelId) ?? null)
+    : null
 
   const handleToggleMute = (channel: Channel) => {
     const nextMuted = !channel.muted
@@ -89,7 +92,7 @@ export function ChannelsTab() {
               <button
                 type="button"
                 className={styles.actionButton}
-                onClick={() => setFiltersChannel(channel)}
+                onClick={() => setFiltersChannelId(channel.id)}
                 aria-label={t('channelsTab.filtersButton')}
               >
                 {t('channelsTab.filtersButton')}
@@ -116,7 +119,7 @@ export function ChannelsTab() {
       </ul>
 
       {filtersChannel && (
-        <ChannelFiltersDialog channel={filtersChannel} onClose={() => setFiltersChannel(null)} />
+        <ChannelFiltersDialog channel={filtersChannel} onClose={() => setFiltersChannelId(null)} />
       )}
       {editingChannel && (
         <EditChannelDialog channel={editingChannel} onClose={() => setEditingChannel(null)} />
