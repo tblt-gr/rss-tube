@@ -13,17 +13,29 @@ export const ChannelFilterSchema = z.object({
   updatedAt: z.string().datetime(),
 })
 
+const expressionsSchema = z
+  .array(z.string().min(1).max(200))
+  .min(1)
+  .max(50)
+  .refine((arr) => new Set(arr.map((s) => s.toLowerCase())).size === arr.length, {
+    message: 'Expressions must be unique (case-insensitive)',
+  })
+
 export const CreateChannelFilterSchema = z.object({
   field: FilterFieldSchema,
   mode: FilterModeSchema,
-  expressions: z.array(z.string().min(1).max(200)).min(1),
+  expressions: expressionsSchema,
 })
 
-export const UpdateChannelFilterSchema = z.object({
-  field: FilterFieldSchema.optional(),
-  mode: FilterModeSchema.optional(),
-  expressions: z.array(z.string().min(1).max(200)).min(1).optional(),
-})
+export const UpdateChannelFilterSchema = z
+  .object({
+    field: FilterFieldSchema.optional(),
+    mode: FilterModeSchema.optional(),
+    expressions: expressionsSchema.optional(),
+  })
+  .refine((data) => Object.values(data).some((v) => v !== undefined), {
+    message: 'At least one field must be provided',
+  })
 
 export type FilterField = z.infer<typeof FilterFieldSchema>
 export type FilterMode = z.infer<typeof FilterModeSchema>

@@ -104,10 +104,12 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
           </select>
         </div>
       </div>
-      <label className={styles.formLabel}>{t('channelFiltersDialog.expressionsLabel')}</label>
+      <label htmlFor={`expr-input-${filter?.id ?? 'new'}`} className={styles.formLabel}>
+        {t('channelFiltersDialog.expressionsLabel')}
+      </label>
       <div className={styles.expressionList}>
-        {expressions.map((expr) => (
-          <span key={expr} className={styles.expressionChip}>
+        {expressions.map((expr, i) => (
+          <span key={i} className={styles.expressionChip}>
             {expr}
             <button
               type="button"
@@ -122,6 +124,7 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
       </div>
       <div className={styles.addExpressionRow}>
         <input
+          id={`expr-input-${filter?.id ?? 'new'}`}
           className={styles.expressionInput}
           type="text"
           placeholder={t('channelFiltersDialog.expressionPlaceholder')}

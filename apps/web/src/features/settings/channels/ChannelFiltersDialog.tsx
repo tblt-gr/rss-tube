@@ -25,11 +25,14 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Escape') return
+      if (editingFilter) { setEditingFilter(null); return }
+      if (addingFilter) { setAddingFilter(false); return }
+      onClose()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [onClose, editingFilter, addingFilter])
 
   const handleDelete = (filter: ChannelFilter) => {
     deleteFilter(filter.id, {

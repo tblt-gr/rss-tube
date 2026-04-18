@@ -166,7 +166,7 @@ describe('FeedService', () => {
     expect(events.emitRefreshProgress).toHaveBeenCalledTimes(2)
   })
 
-  it('should skip channels fetched less than 15 minutes ago', async () => {
+  it('should skip channels fetched less than 30 minutes ago', async () => {
     const recentDate = new Date(Date.now() - 5 * 60 * 1000) // 5 min ago
     const channels = [makeChannel({ lastFetchedAt: recentDate })]
     prisma.channel.findMany.mockResolvedValue(channels)

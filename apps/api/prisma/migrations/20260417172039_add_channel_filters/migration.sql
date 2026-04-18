@@ -13,7 +13,7 @@ CREATE TABLE "channel_filters" (
     "channel_id" INTEGER NOT NULL,
     "field" "FilterField" NOT NULL,
     "mode" "FilterMode" NOT NULL,
-    "expressions" TEXT[],
+    "expressions" TEXT[] NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 

@@ -157,17 +157,6 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       channel.filters as { field: 'TITLE' | 'DESCRIPTION'; mode: 'WHITELIST' | 'BLACKLIST'; expressions: string[] }[],
     )
 
-    const filteredOutYoutubeIds = periodFiltered
-      .filter((e) => !afterChannelFilters.some((a) => a.youtubeId === e.youtubeId))
-      .map((e) => e.youtubeId)
-
-    if (filteredOutYoutubeIds.length > 0) {
-      await this.prisma.video.updateMany({
-        where: { youtubeId: { in: filteredOutYoutubeIds }, channelId: channel.id, isHidden: false },
-        data: { isHidden: true },
-      })
-    }
-
     if (afterChannelFilters.length === 0) return 0
 
     const youtubeIds = afterChannelFilters.map((e) => e.youtubeId)
