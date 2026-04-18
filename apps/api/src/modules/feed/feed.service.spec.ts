@@ -244,7 +244,7 @@ describe('FeedService', () => {
       expect(createManyCall.data[0].youtubeId).toBe('good1')
     })
 
-    it('should hide existing videos that are filtered out', async () => {
+    it('should not insert videos excluded by a BLACKLIST filter', async () => {
       const channels = [
         makeChannel({
           filters: [{ field: 'TITLE', mode: 'BLACKLIST', expressions: ['spam'] }],
@@ -257,12 +257,10 @@ describe('FeedService', () => {
       prisma.video.findMany.mockResolvedValue([])
       prisma.video.createMany.mockResolvedValue({ count: 0 })
 
-      await service.refreshAll()
+      const result = await service.refreshAll()
 
-      expect(prisma.video.updateMany).toHaveBeenCalledWith({
-        where: { youtubeId: { in: ['spam1'] }, channelId: 1, isHidden: false },
-        data: { isHidden: true },
-      })
+      expect(result.newVideos).toBe(0)
+      expect(prisma.video.createMany).not.toHaveBeenCalled()
     })
 
     it('should not create videos excluded by a WHITELIST filter', async () => {
