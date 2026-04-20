@@ -16,7 +16,10 @@ function createMockPrisma() {
       updateMany: vi.fn(),
     },
     settings: {
-      findUnique: vi.fn().mockResolvedValue({ feedPeriodDays: 30 }),
+      findUnique: vi.fn().mockResolvedValue({ feedPeriodDays: 30, hideNoDescriptionGlobal: false }),
+    },
+    globalFilter: {
+      findMany: vi.fn().mockResolvedValue([]),
     },
     $transaction: vi.fn(),
   }

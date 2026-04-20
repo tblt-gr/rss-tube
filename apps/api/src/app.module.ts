@@ -6,6 +6,7 @@ import { PrismaModule } from './database/prisma.module.js'
 import { HealthController } from './health.controller.js'
 import { ChannelFiltersModule } from './modules/channel-filters/channel-filters.module.js'
 import { ChannelsModule } from './modules/channels/channels.module.js'
+import { GlobalFiltersModule } from './modules/global-filters/global-filters.module.js'
 import { FeedModule } from './modules/feed/feed.module.js'
 import { MarkersModule } from './modules/markers/markers.module.js'
 import { PlaylistsModule } from './modules/playlists/playlists.module.js'
@@ -22,6 +23,7 @@ import { VideosModule } from './modules/videos/videos.module.js'
     PrismaModule,
     ChannelFiltersModule,
     ChannelsModule,
+    GlobalFiltersModule,
     FeedModule,
     MarkersModule,
     PlaylistsModule,

@@ -9,6 +9,7 @@ interface FormValues {
   feedPeriodDays: string
   videosPerPage: string
   defaultPlaybackSpeed: number
+  hideNoDescriptionGlobal: boolean
 }
 
 interface FormErrors {
@@ -29,6 +30,7 @@ export function ConfigTab() {
     feedPeriodDays: '30',
     videosPerPage: '30',
     defaultPlaybackSpeed: 1.0,
+    hideNoDescriptionGlobal: false,
   })
 
   const [errors, setErrors] = useState<FormErrors>({})
@@ -40,6 +42,7 @@ export function ConfigTab() {
         feedPeriodDays: String(settings.feedPeriodDays),
         videosPerPage: String(settings.videosPerPage),
         defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
+        hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
       })
     }
   }, [settings])
@@ -79,6 +82,7 @@ export function ConfigTab() {
         feedPeriodDays: parseInt(form.feedPeriodDays, 10),
         videosPerPage: parseInt(form.videosPerPage, 10),
         defaultPlaybackSpeed: form.defaultPlaybackSpeed,
+        hideNoDescriptionGlobal: form.hideNoDescriptionGlobal,
       },
       { onSuccess: () => push(t('toast.settingsSaved')) },
     )
@@ -183,6 +187,20 @@ export function ConfigTab() {
                 }))
               }
             />
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="hide-no-description">
+              <input
+                id="hide-no-description"
+                type="checkbox"
+                checked={form.hideNoDescriptionGlobal}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, hideNoDescriptionGlobal: e.target.checked }))
+                }
+              />
+              {t('configTab.hideNoDescriptionLabel')}
+            </label>
           </div>
         </div>
         <div className={styles.actions}>

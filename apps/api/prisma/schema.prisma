@@ -134,14 +134,25 @@ model PlaylistItem {
 }
 
 model Settings {
-  id                     Int     @id @default(1)
-  refreshIntervalMinutes Int     @default(15) @map("refresh_interval_minutes")
-  feedPeriodDays         Int     @default(30) @map("feed_period_days")
-  hideWatchedGlobal      Boolean @default(false) @map("hide_watched_global")
-  hideShortsGlobal       Boolean @default(false) @map("hide_shorts_global")
-  hideLiveGlobal         Boolean @default(false) @map("hide_live_global")
-  videosPerPage          Int     @default(30) @map("videos_per_page")
-  defaultPlaybackSpeed   Float   @default(1.0) @map("default_playback_speed")
+  id                       Int     @id @default(1)
+  refreshIntervalMinutes   Int     @default(15) @map("refresh_interval_minutes")
+  feedPeriodDays           Int     @default(30) @map("feed_period_days")
+  hideWatchedGlobal        Boolean @default(false) @map("hide_watched_global")
+  hideShortsGlobal         Boolean @default(false) @map("hide_shorts_global")
+  hideLiveGlobal           Boolean @default(false) @map("hide_live_global")
+  videosPerPage            Int     @default(30) @map("videos_per_page")
+  defaultPlaybackSpeed     Float   @default(1.0) @map("default_playback_speed")
+  hideNoDescriptionGlobal  Boolean @default(false) @map("hide_no_description_global")
 
   @@map("settings")
+}
+
+model GlobalFilter {
+  id          Int         @id @default(autoincrement())
+  field       FilterField
+  expressions String[]
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  @@map("global_filters")
 }

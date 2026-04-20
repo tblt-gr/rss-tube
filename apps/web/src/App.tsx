@@ -12,6 +12,7 @@ import { PlaylistView } from '@/features/playlists/PlaylistView'
 import { CategoriesTab } from '@/features/settings/categories/CategoriesTab'
 import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 import { ConfigTab } from '@/features/settings/config/ConfigTab'
+import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFiltersTab'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
@@ -76,6 +77,7 @@ export default function App() {
             <Route path="channels" element={<ChannelsTab />} />
             <Route path="categories" element={<CategoriesTab />} />
             <Route path="configurations" element={<ConfigTab />} />
+            <Route path="filters" element={<GlobalFiltersTab />} />
           </Route>
         </Routes>
         {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
