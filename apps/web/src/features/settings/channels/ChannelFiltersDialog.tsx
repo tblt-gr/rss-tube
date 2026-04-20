@@ -65,14 +65,6 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
           <h2 id="channel-filters-title" className={styles.title}>
             {t('channelFiltersDialog.title', { name: channel.name })}
           </h2>
-          <button
-            type="button"
-            className={styles.closeButton}
-            onClick={onClose}
-            aria-label={t('common.close')}
-          >
-            ×
-          </button>
         </div>
 
         <p className={styles.hint}>{t('channelFiltersDialog.applyOnRefreshHint')}</p>
@@ -131,7 +123,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
           </ul>
         )}
 
-        {addingFilter ? (
+        {addingFilter && (
           <div className={styles.addFilterSection}>
             <ChannelFilterForm
               channelId={channel.id}
@@ -139,14 +131,21 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
               onCancel={() => setAddingFilter(false)}
             />
           </div>
-        ) : (
-          <button
-            type="button"
-            className={styles.addFilterButton}
-            onClick={() => setAddingFilter(true)}
-          >
-            {t('channelFiltersDialog.addFilter')}
-          </button>
+        )}
+
+        {!addingFilter && !editingFilter && (
+          <div className={styles.dialogFooter}>
+            <button type="button" className={styles.cancelButton} onClick={onClose}>
+              {t('common.cancel')}
+            </button>
+            <button
+              type="button"
+              className={styles.addFilterButton}
+              onClick={() => setAddingFilter(true)}
+            >
+              {t('channelFiltersDialog.addFilter')}
+            </button>
+          </div>
         )}
       </dialog>
     </div>

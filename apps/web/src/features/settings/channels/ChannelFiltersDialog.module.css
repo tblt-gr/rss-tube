@@ -73,7 +73,6 @@
   flex-direction: column;
   gap: var(--spacing-xs);
   padding: var(--spacing-sm);
-  background: var(--bg-secondary);
   border-radius: var(--border-radius-sm);
   border: 1px solid var(--border-color);
 }
@@ -112,11 +111,11 @@
 }
 
 .deleteFilterButton:hover {
-  color: var(--danger-color) !important;
+  color: var(--accent-red);
 }
 
 button.filterActionButton.deleteFilterButton:hover {
-  color: var(--danger-color) !important;
+  color: var(--accent-red);
 }
 
 .expressionList {
@@ -129,7 +128,7 @@ button.filterActionButton.deleteFilterButton:hover {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: var(--accent-blue);
+  background: var(--hover-color);
   border-radius: var(--border-radius-md);
   padding: 2px 8px;
   font-size: var(--font-size-sm);
@@ -148,7 +147,7 @@ button.filterActionButton.deleteFilterButton:hover {
 }
 
 .chipRemoveButton:hover {
-  color: var(--danger-color);
+  color: var(--accent-red);
 }
 
 .addFilterSection {
@@ -157,16 +156,23 @@ button.filterActionButton.deleteFilterButton:hover {
   padding-top: var(--spacing-md);
 }
 
-.addFilterButton {
+.dialogFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
   margin-top: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--spacing-md);
+}
+
+.addFilterButton {
   background: transparent;
-  border: 1px dashed var(--border-color);
+  border: 1px solid var(--accent-blue);
   border-radius: var(--border-radius-sm);
   color: var(--accent-blue);
   font-size: var(--font-size-sm);
   cursor: pointer;
   padding: var(--spacing-xs) var(--spacing-sm);
-  width: 100%;
 }
 
 .addFilterButton:hover {
