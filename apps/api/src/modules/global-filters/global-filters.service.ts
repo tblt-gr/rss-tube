@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
 import type {
   GlobalFilter,
   CreateGlobalFilterDto,
@@ -23,20 +24,29 @@ export class GlobalFiltersService {
   }
 
   async update(id: number, dto: UpdateGlobalFilterDto): Promise<GlobalFilter> {
-    const filter = await this.prisma.globalFilter.findFirst({ where: { id } })
-    if (!filter) {
-      throw new NotFoundException(`Global filter with id ${id} not found`)
+    try {
+      const updated = await this.prisma.globalFilter.update({ where: { id }, data: dto })
+      return this.toDto(updated)
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025') {
+        throw new NotFoundException(`Global filter with id ${id} not found`)
+      }
+      throw e
     }
-    const updated = await this.prisma.globalFilter.update({ where: { id }, data: dto })
-    return this.toDto(updated)
   }
 
   async remove(id: number): Promise<void> {
-    const filter = await this.prisma.globalFilter.findFirst({ where: { id } })
-    if (!filter) {
-      throw new NotFoundException(`Global filter with id ${id} not found`)
+    try {
+      await this.prisma.globalFilter.delete({ where: { id } })
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2025'
+      ) {
+        throw new NotFoundException(`Global filter with id ${id} not found`)
+      }
+      throw e
     }
-    await this.prisma.globalFilter.delete({ where: { id } })
   }
 
   private toDto(filter: {
