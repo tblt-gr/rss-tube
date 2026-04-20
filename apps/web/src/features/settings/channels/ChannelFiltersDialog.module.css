@@ -1,0 +1,250 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 101;
+}
+
+.dialog {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-xl);
+  width: min(600px, 90vw);
+  max-height: 80vh;
+  overflow-y: auto;
+  margin: auto;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: var(--spacing-xl);
+  color: var(--text-primary);
+}
+
+.hint {
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-md);
+  margin-top: calc(-1 * var(--spacing-md));
+}
+
+.emptyState {
+  color: var(--text-secondary);
+  margin: var(--spacing-md) 0;
+}
+
+.filterList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.filterRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color);
+}
+
+.filterRowHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.filterMeta {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.filterActions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.filterActionButton {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: var(--border-radius-sm);
+}
+
+.filterActionButton:hover {
+  background: var(--hover-color);
+  color: var(--text-primary);
+}
+
+.deleteFilterButton:hover {
+  color: var(--accent-red);
+}
+
+button.filterActionButton.deleteFilterButton:hover {
+  color: var(--accent-red);
+}
+
+.expressionList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.expressionChip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--hover-color);
+  border-radius: var(--border-radius-md);
+  padding: 2px 8px;
+  color: var(--text-primary);
+}
+
+.chipRemoveButton {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 2px;
+  line-height: 1;
+  border-radius: 2px;
+}
+
+.chipRemoveButton:hover {
+  color: var(--accent-red);
+}
+
+.addFilterSection {
+  margin-top: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--spacing-md);
+}
+
+.dialogFooter {
+  display: flex;
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-sm);
+}
+
+.filterForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.filterFormRow {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.filterFormField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  flex: 1;
+}
+
+.formLabel {
+  color: var(--text-secondary);
+}
+
+.select {
+  padding: 8px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.select:focus {
+  border-color: var(--accent-blue);
+}
+
+.addExpressionRow {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.expressionInput {
+  flex: 1;
+  padding: 8px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-primary);
+  outline: none;
+}
+
+.expressionInput:focus {
+  border-color: var(--accent-blue);
+}
+
+.addExpressionButton {
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.addExpressionButton:hover:not(:disabled) {
+  background: var(--hover-color);
+  color: var(--text-primary);
+}
+
+.addExpressionButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.formActions {
+  display: flex;
+  margin-top: var(--spacing-xs);
+}
+
+.cancelButton,
+.submitButton {
+  flex: 1;
+  height: 40px;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+}
+
+.cancelButton {
+  color: var(--text-secondary);
+}
+
+.cancelButton:hover {
+  background: var(--hover-color);
+}
+
+.submitButton {
+  color: var(--accent-blue);
+  font-weight: 500;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: var(--hover-color);
+}
+
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

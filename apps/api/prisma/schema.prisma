@@ -17,22 +17,47 @@ model Category {
 }
 
 model Channel {
-  id            Int       @id @default(autoincrement())
-  name          String    @db.VarChar(255)
-  rssUrl        String    @unique @map("rss_url") @db.VarChar(500)
-  avatarUrl     String?   @map("avatar_url") @db.VarChar(500)
-  categoryId    Int?      @map("category_id")
-  muted         Boolean   @default(false)
-  filterShorts  Boolean   @default(false) @map("filter_shorts")
-  filterLive    Boolean   @default(false) @map("filter_live")
-  lastFetchedAt DateTime? @map("last_fetched_at")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
-  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  id            Int             @id @default(autoincrement())
+  name          String          @db.VarChar(255)
+  rssUrl        String          @unique @map("rss_url") @db.VarChar(500)
+  avatarUrl     String?         @map("avatar_url") @db.VarChar(500)
+  categoryId    Int?            @map("category_id")
+  muted         Boolean         @default(false)
+  filterShorts  Boolean         @default(false) @map("filter_shorts")
+  filterLive    Boolean         @default(false) @map("filter_live")
+  lastFetchedAt DateTime?       @map("last_fetched_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  category      Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   videos        Video[]
+  filters       ChannelFilter[]
 
   @@index([categoryId])
   @@map("channels")
+}
+
+enum FilterField {
+  TITLE
+  DESCRIPTION
+}
+
+enum FilterMode {
+  WHITELIST
+  BLACKLIST
+}
+
+model ChannelFilter {
+  id          Int         @id @default(autoincrement())
+  channelId   Int         @map("channel_id")
+  field       FilterField
+  mode        FilterMode
+  expressions String[]
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  channel     Channel     @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([channelId])
+  @@map("channel_filters")
 }
 
 model Video {

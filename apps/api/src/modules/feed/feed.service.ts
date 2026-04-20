@@ -5,6 +5,7 @@ import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '../../config/defaults.js'
+import { applyChannelFilters } from './filter-entries.js'
 
 const RSS_CONCURRENCY = 1
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
@@ -49,6 +50,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       const channels = await this.prisma.channel.findMany({
         where: { muted: false },
         orderBy: { name: 'asc' },
+        include: { filters: true },
       })
 
       const totalChannels = channels.length
@@ -137,15 +139,27 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async refreshChannel(
-    channel: { id: number; name: string; rssUrl: string },
+    channel: {
+      id: number
+      name: string
+      rssUrl: string
+      filters: { field: string; mode: string; expressions: string[] }[]
+    },
     periodDate: Date,
   ): Promise<number> {
     const entries = await this.rss.fetchChannelVideos(channel.rssUrl)
 
-    const filtered = entries.filter((e) => e.publishedAt >= periodDate)
-    if (filtered.length === 0) return 0
+    const periodFiltered = entries.filter((e) => e.publishedAt >= periodDate)
+    if (periodFiltered.length === 0) return 0
 
-    const youtubeIds = filtered.map((e) => e.youtubeId)
+    const afterChannelFilters = applyChannelFilters(
+      periodFiltered,
+      channel.filters as { field: 'TITLE' | 'DESCRIPTION'; mode: 'WHITELIST' | 'BLACKLIST'; expressions: string[] }[],
+    )
+
+    if (afterChannelFilters.length === 0) return 0
+
+    const youtubeIds = afterChannelFilters.map((e) => e.youtubeId)
 
     const existing = await this.prisma.video.findMany({
       where: { youtubeId: { in: youtubeIds } },
@@ -153,8 +167,8 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     })
     const existingIds = new Set(existing.map((v) => v.youtubeId))
 
-    const newEntries = filtered.filter((e) => !existingIds.has(e.youtubeId))
-    const existingEntries = filtered.filter((e) => existingIds.has(e.youtubeId))
+    const newEntries = afterChannelFilters.filter((e) => !existingIds.has(e.youtubeId))
+    const existingEntries = afterChannelFilters.filter((e) => existingIds.has(e.youtubeId))
 
     await this.prisma.video.createMany({
       data: newEntries.map((e) => ({

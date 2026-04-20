@@ -192,7 +192,29 @@
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
-    "mutedBadge": "Désactivée"
+    "mutedBadge": "Désactivée",
+    "filtersButton": "Filtres"
+  },
+  "channelFiltersDialog": {
+    "title": "Filtres de {{name}}",
+    "emptyState": "Aucun filtre pour cette chaîne.",
+    "addFilter": "Ajouter un filtre",
+    "fieldLabel": "Champ",
+    "modeLabel": "Mode",
+    "fieldTitle": "Titre",
+    "fieldDescription": "Description",
+    "modeWhitelist": "Whitelist (garder uniquement)",
+    "modeBlacklist": "Blacklist (exclure)",
+    "expressionsLabel": "Expressions",
+    "expressionPlaceholder": "Mot-clé ou phrase...",
+    "addExpression": "Ajouter",
+    "removeExpression": "Retirer {{expr}}",
+    "saveFilter": "Enregistrer",
+    "saving": "Enregistrement...",
+    "cancelFilter": "Annuler",
+    "deleteFilter": "Supprimer ce filtre",
+    "editFilter": "Modifier",
+    "applyOnRefreshHint": "Les filtres s'appliquent au prochain rafraîchissement."
   },
   "editChannelDialog": {
     "title": "Modifier la chaîne",
@@ -250,6 +272,9 @@
     "settingsSaved": "Paramètres enregistrés",
     "markerSaved": "Marqueur ajouté à {{time}}",
     "markerDeleted": "Marqueur supprimé",
+    "filterCreated": "Filtre créé",
+    "filterUpdated": "Filtre mis à jour",
+    "filterDeleted": "Filtre supprimé",
     "addedToQueue": "Ajoutée à la file d'attente",
     "removedFromQueue": "Retirée de la file d'attente",
     "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}"
