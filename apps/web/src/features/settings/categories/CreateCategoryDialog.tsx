@@ -41,41 +41,42 @@ export function CreateCategoryDialog({ onClose }: CreateCategoryDialogProps) {
 
   return (
     <div className={styles.overlay} onClick={onClose}>
-      <form
-        ref={dialogRef as React.RefObject<HTMLFormElement>}
+      <div
+        ref={dialogRef as React.RefObject<HTMLDivElement>}
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
         aria-label={t('createCategoryDialog.ariaLabel')}
         onClick={(e) => e.stopPropagation()}
-        onSubmit={handleSubmit}
       >
-        <div className={styles.title}>{t('createCategoryDialog.title')}</div>
-        <label className={styles.label} htmlFor="create-category-name">
-          {t('createCategoryDialog.nameLabel')}
-        </label>
-        <input
-          id="create-category-name"
-          className={styles.input}
-          type="text"
-          value={name}
-          placeholder={t('createCategoryDialog.namePlaceholder')}
-          onChange={(e) => setName(e.target.value)}
-          autoFocus
-        />
-        <div className={styles.actions}>
-          <button type="button" className={styles.cancelButton} onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={!name.trim() || isPending}
-          >
-            {isPending ? t('common.creating') : t('common.create')}
-          </button>
-        </div>
-      </form>
+        <form onSubmit={handleSubmit}>
+          <div className={styles.title}>{t('createCategoryDialog.title')}</div>
+          <label className={styles.label} htmlFor="create-category-name">
+            {t('createCategoryDialog.nameLabel')}
+          </label>
+          <input
+            id="create-category-name"
+            className={styles.input}
+            type="text"
+            value={name}
+            placeholder={t('createCategoryDialog.namePlaceholder')}
+            onChange={(e) => setName(e.target.value)}
+            autoFocus
+          />
+          <div className={styles.actions}>
+            <button type="button" className={styles.cancelButton} onClick={onClose}>
+              {t('common.cancel')}
+            </button>
+            <button
+              type="submit"
+              className={styles.submitButton}
+              disabled={!name.trim() || isPending}
+            >
+              {isPending ? t('common.creating') : t('common.create')}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

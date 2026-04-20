@@ -63,9 +63,13 @@ export class CategoriesService {
   }
 
   async reorder(dto: ReorderCategoriesDto): Promise<void> {
-    const count = await this.prisma.category.count()
-    if (dto.orderedIds.length !== count) {
-      throw new BadRequestException('orderedIds length does not match total category count')
+    const existing = await this.prisma.category.findMany({ select: { id: true } })
+    const existingIds = new Set(existing.map((c) => c.id))
+    if (
+      dto.orderedIds.length !== existingIds.size ||
+      dto.orderedIds.some((id) => !existingIds.has(id))
+    ) {
+      throw new BadRequestException('orderedIds must contain exactly all existing category IDs')
     }
     await this.prisma.$transaction(
       dto.orderedIds.map((id, i) =>

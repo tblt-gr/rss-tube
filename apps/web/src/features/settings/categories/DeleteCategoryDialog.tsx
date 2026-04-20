@@ -19,11 +19,11 @@ export function DeleteCategoryDialog({ category, onClose }: DeleteCategoryDialog
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !isPending) onClose()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [onClose, isPending])
 
   const handleConfirm = () => {
     mutate(category.id, {

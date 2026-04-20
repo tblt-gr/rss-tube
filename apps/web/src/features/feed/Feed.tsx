@@ -154,6 +154,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
           <button
             type="button"
             className={`${styles.chip}${activeCategoryId === null ? ` ${styles.chipActive}` : ''}`}
+            aria-pressed={activeCategoryId === null}
             onClick={() => handleCategoryChange(null)}
           >
             {t('feed.chipAll')}
@@ -169,6 +170,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
               ]
                 .filter(Boolean)
                 .join(' ')}
+              aria-pressed={activeCategoryId === category.id}
               onClick={() => handleCategoryChange(category.id)}
             >
               {category.name}

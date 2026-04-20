@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Category } from '@shared/schemas/category.schema'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'
@@ -25,7 +25,10 @@ export function CategoriesTab() {
   const [dragOverId, setDragOverId] = useState<number | null>(null)
   const draggedIdRef = useRef<number | null>(null)
 
-  const sorted = [...categories].sort((a, b) => a.position - b.position)
+  const sorted = useMemo(
+    () => [...categories].sort((a, b) => a.position - b.position),
+    [categories],
+  )
 
   const openDialog = (dialog: ActiveDialog, category?: Category) => {
     setSelectedCategory(category ?? null)

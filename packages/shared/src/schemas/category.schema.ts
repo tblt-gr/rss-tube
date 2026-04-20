@@ -26,7 +26,7 @@ export const SetCategoryMuteSchema = z.object({
 })
 
 export const SetCategoryChannelsSchema = z.object({
-  channelIds: z.array(z.number().int().nonnegative()),
+  channelIds: z.array(z.number().int().positive()),
 })
 
 export type Category = z.infer<typeof CategorySchema>

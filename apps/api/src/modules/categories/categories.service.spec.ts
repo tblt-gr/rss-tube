@@ -204,13 +204,13 @@ describe('CategoriesService', () => {
 
   describe('reorder', () => {
     it('should update positions for each category in order', async () => {
-      prisma.category.count.mockResolvedValue(3)
+      prisma.category.findMany.mockResolvedValue([{ id: 3 }, { id: 1 }, { id: 2 }])
       prisma.category.update.mockReturnValue({})
       prisma.$transaction.mockResolvedValue([{}, {}, {}])
 
       await expect(service.reorder({ orderedIds: [3, 1, 2] })).resolves.toBeUndefined()
 
-      expect(prisma.category.count).toHaveBeenCalled()
+      expect(prisma.category.findMany).toHaveBeenCalled()
       expect(prisma.$transaction).toHaveBeenCalledTimes(1)
       expect(prisma.category.update).toHaveBeenCalledWith({
         where: { id: 3 },
@@ -227,9 +227,16 @@ describe('CategoriesService', () => {
     })
 
     it('should throw BadRequestException when orderedIds count mismatches total', async () => {
-      prisma.category.count.mockResolvedValue(3)
+      prisma.category.findMany.mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }])
 
       await expect(service.reorder({ orderedIds: [1, 2] })).rejects.toThrow(BadRequestException)
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+
+    it('should throw BadRequestException when orderedIds contain unknown IDs', async () => {
+      prisma.category.findMany.mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }])
+
+      await expect(service.reorder({ orderedIds: [1, 2, 999] })).rejects.toThrow(BadRequestException)
       expect(prisma.$transaction).not.toHaveBeenCalled()
     })
   })

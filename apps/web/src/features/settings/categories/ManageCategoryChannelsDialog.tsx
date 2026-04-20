@@ -22,9 +22,7 @@ export function ManageCategoryChannelsDialog({
   const { mutate, isPending } = useSetCategoryChannels()
   const dialogRef = useFocusTrap()
 
-  const [checkedIds, setCheckedIds] = useState<Set<number>>(
-    () => new Set(channels.filter((c) => c.categoryId === category.id).map((c) => c.id)),
-  )
+  const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
 
   useEffect(() => {
     setCheckedIds(
