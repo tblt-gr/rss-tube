@@ -32,10 +32,6 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           <Icon name="new-releases" aria-hidden />
           <span className={styles.tabLabel}>{t('settingsPage.tabConfig')}</span>
         </NavLink>
-        <NavLink to="/settings/filters" className={tabClass}>
-          <Icon name="sort" aria-hidden />
-          {t('settingsPage.tabFilters')}
-        </NavLink>
       </nav>
       <div className={styles.tabContent}>
         <Outlet />
