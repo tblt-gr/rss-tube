@@ -16,21 +16,21 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       <nav className={styles.tabBar} aria-label={t('settingsPage.ariaLabel')}>
-        <NavLink to="/settings/channels" className={tabClass}>
+        <NavLink to="/settings/channels" aria-label={t('settingsPage.tabChannels')} className={tabClass}>
           <Icon name="tune" aria-hidden />
-          {t('settingsPage.tabChannels')}
+          <span className={styles.tabLabel}>{t('settingsPage.tabChannels')}</span>
         </NavLink>
-        <NavLink to="/settings/categories" className={tabClass}>
+        <NavLink to="/settings/categories" aria-label={t('settingsPage.tabCategories')} className={tabClass}>
           <Icon name="category" aria-hidden />
-          {t('settingsPage.tabCategories')}
+          <span className={styles.tabLabel}>{t('settingsPage.tabCategories')}</span>
         </NavLink>
-        <NavLink to="/settings/configurations" className={tabClass}>
-          <Icon name="new-releases" aria-hidden />
-          {t('settingsPage.tabConfig')}
-        </NavLink>
-        <NavLink to="/settings/filters" className={tabClass}>
+        <NavLink to="/settings/filters" aria-label={t('settingsPage.tabFilters')} className={tabClass}>
           <Icon name="sort" aria-hidden />
-          {t('settingsPage.tabFilters')}
+          <span className={styles.tabLabel}>{t('settingsPage.tabFilters')}</span>
+        </NavLink>
+        <NavLink to="/settings/configurations" aria-label={t('settingsPage.tabConfig')} className={tabClass}>
+          <Icon name="new-releases" aria-hidden />
+          <span className={styles.tabLabel}>{t('settingsPage.tabConfig')}</span>
         </NavLink>
       </nav>
       <div className={styles.tabContent}>

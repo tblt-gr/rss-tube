@@ -14,22 +14,21 @@
   display: flex;
   height: 40px;
   border-bottom: 1px solid var(--border-color);
-  justify-content: space-between;
 }
 
 .tab {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
-  padding: 0 24px;
+  padding: 0 var(--spacing-md);
   height: 100%;
   color: var(--text-secondary);
   text-decoration: none;
   font-size: var(--font-size-base);
   border-bottom: 2px solid transparent;
   transition: background var(--transition-hover);
-  width: 100%;
   white-space: nowrap;
 }
 
@@ -44,4 +43,20 @@
 
 .tabContent {
   padding-top: var(--spacing-lg);
+}
+
+@media (max-width: 800px) {
+  .container,
+  .containerWithMenu {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .tabLabel {
+    display: none;
+  }
+
+  .tab {
+    gap: 0;
+  }
 }
