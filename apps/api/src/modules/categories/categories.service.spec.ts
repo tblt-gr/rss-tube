@@ -1,0 +1,278 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { BadRequestException, NotFoundException } from '@nestjs/common'
+import { CategoriesService } from './categories.service.js'
+
+function createMockPrisma() {
+  return {
+    category: {
+      findUnique: vi.fn(),
+      findMany: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+      count: vi.fn(),
+      aggregate: vi.fn(),
+    },
+    channel: {
+      updateMany: vi.fn(),
+    },
+    $transaction: vi.fn(),
+  }
+}
+
+function makeCategory(overrides: Partial<{
+  id: number
+  name: string
+  position: number
+  muted: boolean
+  createdAt: Date
+  _count: { channels: number }
+}> = {}) {
+  return {
+    id: 1,
+    name: 'Tech',
+    position: 0,
+    muted: false,
+    createdAt: new Date('2024-01-01'),
+    _count: { channels: 2 },
+    ...overrides,
+  }
+}
+
+describe('CategoriesService', () => {
+  let service: CategoriesService
+  let prisma: ReturnType<typeof createMockPrisma>
+
+  beforeEach(() => {
+    prisma = createMockPrisma()
+    service = new CategoriesService(prisma as never)
+  })
+
+  describe('findAll', () => {
+    it('should return categories ordered by position with channelCount', async () => {
+      const categories = [
+        makeCategory({ id: 1, name: 'Alpha', position: 0, _count: { channels: 3 } }),
+        makeCategory({ id: 2, name: 'Beta', position: 1, _count: { channels: 1 } }),
+      ]
+      prisma.category.findMany.mockResolvedValue(categories)
+
+      const result = await service.findAll()
+
+      expect(prisma.category.findMany).toHaveBeenCalledWith({
+        orderBy: { position: 'asc' },
+        include: { _count: { select: { channels: true } } },
+      })
+      expect(result).toHaveLength(2)
+      expect(result[0].channelCount).toBe(3)
+      expect(result[1].channelCount).toBe(1)
+    })
+
+    it('should return empty array when no categories exist', async () => {
+      prisma.category.findMany.mockResolvedValue([])
+
+      const result = await service.findAll()
+
+      expect(result).toEqual([])
+    })
+  })
+
+  describe('create', () => {
+    it('should create category with position = max + 1', async () => {
+      prisma.category.aggregate.mockResolvedValue({ _max: { position: 2 } })
+      prisma.category.create.mockResolvedValue(makeCategory({ position: 3 }))
+
+      const result = await service.create({ name: 'New Category' })
+
+      expect(prisma.category.create).toHaveBeenCalledWith({
+        data: { name: 'New Category', position: 3 },
+        include: { _count: { select: { channels: true } } },
+      })
+      expect(result.position).toBe(3)
+    })
+
+    it('should assign position 0 when no categories exist yet', async () => {
+      prisma.category.aggregate.mockResolvedValue({ _max: { position: null } })
+      prisma.category.create.mockResolvedValue(makeCategory({ position: 0 }))
+
+      await service.create({ name: 'First' })
+
+      expect(prisma.category.create).toHaveBeenCalledWith({
+        data: { name: 'First', position: 0 },
+        include: { _count: { select: { channels: true } } },
+      })
+    })
+
+    it('should map _count.channels to channelCount in DTO', async () => {
+      prisma.category.aggregate.mockResolvedValue({ _max: { position: null } })
+      prisma.category.create.mockResolvedValue(makeCategory({ _count: { channels: 0 } }))
+
+      const result = await service.create({ name: 'Empty' })
+
+      expect(result.channelCount).toBe(0)
+    })
+  })
+
+  describe('update', () => {
+    it('should rename the category', async () => {
+      prisma.category.findUnique.mockResolvedValue(makeCategory())
+      prisma.category.update.mockResolvedValue(makeCategory({ name: 'Renamed' }))
+
+      const result = await service.update(1, { name: 'Renamed' })
+
+      expect(prisma.category.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { name: 'Renamed' },
+        include: { _count: { select: { channels: true } } },
+      })
+      expect(result.name).toBe('Renamed')
+    })
+
+    it('should throw NotFoundException when category does not exist', async () => {
+      prisma.category.findUnique.mockResolvedValue(null)
+
+      await expect(service.update(999, { name: 'X' })).rejects.toThrow(NotFoundException)
+      expect(prisma.category.update).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('remove', () => {
+    it('should delete the category', async () => {
+      prisma.category.findUnique.mockResolvedValue(makeCategory())
+      prisma.category.delete.mockResolvedValue(makeCategory())
+
+      await expect(service.remove(1)).resolves.toBeUndefined()
+
+      expect(prisma.category.delete).toHaveBeenCalledWith({ where: { id: 1 } })
+    })
+
+    it('should throw NotFoundException when category does not exist', async () => {
+      prisma.category.findUnique.mockResolvedValue(null)
+
+      await expect(service.remove(999)).rejects.toThrow(NotFoundException)
+      expect(prisma.category.delete).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('setMuted', () => {
+    it('should mute category and update all its channels', async () => {
+      const updated = makeCategory({ muted: true })
+      prisma.category.findUnique.mockResolvedValue(makeCategory())
+      prisma.category.update.mockReturnValue(updated)
+      prisma.channel.updateMany.mockReturnValue({ count: 2 })
+      prisma.$transaction.mockResolvedValue([updated, { count: 2 }])
+
+      const result = await service.setMuted(1, { muted: true })
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+      const ops = prisma.$transaction.mock.calls[0][0] as unknown[]
+      expect(ops).toHaveLength(2)
+      expect(prisma.category.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { muted: true },
+        include: { _count: { select: { channels: true } } },
+      })
+      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
+        where: { categoryId: 1 },
+        data: { muted: true },
+      })
+      expect(result.muted).toBe(true)
+    })
+
+    it('should unmute category and all its channels', async () => {
+      const updated = makeCategory({ muted: false })
+      prisma.category.findUnique.mockResolvedValue(makeCategory({ muted: true }))
+      prisma.category.update.mockReturnValue(updated)
+      prisma.channel.updateMany.mockReturnValue({ count: 2 })
+      prisma.$transaction.mockResolvedValue([updated, { count: 2 }])
+
+      const result = await service.setMuted(1, { muted: false })
+
+      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
+        where: { categoryId: 1 },
+        data: { muted: false },
+      })
+      expect(result.muted).toBe(false)
+    })
+
+    it('should throw NotFoundException when category does not exist', async () => {
+      prisma.category.findUnique.mockResolvedValue(null)
+
+      await expect(service.setMuted(999, { muted: true })).rejects.toThrow(NotFoundException)
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('reorder', () => {
+    it('should update positions for each category in order', async () => {
+      prisma.category.count.mockResolvedValue(3)
+      prisma.category.update.mockReturnValue({})
+      prisma.$transaction.mockResolvedValue([{}, {}, {}])
+
+      await expect(service.reorder({ orderedIds: [3, 1, 2] })).resolves.toBeUndefined()
+
+      expect(prisma.category.count).toHaveBeenCalled()
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+      expect(prisma.category.update).toHaveBeenCalledWith({
+        where: { id: 3 },
+        data: { position: 0 },
+      })
+      expect(prisma.category.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { position: 1 },
+      })
+      expect(prisma.category.update).toHaveBeenCalledWith({
+        where: { id: 2 },
+        data: { position: 2 },
+      })
+    })
+
+    it('should throw BadRequestException when orderedIds count mismatches total', async () => {
+      prisma.category.count.mockResolvedValue(3)
+
+      await expect(service.reorder({ orderedIds: [1, 2] })).rejects.toThrow(BadRequestException)
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('setChannels', () => {
+    it('should reassign channels to the category', async () => {
+      prisma.category.findUnique.mockResolvedValue(makeCategory())
+      prisma.channel.updateMany.mockReturnValue({ count: 1 })
+      prisma.$transaction.mockResolvedValue([{ count: 2 }, { count: 1 }])
+
+      await expect(service.setChannels(1, { channelIds: [5, 6] })).resolves.toBeUndefined()
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+      const ops = prisma.$transaction.mock.calls[0][0] as unknown[]
+      expect(ops).toHaveLength(2)
+      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
+        where: { categoryId: 1 },
+        data: { categoryId: null },
+      })
+      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: [5, 6] } },
+        data: { categoryId: 1 },
+      })
+    })
+
+    it('should work with empty channelIds (clear all channels from category)', async () => {
+      prisma.category.findUnique.mockResolvedValue(makeCategory())
+      prisma.channel.updateMany.mockReturnValue({ count: 0 })
+      prisma.$transaction.mockResolvedValue([{ count: 3 }, { count: 0 }])
+
+      await expect(service.setChannels(1, { channelIds: [] })).resolves.toBeUndefined()
+
+      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: [] } },
+        data: { categoryId: 1 },
+      })
+    })
+
+    it('should throw NotFoundException when category does not exist', async () => {
+      prisma.category.findUnique.mockResolvedValue(null)
+
+      await expect(service.setChannels(999, { channelIds: [1] })).rejects.toThrow(NotFoundException)
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+  })
+})

@@ -10,6 +10,8 @@ datasource db {
 model Category {
   id        Int       @id @default(autoincrement())
   name      String    @unique @db.VarChar(100)
+  position  Int       @default(0)
+  muted     Boolean   @default(false)
   createdAt DateTime  @default(now()) @map("created_at")
   channels  Channel[]
 

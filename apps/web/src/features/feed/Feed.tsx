@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
+import { useCategories } from '@/api/categories'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
@@ -30,6 +31,7 @@ interface FeedProps {
 export function Feed({ sidebarOpen = true }: FeedProps) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
+  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const play = usePlayerStore((s) => s.play)
@@ -39,9 +41,16 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const { data: settings } = useSettings()
+  const { data: categories = [] } = useCategories()
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
-  const { data, isLoading, error } = useFeedVideos({ page, limit })
+  const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
+
+  const { data, isLoading, error } = useFeedVideos({
+    page,
+    limit,
+    categoryId: activeCategoryId ?? undefined,
+  })
 
   useEffect(() => {
     if (!error) return
@@ -133,8 +142,40 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
     [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
   )
 
+  const handleCategoryChange = (id: number | null) => {
+    setActiveCategoryId(id)
+    setPage(1)
+  }
+
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
+      {sortedCategories.length > 0 && (
+        <div className={styles.chipBar} role="toolbar" aria-label={t('categoriesTab.title')}>
+          <button
+            type="button"
+            className={`${styles.chip}${activeCategoryId === null ? ` ${styles.chipActive}` : ''}`}
+            onClick={() => handleCategoryChange(null)}
+          >
+            {t('feed.chipAll')}
+          </button>
+          {sortedCategories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              className={[
+                styles.chip,
+                activeCategoryId === category.id ? styles.chipActive : '',
+                category.muted ? styles.chipMuted : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => handleCategoryChange(category.id)}
+            >
+              {category.name}
+            </button>
+          ))}
+        </div>
+      )}
       {(isLoading || error) && <FeedSkeleton />}
       {!error && data?.videos.length === 0 && <EmptyState />}
       {!error && data && data.videos.length > 0 && (

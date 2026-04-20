@@ -37,6 +37,7 @@
   },
   "feed": {
     "loadError": "Impossible de charger le feed.",
+    "chipAll": "Tout",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans À regarder plus tard",
@@ -230,7 +231,39 @@
     "confirm": "Voulez-vous vraiment supprimer {{name}} ? Les vidéos seront retirées du feed mais resteront dans les playlists."
   },
   "categoriesTab": {
-    "comingSoon": "Bientôt disponible."
+    "title": "Catégories",
+    "createButton": "Nouvelle catégorie",
+    "emptyState": "Aucune catégorie. Créez une catégorie pour organiser vos chaînes.",
+    "channelCount_one": "{{count}} chaîne",
+    "channelCount_other": "{{count}} chaînes",
+    "muteButton": "Désactiver",
+    "unmuteButton": "Réactiver",
+    "manageChannelsButton": "Gérer les chaînes",
+    "renameButton": "Renommer",
+    "deleteButton": "Supprimer",
+    "mutedBadge": "Désactivée",
+    "dragHandleAriaLabel": "Déplacer {{name}}"
+  },
+  "createCategoryDialog": {
+    "title": "Nouvelle catégorie",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Ex: Tech, Gaming...",
+    "ariaLabel": "Créer une catégorie"
+  },
+  "renameCategoryDialog": {
+    "title": "Renommer la catégorie",
+    "nameLabel": "Nouveau nom",
+    "ariaLabel": "Renommer la catégorie"
+  },
+  "deleteCategoryDialog": {
+    "title": "Supprimer la catégorie",
+    "confirm": "Voulez-vous vraiment supprimer \"{{name}}\" ? Les chaînes ne seront pas supprimées."
+  },
+  "manageCategoryChannelsDialog": {
+    "title": "Chaînes de {{name}}",
+    "ariaLabel": "Gérer les chaînes de {{name}}",
+    "emptyChannels": "Aucune chaîne disponible.",
+    "saveButton": "Enregistrer"
   },
   "globalFiltersTab": {
     "hint": "Les filtres s'appliquent à toutes les chaînes au prochain rafraîchissement.",
@@ -283,6 +316,12 @@
     "channelDeleted": "Chaîne {{name}} supprimée",
     "channelMuted": "Chaîne {{name}} désactivée",
     "channelUnmuted": "Chaîne {{name}} réactivée",
+    "categoryMuted": "Catégorie {{name}} désactivée",
+    "categoryUnmuted": "Catégorie {{name}} réactivée",
+    "categoryCreated": "Catégorie {{name}} créée",
+    "categoryDeleted": "Catégorie {{name}} supprimée",
+    "categoryRenamed": "Catégorie renommée en {{name}}",
+    "categoryChannelsSaved": "Chaînes de la catégorie enregistrées",
     "feedRefreshed": "Les abonnements ont été rafraîchis",
     "movedToFirst": "Vidéo déplacée en premier",
     "movedToLast": "Vidéo déplacée en dernier",

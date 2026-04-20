@@ -4,9 +4,6 @@ CREATE TYPE "FilterField" AS ENUM ('TITLE', 'DESCRIPTION');
 -- CreateEnum
 CREATE TYPE "FilterMode" AS ENUM ('WHITELIST', 'BLACKLIST');
 
--- AlterTable
-ALTER TABLE "videos" ADD COLUMN     "duration" INTEGER;
-
 -- CreateTable
 CREATE TABLE "channel_filters" (
     "id" SERIAL NOT NULL,

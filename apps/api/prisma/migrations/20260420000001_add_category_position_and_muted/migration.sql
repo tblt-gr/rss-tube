@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "categories" ADD COLUMN "position" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "categories" ADD COLUMN "muted" BOOLEAN NOT NULL DEFAULT false;
