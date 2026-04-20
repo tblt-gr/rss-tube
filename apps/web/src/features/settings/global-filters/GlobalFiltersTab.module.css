@@ -66,10 +66,6 @@
   color: var(--accent-red);
 }
 
-button.filterActionButton.deleteFilterButton:hover {
-  color: var(--accent-red);
-}
-
 .expressionList {
   display: flex;
   flex-wrap: wrap;
