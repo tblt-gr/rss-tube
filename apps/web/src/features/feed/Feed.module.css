@@ -12,3 +12,44 @@
   padding-top: calc(var(--header-height) + var(--spacing-xl));
 }
 
+.chipBar {
+  display: flex;
+  gap: 4px;
+  margin: var(--spacing-sm) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 2px;
+  flex-wrap: nowrap;
+}
+
+.chipBar::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  background: #272727;
+  height: 32px;
+  line-height: 32px;
+  border-radius: 8px;
+  font-size: 14px;
+  padding: 0 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+  color: var(--text-primary);
+  transition: background 0.2s;
+}
+
+.chip:hover {
+  background: var(--hover-color);
+}
+
+.chipActive {
+  background: var(--text-primary);
+  color: #030303;
+}
+
+.chipMuted {
+  opacity: 0.5;
+}
+

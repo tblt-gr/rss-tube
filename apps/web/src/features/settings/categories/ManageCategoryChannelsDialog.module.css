@@ -1,0 +1,114 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 101;
+}
+
+.dialog {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-xl);
+  width: var(--popup-width);
+  max-width: 90vw;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: var(--spacing-xl);
+}
+
+.emptyChannels {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  margin: 0 0 var(--spacing-xl);
+}
+
+.channelList {
+  list-style: none;
+  margin: 0 0 var(--spacing-md);
+  padding: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.channelRow {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 var(--spacing-xs);
+  border-radius: var(--border-radius-sm);
+}
+
+.channelRow:hover {
+  background: var(--hover-color);
+}
+
+.channelLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+  width: 100%;
+  font-size: var(--font-size-base);
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--accent-blue);
+}
+
+.channelName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-sm);
+}
+
+.cancelButton,
+.saveButton {
+  flex: 1;
+  height: 40px;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+}
+
+.cancelButton {
+  color: var(--text-secondary);
+}
+
+.cancelButton:hover {
+  background: var(--hover-color);
+}
+
+.saveButton {
+  color: var(--accent-blue);
+  font-weight: 500;
+}
+
+.saveButton:hover {
+  background: var(--hover-color);
+}
+
+.saveButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

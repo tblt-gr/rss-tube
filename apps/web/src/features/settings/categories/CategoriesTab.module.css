@@ -2,7 +2,125 @@
   background: var(--bg-primary);
 }
 
-.placeholder {
-  color: var(--text-secondary);
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.createButton {
+  height: 40px;
+  border: none;
+  cursor: pointer;
   font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  padding: 0 20px;
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
+  color: var(--accent-blue);
+}
+
+.createButton:hover {
+  background: var(--hover-color);
+}
+
+.emptyState {
+  color: var(--text-secondary);
+  text-align: center;
+  padding: var(--spacing-xl) 0;
+  font-size: var(--font-size-base);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  height: 44px;
+  padding: 0 var(--spacing-sm);
+  border-radius: var(--border-radius-md);
+}
+
+.row:hover {
+  background: var(--hover-color);
+}
+
+.dragHandle {
+  cursor: grab;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.dragging {
+  opacity: 0.4;
+}
+
+.dragOver {
+  border-top: 2px solid var(--accent-blue);
+}
+
+.name {
+  flex: 1;
+  font-size: var(--font-size-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mutedRow .name {
+  opacity: 0.6;
+}
+
+.channelCount {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  padding: 2px 8px;
+  border-radius: var(--border-radius-md);
+  white-space: nowrap;
+}
+
+.mutedBadge {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  padding: 2px 8px;
+  border-radius: var(--border-radius-md);
+  background: var(--bg-elevated);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+
+.actionButton {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  padding: 4px 8px;
+  border-radius: var(--border-radius-sm);
+  transition: background var(--transition-hover);
+}
+
+.actionButton:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.deleteButton:hover {
+  color: var(--accent-red);
 }

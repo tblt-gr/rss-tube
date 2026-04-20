@@ -1,0 +1,120 @@
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import type {
+  Category,
+  CreateCategoryDto,
+  ReorderCategoriesDto,
+  SetCategoryChannelsDto,
+  SetCategoryMuteDto,
+  UpdateCategoryDto,
+} from '@shared/schemas/category.schema'
+import { PrismaService } from '../../database/prisma.service.js'
+
+@Injectable()
+export class CategoriesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(): Promise<Category[]> {
+    const categories = await this.prisma.category.findMany({
+      orderBy: { position: 'asc' },
+      include: { _count: { select: { channels: true } } },
+    })
+    return categories.map((c) => this.toDto(c))
+  }
+
+  async create(dto: CreateCategoryDto): Promise<Category> {
+    const agg = await this.prisma.category.aggregate({ _max: { position: true } })
+    const nextPosition = (agg._max.position ?? -1) + 1
+    const category = await this.prisma.category.create({
+      data: { name: dto.name, position: nextPosition },
+      include: { _count: { select: { channels: true } } },
+    })
+    return this.toDto(category)
+  }
+
+  async update(id: number, dto: UpdateCategoryDto): Promise<Category> {
+    await this.findOneOrThrow(id)
+    const updated = await this.prisma.category.update({
+      where: { id },
+      data: { name: dto.name },
+      include: { _count: { select: { channels: true } } },
+    })
+    return this.toDto(updated)
+  }
+
+  async remove(id: number): Promise<void> {
+    await this.findOneOrThrow(id)
+    await this.prisma.category.delete({ where: { id } })
+  }
+
+  async setMuted(id: number, dto: SetCategoryMuteDto): Promise<Category> {
+    await this.findOneOrThrow(id)
+    const [updated] = await this.prisma.$transaction([
+      this.prisma.category.update({
+        where: { id },
+        data: { muted: dto.muted },
+        include: { _count: { select: { channels: true } } },
+      }),
+      this.prisma.channel.updateMany({
+        where: { categoryId: id },
+        data: { muted: dto.muted },
+      }),
+    ])
+    return this.toDto(updated as Parameters<typeof this.toDto>[0])
+  }
+
+  async reorder(dto: ReorderCategoriesDto): Promise<void> {
+    const existing = await this.prisma.category.findMany({ select: { id: true } })
+    const existingIds = new Set(existing.map((c) => c.id))
+    if (
+      dto.orderedIds.length !== existingIds.size ||
+      dto.orderedIds.some((id) => !existingIds.has(id))
+    ) {
+      throw new BadRequestException('orderedIds must contain exactly all existing category IDs')
+    }
+    await this.prisma.$transaction(
+      dto.orderedIds.map((id, i) =>
+        this.prisma.category.update({ where: { id }, data: { position: i } }),
+      ),
+    )
+  }
+
+  async setChannels(id: number, dto: SetCategoryChannelsDto): Promise<void> {
+    await this.findOneOrThrow(id)
+    await this.prisma.$transaction([
+      this.prisma.channel.updateMany({
+        where: { categoryId: id },
+        data: { categoryId: null },
+      }),
+      this.prisma.channel.updateMany({
+        where: { id: { in: dto.channelIds } },
+        data: { categoryId: id },
+      }),
+    ])
+  }
+
+  private async findOneOrThrow(id: number) {
+    const category = await this.prisma.category.findUnique({ where: { id } })
+    if (!category) {
+      throw new NotFoundException(`Category with id ${id} not found`)
+    }
+    return category
+  }
+
+  private toDto(category: {
+    id: number
+    name: string
+    position: number
+    muted: boolean
+    createdAt: Date
+    _count: { channels: number }
+  }): Category {
+    return {
+      id: category.id,
+      name: category.name,
+      position: category.position,
+      muted: category.muted,
+      channelCount: category._count.channels,
+      createdAt: category.createdAt.toISOString(),
+    }
+  }
+}

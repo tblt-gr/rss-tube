@@ -23,6 +23,10 @@ vi.mock('@/api/settings', () => ({
   useSettings: () => ({ data: undefined }),
 }))
 
+vi.mock('@/api/categories', () => ({
+  useCategories: () => ({ data: [] }),
+}))
+
 vi.mock('@/api/feed', () => ({
   useFeedVideos: vi.fn(),
   useHideVideo: () => ({ mutate: vi.fn() }),
