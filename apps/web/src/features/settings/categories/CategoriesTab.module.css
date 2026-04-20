@@ -10,13 +10,17 @@
 }
 
 .createButton {
-  background: var(--bg-elevated);
-  border-radius: var(--border-radius-xl);
-  padding: 5px 12px;
-  font-size: var(--font-size-base);
-  cursor: pointer;
+  height: 40px;
   border: none;
-  color: var(--text-primary);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  padding: 0 20px;
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
+  color: var(--accent-blue);
 }
 
 .createButton:hover {

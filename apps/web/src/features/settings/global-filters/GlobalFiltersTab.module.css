@@ -102,6 +102,7 @@
 .tabFooter {
   display: flex;
   margin-top: var(--spacing-xl);
+  justify-content: end;
 }
 
 .filterForm {
@@ -187,6 +188,10 @@
   font-size: var(--font-size-base);
   border-radius: var(--border-radius-sm);
   background: transparent;
+  padding: 0 20px;
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
 }
 
 .cancelButton {
