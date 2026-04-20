@@ -16,6 +16,7 @@
   width: min(600px, 90vw);
   max-height: 80vh;
   overflow-y: auto;
+  margin: auto;
 }
 
 .dialogHeader {
@@ -28,6 +29,7 @@
 .title {
   font-size: 17px;
   font-weight: 600;
+  color: white;
 }
 
 .closeButton {
@@ -109,8 +111,8 @@
   color: var(--text-primary);
 }
 
-.deleteFilterButton:hover {
-  color: var(--danger-color);
+.filterActionButton.deleteFilterButton:hover {
+  color: var(--danger-color) !important;
 }
 
 .expressionList {
@@ -123,10 +125,11 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  background: var(--bg-tertiary);
+  background: var(--accent-blue);
   border-radius: var(--border-radius-md);
   padding: 2px 8px;
   font-size: var(--font-size-sm);
+  color: white;
 }
 
 .chipRemoveButton {
