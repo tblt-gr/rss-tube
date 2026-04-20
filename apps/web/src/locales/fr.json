@@ -184,7 +184,8 @@
     "ariaLabel": "Navigation des paramètres",
     "tabChannels": "Chaînes et filtres",
     "tabCategories": "Catégories",
-    "tabConfig": "Configurations"
+    "tabConfig": "Configurations",
+    "tabFilters": "Filtres globaux"
   },
   "channelsTab": {
     "emptyState": "Aucune chaîne. Utilisez le bouton \"Ajouter une chaîne\" dans le menu latéral.",
@@ -231,6 +232,23 @@
   "categoriesTab": {
     "comingSoon": "Bientôt disponible."
   },
+  "globalFiltersTab": {
+    "hint": "Les filtres s'appliquent à toutes les chaînes au prochain rafraîchissement.",
+    "emptyState": "Aucun filtre global.",
+    "addFilter": "Ajouter un filtre",
+    "fieldLabel": "Champ",
+    "fieldTitle": "Titre",
+    "fieldDescription": "Description",
+    "expressionsLabel": "Expressions",
+    "expressionPlaceholder": "Mot-clé ou phrase...",
+    "addExpression": "Ajouter",
+    "removeExpression": "Retirer {{expr}}",
+    "saveFilter": "Enregistrer",
+    "saving": "Enregistrement...",
+    "cancelFilter": "Annuler",
+    "deleteFilter": "Supprimer ce filtre",
+    "editFilter": "Modifier"
+  },
   "configTab": {
     "refreshIntervalLabel": "Intervalle de rafraîchissement automatique",
     "refreshIntervalUnit": "minutes",
@@ -246,7 +264,8 @@
     "validationMaxPeriod": "La période maximum est de 365 jours",
     "validationMinPeriod": "La période minimum est de 1 jour",
     "validationMinVideosPerPage": "Le nombre minimum est de 1 vidéo",
-    "validationMaxVideosPerPage": "Le nombre maximum est de 200 vidéos"
+    "validationMaxVideosPerPage": "Le nombre maximum est de 200 vidéos",
+    "hideNoDescriptionLabel": "Masquer les vidéos sans description"
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",

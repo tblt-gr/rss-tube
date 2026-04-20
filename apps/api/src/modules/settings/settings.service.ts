@@ -17,6 +17,7 @@ const DEFAULT_SETTINGS = {
   hideLiveGlobal: false,
   videosPerPage: 30,
   defaultPlaybackSpeed: 1.0,
+  hideNoDescriptionGlobal: false,
 }
 
 @Injectable()
@@ -63,6 +64,7 @@ export class SettingsService {
     hideLiveGlobal: boolean
     videosPerPage: number
     defaultPlaybackSpeed: number
+    hideNoDescriptionGlobal: boolean
   }): Settings {
     return {
       refreshIntervalMinutes: settings.refreshIntervalMinutes,
@@ -72,6 +74,7 @@ export class SettingsService {
       hideLiveGlobal: settings.hideLiveGlobal,
       videosPerPage: settings.videosPerPage,
       defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
+      hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
     }
   }
 }

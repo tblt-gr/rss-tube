@@ -5,7 +5,7 @@ import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '../../config/defaults.js'
-import { applyChannelFilters } from './filter-entries.js'
+import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
 
 const RSS_CONCURRENCY = 1
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
@@ -61,6 +61,9 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       const periodDate = new Date()
       periodDate.setDate(periodDate.getDate() - periodDays)
 
+      const globalFilters = await this.prisma.globalFilter.findMany()
+      const hideNoDescription = settings?.hideNoDescriptionGlobal ?? false
+
       const now = new Date()
       const limit = pLimit(RSS_CONCURRENCY)
 
@@ -76,7 +79,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
               return 0
             }
 
-            const count = await this.refreshChannel(channel, periodDate)
+            const count = await this.refreshChannel(channel, periodDate, globalFilters, hideNoDescription)
 
             await this.prisma.channel.update({
               where: { id: channel.id },
@@ -146,6 +149,8 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       filters: { field: string; mode: string; expressions: string[] }[]
     },
     periodDate: Date,
+    globalFilters: { field: string; expressions: string[] }[],
+    hideNoDescription: boolean,
   ): Promise<number> {
     const entries = await this.rss.fetchChannelVideos(channel.rssUrl)
 
@@ -159,7 +164,15 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
     if (afterChannelFilters.length === 0) return 0
 
-    const youtubeIds = afterChannelFilters.map((e) => e.youtubeId)
+    const afterGlobalFilters = applyGlobalFilters(
+      afterChannelFilters,
+      globalFilters as { field: 'TITLE' | 'DESCRIPTION'; expressions: string[] }[],
+      hideNoDescription,
+    )
+
+    if (afterGlobalFilters.length === 0) return 0
+
+    const youtubeIds = afterGlobalFilters.map((e) => e.youtubeId)
 
     const existing = await this.prisma.video.findMany({
       where: { youtubeId: { in: youtubeIds } },
@@ -167,8 +180,8 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     })
     const existingIds = new Set(existing.map((v) => v.youtubeId))
 
-    const newEntries = afterChannelFilters.filter((e) => !existingIds.has(e.youtubeId))
-    const existingEntries = afterChannelFilters.filter((e) => existingIds.has(e.youtubeId))
+    const newEntries = afterGlobalFilters.filter((e) => !existingIds.has(e.youtubeId))
+    const existingEntries = afterGlobalFilters.filter((e) => existingIds.has(e.youtubeId))
 
     await this.prisma.video.createMany({
       data: newEntries.map((e) => ({

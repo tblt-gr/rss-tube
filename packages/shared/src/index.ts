@@ -1,6 +1,7 @@
 export * from './schemas/channel.schema.js'
 export * from './schemas/category.schema.js'
 export * from './schemas/channel-filter.schema.js'
+export * from './schemas/global-filter.schema.js'
 export * from './schemas/feed.schema.js'
 export * from './schemas/video.schema.js'
 export * from './schemas/playlist.schema.js'

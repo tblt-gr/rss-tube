@@ -23,6 +23,9 @@ export const queryKeys = {
   settings: {
     all: ['settings'] as const,
   },
+  globalFilters: {
+    all: ['globalFilters'] as const,
+  },
   markers: {
     all: ['markers'] as const,
     list: (videoId: number) => ['markers', videoId] as const,
