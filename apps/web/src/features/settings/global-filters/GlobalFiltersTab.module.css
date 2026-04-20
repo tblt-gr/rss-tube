@@ -1,7 +1,3 @@
-.container {
-  padding: var(--spacing-xl);
-}
-
 .hint {
   color: var(--text-secondary);
   margin-bottom: var(--spacing-md);
