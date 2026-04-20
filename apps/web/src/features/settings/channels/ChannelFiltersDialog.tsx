@@ -61,10 +61,8 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
         open
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={styles.dialogHeader}>
-          <h2 id="channel-filters-title" className={styles.title}>
-            {t('channelFiltersDialog.title', { name: channel.name })}
-          </h2>
+        <div className={styles.title} id="channel-filters-title">
+          {t('channelFiltersDialog.title', { name: channel.name })}
         </div>
 
         <p className={styles.hint}>{t('channelFiltersDialog.applyOnRefreshHint')}</p>
@@ -140,7 +138,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
             </button>
             <button
               type="button"
-              className={styles.addFilterButton}
+              className={styles.submitButton}
               onClick={() => setAddingFilter(true)}
             >
               {t('channelFiltersDialog.addFilter')}

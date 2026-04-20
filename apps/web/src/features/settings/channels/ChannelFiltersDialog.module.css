@@ -19,38 +19,17 @@
   margin: auto;
 }
 
-.dialogHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--spacing-sm);
-}
-
 .title {
   font-size: 17px;
   font-weight: 600;
-  color: white;
-}
-
-.closeButton {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 20px;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: var(--border-radius-sm);
-  line-height: 1;
-}
-
-.closeButton:hover {
-  background: var(--hover-color);
+  margin-bottom: var(--spacing-xl);
 }
 
 .hint {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   margin-bottom: var(--spacing-md);
+  margin-top: calc(-1 * var(--spacing-md));
 }
 
 .emptyState {
@@ -158,25 +137,8 @@ button.filterActionButton.deleteFilterButton:hover {
 
 .dialogFooter {
   display: flex;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-md);
-  border-top: 1px solid var(--border-color);
-  padding-top: var(--spacing-md);
-}
-
-.addFilterButton {
-  background: transparent;
-  border: 1px solid var(--accent-blue);
-  border-radius: var(--border-radius-sm);
-  color: var(--accent-blue);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  padding: var(--spacing-xs) var(--spacing-sm);
-}
-
-.addFilterButton:hover {
-  background: var(--hover-color);
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-sm);
 }
 
 .filterForm {
@@ -265,10 +227,10 @@ button.filterActionButton.deleteFilterButton:hover {
 .cancelButton,
 .submitButton {
   flex: 1;
-  height: 36px;
+  height: 40px;
   border: none;
   cursor: pointer;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   border-radius: var(--border-radius-sm);
   background: transparent;
 }
