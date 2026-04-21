@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
-import { EditChannelDialog } from './EditChannelDialog'
-import { DeleteChannelDialog } from './DeleteChannelDialog'
-import { ChannelFiltersDialog } from './ChannelFiltersDialog'
+import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
+import { EditChannelDialog } from './dialogs/EditChannelDialog'
+import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
+import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
 import styles from './ChannelsTab.module.css'
 
 export function ChannelsTab() {
@@ -13,6 +14,7 @@ export function ChannelsTab() {
   const push = useToastStore((s) => s.push)
   const { data: channels = [], isLoading } = useChannels()
   const { mutate: updateChannel } = useUpdateChannel()
+  const [addingChannel, setAddingChannel] = useState(false)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersChannelId, setFiltersChannelId] = useState<number | null>(null)
@@ -36,24 +38,24 @@ export function ChannelsTab() {
     )
   }
 
-  if (isLoading) {
-    return (
-      <div className={styles.container}>
-        <p className={styles.loading}>{t('common.loading')}</p>
-      </div>
-    )
-  }
-
-  if (channels.length === 0) {
-    return (
-      <div className={styles.container}>
-        <p className={styles.emptyState}>{t('channelsTab.emptyState')}</p>
-      </div>
-    )
-  }
-
   return (
     <div className={styles.container}>
+      <div className={styles.header}>
+        <span />
+        <button
+          type="button"
+          className={styles.createButton}
+          onClick={() => setAddingChannel(true)}
+        >
+          {t('channelsTab.addButton')}
+        </button>
+      </div>
+
+      {isLoading ? (
+        <p className={styles.loading}>{t('common.loading')}</p>
+      ) : channels.length === 0 ? (
+        <p className={styles.emptyState}>{t('channelsTab.emptyState')}</p>
+      ) : (
       <ul className={styles.list} role="list">
         {channels.map((channel) => (
           <li key={channel.id} className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}>
@@ -117,7 +119,9 @@ export function ChannelsTab() {
           </li>
         ))}
       </ul>
+      )}
 
+      {addingChannel && <AddChannelDialog onClose={() => setAddingChannel(false)} />}
       {filtersChannel && (
         <ChannelFiltersDialog channel={filtersChannel} onClose={() => setFiltersChannelId(null)} />
       )}

@@ -5,6 +5,7 @@ import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast-store'
+import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
 import { SidebarSkeleton } from '../../skeleton/sidebar/SidebarSkeleton'
 import { Icon } from '../../ui/icon/Icon'
 import styles from './Sidebar.module.css'
@@ -27,6 +28,13 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
   const location = useLocation()
+  const playerState = usePlayerStore((s) => s.playerState)
+  const minimize = usePlayerStore((s) => s.minimize)
+
+  const navigateMiniPlayer = (path: string) => {
+    if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
+    navigate(path)
+  }
 
   useEffect(() => {
     if (!channelsError) return
@@ -76,7 +84,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
     >
       <button
         className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
-        onClick={() => navigate('/')}
+        onClick={() => navigateMiniPlayer('/')}
       >
         <span className={styles.iconLeft}>
           <Icon name="subscriptions" aria-hidden />
@@ -102,7 +110,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
             <button
               key={playlist.id}
               className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
-              onClick={() => navigate(`/playlists/${playlist.id}`)}
+              onClick={() => navigateMiniPlayer(`/playlists/${playlist.id}`)}
             >
               <span className={styles.iconLeft}>
                 <Icon name="playlist" aria-hidden />

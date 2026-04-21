@@ -189,7 +189,8 @@
     "tabFilters": "Filtres globaux"
   },
   "channelsTab": {
-    "emptyState": "Aucune chaîne. Utilisez le bouton \"Ajouter une chaîne\" dans le menu latéral.",
+    "addButton": "Ajouter une chaîne",
+    "emptyState": "Aucune chaîne pour le moment.",
     "muteButton": "Désactiver",
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
@@ -232,7 +233,7 @@
   },
   "categoriesTab": {
     "title": "Catégories",
-    "createButton": "Nouvelle catégorie",
+    "createButton": "Ajouter une catégorie",
     "emptyState": "Aucune catégorie. Créez une catégorie pour organiser vos chaînes.",
     "channelCount_one": "{{count}} chaîne",
     "channelCount_other": "{{count}} chaînes",
@@ -245,7 +246,7 @@
     "dragHandleAriaLabel": "Déplacer {{name}}"
   },
   "createCategoryDialog": {
-    "title": "Nouvelle catégorie",
+    "title": "Ajouter une catégorie",
     "nameLabel": "Nom",
     "namePlaceholder": "Ex: Tech, Gaming...",
     "ariaLabel": "Créer une catégorie"

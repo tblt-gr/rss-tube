@@ -6,6 +6,7 @@ export const CategorySchema = z.object({
   position: z.number().int().nonnegative(),
   muted: z.boolean(),
   channelCount: z.number().int().nonnegative(),
+  videoCount: z.number().int().nonnegative(),
   createdAt: z.string().datetime(),
 })
 

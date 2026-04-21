@@ -173,7 +173,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
               aria-pressed={activeCategoryId === category.id}
               onClick={() => handleCategoryChange(category.id)}
             >
-              {category.name}
+              {category.name} ({category.videoCount})
             </button>
           ))}
         </div>
