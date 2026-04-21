@@ -27,6 +27,7 @@ function makeCategory(overrides: Partial<{
   muted: boolean
   createdAt: Date
   _count: { channels: number }
+  channels: Array<{ _count: { videos: number } }>
 }> = {}) {
   return {
     id: 1,
@@ -35,6 +36,7 @@ function makeCategory(overrides: Partial<{
     muted: false,
     createdAt: new Date('2024-01-01'),
     _count: { channels: 2 },
+    channels: [] as Array<{ _count: { videos: number } }>,
     ...overrides,
   }
 }
@@ -49,10 +51,16 @@ describe('CategoriesService', () => {
   })
 
   describe('findAll', () => {
-    it('should return categories ordered by position with channelCount', async () => {
+    it('should return categories ordered by position with channelCount and videoCount', async () => {
       const categories = [
-        makeCategory({ id: 1, name: 'Alpha', position: 0, _count: { channels: 3 } }),
-        makeCategory({ id: 2, name: 'Beta', position: 1, _count: { channels: 1 } }),
+        makeCategory({
+          id: 1, name: 'Alpha', position: 0, _count: { channels: 3 },
+          channels: [{ _count: { videos: 5 } }, { _count: { videos: 2 } }],
+        }),
+        makeCategory({
+          id: 2, name: 'Beta', position: 1, _count: { channels: 1 },
+          channels: [{ _count: { videos: 10 } }],
+        }),
       ]
       prisma.category.findMany.mockResolvedValue(categories)
 
@@ -60,11 +68,21 @@ describe('CategoriesService', () => {
 
       expect(prisma.category.findMany).toHaveBeenCalledWith({
         orderBy: { position: 'asc' },
-        include: { _count: { select: { channels: true } } },
+        include: {
+          _count: { select: { channels: true } },
+          channels: {
+            where: { muted: false },
+            select: {
+              _count: { select: { videos: { where: { isHidden: false } } } },
+            },
+          },
+        },
       })
       expect(result).toHaveLength(2)
       expect(result[0].channelCount).toBe(3)
+      expect(result[0].videoCount).toBe(7)
       expect(result[1].channelCount).toBe(1)
+      expect(result[1].videoCount).toBe(10)
     })
 
     it('should return empty array when no categories exist', async () => {
