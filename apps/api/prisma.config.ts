@@ -4,6 +4,10 @@ import { PrismaPg } from '@prisma/adapter-pg'
 
 export default defineConfig({
   datasource: {
-    adapter: () => new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+    adapter: () => {
+      const connectionString = process.env.DATABASE_URL
+      if (!connectionString) throw new Error('DATABASE_URL is not set')
+      return new PrismaPg({ connectionString })
+    },
   },
 })
