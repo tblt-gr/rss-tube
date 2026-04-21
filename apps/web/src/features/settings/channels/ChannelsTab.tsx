@@ -4,9 +4,9 @@ import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
-import { EditChannelDialog } from './EditChannelDialog'
-import { DeleteChannelDialog } from './DeleteChannelDialog'
-import { ChannelFiltersDialog } from './ChannelFiltersDialog'
+import { EditChannelDialog } from './dialogs/EditChannelDialog'
+import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
+import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
 import styles from './ChannelsTab.module.css'
 
 export function ChannelsTab() {
