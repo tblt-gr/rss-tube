@@ -97,7 +97,7 @@ function renderWithProviders() {
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/playlists/1']}>
+      <MemoryRouter initialEntries={['/playlists/1']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Routes>
           <Route path="/playlists/:id" element={<PlaylistView />} />
         </Routes>

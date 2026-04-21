@@ -26,7 +26,7 @@ const mockUsePlaylists = vi.mocked(usePlaylists)
 
 function renderSidebar() {
   return render(
-    <MemoryRouter>
+    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Sidebar isOpen onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
     </MemoryRouter>,
   )
