@@ -2,6 +2,31 @@
   background: var(--bg-primary);
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.createButton {
+  height: 40px;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  padding: 0 20px;
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
+  color: var(--accent-blue);
+}
+
+.createButton:hover {
+  background: var(--hover-color);
+}
+
 .loading,
 .emptyState {
   color: var(--text-secondary);

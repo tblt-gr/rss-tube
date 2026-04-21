@@ -27,7 +27,18 @@ export function GlobalFiltersTab() {
 
   return (
     <div className={styles.container}>
-      <p className={styles.hint}>{t('globalFiltersTab.hint')}</p>
+      <div className={styles.header}>
+        <p className={styles.hint}>{t('globalFiltersTab.hint')}</p>
+        {!addingFilter && !editingFilter && (
+          <button
+            type="button"
+            className={styles.addButton}
+            onClick={() => setAddingFilter(true)}
+          >
+            {t('globalFiltersTab.addFilter')}
+          </button>
+        )}
+      </div>
 
       {isLoading ? (
         <p className={styles.emptyState}>{t('common.loading')}</p>
@@ -89,17 +100,6 @@ export function GlobalFiltersTab() {
         </div>
       )}
 
-      {!addingFilter && !editingFilter && (
-        <div className={styles.tabFooter}>
-          <button
-            type="button"
-            className={styles.submitButton}
-            onClick={() => setAddingFilter(true)}
-          >
-            {t('globalFiltersTab.addFilter')}
-          </button>
-        </div>
-      )}
     </div>
   )
 }

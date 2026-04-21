@@ -1,7 +1,33 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-md);
+}
+
 .hint {
   color: var(--text-secondary);
-  margin-bottom: var(--spacing-md);
   margin-top: calc(-1 * var(--spacing-xs));
+}
+
+.addButton {
+  height: 40px;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  padding: 0 20px;
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
+  color: var(--accent-blue);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.addButton:hover {
+  background: var(--hover-color);
 }
 
 .emptyState {
@@ -99,11 +125,6 @@
   padding-top: var(--spacing-md);
 }
 
-.tabFooter {
-  display: flex;
-  margin-top: var(--spacing-xl);
-  justify-content: end;
-}
 
 .filterForm {
   display: flex;
