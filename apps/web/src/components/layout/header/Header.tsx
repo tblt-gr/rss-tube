@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
+import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
 import { Icon } from '../../ui/icon/Icon'
 import styles from './Header.module.css'
 
@@ -14,6 +15,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
+  const playerState = usePlayerStore((s) => s.playerState)
+  const minimize = usePlayerStore((s) => s.minimize)
   useEffect(() => {
     if (!error) return
     const timer = setTimeout(clearError, 5000)
@@ -92,7 +95,10 @@ export function Header({ onMenuToggle }: HeaderProps) {
             className={styles.iconButton}
             title={t('header.settingsButton')}
             aria-label={t('header.settingsButton')}
-            onClick={() => navigate('/settings/channels')}
+            onClick={() => {
+              if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
+              navigate('/settings/channels')
+            }}
           >
             <Icon name="settings" aria-hidden />
           </button>
