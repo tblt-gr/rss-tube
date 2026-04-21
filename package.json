@@ -19,6 +19,9 @@
     "@typescript-eslint/parser": "^8.0.0",
     "eslint": "^9.0.0"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": ["@prisma/engines", "esbuild", "prisma"]
+  },
   "engines": {
     "node": ">=22",
     "pnpm": ">=9"
