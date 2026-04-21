@@ -14,12 +14,13 @@
 
 .chipBar {
   display: flex;
-  gap: 4px;
+  gap: 12px;
   margin: var(--spacing-sm) 0;
   overflow-x: auto;
   scrollbar-width: none;
   padding: 0 2px;
   flex-wrap: nowrap;
+  margin-bottom: calc(var(--spacing-lg) * 2);
 }
 
 .chipBar::-webkit-scrollbar {

@@ -37,7 +37,7 @@
   },
   "feed": {
     "loadError": "Impossible de charger le feed.",
-    "chipAll": "Tout",
+    "chipAll": "Toutes",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans À regarder plus tard",
