@@ -26,8 +26,13 @@
   flex-shrink: 0;
 }
 
-.addButton:hover {
+.addButton:hover:not(:disabled) {
   background: var(--hover-color);
+}
+
+.addButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .emptyState {

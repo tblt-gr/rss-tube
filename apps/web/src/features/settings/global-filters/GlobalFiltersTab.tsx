@@ -29,15 +29,14 @@ export function GlobalFiltersTab() {
     <div className={styles.container}>
       <div className={styles.header}>
         <p className={styles.hint}>{t('globalFiltersTab.hint')}</p>
-        {!addingFilter && !editingFilter && (
-          <button
-            type="button"
-            className={styles.addButton}
-            onClick={() => setAddingFilter(true)}
-          >
-            {t('globalFiltersTab.addFilter')}
-          </button>
-        )}
+        <button
+          type="button"
+          className={styles.addButton}
+          onClick={() => setAddingFilter(true)}
+          disabled={addingFilter || !!editingFilter}
+        >
+          {t('globalFiltersTab.addFilter')}
+        </button>
       </div>
 
       {isLoading ? (

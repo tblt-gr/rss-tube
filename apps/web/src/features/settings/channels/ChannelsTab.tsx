@@ -38,14 +38,6 @@ export function ChannelsTab() {
     )
   }
 
-  if (isLoading) {
-    return (
-      <div className={styles.container}>
-        <p className={styles.loading}>{t('common.loading')}</p>
-      </div>
-    )
-  }
-
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -59,7 +51,9 @@ export function ChannelsTab() {
         </button>
       </div>
 
-      {channels.length === 0 ? (
+      {isLoading ? (
+        <p className={styles.loading}>{t('common.loading')}</p>
+      ) : channels.length === 0 ? (
         <p className={styles.emptyState}>{t('channelsTab.emptyState')}</p>
       ) : (
       <ul className={styles.list} role="list">
