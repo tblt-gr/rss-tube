@@ -16,9 +16,19 @@ export class CategoriesService {
   async findAll(): Promise<Category[]> {
     const categories = await this.prisma.category.findMany({
       orderBy: { position: 'asc' },
-      include: { _count: { select: { channels: true } } },
+      include: {
+        _count: { select: { channels: true } },
+        channels: {
+          where: { muted: false },
+          select: {
+            _count: { select: { videos: { where: { isHidden: false } } } },
+          },
+        },
+      },
     })
-    return categories.map((c) => this.toDto(c))
+    return categories.map((c) =>
+      this.toDto(c, c.channels.reduce((sum, ch) => sum + ch._count.videos, 0)),
+    )
   }
 
   async create(dto: CreateCategoryDto): Promise<Category> {
@@ -100,20 +110,24 @@ export class CategoriesService {
     return category
   }
 
-  private toDto(category: {
-    id: number
-    name: string
-    position: number
-    muted: boolean
-    createdAt: Date
-    _count: { channels: number }
-  }): Category {
+  private toDto(
+    category: {
+      id: number
+      name: string
+      position: number
+      muted: boolean
+      createdAt: Date
+      _count: { channels: number }
+    },
+    videoCount = 0,
+  ): Category {
     return {
       id: category.id,
       name: category.name,
       position: category.position,
       muted: category.muted,
       channelCount: category._count.channels,
+      videoCount,
       createdAt: category.createdAt.toISOString(),
     }
   }
