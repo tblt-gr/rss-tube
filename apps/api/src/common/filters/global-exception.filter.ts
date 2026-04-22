@@ -22,12 +22,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus()
       const response = exception.getResponse()
-      if (typeof response === 'string') {
-        message = response
-        reply.status(status).send({ statusCode: status, message })
-      } else {
-        reply.status(status).send({ statusCode: status, ...(response as object) })
-      }
+      message = typeof response === 'string' ? response : (response as object)
+      reply.status(status).send({ statusCode: status, message })
       return
     } else if (exception instanceof Error) {
       this.logger.error(exception.message, exception.stack)
