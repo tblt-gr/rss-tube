@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common'
 import { Prisma, PlaylistType } from '@prisma/client'
 import { PlaylistsService } from './playlists.service.js'
 
@@ -668,11 +668,11 @@ describe('PlaylistsService', () => {
       await expect(service.addExternalVideo(1, youtubeUrl)).rejects.toThrow(ConflictException)
     })
 
-    it('should throw NotFoundException when URL contains no valid YouTube video ID', async () => {
+    it('should throw BadRequestException when URL contains no valid YouTube video ID', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
 
       await expect(service.addExternalVideo(1, 'https://example.com/not-a-video')).rejects.toThrow(
-        NotFoundException,
+        BadRequestException,
       )
       expect(youtubeMetadata.fetchVideoMetadata).not.toHaveBeenCalled()
     })
