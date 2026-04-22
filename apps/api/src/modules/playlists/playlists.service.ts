@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -291,7 +292,7 @@ export class PlaylistsService implements OnModuleInit {
 
   async resetThumbnail(playlistId: number): Promise<void> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
-    if (!playlist) throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+    if (!playlist) throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     await this.prisma.playlist.update({ where: { id: playlistId }, data: { thumbnailUrl: null } })
   }
 
@@ -311,7 +312,7 @@ export class PlaylistsService implements OnModuleInit {
 
     const youtubeId = this.extractVideoId(youtubeUrl)
     if (!youtubeId) {
-      throw new NotFoundException({ code: ErrorCode.PLAYLIST_INVALID_YOUTUBE_URL })
+      throw new BadRequestException({ code: ErrorCode.PLAYLIST_INVALID_YOUTUBE_URL })
     }
 
     let video = await this.prisma.video.findUnique({
