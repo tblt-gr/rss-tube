@@ -35,7 +35,6 @@ function createMockEvents() {
   return {
     emitRefreshProgress: vi.fn(),
     emitRefreshComplete: vi.fn(),
-    emitNewVideosAvailable: vi.fn(),
   }
 }
 
@@ -107,7 +106,6 @@ describe('FeedService', () => {
     expect(prisma.video.createMany).toHaveBeenCalledOnce()
     expect(events.emitRefreshProgress).toHaveBeenCalledWith(1, 1)
     expect(events.emitRefreshComplete).toHaveBeenCalledWith(1)
-    expect(events.emitNewVideosAvailable).toHaveBeenCalledWith(1)
   })
 
   it('should not count existing videos as new', async () => {

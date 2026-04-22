@@ -45,7 +45,4 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.server.emit('refresh:complete', { newVideos })
   }
 
-  emitNewVideosAvailable(count: number) {
-    this.server.emit('new_videos_available', { count })
-  }
 }
