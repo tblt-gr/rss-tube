@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError } from '@/lib/api'
 import { useCreateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { extractErrorCode } from '@/lib/extract-error-code'
 import styles from './AddChannelDialog.module.css'
 
 const YOUTUBE_RSS_PREFIX = 'https://www.youtube.com/feeds/videos.xml?channel_id='
@@ -61,11 +61,8 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
           onClose()
         },
         onError: (err) => {
-          if (err instanceof ApiError && err.status === 409) {
-            setErrorMessage(t('addChannelDialog.errorAlreadyExists'))
-          } else {
-            setErrorMessage(err.message)
-          }
+          const code = extractErrorCode(err)
+          setErrorMessage(code ? t(`errors.${code}`) : t('errors.UNKNOWN'))
         },
       },
     )

@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import axios from 'axios'
 import { RssService } from '../feed/rss.service.js'
+import { ErrorCode } from '@shared/errors'
 
 @Injectable()
 export class YoutubeMetadataService {
@@ -149,7 +150,7 @@ export class YoutubeMetadataService {
       this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
     }
 
-    throw new NotFoundException(`Could not fetch metadata for YouTube video: ${youtubeId}`)
+    throw new NotFoundException({ code: ErrorCode.YOUTUBE_VIDEO_NOT_FOUND })
   }
 
   async resolveChannelMeta(

@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'crypto'
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { FastifyRequest } from 'fastify'
+import { ErrorCode } from '@shared/errors'
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -12,7 +13,7 @@ export class AuthGuard implements CanActivate {
     const authHeader = request.headers.authorization
 
     if (!authHeader?.startsWith('Bearer ')) {
-      throw new UnauthorizedException('Missing or invalid authorization header')
+      throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }
 
     const token = authHeader.slice(7)
@@ -21,7 +22,7 @@ export class AuthGuard implements CanActivate {
     const a = Buffer.from(token)
     const b = Buffer.from(apiToken ?? '')
     if (a.length !== b.length || !timingSafeEqual(a, b)) {
-      throw new UnauthorizedException('Invalid token')
+      throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }
 
     return true

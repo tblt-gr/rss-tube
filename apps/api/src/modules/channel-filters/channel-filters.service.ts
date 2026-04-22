@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { ErrorCode } from '@shared/errors'
 import type {
   ChannelFilter,
   CreateChannelFilterDto,
@@ -16,7 +17,7 @@ export class ChannelFiltersService {
       select: { id: true },
     })
     if (!channel) {
-      throw new NotFoundException(`Channel with id ${channelId} not found`)
+      throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
     const filters = await this.prisma.channelFilter.findMany({
       where: { channelId },
@@ -31,7 +32,7 @@ export class ChannelFiltersService {
       select: { id: true },
     })
     if (!channel) {
-      throw new NotFoundException(`Channel with id ${channelId} not found`)
+      throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
     const created = await this.prisma.channelFilter.create({
       data: { channelId, field: dto.field, mode: dto.mode, expressions: dto.expressions },
@@ -48,7 +49,7 @@ export class ChannelFiltersService {
       where: { id: filterId, channelId },
     })
     if (!filter) {
-      throw new NotFoundException(`Filter with id ${filterId} not found for channel ${channelId}`)
+      throw new NotFoundException({ code: ErrorCode.FILTER_NOT_FOUND })
     }
     const updated = await this.prisma.channelFilter.update({
       where: { id: filterId },
@@ -62,7 +63,7 @@ export class ChannelFiltersService {
       where: { id: filterId, channelId },
     })
     if (!filter) {
-      throw new NotFoundException(`Filter with id ${filterId} not found for channel ${channelId}`)
+      throw new NotFoundException({ code: ErrorCode.FILTER_NOT_FOUND })
     }
     await this.prisma.channelFilter.delete({ where: { id: filterId } })
   }

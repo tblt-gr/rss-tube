@@ -175,7 +175,7 @@ describe('PlaylistSelectorDialog', () => {
     await user.click(watchLaterItem)
 
     const [, options] = mockAddVideo.mock.calls[0]
-    act(() => options.onError(new ApiError('Video already in playlist', 409)))
+    act(() => options.onError(new ApiError('', 409, 'PLAYLIST_DUPLICATE_VIDEO')))
 
     expect(mockPush).toHaveBeenCalledWith('toast.alreadyInPlaylist', 'success', undefined)
   })

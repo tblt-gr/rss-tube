@@ -5,6 +5,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    public readonly code: string | null = null,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -22,8 +23,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: response.statusText }))
-    throw new ApiError(error.message ?? `HTTP ${response.status}`, response.status)
+    const body = await response.json().catch(() => ({ message: response.statusText }))
+    const rawMessage = body.message
+    const code = typeof rawMessage === 'object' && rawMessage !== null ? rawMessage.code ?? null : null
+    const message = typeof rawMessage === 'string' ? rawMessage : `HTTP ${response.status}`
+    throw new ApiError(message, response.status, code)
   }
 
   if (response.status === 204) return undefined as T

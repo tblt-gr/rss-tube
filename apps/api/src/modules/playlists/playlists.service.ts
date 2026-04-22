@@ -15,6 +15,7 @@ import type {
   PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema'
 import { WATCH_LATER_NAME } from '@shared/constants'
+import { ErrorCode } from '@shared/errors'
 import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
@@ -50,7 +51,7 @@ export class PlaylistsService implements OnModuleInit {
       where: { name: dto.name },
     })
     if (existing) {
-      throw new ConflictException('Playlist name already exists')
+      throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_NAME })
     }
 
     const playlist = await this.prisma.playlist.create({
@@ -90,7 +91,7 @@ export class PlaylistsService implements OnModuleInit {
       },
     })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${id} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
     return this.toDetailDto(playlist)
   }
@@ -98,10 +99,10 @@ export class PlaylistsService implements OnModuleInit {
   async update(id: number, dto: UpdatePlaylistDto): Promise<Playlist> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id } })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${id} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
     if (playlist.type === PlaylistType.WATCH_LATER) {
-      throw new ForbiddenException('The Watch Later playlist cannot be renamed')
+      throw new ForbiddenException({ code: ErrorCode.PLAYLIST_WATCH_LATER_RENAME })
     }
 
     if (dto.name !== playlist.name) {
@@ -109,7 +110,7 @@ export class PlaylistsService implements OnModuleInit {
         where: { name: dto.name, id: { not: id } },
       })
       if (existing) {
-        throw new ConflictException('Playlist name already exists')
+        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_NAME })
       }
     }
 
@@ -132,10 +133,10 @@ export class PlaylistsService implements OnModuleInit {
   async remove(id: number): Promise<void> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id } })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${id} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
     if (playlist.type === PlaylistType.WATCH_LATER) {
-      throw new ForbiddenException('The Watch Later playlist cannot be deleted')
+      throw new ForbiddenException({ code: ErrorCode.PLAYLIST_WATCH_LATER_DELETE })
     }
     await this.prisma.playlist.delete({ where: { id } })
   }
@@ -143,7 +144,7 @@ export class PlaylistsService implements OnModuleInit {
   async addVideo(playlistId: number, videoId: number): Promise<PlaylistVideoResponse> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
 
     const video = await this.prisma.video.findUnique({
@@ -151,14 +152,14 @@ export class PlaylistsService implements OnModuleInit {
       include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
     })
     if (!video) {
-      throw new NotFoundException(`Video with id ${videoId} not found`)
+      throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
 
     const existing = await this.prisma.playlistItem.findUnique({
       where: { playlistId_videoId: { playlistId, videoId } },
     })
     if (existing) {
-      throw new ConflictException('Video is already in this playlist')
+      throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
     }
 
     const maxPosition = await this.prisma.playlistItem.aggregate({
@@ -178,7 +179,7 @@ export class PlaylistsService implements OnModuleInit {
       })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('Video is already in this playlist')
+        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
       }
       throw error
     }
@@ -198,14 +199,14 @@ export class PlaylistsService implements OnModuleInit {
   async removeVideo(playlistId: number, videoId: number): Promise<void> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
 
     const item = await this.prisma.playlistItem.findUnique({
       where: { playlistId_videoId: { playlistId, videoId } },
     })
     if (!item) {
-      throw new NotFoundException('Video is not in this playlist')
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
     }
 
     if (!playlist.thumbnailUrl) {
@@ -235,14 +236,14 @@ export class PlaylistsService implements OnModuleInit {
   async moveVideo(playlistId: number, videoId: number, direction: 'first' | 'last'): Promise<void> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
 
     const item = await this.prisma.playlistItem.findUnique({
       where: { playlistId_videoId: { playlistId, videoId } },
     })
     if (!item) {
-      throw new NotFoundException('Video is not in this playlist')
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
     }
 
     const allItems = await this.prisma.playlistItem.findMany({
@@ -271,7 +272,7 @@ export class PlaylistsService implements OnModuleInit {
   async setThumbnail(playlistId: number, videoId: number): Promise<void> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
 
     const item = await this.prisma.playlistItem.findUnique({
@@ -279,7 +280,7 @@ export class PlaylistsService implements OnModuleInit {
       include: { video: true },
     })
     if (!item) {
-      throw new NotFoundException('Video is not in this playlist')
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
     }
 
     await this.prisma.playlist.update({
@@ -305,12 +306,12 @@ export class PlaylistsService implements OnModuleInit {
   async addExternalVideo(playlistId: number, youtubeUrl: string): Promise<PlaylistVideoResponse> {
     const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
     if (!playlist) {
-      throw new NotFoundException(`Playlist with id ${playlistId} not found`)
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
 
     const youtubeId = this.extractVideoId(youtubeUrl)
     if (!youtubeId) {
-      throw new NotFoundException('Could not extract a valid YouTube video ID from the provided URL')
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_INVALID_YOUTUBE_URL })
     }
 
     let video = await this.prisma.video.findUnique({
@@ -352,7 +353,7 @@ export class PlaylistsService implements OnModuleInit {
       where: { playlistId_videoId: { playlistId, videoId: video.id } },
     })
     if (existing) {
-      throw new ConflictException('Video is already in this playlist')
+      throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
     }
 
     const maxPosition = await this.prisma.playlistItem.aggregate({
@@ -372,7 +373,7 @@ export class PlaylistsService implements OnModuleInit {
       })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-        throw new ConflictException('Video is already in this playlist')
+        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
       }
       throw error
     }

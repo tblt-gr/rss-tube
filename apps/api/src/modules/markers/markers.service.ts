@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema'
+import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 
 @Injectable()
@@ -9,7 +10,7 @@ export class MarkersService {
   async findMarkers(videoId: number): Promise<Marker[]> {
     const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
     if (!video) {
-      throw new NotFoundException(`Video with id ${videoId} not found`)
+      throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
     const markers = await this.prisma.marker.findMany({
       where: { videoId },
@@ -21,7 +22,7 @@ export class MarkersService {
   async createMarker(videoId: number, dto: CreateMarkerDto): Promise<Marker> {
     const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
     if (!video) {
-      throw new NotFoundException(`Video with id ${videoId} not found`)
+      throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
     const created = await this.prisma.marker.create({
       data: { videoId, position: dto.position, note: dto.note ?? null },
@@ -32,7 +33,7 @@ export class MarkersService {
   async deleteMarker(videoId: number, markerId: number): Promise<void> {
     const marker = await this.prisma.marker.findFirst({ where: { id: markerId, videoId } })
     if (!marker) {
-      throw new NotFoundException(`Marker with id ${markerId} not found for video ${videoId}`)
+      throw new NotFoundException({ code: ErrorCode.MARKER_NOT_FOUND })
     }
     await this.prisma.marker.delete({ where: { id: markerId } })
   }

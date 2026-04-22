@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import type { VideoListQuery, VideoListResponse, Video, SavePositionDto } from '@shared/schemas/video.schema'
+import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from './video.mapper.js'
 
@@ -57,7 +58,7 @@ export class VideosService {
   async hide(id: number, isHidden: boolean): Promise<Video> {
     const video = await this.prisma.video.findUnique({ where: { id } })
     if (!video) {
-      throw new NotFoundException(`Video with id ${id} not found`)
+      throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
 
     const updated = await this.prisma.video.update({

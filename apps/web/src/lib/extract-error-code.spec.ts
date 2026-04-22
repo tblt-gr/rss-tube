@@ -1,0 +1,24 @@
+import { describe, it, expect } from 'vitest'
+import { ApiError } from './api'
+import { extractErrorCode } from './extract-error-code'
+
+describe('extractErrorCode', () => {
+  it('returns the code when ApiError carries a string code in message', () => {
+    const error = new ApiError('PLAYLIST_DUPLICATE_VIDEO', 409, 'PLAYLIST_DUPLICATE_VIDEO')
+    expect(extractErrorCode(error)).toBe('PLAYLIST_DUPLICATE_VIDEO')
+  })
+
+  it('returns null for a non-ApiError', () => {
+    expect(extractErrorCode(new Error('something'))).toBeNull()
+  })
+
+  it('returns null when ApiError has no code', () => {
+    const error = new ApiError('Some message', 500, null)
+    expect(extractErrorCode(error)).toBeNull()
+  })
+
+  it('returns null when code is an empty string', () => {
+    const error = new ApiError('', 400, '')
+    expect(extractErrorCode(error)).toBeNull()
+  })
+})
