@@ -106,9 +106,6 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
         `RSS refresh complete: ${newVideoCount} new video(s) found across ${channels.length} channels`,
       )
 
-      if (newVideoCount > 0) {
-        this.events.emitNewVideosAvailable(newVideoCount)
-      }
       this.events.emitRefreshComplete(newVideoCount)
 
       return { newVideos: newVideoCount }

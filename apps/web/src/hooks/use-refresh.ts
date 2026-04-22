@@ -20,11 +20,15 @@ export function useRefresh() {
       setProgress({ current: data.current, total: data.total })
     }
 
-    function onComplete() {
+    function onComplete(data: { newVideos: number }) {
       setIsRefreshing(false)
       setProgress({ current: 0, total: 0 })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
-      push(t('toast.feedRefreshed'))
+      if (data.newVideos > 0) {
+        push(t('toast.newVideosAvailable', { count: data.newVideos }))
+      } else {
+        push(t('toast.feedUpToDate'))
+      }
     }
 
     function onDisconnect() {
