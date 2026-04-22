@@ -323,7 +323,6 @@
     "categoryDeleted": "Catégorie {{name}} supprimée",
     "categoryRenamed": "Catégorie renommée en {{name}}",
     "categoryChannelsSaved": "Chaînes de la catégorie enregistrées",
-    "feedRefreshed": "Les abonnements ont été rafraîchis",
     "newVideosAvailable_one": "{{count}} nouvelle vidéo disponible",
     "newVideosAvailable_other": "{{count}} nouvelles vidéos disponibles",
     "feedUpToDate": "Le feed est à jour",

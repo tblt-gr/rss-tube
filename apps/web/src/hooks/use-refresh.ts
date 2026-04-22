@@ -24,8 +24,9 @@ export function useRefresh() {
       setIsRefreshing(false)
       setProgress({ current: 0, total: 0 })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
-      if (data.newVideos > 0) {
-        push(t('toast.newVideosAvailable', { count: data.newVideos }))
+      const newVideos = Number.isInteger(data.newVideos) && data.newVideos > 0 ? data.newVideos : 0
+      if (newVideos > 0) {
+        push(t('toast.newVideosAvailable', { count: newVideos }))
       } else {
         push(t('toast.feedUpToDate'))
       }
