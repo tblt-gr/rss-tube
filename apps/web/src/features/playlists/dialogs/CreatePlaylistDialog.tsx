@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
+import { extractErrorCode } from '@/lib/extract-error-code'
 import styles from './CreatePlaylistDialog.module.css'
 
 interface CreatePlaylistDialogProps {
@@ -62,7 +63,14 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
           onChange={(e) => setName(e.target.value)}
           autoFocus
         />
-        {error && <div className={styles.error}>{error.message}</div>}
+        {error && (
+          <div className={styles.error}>
+            {(() => {
+              const code = extractErrorCode(error)
+              return t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') })
+            })()}
+          </div>
+        )}
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onClose}>
             {t('common.cancel')}

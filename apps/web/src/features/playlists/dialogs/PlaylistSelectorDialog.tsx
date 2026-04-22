@@ -8,7 +8,7 @@ import {
 } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
-import { ApiError } from '@/lib/api'
+import { extractErrorCode } from '@/lib/extract-error-code'
 import { Icon } from '@/components/ui/icon/Icon'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
@@ -80,7 +80,10 @@ export function PlaylistSelectorDialog({
             })
             if (playlist) push(t('toast.removedFromPlaylist', { name: playlist.name }))
           },
-          onError: () => setErrorMessage(t('common.error')),
+          onError: (err) => {
+            const code = extractErrorCode(err)
+            setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
+          },
           onSettled: () => setPendingId(null),
         },
       )
@@ -99,7 +102,8 @@ export function PlaylistSelectorDialog({
               )
           },
           onError: (error) => {
-            if (error instanceof ApiError && error.status === 409) {
+            const code = extractErrorCode(error)
+            if (code === 'PLAYLIST_DUPLICATE_VIDEO') {
               setCheckedIds((prev) => new Set([...prev, playlistId]))
               if (playlist)
                 push(
@@ -108,7 +112,7 @@ export function PlaylistSelectorDialog({
                   videoThumbnailUrl,
                 )
             } else {
-              setErrorMessage(t('common.error'))
+              setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
             }
           },
           onSettled: () => setPendingId(null),

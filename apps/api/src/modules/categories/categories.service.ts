@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import { ErrorCode } from '@shared/errors'
 import type {
   Category,
   CreateCategoryDto,
@@ -79,7 +80,7 @@ export class CategoriesService {
       dto.orderedIds.length !== existingIds.size ||
       dto.orderedIds.some((id) => !existingIds.has(id))
     ) {
-      throw new BadRequestException('orderedIds must contain exactly all existing category IDs')
+      throw new BadRequestException({ code: ErrorCode.CATEGORY_REORDER_INVALID })
     }
     await this.prisma.$transaction(
       dto.orderedIds.map((id, i) =>
@@ -105,7 +106,7 @@ export class CategoriesService {
   private async findOneOrThrow(id: number) {
     const category = await this.prisma.category.findUnique({ where: { id } })
     if (!category) {
-      throw new NotFoundException(`Category with id ${id} not found`)
+      throw new NotFoundException({ code: ErrorCode.CATEGORY_NOT_FOUND })
     }
     return category
   }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist, useUpdatePlaylist } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast-store'
-import { ApiError } from '@/lib/api'
+import { extractErrorCode } from '@/lib/extract-error-code'
 import styles from './PlaylistDialog.module.css'
 
 interface PlaylistDialogProps {
@@ -116,9 +116,10 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
           />
           {error && (
             <div className={styles.error}>
-              {error instanceof ApiError && error.status === 409
-                ? t('playlistDialog.error.nameExists')
-                : t('common.error')}
+              {(() => {
+                const code = extractErrorCode(error)
+                return t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') })
+              })()}
             </div>
           )}
           <div className={styles.actions}>

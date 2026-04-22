@@ -4,6 +4,7 @@ import { useCreateChannel } from '@/api/channels'
 import { useAddExternalVideoToPlaylist } from '@/api/playlists'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
+import { extractErrorCode } from '@/lib/extract-error-code'
 import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
 import styles from './AddExternalVideoDialog.module.css'
 
@@ -66,8 +67,11 @@ export function AddExternalVideoDialog({
                   push(t('addExternalVideoDialog.subscribeSuccess', { channelName: channel.name }))
                 },
                 onError: (err) => {
+                  const code = extractErrorCode(err)
                   push(
-                    t('addExternalVideoDialog.subscribeError', { error: err.message }),
+                    t('addExternalVideoDialog.subscribeError', {
+                      error: t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }),
+                    }),
                     'error',
                   )
                 },
@@ -117,7 +121,14 @@ export function AddExternalVideoDialog({
           {t('addExternalVideoDialog.subscribeCheckbox')}
         </label>
 
-        {error && <div className={styles.error}>{error.message}</div>}
+        {error && (
+          <div className={styles.error}>
+            {(() => {
+              const code = extractErrorCode(error)
+              return t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') })
+            })()}
+          </div>
+        )}
 
         {preview && (
           <div className={styles.preview}>

@@ -105,8 +105,7 @@
     "title": "Ajouter une chaîne",
     "label": "URL de la chaîne ou ID",
     "hint": "URL YouTube, ID de chaîne (UC...) ou URL RSS directe",
-    "placeholder": "https://www.youtube.com/channel/UC... ou UC...",
-    "errorAlreadyExists": "Cette chaîne est déjà dans vos abonnements."
+    "placeholder": "https://www.youtube.com/channel/UC... ou UC..."
   },
   "playlistDialog": {
     "createTitle": "Créer une playlist",
@@ -339,6 +338,25 @@
     "addedToQueue": "Ajoutée à la file d'attente",
     "removedFromQueue": "Retirée de la file d'attente",
     "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}"
+  },
+  "errors": {
+    "UNKNOWN": "Une erreur est survenue",
+    "CHANNEL_ALREADY_EXISTS": "Cette chaîne est déjà dans vos abonnements.",
+    "CHANNEL_NOT_FOUND": "Chaîne introuvable.",
+    "CATEGORY_NOT_FOUND": "Catégorie introuvable.",
+    "CATEGORY_REORDER_INVALID": "L'ordre fourni ne correspond pas aux catégories existantes.",
+    "VIDEO_NOT_FOUND": "Vidéo introuvable.",
+    "PLAYLIST_NOT_FOUND": "Playlist introuvable.",
+    "PLAYLIST_DUPLICATE_NAME": "Une playlist avec ce nom existe déjà.",
+    "PLAYLIST_WATCH_LATER_RENAME": "La playlist À regarder plus tard ne peut pas être renommée.",
+    "PLAYLIST_WATCH_LATER_DELETE": "La playlist À regarder plus tard ne peut pas être supprimée.",
+    "PLAYLIST_DUPLICATE_VIDEO": "Cette vidéo est déjà dans cette playlist.",
+    "PLAYLIST_VIDEO_NOT_FOUND": "Cette vidéo n'est pas dans cette playlist.",
+    "PLAYLIST_INVALID_YOUTUBE_URL": "L'URL fournie ne contient pas d'identifiant YouTube valide.",
+    "FILTER_NOT_FOUND": "Filtre introuvable.",
+    "MARKER_NOT_FOUND": "Marqueur introuvable.",
+    "YOUTUBE_VIDEO_NOT_FOUND": "Impossible de récupérer les métadonnées de cette vidéo YouTube.",
+    "UNAUTHORIZED": "Accès non autorisé."
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

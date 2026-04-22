@@ -1,5 +1,6 @@
 import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
+import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'
@@ -19,7 +20,7 @@ export class ChannelsService {
       where: { rssUrl: dto.rssUrl },
     })
     if (existing && !existing.muted) {
-      throw new ConflictException('Channel with this RSS URL already exists')
+      throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
     }
 
     const entries = await this.rss.fetchChannelVideos(dto.rssUrl)
@@ -101,7 +102,7 @@ export class ChannelsService {
   async findOne(id: number): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({ where: { id } })
     if (!channel) {
-      throw new NotFoundException(`Channel with id ${id} not found`)
+      throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
     return this.toDto(channel)
   }

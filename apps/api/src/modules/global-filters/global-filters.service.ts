@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
+import { ErrorCode } from '@shared/errors'
 import type {
   GlobalFilter,
   CreateGlobalFilterDto,
@@ -29,7 +30,7 @@ export class GlobalFiltersService {
       return this.toDto(updated)
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025') {
-        throw new NotFoundException(`Global filter with id ${id} not found`)
+        throw new NotFoundException({ code: ErrorCode.FILTER_NOT_FOUND })
       }
       throw e
     }
@@ -43,7 +44,7 @@ export class GlobalFiltersService {
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === 'P2025'
       ) {
-        throw new NotFoundException(`Global filter with id ${id} not found`)
+        throw new NotFoundException({ code: ErrorCode.FILTER_NOT_FOUND })
       }
       throw e
     }
