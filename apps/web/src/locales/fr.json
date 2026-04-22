@@ -105,8 +105,7 @@
     "title": "Ajouter une chaîne",
     "label": "URL de la chaîne ou ID",
     "hint": "URL YouTube, ID de chaîne (UC...) ou URL RSS directe",
-    "placeholder": "https://www.youtube.com/channel/UC... ou UC...",
-    "errorAlreadyExists": "Cette chaîne est déjà dans vos abonnements."
+    "placeholder": "https://www.youtube.com/channel/UC... ou UC..."
   },
   "playlistDialog": {
     "createTitle": "Créer une playlist",

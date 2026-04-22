@@ -62,7 +62,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
         },
         onError: (err) => {
           const code = extractErrorCode(err)
-          setErrorMessage(code ? t(`errors.${code}`) : t('errors.UNKNOWN'))
+          setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
         },
       },
     )

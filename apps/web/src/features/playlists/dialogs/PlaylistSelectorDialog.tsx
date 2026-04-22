@@ -82,7 +82,7 @@ export function PlaylistSelectorDialog({
           },
           onError: (err) => {
             const code = extractErrorCode(err)
-            setErrorMessage(code ? t(`errors.${code}`) : t('errors.UNKNOWN'))
+            setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
           },
           onSettled: () => setPendingId(null),
         },
@@ -112,7 +112,7 @@ export function PlaylistSelectorDialog({
                   videoThumbnailUrl,
                 )
             } else {
-              setErrorMessage(code ? t(`errors.${code}`) : t('errors.UNKNOWN'))
+              setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
             }
           },
           onSettled: () => setPendingId(null),

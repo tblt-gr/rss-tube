@@ -3,8 +3,8 @@ import { ApiError } from './api'
 import { extractErrorCode } from './extract-error-code'
 
 describe('extractErrorCode', () => {
-  it('returns the code when ApiError carries a string code in message', () => {
-    const error = new ApiError('PLAYLIST_DUPLICATE_VIDEO', 409, 'PLAYLIST_DUPLICATE_VIDEO')
+  it('returns the code property from an ApiError', () => {
+    const error = new ApiError('message', 409, 'PLAYLIST_DUPLICATE_VIDEO')
     expect(extractErrorCode(error)).toBe('PLAYLIST_DUPLICATE_VIDEO')
   })
 
@@ -19,6 +19,11 @@ describe('extractErrorCode', () => {
 
   it('returns null when code is an empty string', () => {
     const error = new ApiError('', 400, '')
+    expect(extractErrorCode(error)).toBeNull()
+  })
+
+  it('returns null when code is omitted', () => {
+    const error = new ApiError('msg', 400)
     expect(extractErrorCode(error)).toBeNull()
   })
 })

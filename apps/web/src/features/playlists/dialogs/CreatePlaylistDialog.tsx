@@ -67,7 +67,7 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
           <div className={styles.error}>
             {(() => {
               const code = extractErrorCode(error)
-              return code ? t(`errors.${code}`) : t('errors.UNKNOWN')
+              return t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') })
             })()}
           </div>
         )}

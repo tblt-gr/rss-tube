@@ -70,7 +70,7 @@ export function AddExternalVideoDialog({
                   const code = extractErrorCode(err)
                   push(
                     t('addExternalVideoDialog.subscribeError', {
-                      error: code ? t(`errors.${code}`) : t('errors.UNKNOWN'),
+                      error: t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }),
                     }),
                     'error',
                   )
@@ -125,7 +125,7 @@ export function AddExternalVideoDialog({
           <div className={styles.error}>
             {(() => {
               const code = extractErrorCode(error)
-              return code ? t(`errors.${code}`) : t('errors.UNKNOWN')
+              return t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') })
             })()}
           </div>
         )}
