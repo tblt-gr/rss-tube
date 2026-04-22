@@ -17,7 +17,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     const reply = ctx.getResponse<FastifyReply>()
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR
-    let message = 'Internal server error'
+    let message: string | object = 'Internal server error'
 
     if (exception instanceof HttpException) {
       status = exception.getStatus()
