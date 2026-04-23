@@ -299,7 +299,7 @@
     "validationMinVideosPerPage": "Minimum count is 1 video",
     "validationMaxVideosPerPage": "Maximum count is 200 videos",
     "hideNoDescriptionLabel": "Hide videos without description",
-    "languageLabel": "Langue",
+    "languageLabel": "Language",
     "languageOption_fr": "Français",
     "languageOption_en": "English"
   },

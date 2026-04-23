@@ -298,7 +298,10 @@
     "validationMinPeriod": "La période minimum est de 1 jour",
     "validationMinVideosPerPage": "Le nombre minimum est de 1 vidéo",
     "validationMaxVideosPerPage": "Le nombre maximum est de 200 vidéos",
-    "hideNoDescriptionLabel": "Masquer les vidéos sans description"
+    "hideNoDescriptionLabel": "Masquer les vidéos sans description",
+    "languageLabel": "Langue",
+    "languageOption_fr": "Français",
+    "languageOption_en": "English"
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",
