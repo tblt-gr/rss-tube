@@ -103,7 +103,7 @@ export function ConfigTab() {
         <select
           id="language-select"
           className={styles.select}
-          value={i18n.language}
+          value={i18n.resolvedLanguage}
           onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
         >
           <option value="fr">{t('configTab.languageOption_fr')}</option>
