@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
 import { useToastStore } from '@/stores/toast-store'
+import { type SupportedLanguage, saveLanguage } from '@/lib/i18n'
 import styles from './ConfigTab.module.css'
 
 interface FormValues {
@@ -19,7 +20,7 @@ interface FormErrors {
 }
 
 export function ConfigTab() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { data: settings } = useSettings()
   const { mutate: updateSettings, isPending } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
@@ -70,6 +71,11 @@ export function ConfigTab() {
     return errs
   }
 
+  function handleLanguageChange(lang: SupportedLanguage) {
+    i18n.changeLanguage(lang)
+    saveLanguage(lang)
+  }
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     const errs = validate(form)
@@ -90,6 +96,20 @@ export function ConfigTab() {
 
   return (
     <div className={styles.container}>
+      <div className={styles.languageField}>
+        <label className={styles.label} htmlFor="language-select">
+          {t('configTab.languageLabel')}
+        </label>
+        <select
+          id="language-select"
+          className={styles.select}
+          value={i18n.language}
+          onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
+        >
+          <option value="fr">{t('configTab.languageOption_fr')}</option>
+          <option value="en">{t('configTab.languageOption_en')}</option>
+        </select>
+      </div>
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.fields}>
           <div className={styles.field}>
