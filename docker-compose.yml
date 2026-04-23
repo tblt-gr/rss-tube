@@ -53,7 +53,7 @@ services:
       dockerfile: apps/web/Dockerfile
       target: runner
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+        VITE_API_URL: ${VITE_API_URL:-/api}
         VITE_API_TOKEN: ${API_TOKEN}
     container_name: rsstube_web
     restart: unless-stopped
