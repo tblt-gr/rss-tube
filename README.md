@@ -1,143 +1,138 @@
-# RSS Tube
+<h2 align="center"><b>RSS Tube</b></h2>
+<h4 align="center">A self-hosted YouTube channel tracker powered by RSS feeds.</h4>
 
-Application de suivi de chaînes YouTube via RSS, sans dépendance à l'API YouTube (optionnelle).
+<p align="center">
+<a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white"></a>
+<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white"></a>
+<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black"></a>
+<a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white"></a>
+<a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+</p>
+
+<hr>
+<p align="center">
+<a href="#screenshots">Screenshots</a> &bull;
+<a href="#features">Features</a> &bull;
+<a href="#stack">Stack</a> &bull;
+<a href="#quick-start">Quick Start</a> &bull;
+<a href="#configuration">Configuration</a> &bull;
+<a href="#development">Development</a> &bull;
+<a href="#troubleshooting">Troubleshooting</a>
+</p>
+<hr>
+
+Subscribe to YouTube channels via RSS, no account required. Organize, filter, and watch from a unified interface. Optional YouTube Data API enrichment (view counts, duration, Shorts/live flags).
+
+## Screenshots
+
+> Screenshots coming soon. Pull requests welcome.
+
+<!-- Feed -->
+<!-- [<img src="docs/screenshots/feed.png" width="45%">](docs/screenshots/feed.png) -->
+<!-- Player -->
+<!-- [<img src="docs/screenshots/player.png" width="45%">](docs/screenshots/player.png) -->
+
+## Features
+
+- **Channel subscriptions** via public RSS — no Google account
+- **Categories** with reorder and mute
+- **Filters**: whitelist/blacklist on title/description, per-channel and global
+- **Shorts & live** toggle per channel
+- **Playlists & Watch Later** with thumbnails and ordering
+- **Integrated player**: saved position, playback speed, markers
+- **Real-time** WebSocket updates on refresh
+- **Bearer-token** authentication on all API routes
 
 ## Stack
 
-| Couche     | Technologie                              |
-| ---------- | ---------------------------------------- |
-| API        | NestJS + Fastify, Prisma, PostgreSQL 16  |
-| Frontend   | React 19, Vite, TanStack Query, Zustand  |
-| Partagé    | Zod (schémas de validation)             |
-| Infra      | Docker Compose, Nginx                    |
+| Layer    | Technology                                                   |
+| -------- | ------------------------------------------------------------ |
+| API      | NestJS 10 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO   |
+| Frontend | React 19 · Vite 5 · TanStack Query · Zustand · React Router  |
+| Shared   | Zod schemas (API ↔ web)                                      |
+| Infra    | Docker Compose · Nginx · Node 22                             |
 
----
+## Endpoints
 
-## Prérequis
+| Service    | Dev                       | Prod                                |
+| ---------- | ------------------------- | ----------------------------------- |
+| Web        | `http://localhost:5173`   | `http://localhost:${WEB_PORT:-8080}`|
+| API        | `http://localhost:3000`   | `http://localhost:3000`             |
+| WebSocket  | `ws://localhost:3000`     | `ws://localhost:3000`               |
+| PostgreSQL | `localhost:5432`          | internal only                       |
 
-| Outil  | Version minimale |
-| ------ | ---------------- |
-| Node   | 22               |
-| pnpm   | 9                |
-| Docker | 24               |
-
----
-
-## Démarrage rapide (développement)
-
-```bash
-bash scripts/dev-start.sh
-```
-
-Le script effectue automatiquement :
-
-1. Vérifie les prérequis (node, pnpm, docker)
-2. Copie `.env.example` → `.env` si absent et génère un `API_TOKEN`
-3. `pnpm install` sur tout le monorepo
-4. Démarre PostgreSQL via `docker-compose.dev.yml`
-5. Applique les migrations Prisma
-6. Lance l'API (`localhost:3000`) et le frontend (`localhost:5173`) en parallèle
-
-> **Premier lancement** : éditez `.env` pour renseigner `GOOGLE_API_KEY` si vous souhaitez utiliser l'API YouTube Data v3.
-
----
-
-## Variables d'environnement
-
-Copiez `.env.example` en `.env` et ajustez les valeurs :
+## Quick Start with Docker
 
 ```bash
 cp .env.example .env
+
+# Generate tokens
+TOKEN=$(openssl rand -hex 32)
+sed -i "s/^API_TOKEN=.*/API_TOKEN=$TOKEN/" .env
+sed -i "s/^VITE_API_TOKEN=.*/VITE_API_TOKEN=$TOKEN/" .env
+
+# Set a strong DB password
+sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+
+docker compose up -d --build
+# Web → :8080  |  API → :3000
 ```
 
-| Variable                   | Description                                   | Défaut         |
-| -------------------------- | --------------------------------------------- | -------------- |
-| `POSTGRES_USER`            | Utilisateur PostgreSQL                        | `rsstube`      |
-| `POSTGRES_PASSWORD`        | Mot de passe PostgreSQL                       | —              |
-| `POSTGRES_DB`              | Nom de la base                                | `rsstube`      |
-| `DATABASE_URL`             | URL de connexion Prisma                       | —              |
-| `API_TOKEN`                | Token Bearer pour l'API (min. 32 chars)       | —              |
-| `GOOGLE_API_KEY`           | Clé YouTube Data API v3 (optionnelle)         | —              |
-| `VITE_API_URL`             | URL de l'API côté frontend                    | `http://localhost:3000` |
-| `VITE_API_TOKEN`           | Token Bearer utilisé par le frontend          | —              |
+Migrations run automatically on API startup.
 
----
+## Configuration
 
-## Scripts disponibles
+| Variable                   | Description                            | Default                 |
+| -------------------------- | -------------------------------------- | ----------------------- |
+| `POSTGRES_USER`            | PostgreSQL user                        | `rsstube`               |
+| `POSTGRES_PASSWORD`        | PostgreSQL password                    | —                       |
+| `POSTGRES_DB`              | Database name                          | `rsstube`               |
+| `DATABASE_URL`             | Prisma connection string               | —                       |
+| `API_TOKEN`                | Bearer token for the API (32+ chars)   | —                       |
+| `GOOGLE_API_KEY`           | YouTube Data API v3 key (optional)     | —                       |
+| `REFRESH_INTERVAL_MINUTES` | Feed poll interval                     | `15`                    |
+| `FEED_PERIOD_DAYS`         | Video retention window                 | `7`                     |
+| `VITE_API_URL`             | API URL for the web app                | `http://localhost:3000` |
+| `VITE_API_TOKEN`           | Bearer token for the web app           | —                       |
+| `WEB_PORT`                 | Host port for the web container        | `8080`                  |
 
 ```bash
-# Développement local
-bash scripts/dev-start.sh       # Tout initialiser et lancer
-
-# Depuis la racine (une fois les dépendances installées)
-pnpm dev                        # PostgreSQL uniquement en Docker
-pnpm dev:api                    # API seule
-pnpm dev:web                    # Frontend seul
-
-# Production (Docker)
-pnpm docker:up                  # Build et démarre tous les services
-pnpm docker:down                # Arrête et supprime les conteneurs
-pnpm docker:logs                # Affiche les logs en temps réel
-
-# Qualité
-pnpm build                      # Build de tous les packages
-pnpm lint                       # Lint de tous les packages
-pnpm test                       # Tests de tous les packages
+openssl rand -hex 32   # generate a token
 ```
 
----
-
-## Structure du projet
-
-```
-rss-tube/
-├── apps/
-│   ├── api/                    # NestJS + Fastify
-│   │   ├── prisma/
-│   │   │   └── schema.prisma   # Schéma de base de données
-│   │   └── src/
-│   │       ├── modules/        # Fonctionnalités (channels, videos, ...)
-│   │       ├── config/         # Validation des variables d'environnement
-│   │       ├── database/       # PrismaModule + PrismaService
-│   │       └── common/         # Guards, filters, pipes
-│   └── web/                    # React + Vite
-│       └── src/
-│           ├── components/     # Composants UI
-│           ├── stores/         # État client (Zustand)
-│           ├── lib/            # Client API, query keys
-│           └── styles/         # Variables CSS, reset global
-├── packages/
-│   └── shared/                 # Schémas Zod partagés API ↔ Frontend
-├── docker-compose.yml          # Production (tous les services)
-├── docker-compose.dev.yml      # Dev (PostgreSQL uniquement)
-└── .env.example                # Template des variables d'environnement
-```
-
----
-
-## Migrations de base de données
+## Development
 
 ```bash
-# Créer une nouvelle migration
-pnpm --filter api exec prisma migrate dev --name <nom>
+pnpm dev         # PostgreSQL only (docker-compose.dev.yml)
+pnpm dev:api     # API watch mode
+pnpm dev:web     # Vite dev server
 
-# Appliquer les migrations en production
-pnpm --filter api exec prisma migrate deploy
-
-# Ouvrir Prisma Studio (interface graphique)
-pnpm --filter api exec prisma studio
+pnpm build       # Build all packages
+pnpm lint        # Lint all packages
+pnpm test        # Test all packages
 ```
 
----
-
-## Production (Docker)
+**Migrations:**
 
 ```bash
-cp .env.example .env
-# Éditez .env avec les valeurs de production
-
-pnpm docker:up
-# L'application est accessible sur http://localhost:8080
+pnpm --filter api exec prisma migrate dev --name <name>   # create
+pnpm --filter api exec prisma migrate deploy               # apply
+pnpm --filter api exec prisma studio                       # GUI
 ```
 
-Les migrations sont appliquées automatiquement au démarrage du conteneur API.
+## Troubleshooting
+
+**Container name conflict:**
+```bash
+docker compose down && docker compose up -d --build
+```
+
+**`VITE_API_TOKEN` mismatch (401):** Must equal `API_TOKEN`. Rebuild web after changing:
+```bash
+docker compose build web && docker compose up -d web
+```
+
+## License
+
+[MIT](./LICENSE)
