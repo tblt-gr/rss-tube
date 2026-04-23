@@ -26,12 +26,14 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 
 ## Screenshots
 
-> Screenshots coming soon. Pull requests welcome.
-
-<!-- Feed -->
-<!-- [<img src="docs/screenshots/feed.png" width="45%">](docs/screenshots/feed.png) -->
-<!-- Player -->
-<!-- [<img src="docs/screenshots/player.png" width="45%">](docs/screenshots/player.png) -->
+<p align="center">
+  <img src=".github/assets/screenshots/feed.png" width="45%" alt="Feed">
+  <img src=".github/assets/screenshots/player.png" width="45%" alt="Player">
+</p>
+<p align="center">
+  <img src=".github/assets/screenshots/playlists.png" width="45%" alt="Playlists">
+  <img src=".github/assets/screenshots/filters.png" width="45%" alt="Filters">
+</p>
 
 ## Features
 
