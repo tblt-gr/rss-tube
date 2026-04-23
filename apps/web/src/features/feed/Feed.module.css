@@ -41,12 +41,19 @@
   transition: background 0.2s;
 }
 
-.chip:hover {
+.chip:hover,
+.chip:active {
   background: var(--hover-color);
+  color: var(--text-primary);
 }
 
 .chipActive {
   background: var(--text-primary);
+  color: #030303;
+}
+
+.chipActive:hover,
+.chipActive:active {
   color: #030303;
 }
 
