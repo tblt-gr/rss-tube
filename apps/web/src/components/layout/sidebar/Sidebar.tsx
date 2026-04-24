@@ -113,7 +113,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
               onClick={() => navigateMiniPlayer(`/playlists/${playlist.id}`)}
             >
               <span className={styles.iconLeft}>
-                <Icon name="playlist" aria-hidden />
+                <Icon name={playlist.type === 'WATCH_LATER' ? 'watch-later' : 'playlist'} aria-hidden />
               </span>
               <span className={styles.itemName}>{playlist.name}</span>
             </button>

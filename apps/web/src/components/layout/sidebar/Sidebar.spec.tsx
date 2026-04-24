@@ -108,3 +108,38 @@ describe('Sidebar — error handling', () => {
     expect(mockPush).not.toHaveBeenCalled()
   })
 })
+
+describe('Sidebar — playlist icons', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
+  })
+
+  it('renders watch-later icon for WATCH_LATER playlist', () => {
+    mockUsePlaylists.mockReturnValue({
+      data: [{ id: 1, name: 'À regarder plus tard', type: 'WATCH_LATER' }],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+
+    const { container } = renderSidebar()
+    const svgs = container.querySelectorAll('svg')
+    const paths = Array.from(svgs).map((svg) => svg.querySelector('path')?.getAttribute('d'))
+    const watchLaterPath = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7Z'
+    expect(paths).toContain(watchLaterPath)
+  })
+
+  it('renders playlist icon for DEFAULT playlist', () => {
+    mockUsePlaylists.mockReturnValue({
+      data: [{ id: 2, name: 'Ma playlist', type: 'DEFAULT' }],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+
+    const { container } = renderSidebar()
+    const svgs = container.querySelectorAll('svg')
+    const paths = Array.from(svgs).map((svg) => svg.querySelector('path')?.getAttribute('d'))
+    const playlistPath = 'M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z'
+    expect(paths).toContain(playlistPath)
+  })
+})
