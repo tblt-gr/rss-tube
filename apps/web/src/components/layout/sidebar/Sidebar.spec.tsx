@@ -20,6 +20,7 @@ vi.mock('@/api/playlists', () => ({
 
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
+import type { Playlist } from '@shared/schemas/playlist.schema.js'
 
 const mockUseChannels = vi.mocked(useChannels)
 const mockUsePlaylists = vi.mocked(usePlaylists)
@@ -106,5 +107,48 @@ describe('Sidebar — error handling', () => {
   it('does not push a toast when there is no error', () => {
     renderSidebar()
     expect(mockPush).not.toHaveBeenCalled()
+  })
+})
+
+describe('Sidebar — playlist icons', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
+  })
+
+  it('renders watch-later icon for WATCH_LATER playlist', () => {
+    const playlist: Playlist = {
+      id: 1,
+      name: 'À regarder plus tard',
+      type: 'WATCH_LATER',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    }
+    mockUsePlaylists.mockReturnValue({
+      data: [playlist],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+
+    const { container } = renderSidebar()
+    expect(container.querySelector('[data-icon="watch-later"]')).toBeTruthy()
+  })
+
+  it('renders playlist icon for DEFAULT playlist', () => {
+    const playlist: Playlist = {
+      id: 2,
+      name: 'Ma playlist',
+      type: 'DEFAULT',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    }
+    mockUsePlaylists.mockReturnValue({
+      data: [playlist],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+
+    const { container } = renderSidebar()
+    expect(container.querySelector('[data-icon="playlist"]')).toBeTruthy()
   })
 })
