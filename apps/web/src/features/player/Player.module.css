@@ -373,7 +373,7 @@
   background: var(--bg-elevated);
 }
 
-.iconButtonActive {
+.iconButton.iconButtonActive {
   color: var(--accent-blue);
 }
 
