@@ -20,6 +20,7 @@ vi.mock('@/api/playlists', () => ({
 
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
+import type { Playlist } from '@shared/schemas/playlist.schema.js'
 
 const mockUseChannels = vi.mocked(useChannels)
 const mockUsePlaylists = vi.mocked(usePlaylists)
@@ -116,30 +117,38 @@ describe('Sidebar — playlist icons', () => {
   })
 
   it('renders watch-later icon for WATCH_LATER playlist', () => {
+    const playlist: Playlist = {
+      id: 1,
+      name: 'À regarder plus tard',
+      type: 'WATCH_LATER',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    }
     mockUsePlaylists.mockReturnValue({
-      data: [{ id: 1, name: 'À regarder plus tard', type: 'WATCH_LATER' }],
+      data: [playlist],
       isLoading: false,
       error: null,
     } as unknown as ReturnType<typeof usePlaylists>)
 
     const { container } = renderSidebar()
-    const svgs = container.querySelectorAll('svg')
-    const paths = Array.from(svgs).map((svg) => svg.querySelector('path')?.getAttribute('d'))
-    const watchLaterPath = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8Zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7Z'
-    expect(paths).toContain(watchLaterPath)
+    expect(container.querySelector('[data-icon="watch-later"]')).toBeTruthy()
   })
 
   it('renders playlist icon for DEFAULT playlist', () => {
+    const playlist: Playlist = {
+      id: 2,
+      name: 'Ma playlist',
+      type: 'DEFAULT',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    }
     mockUsePlaylists.mockReturnValue({
-      data: [{ id: 2, name: 'Ma playlist', type: 'DEFAULT' }],
+      data: [playlist],
       isLoading: false,
       error: null,
     } as unknown as ReturnType<typeof usePlaylists>)
 
     const { container } = renderSidebar()
-    const svgs = container.querySelectorAll('svg')
-    const paths = Array.from(svgs).map((svg) => svg.querySelector('path')?.getAttribute('d'))
-    const playlistPath = 'M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z'
-    expect(paths).toContain(playlistPath)
+    expect(container.querySelector('[data-icon="playlist"]')).toBeTruthy()
   })
 })

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
@@ -7,8 +7,14 @@ import { usePlaylists } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast-store'
 import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
 import { SidebarSkeleton } from '../../skeleton/sidebar/SidebarSkeleton'
-import { Icon } from '../../ui/icon/Icon'
+import { Icon, type IconName } from '../../ui/icon/Icon'
+import type { PlaylistType } from '@shared/schemas/playlist.schema.js'
 import styles from './Sidebar.module.css'
+
+const PLAYLIST_ICON_MAP: Record<PlaylistType, IconName> = {
+  WATCH_LATER: 'watch-later',
+  DEFAULT: 'playlist',
+}
 
 const INITIAL_VISIBLE_CHANNELS = 6
 const INITIAL_VISIBLE_PLAYLISTS = 2
@@ -31,10 +37,13 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
 
-  const navigateMiniPlayer = (path: string) => {
-    if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
-    navigate(path)
-  }
+  const navigateMiniPlayer = useCallback(
+    (path: string) => {
+      if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
+      navigate(path)
+    },
+    [playerState, minimize, navigate],
+  )
 
   useEffect(() => {
     if (!channelsError) return
@@ -113,7 +122,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
               onClick={() => navigateMiniPlayer(`/playlists/${playlist.id}`)}
             >
               <span className={styles.iconLeft}>
-                <Icon name={playlist.type === 'WATCH_LATER' ? 'watch-later' : 'playlist'} aria-hidden />
+                <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
               </span>
               <span className={styles.itemName}>{playlist.name}</span>
             </button>

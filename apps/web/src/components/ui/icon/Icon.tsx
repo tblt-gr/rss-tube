@@ -133,6 +133,7 @@ export function Icon({
       aria-hidden={hasLabel ? undefined : (ariaHidden ?? 'true')}
       aria-label={ariaLabel}
       focusable="false"
+      data-icon={name}
     >
       <path d={PATHS[name]} />
       {extraPath && <path d={extraPath} />}
