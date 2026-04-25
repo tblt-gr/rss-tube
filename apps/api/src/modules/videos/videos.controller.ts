@@ -56,7 +56,7 @@ export class VideosController {
   }
 
   @Post(':id/like')
-  @HttpCode(HttpStatus.OK)
+  @HttpCode(HttpStatus.NO_CONTENT)
   async likeVideo(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.videosService.likeVideo(id)
   }

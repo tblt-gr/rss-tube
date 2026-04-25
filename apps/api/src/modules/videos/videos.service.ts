@@ -4,15 +4,11 @@ import type { VideoListQuery, VideoListResponse, Video, SavePositionDto } from '
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
-import { PlaylistsService } from '../playlists/playlists.service.js'
 import { videoToDto } from './video.mapper.js'
 
 @Injectable()
 export class VideosService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly playlistsService: PlaylistsService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: VideoListQuery): Promise<VideoListResponse> {
     const where: Prisma.VideoWhereInput = {
@@ -40,32 +36,33 @@ export class VideosService {
       where.isLive = false
     }
 
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    const likesPlaylistId = likesPlaylist?.id ?? null
-
-    const [videos, total] = await Promise.all([
-      this.prisma.video.findMany({
-        where,
-        orderBy: { publishedAt: 'desc' },
-        skip: (query.page - 1) * query.limit,
-        take: query.limit,
-        include: {
-          channel: { select: { name: true, rssUrl: true, avatarUrl: true } },
-          playlistItems: likesPlaylistId
-            ? { where: { playlistId: likesPlaylistId }, select: { id: true } }
-            : false,
-        },
-      }),
-      this.prisma.video.count({ where }),
+    const [likesPlaylist, [videos, total]] = await Promise.all([
+      this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
+      Promise.all([
+        this.prisma.video.findMany({
+          where,
+          orderBy: { publishedAt: 'desc' },
+          skip: (query.page - 1) * query.limit,
+          take: query.limit,
+          include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } }, playlistItems: false },
+        }),
+        this.prisma.video.count({ where }),
+      ]),
     ])
+    const likesPlaylistId = likesPlaylist?.id ?? null
+    const likedVideoIds = likesPlaylistId
+      ? new Set(
+          (
+            await this.prisma.playlistItem.findMany({
+              where: { playlistId: likesPlaylistId, videoId: { in: videos.map((v) => v.id) } },
+              select: { videoId: true },
+            })
+          ).map((item) => item.videoId),
+        )
+      : new Set<number>()
 
     return {
-      videos: videos.map((v) => {
-        const isLiked = likesPlaylistId
-          ? (v.playlistItems as { id: number }[]).length > 0
-          : false
-        return videoToDto(v, isLiked)
-      }),
+      videos: videos.map((v) => videoToDto(v, likedVideoIds.has(v.id))),
       total,
       page: query.page,
       limit: query.limit,

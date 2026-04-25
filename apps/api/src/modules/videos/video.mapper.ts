@@ -20,7 +20,6 @@ export type VideoWithChannel = {
   savedPosition: number | null
   createdAt: Date
   channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
-  isLiked?: boolean
 }
 
 export function extractChannelUrl(rssUrl: string): string | null {
@@ -53,6 +52,6 @@ export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
     watchedAt: video.watchedAt?.toISOString() ?? null,
     savedPosition: video.savedPosition,
     createdAt: video.createdAt.toISOString(),
-    isLiked: video.isLiked ?? isLiked,
+    isLiked,
   }
 }

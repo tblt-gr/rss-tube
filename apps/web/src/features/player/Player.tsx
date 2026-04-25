@@ -79,8 +79,8 @@ export function Player() {
 
   const push = useToastStore((s) => s.push)
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
-  const { mutate: likeVideo } = useLikeVideo()
-  const { mutate: unlikeVideo } = useUnlikeVideo()
+  const { mutate: likeVideo, isPending: isLikePending } = useLikeVideo()
+  const { mutate: unlikeVideo, isPending: isUnlikePending } = useUnlikeVideo()
 
   const restoredForVideoRef = useRef<number | null>(null)
 
@@ -417,9 +417,10 @@ export function Player() {
                 <Icon name="marker" aria-hidden />
               </button>
               <button
-                className={currentVideo.isLiked ? styles.iconButtonActive : styles.iconButton}
+                className={`${styles.iconButton}${currentVideo.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
                 aria-label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
                 onClick={handleLike}
+                disabled={isLikePending || isUnlikePending}
               >
                 <Icon name={currentVideo.isLiked ? 'like-filled' : 'like'} aria-hidden />
               </button>

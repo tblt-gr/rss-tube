@@ -15,6 +15,7 @@ function createMockPrisma() {
     },
     playlistItem: {
       findUnique: vi.fn(),
+      findMany: vi.fn(),
       create: vi.fn(),
       delete: vi.fn(),
       aggregate: vi.fn(),
@@ -53,7 +54,7 @@ describe('VideosService', () => {
 
   beforeEach(() => {
     prisma = createMockPrisma()
-    service = new VideosService(prisma as never, {} as never)
+    service = new VideosService(prisma as never)
   })
 
   describe('hide', () => {
@@ -90,9 +91,9 @@ describe('VideosService', () => {
   describe('findAll', () => {
     it('should compute isLiked: true when video is in likes playlist', async () => {
       prisma.playlist.findUnique.mockResolvedValue({ id: 42 })
-      const videoWithLike = makeVideo({ playlistItems: [{ id: 99 }] })
-      prisma.video.findMany.mockResolvedValue([videoWithLike])
+      prisma.video.findMany.mockResolvedValue([makeVideo()])
       prisma.video.count.mockResolvedValue(1)
+      prisma.playlistItem.findMany.mockResolvedValue([{ videoId: 1 }])
 
       const result = await service.findAll({ page: 1, limit: 30 })
 
@@ -101,9 +102,9 @@ describe('VideosService', () => {
 
     it('should compute isLiked: false when video is not in likes playlist', async () => {
       prisma.playlist.findUnique.mockResolvedValue({ id: 42 })
-      const videoWithoutLike = makeVideo({ playlistItems: [] })
-      prisma.video.findMany.mockResolvedValue([videoWithoutLike])
+      prisma.video.findMany.mockResolvedValue([makeVideo()])
       prisma.video.count.mockResolvedValue(1)
+      prisma.playlistItem.findMany.mockResolvedValue([])
 
       const result = await service.findAll({ page: 1, limit: 30 })
 
@@ -112,13 +113,13 @@ describe('VideosService', () => {
 
     it('should compute isLiked: false when likes playlist does not exist', async () => {
       prisma.playlist.findUnique.mockResolvedValue(null)
-      const video = makeVideo({})
-      prisma.video.findMany.mockResolvedValue([video])
+      prisma.video.findMany.mockResolvedValue([makeVideo()])
       prisma.video.count.mockResolvedValue(1)
 
       const result = await service.findAll({ page: 1, limit: 30 })
 
       expect(result.videos[0].isLiked).toBe(false)
+      expect(prisma.playlistItem.findMany).not.toHaveBeenCalled()
     })
   })
 
