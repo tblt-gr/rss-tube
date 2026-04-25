@@ -47,6 +47,7 @@ export function Player() {
     playNext,
     playPrev,
     savePosition,
+    patchCurrentVideo,
     setIsPlaying,
     setTogglePlayback,
     setSeekTo,
@@ -64,6 +65,7 @@ export function Player() {
       playNext: s.playNext,
       playPrev: s.playPrev,
       savePosition: s.savePosition,
+      patchCurrentVideo: s.patchCurrentVideo,
       setIsPlaying: s.setIsPlaying,
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
@@ -194,10 +196,15 @@ export function Player() {
 
   const handleLike = useCallback(() => {
     if (!currentVideo) return
-    if (currentVideo.isLiked) {
+    const wasLiked = currentVideo.isLiked
+    patchCurrentVideo({ isLiked: !wasLiked })
+    if (wasLiked) {
       unlikeVideo(currentVideo.id, {
         onSuccess: () => push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined),
-        onError: () => push(t('common.error'), 'error'),
+        onError: () => {
+          patchCurrentVideo({ isLiked: wasLiked })
+          push(t('common.error'), 'error')
+        },
       })
     } else {
       likeVideo(currentVideo.id, {
@@ -206,12 +213,13 @@ export function Player() {
           if (error instanceof ApiError && error.status === 409) {
             push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined)
           } else {
+            patchCurrentVideo({ isLiked: wasLiked })
             push(t('common.error'), 'error')
           }
         },
       })
     }
-  }, [currentVideo, likeVideo, unlikeVideo, push, t])
+  }, [currentVideo, patchCurrentVideo, likeVideo, unlikeVideo, push, t])
 
   const handleQueueWatchLater = useCallback(
     (video: Video) => {

@@ -34,6 +34,7 @@ interface PlayerStore {
   clearQueue: () => void
   close: () => void
   savePosition: (seconds: number) => void
+  patchCurrentVideo: (patch: Partial<Video>) => void
   setIsPlaying: (playing: boolean) => void
   togglePlayback: () => void
   setTogglePlayback: (fn: (() => void) | null) => void
@@ -136,6 +137,14 @@ export const usePlayerStore = create<PlayerStore>()(
         if (currentVideo) {
           set({ currentVideo: { ...currentVideo, savedPosition: seconds } })
         }
+      },
+
+      patchCurrentVideo: (patch) => {
+        const { currentVideo, queue, currentPosition } = get()
+        if (!currentVideo) return
+        const patched = { ...currentVideo, ...patch }
+        const newQueue = queue.map((v, i) => (i === currentPosition ? patched : v))
+        set({ currentVideo: patched, queue: newQueue })
       },
 
       setIsPlaying: (playing) => set({ isPlaying: playing }),
