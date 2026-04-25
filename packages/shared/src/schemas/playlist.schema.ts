@@ -43,7 +43,7 @@ export const AddVideoToPlaylistSchema = z.object({
 })
 
 export const AddExternalVideoToPlaylistSchema = z.object({
-  youtubeUrl: z.string().min(1),
+  youtubeUrl: z.string().min(1).max(2048),
 })
 
 export const MoveVideoInPlaylistSchema = z.object({ direction: z.enum(['first', 'last']) })
