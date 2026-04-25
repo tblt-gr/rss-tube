@@ -86,7 +86,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     const videos = [...playlist.videos]
     switch (sortOrder) {
       case 'position':
-        return videos.sort((a, b) => a.position - b.position)
+        return videos.sort((a, b) => b.position - a.position)
       case 'dateAddedNewest':
         return videos.sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
       case 'dateAddedOldest':
@@ -162,7 +162,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToFirst'),
                           onClick: () =>
                             moveVideo(
-                              { playlistSlug: slug, videoId: menu.video.id, direction: 'first' },
+                              { playlistSlug: slug, videoId: menu.video.id, direction: 'last' },
                               {
                                 onSuccess: () => push(t('toast.movedToFirst')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -174,7 +174,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToLast'),
                           onClick: () =>
                             moveVideo(
-                              { playlistSlug: slug, videoId: menu.video.id, direction: 'last' },
+                              { playlistSlug: slug, videoId: menu.video.id, direction: 'first' },
                               {
                                 onSuccess: () => push(t('toast.movedToLast')),
                                 onError: () => push(t('common.error'), 'error'),
