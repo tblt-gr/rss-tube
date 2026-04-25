@@ -119,6 +119,7 @@ describe('Sidebar — playlist icons', () => {
   it('renders watch-later icon for WATCH_LATER playlist', () => {
     const playlist: Playlist = {
       id: 1,
+      slug: 'wl',
       name: 'À regarder plus tard',
       type: 'WATCH_LATER',
       createdAt: '2024-01-01T00:00:00.000Z',
@@ -137,6 +138,7 @@ describe('Sidebar — playlist icons', () => {
   it('renders playlist icon for DEFAULT playlist', () => {
     const playlist: Playlist = {
       id: 2,
+      slug: 'ma-playlist',
       name: 'Ma playlist',
       type: 'DEFAULT',
       createdAt: '2024-01-01T00:00:00.000Z',
