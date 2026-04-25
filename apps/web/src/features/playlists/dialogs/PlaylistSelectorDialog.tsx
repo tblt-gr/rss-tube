@@ -28,12 +28,12 @@ export function PlaylistSelectorDialog({
 }: PlaylistSelectorDialogProps) {
   const { t } = useTranslation()
   const { data: playlists = [] } = usePlaylists()
-  const { data: alreadyInIds, isSuccess } = usePlaylistsContainingVideo(videoId)
+  const { data: alreadyInSlugs, isSuccess } = usePlaylistsContainingVideo(videoId)
   const { mutate: addVideo } = useAddVideoToPlaylist()
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const push = useToastStore((s) => s.push)
-  const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
-  const [pendingId, setPendingId] = useState<number | null>(null)
+  const [checkedSlugs, setCheckedSlugs] = useState<Set<string>>(new Set())
+  const [pendingSlug, setPendingSlug] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const dialogRef = useFocusTrap()
@@ -41,10 +41,10 @@ export function PlaylistSelectorDialog({
 
   useEffect(() => {
     if (isSuccess && !initializedRef.current) {
-      setCheckedIds(new Set(alreadyInIds))
+      setCheckedSlugs(new Set(alreadyInSlugs))
       initializedRef.current = true
     }
-  }, [isSuccess, alreadyInIds])
+  }, [isSuccess, alreadyInSlugs])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -60,22 +60,22 @@ export function PlaylistSelectorDialog({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [onClose, showCreate])
 
-  const handleToggle = (playlistId: number) => {
-    if (pendingId !== null) return
+  const handleToggle = (playlistSlug: string) => {
+    if (pendingSlug !== null) return
     setErrorMessage(null)
 
-    const isChecked = checkedIds.has(playlistId)
-    const playlist = playlists.find((p) => p.id === playlistId)
+    const isChecked = checkedSlugs.has(playlistSlug)
+    const playlist = playlists.find((p) => p.slug === playlistSlug)
 
     if (isChecked) {
-      setPendingId(playlistId)
+      setPendingSlug(playlistSlug)
       removeVideo(
-        { playlistId, videoId },
+        { playlistSlug, videoId },
         {
           onSuccess: () => {
-            setCheckedIds((prev) => {
+            setCheckedSlugs((prev) => {
               const next = new Set(prev)
-              next.delete(playlistId)
+              next.delete(playlistSlug)
               return next
             })
             if (playlist) push(t('toast.removedFromPlaylist', { name: playlist.name }))
@@ -84,16 +84,16 @@ export function PlaylistSelectorDialog({
             const code = extractErrorCode(err)
             setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
           },
-          onSettled: () => setPendingId(null),
+          onSettled: () => setPendingSlug(null),
         },
       )
     } else {
-      setPendingId(playlistId)
+      setPendingSlug(playlistSlug)
       addVideo(
-        { playlistId, videoId },
+        { playlistSlug, videoId },
         {
           onSuccess: () => {
-            setCheckedIds((prev) => new Set([...prev, playlistId]))
+            setCheckedSlugs((prev) => new Set([...prev, playlistSlug]))
             if (playlist)
               push(
                 t('toast.addedToPlaylist', { name: playlist.name }),
@@ -104,7 +104,7 @@ export function PlaylistSelectorDialog({
           onError: (error) => {
             const code = extractErrorCode(error)
             if (code === 'PLAYLIST_DUPLICATE_VIDEO') {
-              setCheckedIds((prev) => new Set([...prev, playlistId]))
+              setCheckedSlugs((prev) => new Set([...prev, playlistSlug]))
               if (playlist)
                 push(
                   t('toast.alreadyInPlaylist', { name: playlist.name }),
@@ -115,7 +115,7 @@ export function PlaylistSelectorDialog({
               setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
             }
           },
-          onSettled: () => setPendingId(null),
+          onSettled: () => setPendingSlug(null),
         },
       )
     }
@@ -142,14 +142,14 @@ export function PlaylistSelectorDialog({
             <div className={styles.emptyMessage}>{t('playlistSelectorDialog.noPlaylists')}</div>
           )}
           {playlists.map((playlist) => {
-            const isChecked = checkedIds.has(playlist.id)
-            const isPending = pendingId === playlist.id
+            const isChecked = checkedSlugs.has(playlist.slug)
+            const isPending = pendingSlug === playlist.slug
             return (
               <button
-                key={playlist.id}
+                key={playlist.slug}
                 className={styles.playlistItem}
-                onClick={() => handleToggle(playlist.id)}
-                disabled={isPending || pendingId !== null}
+                onClick={() => handleToggle(playlist.slug)}
+                disabled={isPending || pendingSlug !== null}
                 aria-label={
                   isChecked
                     ? t('playlistSelectorDialog.removeAriaLabel', {

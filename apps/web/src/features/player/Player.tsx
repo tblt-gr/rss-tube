@@ -175,7 +175,7 @@ export function Player() {
       return
     }
     addVideoToPlaylist(
-      { playlistId: watchLater.id, videoId: currentVideo.id },
+      { playlistSlug: watchLater.slug, videoId: currentVideo.id },
       {
         onSuccess: () =>
           push(t('toast.addedToWatchLater'), 'success', currentVideo.thumbnailUrl ?? undefined),
@@ -198,7 +198,7 @@ export function Player() {
         return
       }
       addVideoToPlaylist(
-        { playlistId: watchLater.id, videoId: video.id },
+        { playlistSlug: watchLater.slug, videoId: video.id },
         {
           onSuccess: () =>
             push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),

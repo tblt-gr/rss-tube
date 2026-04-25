@@ -52,77 +52,77 @@ export class PlaylistsController {
   @Get('containing-video/:videoId')
   async findPlaylistsContainingVideo(
     @Param('videoId', ParseIntPipe) videoId: number,
-  ): Promise<number[]> {
+  ): Promise<string[]> {
     return this.playlistsService.findPlaylistsContainingVideo(videoId)
   }
 
-  @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number): Promise<PlaylistWithVideos> {
-    return this.playlistsService.findOne(id)
+  @Get(':slug')
+  async findOne(@Param('slug') slug: string): Promise<PlaylistWithVideos> {
+    return this.playlistsService.findOne(slug)
   }
 
-  @Patch(':id')
+  @Patch(':slug')
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('slug') slug: string,
     @Body(new ZodValidationPipe(UpdatePlaylistSchema)) body: UpdatePlaylistDto,
   ): Promise<Playlist> {
-    return this.playlistsService.update(id, body)
+    return this.playlistsService.update(slug, body)
   }
 
-  @Delete(':id')
+  @Delete(':slug')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.playlistsService.remove(id)
+  async remove(@Param('slug') slug: string): Promise<void> {
+    return this.playlistsService.remove(slug)
   }
 
-  @Post(':id/videos')
+  @Post(':slug/videos')
   async addVideo(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('slug') slug: string,
     @Body(new ZodValidationPipe(AddVideoToPlaylistSchema)) body: AddVideoToPlaylistDto,
   ): Promise<PlaylistVideoResponse> {
-    return this.playlistsService.addVideo(id, body.videoId)
+    return this.playlistsService.addVideo(slug, body.videoId)
   }
 
-  @Delete(':id/videos/:videoId')
+  @Delete(':slug/videos/:videoId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeVideo(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('slug') slug: string,
     @Param('videoId', ParseIntPipe) videoId: number,
   ): Promise<void> {
-    return this.playlistsService.removeVideo(id, videoId)
+    return this.playlistsService.removeVideo(slug, videoId)
   }
 
-  @Post(':id/videos/external')
+  @Post(':slug/videos/external')
   async addExternalVideo(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('slug') slug: string,
     @Body(new ZodValidationPipe(AddExternalVideoToPlaylistSchema))
     body: AddExternalVideoToPlaylistDto,
   ): Promise<PlaylistVideoResponse> {
-    return this.playlistsService.addExternalVideo(id, body.youtubeUrl)
+    return this.playlistsService.addExternalVideo(slug, body.youtubeUrl)
   }
 
-  @Patch(':id/videos/:videoId/position')
+  @Patch(':slug/videos/:videoId/position')
   @HttpCode(HttpStatus.NO_CONTENT)
   async moveVideo(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('slug') slug: string,
     @Param('videoId', ParseIntPipe) videoId: number,
     @Body(new ZodValidationPipe(MoveVideoInPlaylistSchema)) body: MoveVideoInPlaylistDto,
   ): Promise<void> {
-    return this.playlistsService.moveVideo(id, videoId, body.direction)
+    return this.playlistsService.moveVideo(slug, videoId, body.direction)
   }
 
-  @Patch(':id/thumbnail')
+  @Patch(':slug/thumbnail')
   @HttpCode(HttpStatus.NO_CONTENT)
   async setThumbnail(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('slug') slug: string,
     @Body(new ZodValidationPipe(SetPlaylistThumbnailSchema)) body: SetPlaylistThumbnailDto,
   ): Promise<void> {
-    return this.playlistsService.setThumbnail(id, body.videoId)
+    return this.playlistsService.setThumbnail(slug, body.videoId)
   }
 
-  @Delete(':id/thumbnail')
+  @Delete(':slug/thumbnail')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async resetThumbnail(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.playlistsService.resetThumbnail(id)
+  async resetThumbnail(@Param('slug') slug: string): Promise<void> {
+    return this.playlistsService.resetThumbnail(slug)
   }
 }

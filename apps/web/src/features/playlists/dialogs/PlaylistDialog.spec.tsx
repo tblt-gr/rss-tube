@@ -39,7 +39,7 @@ describe('PlaylistDialog', () => {
   })
 
   it('renders rename mode when playlist is provided', () => {
-    render(<PlaylistDialog onClose={vi.fn()} playlist={{ id: 1, name: 'Old Name' }} />)
+    render(<PlaylistDialog onClose={vi.fn()} playlist={{ slug: 'old-name', name: 'Old Name' }} />)
     expect(screen.getByText('playlistDialog.renameTitle')).toBeInTheDocument()
     expect(screen.getByDisplayValue('Old Name')).toBeInTheDocument()
   })
@@ -59,10 +59,10 @@ describe('PlaylistDialog', () => {
     )
   })
 
-  it('calls update mutation on submit in rename mode', async () => {
+  it('calls update mutation with slug on submit in rename mode', async () => {
     const user = userEvent.setup()
     render(
-      <PlaylistDialog onClose={vi.fn()} playlist={{ id: 5, name: 'Old' }} />,
+      <PlaylistDialog onClose={vi.fn()} playlist={{ slug: 'old', name: 'Old' }} />,
     )
 
     const input = screen.getByDisplayValue('Old')
@@ -71,7 +71,7 @@ describe('PlaylistDialog', () => {
     await user.click(screen.getByRole('button', { name: /common.rename/i }))
 
     expect(mockUpdate).toHaveBeenCalledWith(
-      { id: 5, name: 'New Name' },
+      { slug: 'old', name: 'New Name' },
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     )
   })
@@ -104,9 +104,10 @@ describe('PlaylistDialog', () => {
     expect(mockPush).toHaveBeenCalledWith('toast.playlistCreated')
   })
 
-  it('pushes playlistRenamed toast on successful rename', async () => {
+  it('pushes playlistRenamed toast on successful rename and calls onRenameSuccess', async () => {
     const user = userEvent.setup()
-    render(<PlaylistDialog onClose={vi.fn()} playlist={{ id: 5, name: 'Old' }} />)
+    const onRenameSuccess = vi.fn()
+    render(<PlaylistDialog onClose={vi.fn()} onRenameSuccess={onRenameSuccess} playlist={{ slug: 'old', name: 'Old' }} />)
 
     const input = screen.getByDisplayValue('Old')
     await user.clear(input)
@@ -114,8 +115,9 @@ describe('PlaylistDialog', () => {
     await user.click(screen.getByRole('button', { name: /common.rename/i }))
 
     const [, options] = mockUpdate.mock.calls[0]
-    act(() => options.onSuccess())
+    act(() => options.onSuccess({ slug: 'new-name', name: 'New Name' }))
 
     expect(mockPush).toHaveBeenCalledWith('toast.playlistRenamed')
+    expect(onRenameSuccess).toHaveBeenCalledWith('new-name')
   })
 })

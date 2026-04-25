@@ -69,7 +69,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Feed sidebarOpen={sidebarOpen} />} />
           <Route
-            path="/playlists/:id"
+            path="/playlists/:slug"
             element={<PlaylistView sidebarOpen={sidebarOpen} />}
           />
           <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>

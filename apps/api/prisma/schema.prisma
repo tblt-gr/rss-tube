@@ -106,11 +106,13 @@ model Marker {
 enum PlaylistType {
   DEFAULT
   WATCH_LATER
+  LIKES
 }
 
 model Playlist {
   id           Int            @id @default(autoincrement())
   name         String         @unique @db.VarChar(255)
+  slug         String         @unique @db.VarChar(255)
   type         PlaylistType   @default(DEFAULT)
   thumbnailUrl String?        @map("thumbnail_url") @db.VarChar(500)
   createdAt    DateTime       @default(now()) @map("created_at")

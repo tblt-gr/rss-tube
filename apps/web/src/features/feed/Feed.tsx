@@ -76,7 +76,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
         return
       }
       addVideoToPlaylist(
-        { playlistId: watchLater.id, videoId: video.id },
+        { playlistSlug: watchLater.slug, videoId: video.id },
         {
           onSuccess: () =>
             push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),

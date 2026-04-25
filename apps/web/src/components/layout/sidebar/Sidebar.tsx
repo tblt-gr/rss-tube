@@ -13,6 +13,7 @@ import styles from './Sidebar.module.css'
 
 const PLAYLIST_ICON_MAP: Record<PlaylistType, IconName> = {
   WATCH_LATER: 'watch-later',
+  LIKES: 'playlist',
   DEFAULT: 'playlist',
 }
 
@@ -114,12 +115,12 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
       >
         {(isLoadingPlaylists || playlistsError) && <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />}
         {!playlistsError && visiblePlaylists.map((playlist) => {
-          const isActive = location.pathname === `/playlists/${playlist.id}`
+          const isActive = location.pathname === `/playlists/${playlist.slug}`
           return (
             <button
-              key={playlist.id}
+              key={playlist.slug}
               className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
-              onClick={() => navigateMiniPlayer(`/playlists/${playlist.id}`)}
+              onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
             >
               <span className={styles.iconLeft}>
                 <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />

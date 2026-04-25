@@ -7,7 +7,7 @@ import { useToastStore } from '@/stores/toast-store'
 import styles from './PlaylistDialog.module.css'
 
 interface DeletePlaylistDialogProps {
-  playlist: { id: number; name: string }
+  playlist: { slug: string; name: string }
   onClose: () => void
 }
 
@@ -62,7 +62,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
   }, [handleClose])
 
   const handleDelete = () => {
-    mutate(playlist.id, {
+    mutate(playlist.slug, {
       onSuccess: () => {
         push(t('toast.playlistDeleted'))
         handleClose()

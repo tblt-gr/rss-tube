@@ -13,8 +13,8 @@ vi.mock('@/stores/toast-store', () => ({
 }))
 
 const mockPlaylists = [
-  { id: 1, name: 'Watch Later', createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z', videoCount: 3 },
-  { id: 2, name: 'Favorites', createdAt: '2024-01-02T00:00:00.000Z', updatedAt: '2024-01-02T00:00:00.000Z', videoCount: 5 },
+  { id: 1, slug: 'watch-later', name: 'Watch Later', createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z', videoCount: 3 },
+  { id: 2, slug: 'favorites', name: 'Favorites', createdAt: '2024-01-02T00:00:00.000Z', updatedAt: '2024-01-02T00:00:00.000Z', videoCount: 5 },
 ]
 
 const mockAddVideo = vi.fn()
@@ -80,13 +80,13 @@ describe('PlaylistSelectorDialog', () => {
     await user.click(watchLaterItem)
 
     expect(mockAddVideo).toHaveBeenCalledWith(
-      { playlistId: 1, videoId: 10 },
+      { playlistSlug: 'watch-later', videoId: 10 },
       expect.any(Object),
     )
   })
 
   it('calls removeVideo when clicking a playlist the video is already in', async () => {
-    mockUsePlaylistsContainingVideo.mockReturnValue({ data: [1], isSuccess: true })
+    mockUsePlaylistsContainingVideo.mockReturnValue({ data: ['watch-later'], isSuccess: true })
     const user = userEvent.setup()
     renderWithProviders(
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
@@ -96,7 +96,7 @@ describe('PlaylistSelectorDialog', () => {
     await user.click(watchLaterItem)
 
     expect(mockRemoveVideo).toHaveBeenCalledWith(
-      { playlistId: 1, videoId: 10 },
+      { playlistSlug: 'watch-later', videoId: 10 },
       expect.any(Object),
     )
   })
@@ -150,7 +150,7 @@ describe('PlaylistSelectorDialog', () => {
   })
 
   it('pushes removedFromPlaylist toast on successful remove', async () => {
-    mockUsePlaylistsContainingVideo.mockReturnValue({ data: [1], isSuccess: true })
+    mockUsePlaylistsContainingVideo.mockReturnValue({ data: ['watch-later'], isSuccess: true })
     const user = userEvent.setup()
     renderWithProviders(
       <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
