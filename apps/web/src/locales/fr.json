@@ -351,15 +351,23 @@
     "VIDEO_NOT_FOUND": "Vidéo introuvable.",
     "PLAYLIST_NOT_FOUND": "Playlist introuvable.",
     "PLAYLIST_DUPLICATE_NAME": "Une playlist avec ce nom existe déjà.",
+    "PLAYLIST_DUPLICATE_SLUG": "Une playlist avec un nom similaire existe déjà.",
     "PLAYLIST_WATCH_LATER_RENAME": "La playlist À regarder plus tard ne peut pas être renommée.",
     "PLAYLIST_WATCH_LATER_DELETE": "La playlist À regarder plus tard ne peut pas être supprimée.",
     "PLAYLIST_DUPLICATE_VIDEO": "Cette vidéo est déjà dans cette playlist.",
     "PLAYLIST_VIDEO_NOT_FOUND": "Cette vidéo n'est pas dans cette playlist.",
     "PLAYLIST_INVALID_YOUTUBE_URL": "L'URL fournie ne contient pas d'identifiant YouTube valide.",
+    "PLAYLIST_RESERVED_SLUG": "Ce slug est réservé et ne peut pas être utilisé.",
+    "PLAYLIST_LIKES_RENAME": "Impossible de renommer cette playlist.",
+    "PLAYLIST_LIKES_DELETE": "Impossible de supprimer cette playlist.",
     "FILTER_NOT_FOUND": "Filtre introuvable.",
     "MARKER_NOT_FOUND": "Marqueur introuvable.",
     "YOUTUBE_VIDEO_NOT_FOUND": "Impossible de récupérer les métadonnées de cette vidéo YouTube.",
     "UNAUTHORIZED": "Accès non autorisé."
+  },
+  "playlist": {
+    "watchLaterName": "À regarder plus tard",
+    "likesName": "J'aime"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

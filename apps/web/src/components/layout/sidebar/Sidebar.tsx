@@ -9,10 +9,12 @@ import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
 import { SidebarSkeleton } from '../../skeleton/sidebar/SidebarSkeleton'
 import { Icon, type IconName } from '../../ui/icon/Icon'
 import type { PlaylistType } from '@shared/schemas/playlist.schema.js'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import styles from './Sidebar.module.css'
 
 const PLAYLIST_ICON_MAP: Record<PlaylistType, IconName> = {
   WATCH_LATER: 'watch-later',
+  LIKES: 'playlist',
   DEFAULT: 'playlist',
 }
 
@@ -114,17 +116,17 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
       >
         {(isLoadingPlaylists || playlistsError) && <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />}
         {!playlistsError && visiblePlaylists.map((playlist) => {
-          const isActive = location.pathname === `/playlists/${playlist.id}`
+          const isActive = location.pathname === `/playlists/${playlist.slug}`
           return (
             <button
-              key={playlist.id}
+              key={playlist.slug}
               className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
-              onClick={() => navigateMiniPlayer(`/playlists/${playlist.id}`)}
+              onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
             >
               <span className={styles.iconLeft}>
                 <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
               </span>
-              <span className={styles.itemName}>{playlist.name}</span>
+              <span className={styles.itemName}>{getPlaylistDisplayName(playlist, t)}</span>
             </button>
           )
         })}

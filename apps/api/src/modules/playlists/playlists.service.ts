@@ -15,8 +15,9 @@ import type {
   UpdatePlaylistDto,
   PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema'
-import { WATCH_LATER_NAME } from '@shared/constants'
+import { WATCH_LATER_NAME, WATCH_LATER_SLUG, LIKES_SLUG, LIKES_NAME, RESERVED_SLUGS } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
+import { generateSlug } from '@shared/slug'
 import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
@@ -36,15 +37,17 @@ export class PlaylistsService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const existing = await this.prisma.playlist.findFirst({
-      where: { type: PlaylistType.WATCH_LATER },
+    await this.prisma.playlist.upsert({
+      where: { slug: WATCH_LATER_SLUG },
+      update: {},
+      create: { name: WATCH_LATER_NAME, type: PlaylistType.WATCH_LATER, slug: WATCH_LATER_SLUG },
     })
-    if (!existing) {
-      await this.prisma.playlist.create({
-        data: { name: WATCH_LATER_NAME, type: PlaylistType.WATCH_LATER },
-      })
-      this.logger.log(`Default playlist "${WATCH_LATER_NAME}" created`)
-    }
+
+    await this.prisma.playlist.upsert({
+      where: { slug: LIKES_SLUG },
+      update: {},
+      create: { name: LIKES_NAME, type: PlaylistType.LIKES, slug: LIKES_SLUG },
+    })
   }
 
   async create(dto: CreatePlaylistDto): Promise<Playlist> {
@@ -55,9 +58,22 @@ export class PlaylistsService implements OnModuleInit {
       throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_NAME })
     }
 
-    const playlist = await this.prisma.playlist.create({
-      data: { name: dto.name },
-    })
+    const slug = generateSlug(dto.name)
+    if ((RESERVED_SLUGS as readonly string[]).includes(slug)) {
+      throw new ForbiddenException({ code: ErrorCode.PLAYLIST_RESERVED_SLUG })
+    }
+
+    let playlist
+    try {
+      playlist = await this.prisma.playlist.create({
+        data: { name: dto.name, slug },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_SLUG })
+      }
+      throw error
+    }
     return this.toDto({ ...playlist, items: [] })
   }
 
@@ -69,6 +85,7 @@ export class PlaylistsService implements OnModuleInit {
     return playlists.map((p) => ({
       id: p.id,
       name: p.name,
+      slug: p.slug,
       type: p.type,
       thumbnailUrl: p.thumbnailUrl ?? null,
       createdAt: p.createdAt.toISOString(),
@@ -77,9 +94,9 @@ export class PlaylistsService implements OnModuleInit {
     }))
   }
 
-  async findOne(id: number): Promise<PlaylistWithVideos> {
+  async findOne(slug: string): Promise<PlaylistWithVideos> {
     const playlist = await this.prisma.playlist.findUnique({
-      where: { id },
+      where: { slug },
       include: {
         items: {
           orderBy: { position: 'asc' },
@@ -97,32 +114,48 @@ export class PlaylistsService implements OnModuleInit {
     return this.toDetailDto(playlist)
   }
 
-  async update(id: number, dto: UpdatePlaylistDto): Promise<Playlist> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id } })
+  async update(slug: string, dto: UpdatePlaylistDto): Promise<Playlist> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
     if (playlist.type === PlaylistType.WATCH_LATER) {
       throw new ForbiddenException({ code: ErrorCode.PLAYLIST_WATCH_LATER_RENAME })
     }
+    if (playlist.type === PlaylistType.LIKES) {
+      throw new ForbiddenException({ code: ErrorCode.PLAYLIST_LIKES_RENAME })
+    }
+
+    const newSlug = generateSlug(dto.name)
 
     if (dto.name !== playlist.name) {
       const existing = await this.prisma.playlist.findFirst({
-        where: { name: dto.name, id: { not: id } },
+        where: { name: dto.name, id: { not: playlist.id } },
       })
       if (existing) {
         throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_NAME })
       }
     }
 
+    if (newSlug !== playlist.slug) {
+      if ((RESERVED_SLUGS as readonly string[]).includes(newSlug)) {
+        throw new ForbiddenException({ code: ErrorCode.PLAYLIST_RESERVED_SLUG })
+      }
+      const slugTaken = await this.prisma.playlist.findUnique({ where: { slug: newSlug } })
+      if (slugTaken) {
+        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_SLUG })
+      }
+    }
+
     const updated = await this.prisma.playlist.update({
-      where: { id },
-      data: { name: dto.name },
+      where: { id: playlist.id },
+      data: { name: dto.name, slug: newSlug },
       include: { _count: { select: { items: true } } },
     })
     return {
       id: updated.id,
       name: updated.name,
+      slug: updated.slug,
       type: updated.type,
       thumbnailUrl: updated.thumbnailUrl ?? null,
       createdAt: updated.createdAt.toISOString(),
@@ -131,22 +164,26 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  async remove(id: number): Promise<void> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id } })
+  async remove(slug: string): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
     if (playlist.type === PlaylistType.WATCH_LATER) {
       throw new ForbiddenException({ code: ErrorCode.PLAYLIST_WATCH_LATER_DELETE })
     }
-    await this.prisma.playlist.delete({ where: { id } })
+    if (playlist.type === PlaylistType.LIKES) {
+      throw new ForbiddenException({ code: ErrorCode.PLAYLIST_LIKES_DELETE })
+    }
+    await this.prisma.playlist.delete({ where: { id: playlist.id } })
   }
 
-  async addVideo(playlistId: number, videoId: number): Promise<PlaylistVideoResponse> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+  async addVideo(slug: string, videoId: number): Promise<PlaylistVideoResponse> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
+    const playlistId = playlist.id
 
     const video = await this.prisma.video.findUnique({
       where: { id: videoId },
@@ -197,11 +234,12 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  async removeVideo(playlistId: number, videoId: number): Promise<void> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+  async removeVideo(slug: string, videoId: number): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
+    const playlistId = playlist.id
 
     const item = await this.prisma.playlistItem.findUnique({
       where: { playlistId_videoId: { playlistId, videoId } },
@@ -234,11 +272,12 @@ export class PlaylistsService implements OnModuleInit {
     })
   }
 
-  async moveVideo(playlistId: number, videoId: number, direction: 'first' | 'last'): Promise<void> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+  async moveVideo(slug: string, videoId: number, direction: 'first' | 'last'): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
+    const playlistId = playlist.id
 
     const item = await this.prisma.playlistItem.findUnique({
       where: { playlistId_videoId: { playlistId, videoId } },
@@ -270,11 +309,12 @@ export class PlaylistsService implements OnModuleInit {
     )
   }
 
-  async setThumbnail(playlistId: number, videoId: number): Promise<void> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+  async setThumbnail(slug: string, videoId: number): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
+    const playlistId = playlist.id
 
     const item = await this.prisma.playlistItem.findUnique({
       where: { playlistId_videoId: { playlistId, videoId } },
@@ -290,25 +330,26 @@ export class PlaylistsService implements OnModuleInit {
     })
   }
 
-  async resetThumbnail(playlistId: number): Promise<void> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+  async resetThumbnail(slug: string): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
-    await this.prisma.playlist.update({ where: { id: playlistId }, data: { thumbnailUrl: null } })
+    await this.prisma.playlist.update({ where: { id: playlist.id }, data: { thumbnailUrl: null } })
   }
 
-  async findPlaylistsContainingVideo(videoId: number): Promise<number[]> {
+  async findPlaylistsContainingVideo(videoId: number): Promise<string[]> {
     const items = await this.prisma.playlistItem.findMany({
       where: { videoId },
-      select: { playlistId: true },
+      select: { playlist: { select: { slug: true } } },
     })
-    return items.map((item) => item.playlistId)
+    return items.map((item) => item.playlist.slug)
   }
 
-  async addExternalVideo(playlistId: number, youtubeUrl: string): Promise<PlaylistVideoResponse> {
-    const playlist = await this.prisma.playlist.findUnique({ where: { id: playlistId } })
+  async addExternalVideo(slug: string, youtubeUrl: string): Promise<PlaylistVideoResponse> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
+    const playlistId = playlist.id
 
     const youtubeId = this.extractVideoId(youtubeUrl)
     if (!youtubeId) {
@@ -409,6 +450,7 @@ export class PlaylistsService implements OnModuleInit {
   private toDto(playlist: {
     id: number
     name: string
+    slug: string
     type: PlaylistType
     thumbnailUrl?: string | null
     createdAt: Date
@@ -418,6 +460,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: playlist.id,
       name: playlist.name,
+      slug: playlist.slug,
       type: playlist.type,
       thumbnailUrl: playlist.thumbnailUrl ?? null,
       createdAt: playlist.createdAt.toISOString(),
@@ -429,6 +472,7 @@ export class PlaylistsService implements OnModuleInit {
   private toDetailDto(playlist: {
     id: number
     name: string
+    slug: string
     type: PlaylistType
     thumbnailUrl?: string | null
     createdAt: Date
@@ -465,6 +509,7 @@ export class PlaylistsService implements OnModuleInit {
     return {
       id: playlist.id,
       name: playlist.name,
+      slug: playlist.slug,
       type: playlist.type,
       thumbnailUrl: playlist.thumbnailUrl ?? null,
       createdAt: playlist.createdAt.toISOString(),

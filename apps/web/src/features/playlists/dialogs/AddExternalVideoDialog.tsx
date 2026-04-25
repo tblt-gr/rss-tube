@@ -9,13 +9,13 @@ import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
 import styles from './AddExternalVideoDialog.module.css'
 
 interface AddExternalVideoDialogProps {
-  playlistId: number
+  playlistSlug: string
   playlistName: string
   onClose: () => void
 }
 
 export function AddExternalVideoDialog({
-  playlistId,
+  playlistSlug,
   playlistName,
   onClose,
 }: AddExternalVideoDialogProps) {
@@ -41,7 +41,7 @@ export function AddExternalVideoDialog({
     if (!input.trim()) return
 
     mutate(
-      { playlistId, youtubeUrl: input.trim() },
+      { playlistSlug, youtubeUrl: input.trim() },
       {
         onSuccess: (data) => {
           push(

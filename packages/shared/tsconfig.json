@@ -9,5 +9,6 @@
     "isolatedModules": true,
     "moduleDetection": "force"
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.spec.ts"]
 }

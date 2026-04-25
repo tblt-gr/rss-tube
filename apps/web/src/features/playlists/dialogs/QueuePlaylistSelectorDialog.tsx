@@ -19,18 +19,18 @@ export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSel
   const { data: playlists = [] } = usePlaylists()
   const { mutateAsync: addVideo } = useAddVideoToPlaylist()
   const push = useToastStore((s) => s.push)
-  const [pendingId, setPendingId] = useState<number | null>(null)
+  const [pendingSlug, setPendingSlug] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const dialogRef = useFocusTrap()
 
-  const handleSelect = async (playlistId: number) => {
-    if (pendingId !== null) return
-    setPendingId(playlistId)
-    const playlist = playlists.find((p) => p.id === playlistId)
+  const handleSelect = async (playlistSlug: string) => {
+    if (pendingSlug !== null) return
+    setPendingSlug(playlistSlug)
+    const playlist = playlists.find((p) => p.slug === playlistSlug)
     try {
       await Promise.all(
         queue.map((v) =>
-          addVideo({ playlistId, videoId: v.id }).catch((err) => {
+          addVideo({ playlistSlug, videoId: v.id }).catch((err) => {
             if (err instanceof ApiError && err.status === 409) return
             throw err
           }),
@@ -39,7 +39,7 @@ export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSel
       if (playlist) push(t('toast.queueSavedToPlaylist', { name: playlist.name }))
       onClose()
     } finally {
-      setPendingId(null)
+      setPendingSlug(null)
     }
   }
 
@@ -65,10 +65,10 @@ export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSel
           )}
           {playlists.map((playlist) => (
             <button
-              key={playlist.id}
+              key={playlist.slug}
               className={styles.playlistItem}
-              onClick={() => handleSelect(playlist.id)}
-              disabled={pendingId !== null}
+              onClick={() => handleSelect(playlist.slug)}
+              disabled={pendingSlug !== null}
               aria-label={t('playlistSelectorDialog.addAriaLabel', {
                 title: t('player.queue'),
                 name: playlist.name,

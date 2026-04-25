@@ -8,10 +8,11 @@ import styles from './PlaylistDialog.module.css'
 
 interface PlaylistDialogProps {
   onClose: () => void
-  playlist?: { id: number; name: string } | null
+  onRenameSuccess?: (newSlug: string) => void
+  playlist?: { slug: string; name: string } | null
 }
 
-export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
+export function PlaylistDialog({ onClose, onRenameSuccess, playlist }: PlaylistDialogProps) {
   const { t } = useTranslation()
   const [name, setName] = useState(playlist?.name ?? '')
   const { mutate: create, isPending: isCreating, error: createError } = useCreatePlaylist()
@@ -70,10 +71,11 @@ export function PlaylistDialog({ onClose, playlist }: PlaylistDialogProps) {
     e.preventDefault()
     if (isEditing) {
       update(
-        { id: playlist.id, name },
+        { slug: playlist.slug, name },
         {
-          onSuccess: () => {
+          onSuccess: (updated) => {
             push(t('toast.playlistRenamed', { name }))
+            onRenameSuccess?.(updated.slug)
             handleClose()
           },
         },

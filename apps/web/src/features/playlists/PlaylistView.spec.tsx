@@ -65,6 +65,7 @@ const makeVideo = (
 
 const mockPlaylist = {
   id: 1,
+  slug: 'test-playlist',
   name: 'Test Playlist',
   thumbnailUrl: 'https://example.com/cover.jpg',
   videoCount: 3,
@@ -97,9 +98,9 @@ function renderWithProviders() {
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/playlists/1']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter initialEntries={['/playlists/test-playlist']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Routes>
-          <Route path="/playlists/:id" element={<PlaylistView />} />
+          <Route path="/playlists/:slug" element={<PlaylistView />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -152,7 +153,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     await user.click(resetButton)
 
     expect(mockResetThumbnail).toHaveBeenCalledWith(
-      { playlistId: 1 },
+      { playlistSlug: 'test-playlist' },
       expect.any(Object),
     )
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()

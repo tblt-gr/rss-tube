@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import {
@@ -17,6 +17,7 @@ import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
@@ -34,9 +35,9 @@ interface PlaylistViewProps {
 
 export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { t } = useTranslation()
-  const { id } = useParams<{ id: string }>()
-  const playlistId = id ? Number(id) : null
-  const { data: playlist, isLoading, error } = usePlaylist(playlistId)
+  const { slug } = useParams<{ slug: string }>()
+  const navigate = useNavigate()
+  const { data: playlist, isLoading, error } = usePlaylist(slug ?? null)
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
@@ -57,6 +58,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const sortMenuWrapperRef = useRef<HTMLDivElement>(null)
 
   const isWatchLater = playlist?.type === 'WATCH_LATER'
+  const isLikes = playlist?.type === 'LIKES'
+  const isProtected = isWatchLater || isLikes
+  const displayName = playlist ? getPlaylistDisplayName(playlist, t) : ''
 
   useClickOutside(menuWrapperRef, showMenu, () => setShowMenu(false))
   useClickOutside(sortMenuWrapperRef, showSortMenu, () => setShowSortMenu(false))
@@ -113,16 +117,16 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   const handleRemove = useCallback(
     (video: Video) => {
-      if (playlistId === null) return
+      if (!slug) return
       removeVideo(
-        { playlistId, videoId: video.id },
+        { playlistSlug: slug, videoId: video.id },
         {
           onSuccess: () =>
-            push(t('toast.removedFromPlaylist', { name: playlist?.name ?? '' })),
+            push(t('toast.removedFromPlaylist', { name: displayName })),
         },
       )
     },
-    [playlistId, removeVideo, push, t, playlist?.name],
+    [slug, removeVideo, push, t, displayName],
   )
 
   const menuItems: ContextMenuEntry[] = useMemo(
@@ -142,13 +146,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               label: t('playlistView.contextMenu.saveToPlaylist'),
               onClick: () => setSaveToPlaylistVideo(menu.video),
             },
-            ...(playlistId !== null
+            ...(slug !== undefined
               ? [
                   { separator: true as const },
                   {
                     icon: <Icon name="delete" aria-hidden />,
                     label: t('playlistView.contextMenu.removeFromPlaylist', {
-                      name: playlist?.name ?? '',
+                      name: displayName,
                     }),
                     onClick: () => handleRemove(menu.video),
                   },
@@ -156,13 +160,11 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     ? [
                         { separator: true as const },
                         {
-                          // API direction is ascending (first=lowest position, last=highest).
-                          // Display is descending, so "move to first" in UI = highest position = API 'last'.
                           icon: <Icon name="move-first" aria-hidden />,
                           label: t('playlistView.contextMenu.moveToFirst'),
                           onClick: () =>
                             moveVideo(
-                              { playlistId, videoId: menu.video.id, direction: 'last' },
+                              { playlistSlug: slug, videoId: menu.video.id, direction: 'last' },
                               {
                                 onSuccess: () => push(t('toast.movedToFirst')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -174,7 +176,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToLast'),
                           onClick: () =>
                             moveVideo(
-                              { playlistId, videoId: menu.video.id, direction: 'first' },
+                              { playlistSlug: slug, videoId: menu.video.id, direction: 'first' },
                               {
                                 onSuccess: () => push(t('toast.movedToLast')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -188,7 +190,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     label: t('playlistView.contextMenu.setAsThumbnail'),
                     onClick: () =>
                       setThumbnail(
-                        { playlistId, videoId: menu.video.id },
+                        { playlistSlug: slug, videoId: menu.video.id },
                         {
                           onSuccess: () => push(t('toast.thumbnailSet')),
                           onError: () => push(t('common.error'), 'error'),
@@ -199,10 +201,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               : []),
           ]
         : [],
-    [menu, playlistId, playlist, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo, addToQueue],
+    [menu, slug, playlist, moveVideo, setThumbnail, removeVideo, handleRemove, push, t, setSaveToPlaylistVideo, addToQueue],
   )
 
-  // sortedVideos is position-descending, so [0] is the last added video
   const firstThumbnail = playlist?.thumbnailUrl ?? sortedVideos[0]?.video.thumbnailUrl
 
   return (
@@ -225,13 +226,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 <img
                   className={styles.thumbnail}
                   src={firstThumbnail}
-                  alt={t('playlistView.thumbnailAlt', { name: playlist.name })}
+                  alt={t('playlistView.thumbnailAlt', { name: displayName })}
                 />
               </button>
             ) : (
               <div className={styles.thumbnail} />
             )}
-            <div className={styles.playlistTitle}>{playlist.name}</div>
+            <div className={styles.playlistTitle}>{displayName}</div>
             <div className={styles.playlistMeta}>
               {t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}
             </div>
@@ -281,7 +282,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                         onClick={() => {
                           setShowMenu(false)
                           resetThumbnail(
-                            { playlistId: playlistId! },
+                            { playlistSlug: slug! },
                             {
                               onSuccess: () => push(t('toast.thumbnailReset')),
                               onError: () => push(t('common.error'), 'error'),
@@ -304,7 +305,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       <Icon name="add" aria-hidden />
                       {t('playlistView.addVideoMenuItem')}
                     </button>
-                    {!isWatchLater && (
+                    {!isProtected && (
                       <button
                         className={styles.contextMenuItem}
                         role="menuitem"
@@ -320,7 +321,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   </div>
                 )}
               </div>
-              {!isWatchLater && (
+              {!isProtected && (
                 <button
                   className={styles.iconButton}
                   aria-label={t('playlistView.renameAriaLabel')}
@@ -445,10 +446,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         />
       )}
 
-      {showAddExternal && playlistId !== null && playlist && (
+      {showAddExternal && slug && playlist && (
         <AddExternalVideoDialog
-          playlistId={playlistId}
-          playlistName={playlist.name}
+          playlistSlug={slug}
+          playlistName={displayName}
           onClose={() => setShowAddExternal(false)}
         />
       )}
@@ -464,13 +465,18 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
       {showRename && playlist && (
         <PlaylistDialog
-          playlist={{ id: playlist.id, name: playlist.name }}
-          onClose={() => setShowRename(false)}
+          playlist={{ slug: playlist.slug, name: displayName }}
+          onClose={() => {
+            setShowRename(false)
+          }}
+          onRenameSuccess={(newSlug) => {
+            navigate(`/playlists/${newSlug}`, { replace: true })
+          }}
         />
       )}
       {showDelete && playlist && (
         <DeletePlaylistDialog
-          playlist={{ id: playlist.id, name: playlist.name }}
+          playlist={{ slug: playlist.slug, name: displayName }}
           onClose={() => setShowDelete(false)}
         />
       )}
