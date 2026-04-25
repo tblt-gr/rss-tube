@@ -365,6 +365,10 @@
     "YOUTUBE_VIDEO_NOT_FOUND": "Impossible de récupérer les métadonnées de cette vidéo YouTube.",
     "UNAUTHORIZED": "Accès non autorisé."
   },
+  "playlist": {
+    "watchLaterName": "À regarder plus tard",
+    "likesName": "J'aime"
+  },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
     "minutes_one": "il y a {{count}} min",

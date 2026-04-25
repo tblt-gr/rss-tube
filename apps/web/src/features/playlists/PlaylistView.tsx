@@ -17,6 +17,7 @@ import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
@@ -59,6 +60,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const isWatchLater = playlist?.type === 'WATCH_LATER'
   const isLikes = playlist?.type === 'LIKES'
   const isProtected = isWatchLater || isLikes
+  const displayName = playlist ? getPlaylistDisplayName(playlist, t) : ''
 
   useClickOutside(menuWrapperRef, showMenu, () => setShowMenu(false))
   useClickOutside(sortMenuWrapperRef, showSortMenu, () => setShowSortMenu(false))
@@ -120,11 +122,11 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         { playlistSlug: slug, videoId: video.id },
         {
           onSuccess: () =>
-            push(t('toast.removedFromPlaylist', { name: playlist?.name ?? '' })),
+            push(t('toast.removedFromPlaylist', { name: displayName })),
         },
       )
     },
-    [slug, removeVideo, push, t, playlist?.name],
+    [slug, removeVideo, push, t, displayName],
   )
 
   const menuItems: ContextMenuEntry[] = useMemo(
@@ -150,7 +152,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   {
                     icon: <Icon name="delete" aria-hidden />,
                     label: t('playlistView.contextMenu.removeFromPlaylist', {
-                      name: playlist?.name ?? '',
+                      name: displayName,
                     }),
                     onClick: () => handleRemove(menu.video),
                   },
@@ -224,13 +226,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 <img
                   className={styles.thumbnail}
                   src={firstThumbnail}
-                  alt={t('playlistView.thumbnailAlt', { name: playlist.name })}
+                  alt={t('playlistView.thumbnailAlt', { name: displayName })}
                 />
               </button>
             ) : (
               <div className={styles.thumbnail} />
             )}
-            <div className={styles.playlistTitle}>{playlist.name}</div>
+            <div className={styles.playlistTitle}>{displayName}</div>
             <div className={styles.playlistMeta}>
               {t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}
             </div>
@@ -447,7 +449,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       {showAddExternal && slug && playlist && (
         <AddExternalVideoDialog
           playlistSlug={slug}
-          playlistName={playlist.name}
+          playlistName={displayName}
           onClose={() => setShowAddExternal(false)}
         />
       )}
@@ -463,7 +465,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
       {showRename && playlist && (
         <PlaylistDialog
-          playlist={{ slug: playlist.slug, name: playlist.name }}
+          playlist={{ slug: playlist.slug, name: displayName }}
           onClose={() => {
             setShowRename(false)
           }}
@@ -474,7 +476,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       )}
       {showDelete && playlist && (
         <DeletePlaylistDialog
-          playlist={{ slug: playlist.slug, name: playlist.name }}
+          playlist={{ slug: playlist.slug, name: displayName }}
           onClose={() => setShowDelete(false)}
         />
       )}
