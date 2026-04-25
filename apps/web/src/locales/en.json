@@ -73,7 +73,9 @@
     "prevVideo": "Previous video",
     "nextVideo": "Next video",
     "videoError": "Unable to load this video.",
-    "openOnYoutube": "Open on YouTube"
+    "openOnYoutube": "Open on YouTube",
+    "like": "Like",
+    "unlike": "Unlike"
   },
   "addMarkerDialog": {
     "ariaLabel": "Add marker",
@@ -340,7 +342,9 @@
     "filterDeleted": "Filter deleted",
     "addedToQueue": "Added to queue",
     "removedFromQueue": "Removed from queue",
-    "queueSavedToPlaylist": "Queue saved to {{name}}"
+    "queueSavedToPlaylist": "Queue saved to {{name}}",
+    "liked": "Video added to Likes",
+    "unliked": "Video removed from Likes"
   },
   "errors": {
     "UNKNOWN": "An error occurred",
@@ -353,13 +357,21 @@
     "PLAYLIST_DUPLICATE_NAME": "A playlist with this name already exists.",
     "PLAYLIST_WATCH_LATER_RENAME": "Watch Later playlist cannot be renamed.",
     "PLAYLIST_WATCH_LATER_DELETE": "Watch Later playlist cannot be deleted.",
+    "PLAYLIST_DUPLICATE_SLUG": "A playlist with a similar name already exists.",
     "PLAYLIST_DUPLICATE_VIDEO": "This video is already in this playlist.",
     "PLAYLIST_VIDEO_NOT_FOUND": "This video is not in this playlist.",
     "PLAYLIST_INVALID_YOUTUBE_URL": "The provided URL does not contain a valid YouTube ID.",
+    "PLAYLIST_RESERVED_SLUG": "This slug is reserved and cannot be used.",
+    "PLAYLIST_LIKES_RENAME": "This playlist cannot be renamed.",
+    "PLAYLIST_LIKES_DELETE": "This playlist cannot be deleted.",
     "FILTER_NOT_FOUND": "Filter not found.",
     "MARKER_NOT_FOUND": "Marker not found.",
     "YOUTUBE_VIDEO_NOT_FOUND": "Unable to fetch metadata for this YouTube video.",
     "UNAUTHORIZED": "Unauthorized access."
+  },
+  "playlist": {
+    "watchLaterName": "Watch Later",
+    "likesName": "Likes"
   },
   "relativeDate": {
     "justNow": "just now",

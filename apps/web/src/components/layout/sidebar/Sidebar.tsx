@@ -14,8 +14,14 @@ import styles from './Sidebar.module.css'
 
 const PLAYLIST_ICON_MAP: Record<PlaylistType, IconName> = {
   WATCH_LATER: 'watch-later',
-  LIKES: 'playlist',
+  LIKES: 'like',
   DEFAULT: 'playlist',
+}
+
+const PLAYLIST_TYPE_ORDER: Record<PlaylistType, number> = {
+  WATCH_LATER: 0,
+  LIKES: 1,
+  DEFAULT: 2,
 }
 
 const INITIAL_VISIBLE_CHANNELS = 6
@@ -64,12 +70,18 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
     ? channels
     : channels.slice(0, INITIAL_VISIBLE_CHANNELS)
 
+  const sortedPlaylists = [...playlists].sort((a, b) => {
+    const orderDiff = PLAYLIST_TYPE_ORDER[a.type] - PLAYLIST_TYPE_ORDER[b.type]
+    if (orderDiff !== 0) return orderDiff
+    return getPlaylistDisplayName(a, t).localeCompare(getPlaylistDisplayName(b, t))
+  })
+
   const visiblePlaylists = showAllPlaylists
-    ? playlists
-    : playlists.slice(0, INITIAL_VISIBLE_PLAYLISTS)
+    ? sortedPlaylists
+    : sortedPlaylists.slice(0, INITIAL_VISIBLE_PLAYLISTS)
 
   const hasMoreChannels = channels.length > INITIAL_VISIBLE_CHANNELS
-  const hasMorePlaylists = playlists.length > INITIAL_VISIBLE_PLAYLISTS
+  const hasMorePlaylists = sortedPlaylists.length > INITIAL_VISIBLE_PLAYLISTS
 
   const isHome = location.pathname === '/'
 

@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
-import { useUpdateVideoPosition } from '@/api/videos'
+import { useUpdateVideoPosition, useLikeVideo, useUnlikeVideo } from '@/api/videos'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useMarkers, useDeleteMarker } from '@/api/markers'
 import { useToastStore } from '@/stores/toast-store'
@@ -47,6 +47,7 @@ export function Player() {
     playNext,
     playPrev,
     savePosition,
+    patchCurrentVideo,
     setIsPlaying,
     setTogglePlayback,
     setSeekTo,
@@ -64,6 +65,7 @@ export function Player() {
       playNext: s.playNext,
       playPrev: s.playPrev,
       savePosition: s.savePosition,
+      patchCurrentVideo: s.patchCurrentVideo,
       setIsPlaying: s.setIsPlaying,
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
@@ -79,6 +81,8 @@ export function Player() {
 
   const push = useToastStore((s) => s.push)
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
+  const { mutate: likeVideo, isPending: isLikePending } = useLikeVideo()
+  const { mutate: unlikeVideo, isPending: isUnlikePending } = useUnlikeVideo()
 
   const restoredForVideoRef = useRef<number | null>(null)
 
@@ -189,6 +193,33 @@ export function Player() {
       },
     )
   }, [currentVideo, playlists, addVideoToPlaylist, push, t])
+
+  const handleLike = useCallback(() => {
+    if (!currentVideo) return
+    const wasLiked = currentVideo.isLiked
+    patchCurrentVideo({ isLiked: !wasLiked })
+    if (wasLiked) {
+      unlikeVideo(currentVideo.id, {
+        onSuccess: () => push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onError: () => {
+          patchCurrentVideo({ isLiked: wasLiked })
+          push(t('common.error'), 'error')
+        },
+      })
+    } else {
+      likeVideo(currentVideo.id, {
+        onSuccess: () => push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onError: (error: Error) => {
+          if (error instanceof ApiError && error.status === 409) {
+            push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined)
+          } else {
+            patchCurrentVideo({ isLiked: wasLiked })
+            push(t('common.error'), 'error')
+          }
+        },
+      })
+    }
+  }, [currentVideo, patchCurrentVideo, likeVideo, unlikeVideo, push, t])
 
   const handleQueueWatchLater = useCallback(
     (video: Video) => {
@@ -392,6 +423,14 @@ export function Player() {
                 }}
               >
                 <Icon name="marker" aria-hidden />
+              </button>
+              <button
+                className={`${styles.iconButton}${currentVideo.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
+                aria-label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
+                onClick={handleLike}
+                disabled={isLikePending || isUnlikePending}
+              >
+                <Icon name={currentVideo.isLiked ? 'like-filled' : 'like'} aria-hidden />
               </button>
               <button
                 className={styles.iconButton}

@@ -60,6 +60,7 @@ const makeVideo = (
     watchedAt: null,
     savedPosition: null,
     createdAt: '2024-01-01T00:00:00.000Z',
+    isLiked: false,
   },
 })
 

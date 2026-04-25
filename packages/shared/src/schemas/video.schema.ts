@@ -19,6 +19,7 @@ export const VideoSchema = z.object({
   watchedAt: z.string().datetime().nullable(),
   savedPosition: z.number().int().nonnegative().nullable(),
   createdAt: z.string().datetime(),
+  isLiked: z.boolean(),
 })
 
 export const VideoListQuerySchema = z.object({

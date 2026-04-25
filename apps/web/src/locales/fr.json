@@ -73,7 +73,9 @@
     "prevVideo": "Vidéo précédente",
     "nextVideo": "Vidéo suivante",
     "videoError": "Impossible de charger cette vidéo.",
-    "openOnYoutube": "Ouvrir sur YouTube"
+    "openOnYoutube": "Ouvrir sur YouTube",
+    "like": "J'aime",
+    "unlike": "Je n'aime plus"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
@@ -340,7 +342,9 @@
     "filterDeleted": "Filtre supprimé",
     "addedToQueue": "Ajoutée à la file d'attente",
     "removedFromQueue": "Retirée de la file d'attente",
-    "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}"
+    "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}",
+    "liked": "Vidéo ajoutée aux J'aime",
+    "unliked": "Vidéo retirée des J'aime"
   },
   "errors": {
     "UNKNOWN": "Une erreur est survenue",

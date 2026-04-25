@@ -373,6 +373,10 @@
   background: var(--bg-elevated);
 }
 
+.iconButton.iconButtonActive {
+  color: var(--accent-blue);
+}
+
 .description {
   font-size: 15px;
   line-height: 20px;

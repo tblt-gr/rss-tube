@@ -32,7 +32,7 @@ export function extractChannelUrl(rssUrl: string): string | null {
   }
 }
 
-export function videoToDto(video: VideoWithChannel): Video {
+export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
   return {
     id: video.id,
     youtubeId: video.youtubeId,
@@ -52,5 +52,6 @@ export function videoToDto(video: VideoWithChannel): Video {
     watchedAt: video.watchedAt?.toISOString() ?? null,
     savedPosition: video.savedPosition,
     createdAt: video.createdAt.toISOString(),
+    isLiked,
   }
 }
