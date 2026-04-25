@@ -40,7 +40,8 @@ export function useUpdatePlaylist() {
   return useMutation({
     mutationFn: ({ slug, ...dto }: UpdatePlaylistDto & { slug: string }) =>
       api.patch<Playlist>(`/playlists/${slug}`, dto),
-    onSuccess: () => {
+    onSuccess: (_data, { slug: oldSlug }) => {
+      queryClient.removeQueries({ queryKey: queryKeys.playlists.detail(oldSlug) })
       queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
     },
   })

@@ -351,6 +351,7 @@
     "VIDEO_NOT_FOUND": "Vidéo introuvable.",
     "PLAYLIST_NOT_FOUND": "Playlist introuvable.",
     "PLAYLIST_DUPLICATE_NAME": "Une playlist avec ce nom existe déjà.",
+    "PLAYLIST_DUPLICATE_SLUG": "Une playlist avec un nom similaire existe déjà.",
     "PLAYLIST_WATCH_LATER_RENAME": "La playlist À regarder plus tard ne peut pas être renommée.",
     "PLAYLIST_WATCH_LATER_DELETE": "La playlist À regarder plus tard ne peut pas être supprimée.",
     "PLAYLIST_DUPLICATE_VIDEO": "Cette vidéo est déjà dans cette playlist.",

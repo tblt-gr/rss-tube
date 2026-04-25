@@ -37,25 +37,17 @@ export class PlaylistsService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const existingWl = await this.prisma.playlist.findFirst({
-      where: { type: PlaylistType.WATCH_LATER },
+    await this.prisma.playlist.upsert({
+      where: { slug: WATCH_LATER_SLUG },
+      update: {},
+      create: { name: WATCH_LATER_NAME, type: PlaylistType.WATCH_LATER, slug: WATCH_LATER_SLUG },
     })
-    if (!existingWl) {
-      await this.prisma.playlist.create({
-        data: { name: WATCH_LATER_NAME, type: PlaylistType.WATCH_LATER, slug: WATCH_LATER_SLUG },
-      })
-      this.logger.log(`Default playlist "${WATCH_LATER_NAME}" created`)
-    }
 
-    const existingLikes = await this.prisma.playlist.findFirst({
-      where: { type: PlaylistType.LIKES },
+    await this.prisma.playlist.upsert({
+      where: { slug: LIKES_SLUG },
+      update: {},
+      create: { name: LIKES_NAME, type: PlaylistType.LIKES, slug: LIKES_SLUG },
     })
-    if (!existingLikes) {
-      await this.prisma.playlist.create({
-        data: { name: LIKES_NAME, type: PlaylistType.LIKES, slug: LIKES_SLUG },
-      })
-      this.logger.log(`Default playlist "${LIKES_NAME}" created`)
-    }
   }
 
   async create(dto: CreatePlaylistDto): Promise<Playlist> {
@@ -71,9 +63,17 @@ export class PlaylistsService implements OnModuleInit {
       throw new ForbiddenException({ code: ErrorCode.PLAYLIST_RESERVED_SLUG })
     }
 
-    const playlist = await this.prisma.playlist.create({
-      data: { name: dto.name, slug },
-    })
+    let playlist
+    try {
+      playlist = await this.prisma.playlist.create({
+        data: { name: dto.name, slug },
+      })
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_SLUG })
+      }
+      throw error
+    }
     return this.toDto({ ...playlist, items: [] })
   }
 
@@ -143,7 +143,7 @@ export class PlaylistsService implements OnModuleInit {
       }
       const slugTaken = await this.prisma.playlist.findUnique({ where: { slug: newSlug } })
       if (slugTaken) {
-        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_NAME })
+        throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_SLUG })
       }
     }
 

@@ -10,6 +10,7 @@ function createMockPrisma() {
       findUnique: vi.fn(),
       findMany: vi.fn(),
       create: vi.fn(),
+      upsert: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
     },
@@ -93,51 +94,23 @@ describe('PlaylistsService', () => {
   })
 
   describe('onModuleInit', () => {
-    it('should create Watch Later playlist if it does not exist', async () => {
-      prisma.playlist.findFirst.mockResolvedValue(null)
-      prisma.playlist.create.mockResolvedValue(
-        makePlaylist({ name: 'À regarder plus tard', slug: 'wl', type: PlaylistType.WATCH_LATER }),
+    it('should upsert Watch Later and Likes playlists', async () => {
+      prisma.playlist.upsert.mockResolvedValue(makePlaylist())
+
+      await service.onModuleInit()
+
+      expect(prisma.playlist.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { slug: 'wl' },
+          create: expect.objectContaining({ type: PlaylistType.WATCH_LATER, slug: 'wl' }),
+        }),
       )
-
-      await service.onModuleInit()
-
-      expect(prisma.playlist.findFirst).toHaveBeenCalledWith({
-        where: { type: PlaylistType.WATCH_LATER },
-      })
-      expect(prisma.playlist.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ type: PlaylistType.WATCH_LATER, slug: 'wl' }),
-      })
-    })
-
-    it('should not create Watch Later playlist if it already exists', async () => {
-      prisma.playlist.findFirst
-        .mockResolvedValueOnce(
-          makePlaylist({ name: 'À regarder plus tard', slug: 'wl', type: PlaylistType.WATCH_LATER }),
-        )
-        .mockResolvedValueOnce(
-          makePlaylist({ id: 2, name: 'Liked Videos', slug: 'like', type: PlaylistType.LIKES }),
-        )
-
-      await service.onModuleInit()
-
-      expect(prisma.playlist.create).not.toHaveBeenCalled()
-    })
-
-    it('should seed Likes playlist if it does not exist', async () => {
-      prisma.playlist.findFirst
-        .mockResolvedValueOnce(
-          makePlaylist({ name: 'À regarder plus tard', slug: 'wl', type: PlaylistType.WATCH_LATER }),
-        )
-        .mockResolvedValueOnce(null)
-      prisma.playlist.create.mockResolvedValue(
-        makePlaylist({ id: 2, name: 'Liked Videos', slug: 'like', type: PlaylistType.LIKES }),
+      expect(prisma.playlist.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { slug: 'like' },
+          create: expect.objectContaining({ type: PlaylistType.LIKES, slug: 'like' }),
+        }),
       )
-
-      await service.onModuleInit()
-
-      expect(prisma.playlist.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ type: PlaylistType.LIKES, slug: 'like' }),
-      })
     })
   })
 
@@ -171,6 +144,18 @@ describe('PlaylistsService', () => {
       prisma.playlist.findFirst.mockResolvedValue(null)
 
       await expect(service.create({ name: 'like' })).rejects.toThrow(ForbiddenException)
+    })
+
+    it('should throw ConflictException with PLAYLIST_DUPLICATE_SLUG on P2002', async () => {
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.playlist.create.mockRejectedValue(
+        new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
+          code: 'P2002',
+          clientVersion: '5.0.0',
+        }),
+      )
+
+      await expect(service.create({ name: 'My Playlist' })).rejects.toThrow(ConflictException)
     })
   })
 

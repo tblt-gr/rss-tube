@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
+import { ParseSlugPipe } from '../../common/pipes/parse-slug.pipe.js'
 import {
   CreatePlaylistSchema,
   UpdatePlaylistSchema,
@@ -57,13 +58,13 @@ export class PlaylistsController {
   }
 
   @Get(':slug')
-  async findOne(@Param('slug') slug: string): Promise<PlaylistWithVideos> {
+  async findOne(@Param('slug', ParseSlugPipe) slug: string): Promise<PlaylistWithVideos> {
     return this.playlistsService.findOne(slug)
   }
 
   @Patch(':slug')
   async update(
-    @Param('slug') slug: string,
+    @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(UpdatePlaylistSchema)) body: UpdatePlaylistDto,
   ): Promise<Playlist> {
     return this.playlistsService.update(slug, body)
@@ -71,13 +72,13 @@ export class PlaylistsController {
 
   @Delete(':slug')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('slug') slug: string): Promise<void> {
+  async remove(@Param('slug', ParseSlugPipe) slug: string): Promise<void> {
     return this.playlistsService.remove(slug)
   }
 
   @Post(':slug/videos')
   async addVideo(
-    @Param('slug') slug: string,
+    @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(AddVideoToPlaylistSchema)) body: AddVideoToPlaylistDto,
   ): Promise<PlaylistVideoResponse> {
     return this.playlistsService.addVideo(slug, body.videoId)
@@ -86,7 +87,7 @@ export class PlaylistsController {
   @Delete(':slug/videos/:videoId')
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeVideo(
-    @Param('slug') slug: string,
+    @Param('slug', ParseSlugPipe) slug: string,
     @Param('videoId', ParseIntPipe) videoId: number,
   ): Promise<void> {
     return this.playlistsService.removeVideo(slug, videoId)
@@ -94,7 +95,7 @@ export class PlaylistsController {
 
   @Post(':slug/videos/external')
   async addExternalVideo(
-    @Param('slug') slug: string,
+    @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(AddExternalVideoToPlaylistSchema))
     body: AddExternalVideoToPlaylistDto,
   ): Promise<PlaylistVideoResponse> {
@@ -104,7 +105,7 @@ export class PlaylistsController {
   @Patch(':slug/videos/:videoId/position')
   @HttpCode(HttpStatus.NO_CONTENT)
   async moveVideo(
-    @Param('slug') slug: string,
+    @Param('slug', ParseSlugPipe) slug: string,
     @Param('videoId', ParseIntPipe) videoId: number,
     @Body(new ZodValidationPipe(MoveVideoInPlaylistSchema)) body: MoveVideoInPlaylistDto,
   ): Promise<void> {
@@ -114,7 +115,7 @@ export class PlaylistsController {
   @Patch(':slug/thumbnail')
   @HttpCode(HttpStatus.NO_CONTENT)
   async setThumbnail(
-    @Param('slug') slug: string,
+    @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(SetPlaylistThumbnailSchema)) body: SetPlaylistThumbnailDto,
   ): Promise<void> {
     return this.playlistsService.setThumbnail(slug, body.videoId)
@@ -122,7 +123,7 @@ export class PlaylistsController {
 
   @Delete(':slug/thumbnail')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async resetThumbnail(@Param('slug') slug: string): Promise<void> {
+  async resetThumbnail(@Param('slug', ParseSlugPipe) slug: string): Promise<void> {
     return this.playlistsService.resetThumbnail(slug)
   }
 }
