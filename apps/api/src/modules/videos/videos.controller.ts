@@ -1,12 +1,14 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
+  Post,
   Query,
   UseGuards,
 } from '@nestjs/common'
@@ -51,6 +53,18 @@ export class VideosController {
     @Body(new ZodValidationPipe(HideVideoSchema)) body: HideVideoDto,
   ): Promise<Video> {
     return this.videosService.hide(id, body.isHidden)
+  }
+
+  @Post(':id/like')
+  @HttpCode(HttpStatus.OK)
+  async likeVideo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.videosService.likeVideo(id)
+  }
+
+  @Delete(':id/like')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async unlikeVideo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.videosService.unlikeVideo(id)
   }
 
 }

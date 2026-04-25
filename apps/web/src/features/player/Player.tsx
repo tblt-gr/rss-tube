@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
-import { useUpdateVideoPosition } from '@/api/videos'
+import { useUpdateVideoPosition, useLikeVideo, useUnlikeVideo } from '@/api/videos'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useMarkers, useDeleteMarker } from '@/api/markers'
 import { useToastStore } from '@/stores/toast-store'
@@ -79,6 +79,8 @@ export function Player() {
 
   const push = useToastStore((s) => s.push)
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
+  const { mutate: likeVideo } = useLikeVideo()
+  const { mutate: unlikeVideo } = useUnlikeVideo()
 
   const restoredForVideoRef = useRef<number | null>(null)
 
@@ -189,6 +191,27 @@ export function Player() {
       },
     )
   }, [currentVideo, playlists, addVideoToPlaylist, push, t])
+
+  const handleLike = useCallback(() => {
+    if (!currentVideo) return
+    if (currentVideo.isLiked) {
+      unlikeVideo(currentVideo.id, {
+        onSuccess: () => push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onError: () => push(t('common.error'), 'error'),
+      })
+    } else {
+      likeVideo(currentVideo.id, {
+        onSuccess: () => push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onError: (error: Error) => {
+          if (error instanceof ApiError && error.status === 409) {
+            push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined)
+          } else {
+            push(t('common.error'), 'error')
+          }
+        },
+      })
+    }
+  }, [currentVideo, likeVideo, unlikeVideo, push, t])
 
   const handleQueueWatchLater = useCallback(
     (video: Video) => {
@@ -392,6 +415,13 @@ export function Player() {
                 }}
               >
                 <Icon name="marker" aria-hidden />
+              </button>
+              <button
+                className={currentVideo.isLiked ? styles.iconButtonActive : styles.iconButton}
+                aria-label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
+                onClick={handleLike}
+              >
+                <Icon name={currentVideo.isLiked ? 'like-filled' : 'like'} aria-hidden />
               </button>
               <button
                 className={styles.iconButton}

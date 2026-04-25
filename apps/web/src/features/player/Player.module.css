@@ -373,6 +373,22 @@
   background: var(--bg-elevated);
 }
 
+.iconButtonActive {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  transition: background var(--transition-hover);
+  color: var(--accent-blue);
+}
+
+.iconButtonActive:hover {
+  background: var(--hover-color);
+}
+
 .description {
   font-size: 15px;
   line-height: 20px;

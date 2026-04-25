@@ -14,7 +14,7 @@ import styles from './Sidebar.module.css'
 
 const PLAYLIST_ICON_MAP: Record<PlaylistType, IconName> = {
   WATCH_LATER: 'watch-later',
-  LIKES: 'playlist',
+  LIKES: 'like',
   DEFAULT: 'playlist',
 }
 
