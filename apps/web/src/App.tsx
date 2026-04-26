@@ -79,6 +79,7 @@ export default function App() {
           isOverlay={sidebarIsOverlay}
           onAddChannel={openAddChannel}
           onAddPlaylist={openAddPlaylist}
+          onClose={() => setSidebarOpen(false)}
         />
         <Routes>
           <Route path="/" element={<Feed sidebarOpen={sidebarOpen} />} />

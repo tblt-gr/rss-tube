@@ -33,9 +33,10 @@ interface SidebarProps {
   isOverlay?: boolean
   onAddChannel: () => void
   onAddPlaylist: () => void
+  onClose?: () => void
 }
 
-export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist }: SidebarProps) {
+export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist, onClose }: SidebarProps) {
   const { t } = useTranslation()
   const { data: channels = [], isLoading: isLoadingChannels, error: channelsError } = useChannels()
   const { data: playlists = [], isLoading: isLoadingPlaylists, error: playlistsError } = usePlaylists()
@@ -49,8 +50,9 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
     (path: string) => {
       if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
       navigate(path)
+      if (isOverlay) onClose?.()
     },
-    [playerState, minimize, navigate],
+    [playerState, minimize, navigate, isOverlay, onClose],
   )
 
   useEffect(() => {
