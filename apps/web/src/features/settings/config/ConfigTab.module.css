@@ -135,3 +135,9 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.fieldHint {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}

@@ -28,6 +28,9 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       settings?.refreshIntervalMinutes ?? DEFAULT_REFRESH_INTERVAL_MINUTES
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
+    try {
+      this.scheduler.deleteInterval('rss-refresh')
+    } catch {}
     const interval = setInterval(
       () => void this.refreshAll(),
       intervalMinutes * 60 * 1000,
@@ -112,6 +115,10 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     } finally {
       this.refreshInProgress = false
     }
+  }
+
+  isRefreshInProgress(): boolean {
+    return this.refreshInProgress
   }
 
   updateSchedule(intervalMinutes: number): void {

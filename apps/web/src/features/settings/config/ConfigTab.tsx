@@ -12,6 +12,7 @@ interface FormValues {
   videosPerPage: string
   defaultPlaybackSpeed: number
   hideNoDescriptionGlobal: boolean
+  autoDeleteEnabled: boolean
 }
 
 interface FormErrors {
@@ -32,6 +33,7 @@ export function ConfigTab() {
     videosPerPage: '30',
     defaultPlaybackSpeed: 1.0,
     hideNoDescriptionGlobal: false,
+    autoDeleteEnabled: false,
   })
 
   const [errors, setErrors] = useState<FormErrors>({})
@@ -44,6 +46,7 @@ export function ConfigTab() {
         videosPerPage: String(settings.videosPerPage),
         defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
         hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
+        autoDeleteEnabled: settings.autoDeleteEnabled,
       })
     }
   }, [settings])
@@ -89,6 +92,7 @@ export function ConfigTab() {
         videosPerPage: parseInt(form.videosPerPage, 10),
         defaultPlaybackSpeed: form.defaultPlaybackSpeed,
         hideNoDescriptionGlobal: form.hideNoDescriptionGlobal,
+        autoDeleteEnabled: form.autoDeleteEnabled,
       },
       { onSuccess: () => push(t('toast.settingsSaved')) },
     )
@@ -225,6 +229,21 @@ export function ConfigTab() {
               />
               {t('configTab.hideNoDescriptionLabel')}
             </label>
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="auto-delete-enabled">
+              <input
+                id="auto-delete-enabled"
+                type="checkbox"
+                checked={form.autoDeleteEnabled}
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, autoDeleteEnabled: e.target.checked }))
+                }
+              />
+              {t('configTab.autoDeleteLabel')}
+            </label>
+            <p className={styles.fieldHint}>{t('configTab.autoDeleteHint')}</p>
           </div>
         </div>
         <div className={styles.actions}>

@@ -9,6 +9,7 @@ export const SettingsSchema = z.object({
   videosPerPage: z.number().int().min(1).max(200),
   defaultPlaybackSpeed: z.number().min(0.25).max(2),
   hideNoDescriptionGlobal: z.boolean(),
+  autoDeleteEnabled: z.boolean(),
 })
 
 export const UpdateSettingsSchema = SettingsSchema.partial()
