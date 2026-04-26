@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useGlobalFilters, useDeleteGlobalFilter } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
+import { Icon } from '@/components/ui/icon/Icon'
 import { GlobalFilterForm } from './GlobalFilterForm'
 import styles from './GlobalFiltersTab.module.css'
 
@@ -64,7 +65,7 @@ export function GlobalFiltersTab() {
                         onClick={() => setEditingFilter(filter)}
                         aria-label={t('globalFiltersTab.editFilter')}
                       >
-                        {t('globalFiltersTab.editFilter')}
+                        <Icon name="edit" aria-hidden />
                       </button>
                       <button
                         type="button"
@@ -72,7 +73,7 @@ export function GlobalFiltersTab() {
                         onClick={() => handleDelete(filter)}
                         aria-label={t('globalFiltersTab.deleteFilter')}
                       >
-                        {t('globalFiltersTab.deleteFilter')}
+                        <Icon name="delete" aria-hidden />
                       </button>
                     </div>
                   </div>

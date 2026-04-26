@@ -75,7 +75,8 @@
     "videoError": "Impossible de charger cette vidéo.",
     "openOnYoutube": "Ouvrir sur YouTube",
     "like": "J'aime",
-    "unlike": "Je n'aime plus"
+    "unlike": "Je n'aime plus",
+    "description": "Description"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
@@ -196,7 +197,6 @@
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
-    "mutedBadge": "Désactivée",
     "filtersButton": "Filtres"
   },
   "channelFiltersDialog": {
@@ -243,7 +243,6 @@
     "manageChannelsButton": "Gérer les chaînes",
     "renameButton": "Renommer",
     "deleteButton": "Supprimer",
-    "mutedBadge": "Désactivée",
     "dragHandleAriaLabel": "Déplacer {{name}}"
   },
   "createCategoryDialog": {

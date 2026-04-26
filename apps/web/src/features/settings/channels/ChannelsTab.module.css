@@ -98,14 +98,6 @@
   gap: var(--spacing-sm);
 }
 
-.mutedBadge {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  background: var(--bg-tertiary);
-  padding: 2px 8px;
-  border-radius: var(--border-radius-md);
-  flex-shrink: 0;
-}
 
 .actions {
   display: flex;
@@ -118,8 +110,11 @@
   border: none;
   cursor: pointer;
   color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  padding: 4px 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--border-radius-sm);
   transition: background var(--transition-hover);
 }

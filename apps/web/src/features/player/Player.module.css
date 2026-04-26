@@ -488,6 +488,14 @@
   background: var(--hover-color);
 }
 
+@media (hover: none) {
+  .expandButton,
+  .closeButton,
+  .minimizeButton {
+    opacity: 1;
+  }
+}
+
 /* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */
@@ -495,10 +503,17 @@
   .container[data-state='fullscreen'] {
     flex-direction: column;
     overflow-y: auto;
+    justify-content: flex-start;
   }
 
   .container[data-state='fullscreen'] .videoSection {
-    max-width: calc(100% - 46px);
+    max-width: 100%;
+    flex: none;
+    overflow-y: visible;
+  }
+
+  .container[data-state='fullscreen'] .videoInfo {
+    padding: 0;
   }
 
   .container[data-state='fullscreen'] .sideColumn {

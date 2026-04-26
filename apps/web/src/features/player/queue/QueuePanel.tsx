@@ -13,9 +13,10 @@ import styles from './QueuePanel.module.css'
 interface QueuePanelProps {
   onWatchLater: (video: Video) => void
   onSaveToPlaylist: (video: Video) => void
+  defaultExpanded?: boolean
 }
 
-export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) {
+export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: QueuePanelProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
 
@@ -67,6 +68,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist }: QueuePanelProps) 
       <CollapsibleSection
         title={t('player.queue')}
         titleMeta={t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+        defaultExpanded={defaultExpanded}
       >
         <div className={styles.actions}>
           <button

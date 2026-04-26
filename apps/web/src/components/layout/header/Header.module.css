@@ -128,9 +128,17 @@
   cursor: pointer;
   z-index: 1001;
   animation: fadeIn 0.2s ease-in;
+  border: none;
+  font-family: inherit;
 }
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateX(-50%) translateY(10px); }
   to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@media (max-width: 800px) {
+  .searchContainer {
+    display: none;
+  }
 }

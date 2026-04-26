@@ -126,3 +126,7 @@
 .collapsibleClosed {
   overflow: hidden;
 }
+
+.muted {
+  opacity: 0.6;
+}

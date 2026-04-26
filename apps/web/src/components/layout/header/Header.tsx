@@ -65,6 +65,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
           <button
             className={styles.iconButton}
             title={t('header.refreshButton')}
+            aria-label={t('header.refreshButton')}
             onClick={trigger}
             disabled={isRefreshing}
           >
@@ -106,15 +107,13 @@ export function Header({ onMenuToggle }: HeaderProps) {
       </header>
 
       {error && (
-        <div
+        <button
           role="alert"
           className={styles.errorToast}
           onClick={clearError}
-          onKeyDown={(e) => e.key === 'Enter' && clearError()}
-          tabIndex={0}
         >
           {error}
-        </div>
+        </button>
       )}
     </>
   )
