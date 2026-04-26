@@ -507,6 +507,8 @@
 
   .container[data-state='fullscreen'] .videoSection {
     max-width: 100%;
+    flex: none;
+    overflow-y: visible;
   }
 
   .container[data-state='fullscreen'] .sideColumn {

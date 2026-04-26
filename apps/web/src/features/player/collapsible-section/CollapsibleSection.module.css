@@ -55,3 +55,10 @@
 .body:hover {
   scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
+
+@media (max-width: 1015px) {
+  .body {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
