@@ -488,9 +488,6 @@
   background: var(--hover-color);
 }
 
-/* =========================================================
-   Touch devices — always show player control buttons
-   ========================================================= */
 @media (hover: none) {
   .expandButton,
   .closeButton,
