@@ -56,6 +56,8 @@
   .containerWithMenu {
     margin-left: 0;
     margin-right: 0;
+    padding-left: var(--spacing-md);
+    padding-right: var(--spacing-md);
   }
 
   .tabLabel {
