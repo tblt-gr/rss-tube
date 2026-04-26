@@ -503,6 +503,7 @@
   .container[data-state='fullscreen'] {
     flex-direction: column;
     overflow-y: auto;
+    justify-content: flex-start;
   }
 
   .container[data-state='fullscreen'] .videoSection {
