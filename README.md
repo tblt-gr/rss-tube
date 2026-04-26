@@ -1,4 +1,4 @@
-<h2 align="center"><b>RSS Tube</b></h2>
+<p align="center"><img src="apps/web/public/icons/RssTube-logo.png" alt="RssTube" height="80"></p>
 <h4 align="center">A self-hosted YouTube channel tracker powered by RSS feeds.</h4>
 
 <p align="center">

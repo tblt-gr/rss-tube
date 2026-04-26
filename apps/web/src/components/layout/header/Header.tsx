@@ -59,7 +59,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img src="/icons/YouTube-logo.png" alt="YouTube" />
+            <img src="/icons/RssTube-logo.png" alt="YouTube" />
           </a>
 
           <button
