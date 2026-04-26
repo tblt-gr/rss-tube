@@ -5,14 +5,12 @@ import styles from './ThemeToggle.module.css'
 
 export function ThemeToggle() {
   const { t } = useTranslation()
-  const theme = useThemeStore((s) => s.theme)
-  const setTheme = useThemeStore((s) => s.setTheme)
+  const { theme, setTheme } = useThemeStore()
 
   return (
     <button
       className={styles.button}
-      aria-label={t('themeToggle.ariaLabel')}
-      aria-pressed={theme === 'light'}
+      aria-label={t(theme === 'dark' ? 'themeToggle.switchToLight' : 'themeToggle.switchToDark')}
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
     >
       {theme === 'dark' ? <Icon name="light-mode" aria-hidden /> : <Icon name="dark-mode" aria-hidden />}

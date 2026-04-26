@@ -37,6 +37,32 @@ describe('resolveInitialTheme', () => {
     const { resolveInitialTheme } = await import('./theme-store')
     expect(resolveInitialTheme()).toBe('light')
   })
+
+  it('returns dark when localStorage has an invalid value', async () => {
+    localStorage.setItem(THEME_KEY, 'system')
+
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+
+    const { resolveInitialTheme } = await import('./theme-store')
+    expect(resolveInitialTheme()).toBe('dark')
+  })
+
+  it('returns dark when localStorage throws', async () => {
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn(() => { throw new Error('Storage disabled') }),
+      setItem: vi.fn(),
+      clear: vi.fn(),
+      removeItem: vi.fn(),
+    })
+
+    const { resolveInitialTheme } = await import('./theme-store')
+    expect(resolveInitialTheme()).toBe('dark')
+  })
 })
 
 describe('useThemeStore', () => {

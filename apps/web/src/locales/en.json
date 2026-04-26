@@ -374,10 +374,11 @@
     "likesName": "Likes"
   },
   "themeToggle": {
-    "ariaLabel": "Toggle theme",
     "label": "Theme",
     "dark": "Dark",
-    "light": "Light"
+    "light": "Light",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode"
   },
   "relativeDate": {
     "justNow": "just now",

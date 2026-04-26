@@ -5,22 +5,23 @@ export type Theme = 'dark' | 'light'
 export const THEME_KEY = 'rsstube_theme'
 
 export function resolveInitialTheme(): Theme {
-  const stored = localStorage.getItem(THEME_KEY)
-  if (stored === 'light' || stored === 'dark') return stored
   try {
+    const stored = localStorage.getItem(THEME_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
     if (window.matchMedia('(prefers-color-scheme: light)').matches) return 'light'
-  } catch {
-    return 'dark'
-  }
+  } catch {}
   return 'dark'
 }
 
 export function applyTheme(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme)
-  localStorage.setItem(THEME_KEY, theme)
+  try {
+    localStorage.setItem(THEME_KEY, theme)
+  } catch {}
 }
 
-document.documentElement.setAttribute('data-theme', resolveInitialTheme())
+const initialTheme = resolveInitialTheme()
+document.documentElement.setAttribute('data-theme', initialTheme)
 
 interface ThemeStore {
   theme: Theme
@@ -28,7 +29,7 @@ interface ThemeStore {
 }
 
 export const useThemeStore = create<ThemeStore>((set) => ({
-  theme: resolveInitialTheme(),
+  theme: initialTheme,
   setTheme: (theme) => {
     applyTheme(theme)
     set({ theme })
