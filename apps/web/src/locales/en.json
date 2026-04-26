@@ -302,6 +302,7 @@
     "validationMaxVideosPerPage": "Maximum count is 200 videos",
     "hideNoDescriptionLabel": "Hide videos without description",
     "autoDeleteLabel": "Automatically delete videos outside the search period",
+    "autoDeleteHint": "Videos in playlists or with markers are preserved. Deletion is permanent.",
     "languageLabel": "Language",
     "languageOption_fr": "Français",
     "languageOption_en": "English"

@@ -5,12 +5,10 @@ import { FeedService } from '../feed/feed.service.js'
 
 const CLEANUP_INTERVAL_KEY = 'video-cleanup'
 const CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000
-const STARTUP_DELAY_MS = 10 * 60 * 1000
 
 @Injectable()
 export class CleanupService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(CleanupService.name)
-  private startupTimeout: ReturnType<typeof setTimeout> | null = null
 
   constructor(
     private readonly prisma: PrismaService,
@@ -19,15 +17,15 @@ export class CleanupService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    this.startupTimeout = setTimeout(() => {
-      void this.runCleanup()
-      const interval = setInterval(() => void this.runCleanup(), CLEANUP_INTERVAL_MS)
-      this.scheduler.addInterval(CLEANUP_INTERVAL_KEY, interval)
-    }, STARTUP_DELAY_MS)
+    void this.runCleanup()
+    if (this.scheduler.doesExist('interval', CLEANUP_INTERVAL_KEY)) {
+      this.scheduler.deleteInterval(CLEANUP_INTERVAL_KEY)
+    }
+    const interval = setInterval(() => void this.runCleanup(), CLEANUP_INTERVAL_MS)
+    this.scheduler.addInterval(CLEANUP_INTERVAL_KEY, interval)
   }
 
   onModuleDestroy() {
-    if (this.startupTimeout) clearTimeout(this.startupTimeout)
     if (this.scheduler.doesExist('interval', CLEANUP_INTERVAL_KEY)) {
       this.scheduler.deleteInterval(CLEANUP_INTERVAL_KEY)
     }
@@ -45,6 +43,7 @@ export class CleanupService implements OnModuleInit, OnModuleDestroy {
     const { count } = await this.prisma.video.deleteMany({
       where: {
         isHidden: true,
+        watchedAt: null,
         publishedAt: { lt: cutoffDate },
         savedPosition: null,
         playlistItems: { none: {} },

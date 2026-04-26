@@ -243,6 +243,7 @@ export function ConfigTab() {
               />
               {t('configTab.autoDeleteLabel')}
             </label>
+            <p className={styles.fieldHint}>{t('configTab.autoDeleteHint')}</p>
           </div>
         </div>
         <div className={styles.actions}>

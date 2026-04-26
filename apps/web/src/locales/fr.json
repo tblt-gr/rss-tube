@@ -302,6 +302,7 @@
     "validationMaxVideosPerPage": "Le nombre maximum est de 200 vidéos",
     "hideNoDescriptionLabel": "Masquer les vidéos sans description",
     "autoDeleteLabel": "Supprimer automatiquement les vidéos en dehors de la période de recherche",
+    "autoDeleteHint": "Les vidéos dans des playlists ou avec des marqueurs sont conservées. La suppression est définitive.",
     "languageLabel": "Langue",
     "languageOption_fr": "Français",
     "languageOption_en": "English"
