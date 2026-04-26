@@ -49,13 +49,6 @@
   --transition-fast: 150ms ease;
   --transition-hover: 0.5s cubic-bezier(0.05, 0, 0, 1);
 
-  /* Breakpoints (reference only — CSS custom properties cannot be used in @media queries)
-   * mobile:            800px  — hide search bar
-   * sidebar-auto-close: 900px  — auto-close sidebar
-   * tablet:           1015px  — player fullscreen layout
-   * small-mobile:      545px  — collapse playlist grid columns
-   */
-
   /* Player */
   --player-mini-width: 400px;
   --player-mini-height: 301px;

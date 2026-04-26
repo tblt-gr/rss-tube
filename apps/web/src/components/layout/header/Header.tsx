@@ -8,10 +8,9 @@ import styles from './Header.module.css'
 
 interface HeaderProps {
   onMenuToggle: () => void
-  isMobile?: boolean
 }
 
-export function Header({ onMenuToggle, isMobile }: HeaderProps) {
+export function Header({ onMenuToggle }: HeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchQuery, setSearchQuery] = useState('')
@@ -73,12 +72,7 @@ export function Header({ onMenuToggle, isMobile }: HeaderProps) {
           </button>
         </div>
 
-        <form
-          className={styles.searchContainer}
-          role="search"
-          onSubmit={handleSearch}
-          aria-hidden={isMobile ? 'true' : undefined}
-        >
+        <form className={styles.searchContainer} role="search" onSubmit={handleSearch}>
           <input
             className={styles.searchInput}
             type="text"
@@ -86,13 +80,11 @@ export function Header({ onMenuToggle, isMobile }: HeaderProps) {
             aria-label={t('header.searchAriaLabel')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            tabIndex={isMobile ? -1 : undefined}
           />
           <button
             className={styles.searchButton}
             type="submit"
             aria-label={t('header.searchSubmitAriaLabel')}
-            tabIndex={isMobile ? -1 : undefined}
           >
             <Icon name="search" aria-hidden />
           </button>

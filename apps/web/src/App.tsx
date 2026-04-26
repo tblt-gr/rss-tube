@@ -48,8 +48,10 @@ export default function App() {
 
   useEffect(() => {
     if (isMobile) {
-      sidebarOpenBeforeMobile.current = sidebarOpen
-      setSidebarOpen(false)
+      setSidebarOpen((prev) => {
+        sidebarOpenBeforeMobile.current = prev
+        return false
+      })
     } else {
       setSidebarOpen(sidebarOpenBeforeMobile.current)
     }
@@ -71,7 +73,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Header onMenuToggle={toggleSidebar} isMobile={isMobile} />
+        <Header onMenuToggle={toggleSidebar} />
         <Sidebar
           isOpen={sidebarOpen}
           isOverlay={sidebarIsOverlay}
