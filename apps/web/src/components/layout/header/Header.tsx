@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
 import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
 import { Icon } from '../../ui/icon/Icon'
-import { ThemeToggle } from '../../ui/theme-toggle/ThemeToggle'
 import styles from './Header.module.css'
 
 interface HeaderProps {
@@ -92,7 +91,6 @@ export function Header({ onMenuToggle }: HeaderProps) {
         </form>
 
         <div className={styles.rightGroup}>
-          <ThemeToggle />
           <button
             className={styles.iconButton}
             title={t('header.settingsButton')}

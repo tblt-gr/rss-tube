@@ -12,42 +12,19 @@ describe('resolveInitialTheme', () => {
     vi.unstubAllGlobals()
   })
 
-  it('returns dark when localStorage is empty and dark media query matches', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query === '(prefers-color-scheme: dark)',
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }))
-
+  it('returns dark by default when localStorage is empty', async () => {
     const { resolveInitialTheme } = await import('./theme-store')
     expect(resolveInitialTheme()).toBe('dark')
   })
 
   it('returns light when localStorage has light', async () => {
     localStorage.setItem(THEME_KEY, 'light')
-
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: false,
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }))
-
     const { resolveInitialTheme } = await import('./theme-store')
     expect(resolveInitialTheme()).toBe('light')
   })
 
   it('returns dark when localStorage has an invalid value', async () => {
     localStorage.setItem(THEME_KEY, 'system')
-
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: false,
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }))
-
     const { resolveInitialTheme } = await import('./theme-store')
     expect(resolveInitialTheme()).toBe('dark')
   })

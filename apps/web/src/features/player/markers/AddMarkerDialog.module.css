@@ -31,7 +31,7 @@
 
 .textarea {
   width: 100%;
-  background: #121212;
+  background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   padding: 9px;

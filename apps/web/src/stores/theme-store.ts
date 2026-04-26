@@ -8,7 +8,6 @@ export function resolveInitialTheme(): Theme {
   try {
     const stored = localStorage.getItem(THEME_KEY)
     if (stored === 'light' || stored === 'dark') return stored
-    if (window.matchMedia('(prefers-color-scheme: light)').matches) return 'light'
   } catch {}
   return 'dark'
 }

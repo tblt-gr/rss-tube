@@ -161,7 +161,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-primary);
+  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -182,7 +182,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-primary);
+  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -215,7 +215,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-primary);
+  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
