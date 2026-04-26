@@ -128,6 +128,8 @@
   cursor: pointer;
   z-index: 1001;
   animation: fadeIn 0.2s ease-in;
+  border: none;
+  font-family: inherit;
 }
 
 @keyframes fadeIn {
