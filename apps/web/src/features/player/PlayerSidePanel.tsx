@@ -17,6 +17,7 @@ interface PlayerSidePanelProps {
   onDeleteMarker: (markerId: number) => void
   onWatchLater: (video: Video) => void
   onSaveToPlaylist: (video: Video) => void
+  isMobile?: boolean
 }
 
 export function PlayerSidePanel({
@@ -27,12 +28,13 @@ export function PlayerSidePanel({
   onDeleteMarker,
   onWatchLater,
   onSaveToPlaylist,
+  isMobile,
 }: PlayerSidePanelProps) {
   return (
     <>
-      <QueuePanel onWatchLater={onWatchLater} onSaveToPlaylist={onSaveToPlaylist} />
-      <ChaptersPanel chapters={chapters} onChapterClick={onChapterClick} />
-      <MarkersPanel markers={markers} onMarkerClick={onMarkerClick} onDeleteMarker={onDeleteMarker} />
+      <QueuePanel onWatchLater={onWatchLater} onSaveToPlaylist={onSaveToPlaylist} defaultExpanded={!isMobile} />
+      <ChaptersPanel chapters={chapters} onChapterClick={onChapterClick} defaultExpanded={!isMobile} />
+      <MarkersPanel markers={markers} onMarkerClick={onMarkerClick} onDeleteMarker={onDeleteMarker} defaultExpanded={!isMobile} />
     </>
   )
 }

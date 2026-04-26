@@ -11,15 +11,16 @@ interface Chapter {
 interface ChaptersPanelProps {
   chapters: Chapter[]
   onChapterClick: (seconds: number) => void
+  defaultExpanded?: boolean
 }
 
-export function ChaptersPanel({ chapters, onChapterClick }: ChaptersPanelProps) {
+export function ChaptersPanel({ chapters, onChapterClick, defaultExpanded }: ChaptersPanelProps) {
   const { t } = useTranslation()
 
   if (chapters.length === 0) return null
 
   return (
-    <CollapsibleSection title={t('player.chapters')}>
+    <CollapsibleSection title={t('player.chapters')} defaultExpanded={defaultExpanded}>
       <ul role="list" className={styles.list}>
         {chapters.map((chapter) => (
           <li key={chapter.seconds} className={styles.item}>

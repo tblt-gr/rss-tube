@@ -9,15 +9,16 @@ interface MarkersPanelProps {
   markers: Marker[]
   onMarkerClick: (seconds: number) => void
   onDeleteMarker: (markerId: number) => void
+  defaultExpanded?: boolean
 }
 
-export function MarkersPanel({ markers, onMarkerClick, onDeleteMarker }: MarkersPanelProps) {
+export function MarkersPanel({ markers, onMarkerClick, onDeleteMarker, defaultExpanded }: MarkersPanelProps) {
   const { t } = useTranslation()
 
   if (markers.length === 0) return null
 
   return (
-    <CollapsibleSection title={t('player.markers')}>
+    <CollapsibleSection title={t('player.markers')} defaultExpanded={defaultExpanded}>
       <ul role="list" className={styles.list}>
         {markers.map((marker) => (
           <li key={marker.id} className={styles.item}>

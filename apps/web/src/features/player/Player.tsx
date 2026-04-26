@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
@@ -17,6 +18,7 @@ import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/ui/icon/Icon'
 import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed'
 import { VideoDescription } from './video-description/VideoDescription'
+import { CollapsibleSection } from './collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
 import { AddMarkerDialog } from './markers/AddMarkerDialog'
 import styles from './Player.module.css'
@@ -72,6 +74,8 @@ export function Player() {
       setGetCurrentTime: s.setGetCurrentTime,
     })),
   )
+
+  const isMobilePlayer = useMediaQuery('(max-width: 1015px)')
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
@@ -452,10 +456,13 @@ export function Player() {
             {currentVideo.viewCount != null && `${formatViewCount(currentVideo.viewCount, t)} · `}
             {formatRelativeDate(currentVideo.publishedAt, t)}
           </div>
-          <VideoDescription
-            description={currentVideo.description}
-            onTimecodeClick={handleTimecodeClick}
-          />
+          {isMobilePlayer ? (
+            <CollapsibleSection title={t('player.description')} defaultExpanded={false}>
+              <VideoDescription description={currentVideo.description} onTimecodeClick={handleTimecodeClick} />
+            </CollapsibleSection>
+          ) : (
+            <VideoDescription description={currentVideo.description} onTimecodeClick={handleTimecodeClick} />
+          )}
         </div>
       </div>
 
@@ -484,6 +491,7 @@ export function Player() {
           onDeleteMarker={handleDeleteMarker}
           onWatchLater={handleQueueWatchLater}
           onSaveToPlaylist={handleQueueSaveToPlaylist}
+          isMobile={isMobilePlayer}
         />
       </div>
 
