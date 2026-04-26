@@ -498,7 +498,7 @@
   }
 
   .container[data-state='fullscreen'] .videoSection {
-    max-width: calc(100% - 46px);
+    max-width: 100%;
   }
 
   .container[data-state='fullscreen'] .sideColumn {
