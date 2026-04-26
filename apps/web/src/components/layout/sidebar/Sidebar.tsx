@@ -2,8 +2,10 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
+import type { Category } from '@shared/schemas/category.schema'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
+import { useCategories } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
 import { SidebarSkeleton } from '../../skeleton/sidebar/SidebarSkeleton'
@@ -40,11 +42,16 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
   const { t } = useTranslation()
   const { data: channels = [], isLoading: isLoadingChannels, error: channelsError } = useChannels()
   const { data: playlists = [], isLoading: isLoadingPlaylists, error: playlistsError } = usePlaylists()
+  const { data: categories = [] } = useCategories()
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
   const location = useLocation()
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
+
+  const mutedCategoryIds = new Set(
+    categories.filter((c: Category) => c.muted).map((c: Category) => c.id)
+  )
 
   const navigateMiniPlayer = useCallback(
     (path: string) => {
@@ -181,10 +188,11 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
         {(isLoadingChannels || channelsError) && <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />}
         {!channelsError && visibleChannels.map((channel: Channel) => {
           const youtubeUrl = getChannelYoutubeUrl(channel.rssUrl)
+          const isMuted = channel.muted || (channel.categoryId !== null && mutedCategoryIds.has(channel.categoryId))
           return (
             <button
               key={channel.id}
-              className={styles.listItem}
+              className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
               onClick={() => {
                 if (youtubeUrl) {
                   window.open(youtubeUrl, '_blank', 'noopener,noreferrer')
