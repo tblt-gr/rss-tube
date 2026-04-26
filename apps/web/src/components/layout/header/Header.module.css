@@ -134,3 +134,9 @@
   from { opacity: 0; transform: translateX(-50%) translateY(10px); }
   to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
+
+@media (max-width: 800px) {
+  .searchContainer {
+    display: none;
+  }
+}

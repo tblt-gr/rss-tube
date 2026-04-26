@@ -45,6 +45,12 @@
   padding-top: var(--spacing-lg);
 }
 
+@media (max-width: 900px) {
+  .containerWithMenu {
+    margin-left: 8%;
+  }
+}
+
 @media (max-width: 800px) {
   .container,
   .containerWithMenu {

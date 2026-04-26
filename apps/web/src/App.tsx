@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
@@ -34,7 +35,9 @@ export default function App() {
   const playerState = usePlayerStore((s) => s.playerState)
   const isMinimizing = usePlayerStore((s) => s.isMinimizing)
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
+  const isMobile = useMediaQuery('(max-width: 900px)')
   const sidebarOpenBeforeFullscreen = useRef(true)
+  const sidebarOpenBeforeMobile = useRef(true)
 
   useEffect(() => {
     if (playerState === PLAYER_STATE.FULLSCREEN) {
@@ -42,6 +45,15 @@ export default function App() {
       setSidebarOpen(false)
     }
   }, [playerState])
+
+  useEffect(() => {
+    if (isMobile) {
+      sidebarOpenBeforeMobile.current = sidebarOpen
+      setSidebarOpen(false)
+    } else {
+      setSidebarOpen(sidebarOpenBeforeMobile.current)
+    }
+  }, [isMobile])
 
   useEffect(() => {
     if (!isMinimizing) return
@@ -59,7 +71,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Header onMenuToggle={toggleSidebar} />
+        <Header onMenuToggle={toggleSidebar} isMobile={isMobile} />
         <Sidebar
           isOpen={sidebarOpen}
           isOverlay={sidebarIsOverlay}
