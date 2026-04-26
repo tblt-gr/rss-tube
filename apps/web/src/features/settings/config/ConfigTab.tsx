@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
 import { useToastStore } from '@/stores/toast-store'
 import { type SupportedLanguage, saveLanguage } from '@/lib/i18n'
+import { useThemeStore } from '@/stores/theme-store'
+import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
 import styles from './ConfigTab.module.css'
 
 interface FormValues {
@@ -21,6 +23,7 @@ interface FormErrors {
 
 export function ConfigTab() {
   const { t, i18n } = useTranslation()
+  const theme = useThemeStore((s) => s.theme)
   const { data: settings } = useSettings()
   const { mutate: updateSettings, isPending } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
@@ -96,6 +99,15 @@ export function ConfigTab() {
 
   return (
     <div className={styles.container}>
+      <div className={styles.languageField}>
+        <label className={styles.label}>{t('themeToggle.label')}</label>
+        <div className={styles.themeRow}>
+          <ThemeToggle />
+          <span className={styles.label}>
+            {theme === 'dark' ? t('themeToggle.dark') : t('themeToggle.light')}
+          </span>
+        </div>
+      </div>
       <div className={styles.languageField}>
         <label className={styles.label} htmlFor="language-select">
           {t('configTab.languageLabel')}

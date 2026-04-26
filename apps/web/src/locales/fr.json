@@ -373,6 +373,12 @@
     "watchLaterName": "À regarder plus tard",
     "likesName": "J'aime"
   },
+  "themeToggle": {
+    "ariaLabel": "Changer le thème",
+    "label": "Thème",
+    "dark": "Sombre",
+    "light": "Clair"
+  },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
     "minutes_one": "il y a {{count}} min",

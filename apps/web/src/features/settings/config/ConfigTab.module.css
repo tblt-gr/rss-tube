@@ -12,6 +12,12 @@
   margin-bottom: 28px;
 }
 
+.themeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .select {
   width: 160px;
   padding: 9px 12px;

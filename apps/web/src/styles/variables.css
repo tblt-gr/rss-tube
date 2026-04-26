@@ -1,4 +1,6 @@
 :root {
+  color-scheme: dark;
+
   /* Colors — STYLE.md palette */
   --bg-primary: #0f0f0f;
   --bg-secondary: #202020;
@@ -53,4 +55,20 @@
   --player-mini-extended-height: 574px;
   --player-queue-width: 424px;
   --player-pop-in-duration: 366ms;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-primary: #f9f9f9;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f0f0f0;
+  --bg-elevated: #e8e8e8;
+  --border-color: #d0d0d0;
+  --border-light: #e0e0e0;
+  --text-primary: #0f0f0f;
+  --text-secondary: #606060;
+  --accent-blue: #065fd4;
+  --accent-red: #cc0000;
+  --hover-color: #e5e5e5;
+  --scrollbar-color: #aaaaaa;
 }
