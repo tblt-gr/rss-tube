@@ -75,6 +75,13 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Header onMenuToggle={toggleSidebar} />
+        {sidebarIsOverlay && (
+          <div
+            style={{ position: 'fixed', inset: 0, zIndex: 54 }}
+            onClick={closeSidebar}
+            aria-hidden="true"
+          />
+        )}
         <Sidebar
           isOpen={sidebarOpen}
           isOverlay={sidebarIsOverlay}

@@ -186,8 +186,10 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
               key={channel.id}
               className={styles.listItem}
               onClick={() => {
-                if (youtubeUrl) window.open(youtubeUrl, '_blank', 'noopener,noreferrer')
-                if (isOverlay) onClose?.()
+                if (youtubeUrl) {
+                  window.open(youtubeUrl, '_blank', 'noopener,noreferrer')
+                  if (isOverlay) onClose?.()
+                }
               }}
             >
               {channel.avatarUrl?.startsWith('https://') ? (
