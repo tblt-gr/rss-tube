@@ -3,6 +3,7 @@
   margin-left: calc(24px + var(--sidebar-width));
   margin-right: 24px;
   padding-top: calc(var(--header-height) + var(--spacing-xl));
+  padding-bottom: var(--spacing-xl);
 }
 
 .containerNoMenu {
@@ -10,6 +11,7 @@
   margin-left: 24px;
   margin-right: 24px;
   padding-top: calc(var(--header-height) + var(--spacing-xl));
+  padding-bottom: var(--spacing-xl);
 }
 
 .layout {
