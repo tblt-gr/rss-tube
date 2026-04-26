@@ -512,6 +512,10 @@
     overflow-y: visible;
   }
 
+  .container[data-state='fullscreen'] .videoInfo {
+    padding: 0;
+  }
+
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
     padding: 0 var(--spacing-xl) var(--spacing-xl) var(--spacing-xl);
