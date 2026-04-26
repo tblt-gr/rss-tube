@@ -18,12 +18,18 @@ vi.mock('@/api/playlists', () => ({
   usePlaylists: vi.fn(),
 }))
 
+vi.mock('@/api/categories', () => ({
+  useCategories: vi.fn(),
+}))
+
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
+import { useCategories } from '@/api/categories'
 import type { Playlist } from '@shared/schemas/playlist.schema.js'
 
 const mockUseChannels = vi.mocked(useChannels)
 const mockUsePlaylists = vi.mocked(usePlaylists)
+const mockUseCategories = vi.mocked(useCategories)
 
 function renderSidebar() {
   return render(
@@ -38,6 +44,7 @@ describe('Sidebar — error handling', () => {
     mockPush.mockReset()
     mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
     mockUsePlaylists.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof usePlaylists>)
+    mockUseCategories.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useCategories>)
   })
 
   it('shows skeleton when channels are loading', () => {
@@ -114,6 +121,7 @@ describe('Sidebar — playlist icons', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
+    mockUseCategories.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useCategories>)
   })
 
   it('renders watch-later icon for WATCH_LATER playlist', () => {
