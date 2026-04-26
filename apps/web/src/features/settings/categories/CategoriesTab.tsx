@@ -159,9 +159,6 @@ export function CategoriesTab() {
               <span className={styles.channelCount}>
                 {t('categoriesTab.channelCount', { count: category.channelCount })}
               </span>
-              {category.muted && (
-                <span className={styles.mutedBadge}>{t('categoriesTab.mutedBadge')}</span>
-              )}
               <span className={styles.actions}>
                 <button
                   type="button"

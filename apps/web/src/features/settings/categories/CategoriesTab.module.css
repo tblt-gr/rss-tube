@@ -91,13 +91,6 @@
   white-space: nowrap;
 }
 
-.mutedBadge {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  padding: 2px 8px;
-  border-radius: var(--border-radius-md);
-  background: var(--bg-elevated);
-}
 
 .actions {
   display: flex;

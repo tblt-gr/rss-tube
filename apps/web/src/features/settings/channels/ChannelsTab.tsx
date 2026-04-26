@@ -75,9 +75,6 @@ export function ChannelsTab() {
             </span>
             <span className={styles.name}>
               {channel.name}
-              {channel.muted && (
-                <span className={styles.mutedBadge}>{t('channelsTab.mutedBadge')}</span>
-              )}
             </span>
             <span className={styles.actions}>
               <button
