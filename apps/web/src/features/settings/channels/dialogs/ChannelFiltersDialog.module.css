@@ -16,6 +16,7 @@
   width: min(600px, 90vw);
   max-height: 80vh;
   overflow-y: auto;
+  overflow-x: hidden;
   margin: auto;
 }
 
@@ -141,11 +142,13 @@ button.filterActionButton.deleteFilterButton:hover {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-sm);
+  min-width: 0;
 }
 
 .filterFormRow {
   display: flex;
   gap: var(--spacing-sm);
+  flex-wrap: wrap;
 }
 
 .filterFormField {
@@ -175,10 +178,12 @@ button.filterActionButton.deleteFilterButton:hover {
 .addExpressionRow {
   display: flex;
   gap: var(--spacing-xs);
+  min-width: 0;
 }
 
 .expressionInput {
   flex: 1;
+  min-width: 0;
   padding: 8px 10px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
