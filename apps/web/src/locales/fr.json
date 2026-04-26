@@ -33,8 +33,7 @@
     "addPlaylist": "Ajouter une playlist",
     "addChannel": "Ajouter une chaîne",
     "channelsLoadError": "Impossible de charger les abonnements.",
-    "playlistsLoadError": "Impossible de charger les playlists.",
-    "mutedBadge": "Désactivée"
+    "playlistsLoadError": "Impossible de charger les playlists."
   },
   "feed": {
     "loadError": "Impossible de charger le feed.",
