@@ -201,6 +201,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
                 <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
               )}
               <span className={styles.itemName}>{channel.name}</span>
+              {channel.muted && <span className={styles.mutedBadge}>{t('sidebar.mutedBadge')}</span>}
             </button>
           )
         })}
