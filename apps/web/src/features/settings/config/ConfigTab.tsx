@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
 import { useToastStore } from '@/stores/toast-store'
 import { type SupportedLanguage, saveLanguage } from '@/lib/i18n'
+import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
 import styles from './ConfigTab.module.css'
 
 interface FormValues {
@@ -25,7 +26,6 @@ export function ConfigTab() {
   const { mutate: updateSettings, isPending } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
 
-  // Default values mirror DEFAULT_SETTINGS in settings.service.ts and the Prisma schema defaults
   const [form, setForm] = useState<FormValues>({
     refreshIntervalMinutes: '15',
     feedPeriodDays: '30',
@@ -96,6 +96,10 @@ export function ConfigTab() {
 
   return (
     <div className={styles.container}>
+      <div className={styles.themeField}>
+        <label className={styles.label}>{t('themeToggle.label')}</label>
+        <ThemeToggle />
+      </div>
       <div className={styles.languageField}>
         <label className={styles.label} htmlFor="language-select">
           {t('configTab.languageLabel')}

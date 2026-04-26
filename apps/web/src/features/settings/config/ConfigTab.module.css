@@ -12,6 +12,15 @@
   margin-bottom: 28px;
 }
 
+.themeField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 28px;
+}
+
 .select {
   width: 160px;
   padding: 9px 12px;

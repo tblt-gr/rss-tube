@@ -373,6 +373,13 @@
     "watchLaterName": "À regarder plus tard",
     "likesName": "J'aime"
   },
+  "themeToggle": {
+    "label": "Thème",
+    "dark": "Sombre",
+    "light": "Clair",
+    "switchToLight": "Passer en mode clair",
+    "switchToDark": "Passer en mode sombre"
+  },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
     "minutes_one": "il y a {{count}} min",

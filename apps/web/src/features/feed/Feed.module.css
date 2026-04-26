@@ -28,7 +28,7 @@
 }
 
 .chip {
-  background: #272727;
+  background: var(--bg-elevated);
   height: 32px;
   line-height: 32px;
   border-radius: 8px;
@@ -49,12 +49,12 @@
 
 .chipActive {
   background: var(--text-primary);
-  color: #030303;
+  color: var(--bg-primary);
 }
 
 .chipActive:hover,
 .chipActive:active {
-  color: #030303;
+  color: var(--bg-primary);
 }
 
 .chipMuted {
