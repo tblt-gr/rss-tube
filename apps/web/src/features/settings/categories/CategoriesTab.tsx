@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Category } from '@shared/schemas/category.schema'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
+import { Icon } from '@/components/ui/icon/Icon'
 import { CreateCategoryDialog } from './dialogs/CreateCategoryDialog'
 import { RenameCategoryDialog } from './dialogs/RenameCategoryDialog'
 import { DeleteCategoryDialog } from './dialogs/DeleteCategoryDialog'
@@ -172,7 +173,7 @@ export function CategoriesTab() {
                       : t('categoriesTab.muteButton')
                   }
                 >
-                  {category.muted ? t('categoriesTab.unmuteButton') : t('categoriesTab.muteButton')}
+                  <Icon name={category.muted ? 'notifications-off' : 'notifications'} aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -180,7 +181,7 @@ export function CategoriesTab() {
                   onClick={() => openDialog('manageChannels', category)}
                   aria-label={t('categoriesTab.manageChannelsButton')}
                 >
-                  {t('categoriesTab.manageChannelsButton')}
+                  <Icon name="tune" aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -188,7 +189,7 @@ export function CategoriesTab() {
                   onClick={() => openDialog('rename', category)}
                   aria-label={t('categoriesTab.renameButton')}
                 >
-                  {t('categoriesTab.renameButton')}
+                  <Icon name="edit" aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -196,7 +197,7 @@ export function CategoriesTab() {
                   onClick={() => openDialog('delete', category)}
                   aria-label={t('categoriesTab.deleteButton')}
                 >
-                  {t('categoriesTab.deleteButton')}
+                  <Icon name="delete" aria-hidden />
                 </button>
               </span>
             </li>

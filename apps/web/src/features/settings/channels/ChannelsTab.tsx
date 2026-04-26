@@ -4,6 +4,7 @@ import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
+import { Icon } from '@/components/ui/icon/Icon'
 import { EditChannelDialog } from './dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
@@ -89,7 +90,7 @@ export function ChannelsTab() {
                     : t('channelsTab.muteButton')
                 }
               >
-                {channel.muted ? t('channelsTab.unmuteButton') : t('channelsTab.muteButton')}
+                <Icon name={channel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
               </button>
               <button
                 type="button"
@@ -97,7 +98,7 @@ export function ChannelsTab() {
                 onClick={() => setFiltersChannelId(channel.id)}
                 aria-label={t('channelsTab.filtersButton')}
               >
-                {t('channelsTab.filtersButton')}
+                <Icon name="tune" aria-hidden />
               </button>
               <button
                 type="button"
@@ -105,7 +106,7 @@ export function ChannelsTab() {
                 onClick={() => setEditingChannel(channel)}
                 aria-label={t('channelsTab.editButton')}
               >
-                {t('channelsTab.editButton')}
+                <Icon name="edit" aria-hidden />
               </button>
               <button
                 type="button"
@@ -113,7 +114,7 @@ export function ChannelsTab() {
                 onClick={() => setDeletingChannel(channel)}
                 aria-label={t('channelsTab.deleteButton')}
               >
-                {t('channelsTab.deleteButton')}
+                <Icon name="delete" aria-hidden />
               </button>
             </span>
           </li>
