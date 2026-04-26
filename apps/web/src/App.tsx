@@ -69,6 +69,7 @@ export default function App() {
 
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])
   const openAddPlaylist = useCallback(() => setShowAddPlaylist(true), [])
+  const closeSidebar = useCallback(() => setSidebarOpen(false), [])
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -79,7 +80,7 @@ export default function App() {
           isOverlay={sidebarIsOverlay}
           onAddChannel={openAddChannel}
           onAddPlaylist={openAddPlaylist}
-          onClose={() => setSidebarOpen(false)}
+          onClose={closeSidebar}
         />
         <Routes>
           <Route path="/" element={<Feed sidebarOpen={sidebarOpen} />} />
