@@ -489,6 +489,17 @@
 }
 
 /* =========================================================
+   Touch devices — always show player control buttons
+   ========================================================= */
+@media (hover: none) {
+  .expandButton,
+  .closeButton,
+  .minimizeButton {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */
 @media (max-width: 1015px) {
