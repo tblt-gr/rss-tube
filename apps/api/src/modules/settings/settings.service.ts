@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS = {
   videosPerPage: 30,
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
+  autoDeleteEnabled: false,
 }
 
 @Injectable()
@@ -65,6 +66,7 @@ export class SettingsService {
     videosPerPage: number
     defaultPlaybackSpeed: number
     hideNoDescriptionGlobal: boolean
+    autoDeleteEnabled: boolean
   }): Settings {
     return {
       refreshIntervalMinutes: settings.refreshIntervalMinutes,
@@ -75,6 +77,7 @@ export class SettingsService {
       videosPerPage: settings.videosPerPage,
       defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
       hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
+      autoDeleteEnabled: settings.autoDeleteEnabled,
     }
   }
 }

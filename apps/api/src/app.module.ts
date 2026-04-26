@@ -13,6 +13,7 @@ import { MarkersModule } from './modules/markers/markers.module.js'
 import { PlaylistsModule } from './modules/playlists/playlists.module.js'
 import { SettingsModule } from './modules/settings/settings.module.js'
 import { VideosModule } from './modules/videos/videos.module.js'
+import { CleanupModule } from './modules/cleanup/cleanup.module.js'
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { VideosModule } from './modules/videos/videos.module.js'
     PlaylistsModule,
     SettingsModule,
     VideosModule,
+    CleanupModule,
   ],
   controllers: [HealthController],
 })

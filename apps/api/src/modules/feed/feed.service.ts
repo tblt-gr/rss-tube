@@ -114,6 +114,10 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  isRefreshInProgress(): boolean {
+    return this.refreshInProgress
+  }
+
   updateSchedule(intervalMinutes: number): void {
     try {
       this.scheduler.deleteInterval('rss-refresh')
