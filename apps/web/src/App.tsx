@@ -63,7 +63,7 @@ export default function App() {
     requestAnimationFrame(() => completeMinimize())
   }, [isMinimizing, completeMinimize])
 
-  const sidebarIsOverlay = playerState === PLAYER_STATE.FULLSCREEN && sidebarOpen
+  const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
 

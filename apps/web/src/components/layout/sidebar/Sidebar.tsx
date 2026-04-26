@@ -158,7 +158,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
           </span>
         </button>
       )}
-      <button className={styles.listItem} onClick={onAddPlaylist}>
+      <button className={styles.listItem} onClick={() => { onAddPlaylist(); if (isOverlay) onClose?.() }}>
         <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
           <Icon name="add-circle" aria-hidden />
         </span>
@@ -185,11 +185,10 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
             <button
               key={channel.id}
               className={styles.listItem}
-              onClick={
-                youtubeUrl
-                  ? () => window.open(youtubeUrl, '_blank', 'noopener,noreferrer')
-                  : undefined
-              }
+              onClick={() => {
+                if (youtubeUrl) window.open(youtubeUrl, '_blank', 'noopener,noreferrer')
+                if (isOverlay) onClose?.()
+              }}
             >
               {channel.avatarUrl?.startsWith('https://') ? (
                 <img
@@ -218,7 +217,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
           </span>
         </button>
       )}
-      <button className={styles.listItem} onClick={onAddChannel}>
+      <button className={styles.listItem} onClick={() => { onAddChannel(); if (isOverlay) onClose?.() }}>
         <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
           <Icon name="add-circle" aria-hidden />
         </span>
