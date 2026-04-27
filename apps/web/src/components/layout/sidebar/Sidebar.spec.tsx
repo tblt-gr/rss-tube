@@ -31,10 +31,10 @@ const mockUseChannels = vi.mocked(useChannels)
 const mockUsePlaylists = vi.mocked(usePlaylists)
 const mockUseCategories = vi.mocked(useCategories)
 
-function renderSidebar() {
+function renderSidebar(activeCategoryId: number | null = null) {
   return render(
     <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Sidebar isOpen onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
+      <Sidebar isOpen activeCategoryId={activeCategoryId} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
     </MemoryRouter>,
   )
 }
@@ -160,5 +160,34 @@ describe('Sidebar — playlist icons', () => {
 
     const { container } = renderSidebar()
     expect(container.querySelector('[data-icon="playlist"]')).toBeTruthy()
+  })
+})
+
+describe('Sidebar — channel filtering by category', () => {
+  const channels = [
+    { id: 1, name: 'Tech Channel', rssUrl: '', avatarUrl: null, muted: false, categoryId: 10 },
+    { id: 2, name: 'Music Channel', rssUrl: '', avatarUrl: null, muted: false, categoryId: 20 },
+    { id: 3, name: 'No Category', rssUrl: '', avatarUrl: null, muted: false, categoryId: null },
+  ]
+
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockUsePlaylists.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof usePlaylists>)
+    mockUseCategories.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useCategories>)
+    mockUseChannels.mockReturnValue({ data: channels, isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
+  })
+
+  it('shows all channels when activeCategoryId is null', () => {
+    const { getByText } = renderSidebar(null)
+    expect(getByText('Tech Channel')).toBeTruthy()
+    expect(getByText('Music Channel')).toBeTruthy()
+    expect(getByText('No Category')).toBeTruthy()
+  })
+
+  it('shows only channels with matching categoryId when activeCategoryId is set', () => {
+    const { getByText, queryByText } = renderSidebar(10)
+    expect(getByText('Tech Channel')).toBeTruthy()
+    expect(queryByText('Music Channel')).toBeNull()
+    expect(queryByText('No Category')).toBeNull()
   })
 })

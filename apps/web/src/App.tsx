@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
@@ -28,16 +28,18 @@ const queryClient = new QueryClient({
   },
 })
 
-export default function App() {
+function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
   const [showAddPlaylist, setShowAddPlaylist] = useState(false)
+  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
   const playerState = usePlayerStore((s) => s.playerState)
   const isMinimizing = usePlayerStore((s) => s.isMinimizing)
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
   const isMobile = useMediaQuery('(max-width: 900px)')
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
+  const location = useLocation()
 
   useEffect(() => {
     if (playerState === PLAYER_STATE.FULLSCREEN) {
@@ -63,48 +65,69 @@ export default function App() {
     requestAnimationFrame(() => completeMinimize())
   }, [isMinimizing, completeMinimize])
 
+  useEffect(() => {
+    if (location.pathname !== '/') setActiveCategoryId(null)
+  }, [location.pathname])
+
   const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
-
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])
   const openAddPlaylist = useCallback(() => setShowAddPlaylist(true), [])
   const closeSidebar = useCallback(() => setSidebarOpen(false), [])
 
   return (
+    <>
+      <Header onMenuToggle={toggleSidebar} />
+      {sidebarIsOverlay && (
+        <div
+          style={{ position: 'fixed', inset: 0, zIndex: 54 }}
+          onClick={closeSidebar}
+          aria-hidden="true"
+        />
+      )}
+      <Sidebar
+        isOpen={sidebarOpen}
+        isOverlay={sidebarIsOverlay}
+        activeCategoryId={activeCategoryId}
+        onAddChannel={openAddChannel}
+        onAddPlaylist={openAddPlaylist}
+        onClose={closeSidebar}
+      />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Feed
+              sidebarOpen={sidebarOpen}
+              activeCategoryId={activeCategoryId}
+              onCategoryChange={setActiveCategoryId}
+            />
+          }
+        />
+        <Route
+          path="/playlists/:slug"
+          element={<PlaylistView sidebarOpen={sidebarOpen} />}
+        />
+        <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>
+          <Route index element={<Navigate to="channels" replace />} />
+          <Route path="channels" element={<ChannelsTab />} />
+          <Route path="categories" element={<CategoriesTab />} />
+          <Route path="configurations" element={<ConfigTab />} />
+          <Route path="filters" element={<GlobalFiltersTab />} />
+        </Route>
+      </Routes>
+      {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
+      {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
+    </>
+  )
+}
+
+export default function App() {
+  return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Header onMenuToggle={toggleSidebar} />
-        {sidebarIsOverlay && (
-          <div
-            style={{ position: 'fixed', inset: 0, zIndex: 54 }}
-            onClick={closeSidebar}
-            aria-hidden="true"
-          />
-        )}
-        <Sidebar
-          isOpen={sidebarOpen}
-          isOverlay={sidebarIsOverlay}
-          onAddChannel={openAddChannel}
-          onAddPlaylist={openAddPlaylist}
-          onClose={closeSidebar}
-        />
-        <Routes>
-          <Route path="/" element={<Feed sidebarOpen={sidebarOpen} />} />
-          <Route
-            path="/playlists/:slug"
-            element={<PlaylistView sidebarOpen={sidebarOpen} />}
-          />
-          <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>
-            <Route index element={<Navigate to="channels" replace />} />
-            <Route path="channels" element={<ChannelsTab />} />
-            <Route path="categories" element={<CategoriesTab />} />
-            <Route path="configurations" element={<ConfigTab />} />
-            <Route path="filters" element={<GlobalFiltersTab />} />
-          </Route>
-        </Routes>
-        {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
-        {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
+        <AppLayout />
       </BrowserRouter>
       <Player />
       <ToastContainer />
