@@ -40,8 +40,7 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 - **Channel subscriptions** via public RSS — no Google account
 - **Categories** with reorder and mute
 - **Filters**: whitelist/blacklist on title/description, per-channel and global
-- **Shorts & live** toggle per channel
-- **Playlists & Watch Later** with thumbnails and ordering
+- **Playlists, Watch Later and Liked Videos** with thumbnails and ordering
 - **Integrated player**: saved position, playback speed, markers
 - **Real-time** WebSocket updates on refresh
 - **Bearer-token** authentication on all API routes
