@@ -31,10 +31,10 @@ const mockUseChannels = vi.mocked(useChannels)
 const mockUsePlaylists = vi.mocked(usePlaylists)
 const mockUseCategories = vi.mocked(useCategories)
 
-function renderSidebar() {
+function renderSidebar(activeCategoryId: number | null = null) {
   return render(
     <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Sidebar isOpen activeCategoryId={null} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
+      <Sidebar isOpen activeCategoryId={activeCategoryId} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
     </MemoryRouter>,
   )
 }
@@ -178,22 +178,14 @@ describe('Sidebar — channel filtering by category', () => {
   })
 
   it('shows all channels when activeCategoryId is null', () => {
-    const { getByText } = render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Sidebar isOpen activeCategoryId={null} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
-      </MemoryRouter>,
-    )
+    const { getByText } = renderSidebar(null)
     expect(getByText('Tech Channel')).toBeTruthy()
     expect(getByText('Music Channel')).toBeTruthy()
     expect(getByText('No Category')).toBeTruthy()
   })
 
   it('shows only channels with matching categoryId when activeCategoryId is set', () => {
-    const { getByText, queryByText } = render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <Sidebar isOpen activeCategoryId={10} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
-      </MemoryRouter>,
-    )
+    const { getByText, queryByText } = renderSidebar(10)
     expect(getByText('Tech Channel')).toBeTruthy()
     expect(queryByText('Music Channel')).toBeNull()
     expect(queryByText('No Category')).toBeNull()
