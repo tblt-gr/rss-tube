@@ -74,6 +74,10 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
   }, [playlistsError, push, t])
 
   const [showAllChannels, setShowAllChannels] = useState(false)
+
+  useEffect(() => {
+    setShowAllChannels(false)
+  }, [activeCategoryId])
   const [showAllPlaylists, setShowAllPlaylists] = useState(false)
 
   const filteredChannels =
