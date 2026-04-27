@@ -26,12 +26,13 @@ interface MenuState {
 
 interface FeedProps {
   sidebarOpen?: boolean
+  activeCategoryId: number | null
+  onCategoryChange: (id: number | null) => void
 }
 
-export function Feed({ sidebarOpen = true }: FeedProps) {
+export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
-  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const play = usePlayerStore((s) => s.play)
@@ -143,7 +144,7 @@ export function Feed({ sidebarOpen = true }: FeedProps) {
   )
 
   const handleCategoryChange = (id: number | null) => {
-    setActiveCategoryId(id)
+    onCategoryChange(id)
     setPage(1)
   }
 

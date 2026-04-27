@@ -36,8 +36,8 @@ import { useFeedVideos } from '@/api/feed'
 
 const mockUseFeedVideos = vi.mocked(useFeedVideos)
 
-function renderFeed() {
-  return render(<Feed />)
+function renderFeed(props: { activeCategoryId?: number | null; onCategoryChange?: (id: number | null) => void } = {}) {
+  return render(<Feed activeCategoryId={props.activeCategoryId ?? null} onCategoryChange={props.onCategoryChange ?? vi.fn()} />)
 }
 
 describe('Feed — error handling', () => {
