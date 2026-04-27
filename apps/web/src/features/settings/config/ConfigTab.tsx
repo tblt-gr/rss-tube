@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
-import { useExportSettings, useImportSettings, useExportAll, useImportAll } from '@/api/data'
+import { exportSettings, exportAll, useImportSettings, useImportAll } from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
 import { type SupportedLanguage, saveLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
@@ -33,10 +33,10 @@ export function ConfigTab() {
   const { mutate: updateSettings, isPending } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
 
-  const { mutate: exportSettings } = useExportSettings()
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
-  const { mutate: exportAll } = useExportAll()
   const { mutate: importAll, isPending: isImportingAll } = useImportAll()
+  const [isExportingSettings, setIsExportingSettings] = useState(false)
+  const [isExportingAll, setIsExportingAll] = useState(false)
 
   const importSettingsInputRef = useRef<HTMLInputElement>(null)
   const importAllInputRef = useRef<HTMLInputElement>(null)
@@ -131,23 +131,31 @@ export function ConfigTab() {
     URL.revokeObjectURL(url)
   }
 
-  function handleExportSettings() {
-    exportSettings(undefined, {
-      onSuccess: (data) => {
-        downloadJson(data, 'rsstube-settings.json')
-        push(t('configTab.exportSuccess'))
-      },
-    })
+  async function handleExportSettings() {
+    setIsExportingSettings(true)
+    try {
+      const data = await exportSettings()
+      downloadJson(data, 'rsstube-settings.json')
+      push(t('configTab.exportSuccess'))
+    } catch {
+      push(t('configTab.importError'), 'error')
+    } finally {
+      setIsExportingSettings(false)
+    }
   }
 
-  function handleExportAll() {
-    exportAll(undefined, {
-      onSuccess: (data) => {
-        const date = new Date().toISOString().slice(0, 10)
-        downloadJson(data, `rsstube-export-${date}.json`)
-        push(t('configTab.exportSuccess'))
-      },
-    })
+  async function handleExportAll() {
+    setIsExportingAll(true)
+    try {
+      const data = await exportAll()
+      const date = new Date().toISOString().slice(0, 10)
+      downloadJson(data, `rsstube-export-${date}.json`)
+      push(t('configTab.exportSuccess'))
+    } catch {
+      push(t('configTab.importError'), 'error')
+    } finally {
+      setIsExportingAll(false)
+    }
   }
 
   function handleImportSettingsFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -413,7 +421,7 @@ export function ConfigTab() {
           {t('configTab.sectionData')}
         </h2>
         <div className={styles.dataGrid}>
-          <button type="button" className={styles.dataButton} onClick={handleExportSettings}>
+          <button type="button" className={styles.dataButton} onClick={handleExportSettings} disabled={isExportingSettings}>
             {t('configTab.exportSettingsButton')}
           </button>
           <button
@@ -424,7 +432,7 @@ export function ConfigTab() {
           >
             {t('configTab.importSettingsButton')}
           </button>
-          <button type="button" className={styles.dataButton} onClick={handleExportAll}>
+          <button type="button" className={styles.dataButton} onClick={handleExportAll} disabled={isExportingAll}>
             {t('configTab.exportAllButton')}
           </button>
           <div>

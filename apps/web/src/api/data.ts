@@ -4,10 +4,8 @@ import type { AppDump } from '@shared/schemas/data.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 
-export function useExportSettings() {
-  return useMutation({
-    mutationFn: () => api.get<Settings>('/data/export-settings'),
-  })
+export async function exportSettings(): Promise<Settings> {
+  return api.get<Settings>('/data/export-settings')
 }
 
 export function useImportSettings() {
@@ -21,10 +19,8 @@ export function useImportSettings() {
   })
 }
 
-export function useExportAll() {
-  return useMutation({
-    mutationFn: () => api.get<AppDump>('/data/export-all'),
-  })
+export async function exportAll(): Promise<AppDump> {
+  return api.get<AppDump>('/data/export-all')
 }
 
 export function useImportAll() {
