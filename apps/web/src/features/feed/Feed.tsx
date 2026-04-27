@@ -143,10 +143,13 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
   )
 
-  const handleCategoryChange = (id: number | null) => {
-    onCategoryChange(id)
-    setPage(1)
-  }
+  const handleCategoryChange = useCallback(
+    (id: number | null) => {
+      onCategoryChange(id)
+      setPage(1)
+    },
+    [onCategoryChange],
+  )
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
