@@ -58,6 +58,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     push(t('feed.loadError'), 'error')
   }, [error, push, t])
 
+  useEffect(() => {
+    setPage(1)
+  }, [activeCategoryId])
+
   const handlePlay = useCallback(
     (video: Video) => play(video),
     [play],
