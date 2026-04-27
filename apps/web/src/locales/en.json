@@ -305,7 +305,21 @@
     "autoDeleteHint": "Videos in playlists or with markers are preserved. Deletion is permanent.",
     "languageLabel": "Language",
     "languageOption_fr": "Français",
-    "languageOption_en": "English"
+    "languageOption_en": "English",
+    "sectionFeed": "Feed",
+    "sectionInterface": "Interface",
+    "sectionData": "Data",
+    "hideWatchedLabel": "Hide watched videos",
+    "hideShortsLabel": "Hide short videos",
+    "hideLiveLabel": "Hide live streams",
+    "exportSettingsButton": "Export settings",
+    "importSettingsButton": "Import settings",
+    "exportAllButton": "Export all data",
+    "importAllButton": "Import all data",
+    "importAllWarning": "Import will replace your existing subscriptions, categories and filters.",
+    "importSuccess": "Import successful",
+    "importError": "Invalid file or import failed",
+    "exportSuccess": "Export downloaded"
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
