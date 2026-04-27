@@ -85,6 +85,7 @@ export default function App() {
         <Sidebar
           isOpen={sidebarOpen}
           isOverlay={sidebarIsOverlay}
+          activeCategoryId={null}
           onAddChannel={openAddChannel}
           onAddPlaylist={openAddPlaylist}
           onClose={closeSidebar}
