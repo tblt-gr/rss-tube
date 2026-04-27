@@ -33,12 +33,13 @@ const LIST_ITEM_HEIGHT = 40
 interface SidebarProps {
   isOpen: boolean
   isOverlay?: boolean
+  activeCategoryId: number | null
   onAddChannel: () => void
   onAddPlaylist: () => void
   onClose?: () => void
 }
 
-export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist, onClose }: SidebarProps) {
+export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChannel, onAddPlaylist, onClose }: SidebarProps) {
   const { t } = useTranslation()
   const { data: channels = [], isLoading: isLoadingChannels, error: channelsError } = useChannels()
   const { data: playlists = [], isLoading: isLoadingPlaylists, error: playlistsError } = usePlaylists()
@@ -75,9 +76,14 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
   const [showAllChannels, setShowAllChannels] = useState(false)
   const [showAllPlaylists, setShowAllPlaylists] = useState(false)
 
+  const filteredChannels =
+    activeCategoryId !== null
+      ? channels.filter((c: Channel) => c.categoryId === activeCategoryId)
+      : channels
+
   const visibleChannels = showAllChannels
-    ? channels
-    : channels.slice(0, INITIAL_VISIBLE_CHANNELS)
+    ? filteredChannels
+    : filteredChannels.slice(0, INITIAL_VISIBLE_CHANNELS)
 
   const sortedPlaylists = [...playlists].sort((a, b) => {
     const orderDiff = PLAYLIST_TYPE_ORDER[a.type] - PLAYLIST_TYPE_ORDER[b.type]
@@ -89,7 +95,7 @@ export function Sidebar({ isOpen, isOverlay = false, onAddChannel, onAddPlaylist
     ? sortedPlaylists
     : sortedPlaylists.slice(0, INITIAL_VISIBLE_PLAYLISTS)
 
-  const hasMoreChannels = channels.length > INITIAL_VISIBLE_CHANNELS
+  const hasMoreChannels = filteredChannels.length > INITIAL_VISIBLE_CHANNELS
   const hasMorePlaylists = sortedPlaylists.length > INITIAL_VISIBLE_PLAYLISTS
 
   const isHome = location.pathname === '/'
