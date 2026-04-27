@@ -345,8 +345,8 @@
     "addedToQueue": "Added to queue",
     "removedFromQueue": "Removed from queue",
     "queueSavedToPlaylist": "Queue saved to {{name}}",
-    "liked": "Video added to Likes",
-    "unliked": "Video removed from Likes"
+    "liked": "Video added to Liked Videos",
+    "unliked": "Video removed from Liked Videos"
   },
   "errors": {
     "UNKNOWN": "An error occurred",
@@ -373,7 +373,7 @@
   },
   "playlist": {
     "watchLaterName": "Watch Later",
-    "likesName": "Likes"
+    "likesName": "Liked Videos"
   },
   "themeToggle": {
     "label": "Theme",

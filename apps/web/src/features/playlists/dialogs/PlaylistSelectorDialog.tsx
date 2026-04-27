@@ -9,6 +9,7 @@ import {
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { Icon } from '@/components/ui/icon/Icon'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
@@ -78,7 +79,7 @@ export function PlaylistSelectorDialog({
               next.delete(playlistSlug)
               return next
             })
-            if (playlist) push(t('toast.removedFromPlaylist', { name: playlist.name }))
+            if (playlist) push(t('toast.removedFromPlaylist', { name: getPlaylistDisplayName(playlist, t) }))
           },
           onError: (err) => {
             const code = extractErrorCode(err)
@@ -96,7 +97,7 @@ export function PlaylistSelectorDialog({
             setCheckedSlugs((prev) => new Set([...prev, playlistSlug]))
             if (playlist)
               push(
-                t('toast.addedToPlaylist', { name: playlist.name }),
+                t('toast.addedToPlaylist', { name: getPlaylistDisplayName(playlist, t) }),
                 'success',
                 videoThumbnailUrl,
               )
@@ -107,7 +108,7 @@ export function PlaylistSelectorDialog({
               setCheckedSlugs((prev) => new Set([...prev, playlistSlug]))
               if (playlist)
                 push(
-                  t('toast.alreadyInPlaylist', { name: playlist.name }),
+                  t('toast.alreadyInPlaylist', { name: getPlaylistDisplayName(playlist, t) }),
                   'success',
                   videoThumbnailUrl,
                 )
@@ -154,11 +155,11 @@ export function PlaylistSelectorDialog({
                   isChecked
                     ? t('playlistSelectorDialog.removeAriaLabel', {
                         title: videoTitle,
-                        name: playlist.name,
+                        name: getPlaylistDisplayName(playlist, t),
                       })
                     : t('playlistSelectorDialog.addAriaLabel', {
                         title: videoTitle,
-                        name: playlist.name,
+                        name: getPlaylistDisplayName(playlist, t),
                       })
                 }
                 aria-pressed={isChecked}
@@ -168,7 +169,7 @@ export function PlaylistSelectorDialog({
                 >
                   {isChecked && <Icon name="check" aria-hidden />}
                 </span>
-                <span className={styles.playlistName}>{playlist.name}</span>
+                <span className={styles.playlistName}>{getPlaylistDisplayName(playlist, t)}</span>
               </button>
             )
           })}
