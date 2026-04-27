@@ -344,8 +344,8 @@
     "addedToQueue": "Ajoutée à la file d'attente",
     "removedFromQueue": "Retirée de la file d'attente",
     "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}",
-    "liked": "Vidéo ajoutée aux J'aime",
-    "unliked": "Vidéo retirée des J'aime"
+    "liked": "Vidéo ajoutée aux Vidéos \"J'aime\"",
+    "unliked": "Vidéo retirée des Vidéos \"J'aime\""
   },
   "errors": {
     "UNKNOWN": "Une erreur est survenue",
@@ -372,7 +372,7 @@
   },
   "playlist": {
     "watchLaterName": "À regarder plus tard",
-    "likesName": "J'aime"
+    "likesName": "Vidéos \"J'aime\""
   },
   "themeToggle": {
     "label": "Thème",
