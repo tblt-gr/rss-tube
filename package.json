@@ -20,7 +20,14 @@
     "eslint": "^9.0.0"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["@prisma/engines", "esbuild", "prisma"]
+    "onlyBuiltDependencies": [
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ],
+    "overrides": {
+      "@fastify/middie": ">=9.3.2"
+    }
   },
   "engines": {
     "node": ">=22",
