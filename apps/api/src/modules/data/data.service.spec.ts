@@ -354,6 +354,36 @@ describe('DataService', () => {
       expect(prisma.playlistItem.deleteMany).not.toHaveBeenCalled()
     })
 
+    it('should call settingsService.update after the transaction when settings are present', async () => {
+      const settings = makeSettings()
+      const dump = makeDump({ settings })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.settings.upsert.mockResolvedValue({})
+      settingsService.update.mockResolvedValue(settings)
+
+      await service.importAll(dump)
+
+      expect(settingsService.update).toHaveBeenCalledWith(settings)
+    })
+
+    it('should not call settingsService.update when settings is empty', async () => {
+      const dump = makeDump({ settings: {} })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.settings.upsert.mockResolvedValue({})
+
+      await service.importAll(dump)
+
+      expect(settingsService.update).not.toHaveBeenCalled()
+    })
+
     it('should set categoryId to null when categoryName is null', async () => {
       const dump = makeDump({
         channels: [

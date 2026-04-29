@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type { AppDump } from '@shared/schemas/data.schema'
-import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 
@@ -11,11 +11,11 @@ export class DataService {
     private readonly settingsService: SettingsService,
   ) {}
 
-  async exportSettings(): Promise<Settings> {
+  async exportSettings() {
     return this.settingsService.findOne()
   }
 
-  async importSettings(dto: UpdateSettingsDto): Promise<Settings> {
+  async importSettings(dto: UpdateSettingsDto) {
     return this.settingsService.update(dto)
   }
 
@@ -137,5 +137,9 @@ export class DataService {
         update: { ...dump.settings },
       })
     })
+
+    if (Object.keys(dump.settings).length > 0) {
+      await this.settingsService.update(dump.settings)
+    }
   }
 }
