@@ -20,13 +20,19 @@ export class DataService {
   }
 
   async exportAll(): Promise<AppDump> {
-    const [categories, channels, globalFilters, playlists, settings] = await Promise.all([
+    const [categories, channels, globalFilters, playlists, videos, settings] = await Promise.all([
       this.prisma.category.findMany({ orderBy: { position: 'asc' } }),
-      this.prisma.channel.findMany({
-        include: { filters: true },
-      }),
+      this.prisma.channel.findMany({ include: { filters: true } }),
       this.prisma.globalFilter.findMany(),
-      this.prisma.playlist.findMany({ where: { type: 'DEFAULT' } }),
+      this.prisma.playlist.findMany({
+        include: {
+          items: {
+            include: { video: { select: { youtubeId: true } } },
+            orderBy: { position: 'asc' },
+          },
+        },
+      }),
+      this.prisma.video.findMany({ include: { markers: { orderBy: { position: 'asc' } } } }),
       this.settingsService.findOne(),
     ])
 
@@ -60,7 +66,36 @@ export class DataService {
       playlists: playlists.map((p) => ({
         name: p.name,
         slug: p.slug,
+        type: p.type,
+        items: p.items.map((item) => ({
+          videoYoutubeId: item.video.youtubeId,
+          position: item.position,
+        })),
       })),
+      videos: videos.map((v) => ({
+        youtubeId: v.youtubeId,
+        channelName: v.channelName,
+        channelAvatarUrl: v.channelAvatarUrl,
+        channelYoutubeUrl: v.channelYoutubeUrl,
+        title: v.title,
+        description: v.description ?? null,
+        thumbnailUrl: v.thumbnailUrl ?? null,
+        publishedAt: v.publishedAt.toISOString(),
+        duration: v.duration ?? null,
+        viewCount: v.viewCount ?? null,
+        isHidden: v.isHidden,
+        isShort: v.isShort,
+        isLive: v.isLive,
+        watchedAt: v.watchedAt ? v.watchedAt.toISOString() : null,
+        savedPosition: v.savedPosition ?? null,
+      })),
+      markers: videos.flatMap((v) =>
+        v.markers.map((m) => ({
+          videoYoutubeId: v.youtubeId,
+          position: m.position,
+          note: m.note ?? null,
+        })),
+      ),
     }
   }
 
@@ -108,10 +143,23 @@ export class DataService {
         await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
       }
       await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
+
+      const systemPlaylists = await tx.playlist.findMany({
+        where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
+        select: { id: true },
+      })
+      const systemPlaylistIds = systemPlaylists.map((p) => p.id)
+
+      if (systemPlaylistIds.length > 0) {
+        await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
+      }
+
       await tx.channelFilter.deleteMany()
       await tx.channel.deleteMany()
       await tx.category.deleteMany()
       await tx.globalFilter.deleteMany()
+      await tx.marker.deleteMany()
+      await tx.video.deleteMany()
 
       const categoryNameToId = new Map<string, number>()
       for (const cat of dump.categories) {
@@ -158,10 +206,82 @@ export class DataService {
         })
       }
 
-      for (const pl of dump.playlists) {
-        await tx.playlist.create({
+      const defaultPlaylistDumps = dump.playlists.filter((p) => !p.type || p.type === 'DEFAULT')
+      const createdDefaultPlaylists = new Map<string, number>()
+      for (const pl of defaultPlaylistDumps) {
+        const created = await tx.playlist.create({
           data: { name: pl.name, slug: pl.slug, type: 'DEFAULT' },
         })
+        createdDefaultPlaylists.set(pl.slug, created.id)
+      }
+
+      const youtubeIdToVideoId = new Map<string, number>()
+      for (const v of dump.videos ?? []) {
+        const created = await tx.video.create({
+          data: {
+            youtubeId: v.youtubeId,
+            channelId: null,
+            channelName: v.channelName,
+            channelAvatarUrl: v.channelAvatarUrl,
+            channelYoutubeUrl: v.channelYoutubeUrl,
+            title: v.title,
+            description: v.description,
+            thumbnailUrl: v.thumbnailUrl,
+            publishedAt: new Date(v.publishedAt),
+            duration: v.duration,
+            viewCount: v.viewCount,
+            isHidden: v.isHidden,
+            isShort: v.isShort,
+            isLive: v.isLive,
+            watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
+            savedPosition: v.savedPosition,
+          },
+        })
+        youtubeIdToVideoId.set(v.youtubeId, created.id)
+      }
+
+      for (const m of dump.markers ?? []) {
+        const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
+        if (videoId === undefined) continue
+        await tx.marker.create({
+          data: { videoId, position: m.position, note: m.note },
+        })
+      }
+
+      for (const pl of defaultPlaylistDumps) {
+        const playlistId = createdDefaultPlaylists.get(pl.slug)
+        if (playlistId === undefined) continue
+        for (const item of pl.items ?? []) {
+          const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
+          if (videoId === undefined) continue
+          await tx.playlistItem.create({
+            data: { playlistId, videoId, position: item.position },
+          })
+        }
+      }
+
+      const watchLaterPlaylist = await tx.playlist.findFirst({ where: { type: 'WATCH_LATER' } })
+      if (watchLaterPlaylist) {
+        const watchLaterDump = dump.playlists.find((p) => p.type === 'WATCH_LATER')
+        for (const item of watchLaterDump?.items ?? []) {
+          const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
+          if (videoId === undefined) continue
+          await tx.playlistItem.create({
+            data: { playlistId: watchLaterPlaylist.id, videoId, position: item.position },
+          })
+        }
+      }
+
+      const likesPlaylist = await tx.playlist.findFirst({ where: { type: 'LIKES' } })
+      if (likesPlaylist) {
+        const likesDump = dump.playlists.find((p) => p.type === 'LIKES')
+        for (const item of likesDump?.items ?? []) {
+          const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
+          if (videoId === undefined) continue
+          await tx.playlistItem.create({
+            data: { playlistId: likesPlaylist.id, videoId, position: item.position },
+          })
+        }
       }
 
       await tx.settings.upsert({

@@ -28,9 +28,40 @@ export const GlobalFilterDumpSchema = z.object({
   expressions: z.array(z.string().min(1).max(200)),
 })
 
+export const PlaylistItemDumpSchema = z.object({
+  videoYoutubeId: z.string(),
+  position: z.number().int(),
+})
+
 export const PlaylistDumpSchema = z.object({
   name: z.string().min(1).max(255),
   slug: z.string().min(1).max(255),
+  type: z.enum(['DEFAULT', 'WATCH_LATER', 'LIKES']).optional(),
+  items: z.array(PlaylistItemDumpSchema).optional(),
+})
+
+export const VideoDumpSchema = z.object({
+  youtubeId: z.string(),
+  channelName: z.string(),
+  channelAvatarUrl: z.string().url().nullable(),
+  channelYoutubeUrl: z.string().url().nullable(),
+  title: z.string(),
+  description: z.string().nullable(),
+  thumbnailUrl: z.string().url().nullable(),
+  publishedAt: z.string().datetime(),
+  duration: z.number().int().nullable(),
+  viewCount: z.number().int().nullable(),
+  isHidden: z.boolean(),
+  isShort: z.boolean(),
+  isLive: z.boolean(),
+  watchedAt: z.string().datetime().nullable(),
+  savedPosition: z.number().int().nullable(),
+})
+
+export const MarkerDumpSchema = z.object({
+  videoYoutubeId: z.string(),
+  position: z.number().int(),
+  note: z.string().nullable(),
 })
 
 export const AppDumpSchema = z.object({
@@ -41,11 +72,16 @@ export const AppDumpSchema = z.object({
   channels: z.array(ChannelDumpSchema),
   globalFilters: z.array(GlobalFilterDumpSchema),
   playlists: z.array(PlaylistDumpSchema),
+  videos: z.array(VideoDumpSchema).optional(),
+  markers: z.array(MarkerDumpSchema).optional(),
 })
 
 export type CategoryDump = z.infer<typeof CategoryDumpSchema>
 export type ChannelFilterDump = z.infer<typeof ChannelFilterDumpSchema>
 export type ChannelDump = z.infer<typeof ChannelDumpSchema>
 export type GlobalFilterDump = z.infer<typeof GlobalFilterDumpSchema>
+export type PlaylistItemDump = z.infer<typeof PlaylistItemDumpSchema>
 export type PlaylistDump = z.infer<typeof PlaylistDumpSchema>
+export type VideoDump = z.infer<typeof VideoDumpSchema>
+export type MarkerDump = z.infer<typeof MarkerDumpSchema>
 export type AppDump = z.infer<typeof AppDumpSchema>
