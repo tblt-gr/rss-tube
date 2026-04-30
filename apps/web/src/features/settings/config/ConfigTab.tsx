@@ -162,6 +162,10 @@ export function ConfigTab() {
     const file = e.target.files?.[0]
     if (!file) return
     e.target.value = ''
+    if (file.size > 10 * 1024 * 1024) {
+      push(t('configTab.importError'), 'error')
+      return
+    }
     const reader = new FileReader()
     reader.onload = (ev) => {
       try {
@@ -186,6 +190,10 @@ export function ConfigTab() {
     const file = e.target.files?.[0]
     if (!file) return
     e.target.value = ''
+    if (file.size > 10 * 1024 * 1024) {
+      push(t('configTab.importError'), 'error')
+      return
+    }
     const reader = new FileReader()
     reader.onload = (ev) => {
       try {
