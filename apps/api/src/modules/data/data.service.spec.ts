@@ -106,6 +106,7 @@ describe('DataService', () => {
       expect(prisma.playlistItem.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.playlist.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.video.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.channelFilter.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.channel.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.category.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.globalFilter.deleteMany).toHaveBeenCalledOnce()
