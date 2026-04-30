@@ -322,7 +322,8 @@
     "resetAllWarning": "Cette action est irréversible. Toutes vos chaînes, catégories, filtres et playlists seront supprimés.",
     "resetAllConfirm": "Confirmer la réinitialisation",
     "resetAllCancel": "Annuler",
-    "resetAllSuccess": "Données réinitialisées"
+    "resetAllSuccess": "Données réinitialisées",
+    "resetAllError": "La réinitialisation des données a échoué"
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",

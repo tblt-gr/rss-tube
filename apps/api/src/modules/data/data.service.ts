@@ -76,6 +76,8 @@ export class DataService {
       await tx.channel.deleteMany()
       await tx.category.deleteMany()
       await tx.globalFilter.deleteMany()
+
+      await tx.settings.deleteMany()
     })
   }
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppDump } from '@shared/schemas/data.schema'
 import { DataService } from './data.service.js'
 
@@ -45,6 +45,7 @@ function createMockPrisma() {
     },
     settings: {
       upsert: vi.fn(),
+      deleteMany: vi.fn(),
     },
     $transaction: vi.fn(),
   }
@@ -95,7 +96,9 @@ describe('DataService', () => {
 
   describe('resetAll', () => {
     it('should delete all user data in a transaction', async () => {
-      prisma.$transaction.mockImplementation(async (fn) => { await fn(prisma) })
+      prisma.$transaction.mockImplementation(async (fn) => {
+        await fn(prisma)
+      })
       prisma.playlistItem.deleteMany.mockResolvedValue({ count: 0 })
       prisma.playlist.deleteMany.mockResolvedValue({ count: 0 })
       prisma.marker.deleteMany.mockResolvedValue({ count: 0 })
@@ -115,6 +118,7 @@ describe('DataService', () => {
       expect(prisma.channel.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.category.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.globalFilter.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.settings.deleteMany).toHaveBeenCalledOnce()
     })
   })
 
@@ -272,11 +276,19 @@ describe('DataService', () => {
 
       await service.importAll(dump)
 
-      expect(calls.indexOf('playlistItem.deleteMany')).toBeLessThan(calls.indexOf('playlist.deleteMany'))
-      expect(calls.indexOf('playlist.deleteMany')).toBeLessThan(calls.indexOf('channelFilter.deleteMany'))
-      expect(calls.indexOf('channelFilter.deleteMany')).toBeLessThan(calls.indexOf('channel.deleteMany'))
+      expect(calls.indexOf('playlistItem.deleteMany')).toBeLessThan(
+        calls.indexOf('playlist.deleteMany'),
+      )
+      expect(calls.indexOf('playlist.deleteMany')).toBeLessThan(
+        calls.indexOf('channelFilter.deleteMany'),
+      )
+      expect(calls.indexOf('channelFilter.deleteMany')).toBeLessThan(
+        calls.indexOf('channel.deleteMany'),
+      )
       expect(calls.indexOf('channel.deleteMany')).toBeLessThan(calls.indexOf('category.deleteMany'))
-      expect(calls.indexOf('category.deleteMany')).toBeLessThan(calls.indexOf('globalFilter.deleteMany'))
+      expect(calls.indexOf('category.deleteMany')).toBeLessThan(
+        calls.indexOf('globalFilter.deleteMany'),
+      )
     })
 
     it('should create categories and resolve categoryId for channels', async () => {

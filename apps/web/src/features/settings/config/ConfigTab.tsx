@@ -1,9 +1,9 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
-import { exportSettings, exportAll, useImportSettings, useImportAll, useResetAll } from '@/api/data'
+import { exportAll, exportSettings, useImportAll, useImportSettings, useResetAll } from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
-import { type SupportedLanguage, saveLanguage } from '@/lib/i18n'
+import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
@@ -436,7 +436,12 @@ export function ConfigTab() {
           {t('configTab.sectionData')}
         </h2>
         <div className={styles.dataGrid}>
-          <button type="button" className={styles.dataButton} onClick={handleExportSettings} disabled={isExportingSettings}>
+          <button
+            type="button"
+            className={styles.dataButton}
+            onClick={handleExportSettings}
+            disabled={isExportingSettings}
+          >
             {t('configTab.exportSettingsButton')}
           </button>
           <button
@@ -447,7 +452,12 @@ export function ConfigTab() {
           >
             {t('configTab.importSettingsButton')}
           </button>
-          <button type="button" className={styles.dataButton} onClick={handleExportAll} disabled={isExportingAll}>
+          <button
+            type="button"
+            className={styles.dataButton}
+            onClick={handleExportAll}
+            disabled={isExportingAll}
+          >
             {t('configTab.exportAllButton')}
           </button>
           <div>
@@ -509,7 +519,7 @@ export function ConfigTab() {
                         setShowResetConfirm(false)
                       },
                       onError: () => {
-                        push(t('configTab.importError'), 'error')
+                        push(t('configTab.resetAllError'), 'error')
                         setShowResetConfirm(false)
                       },
                     })

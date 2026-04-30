@@ -323,7 +323,8 @@
     "resetAllWarning": "This action is irreversible. All your channels, categories, filters and playlists will be deleted.",
     "resetAllConfirm": "Confirm reset",
     "resetAllCancel": "Cancel",
-    "resetAllSuccess": "Data reset successfully"
+    "resetAllSuccess": "Data reset successfully",
+    "resetAllError": "Failed to reset data"
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
