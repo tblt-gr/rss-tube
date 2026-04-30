@@ -76,6 +76,9 @@ sed -i "s/^VITE_API_TOKEN=.*/VITE_API_TOKEN=$TOKEN/" .env
 # Set a strong DB password
 sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
 
+# Set CORS origin to match WEB_PORT (default: 8080)
+sed -i "s/^CORS_ORIGIN=.*/CORS_ORIGIN=http:\/\/localhost:8080/" .env
+
 docker compose up -d --build
 # Web → :8080  |  API → :3000
 ```
@@ -94,6 +97,7 @@ Migrations run automatically on API startup.
 | `GOOGLE_API_KEY`           | YouTube Data API v3 key (optional)     | —                       |
 | `REFRESH_INTERVAL_MINUTES` | Feed poll interval                     | `15`                    |
 | `FEED_PERIOD_DAYS`         | Video retention window                 | `7`                     |
+| `CORS_ORIGIN`              | Allowed origin for CORS                | `http://localhost:5173` |
 | `VITE_API_URL`             | API URL for the web app                | `http://localhost:3000` |
 | `VITE_API_TOKEN`           | Bearer token for the web app           | —                       |
 | `WEB_PORT`                 | Host port for the web container        | `8080`                  |
@@ -128,6 +132,8 @@ pnpm --filter api exec prisma studio                       # GUI
 ```bash
 docker compose down && docker compose up -d --build
 ```
+
+**CORS error (web on `:8080` blocked by API):** Set `CORS_ORIGIN=http://localhost:8080` in `.env`, then restart containers.
 
 **`VITE_API_TOKEN` mismatch (401):** Must equal `API_TOKEN`. Rebuild web after changing:
 ```bash
