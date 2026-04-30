@@ -34,7 +34,8 @@ interface InterfaceFormErrors {
 export function ConfigTab() {
   const { t, i18n } = useTranslation()
   const { data: settings } = useSettings()
-  const { mutate: updateSettings, isPending } = useUpdateSettings()
+  const { mutate: updateFeedSettings, isPending: isFeedPending } = useUpdateSettings()
+  const { mutate: updateInterfaceSettings, isPending: isInterfacePending } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
 
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
@@ -61,8 +62,10 @@ export function ConfigTab() {
   const [feedErrors, setFeedErrors] = useState<FeedFormErrors>({})
   const [interfaceErrors, setInterfaceErrors] = useState<InterfaceFormErrors>({})
 
+  const hasInitialized = useRef(false)
   useEffect(() => {
-    if (settings) {
+    if (settings && !hasInitialized.current) {
+      hasInitialized.current = true
       setFeedForm({
         refreshIntervalMinutes: String(settings.refreshIntervalMinutes),
         feedPeriodDays: String(settings.feedPeriodDays),
@@ -116,7 +119,7 @@ export function ConfigTab() {
     setFeedErrors(errs)
     if (Object.keys(errs).length > 0) return
 
-    updateSettings(
+    updateFeedSettings(
       {
         refreshIntervalMinutes: parseInt(feedForm.refreshIntervalMinutes, 10),
         feedPeriodDays: parseInt(feedForm.feedPeriodDays, 10),
@@ -134,7 +137,7 @@ export function ConfigTab() {
     setInterfaceErrors(errs)
     if (Object.keys(errs).length > 0) return
 
-    updateSettings(
+    updateInterfaceSettings(
       {
         videosPerPage: parseInt(interfaceForm.videosPerPage, 10),
         defaultPlaybackSpeed: interfaceForm.defaultPlaybackSpeed,
@@ -338,8 +341,8 @@ export function ConfigTab() {
             </div>
           </div>
           <div className={styles.actions}>
-            <button type="submit" className={styles.submitButton} disabled={isPending}>
-              {isPending ? t('configTab.saving') : t('configTab.saveButton')}
+            <button type="submit" className={styles.submitButton} disabled={isFeedPending}>
+              {isFeedPending ? t('configTab.saving') : t('configTab.saveButton')}
             </button>
           </div>
         </form>
@@ -419,8 +422,8 @@ export function ConfigTab() {
             </div>
           </div>
           <div className={styles.actions}>
-            <button type="submit" className={styles.submitButton} disabled={isPending}>
-              {isPending ? t('configTab.saving') : t('configTab.saveButton')}
+            <button type="submit" className={styles.submitButton} disabled={isInterfacePending}>
+              {isInterfacePending ? t('configTab.saving') : t('configTab.saveButton')}
             </button>
           </div>
         </form>
