@@ -508,7 +508,10 @@ export function ConfigTab() {
                         push(t('configTab.resetAllSuccess'))
                         setShowResetConfirm(false)
                       },
-                      onError: () => push(t('configTab.importError'), 'error'),
+                      onError: () => {
+                        push(t('configTab.importError'), 'error')
+                        setShowResetConfirm(false)
+                      },
                     })
                   }}
                   disabled={isResetting}

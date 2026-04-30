@@ -70,6 +70,7 @@ export class DataService {
     await this.prisma.$transaction(async (tx) => {
       await tx.playlistItem.deleteMany()
       await tx.playlist.deleteMany()
+      await tx.marker.deleteMany()
       await tx.video.deleteMany()
       await tx.channelFilter.deleteMany()
       await tx.channel.deleteMany()

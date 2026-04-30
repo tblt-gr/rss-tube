@@ -37,6 +37,9 @@ function createMockPrisma() {
     video: {
       deleteMany: vi.fn(),
     },
+    marker: {
+      deleteMany: vi.fn(),
+    },
     playlistItem: {
       deleteMany: vi.fn(),
     },
@@ -95,6 +98,7 @@ describe('DataService', () => {
       prisma.$transaction.mockImplementation(async (fn) => { await fn(prisma) })
       prisma.playlistItem.deleteMany.mockResolvedValue({ count: 0 })
       prisma.playlist.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.marker.deleteMany.mockResolvedValue({ count: 0 })
       prisma.video.deleteMany.mockResolvedValue({ count: 0 })
       prisma.channelFilter.deleteMany.mockResolvedValue({ count: 0 })
       prisma.channel.deleteMany.mockResolvedValue({ count: 0 })
@@ -105,6 +109,7 @@ describe('DataService', () => {
 
       expect(prisma.playlistItem.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.playlist.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.marker.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.video.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.channelFilter.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.channel.deleteMany).toHaveBeenCalledOnce()
