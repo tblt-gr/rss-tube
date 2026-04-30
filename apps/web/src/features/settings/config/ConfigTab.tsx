@@ -515,6 +515,7 @@ export function ConfigTab() {
                   onClick={() => {
                     resetAll(undefined, {
                       onSuccess: () => {
+                        hasInitialized.current = false
                         push(t('configTab.resetAllSuccess'))
                         setShowResetConfirm(false)
                       },

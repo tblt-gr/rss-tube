@@ -95,10 +95,16 @@ describe('DataService', () => {
   })
 
   describe('resetAll', () => {
-    it('should delete all user data in a transaction', async () => {
+    it('should delete user data and preserve system playlists and settings', async () => {
       prisma.$transaction.mockImplementation(async (fn) => {
         await fn(prisma)
       })
+      prisma.playlist.findMany
+        .mockResolvedValueOnce([{ id: 10, type: PlaylistType.DEFAULT }])
+        .mockResolvedValueOnce([
+          { id: 20, type: PlaylistType.WATCH_LATER },
+          { id: 21, type: PlaylistType.LIKES },
+        ])
       prisma.playlistItem.deleteMany.mockResolvedValue({ count: 0 })
       prisma.playlist.deleteMany.mockResolvedValue({ count: 0 })
       prisma.marker.deleteMany.mockResolvedValue({ count: 0 })
@@ -110,15 +116,41 @@ describe('DataService', () => {
 
       await service.resetAll()
 
-      expect(prisma.playlistItem.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.playlist.deleteMany).toHaveBeenCalledWith({ where: { type: 'DEFAULT' } })
       expect(prisma.playlist.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.playlistItem.deleteMany).toHaveBeenCalledWith({
+        where: { playlistId: { in: [10] } },
+      })
+      expect(prisma.playlistItem.deleteMany).toHaveBeenCalledWith({
+        where: { playlistId: { in: [20, 21] } },
+      })
       expect(prisma.marker.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.video.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.channelFilter.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.channel.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.category.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.globalFilter.deleteMany).toHaveBeenCalledOnce()
-      expect(prisma.settings.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.settings.deleteMany).not.toHaveBeenCalled()
+    })
+
+    it('should not clear system playlist items when none exist', async () => {
+      prisma.$transaction.mockImplementation(async (fn) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([])
+      prisma.playlist.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.marker.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.video.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.channelFilter.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.channel.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.category.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.globalFilter.deleteMany.mockResolvedValue({ count: 0 })
+
+      await service.resetAll()
+
+      expect(prisma.playlistItem.deleteMany).not.toHaveBeenCalled()
     })
   })
 

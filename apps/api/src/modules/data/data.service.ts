@@ -68,16 +68,33 @@ export class DataService {
 
   async resetAll(): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await tx.playlistItem.deleteMany()
-      await tx.playlist.deleteMany()
+      const defaultPlaylists = await tx.playlist.findMany({
+        where: { type: 'DEFAULT' },
+        select: { id: true },
+      })
+      const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
+
+      if (defaultPlaylistIds.length > 0) {
+        await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
+      }
+      await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
+
+      const systemPlaylists = await tx.playlist.findMany({
+        where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
+        select: { id: true },
+      })
+      const systemPlaylistIds = systemPlaylists.map((p) => p.id)
+
+      if (systemPlaylistIds.length > 0) {
+        await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
+      }
+
       await tx.marker.deleteMany()
       await tx.video.deleteMany()
       await tx.channelFilter.deleteMany()
       await tx.channel.deleteMany()
       await tx.category.deleteMany()
       await tx.globalFilter.deleteMany()
-
-      await tx.settings.deleteMany()
     })
   }
 
