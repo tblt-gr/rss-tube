@@ -23,6 +23,8 @@ const DEFAULT_ROW = {
   hideWatchedGlobal: false,
   videosPerPage: 30,
   defaultPlaybackSpeed: 1.0,
+  hideNoDescriptionGlobal: false,
+  autoDeleteEnabled: false,
 }
 
 describe('SettingsService', () => {
@@ -53,6 +55,8 @@ describe('SettingsService', () => {
         hideWatchedGlobal: false,
         videosPerPage: 30,
         defaultPlaybackSpeed: 1.0,
+        hideNoDescriptionGlobal: false,
+        autoDeleteEnabled: false,
       })
     })
   })

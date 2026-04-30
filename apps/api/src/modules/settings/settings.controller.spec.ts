@@ -44,6 +44,8 @@ const MOCK_SETTINGS = {
   hideWatchedGlobal: false,
   videosPerPage: 30,
   defaultPlaybackSpeed: 1.0,
+  hideNoDescriptionGlobal: false,
+  autoDeleteEnabled: false,
 }
 
 describe('SettingsController', () => {
