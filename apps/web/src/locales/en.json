@@ -310,8 +310,6 @@
     "sectionInterface": "Interface",
     "sectionData": "Data",
     "hideWatchedLabel": "Hide watched videos",
-    "hideShortsLabel": "Hide short videos",
-    "hideLiveLabel": "Hide live streams",
     "exportSettingsButton": "Export settings",
     "importSettingsButton": "Import settings",
     "exportAllButton": "Export all data",
