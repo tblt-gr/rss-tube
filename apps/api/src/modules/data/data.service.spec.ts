@@ -384,6 +384,31 @@ describe('DataService', () => {
       expect(settingsService.update).not.toHaveBeenCalled()
     })
 
+    it('should throw BadRequestException when categoryName does not exist in dump', async () => {
+      const dump = makeDump({
+        categories: [],
+        channels: [
+          {
+            name: 'Orphan Channel',
+            rssUrl: 'https://youtube.com/feeds/orphan',
+            avatarUrl: null,
+            categoryName: 'NonExistent',
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            filters: [],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+
+      await expect(service.importAll(dump)).rejects.toThrow('Unknown category: NonExistent')
+    })
+
     it('should set categoryId to null when categoryName is null', async () => {
       const dump = makeDump({
         channels: [

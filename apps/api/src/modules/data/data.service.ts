@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { BadRequestException, Injectable } from '@nestjs/common'
 import type { AppDump } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
@@ -20,18 +20,17 @@ export class DataService {
   }
 
   async exportAll(): Promise<AppDump> {
-    const [categories, channels, globalFilters, playlists] = await Promise.all([
+    const [categories, channels, globalFilters, playlists, settings] = await Promise.all([
       this.prisma.category.findMany({ orderBy: { position: 'asc' } }),
       this.prisma.channel.findMany({
         include: { filters: true },
       }),
       this.prisma.globalFilter.findMany(),
       this.prisma.playlist.findMany({ where: { type: 'DEFAULT' } }),
+      this.settingsService.findOne(),
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-
-    const settings = await this.settingsService.findOne()
 
     return {
       version: '1',
@@ -93,8 +92,14 @@ export class DataService {
       }
 
       for (const ch of dump.channels) {
-        const categoryId =
-          ch.categoryName !== null ? (categoryNameToId.get(ch.categoryName) ?? null) : null
+        let categoryId: number | null = null
+        if (ch.categoryName !== null) {
+          const resolved = categoryNameToId.get(ch.categoryName)
+          if (resolved === undefined) {
+            throw new BadRequestException(`Unknown category: ${ch.categoryName}`)
+          }
+          categoryId = resolved
+        }
         const created = await tx.channel.create({
           data: {
             rssUrl: ch.rssUrl,
