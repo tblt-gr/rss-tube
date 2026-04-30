@@ -17,8 +17,6 @@ interface FormValues {
   hideNoDescriptionGlobal: boolean
   autoDeleteEnabled: boolean
   hideWatchedGlobal: boolean
-  hideShortsGlobal: boolean
-  hideLiveGlobal: boolean
 }
 
 interface FormErrors {
@@ -49,8 +47,6 @@ export function ConfigTab() {
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
     hideWatchedGlobal: false,
-    hideShortsGlobal: false,
-    hideLiveGlobal: false,
   })
 
   const [errors, setErrors] = useState<FormErrors>({})
@@ -65,8 +61,6 @@ export function ConfigTab() {
         hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
         autoDeleteEnabled: settings.autoDeleteEnabled,
         hideWatchedGlobal: settings.hideWatchedGlobal,
-        hideShortsGlobal: settings.hideShortsGlobal,
-        hideLiveGlobal: settings.hideLiveGlobal,
       })
     }
   }, [settings])
@@ -114,8 +108,6 @@ export function ConfigTab() {
         hideNoDescriptionGlobal: form.hideNoDescriptionGlobal,
         autoDeleteEnabled: form.autoDeleteEnabled,
         hideWatchedGlobal: form.hideWatchedGlobal,
-        hideShortsGlobal: form.hideShortsGlobal,
-        hideLiveGlobal: form.hideLiveGlobal,
       },
       { onSuccess: () => push(t('toast.settingsSaved')) },
     )
@@ -370,34 +362,6 @@ export function ConfigTab() {
                   }
                 />
                 {t('configTab.hideWatchedLabel')}
-              </label>
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="hide-shorts">
-                <input
-                  id="hide-shorts"
-                  type="checkbox"
-                  checked={form.hideShortsGlobal}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, hideShortsGlobal: e.target.checked }))
-                  }
-                />
-                {t('configTab.hideShortsLabel')}
-              </label>
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="hide-live">
-                <input
-                  id="hide-live"
-                  type="checkbox"
-                  checked={form.hideLiveGlobal}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, hideLiveGlobal: e.target.checked }))
-                  }
-                />
-                {t('configTab.hideLiveLabel')}
               </label>
             </div>
 

@@ -13,8 +13,6 @@ const DEFAULT_SETTINGS = {
   refreshIntervalMinutes: DEFAULT_REFRESH_INTERVAL_MINUTES,
   feedPeriodDays: DEFAULT_FEED_PERIOD_DAYS,
   hideWatchedGlobal: false,
-  hideShortsGlobal: false,
-  hideLiveGlobal: false,
   videosPerPage: 30,
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
@@ -61,8 +59,6 @@ export class SettingsService {
     refreshIntervalMinutes: number
     feedPeriodDays: number
     hideWatchedGlobal: boolean
-    hideShortsGlobal: boolean
-    hideLiveGlobal: boolean
     videosPerPage: number
     defaultPlaybackSpeed: number
     hideNoDescriptionGlobal: boolean
@@ -72,8 +68,6 @@ export class SettingsService {
       refreshIntervalMinutes: settings.refreshIntervalMinutes,
       feedPeriodDays: settings.feedPeriodDays,
       hideWatchedGlobal: settings.hideWatchedGlobal,
-      hideShortsGlobal: settings.hideShortsGlobal,
-      hideLiveGlobal: settings.hideLiveGlobal,
       videosPerPage: settings.videosPerPage,
       defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
       hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,

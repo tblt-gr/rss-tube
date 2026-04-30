@@ -21,8 +21,6 @@ const DEFAULT_ROW = {
   refreshIntervalMinutes: 15,
   feedPeriodDays: 30,
   hideWatchedGlobal: false,
-  hideShortsGlobal: false,
-  hideLiveGlobal: false,
   videosPerPage: 30,
   defaultPlaybackSpeed: 1.0,
 }
@@ -53,8 +51,6 @@ describe('SettingsService', () => {
         refreshIntervalMinutes: 15,
         feedPeriodDays: 30,
         hideWatchedGlobal: false,
-        hideShortsGlobal: false,
-        hideLiveGlobal: false,
         videosPerPage: 30,
         defaultPlaybackSpeed: 1.0,
       })

@@ -309,8 +309,6 @@
     "sectionInterface": "Interface",
     "sectionData": "Données",
     "hideWatchedLabel": "Masquer les vidéos regardées",
-    "hideShortsLabel": "Masquer les vidéos courtes",
-    "hideLiveLabel": "Masquer les lives",
     "exportSettingsButton": "Exporter les paramètres",
     "importSettingsButton": "Importer les paramètres",
     "exportAllButton": "Exporter toutes les données",

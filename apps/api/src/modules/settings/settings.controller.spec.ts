@@ -42,8 +42,6 @@ const MOCK_SETTINGS = {
   refreshIntervalMinutes: 15,
   feedPeriodDays: 30,
   hideWatchedGlobal: false,
-  hideShortsGlobal: false,
-  hideLiveGlobal: false,
   videosPerPage: 30,
   defaultPlaybackSpeed: 1.0,
 }
