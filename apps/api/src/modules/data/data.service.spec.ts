@@ -34,6 +34,9 @@ function createMockPrisma() {
       create: vi.fn(),
       deleteMany: vi.fn(),
     },
+    video: {
+      deleteMany: vi.fn(),
+    },
     playlistItem: {
       deleteMany: vi.fn(),
     },
@@ -85,6 +88,28 @@ describe('DataService', () => {
     prisma = createMockPrisma()
     settingsService = createMockSettingsService()
     service = new DataService(prisma as never, settingsService as never)
+  })
+
+  describe('resetAll', () => {
+    it('should delete all user data in a transaction', async () => {
+      prisma.$transaction.mockImplementation(async (fn) => { await fn(prisma) })
+      prisma.playlistItem.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.playlist.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.video.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.channelFilter.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.channel.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.category.deleteMany.mockResolvedValue({ count: 0 })
+      prisma.globalFilter.deleteMany.mockResolvedValue({ count: 0 })
+
+      await service.resetAll()
+
+      expect(prisma.playlistItem.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.playlist.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.video.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.channel.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.category.deleteMany).toHaveBeenCalledOnce()
+      expect(prisma.globalFilter.deleteMany).toHaveBeenCalledOnce()
+    })
   })
 
   describe('exportSettings', () => {

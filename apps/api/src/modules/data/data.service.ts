@@ -66,6 +66,18 @@ export class DataService {
     }
   }
 
+  async resetAll(): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.playlistItem.deleteMany()
+      await tx.playlist.deleteMany()
+      await tx.video.deleteMany()
+      await tx.channelFilter.deleteMany()
+      await tx.channel.deleteMany()
+      await tx.category.deleteMany()
+      await tx.globalFilter.deleteMany()
+    })
+  }
+
   async importAll(dump: AppDump): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       const defaultPlaylists = await tx.playlist.findMany({

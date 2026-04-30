@@ -28,6 +28,12 @@ export class DataController {
     return this.dataService.exportAll()
   }
 
+  @Post('reset-all')
+  @HttpCode(204)
+  async resetAll(): Promise<void> {
+    return this.dataService.resetAll()
+  }
+
   @Post('import-all')
   @HttpCode(200)
   async importAll(

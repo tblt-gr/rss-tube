@@ -186,3 +186,69 @@
   color: var(--text-secondary);
   margin: 0;
 }
+
+.dangerZone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dangerButton {
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--accent-red);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--accent-red);
+  cursor: pointer;
+  transition: background var(--transition-hover);
+}
+
+.dangerButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-red) 10%, transparent);
+}
+
+.dangerButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dangerWarning {
+  font-size: var(--font-size-sm);
+  color: var(--accent-red);
+  margin: 0 0 12px 0;
+}
+
+.confirmRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.confirmActions {
+  display: flex;
+  gap: 8px;
+}
+
+.cancelButton {
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-secondary);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition-hover);
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: var(--hover-color);
+}
+
+.cancelButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
-import { exportSettings, exportAll, useImportSettings, useImportAll } from '@/api/data'
+import { exportSettings, exportAll, useImportSettings, useImportAll, useResetAll } from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
 import { type SupportedLanguage, saveLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
@@ -40,6 +40,8 @@ export function ConfigTab() {
 
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
   const { mutate: importAll, isPending: isImportingAll } = useImportAll()
+  const { mutate: resetAll, isPending: isResetting } = useResetAll()
+  const [showResetConfirm, setShowResetConfirm] = useState(false)
   const [isExportingSettings, setIsExportingSettings] = useState(false)
   const [isExportingAll, setIsExportingAll] = useState(false)
 
@@ -478,6 +480,53 @@ export function ConfigTab() {
           className={styles.hiddenInput}
           onChange={handleImportAllFile}
         />
+      </section>
+
+      <section className={styles.section} aria-labelledby="section-danger">
+        <h2 id="section-danger" className={styles.sectionTitle}>
+          {t('configTab.sectionDangerZone')}
+        </h2>
+        <div className={styles.dangerZone}>
+          {!showResetConfirm ? (
+            <button
+              type="button"
+              className={styles.dangerButton}
+              onClick={() => setShowResetConfirm(true)}
+            >
+              {t('configTab.resetAllButton')}
+            </button>
+          ) : (
+            <div className={styles.confirmRow}>
+              <p className={styles.dangerWarning}>{t('configTab.resetAllWarning')}</p>
+              <div className={styles.confirmActions}>
+                <button
+                  type="button"
+                  className={styles.dangerButton}
+                  onClick={() => {
+                    resetAll(undefined, {
+                      onSuccess: () => {
+                        push(t('configTab.resetAllSuccess'))
+                        setShowResetConfirm(false)
+                      },
+                      onError: () => push(t('configTab.importError'), 'error'),
+                    })
+                  }}
+                  disabled={isResetting}
+                >
+                  {t('configTab.resetAllConfirm')}
+                </button>
+                <button
+                  type="button"
+                  className={styles.cancelButton}
+                  onClick={() => setShowResetConfirm(false)}
+                  disabled={isResetting}
+                >
+                  {t('configTab.resetAllCancel')}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   )

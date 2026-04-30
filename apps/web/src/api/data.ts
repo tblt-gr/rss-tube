@@ -32,3 +32,13 @@ export function useImportAll() {
     },
   })
 }
+
+export function useResetAll() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post<void>('/data/reset-all', {}),
+    onSuccess: () => {
+      queryClient.invalidateQueries()
+    },
+  })
+}
