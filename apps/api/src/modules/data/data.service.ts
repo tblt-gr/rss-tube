@@ -47,8 +47,6 @@ export class DataService {
         avatarUrl: ch.avatarUrl,
         categoryName: ch.categoryId !== null ? (categoryMap.get(ch.categoryId) ?? null) : null,
         muted: ch.muted,
-        filterShorts: ch.filterShorts,
-        filterLive: ch.filterLive,
         filters: ch.filters.map((f) => ({
           field: f.field,
           mode: f.mode,
@@ -139,8 +137,6 @@ export class DataService {
             avatarUrl: ch.avatarUrl,
             categoryId,
             muted: ch.muted,
-            filterShorts: ch.filterShorts,
-            filterLive: ch.filterLive,
           },
         })
 

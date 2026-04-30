@@ -20,8 +20,6 @@ export const ChannelDumpSchema = z.object({
   avatarUrl: z.string().url().nullable(),
   categoryName: z.string().nullable(),
   muted: z.boolean(),
-  filterShorts: z.boolean(),
-  filterLive: z.boolean(),
   filters: z.array(ChannelFilterDumpSchema),
 })
 
