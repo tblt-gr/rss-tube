@@ -203,7 +203,10 @@ export function ConfigTab() {
           return
         }
         importSettings(result.data, {
-          onSuccess: () => push(t('configTab.importSuccess')),
+          onSuccess: () => {
+            hasInitialized.current = false
+            push(t('configTab.importSuccess'))
+          },
           onError: () => push(t('configTab.importError'), 'error'),
         })
       } catch {
@@ -231,7 +234,10 @@ export function ConfigTab() {
           return
         }
         importAll(result.data, {
-          onSuccess: () => push(t('configTab.importSuccess')),
+          onSuccess: () => {
+            push(t('configTab.importSuccess'))
+            window.location.reload()
+          },
           onError: () => push(t('configTab.importError'), 'error'),
         })
       } catch {
