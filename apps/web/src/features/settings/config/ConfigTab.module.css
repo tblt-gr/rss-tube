@@ -3,7 +3,6 @@
   background: var(--bg-primary);
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
 .collapsibleBody {
@@ -83,6 +82,7 @@
   flex-direction: column;
   gap: 28px;
   width: 100%;
+  margin-bottom: 28px;
 }
 
 .field {
