@@ -409,7 +409,7 @@ export function Player() {
                   type="button"
                   className={styles.channelName}
                   aria-label={t('player.goToChannel', { name: currentVideo.channelName })}
-                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId)}
+                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId!)}
                 >
                   {currentVideo.channelName}
                 </button>
