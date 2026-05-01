@@ -1,24 +1,15 @@
 .container {
   --_padding: 48px;
   background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.section {
-  padding-bottom: 32px;
-  margin-bottom: 32px;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.section:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-}
-
-.sectionTitle {
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  margin: 0 0 24px 0;
+.collapsibleBody {
+  max-height: none;
+  overflow: visible;
+  padding: 8px 16px 24px 16px;
 }
 
 .dataGrid {

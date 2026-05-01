@@ -5,6 +5,7 @@ import { exportAll, exportSettings, useImportAll, useImportSettings, useResetAll
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
+import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
 import styles from './ConfigTab.module.css'
@@ -249,10 +250,10 @@ export function ConfigTab() {
 
   return (
     <div className={styles.container}>
-      <section className={styles.section} aria-labelledby="section-feed">
-        <h2 id="section-feed" className={styles.sectionTitle}>
-          {t('configTab.sectionFeed')}
-        </h2>
+      <CollapsibleSection
+        title={t('configTab.sectionFeed')}
+        bodyClassName={styles.collapsibleBody}
+      >
         <form className={styles.form} onSubmit={handleFeedSubmit} noValidate>
           <div className={styles.fields}>
             <div className={styles.field}>
@@ -354,12 +355,12 @@ export function ConfigTab() {
             </button>
           </div>
         </form>
-      </section>
+      </CollapsibleSection>
 
-      <section className={styles.section} aria-labelledby="section-interface">
-        <h2 id="section-interface" className={styles.sectionTitle}>
-          {t('configTab.sectionInterface')}
-        </h2>
+      <CollapsibleSection
+        title={t('configTab.sectionInterface')}
+        bodyClassName={styles.collapsibleBody}
+      >
         <div className={styles.fields}>
           <div className={styles.themeField}>
             <label className={styles.label}>{t('themeToggle.label')}</label>
@@ -435,12 +436,12 @@ export function ConfigTab() {
             </button>
           </div>
         </form>
-      </section>
+      </CollapsibleSection>
 
-      <section className={styles.section} aria-labelledby="section-data">
-        <h2 id="section-data" className={styles.sectionTitle}>
-          {t('configTab.sectionData')}
-        </h2>
+      <CollapsibleSection
+        title={t('configTab.sectionData')}
+        bodyClassName={styles.collapsibleBody}
+      >
         <div className={styles.dataGrid}>
           <button
             type="button"
@@ -496,12 +497,13 @@ export function ConfigTab() {
           className={styles.hiddenInput}
           onChange={handleImportAllFile}
         />
-      </section>
+      </CollapsibleSection>
 
-      <section className={styles.section} aria-labelledby="section-danger">
-        <h2 id="section-danger" className={styles.sectionTitle}>
-          {t('configTab.sectionDangerZone')}
-        </h2>
+      <CollapsibleSection
+        title={t('configTab.sectionDangerZone')}
+        bodyClassName={styles.collapsibleBody}
+        defaultExpanded={false}
+      >
         <div className={styles.dangerZone}>
           {!showResetConfirm ? (
             <button
@@ -547,7 +549,7 @@ export function ConfigTab() {
             </div>
           )}
         </div>
-      </section>
+      </CollapsibleSection>
     </div>
   )
 }
