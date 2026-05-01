@@ -352,7 +352,7 @@ describe('ChannelsService', () => {
       const result = await service.findByYoutubeId('UC123')
 
       expect(prisma.channel.findFirst).toHaveBeenCalledWith({
-        where: { rssUrl: { contains: 'UC123' } },
+        where: { rssUrl: { contains: 'channel_id=UC123' } },
       })
       expect(result.id).toBe(1)
       expect(result.youtubeChannelId).toBe('UC123')

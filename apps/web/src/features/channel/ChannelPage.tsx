@@ -49,6 +49,14 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const channelMenuRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (showChannelMenu) {
+      const first = menuRef.current?.querySelector<HTMLButtonElement>('button')
+      first?.focus()
+    }
+  }, [showChannelMenu])
 
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
@@ -62,11 +70,14 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
   const { data: channel } = useChannelByYoutubeId(youtubeChannelId)
-  const { data, isLoading, error } = useFeedVideos({
-    page,
-    limit,
-    channelId: channel?.id,
-  })
+  const { data, isLoading, error } = useFeedVideos(
+    {
+      page,
+      limit,
+      channelId: channel?.id,
+    },
+    { enabled: channel !== undefined },
+  )
 
   useEffect(() => {
     if (!error) return
@@ -233,16 +244,17 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                 type="button"
                 className={styles.iconButton}
                 aria-label={t('channelPage.actions')}
+                aria-haspopup="true"
+                aria-expanded={showChannelMenu}
                 onClick={() => setShowChannelMenu((v) => !v)}
               >
                 <Icon name="more-vert" aria-hidden />
               </button>
               {showChannelMenu && (
-                <div className={styles.menu} role="menu">
+                <div className={styles.menu} ref={menuRef}>
                   <button
                     type="button"
                     className={styles.menuItem}
-                    role="menuitem"
                     onClick={handleToggleMute}
                   >
                     {channel.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton')}
@@ -250,7 +262,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                   <button
                     type="button"
                     className={styles.menuItem}
-                    role="menuitem"
                     onClick={() => { setFiltersOpen(true); setShowChannelMenu(false) }}
                   >
                     {t('channelPage.filtersButton')}
@@ -258,7 +269,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                   <button
                     type="button"
                     className={styles.menuItem}
-                    role="menuitem"
                     onClick={() => { setEditingChannel(channel); setShowChannelMenu(false) }}
                   >
                     {t('channelPage.editButton')}
@@ -266,7 +276,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                   <button
                     type="button"
                     className={`${styles.menuItem} ${styles.menuItemDanger}`}
-                    role="menuitem"
                     onClick={() => { setDeletingChannel(channel); setShowChannelMenu(false) }}
                   >
                     {t('channelPage.deleteButton')}
@@ -278,7 +287,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         )}
       </div>
 
-      {(isLoading || error) && <FeedSkeleton />}
+      {isLoading && <FeedSkeleton />}
 
       {!isLoading && !error && data && data.videos.length === 0 && (
         <p className={styles.emptyState}>{t('channelPage.emptyState')}</p>

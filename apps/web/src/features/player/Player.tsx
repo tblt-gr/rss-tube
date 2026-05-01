@@ -406,8 +406,10 @@ export function Player() {
               <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} />
               {currentVideo.channelYoutubeId != null ? (
                 <button
+                  type="button"
                   className={styles.channelName}
-                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId!)}
+                  aria-label={t('player.goToChannel', { name: currentVideo.channelName })}
+                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId)}
                 >
                   {currentVideo.channelName}
                 </button>

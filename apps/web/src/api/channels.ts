@@ -20,7 +20,7 @@ export function useChannel(id: number | null) {
 
 export function useChannelByYoutubeId(youtubeId: string | null) {
   return useQuery({
-    queryKey: youtubeId !== null ? queryKeys.channels.byYoutubeId(youtubeId) : ['channels', 'by-youtube-id', null],
+    queryKey: queryKeys.channels.byYoutubeId(youtubeId ?? ''),
     queryFn: () => api.get<Channel>(`/channels/by-youtube-id/${youtubeId}`),
     enabled: youtubeId !== null,
   })

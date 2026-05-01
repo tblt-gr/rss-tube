@@ -129,7 +129,7 @@ export class ChannelsService {
 
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
     const channel = await this.prisma.channel.findFirst({
-      where: { rssUrl: { contains: youtubeChannelId } },
+      where: { rssUrl: { contains: `channel_id=${youtubeChannelId}` } },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })

@@ -40,6 +40,15 @@ export function extractChannelId(rssUrl: string): string | null {
   }
 }
 
+function extractChannelIdFromUrl(url: string): string | null {
+  try {
+    const match = url.match(/\/channel\/(UC[^/?]+)/)
+    return match?.[1] ?? null
+  } catch {
+    return null
+  }
+}
+
 export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
   return {
     id: video.id,
@@ -47,7 +56,10 @@ export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
     channelId: video.channelId,
     channelName: video.channel?.name ?? video.channelName,
     channelYoutubeUrl: extractChannelUrl(video.channel?.rssUrl ?? '') ?? video.channelYoutubeUrl,
-    channelYoutubeId: extractChannelId(video.channel?.rssUrl ?? '') ?? null,
+    channelYoutubeId:
+      extractChannelId(video.channel?.rssUrl ?? '') ??
+      extractChannelIdFromUrl(video.channelYoutubeUrl ?? '') ??
+      null,
     channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
     title: video.title,
     description: video.description,

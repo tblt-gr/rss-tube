@@ -76,7 +76,8 @@
     "openOnYoutube": "Ouvrir sur YouTube",
     "like": "J'aime",
     "unlike": "Je n'aime plus",
-    "description": "Description"
+    "description": "Description",
+    "goToChannel": "Voir la chaîne {{name}}"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
