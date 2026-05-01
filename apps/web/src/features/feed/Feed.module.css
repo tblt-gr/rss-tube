@@ -43,8 +43,8 @@
   transition: background 0.2s;
 }
 
-.chip:hover,
-.chip:active {
+.chip:not(.chipActive):hover,
+.chip:not(.chipActive):active {
   background: var(--hover-color);
   color: var(--text-primary);
 }
@@ -52,11 +52,6 @@
 .chipActive {
   background: var(--text-primary);
   color: var(--bg-primary);
-}
-
-.chipActive:hover,
-.chipActive:active {
-  color: var(--bg-primary) !important;
 }
 
 .chipMuted {
