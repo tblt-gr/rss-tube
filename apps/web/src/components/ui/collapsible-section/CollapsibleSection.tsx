@@ -18,7 +18,7 @@ export function CollapsibleSection({
 }: CollapsibleSectionProps) {
   const [expanded, setExpanded] = useState(defaultExpanded)
   const bodyId = useId()
-  const bodyClass = bodyClassName ? `${styles.body} ${bodyClassName}` : styles.body
+  const bodyClass = bodyClassName ?? styles.body
 
   return (
     <div className={styles.container}>
