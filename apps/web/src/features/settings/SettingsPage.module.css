@@ -32,6 +32,8 @@
   border-bottom: 2px solid transparent;
   transition: background var(--transition-hover);
   white-space: nowrap;
+  border-top-left-radius: var(--border-radius-md);
+  border-top-right-radius: var(--border-radius-md);
 }
 
 .tab:hover {
@@ -43,9 +45,7 @@
   border-bottom-color: var(--accent-blue);
 }
 
-.tabContent {
-  padding-top: var(--spacing-lg);
-}
+.tabContent {}
 
 @media (max-width: 900px) {
   .containerWithMenu {

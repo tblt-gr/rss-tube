@@ -7,7 +7,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueuePlaylistSelectorDialog'
-import { CollapsibleSection } from '../collapsible-section/CollapsibleSection'
+import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import styles from './QueuePanel.module.css'
 
 interface QueuePanelProps {

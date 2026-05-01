@@ -56,7 +56,7 @@
 
 .chipActive:hover,
 .chipActive:active {
-  color: var(--bg-primary);
+  color: var(--bg-primary) !important;
 }
 
 .chipMuted {

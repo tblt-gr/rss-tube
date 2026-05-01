@@ -6,6 +6,7 @@ interface CollapsibleSectionProps {
   titleMeta?: string
   children: ReactNode
   defaultExpanded?: boolean
+  bodyClassName?: string
 }
 
 export function CollapsibleSection({
@@ -13,9 +14,11 @@ export function CollapsibleSection({
   titleMeta,
   children,
   defaultExpanded = true,
+  bodyClassName,
 }: CollapsibleSectionProps) {
   const [expanded, setExpanded] = useState(defaultExpanded)
   const bodyId = useId()
+  const bodyClass = bodyClassName ?? styles.body
 
   return (
     <div className={styles.container}>
@@ -42,7 +45,7 @@ export function CollapsibleSection({
           </svg>
         </span>
       </button>
-      <div id={bodyId} role="region" aria-label={title} className={styles.body} hidden={!expanded}>
+      <div id={bodyId} role="region" aria-label={title} className={bodyClass} hidden={!expanded}>
         {children}
       </div>
     </div>
