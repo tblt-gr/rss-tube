@@ -253,6 +253,7 @@ export function ConfigTab() {
       <CollapsibleSection
         title={t('configTab.sectionFeed')}
         bodyClassName={styles.collapsibleBody}
+        defaultExpanded={false}
       >
         <form className={styles.form} onSubmit={handleFeedSubmit} noValidate>
           <div className={styles.fields}>
@@ -360,6 +361,7 @@ export function ConfigTab() {
       <CollapsibleSection
         title={t('configTab.sectionInterface')}
         bodyClassName={styles.collapsibleBody}
+        defaultExpanded={false}
       >
         <div className={styles.fields}>
           <div className={styles.themeField}>
@@ -441,6 +443,7 @@ export function ConfigTab() {
       <CollapsibleSection
         title={t('configTab.sectionData')}
         bodyClassName={styles.collapsibleBody}
+        defaultExpanded={false}
       >
         <div className={styles.dataGrid}>
           <button
