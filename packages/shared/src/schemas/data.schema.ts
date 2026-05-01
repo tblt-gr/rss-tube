@@ -20,6 +20,9 @@ export const ChannelDumpSchema = z.object({
   avatarUrl: z.string().url().nullable(),
   categoryName: z.string().nullable(),
   muted: z.boolean(),
+  filterShorts: z.boolean(),
+  filterLive: z.boolean(),
+  lastFetchedAt: z.string().datetime().nullable(),
   filters: z.array(ChannelFilterDumpSchema),
 })
 
@@ -37,11 +40,13 @@ export const PlaylistDumpSchema = z.object({
   name: z.string().min(1).max(255),
   slug: z.string().min(1).max(255),
   type: z.enum(['DEFAULT', 'WATCH_LATER', 'LIKES']).optional(),
+  thumbnailUrl: z.string().url().nullable().optional(),
   items: z.array(PlaylistItemDumpSchema).optional(),
 })
 
 export const VideoDumpSchema = z.object({
   youtubeId: z.string(),
+  channelRssUrl: z.string().url().nullable(),
   channelName: z.string(),
   channelAvatarUrl: z.string().url().nullable(),
   channelYoutubeUrl: z.string().url().nullable(),

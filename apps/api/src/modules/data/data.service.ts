@@ -37,6 +37,7 @@ export class DataService {
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
+    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, ch.rssUrl]))
 
     return {
       version: '1',
@@ -53,6 +54,9 @@ export class DataService {
         avatarUrl: ch.avatarUrl,
         categoryName: ch.categoryId !== null ? (categoryMap.get(ch.categoryId) ?? null) : null,
         muted: ch.muted,
+        filterShorts: ch.filterShorts,
+        filterLive: ch.filterLive,
+        lastFetchedAt: ch.lastFetchedAt ? ch.lastFetchedAt.toISOString() : null,
         filters: ch.filters.map((f) => ({
           field: f.field,
           mode: f.mode,
@@ -67,6 +71,7 @@ export class DataService {
         name: p.name,
         slug: p.slug,
         type: p.type,
+        thumbnailUrl: p.thumbnailUrl ?? null,
         items: p.items.map((item) => ({
           videoYoutubeId: item.video.youtubeId,
           position: item.position,
@@ -74,6 +79,7 @@ export class DataService {
       })),
       videos: videos.map((v) => ({
         youtubeId: v.youtubeId,
+        channelRssUrl: v.channelId !== null ? (channelRssUrlMap.get(v.channelId) ?? null) : null,
         channelName: v.channelName,
         channelAvatarUrl: v.channelAvatarUrl,
         channelYoutubeUrl: v.channelYoutubeUrl,
@@ -169,6 +175,7 @@ export class DataService {
         categoryNameToId.set(cat.name, created.id)
       }
 
+      const channelRssUrlToId = new Map<string, number>()
       for (const ch of dump.channels) {
         let categoryId: number | null = null
         if (ch.categoryName !== null) {
@@ -185,8 +192,12 @@ export class DataService {
             avatarUrl: ch.avatarUrl,
             categoryId,
             muted: ch.muted,
+            filterShorts: ch.filterShorts,
+            filterLive: ch.filterLive,
+            lastFetchedAt: ch.lastFetchedAt ? new Date(ch.lastFetchedAt) : null,
           },
         })
+        channelRssUrlToId.set(ch.rssUrl, created.id)
 
         for (const filter of ch.filters) {
           await tx.channelFilter.create({
@@ -210,17 +221,24 @@ export class DataService {
       const createdDefaultPlaylists = new Map<string, number>()
       for (const pl of defaultPlaylistDumps) {
         const created = await tx.playlist.create({
-          data: { name: pl.name, slug: pl.slug, type: 'DEFAULT' },
+          data: {
+            name: pl.name,
+            slug: pl.slug,
+            type: 'DEFAULT',
+            thumbnailUrl: pl.thumbnailUrl ?? null,
+          },
         })
         createdDefaultPlaylists.set(pl.slug, created.id)
       }
 
       const youtubeIdToVideoId = new Map<string, number>()
       for (const v of dump.videos ?? []) {
+        const channelId =
+          v.channelRssUrl !== null ? (channelRssUrlToId.get(v.channelRssUrl) ?? null) : null
         const created = await tx.video.create({
           data: {
             youtubeId: v.youtubeId,
-            channelId: null,
+            channelId,
             channelName: v.channelName,
             channelAvatarUrl: v.channelAvatarUrl,
             channelYoutubeUrl: v.channelYoutubeUrl,
@@ -263,6 +281,12 @@ export class DataService {
       const watchLaterPlaylist = await tx.playlist.findFirst({ where: { type: 'WATCH_LATER' } })
       if (watchLaterPlaylist) {
         const watchLaterDump = dump.playlists.find((p) => p.type === 'WATCH_LATER')
+        if (watchLaterDump?.thumbnailUrl !== undefined) {
+          await tx.playlist.update({
+            where: { id: watchLaterPlaylist.id },
+            data: { thumbnailUrl: watchLaterDump.thumbnailUrl ?? null },
+          })
+        }
         for (const item of watchLaterDump?.items ?? []) {
           const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
           if (videoId === undefined) continue
@@ -275,6 +299,12 @@ export class DataService {
       const likesPlaylist = await tx.playlist.findFirst({ where: { type: 'LIKES' } })
       if (likesPlaylist) {
         const likesDump = dump.playlists.find((p) => p.type === 'LIKES')
+        if (likesDump?.thumbnailUrl !== undefined) {
+          await tx.playlist.update({
+            where: { id: likesPlaylist.id },
+            data: { thumbnailUrl: likesDump.thumbnailUrl ?? null },
+          })
+        }
         for (const item of likesDump?.items ?? []) {
           const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
           if (videoId === undefined) continue

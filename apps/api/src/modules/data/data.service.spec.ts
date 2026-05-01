@@ -92,6 +92,7 @@ function makeVideo(
   overrides: Partial<{
     id: number
     youtubeId: string
+    channelId: number | null
     channelName: string
     channelAvatarUrl: string | null
     channelYoutubeUrl: string | null
@@ -112,6 +113,7 @@ function makeVideo(
   return {
     id: 1,
     youtubeId: 'abc123',
+    channelId: null,
     channelName: 'Test Channel',
     channelAvatarUrl: null,
     channelYoutubeUrl: null,
@@ -256,6 +258,9 @@ describe('DataService', () => {
           avatarUrl: null,
           categoryId: 1,
           muted: false,
+          filterShorts: false,
+          filterLive: false,
+          lastFetchedAt: null,
           filters: [],
         },
         {
@@ -265,6 +270,9 @@ describe('DataService', () => {
           avatarUrl: null,
           categoryId: null,
           muted: true,
+          filterShorts: true,
+          filterLive: false,
+          lastFetchedAt: null,
           filters: [{ field: 'TITLE', mode: 'BLACKLIST', expressions: ['spam'] }],
         },
       ])
@@ -277,6 +285,11 @@ describe('DataService', () => {
       expect(result.channels).toHaveLength(2)
       expect(result.channels[0].categoryName).toBe('Tech')
       expect(result.channels[1].categoryName).toBeNull()
+      expect(result.channels[0].filterShorts).toBe(false)
+      expect(result.channels[0].filterLive).toBe(false)
+      expect(result.channels[1].filterShorts).toBe(true)
+      expect(result.channels[1].filterLive).toBe(false)
+      expect(result.channels[0].lastFetchedAt).toBeNull()
       expect(result.channels[1].filters).toHaveLength(1)
       expect(result.channels[1].filters[0].expressions).toEqual(['spam'])
     })
@@ -468,6 +481,9 @@ describe('DataService', () => {
             avatarUrl: null,
             categoryName: 'Tech',
             muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
             filters: [],
           },
         ],
@@ -501,6 +517,9 @@ describe('DataService', () => {
             avatarUrl: null,
             categoryName: null,
             muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
             filters: [{ field: 'TITLE', mode: 'BLACKLIST', expressions: ['ads'] }],
           },
         ],
@@ -604,6 +623,9 @@ describe('DataService', () => {
             avatarUrl: null,
             categoryName: 'NonExistent',
             muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
             filters: [],
           },
         ],
@@ -627,6 +649,9 @@ describe('DataService', () => {
             avatarUrl: null,
             categoryName: null,
             muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
             filters: [],
           },
         ],
@@ -652,6 +677,7 @@ describe('DataService', () => {
         videos: [
           {
             youtubeId: 'vid1',
+            channelRssUrl: null,
             channelName: 'Test Channel',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,
@@ -695,6 +721,7 @@ describe('DataService', () => {
         videos: [
           {
             youtubeId: 'vid1',
+            channelRssUrl: null,
             channelName: 'Test Channel',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,
@@ -752,6 +779,7 @@ describe('DataService', () => {
         videos: [
           {
             youtubeId: 'vid1',
+            channelRssUrl: null,
             channelName: 'Test',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,
@@ -800,6 +828,7 @@ describe('DataService', () => {
         videos: [
           {
             youtubeId: 'liked1',
+            channelRssUrl: null,
             channelName: 'Test',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,
