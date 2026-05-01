@@ -1,0 +1,47 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
+import { useChannelNavigate } from './use-channel-navigate'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
+
+const mockNavigate = vi.fn()
+
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => mockNavigate,
+}))
+
+beforeEach(() => {
+  mockNavigate.mockReset()
+  usePlayerStore.setState({ playerState: PLAYER_STATE.HIDDEN, isMinimizing: false })
+})
+
+describe('useChannelNavigate', () => {
+  it('navigates to channel page when player is not fullscreen', () => {
+    usePlayerStore.setState({ playerState: PLAYER_STATE.MINI })
+    const { result } = renderHook(() => useChannelNavigate())
+
+    act(() => result.current(42))
+
+    expect(mockNavigate).toHaveBeenCalledWith('/channel/42')
+    expect(usePlayerStore.getState().isMinimizing).toBe(false)
+  })
+
+  it('minimizes player before navigating when player is fullscreen', () => {
+    usePlayerStore.setState({ playerState: PLAYER_STATE.FULLSCREEN })
+    const { result } = renderHook(() => useChannelNavigate())
+
+    act(() => result.current(7))
+
+    expect(usePlayerStore.getState().isMinimizing).toBe(true)
+    expect(mockNavigate).toHaveBeenCalledWith('/channel/7')
+  })
+
+  it('navigates when player is hidden', () => {
+    usePlayerStore.setState({ playerState: PLAYER_STATE.HIDDEN })
+    const { result } = renderHook(() => useChannelNavigate())
+
+    act(() => result.current(1))
+
+    expect(mockNavigate).toHaveBeenCalledWith('/channel/1')
+    expect(usePlayerStore.getState().isMinimizing).toBe(false)
+  })
+})

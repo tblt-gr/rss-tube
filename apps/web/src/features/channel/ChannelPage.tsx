@@ -34,6 +34,10 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const channelId = Number(params.id)
 
   const [page, setPage] = useState(1)
+
+  useEffect(() => {
+    setPage(1)
+  }, [channelId])
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
 
@@ -143,7 +147,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   if (isNaN(channelId)) return null
 
-  const avatarUrl = channel?.avatarUrl
+  const avatarUrl = channel?.avatarUrl?.startsWith('https://') ? channel.avatarUrl : null
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
@@ -168,6 +172,10 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       </div>
 
       {(isLoading || error) && <FeedSkeleton />}
+
+      {!isLoading && !error && data && data.videos.length === 0 && (
+        <p className={styles.emptyState}>{t('channelPage.emptyState')}</p>
+      )}
 
       {!error && data && data.videos.length > 0 && (
         <>

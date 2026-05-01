@@ -58,6 +58,13 @@
   margin-top: var(--spacing-xs);
 }
 
+.emptyState {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  text-align: center;
+  margin-top: var(--spacing-xl);
+}
+
 @media (max-width: 900px) {
   .containerWithMenu {
     margin-left: 8%;

@@ -405,20 +405,23 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     )}
                     <div className={styles.videoInfo}>
                       <div className={styles.videoTitle}>{item.video.title}</div>
-                      {item.video.channelId != null ? (
-                        <button
-                          type="button"
-                          className={styles.videoChannel}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            navigateToChannel(item.video.channelId!)
-                          }}
-                        >
-                          {item.video.channelName}
-                        </button>
-                      ) : (
-                        <span className={styles.videoChannel}>{item.video.channelName}</span>
-                      )}
+                      {(() => {
+                        const channelId = item.video.channelId
+                        return channelId != null ? (
+                          <button
+                            type="button"
+                            className={styles.videoChannel}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              navigateToChannel(channelId)
+                            }}
+                          >
+                            {item.video.channelName}
+                          </button>
+                        ) : (
+                          <span className={styles.videoChannel}>{item.video.channelName}</span>
+                        )
+                      })()}
                     </div>
                   </button>
                   <div className={styles.videoActions}>

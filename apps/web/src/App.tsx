@@ -68,6 +68,7 @@ function AppLayout() {
 
   useEffect(() => {
     if (location.pathname !== '/') setActiveCategoryId(null)
+    if (sidebarIsOverlay) setSidebarOpen(false)
   }, [location.pathname])
 
   const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)

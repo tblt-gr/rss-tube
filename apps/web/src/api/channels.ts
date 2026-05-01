@@ -12,7 +12,7 @@ export function useChannels() {
 
 export function useChannel(id: number | null) {
   return useQuery({
-    queryKey: queryKeys.channels.detail(id!),
+    queryKey: id !== null ? queryKeys.channels.detail(id) : ['channels', null],
     queryFn: () => api.get<Channel>(`/channels/${id}`),
     enabled: id !== null && !isNaN(id),
   })

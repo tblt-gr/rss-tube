@@ -397,7 +397,8 @@
     "loadError": "Impossible de charger la chaîne.",
     "videoCount_one": "{{count}} vidéo",
     "videoCount_other": "{{count}} vidéos",
-    "avatarAlt": "Avatar de {{name}}"
+    "avatarAlt": "Avatar de {{name}}",
+    "emptyState": "Aucune vidéo pour cette chaîne."
   },
   "themeToggle": {
     "label": "Thème",
