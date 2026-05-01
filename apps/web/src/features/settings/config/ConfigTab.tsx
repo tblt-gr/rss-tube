@@ -237,7 +237,6 @@ export function ConfigTab() {
         importAll(result.data, {
           onSuccess: () => {
             push(t('configTab.importSuccess'))
-            window.location.reload()
           },
           onError: () => push(t('configTab.importError'), 'error'),
         })
