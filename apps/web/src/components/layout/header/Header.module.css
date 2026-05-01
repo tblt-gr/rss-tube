@@ -46,7 +46,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: background var(--transition-hover);
 }
 
 .iconButton:hover {

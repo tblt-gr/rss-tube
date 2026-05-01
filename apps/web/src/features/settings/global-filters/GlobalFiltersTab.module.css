@@ -3,6 +3,7 @@
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: var(--spacing-md);
+  padding-top: var(--spacing-lg);
 }
 
 .hint {
@@ -80,12 +81,13 @@
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
+  transition: background var(--transition-hover);
 }
 
 .filterActionButton:hover {

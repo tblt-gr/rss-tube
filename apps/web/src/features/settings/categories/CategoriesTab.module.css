@@ -1,5 +1,6 @@
 .container {
   background: var(--bg-primary);
+  padding-top: var(--spacing-lg);
 }
 
 .header {
@@ -45,8 +46,9 @@
   align-items: center;
   gap: var(--spacing-md);
   height: 44px;
-  padding: 0 var(--spacing-sm);
+  padding: 0;
   border-radius: var(--border-radius-md);
+  padding-left: var(--spacing-sm);
 }
 
 .row:hover {
@@ -103,12 +105,12 @@
   border: none;
   cursor: pointer;
   color: var(--text-secondary);
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--border-radius-sm);
+  border-radius: 50%;
   transition: background var(--transition-hover);
 }
 
