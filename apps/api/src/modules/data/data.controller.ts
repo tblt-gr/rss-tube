@@ -35,7 +35,7 @@ export class DataController {
   }
 
   @Post('import-all')
-  @HttpCode(200)
+  @HttpCode(204)
   async importAll(
     @Body(new ZodValidationPipe(AppDumpSchema)) dump: AppDump,
   ): Promise<void> {

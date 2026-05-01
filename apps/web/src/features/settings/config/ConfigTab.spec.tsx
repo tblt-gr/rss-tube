@@ -45,13 +45,22 @@ function renderConfigTab() {
   )
 }
 
+async function expandSections(user: ReturnType<typeof userEvent.setup>) {
+  const sectionButtons = screen.getAllByRole('button', { name: /configTab\.section/ })
+  for (const btn of sectionButtons) {
+    await user.click(btn)
+  }
+}
+
 describe('ConfigTab', () => {
   beforeEach(() => {
     mockMutate.mockClear()
   })
 
-  it('renders all form fields', () => {
+  it('renders all form fields', async () => {
+    const user = userEvent.setup()
     renderConfigTab()
+    await expandSections(user)
 
     expect(screen.getByLabelText(/configTab.refreshIntervalLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.feedPeriodLabel/)).toBeInTheDocument()
@@ -62,6 +71,7 @@ describe('ConfigTab', () => {
   it('shows validation error when refresh interval is below 5', async () => {
     const user = userEvent.setup()
     renderConfigTab()
+    await expandSections(user)
 
     const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
     fireEvent.change(input, { target: { value: '3' } })
@@ -76,6 +86,7 @@ describe('ConfigTab', () => {
   it('shows validation error when refresh interval exceeds 1440', async () => {
     const user = userEvent.setup()
     renderConfigTab()
+    await expandSections(user)
 
     const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
     fireEvent.change(input, { target: { value: '9999' } })
@@ -90,6 +101,7 @@ describe('ConfigTab', () => {
   it('shows validation error when feed period exceeds 365', async () => {
     const user = userEvent.setup()
     renderConfigTab()
+    await expandSections(user)
 
     const input = screen.getByLabelText(/configTab.feedPeriodLabel/)
     fireEvent.change(input, { target: { value: '400' } })
@@ -104,6 +116,7 @@ describe('ConfigTab', () => {
   it('calls feed mutation on valid feed submit', async () => {
     const user = userEvent.setup()
     renderConfigTab()
+    await expandSections(user)
 
     const [feedSaveButton] = screen.getAllByRole('button', { name: /configTab.saveButton/ })
     await user.click(feedSaveButton)
@@ -120,6 +133,7 @@ describe('ConfigTab', () => {
   it('calls interface mutation on valid interface submit', async () => {
     const user = userEvent.setup()
     renderConfigTab()
+    await expandSections(user)
 
     const saveButtons = screen.getAllByRole('button', { name: /configTab.saveButton/ })
     await user.click(saveButtons[1])

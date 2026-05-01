@@ -20,10 +20,10 @@ export const ChannelDumpSchema = z.object({
   avatarUrl: z.string().url().nullable(),
   categoryName: z.string().nullable(),
   muted: z.boolean(),
-  filterShorts: z.boolean(),
-  filterLive: z.boolean(),
+  filterShorts: z.boolean().optional().default(false),
+  filterLive: z.boolean().optional().default(false),
   lastFetchedAt: z.string().datetime().nullable(),
-  filters: z.array(ChannelFilterDumpSchema),
+  filters: z.array(ChannelFilterDumpSchema).optional().default([]),
 })
 
 export const GlobalFilterDumpSchema = z.object({
@@ -49,7 +49,7 @@ export const VideoDumpSchema = z.object({
   channelRssUrl: z.string().url().nullable(),
   channelName: z.string(),
   channelAvatarUrl: z.string().url().nullable(),
-  channelYoutubeUrl: z.string().url().nullable(),
+  channelYoutubeUrl: z.string().url().nullable().optional().default(null),
   title: z.string(),
   description: z.string().nullable(),
   thumbnailUrl: z.string().url().nullable(),
