@@ -398,7 +398,14 @@
     "videoCount_one": "{{count}} vidéo",
     "videoCount_other": "{{count}} vidéos",
     "avatarAlt": "Avatar de {{name}}",
-    "emptyState": "Aucune vidéo pour cette chaîne."
+    "emptyState": "Aucune vidéo pour cette chaîne.",
+    "openOnYoutube": "Ouvrir sur YouTube",
+    "actions": "Actions sur la chaîne",
+    "muteButton": "Désactiver",
+    "unmuteButton": "Réactiver",
+    "filtersButton": "Filtres",
+    "editButton": "Modifier",
+    "deleteButton": "Supprimer"
   },
   "themeToggle": {
     "label": "Thème",

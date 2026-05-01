@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { useChannelByYoutubeId } from '@/api/channels'
+import type { Channel } from '@shared/schemas/channel.schema'
+import { useChannelByYoutubeId, useUpdateChannel } from '@/api/channels'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
@@ -15,6 +16,9 @@ import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
 import { Pagination } from '@/features/feed/pagination/Pagination'
 import { ApiError } from '@/lib/api'
+import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
+import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
+import { ChannelFiltersDialog } from '@/features/settings/channels/dialogs/ChannelFiltersDialog'
 import styles from './ChannelPage.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -40,11 +44,17 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   }, [youtubeChannelId])
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const [showChannelMenu, setShowChannelMenu] = useState(false)
+  const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
+  const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const channelMenuRef = useRef<HTMLDivElement>(null)
 
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const push = useToastStore((s) => s.push)
 
+  const { mutate: updateChannel } = useUpdateChannel()
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
@@ -62,6 +72,44 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     if (!error) return
     push(t('channelPage.loadError'), 'error')
   }, [error, push, t])
+
+  const handleToggleMute = useCallback(() => {
+    if (!channel) return
+    const nextMuted = !channel.muted
+    updateChannel(
+      { id: channel.id, muted: nextMuted },
+      {
+        onSuccess: (data) => {
+          push(
+            nextMuted
+              ? t('toast.channelMuted', { name: data.name })
+              : t('toast.channelUnmuted', { name: data.name }),
+          )
+        },
+      },
+    )
+    setShowChannelMenu(false)
+  }, [channel, updateChannel, push, t])
+
+  useEffect(() => {
+    if (!showChannelMenu) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowChannelMenu(false)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [showChannelMenu])
+
+  useEffect(() => {
+    if (!showChannelMenu) return
+    const handleClickOutside = (e: MouseEvent) => {
+      if (channelMenuRef.current && !channelMenuRef.current.contains(e.target as Node)) {
+        setShowChannelMenu(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showChannelMenu])
 
   const handlePlay = useCallback((video: Video) => play(video), [play])
 
@@ -169,6 +217,65 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             {t('channelPage.videoCount', { count: data?.total ?? 0 })}
           </div>
         </div>
+        {channel && (
+          <div className={styles.headerActions}>
+            <a
+              className={styles.iconButton}
+              href={`https://www.youtube.com/channel/${youtubeChannelId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('channelPage.openOnYoutube')}
+            >
+              <Icon name="youtube" aria-hidden />
+            </a>
+            <div className={styles.menuContainer} ref={channelMenuRef}>
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label={t('channelPage.actions')}
+                onClick={() => setShowChannelMenu((v) => !v)}
+              >
+                <Icon name="more-vert" aria-hidden />
+              </button>
+              {showChannelMenu && (
+                <div className={styles.menu} role="menu">
+                  <button
+                    type="button"
+                    className={styles.menuItem}
+                    role="menuitem"
+                    onClick={handleToggleMute}
+                  >
+                    {channel.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton')}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.menuItem}
+                    role="menuitem"
+                    onClick={() => { setFiltersOpen(true); setShowChannelMenu(false) }}
+                  >
+                    {t('channelPage.filtersButton')}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.menuItem}
+                    role="menuitem"
+                    onClick={() => { setEditingChannel(channel); setShowChannelMenu(false) }}
+                  >
+                    {t('channelPage.editButton')}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.menuItem} ${styles.menuItemDanger}`}
+                    role="menuitem"
+                    onClick={() => { setDeletingChannel(channel); setShowChannelMenu(false) }}
+                  >
+                    {t('channelPage.deleteButton')}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {(isLoading || error) && <FeedSkeleton />}
@@ -203,6 +310,18 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
           videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
           onClose={() => setSaveToPlaylistVideo(null)}
         />
+      )}
+
+      {editingChannel && (
+        <EditChannelDialog channel={editingChannel} onClose={() => setEditingChannel(null)} />
+      )}
+
+      {deletingChannel && (
+        <DeleteChannelDialog channel={deletingChannel} onClose={() => setDeletingChannel(null)} />
+      )}
+
+      {filtersOpen && channel && (
+        <ChannelFiltersDialog channel={channel} onClose={() => setFiltersOpen(false)} />
       )}
     </div>
   )

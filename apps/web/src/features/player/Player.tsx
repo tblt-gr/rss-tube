@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { useChannelNavigate } from '@/hooks/use-channel-navigate'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
@@ -76,6 +77,7 @@ export function Player() {
   )
 
   const isMobilePlayer = useMediaQuery('(max-width: 1015px)')
+  const navigateToChannel = useChannelNavigate()
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
@@ -402,7 +404,14 @@ export function Player() {
           <div className={styles.channelRow}>
             <div className={styles.channelInfo}>
               <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} />
-              {currentVideo.channelYoutubeUrl ? (
+              {currentVideo.channelYoutubeId != null ? (
+                <button
+                  className={styles.channelName}
+                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId!)}
+                >
+                  {currentVideo.channelName}
+                </button>
+              ) : currentVideo.channelYoutubeUrl ? (
                 <a
                   className={styles.channelName}
                   href={currentVideo.channelYoutubeUrl}
