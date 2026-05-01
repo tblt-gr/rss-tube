@@ -18,6 +18,14 @@ export function useChannel(id: number | null) {
   })
 }
 
+export function useChannelByYoutubeId(youtubeId: string | null) {
+  return useQuery({
+    queryKey: youtubeId !== null ? queryKeys.channels.byYoutubeId(youtubeId) : ['channels', 'by-youtube-id', null],
+    queryFn: () => api.get<Channel>(`/channels/by-youtube-id/${youtubeId}`),
+    enabled: youtubeId !== null,
+  })
+}
+
 export function useCreateChannel() {
   const queryClient = useQueryClient()
   return useMutation({

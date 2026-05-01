@@ -33,7 +33,6 @@ export function VideoCard({
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const isCurrentVideo = currentVideoId === video.id
-  const channelId = video.channelId
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
@@ -106,13 +105,13 @@ export function VideoCard({
       </button>
 
       <div className={styles.info}>
-        {channelId != null ? (
+        {video.channelYoutubeId != null ? (
           <button
             type="button"
             className={styles.channelName}
             onClick={(e) => {
               e.stopPropagation()
-              navigateToChannel(channelId)
+              navigateToChannel(video.channelYoutubeId!)
             }}
           >
             {video.channelName}

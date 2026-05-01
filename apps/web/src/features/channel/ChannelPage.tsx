@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { useChannel } from '@/api/channels'
+import { useChannelByYoutubeId } from '@/api/channels'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
@@ -31,13 +31,13 @@ interface ChannelPageProps {
 export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const { t } = useTranslation()
   const params = useParams<{ id: string }>()
-  const channelId = Number(params.id)
+  const youtubeChannelId = params.id ?? null
 
   const [page, setPage] = useState(1)
 
   useEffect(() => {
     setPage(1)
-  }, [channelId])
+  }, [youtubeChannelId])
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
 
@@ -51,11 +51,11 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const { data: settings } = useSettings()
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
-  const { data: channel } = useChannel(isNaN(channelId) ? null : channelId)
+  const { data: channel } = useChannelByYoutubeId(youtubeChannelId)
   const { data, isLoading, error } = useFeedVideos({
     page,
     limit,
-    channelId: isNaN(channelId) ? undefined : channelId,
+    channelId: channel?.id,
   })
 
   useEffect(() => {
@@ -145,7 +145,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
   )
 
-  if (isNaN(channelId)) return null
+  if (!youtubeChannelId) return null
 
   const avatarUrl = channel?.avatarUrl?.startsWith('https://') ? channel.avatarUrl : null
 

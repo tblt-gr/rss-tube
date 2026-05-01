@@ -19,9 +19,9 @@ describe('useChannelNavigate', () => {
     usePlayerStore.setState({ playerState: PLAYER_STATE.MINI })
     const { result } = renderHook(() => useChannelNavigate())
 
-    act(() => result.current(42))
+    act(() => result.current('UCtest123'))
 
-    expect(mockNavigate).toHaveBeenCalledWith('/channel/42')
+    expect(mockNavigate).toHaveBeenCalledWith('/channel/UCtest123')
     expect(usePlayerStore.getState().isMinimizing).toBe(false)
   })
 
@@ -29,19 +29,19 @@ describe('useChannelNavigate', () => {
     usePlayerStore.setState({ playerState: PLAYER_STATE.FULLSCREEN })
     const { result } = renderHook(() => useChannelNavigate())
 
-    act(() => result.current(7))
+    act(() => result.current('UCtest123'))
 
     expect(usePlayerStore.getState().isMinimizing).toBe(true)
-    expect(mockNavigate).toHaveBeenCalledWith('/channel/7')
+    expect(mockNavigate).toHaveBeenCalledWith('/channel/UCtest123')
   })
 
   it('navigates when player is hidden', () => {
     usePlayerStore.setState({ playerState: PLAYER_STATE.HIDDEN })
     const { result } = renderHook(() => useChannelNavigate())
 
-    act(() => result.current(1))
+    act(() => result.current('UCtest123'))
 
-    expect(mockNavigate).toHaveBeenCalledWith('/channel/1')
+    expect(mockNavigate).toHaveBeenCalledWith('/channel/UCtest123')
     expect(usePlayerStore.getState().isMinimizing).toBe(false)
   })
 })

@@ -191,7 +191,7 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
             <button
               key={channel.id}
               className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
-              onClick={() => navigateMiniPlayer(`/channel/${channel.id}`)}
+              onClick={() => { if (channel.youtubeChannelId != null) navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`) }}
             >
               {channel.avatarUrl?.startsWith('https://') ? (
                 <img
