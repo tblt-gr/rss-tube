@@ -131,8 +131,8 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AppLayout />
+        <Player />
       </BrowserRouter>
-      <Player />
       <ToastContainer />
       {import.meta.env.DEV && <ReactQueryDevtools />}
     </QueryClientProvider>
