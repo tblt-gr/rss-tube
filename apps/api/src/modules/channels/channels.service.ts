@@ -127,6 +127,16 @@ export class ChannelsService {
     ])
   }
 
+  async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
+    const channel = await this.prisma.channel.findFirst({
+      where: { rssUrl: { contains: youtubeChannelId } },
+    })
+    if (!channel) {
+      throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
+    }
+    return this.toDto(channel)
+  }
+
   private toDto(channel: {
     id: number
     name: string
@@ -150,6 +160,15 @@ export class ChannelsService {
       filterLive: channel.filterLive,
       createdAt: channel.createdAt.toISOString(),
       updatedAt: channel.updatedAt.toISOString(),
+      youtubeChannelId: extractYoutubeChannelId(channel.rssUrl),
     }
+  }
+}
+
+function extractYoutubeChannelId(rssUrl: string): string | null {
+  try {
+    return new URL(rssUrl).searchParams.get('channel_id')
+  } catch {
+    return null
   }
 }
