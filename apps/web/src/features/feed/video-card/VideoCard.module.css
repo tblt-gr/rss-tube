@@ -138,6 +138,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .channelName:hover {

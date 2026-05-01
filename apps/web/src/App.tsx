@@ -14,6 +14,7 @@ import { CategoriesTab } from '@/features/settings/categories/CategoriesTab'
 import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 import { ConfigTab } from '@/features/settings/config/ConfigTab'
 import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFiltersTab'
+import { ChannelPage } from '@/features/channel/ChannelPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
@@ -109,6 +110,7 @@ function AppLayout() {
           path="/playlists/:slug"
           element={<PlaylistView sidebarOpen={sidebarOpen} />}
         />
+        <Route path="/channel/:id" element={<ChannelPage sidebarOpen={sidebarOpen} />} />
         <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>
           <Route index element={<Navigate to="channels" replace />} />
           <Route path="channels" element={<ChannelsTab />} />

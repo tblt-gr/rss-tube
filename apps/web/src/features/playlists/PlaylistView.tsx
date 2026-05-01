@@ -17,6 +17,7 @@ import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
+import { useChannelNavigate } from '@/hooks/use-channel-navigate'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useClickOutside } from '@/hooks/use-click-outside'
@@ -37,6 +38,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
+  const navigateToChannel = useChannelNavigate()
   const { data: playlist, isLoading, error } = usePlaylist(slug ?? null)
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
@@ -403,16 +405,17 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     )}
                     <div className={styles.videoInfo}>
                       <div className={styles.videoTitle}>{item.video.title}</div>
-                      {item.video.channelYoutubeUrl ? (
-                        <a
+                      {item.video.channelId != null ? (
+                        <button
+                          type="button"
                           className={styles.videoChannel}
-                          href={item.video.channelYoutubeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            navigateToChannel(item.video.channelId!)
+                          }}
                         >
                           {item.video.channelName}
-                        </a>
+                        </button>
                       ) : (
                         <span className={styles.videoChannel}>{item.video.channelName}</span>
                       )}

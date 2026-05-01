@@ -108,17 +108,6 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
     return name.charAt(0).toUpperCase()
   }
 
-  function getChannelYoutubeUrl(rssUrl: string): string | null {
-    try {
-      const url = new URL(rssUrl)
-      const channelId = url.searchParams.get('channel_id')
-      if (channelId) return `https://www.youtube.com/channel/${channelId}`
-    } catch {
-      return null
-    }
-    return null
-  }
-
   return (
     <nav
       className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}${isOverlay ? ` ${styles.overlay}` : ''}`}
@@ -197,18 +186,12 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
       >
         {(isLoadingChannels || channelsError) && <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />}
         {!channelsError && visibleChannels.map((channel: Channel) => {
-          const youtubeUrl = getChannelYoutubeUrl(channel.rssUrl)
           const isMuted = channel.muted || (channel.categoryId !== null && mutedCategoryIds.has(channel.categoryId))
           return (
             <button
               key={channel.id}
               className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
-              onClick={() => {
-                if (youtubeUrl) {
-                  window.open(youtubeUrl, '_blank', 'noopener,noreferrer')
-                  if (isOverlay) onClose?.()
-                }
-              }}
+              onClick={() => navigateMiniPlayer(`/channel/${channel.id}`)}
             >
               {channel.avatarUrl?.startsWith('https://') ? (
                 <img

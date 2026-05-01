@@ -393,6 +393,12 @@
     "watchLaterName": "À regarder plus tard",
     "likesName": "Vidéos \"J'aime\""
   },
+  "channelPage": {
+    "loadError": "Impossible de charger la chaîne.",
+    "videoCount_one": "{{count}} vidéo",
+    "videoCount_other": "{{count}} vidéos",
+    "avatarAlt": "Avatar de {{name}}"
+  },
   "themeToggle": {
     "label": "Thème",
     "dark": "Sombre",
