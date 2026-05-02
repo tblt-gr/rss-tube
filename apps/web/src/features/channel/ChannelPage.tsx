@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
@@ -44,19 +44,10 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   }, [youtubeChannelId])
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
-  const [showChannelMenu, setShowChannelMenu] = useState(false)
+  const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const channelMenuRef = useRef<HTMLDivElement>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (showChannelMenu) {
-      const first = menuRef.current?.querySelector<HTMLButtonElement>('button')
-      first?.focus()
-    }
-  }, [showChannelMenu])
 
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
@@ -99,28 +90,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         },
       },
     )
-    setShowChannelMenu(false)
   }, [channel, updateChannel, push, t])
-
-  useEffect(() => {
-    if (!showChannelMenu) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowChannelMenu(false)
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [showChannelMenu])
-
-  useEffect(() => {
-    if (!showChannelMenu) return
-    const handleClickOutside = (e: MouseEvent) => {
-      if (channelMenuRef.current && !channelMenuRef.current.contains(e.target as Node)) {
-        setShowChannelMenu(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [showChannelMenu])
 
   const handlePlay = useCallback((video: Video) => play(video), [play])
 
@@ -204,6 +174,36 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
   )
 
+  const channelMenuItems = useMemo<ContextMenuEntry[]>(
+    () =>
+      channel
+        ? [
+            {
+              icon: <Icon name={channel.muted ? 'notifications' : 'notifications-off'} aria-hidden />,
+              label: channel.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton'),
+              onClick: handleToggleMute,
+            },
+            {
+              icon: <Icon name="tune" aria-hidden />,
+              label: t('channelPage.filtersButton'),
+              onClick: () => setFiltersOpen(true),
+            },
+            {
+              icon: <Icon name="edit" aria-hidden />,
+              label: t('channelPage.editButton'),
+              onClick: () => setEditingChannel(channel),
+            },
+            { separator: true as const },
+            {
+              icon: <Icon name="delete" aria-hidden />,
+              label: t('channelPage.deleteButton'),
+              onClick: () => setDeletingChannel(channel),
+            },
+          ]
+        : [],
+    [channel, handleToggleMute, t],
+  )
+
   if (!youtubeChannelId) return null
 
   const avatarUrl = channel?.avatarUrl?.startsWith('https://') ? channel.avatarUrl : null
@@ -239,50 +239,16 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             >
               <Icon name="external-link" aria-hidden />
             </a>
-            <div className={styles.menuContainer} ref={channelMenuRef}>
-              <button
-                type="button"
-                className={styles.iconButton}
-                aria-label={t('channelPage.actions')}
-                aria-haspopup="true"
-                aria-expanded={showChannelMenu}
-                onClick={() => setShowChannelMenu((v) => !v)}
-              >
-                <Icon name="more-vert" aria-hidden />
-              </button>
-              {showChannelMenu && (
-                <div className={styles.menu} ref={menuRef}>
-                  <button
-                    type="button"
-                    className={styles.menuItem}
-                    onClick={handleToggleMute}
-                  >
-                    {channel.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.menuItem}
-                    onClick={() => { setFiltersOpen(true); setShowChannelMenu(false) }}
-                  >
-                    {t('channelPage.filtersButton')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.menuItem}
-                    onClick={() => { setEditingChannel(channel); setShowChannelMenu(false) }}
-                  >
-                    {t('channelPage.editButton')}
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.menuItem} ${styles.menuItemDanger}`}
-                    onClick={() => { setDeletingChannel(channel); setShowChannelMenu(false) }}
-                  >
-                    {t('channelPage.deleteButton')}
-                  </button>
-                </div>
-              )}
-            </div>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={t('channelPage.actions')}
+              aria-haspopup="true"
+              aria-expanded={channelMenuAnchor !== null}
+              onClick={(e) => setChannelMenuAnchor(e.currentTarget)}
+            >
+              <Icon name="more-vert" aria-hidden />
+            </button>
           </div>
         )}
       </div>
@@ -310,6 +276,14 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
       {menu && (
         <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />
+      )}
+
+      {channelMenuAnchor && (
+        <ContextMenu
+          anchor={channelMenuAnchor}
+          items={channelMenuItems}
+          onClose={() => setChannelMenuAnchor(null)}
+        />
       )}
 
       {saveToPlaylistVideo && (
