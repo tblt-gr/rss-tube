@@ -51,8 +51,7 @@ jobs:
             apps/*/node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
-          restore-keys: |
-            modules-
+          fail-on-cache-miss: true
       - run: pnpm lint
 
   test:
@@ -72,8 +71,7 @@ jobs:
             apps/*/node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
-          restore-keys: |
-            modules-
+          fail-on-cache-miss: true
       - run: pnpm test
 
   build:
@@ -93,8 +91,7 @@ jobs:
             apps/*/node_modules
             packages/*/node_modules
           key: modules-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('apps/api/prisma/schema.prisma') }}
-          restore-keys: |
-            modules-
+          fail-on-cache-miss: true
       - run: pnpm build
 
   ci:
