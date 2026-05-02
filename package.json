@@ -29,9 +29,9 @@
       "@hono/node-server": ">=1.19.13",
       "follow-redirects": ">=1.16.0",
       "postcss": ">=8.5.10",
-      "brace-expansion@1": ">=1.1.13",
-      "brace-expansion@2": ">=2.0.3",
-      "minimatch@3.1.5>brace-expansion": "1.1.11"
+      "brace-expansion@1": ">=1.1.13 <2",
+      "brace-expansion@2": ">=5.0.5",
+      "fastify": ">=5.8.5"
     }
   },
   "engines": {
