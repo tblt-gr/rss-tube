@@ -237,7 +237,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
               rel="noopener noreferrer"
               aria-label={t('channelPage.openOnYoutube')}
             >
-              <Icon name="subscriptions" aria-hidden />
+              <Icon name="external-link" aria-hidden />
             </a>
             <div className={styles.menuContainer} ref={channelMenuRef}>
               <button
