@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { QueuePanel } from './QueuePanel'
 import { usePlayerStore } from '@/stores/player-store'
 import type { Video } from '@shared/schemas/video.schema'
@@ -34,13 +35,16 @@ const v2 = makeVideo(2)
 const v3 = makeVideo(3)
 
 function renderPanel(props?: { onWatchLater?: (v: Video) => void; onSaveToPlaylist?: (v: Video) => void }) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter>
-      <QueuePanel
-        onWatchLater={props?.onWatchLater ?? vi.fn()}
-        onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
-      />
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <QueuePanel
+          onWatchLater={props?.onWatchLater ?? vi.fn()}
+          onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
