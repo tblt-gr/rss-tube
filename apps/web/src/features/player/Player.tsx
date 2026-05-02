@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { useChannelNavigate } from '@/hooks/use-channel-navigate'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
@@ -77,7 +78,7 @@ export function Player() {
   )
 
   const isMobilePlayer = useMediaQuery('(max-width: 1015px)')
-  const navigateToChannel = useChannelNavigate()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
@@ -409,7 +410,7 @@ export function Player() {
                   type="button"
                   className={styles.channelName}
                   aria-label={t('player.goToChannel', { name: currentVideo.channelName })}
-                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId!)}
+                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId!, currentVideo.channelName)}
                 >
                   {currentVideo.channelName}
                 </button>
@@ -525,6 +526,14 @@ export function Player() {
           videoTitle={queueSaveVideo.title}
           videoThumbnailUrl={queueSaveVideo.thumbnailUrl ?? undefined}
           onClose={() => setQueueSaveVideo(null)}
+        />
+      )}
+
+      {pendingChannel && (
+        <SubscribeConfirmDialog
+          channelName={pendingChannel.name}
+          channelYoutubeId={pendingChannel.youtubeId}
+          onClose={clearPendingChannel}
         />
       )}
 

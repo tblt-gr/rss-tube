@@ -111,6 +111,12 @@
     "hint": "URL YouTube, ID de chaîne (UC...) ou URL RSS directe",
     "placeholder": "https://www.youtube.com/channel/UC... ou UC..."
   },
+  "subscribeConfirmDialog": {
+    "title": "Chaîne non suivie",
+    "message": "Vous n'êtes pas abonné à <channelLink>{{channelName}}</channelLink>. Voulez-vous vous abonner ?",
+    "confirm": "S'abonner",
+    "cancel": "Annuler"
+  },
   "playlistDialog": {
     "createTitle": "Créer une playlist",
     "renameTitle": "Renommer la playlist",

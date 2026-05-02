@@ -17,7 +17,8 @@ import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
-import { useChannelNavigate } from '@/hooks/use-channel-navigate'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useClickOutside } from '@/hooks/use-click-outside'
@@ -38,7 +39,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
-  const navigateToChannel = useChannelNavigate()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
   const { data: playlist, isLoading, error } = usePlaylist(slug ?? null)
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
@@ -411,7 +412,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           className={styles.videoChannel}
                           onClick={(e) => {
                             e.stopPropagation()
-                            navigateToChannel(item.video.channelYoutubeId!)
+                            navigateToChannel(item.video.channelYoutubeId!, item.video.channelName)
                           }}
                         >
                           {item.video.channelName}
@@ -481,6 +482,14 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         <DeletePlaylistDialog
           playlist={{ slug: playlist.slug, name: displayName }}
           onClose={() => setShowDelete(false)}
+        />
+      )}
+
+      {pendingChannel && (
+        <SubscribeConfirmDialog
+          channelName={pendingChannel.name}
+          channelYoutubeId={pendingChannel.youtubeId}
+          onClose={clearPendingChannel}
         />
       )}
     </div>
