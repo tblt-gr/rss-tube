@@ -76,7 +76,8 @@
     "openOnYoutube": "Ouvrir sur YouTube",
     "like": "J'aime",
     "unlike": "Je n'aime plus",
-    "description": "Description"
+    "description": "Description",
+    "goToChannel": "Voir la chaîne {{name}}"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
@@ -109,6 +110,12 @@
     "label": "URL de la chaîne ou ID",
     "hint": "URL YouTube, ID de chaîne (UC...) ou URL RSS directe",
     "placeholder": "https://www.youtube.com/channel/UC... ou UC..."
+  },
+  "subscribeConfirmDialog": {
+    "title": "Chaîne non suivie",
+    "message": "Vous n'êtes pas abonné à <channelLink>{{channelName}}</channelLink>. Voulez-vous vous abonner ?",
+    "confirm": "S'abonner",
+    "cancel": "Annuler"
   },
   "playlistDialog": {
     "createTitle": "Créer une playlist",
@@ -392,6 +399,20 @@
   "playlist": {
     "watchLaterName": "À regarder plus tard",
     "likesName": "Vidéos \"J'aime\""
+  },
+  "channelPage": {
+    "loadError": "Impossible de charger la chaîne.",
+    "videoCount_one": "{{count}} vidéo",
+    "videoCount_other": "{{count}} vidéos",
+    "avatarAlt": "Avatar de {{name}}",
+    "emptyState": "Aucune vidéo pour cette chaîne.",
+    "openOnYoutube": "Ouvrir sur YouTube",
+    "actions": "Actions sur la chaîne",
+    "muteButton": "Désactiver",
+    "unmuteButton": "Réactiver",
+    "filtersButton": "Filtres",
+    "editButton": "Modifier",
+    "deleteButton": "Supprimer"
   },
   "themeToggle": {
     "label": "Thème",

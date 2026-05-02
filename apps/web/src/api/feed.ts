@@ -8,10 +8,11 @@ function buildSearchParams(params: VideoListQuery): string {
   return new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
 }
 
-export function useFeedVideos(params: VideoListQuery) {
+export function useFeedVideos(params: VideoListQuery, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: queryKeys.videos.list(params),
     queryFn: () => api.get<VideoListResponse>(`/videos?${buildSearchParams(params)}`),
+    enabled: options?.enabled,
   })
 }
 

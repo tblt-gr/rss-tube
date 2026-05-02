@@ -39,6 +39,11 @@ export class ChannelsController {
     return this.channelsService.findAll()
   }
 
+  @Get('by-youtube-id/:youtubeId')
+  async findByYoutubeId(@Param('youtubeId') youtubeId: string): Promise<Channel> {
+    return this.channelsService.findByYoutubeId(youtubeId)
+  }
+
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<Channel> {
     return this.channelsService.findOne(id)

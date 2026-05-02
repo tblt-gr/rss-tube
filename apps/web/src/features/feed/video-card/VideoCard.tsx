@@ -4,6 +4,7 @@ import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/ui/icon/Icon'
 import { usePlayerStore } from '@/stores/player-store'
+import { useChannelNavigate } from '@/hooks/use-channel-navigate'
 import { Equalizer } from '@/features/player/equalizer/Equalizer'
 import styles from './VideoCard.module.css'
 
@@ -27,6 +28,7 @@ export function VideoCard({
   menuOpen,
 }: VideoCardProps) {
   const { t } = useTranslation()
+  const navigateToChannel = useChannelNavigate()
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
@@ -103,16 +105,17 @@ export function VideoCard({
       </button>
 
       <div className={styles.info}>
-        {video.channelYoutubeUrl ? (
-          <a
+        {video.channelYoutubeId != null ? (
+          <button
+            type="button"
             className={styles.channelName}
-            href={video.channelYoutubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation()
+              navigateToChannel(video.channelYoutubeId!)
+            }}
           >
             {video.channelName}
-          </a>
+          </button>
         ) : (
           <span className={styles.channelName}>{video.channelName}</span>
         )}

@@ -4,9 +4,11 @@ import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueuePlaylistSelectorDialog'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import styles from './QueuePanel.module.css'
 
@@ -19,6 +21,7 @@ interface QueuePanelProps {
 export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: QueuePanelProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
+  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
 
   const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
   const [showSaveDialog, setShowSaveDialog] = useState(false)
@@ -115,7 +118,15 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                   >
                     <span className={styles.videoTitle}>{video.title}</span>
                   </button>
-                  {video.channelYoutubeUrl ? (
+                  {video.channelYoutubeId != null ? (
+                    <button
+                      type="button"
+                      className={styles.channelName}
+                      onClick={() => navigateToChannel(video.channelYoutubeId!, video.channelName)}
+                    >
+                      {video.channelName}
+                    </button>
+                  ) : video.channelYoutubeUrl ? (
                     <a
                       className={styles.channelName}
                       href={video.channelYoutubeUrl}
@@ -159,6 +170,14 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
         <QueuePlaylistSelectorDialog
           queue={queue}
           onClose={() => setShowSaveDialog(false)}
+        />
+      )}
+
+      {pendingChannel && (
+        <SubscribeConfirmDialog
+          channelName={pendingChannel.name}
+          channelYoutubeId={pendingChannel.youtubeId}
+          onClose={clearPendingChannel}
         />
       )}
     </>

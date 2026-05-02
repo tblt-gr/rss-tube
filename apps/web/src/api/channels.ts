@@ -10,6 +10,22 @@ export function useChannels() {
   })
 }
 
+export function useChannel(id: number | null) {
+  return useQuery({
+    queryKey: id !== null ? queryKeys.channels.detail(id) : ['channels', null],
+    queryFn: () => api.get<Channel>(`/channels/${id}`),
+    enabled: id !== null && !isNaN(id),
+  })
+}
+
+export function useChannelByYoutubeId(youtubeId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.channels.byYoutubeId(youtubeId ?? ''),
+    queryFn: () => api.get<Channel>(`/channels/by-youtube-id/${youtubeId}`),
+    enabled: youtubeId !== null,
+  })
+}
+
 export function useCreateChannel() {
   const queryClient = useQueryClient()
   return useMutation({

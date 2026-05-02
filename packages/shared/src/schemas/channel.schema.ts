@@ -11,6 +11,7 @@ export const ChannelSchema = z.object({
   filterLive: z.boolean(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
+  youtubeChannelId: z.string().nullable(),
 })
 
 export const CreateChannelSchema = z.object({

@@ -6,6 +6,7 @@ function createMockPrisma() {
   return {
     channel: {
       findUnique: vi.fn(),
+      findFirst: vi.fn(),
       findMany: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
@@ -340,6 +341,27 @@ describe('ChannelsService', () => {
 
       await expect(service.remove(999)).rejects.toThrow(NotFoundException)
       expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('findByYoutubeId', () => {
+    it('should return the channel when found by YouTube channel ID', async () => {
+      const channel = makeChannel()
+      prisma.channel.findFirst.mockResolvedValue(channel)
+
+      const result = await service.findByYoutubeId('UC123')
+
+      expect(prisma.channel.findFirst).toHaveBeenCalledWith({
+        where: { rssUrl: { contains: 'channel_id=UC123' } },
+      })
+      expect(result.id).toBe(1)
+      expect(result.youtubeChannelId).toBe('UC123')
+    })
+
+    it('should throw NotFoundException when no channel matches the YouTube ID', async () => {
+      prisma.channel.findFirst.mockResolvedValue(null)
+
+      await expect(service.findByYoutubeId('UCnotfound')).rejects.toThrow(NotFoundException)
     })
   })
 })
