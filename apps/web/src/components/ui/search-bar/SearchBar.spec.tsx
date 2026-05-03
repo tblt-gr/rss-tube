@@ -124,4 +124,38 @@ describe('SearchBar', () => {
 
     openSpy.mockRestore()
   })
+
+  it('calls onSearch with trimmed query when provided', () => {
+    const onSearch = vi.fn()
+
+    render(<SearchBar {...defaultProps} value="  react hooks  " onSearch={onSearch} />)
+
+    fireEvent.submit(screen.getByRole('search'))
+
+    expect(onSearch).toHaveBeenCalledWith('react hooks')
+  })
+
+  it('does not open YouTube when onSearch is provided', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const onSearch = vi.fn()
+
+    render(<SearchBar {...defaultProps} value="react hooks" onSearch={onSearch} />)
+
+    fireEvent.submit(screen.getByRole('search'))
+
+    expect(openSpy).not.toHaveBeenCalled()
+
+    openSpy.mockRestore()
+  })
+
+  it('does not clear input when onSearch is provided', () => {
+    const onChange = vi.fn()
+    const onSearch = vi.fn()
+
+    render(<SearchBar {...defaultProps} value="react hooks" onChange={onChange} onSearch={onSearch} />)
+
+    fireEvent.submit(screen.getByRole('search'))
+
+    expect(onChange).not.toHaveBeenCalledWith('')
+  })
 })

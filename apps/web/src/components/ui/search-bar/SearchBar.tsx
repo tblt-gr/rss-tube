@@ -9,15 +9,21 @@ interface SearchBarProps {
   ariaLabel: string
   clearAriaLabel: string
   submitAriaLabel: string
+  onSearch?: (query: string) => void
 }
 
-export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLabel, submitAriaLabel }: SearchBarProps) {
+export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLabel, submitAriaLabel, onSearch }: SearchBarProps) {
   const handleSearch = useCallback(
     (e: FormEvent) => {
       e.preventDefault()
 
       const query = value.trim()
       if (!query) return
+
+      if (onSearch) {
+        onSearch(query)
+        return
+      }
 
       window.open(
         `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
@@ -27,7 +33,7 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLa
 
       onChange('')
     },
-    [value],
+    [value, onSearch],
   )
 
   return (

@@ -9,6 +9,8 @@ import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
+import { useSearchStore } from '@/stores/search-store'
+import { useDebounce } from '@/hooks/use-debounce'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
@@ -38,10 +40,16 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const youtubeChannelId = params.id ?? null
 
   const [page, setPage] = useState(1)
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const debouncedSearch = useDebounce(searchQuery, 300)
 
   useEffect(() => {
     setPage(1)
   }, [youtubeChannelId])
+
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch])
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
@@ -66,6 +74,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       page,
       limit,
       channelId: channel?.id,
+      q: debouncedSearch || undefined,
     },
     { enabled: channel !== undefined },
   )

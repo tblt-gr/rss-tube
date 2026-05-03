@@ -68,4 +68,10 @@ describe('Header', () => {
 
     expect(screen.queryByRole('search')).not.toBeInTheDocument()
   })
+
+  it('renders search bar on channel route', () => {
+    renderHeader('/channel/some-id')
+
+    expect(screen.getByRole('search')).toBeInTheDocument()
+  })
 })

@@ -79,7 +79,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
               ariaLabel={t('search.ariaLabel')}
               clearAriaLabel={t('search.clearAriaLabel')}
               submitAriaLabel={t('search.submitAriaLabel')}
-              aria-label={t('search.submitAriaLabel')} 
+              aria-label={t('search.submitAriaLabel')}
             />
           </div>
         )}
