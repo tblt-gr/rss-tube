@@ -49,11 +49,7 @@ export class VideosService {
                  v.channel_youtube_url, v.title, v.description, v.thumbnail_url,
                  v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
                  v.is_live, v.watched_at, v.saved_position, v.created_at,
-                 ts_rank(
-                   setweight(to_tsvector('simple', coalesce(v.title, '')), 'A') ||
-                   setweight(to_tsvector('simple', coalesce(v.description, '')), 'B'),
-                   plainto_tsquery('simple', ${q})
-                 ) AS rank
+                 ts_rank(v.search_vector, plainto_tsquery('simple', ${q})) AS rank
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
           WHERE v.is_hidden = false
@@ -63,10 +59,7 @@ export class VideosService {
             AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
             AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
             AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
-            AND (
-              setweight(to_tsvector('simple', coalesce(v.title, '')), 'A') ||
-              setweight(to_tsvector('simple', coalesce(v.description, '')), 'B')
-            ) @@ plainto_tsquery('simple', ${q})
+            AND v.search_vector @@ plainto_tsquery('simple', ${q})
           ORDER BY rank DESC
           LIMIT ${limit} OFFSET ${offset}
         `,
@@ -83,10 +76,7 @@ export class VideosService {
             AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
             AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
             AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
-            AND (
-              setweight(to_tsvector('simple', coalesce(v.title, '')), 'A') ||
-              setweight(to_tsvector('simple', coalesce(v.description, '')), 'B')
-            ) @@ plainto_tsquery('simple', ${q})
+            AND v.search_vector @@ plainto_tsquery('simple', ${q})
         `,
       ),
     ])
