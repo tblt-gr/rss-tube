@@ -13,6 +13,7 @@ type RawVideoRow = {
   channel_name: string
   channel_avatar_url: string | null
   channel_youtube_url: string | null
+  channel_rss_url: string | null
   title: string
   description: string | null
   thumbnail_url: string | null
@@ -56,7 +57,8 @@ export class VideosService {
       this.prisma.$queryRaw<RawVideoRow[]>(
         Prisma.sql`
           SELECT v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-                 v.channel_youtube_url, v.title, v.description, v.thumbnail_url,
+                 v.channel_youtube_url, c.rss_url AS channel_rss_url,
+                 v.title, v.description, v.thumbnail_url,
                  v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
                  v.is_live, v.watched_at, v.saved_position, v.created_at,
                  ts_rank(v.search_vector, to_tsquery('simple', ${tsQuery})) AS rank
@@ -128,7 +130,9 @@ export class VideosService {
           watchedAt: row.watched_at,
           savedPosition: row.saved_position,
           createdAt: row.created_at,
-          channel: null,
+          channel: row.channel_rss_url
+            ? { name: row.channel_name, rssUrl: row.channel_rss_url, avatarUrl: row.channel_avatar_url }
+            : null,
         },
         likedVideoIds.has(row.id),
       ),
