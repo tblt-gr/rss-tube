@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { highlightText } from '@/lib/highlight-text'
 import { useSearchStore } from '@/stores/search-store'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -424,7 +425,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       <div className={styles.videoThumbnail} />
                     )}
                     <div className={styles.videoInfo}>
-                      <div className={styles.videoTitle}>{item.video.title}</div>
+                      <div className={styles.videoTitle}>
+                        {debouncedPlaylistSearch
+                          ? highlightText(item.video.title, debouncedPlaylistSearch).map((seg, i) =>
+                              seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text
+                            )
+                          : item.video.title}
+                      </div>
                       {item.video.channelYoutubeId != null ? (
                         <button
                           type="button"

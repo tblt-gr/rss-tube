@@ -225,6 +225,12 @@
   overflow: hidden;
 }
 
+.videoTitle mark {
+  background-color: rgba(51, 140, 255, 0.3);
+  color: inherit;
+  border-radius: 2px;
+}
+
 .videoChannel {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
