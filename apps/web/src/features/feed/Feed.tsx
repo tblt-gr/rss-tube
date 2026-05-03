@@ -7,11 +7,11 @@ import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
+import { useSearchStore } from '@/stores/search-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
-import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
@@ -35,7 +35,8 @@ interface FeedProps {
 export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
-  const [searchQuery, setSearchQuery] = useState('')
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const resetSearch = useSearchStore((s) => s.reset)
   const debouncedSearch = useDebounce(searchQuery, 300)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
@@ -159,10 +160,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const handleCategoryChange = useCallback(
     (id: number | null) => {
       onCategoryChange(id)
-      setSearchQuery('')
+      resetSearch()
       setPage(1)
     },
-    [onCategoryChange],
+    [onCategoryChange, resetSearch],
   )
 
   return (
@@ -196,13 +197,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
           ))}
         </div>
       )}
-      <SearchBar
-        value={searchQuery}
-        onChange={setSearchQuery}
-        placeholder={t('search.placeholder')}
-        ariaLabel={t('search.ariaLabel')}
-        clearAriaLabel={t('search.clearAriaLabel')}
-      />
       {(isLoading || error) && <FeedSkeleton />}
       {!isLoading && !error && data?.videos.length === 0 && debouncedSearch && (
         <p aria-live="polite">{t('search.noResults')}</p>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchStore } from '@/stores/search-store'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
@@ -23,7 +24,6 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useClickOutside } from '@/hooks/use-click-outside'
-import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import styles from './PlaylistView.module.css'
 
 type SortOrder = 'position' | 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
@@ -59,8 +59,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
-  const [playlistSearchQuery, setPlaylistSearchQuery] = useState('')
-  const debouncedPlaylistSearch = useDebounce(playlistSearchQuery, 200)
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
   const menuWrapperRef = useRef<HTMLDivElement>(null)
   const sortMenuWrapperRef = useRef<HTMLDivElement>(null)
 
@@ -351,13 +351,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           </div>
 
           <div className={styles.content}>
-            <SearchBar
-              value={playlistSearchQuery}
-              onChange={setPlaylistSearchQuery}
-              placeholder={t('search.placeholder')}
-              ariaLabel={t('search.ariaLabel')}
-              clearAriaLabel={t('search.clearAriaLabel')}
-            />
             <div className={styles.sortBar}>
               <div className={styles.menuWrapper} ref={sortMenuWrapperRef}>
                 <button

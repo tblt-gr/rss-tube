@@ -1,8 +1,10 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
 import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
+import { useSearchStore } from '@/stores/search-store'
+import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { Icon } from '../../ui/icon/Icon'
 import styles from './Header.module.css'
 
@@ -13,7 +15,8 @@ interface HeaderProps {
 export function Header({ onMenuToggle }: HeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [searchQuery, setSearchQuery] = useState('')
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const setSearchQuery = useSearchStore((s) => s.setSearchQuery)
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
@@ -25,21 +28,6 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
   const progressPercent =
     progress.total > 0 ? (progress.current / progress.total) * 100 : 0
-
-  const handleSearch = useCallback(
-    (e: FormEvent) => {
-      e.preventDefault()
-      const query = searchQuery.trim()
-      if (!query) return
-      window.open(
-        `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
-        '_blank',
-        'noopener,noreferrer',
-      )
-      setSearchQuery('')
-    },
-    [searchQuery],
-  )
 
   return (
     <>
@@ -73,23 +61,15 @@ export function Header({ onMenuToggle }: HeaderProps) {
           </button>
         </div>
 
-        <form className={styles.searchContainer} role="search" onSubmit={handleSearch}>
-          <input
-            className={styles.searchInput}
-            type="text"
-            placeholder={t('header.searchPlaceholder')}
-            aria-label={t('header.searchAriaLabel')}
+        <div className={styles.searchContainer}>
+          <SearchBar
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={setSearchQuery}
+            placeholder={t('search.placeholder')}
+            ariaLabel={t('search.ariaLabel')}
+            clearAriaLabel={t('search.clearAriaLabel')}
           />
-          <button
-            className={styles.searchButton}
-            type="submit"
-            aria-label={t('header.searchSubmitAriaLabel')}
-          >
-            <Icon name="search" aria-hidden />
-          </button>
-        </form>
+        </div>
 
         <div className={styles.rightGroup}>
           <button
