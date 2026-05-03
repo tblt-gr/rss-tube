@@ -6,11 +6,145 @@ import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from './video.mapper.js'
 
+type RawVideoRow = {
+  id: number
+  youtube_id: string
+  channel_id: number | null
+  channel_name: string
+  channel_avatar_url: string | null
+  channel_youtube_url: string | null
+  title: string
+  description: string | null
+  thumbnail_url: string | null
+  published_at: Date
+  duration: number | null
+  view_count: number | null
+  is_hidden: boolean
+  is_short: boolean
+  is_live: boolean
+  watched_at: Date | null
+  saved_position: number | null
+  created_at: Date
+  rank: number
+}
+
 @Injectable()
 export class VideosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async searchVideos(query: VideoListQuery): Promise<VideoListResponse> {
+    const q = query.q!
+    const categoryId = query.categoryId ?? null
+    const channelId = query.channelId ?? null
+    const hideWatched = query.hideWatched ?? false
+    const hideShorts = query.hideShorts ?? false
+    const hideLive = query.hideLive ?? false
+    const limit = query.limit
+    const offset = (query.page - 1) * query.limit
+
+    const [rows, countRows] = await Promise.all([
+      this.prisma.$queryRaw<RawVideoRow[]>(
+        Prisma.sql`
+          SELECT v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
+                 v.channel_youtube_url, v.title, v.description, v.thumbnail_url,
+                 v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
+                 v.is_live, v.watched_at, v.saved_position, v.created_at,
+                 ts_rank(
+                   setweight(to_tsvector('simple', coalesce(v.title, '')), 'A') ||
+                   setweight(to_tsvector('simple', coalesce(v.description, '')), 'B'),
+                   plainto_tsquery('simple', ${q})
+                 ) AS rank
+          FROM videos v
+          LEFT JOIN channels c ON c.id = v.channel_id
+          WHERE v.is_hidden = false
+            AND (c.id IS NULL OR c.muted = false)
+            AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
+            AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
+            AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
+            AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
+            AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
+            AND (
+              setweight(to_tsvector('simple', coalesce(v.title, '')), 'A') ||
+              setweight(to_tsvector('simple', coalesce(v.description, '')), 'B')
+            ) @@ plainto_tsquery('simple', ${q})
+          ORDER BY rank DESC
+          LIMIT ${limit} OFFSET ${offset}
+        `,
+      ),
+      this.prisma.$queryRaw<[{ count: bigint }]>(
+        Prisma.sql`
+          SELECT count(*) AS count
+          FROM videos v
+          LEFT JOIN channels c ON c.id = v.channel_id
+          WHERE v.is_hidden = false
+            AND (c.id IS NULL OR c.muted = false)
+            AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
+            AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
+            AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
+            AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
+            AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
+            AND (
+              setweight(to_tsvector('simple', coalesce(v.title, '')), 'A') ||
+              setweight(to_tsvector('simple', coalesce(v.description, '')), 'B')
+            ) @@ plainto_tsquery('simple', ${q})
+        `,
+      ),
+    ])
+
+    const total = Number(countRows[0].count)
+
+    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
+    const likesPlaylistId = likesPlaylist?.id ?? null
+    const likedVideoIds =
+      likesPlaylistId && rows.length > 0
+        ? new Set(
+            (
+              await this.prisma.playlistItem.findMany({
+                where: { playlistId: likesPlaylistId, videoId: { in: rows.map((r) => r.id) } },
+                select: { videoId: true },
+              })
+            ).map((item) => item.videoId),
+          )
+        : new Set<number>()
+
+    const videos = rows.map((row) =>
+      videoToDto(
+        {
+          id: row.id,
+          youtubeId: row.youtube_id,
+          channelId: row.channel_id,
+          channelName: row.channel_name,
+          channelAvatarUrl: row.channel_avatar_url,
+          channelYoutubeUrl: row.channel_youtube_url,
+          title: row.title,
+          description: row.description,
+          thumbnailUrl: row.thumbnail_url,
+          publishedAt: row.published_at,
+          duration: row.duration,
+          viewCount: row.view_count,
+          isHidden: row.is_hidden,
+          isShort: row.is_short,
+          isLive: row.is_live,
+          watchedAt: row.watched_at,
+          savedPosition: row.saved_position,
+          createdAt: row.created_at,
+          channel: null,
+        },
+        likedVideoIds.has(row.id),
+      ),
+    )
+
+    return {
+      videos,
+      total,
+      page: query.page,
+      limit: query.limit,
+      totalPages: Math.ceil(total / query.limit),
+    }
+  }
+
   async findAll(query: VideoListQuery): Promise<VideoListResponse> {
+    if (query.q) return this.searchVideos(query)
     const where: Prisma.VideoWhereInput = {
       isHidden: false,
       channel: { muted: false },

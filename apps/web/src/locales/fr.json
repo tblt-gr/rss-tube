@@ -421,6 +421,12 @@
     "switchToLight": "Passer en mode clair",
     "switchToDark": "Passer en mode sombre"
   },
+  "search": {
+    "placeholder": "Rechercher dans cette page...",
+    "ariaLabel": "Rechercher dans les vidéos",
+    "clearAriaLabel": "Effacer la recherche",
+    "noResults": "Aucune vidéo ne correspond à votre recherche."
+  },
   "relativeDate": {
     "justNow": "il y a quelques secondes",
     "minutes_one": "il y a {{count}} min",

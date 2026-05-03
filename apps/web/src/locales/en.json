@@ -401,6 +401,12 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode"
   },
+  "search": {
+    "placeholder": "Search in this page...",
+    "ariaLabel": "Search videos",
+    "clearAriaLabel": "Clear search",
+    "noResults": "No videos match your search."
+  },
   "relativeDate": {
     "justNow": "just now",
     "minutes_one": "{{count}} min ago",

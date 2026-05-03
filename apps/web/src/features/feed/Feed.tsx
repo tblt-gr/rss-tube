@@ -11,10 +11,12 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { Icon } from '@/components/ui/icon/Icon'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
+import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
 import { ApiError } from '@/lib/api'
+import { useDebounce } from '@/hooks/use-debounce'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -33,6 +35,8 @@ interface FeedProps {
 export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
+  const [searchQuery, setSearchQuery] = useState('')
+  const debouncedSearch = useDebounce(searchQuery, 300)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const play = usePlayerStore((s) => s.play)
@@ -51,6 +55,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     page,
     limit,
     categoryId: activeCategoryId ?? undefined,
+    q: debouncedSearch || undefined,
   })
 
   useEffect(() => {
@@ -60,7 +65,12 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
 
   useEffect(() => {
     setPage(1)
+    setSearchQuery('')
   }, [activeCategoryId])
+
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch])
 
   const handlePlay = useCallback(
     (video: Video) => play(video),
@@ -186,8 +196,17 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
           ))}
         </div>
       )}
+      <SearchBar
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder={t('search.placeholder')}
+        ariaLabel={t('search.ariaLabel')}
+      />
       {(isLoading || error) && <FeedSkeleton />}
-      {!error && data?.videos.length === 0 && <EmptyState />}
+      {!error && data?.videos.length === 0 && debouncedSearch && (
+        <p>{t('search.noResults')}</p>
+      )}
+      {!error && data?.videos.length === 0 && !debouncedSearch && <EmptyState />}
       {!error && data && data.videos.length > 0 && (
         <>
           <FeedGrid

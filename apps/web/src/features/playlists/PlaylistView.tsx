@@ -22,6 +22,7 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useClickOutside } from '@/hooks/use-click-outside'
+import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import styles from './PlaylistView.module.css'
 
 type SortOrder = 'position' | 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
@@ -57,6 +58,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const [playlistSearchQuery, setPlaylistSearchQuery] = useState('')
   const menuWrapperRef = useRef<HTMLDivElement>(null)
   const sortMenuWrapperRef = useRef<HTMLDivElement>(null)
 
@@ -108,6 +110,16 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         )
     }
   }, [playlist, sortOrder])
+
+  const filteredVideos = useMemo(() => {
+    if (!playlistSearchQuery.trim()) return sortedVideos
+    const q = playlistSearchQuery.toLowerCase()
+    return sortedVideos.filter(
+      (item) =>
+        item.video.title.toLowerCase().includes(q) ||
+        (item.video.description ?? '').toLowerCase().includes(q),
+    )
+  }, [sortedVideos, playlistSearchQuery])
 
   const handlePlay = useCallback(
     (video: Video) => {
@@ -337,6 +349,12 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           </div>
 
           <div className={styles.content}>
+            <SearchBar
+              value={playlistSearchQuery}
+              onChange={setPlaylistSearchQuery}
+              placeholder={t('search.placeholder')}
+              ariaLabel={t('search.ariaLabel')}
+            />
             <div className={styles.sortBar}>
               <div className={styles.menuWrapper} ref={sortMenuWrapperRef}>
                 <button
@@ -385,8 +403,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 {t('playlistView.emptyPlaylist')}
               </div>
             )}
+            {filteredVideos.length === 0 && playlistSearchQuery.trim() && (
+              <div className={styles.emptyMessage}>
+                {t('search.noResults')}
+              </div>
+            )}
             <div className={styles.videoList}>
-              {sortedVideos.map((item, index) => (
+              {filteredVideos.map((item, index) => (
                 <div key={item.id} className={styles.videoItem}>
                   <button
                     className={styles.videoPlayButton}
