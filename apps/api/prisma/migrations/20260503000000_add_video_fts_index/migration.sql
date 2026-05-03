@@ -1,4 +1,4 @@
-CREATE INDEX CONCURRENTLY IF NOT EXISTS videos_fts_idx
+CREATE INDEX IF NOT EXISTS videos_fts_idx
 ON videos
 USING gin(
   (
