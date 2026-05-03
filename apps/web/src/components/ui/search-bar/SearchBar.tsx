@@ -24,6 +24,8 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLa
         '_blank',
         'noopener,noreferrer',
       )
+
+      onChange('')
     },
     [value],
   )

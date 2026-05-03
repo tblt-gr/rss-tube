@@ -62,4 +62,66 @@ describe('SearchBar', () => {
 
     expect(screen.getByRole('search')).toBeInTheDocument()
   })
+
+  it('submits search on Enter and opens YouTube', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    render(<SearchBar {...defaultProps} value="react hooks" />)
+
+    fireEvent.submit(screen.getByRole('search'))
+
+    expect(openSpy).toHaveBeenCalledWith(
+      'https://www.youtube.com/results?search_query=react%20hooks',
+      '_blank',
+      'noopener,noreferrer',
+    )
+
+    openSpy.mockRestore()
+  })
+
+  it('submits search on button click and opens YouTube', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    render(<SearchBar {...defaultProps} value="test query" />)
+
+    fireEvent.click(
+      screen.getByRole('button', { name: defaultProps.submitAriaLabel }),
+    )
+
+    expect(openSpy).toHaveBeenCalledWith(
+      'https://www.youtube.com/results?search_query=test%20query',
+      '_blank',
+      'noopener,noreferrer',
+    )
+
+    openSpy.mockRestore()
+  })
+
+  it('clears input after successful search', () => {
+    const onChange = vi.fn()
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    render(
+      <SearchBar {...defaultProps} value="test" onChange={onChange} />,
+    )
+
+    fireEvent.submit(screen.getByRole('search'))
+
+    expect(openSpy).toHaveBeenCalledOnce()
+    expect(onChange).toHaveBeenCalledWith('')
+
+    openSpy.mockRestore()
+  })
+
+  it('does not open YouTube for empty or whitespace query', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+    render(<SearchBar {...defaultProps} value="   " />)
+
+    fireEvent.submit(screen.getByRole('search'))
+
+    expect(openSpy).not.toHaveBeenCalled()
+
+    openSpy.mockRestore()
+  })
 })
