@@ -32,8 +32,18 @@ type RawVideoRow = {
 export class VideosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private buildPrefixTsQuery(q: string): string {
+    const words = q
+      .trim()
+      .split(/\s+/)
+      .map((w) => w.replace(/[&|!():*<>]/g, '').trim())
+      .filter((w) => w.length > 0)
+    return words.map((w, i) => (i === words.length - 1 ? `${w}:*` : w)).join(' & ')
+  }
+
   private async searchVideos(query: VideoListQuery): Promise<VideoListResponse> {
     const q = query.q!
+    const tsQuery = this.buildPrefixTsQuery(q)
     const categoryId = query.categoryId ?? null
     const channelId = query.channelId ?? null
     const hideWatched = query.hideWatched ?? false
@@ -49,7 +59,7 @@ export class VideosService {
                  v.channel_youtube_url, v.title, v.description, v.thumbnail_url,
                  v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
                  v.is_live, v.watched_at, v.saved_position, v.created_at,
-                 ts_rank(v.search_vector, plainto_tsquery('simple', ${q})) AS rank
+                 ts_rank(v.search_vector, to_tsquery('simple', ${tsQuery})) AS rank
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
           WHERE v.is_hidden = false
@@ -59,7 +69,7 @@ export class VideosService {
             AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
             AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
             AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
-            AND v.search_vector @@ plainto_tsquery('simple', ${q})
+            AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
           ORDER BY rank DESC
           LIMIT ${limit} OFFSET ${offset}
         `,
@@ -76,7 +86,7 @@ export class VideosService {
             AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
             AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
             AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
-            AND v.search_vector @@ plainto_tsquery('simple', ${q})
+            AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
         `,
       ),
     ])
