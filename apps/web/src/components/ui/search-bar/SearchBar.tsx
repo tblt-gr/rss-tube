@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/ui/icon/Icon'
 import styles from './SearchBar.module.css'
 
@@ -7,11 +6,10 @@ interface SearchBarProps {
   onChange: (v: string) => void
   placeholder: string
   ariaLabel: string
+  clearAriaLabel: string
 }
 
-export function SearchBar({ value, onChange, placeholder, ariaLabel }: SearchBarProps) {
-  const { t } = useTranslation()
-
+export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLabel }: SearchBarProps) {
   return (
     <search className={styles.wrapper}>
       <input
@@ -26,7 +24,7 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel }: SearchBar
         <button
           type="button"
           className={styles.clearButton}
-          aria-label={t('search.clearAriaLabel')}
+          aria-label={clearAriaLabel}
           onClick={() => onChange('')}
         >
           <Icon name="close" aria-hidden />

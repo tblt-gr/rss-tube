@@ -65,7 +65,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
 
   useEffect(() => {
     setPage(1)
-    setSearchQuery('')
   }, [activeCategoryId])
 
   useEffect(() => {
@@ -160,6 +159,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const handleCategoryChange = useCallback(
     (id: number | null) => {
       onCategoryChange(id)
+      setSearchQuery('')
       setPage(1)
     },
     [onCategoryChange],
@@ -201,12 +201,13 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         onChange={setSearchQuery}
         placeholder={t('search.placeholder')}
         ariaLabel={t('search.ariaLabel')}
+        clearAriaLabel={t('search.clearAriaLabel')}
       />
       {(isLoading || error) && <FeedSkeleton />}
-      {!error && data?.videos.length === 0 && debouncedSearch && (
-        <p>{t('search.noResults')}</p>
+      {!isLoading && !error && data?.videos.length === 0 && debouncedSearch && (
+        <p aria-live="polite">{t('search.noResults')}</p>
       )}
-      {!error && data?.videos.length === 0 && !debouncedSearch && <EmptyState />}
+      {!isLoading && !error && data?.videos.length === 0 && !debouncedSearch && <EmptyState />}
       {!error && data && data.videos.length > 0 && (
         <>
           <FeedGrid

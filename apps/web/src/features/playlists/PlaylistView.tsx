@@ -17,6 +17,7 @@ import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
+import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
@@ -59,6 +60,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showDelete, setShowDelete] = useState(false)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const [playlistSearchQuery, setPlaylistSearchQuery] = useState('')
+  const debouncedPlaylistSearch = useDebounce(playlistSearchQuery, 200)
   const menuWrapperRef = useRef<HTMLDivElement>(null)
   const sortMenuWrapperRef = useRef<HTMLDivElement>(null)
 
@@ -112,14 +114,14 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   }, [playlist, sortOrder])
 
   const filteredVideos = useMemo(() => {
-    if (!playlistSearchQuery.trim()) return sortedVideos
-    const q = playlistSearchQuery.toLowerCase()
+    if (!debouncedPlaylistSearch.trim()) return sortedVideos
+    const q = debouncedPlaylistSearch.toLowerCase()
     return sortedVideos.filter(
       (item) =>
         item.video.title.toLowerCase().includes(q) ||
         (item.video.description ?? '').toLowerCase().includes(q),
     )
-  }, [sortedVideos, playlistSearchQuery])
+  }, [sortedVideos, debouncedPlaylistSearch])
 
   const handlePlay = useCallback(
     (video: Video) => {
@@ -354,6 +356,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               onChange={setPlaylistSearchQuery}
               placeholder={t('search.placeholder')}
               ariaLabel={t('search.ariaLabel')}
+              clearAriaLabel={t('search.clearAriaLabel')}
             />
             <div className={styles.sortBar}>
               <div className={styles.menuWrapper} ref={sortMenuWrapperRef}>
@@ -403,8 +406,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 {t('playlistView.emptyPlaylist')}
               </div>
             )}
-            {filteredVideos.length === 0 && playlistSearchQuery.trim() && (
-              <div className={styles.emptyMessage}>
+            {filteredVideos.length === 0 && debouncedPlaylistSearch.trim() && (
+              <div className={styles.emptyMessage} aria-live="polite">
                 {t('search.noResults')}
               </div>
             )}
