@@ -30,6 +30,13 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLa
           <Icon name="close" aria-hidden />
         </button>
       )}
+       <button
+          className={styles.searchButton}
+          type="submit"
+          aria-label="search"
+        >
+          <Icon name="search" aria-hidden />
+        </button>
     </search>
   )
 }
