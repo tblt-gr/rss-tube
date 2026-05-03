@@ -402,6 +402,7 @@
     "placeholder": "Search",
     "ariaLabel": "Search",
     "clearAriaLabel": "Clear search",
+    "submitAriaLabel": "Search in Youtube",
     "noResults": "No videos match your search."
   },
   "relativeDate": {

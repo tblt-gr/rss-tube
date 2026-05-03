@@ -1,3 +1,4 @@
+import { type FormEvent, useCallback } from 'react'
 import { Icon } from '@/components/ui/icon/Icon'
 import styles from './SearchBar.module.css'
 
@@ -7,11 +8,28 @@ interface SearchBarProps {
   placeholder: string
   ariaLabel: string
   clearAriaLabel: string
+  submitAriaLabel: string
 }
 
-export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLabel }: SearchBarProps) {
+export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLabel, submitAriaLabel }: SearchBarProps) {
+  const handleSearch = useCallback(
+    (e: FormEvent) => {
+      e.preventDefault()
+
+      const query = value.trim()
+      if (!query) return
+
+      window.open(
+        `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
+        '_blank',
+        'noopener,noreferrer',
+      )
+    },
+    [value],
+  )
+
   return (
-    <search className={styles.wrapper}>
+     <form className={styles.wrapper} role="search" onSubmit={handleSearch}>
       <input
         type="search"
         className={styles.input}
@@ -33,10 +51,10 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLa
        <button
           className={styles.searchButton}
           type="submit"
-          aria-label="search"
+          aria-label={submitAriaLabel}
         >
           <Icon name="search" aria-hidden />
         </button>
-    </search>
+    </form>
   )
 }

@@ -422,6 +422,7 @@
     "placeholder": "Rechercher",
     "ariaLabel": "Rechercher",
     "clearAriaLabel": "Effacer la recherche",
+    "submitAriaLabel": "Rechercher sur Youtube",
     "noResults": "Aucune vidéo ne correspond à votre recherche."
   },
   "relativeDate": {

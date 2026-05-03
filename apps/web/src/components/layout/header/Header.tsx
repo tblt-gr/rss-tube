@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
 import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
@@ -15,11 +15,20 @@ interface HeaderProps {
 export function Header({ onMenuToggle }: HeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const location = useLocation()
+
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const setSearchQuery = useSearchStore((s) => s.setSearchQuery)
+
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
+  
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
+
+  const hideSearchBar =
+    location.pathname === '/settings' ||
+    location.pathname.startsWith('/settings/')
+  
   useEffect(() => {
     if (!error) return
     const timer = setTimeout(clearError, 5000)
@@ -61,15 +70,19 @@ export function Header({ onMenuToggle }: HeaderProps) {
           </button>
         </div>
 
-        <div className={styles.searchContainer}>
-          <SearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder={t('search.placeholder')}
-            ariaLabel={t('search.ariaLabel')}
-            clearAriaLabel={t('search.clearAriaLabel')}
-          />
-        </div>
+        {!hideSearchBar && (
+          <div className={styles.searchContainer}>
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder={t('search.placeholder')}
+              ariaLabel={t('search.ariaLabel')}
+              clearAriaLabel={t('search.clearAriaLabel')}
+              submitAriaLabel={t('search.submitAriaLabel')}
+              aria-label={t('search.submitAriaLabel')} 
+            />
+          </div>
+        )}
 
         <div className={styles.rightGroup}>
           <button
