@@ -278,6 +278,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             onWatchLater={handleWatchLater}
             onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
+            highlightQuery={debouncedSearch || undefined}
           />
           <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
         </>

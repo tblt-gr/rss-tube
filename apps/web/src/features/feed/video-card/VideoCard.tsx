@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { usePlayerStore } from '@/stores/player-store'
 import { useChannelNavigate } from '@/hooks/use-channel-navigate'
 import { Equalizer } from '@/features/player/equalizer/Equalizer'
+import { highlightText } from '@/lib/highlight-text'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -16,6 +17,7 @@ interface VideoCardProps {
   onAddToQueue?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   menuOpen?: boolean
+  highlightQuery?: string
 }
 
 export function VideoCard({
@@ -26,6 +28,7 @@ export function VideoCard({
   onAddToQueue,
   onContextMenu,
   menuOpen,
+  highlightQuery,
 }: VideoCardProps) {
   const { t } = useTranslation()
   const navigateToChannel = useChannelNavigate()
@@ -91,7 +94,13 @@ export function VideoCard({
         </button>
       </div>
 
-      <div className={styles.title}>{video.title}</div>
+      <div className={styles.title}>
+        {highlightQuery
+          ? highlightText(video.title, highlightQuery).map((seg, i) =>
+              seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text
+            )
+          : video.title}
+      </div>
 
       <button
         className={styles.dotButton}

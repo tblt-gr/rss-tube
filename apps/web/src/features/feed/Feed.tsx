@@ -212,6 +212,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
             onWatchLater={handleWatchLater}
             onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
+            highlightQuery={debouncedSearch || undefined}
           />
           <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
         </>
