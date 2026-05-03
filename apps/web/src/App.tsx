@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
+import { useSearchStore } from '@/stores/search-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
 import { CreatePlaylistDialog } from '@/features/playlists/dialogs/CreatePlaylistDialog'
@@ -37,6 +38,7 @@ function AppLayout() {
   const playerState = usePlayerStore((s) => s.playerState)
   const isMinimizing = usePlayerStore((s) => s.isMinimizing)
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
+  const resetSearch = useSearchStore((s) => s.reset)
   const isMobile = useMediaQuery('(max-width: 900px)')
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
@@ -69,7 +71,8 @@ function AppLayout() {
   useEffect(() => {
     if (location.pathname !== '/') setActiveCategoryId(null)
     if (sidebarIsOverlay) setSidebarOpen(false)
-  }, [location.pathname])
+    resetSearch()
+  }, [location.pathname, resetSearch])
 
   const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
 

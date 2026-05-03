@@ -1,8 +1,10 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
 import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
+import { useSearchStore } from '@/stores/search-store'
+import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { Icon } from '../../ui/icon/Icon'
 import styles from './Header.module.css'
 
@@ -13,10 +15,20 @@ interface HeaderProps {
 export function Header({ onMenuToggle }: HeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [searchQuery, setSearchQuery] = useState('')
+  const location = useLocation()
+
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const setSearchQuery = useSearchStore((s) => s.setSearchQuery)
+
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
+  
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
+
+  const hideSearchBar =
+    location.pathname === '/settings' ||
+    location.pathname.startsWith('/settings/')
+  
   useEffect(() => {
     if (!error) return
     const timer = setTimeout(clearError, 5000)
@@ -25,21 +37,6 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
   const progressPercent =
     progress.total > 0 ? (progress.current / progress.total) * 100 : 0
-
-  const handleSearch = useCallback(
-    (e: FormEvent) => {
-      e.preventDefault()
-      const query = searchQuery.trim()
-      if (!query) return
-      window.open(
-        `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
-        '_blank',
-        'noopener,noreferrer',
-      )
-      setSearchQuery('')
-    },
-    [searchQuery],
-  )
 
   return (
     <>
@@ -73,23 +70,19 @@ export function Header({ onMenuToggle }: HeaderProps) {
           </button>
         </div>
 
-        <form className={styles.searchContainer} role="search" onSubmit={handleSearch}>
-          <input
-            className={styles.searchInput}
-            type="text"
-            placeholder={t('header.searchPlaceholder')}
-            aria-label={t('header.searchAriaLabel')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <button
-            className={styles.searchButton}
-            type="submit"
-            aria-label={t('header.searchSubmitAriaLabel')}
-          >
-            <Icon name="search" aria-hidden />
-          </button>
-        </form>
+        {!hideSearchBar && (
+          <div className={styles.searchContainer}>
+            <SearchBar
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder={t('search.placeholder')}
+              ariaLabel={t('search.ariaLabel')}
+              clearAriaLabel={t('search.clearAriaLabel')}
+              submitAriaLabel={t('search.submitAriaLabel')}
+              aria-label={t('search.submitAriaLabel')}
+            />
+          </div>
+        )}
 
         <div className={styles.rightGroup}>
           <button

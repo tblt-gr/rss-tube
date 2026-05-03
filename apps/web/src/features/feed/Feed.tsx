@@ -7,6 +7,7 @@ import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
+import { useSearchStore } from '@/stores/search-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
@@ -15,6 +16,7 @@ import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
 import { ApiError } from '@/lib/api'
+import { useDebounce } from '@/hooks/use-debounce'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -33,6 +35,9 @@ interface FeedProps {
 export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const resetSearch = useSearchStore((s) => s.reset)
+  const debouncedSearch = useDebounce(searchQuery, 300)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const play = usePlayerStore((s) => s.play)
@@ -51,6 +56,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     page,
     limit,
     categoryId: activeCategoryId ?? undefined,
+    q: debouncedSearch || undefined,
   })
 
   useEffect(() => {
@@ -61,6 +67,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   useEffect(() => {
     setPage(1)
   }, [activeCategoryId])
+
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch])
 
   const handlePlay = useCallback(
     (video: Video) => play(video),
@@ -150,9 +160,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const handleCategoryChange = useCallback(
     (id: number | null) => {
       onCategoryChange(id)
+      resetSearch()
       setPage(1)
     },
-    [onCategoryChange],
+    [onCategoryChange, resetSearch],
   )
 
   return (
@@ -187,7 +198,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         </div>
       )}
       {(isLoading || error) && <FeedSkeleton />}
-      {!error && data?.videos.length === 0 && <EmptyState />}
+      {!isLoading && !error && data?.videos.length === 0 && debouncedSearch && (
+        <p aria-live="polite">{t('search.noResults')}</p>
+      )}
+      {!isLoading && !error && data?.videos.length === 0 && !debouncedSearch && <EmptyState />}
       {!error && data && data.videos.length > 0 && (
         <>
           <FeedGrid
@@ -198,6 +212,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
             onWatchLater={handleWatchLater}
             onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
+            highlightQuery={debouncedSearch || undefined}
           />
           <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
         </>

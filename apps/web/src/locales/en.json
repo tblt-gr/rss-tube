@@ -19,9 +19,6 @@
   "header": {
     "menuButton": "Menu",
     "refreshButton": "Refresh",
-    "searchPlaceholder": "Search",
-    "searchAriaLabel": "Search on YouTube",
-    "searchSubmitAriaLabel": "Search",
     "settingsButton": "Settings",
     "refreshError": "Unable to start refresh"
   },
@@ -400,6 +397,13 @@
     "light": "Light",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode"
+  },
+  "search": {
+    "placeholder": "Search",
+    "ariaLabel": "Search",
+    "clearAriaLabel": "Clear search",
+    "submitAriaLabel": "Search in Youtube",
+    "noResults": "No videos match your search."
   },
   "relativeDate": {
     "justNow": "just now",

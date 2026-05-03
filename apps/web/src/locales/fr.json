@@ -19,9 +19,6 @@
   "header": {
     "menuButton": "Menu",
     "refreshButton": "Rafraîchir",
-    "searchPlaceholder": "Rechercher",
-    "searchAriaLabel": "Rechercher sur YouTube",
-    "searchSubmitAriaLabel": "Lancer la recherche",
     "settingsButton": "Paramètres",
     "refreshError": "Impossible de lancer le rafraîchissement"
   },
@@ -420,6 +417,13 @@
     "light": "Clair",
     "switchToLight": "Passer en mode clair",
     "switchToDark": "Passer en mode sombre"
+  },
+  "search": {
+    "placeholder": "Rechercher",
+    "ariaLabel": "Rechercher",
+    "clearAriaLabel": "Effacer la recherche",
+    "submitAriaLabel": "Rechercher sur Youtube",
+    "noResults": "Aucune vidéo ne correspond à votre recherche."
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

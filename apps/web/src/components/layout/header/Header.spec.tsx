@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach, afterEach, type MockInstance } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Header } from './Header'
 
 vi.mock('@/hooks/use-refresh', () => ({
@@ -13,70 +14,64 @@ vi.mock('@/hooks/use-refresh', () => ({
   }),
 }))
 
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => vi.fn(),
-}))
+function renderHeader(route = '/') {
+  return render(
+    <MemoryRouter initialEntries={[route]}>
+      <Routes>
+        <Route path="*" element={<Header onMenuToggle={vi.fn()} />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
 
-describe('Header YouTube search', () => {
-  let windowOpenSpy: MockInstance
+describe('Header', () => {
+  const user = userEvent.setup()
 
-  beforeEach(() => {
-    windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
+  it('renders menu button', () => {
+    renderHeader('/')
+
+    expect(
+      screen.getByRole('button', { name: /header.menuButton/i }),
+    ).toBeInTheDocument()
   })
 
-  afterEach(() => {
-    windowOpenSpy.mockRestore()
-  })
+  it('calls onMenuToggle when menu button is clicked', async () => {
+    const onMenuToggle = vi.fn()
 
-  it('opens YouTube search in new tab on form submit via Enter', async () => {
-    const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} />)
-
-    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
-    await user.type(input, 'test query{Enter}')
-
-    expect(windowOpenSpy).toHaveBeenCalledWith(
-      'https://www.youtube.com/results?search_query=test%20query',
-      '_blank',
-      'noopener,noreferrer',
+    render(
+      <MemoryRouter>
+        <Header onMenuToggle={onMenuToggle} />
+      </MemoryRouter>,
     )
-  })
 
-  it('opens YouTube search in new tab on button click', async () => {
-    const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} />)
-
-    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
-    const button = screen.getByRole('button', { name: /header.searchSubmitAriaLabel/i })
-
-    await user.type(input, 'react hooks')
-    await user.click(button)
-
-    expect(windowOpenSpy).toHaveBeenCalledWith(
-      'https://www.youtube.com/results?search_query=react%20hooks',
-      '_blank',
-      'noopener,noreferrer',
+    await user.click(
+      screen.getByRole('button', { name: /header.menuButton/i }),
     )
+
+    expect(onMenuToggle).toHaveBeenCalledOnce()
   })
 
-  it('clears the input after a successful search', async () => {
-    const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} />)
+  it('renders search bar on home route', () => {
+    renderHeader('/')
 
-    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
-    await user.type(input, 'test{Enter}')
-
-    expect(windowOpenSpy).toHaveBeenCalledOnce()
-    expect(input).toHaveValue('')
+    expect(screen.getByRole('search')).toBeInTheDocument()
   })
 
-  it('does not open YouTube for empty or whitespace-only query', async () => {
-    const user = userEvent.setup()
-    render(<Header onMenuToggle={vi.fn()} />)
+  it('hides search bar on /settings', () => {
+    renderHeader('/settings')
 
-    const input = screen.getByRole('textbox', { name: /header.searchAriaLabel/i })
-    await user.type(input, '   {Enter}')
+    expect(screen.queryByRole('search')).not.toBeInTheDocument()
+  })
 
-    expect(windowOpenSpy).not.toHaveBeenCalled()
+  it('hides search bar on /settings/configurations', () => {
+    renderHeader('/settings/configurations')
+
+    expect(screen.queryByRole('search')).not.toBeInTheDocument()
+  })
+
+  it('renders search bar on channel route', () => {
+    renderHeader('/channel/some-id')
+
+    expect(screen.getByRole('search')).toBeInTheDocument()
   })
 })

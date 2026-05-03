@@ -20,6 +20,7 @@ function createMockPrisma() {
       delete: vi.fn(),
       aggregate: vi.fn(),
     },
+    $queryRaw: vi.fn(),
   }
 }
 
@@ -170,6 +171,122 @@ describe('VideosService', () => {
       expect(prisma.playlistItem.create).toHaveBeenCalledWith({
         data: { playlistId: 42, videoId: 1, position: 5 },
       })
+    })
+  })
+
+  describe('findAll with search query', () => {
+    it('should use searchVideos when query.q is provided', async () => {
+      const videoRow = {
+        ...makeVideo(),
+        rank: 0.5,
+        channel_id: 1,
+        youtube_id: 'abc12345678',
+        channel_name: 'Test Channel',
+        channel_avatar_url: null,
+        channel_youtube_url: null,
+        thumbnail_url: null,
+        published_at: new Date('2024-01-01'),
+        is_hidden: false,
+        is_short: false,
+        is_live: false,
+        watched_at: null,
+        saved_position: null,
+        created_at: new Date('2024-01-01'),
+      }
+      prisma.$queryRaw
+        .mockResolvedValueOnce([videoRow])
+        .mockResolvedValueOnce([{ count: BigInt(1) }])
+      prisma.playlist.findUnique.mockResolvedValue({ id: 42 })
+      prisma.playlistItem.findMany.mockResolvedValue([])
+
+      const result = await service.findAll({ page: 1, limit: 30, q: 'test' })
+
+      expect(result.total).toBe(1)
+      expect(result.videos).toHaveLength(1)
+      expect(prisma.$queryRaw).toHaveBeenCalledTimes(2)
+      expect(prisma.video.findMany).not.toHaveBeenCalled()
+    })
+
+    it('should not use searchVideos when query.q is absent', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+      prisma.video.findMany.mockResolvedValue([makeVideo()])
+      prisma.video.count.mockResolvedValue(1)
+
+      await service.findAll({ page: 1, limit: 30 })
+
+      expect(prisma.$queryRaw).not.toHaveBeenCalled()
+      expect(prisma.video.findMany).toHaveBeenCalled()
+    })
+
+    it('should coerce BigInt total from count query', async () => {
+      const videoRow = {
+        ...makeVideo(),
+        rank: 0.9,
+        channel_id: 1,
+        youtube_id: 'abc12345678',
+        channel_name: 'Test Channel',
+        channel_avatar_url: null,
+        channel_youtube_url: null,
+        thumbnail_url: null,
+        published_at: new Date('2024-01-01'),
+        is_hidden: false,
+        is_short: false,
+        is_live: false,
+        watched_at: null,
+        saved_position: null,
+        created_at: new Date('2024-01-01'),
+      }
+      prisma.$queryRaw
+        .mockResolvedValueOnce([videoRow])
+        .mockResolvedValueOnce([{ count: BigInt(42) }])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      const result = await service.findAll({ page: 1, limit: 30, q: 'hello' })
+
+      expect(result.total).toBe(42)
+      expect(typeof result.total).toBe('number')
+    })
+
+    it('should return empty results when search finds no videos', async () => {
+      prisma.$queryRaw
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ count: BigInt(0) }])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      const result = await service.findAll({ page: 1, limit: 30, q: 'noresults' })
+
+      expect(result.videos).toHaveLength(0)
+      expect(result.total).toBe(0)
+      expect(result.totalPages).toBe(0)
+    })
+
+    it('should mark search results as liked when video is in likes playlist', async () => {
+      const videoRow = {
+        ...makeVideo(),
+        rank: 0.5,
+        channel_id: 1,
+        youtube_id: 'abc12345678',
+        channel_name: 'Test Channel',
+        channel_avatar_url: null,
+        channel_youtube_url: null,
+        thumbnail_url: null,
+        published_at: new Date('2024-01-01'),
+        is_hidden: false,
+        is_short: false,
+        is_live: false,
+        watched_at: null,
+        saved_position: null,
+        created_at: new Date('2024-01-01'),
+      }
+      prisma.$queryRaw
+        .mockResolvedValueOnce([videoRow])
+        .mockResolvedValueOnce([{ count: BigInt(1) }])
+      prisma.playlist.findUnique.mockResolvedValue({ id: 42 })
+      prisma.playlistItem.findMany.mockResolvedValue([{ videoId: 1 }])
+
+      const result = await service.findAll({ page: 1, limit: 30, q: 'test' })
+
+      expect(result.videos[0].isLiked).toBe(true)
     })
   })
 

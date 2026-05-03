@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { highlightText } from '@/lib/highlight-text'
+import { useSearchStore } from '@/stores/search-store'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
@@ -17,6 +19,7 @@ import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
+import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
@@ -57,6 +60,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
   const menuWrapperRef = useRef<HTMLDivElement>(null)
   const sortMenuWrapperRef = useRef<HTMLDivElement>(null)
 
@@ -108,6 +113,16 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         )
     }
   }, [playlist, sortOrder])
+
+  const filteredVideos = useMemo(() => {
+    if (!debouncedPlaylistSearch.trim()) return sortedVideos
+    const q = debouncedPlaylistSearch.toLowerCase()
+    return sortedVideos.filter(
+      (item) =>
+        item.video.title.toLowerCase().includes(q) ||
+        (item.video.description ?? '').toLowerCase().includes(q),
+    )
+  }, [sortedVideos, debouncedPlaylistSearch])
 
   const handlePlay = useCallback(
     (video: Video) => {
@@ -385,8 +400,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 {t('playlistView.emptyPlaylist')}
               </div>
             )}
+            {filteredVideos.length === 0 && debouncedPlaylistSearch.trim() && (
+              <div className={styles.emptyMessage} aria-live="polite">
+                {t('search.noResults')}
+              </div>
+            )}
             <div className={styles.videoList}>
-              {sortedVideos.map((item, index) => (
+              {filteredVideos.map((item, index) => (
                 <div key={item.id} className={styles.videoItem}>
                   <button
                     className={styles.videoPlayButton}
@@ -405,7 +425,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       <div className={styles.videoThumbnail} />
                     )}
                     <div className={styles.videoInfo}>
-                      <div className={styles.videoTitle}>{item.video.title}</div>
+                      <div className={styles.videoTitle}>
+                        {debouncedPlaylistSearch
+                          ? highlightText(item.video.title, debouncedPlaylistSearch).map((seg, i) =>
+                              seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text
+                            )
+                          : item.video.title}
+                      </div>
                       {item.video.channelYoutubeId != null ? (
                         <button
                           type="button"
