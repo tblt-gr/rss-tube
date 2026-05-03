@@ -13,8 +13,10 @@ export function highlightText(text: string, query: string): TextSegment[] {
   const checkPattern = new RegExp(`^(${escaped.join('|')})$`, 'i')
   const parts = text.split(pattern)
 
-  return parts.map((part) => ({
-    text: part,
-    highlight: checkPattern.test(part),
-  }))
+  return parts
+    .filter((part) => part.length > 0)
+    .map((part) => ({
+      text: part,
+      highlight: checkPattern.test(part),
+    }))
 }

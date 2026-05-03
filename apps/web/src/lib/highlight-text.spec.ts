@@ -14,7 +14,6 @@ describe('highlightText', () => {
     expect(highlightText('Hello world', 'world')).toEqual([
       { text: 'Hello ', highlight: false },
       { text: 'world', highlight: true },
-      { text: '', highlight: false },
     ])
   })
 

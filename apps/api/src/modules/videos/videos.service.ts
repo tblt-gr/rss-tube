@@ -53,6 +53,17 @@ export class VideosService {
     const limit = query.limit
     const offset = (query.page - 1) * query.limit
 
+    const where = Prisma.sql`
+      WHERE v.is_hidden = false
+        AND (c.id IS NULL OR c.muted = false)
+        AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
+        AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
+        AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
+        AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
+        AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
+        AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
+    `
+
     const [rows, countRows] = await Promise.all([
       this.prisma.$queryRaw<RawVideoRow[]>(
         Prisma.sql`
@@ -64,14 +75,7 @@ export class VideosService {
                  ts_rank(v.search_vector, to_tsquery('simple', ${tsQuery})) AS rank
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
-          WHERE v.is_hidden = false
-            AND (c.id IS NULL OR c.muted = false)
-            AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
-            AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
-            AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
-            AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
-            AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
-            AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
+          ${where}
           ORDER BY rank DESC
           LIMIT ${limit} OFFSET ${offset}
         `,
@@ -81,14 +85,7 @@ export class VideosService {
           SELECT count(*) AS count
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
-          WHERE v.is_hidden = false
-            AND (c.id IS NULL OR c.muted = false)
-            AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
-            AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
-            AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
-            AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
-            AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
-            AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
+          ${where}
         `,
       ),
     ])

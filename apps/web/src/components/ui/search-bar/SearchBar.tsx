@@ -33,7 +33,7 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLa
 
       onChange('')
     },
-    [value, onSearch],
+    [value, onSearch, onChange],
   )
 
   return (
