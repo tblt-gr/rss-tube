@@ -24,6 +24,7 @@
   },
   "sidebar": {
     "navAriaLabel": "Sidebar menu",
+    "homeLink": "Home",
     "subscriptionsLink": "Subscriptions",
     "librarySectionTitle": "Library",
     "subscriptionsSectionTitle": "Subscriptions",
@@ -41,6 +42,14 @@
       "saveToPlaylist": "Save to playlist",
       "hideVideo": "Hide video"
     }
+  },
+  "home": {
+    "latestVideos": "Latest videos",
+    "watchLater": "Watch Later",
+    "likes": "Liked Videos",
+    "seeAll": "See all",
+    "previous": "Previous",
+    "next": "Next"
   },
   "player": {
     "regionLabel": "Video player",

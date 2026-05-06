@@ -11,11 +11,18 @@ import { Prisma } from '@prisma/client'
 import type {
   Playlist,
   PlaylistWithVideos,
+  PlaylistDetailQuery,
   CreatePlaylistDto,
   UpdatePlaylistDto,
   PlaylistVideoResponse,
 } from '@shared/schemas/playlist.schema'
-import { WATCH_LATER_NAME, WATCH_LATER_SLUG, LIKES_SLUG, LIKES_NAME, RESERVED_SLUGS } from '@shared/constants'
+import {
+  WATCH_LATER_NAME,
+  WATCH_LATER_SLUG,
+  LIKES_SLUG,
+  LIKES_NAME,
+  RESERVED_SLUGS,
+} from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { generateSlug } from '@shared/slug'
 import { PlaylistType } from '@prisma/client'
@@ -94,12 +101,13 @@ export class PlaylistsService implements OnModuleInit {
     }))
   }
 
-  async findOne(slug: string): Promise<PlaylistWithVideos> {
+  async findOne(slug: string, query: PlaylistDetailQuery = {}): Promise<PlaylistWithVideos> {
     const playlist = await this.prisma.playlist.findUnique({
       where: { slug },
       include: {
         items: {
-          orderBy: { position: 'asc' },
+          orderBy: query.sort === 'addedAt' ? { addedAt: 'desc' } : { position: 'asc' },
+          take: query.limit,
           include: {
             video: {
               include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },

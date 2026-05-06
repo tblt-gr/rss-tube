@@ -21,22 +21,22 @@ export function Header({ onMenuToggle }: HeaderProps) {
   const setSearchQuery = useSearchStore((s) => s.setSearchQuery)
 
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
-  
+
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
 
   const hideSearchBar =
+    location.pathname === '/' ||
     location.pathname === '/settings' ||
     location.pathname.startsWith('/settings/')
-  
+
   useEffect(() => {
     if (!error) return
     const timer = setTimeout(clearError, 5000)
     return () => clearTimeout(timer)
   }, [error, clearError])
 
-  const progressPercent =
-    progress.total > 0 ? (progress.current / progress.total) * 100 : 0
+  const progressPercent = progress.total > 0 ? (progress.current / progress.total) * 100 : 0
 
   return (
     <>
@@ -46,7 +46,11 @@ export function Header({ onMenuToggle }: HeaderProps) {
       />
       <header className={styles.header}>
         <div className={styles.leftGroup}>
-          <button className={styles.iconButton} aria-label={t('header.menuButton')} onClick={onMenuToggle}>
+          <button
+            className={styles.iconButton}
+            aria-label={t('header.menuButton')}
+            onClick={onMenuToggle}
+          >
             <Icon name="menu" aria-hidden />
           </button>
 
@@ -100,11 +104,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
       </header>
 
       {error && (
-        <button
-          role="alert"
-          className={styles.errorToast}
-          onClick={clearError}
-        >
+        <button role="alert" className={styles.errorToast} onClick={clearError}>
           {error}
         </button>
       )}

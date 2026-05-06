@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   Playlist,
   PlaylistWithVideos,
+  PlaylistDetailQuery,
   CreatePlaylistDto,
   UpdatePlaylistDto,
   PlaylistVideoResponse,
@@ -17,10 +18,18 @@ export function usePlaylists() {
   })
 }
 
-export function usePlaylist(slug: string | null) {
+function buildPlaylistSearchParams(params?: PlaylistDetailQuery): string {
+  if (!params) return ''
+  const entries = Object.entries(params).filter(([_, v]) => v !== undefined)
+  const query = new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
+  return query ? `?${query}` : ''
+}
+
+export function usePlaylist(slug: string | null, params?: PlaylistDetailQuery) {
   return useQuery({
-    queryKey: queryKeys.playlists.detail(slug!),
-    queryFn: () => api.get<PlaylistWithVideos>(`/playlists/${slug}`),
+    queryKey: queryKeys.playlists.detail(slug!, params),
+    queryFn: () =>
+      api.get<PlaylistWithVideos>(`/playlists/${slug}${buildPlaylistSearchParams(params)}`),
     enabled: slug !== null,
   })
 }

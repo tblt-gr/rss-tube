@@ -30,9 +30,7 @@ describe('Header', () => {
   it('renders menu button', () => {
     renderHeader('/')
 
-    expect(
-      screen.getByRole('button', { name: /header.menuButton/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /header.menuButton/i })).toBeInTheDocument()
   })
 
   it('calls onMenuToggle when menu button is clicked', async () => {
@@ -44,15 +42,19 @@ describe('Header', () => {
       </MemoryRouter>,
     )
 
-    await user.click(
-      screen.getByRole('button', { name: /header.menuButton/i }),
-    )
+    await user.click(screen.getByRole('button', { name: /header.menuButton/i }))
 
     expect(onMenuToggle).toHaveBeenCalledOnce()
   })
 
-  it('renders search bar on home route', () => {
+  it('hides search bar on home route', () => {
     renderHeader('/')
+
+    expect(screen.queryByRole('search')).not.toBeInTheDocument()
+  })
+
+  it('renders search bar on subscriptions route', () => {
+    renderHeader('/subscriptions')
 
     expect(screen.getByRole('search')).toBeInTheDocument()
   })

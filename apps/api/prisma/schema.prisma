@@ -86,6 +86,7 @@ model Video {
 
   @@index([channelId])
   @@index([publishedAt])
+  @@index([createdAt])
   @@index([isHidden])
   @@index([watchedAt])
   @@map("videos")

@@ -1,6 +1,11 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
-import type { VideoListQuery, VideoListResponse, Video, SavePositionDto } from '@shared/schemas/video.schema'
+import type {
+  VideoListQuery,
+  VideoListResponse,
+  Video,
+  SavePositionDto,
+} from '@shared/schemas/video.schema'
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
@@ -52,6 +57,12 @@ export class VideosService {
     const hideLive = query.hideLive ?? false
     const limit = query.limit
     const offset = (query.page - 1) * query.limit
+    const orderBy =
+      query.sort === 'createdAt'
+        ? Prisma.sql`v.created_at DESC`
+        : query.sort === 'publishedAt'
+          ? Prisma.sql`v.published_at DESC`
+          : Prisma.sql`rank DESC`
 
     const where = Prisma.sql`
       WHERE v.is_hidden = false
@@ -76,7 +87,7 @@ export class VideosService {
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
           ${where}
-          ORDER BY rank DESC
+          ORDER BY ${orderBy}
           LIMIT ${limit} OFFSET ${offset}
         `,
       ),
@@ -128,7 +139,11 @@ export class VideosService {
           savedPosition: row.saved_position,
           createdAt: row.created_at,
           channel: row.channel_rss_url
-            ? { name: row.channel_name, rssUrl: row.channel_rss_url, avatarUrl: row.channel_avatar_url }
+            ? {
+                name: row.channel_name,
+                rssUrl: row.channel_rss_url,
+                avatarUrl: row.channel_avatar_url,
+              }
             : null,
         },
         likedVideoIds.has(row.id),
@@ -152,7 +167,7 @@ export class VideosService {
     }
 
     if (query.categoryId) {
-      where.channel = { ...where.channel as object, categoryId: query.categoryId }
+      where.channel = { ...(where.channel as object), categoryId: query.categoryId }
     }
 
     if (query.channelId) {
@@ -176,10 +191,13 @@ export class VideosService {
       Promise.all([
         this.prisma.video.findMany({
           where,
-          orderBy: { publishedAt: 'desc' },
+          orderBy: { [query.sort ?? 'publishedAt']: 'desc' },
           skip: (query.page - 1) * query.limit,
           take: query.limit,
-          include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } }, playlistItems: false },
+          include: {
+            channel: { select: { name: true, rssUrl: true, avatarUrl: true } },
+            playlistItems: false,
+          },
         }),
         this.prisma.video.count({ where }),
       ]),

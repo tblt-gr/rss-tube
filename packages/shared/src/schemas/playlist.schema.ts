@@ -31,6 +31,11 @@ export const PlaylistWithVideosSchema = PlaylistSchema.extend({
   ),
 })
 
+export const PlaylistDetailQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  sort: z.enum(['position', 'addedAt']).optional(),
+})
+
 export const CreatePlaylistSchema = z.object({
   name: z.string().min(1).max(255),
 })
@@ -61,6 +66,7 @@ export const PlaylistVideoResponseSchema = z.object({
 export type Playlist = z.infer<typeof PlaylistSchema>
 export type PlaylistItem = z.infer<typeof PlaylistItemSchema>
 export type PlaylistWithVideos = z.infer<typeof PlaylistWithVideosSchema>
+export type PlaylistDetailQuery = z.infer<typeof PlaylistDetailQuerySchema>
 export type CreatePlaylistDto = z.infer<typeof CreatePlaylistSchema>
 export type UpdatePlaylistDto = z.infer<typeof UpdatePlaylistSchema>
 export type AddVideoToPlaylistDto = z.infer<typeof AddVideoToPlaylistSchema>

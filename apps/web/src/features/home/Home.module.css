@@ -1,0 +1,23 @@
+.container,
+.containerWithMenu {
+  padding-top: calc(var(--header-height) + 24px);
+  padding-bottom: 48px;
+}
+
+.container {
+  margin-left: 8%;
+  margin-right: 8%;
+}
+
+.containerWithMenu {
+  margin-left: calc(8% + var(--sidebar-width));
+  margin-right: 8%;
+}
+
+@media (max-width: 900px) {
+  .containerWithMenu,
+  .container {
+    margin-left: 8%;
+    margin-right: 8%;
+  }
+}

@@ -9,6 +9,7 @@ import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
+import { Home } from '@/features/home/Home'
 import { CreatePlaylistDialog } from '@/features/playlists/dialogs/CreatePlaylistDialog'
 import { PlaylistView } from '@/features/playlists/PlaylistView'
 import { CategoriesTab } from '@/features/settings/categories/CategoriesTab'
@@ -69,7 +70,7 @@ function AppLayout() {
   }, [isMinimizing, completeMinimize])
 
   useEffect(() => {
-    if (location.pathname !== '/') setActiveCategoryId(null)
+    if (location.pathname !== '/subscriptions') setActiveCategoryId(null)
     if (sidebarIsOverlay) setSidebarOpen(false)
     resetSearch()
   }, [location.pathname, resetSearch])
@@ -100,8 +101,9 @@ function AppLayout() {
         onClose={closeSidebar}
       />
       <Routes>
+        <Route path="/" element={<Home sidebarOpen={sidebarOpen} />} />
         <Route
-          path="/"
+          path="/subscriptions"
           element={
             <Feed
               sidebarOpen={sidebarOpen}
@@ -110,10 +112,7 @@ function AppLayout() {
             />
           }
         />
-        <Route
-          path="/playlists/:slug"
-          element={<PlaylistView sidebarOpen={sidebarOpen} />}
-        />
+        <Route path="/playlists/:slug" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
         <Route path="/channel/:id" element={<ChannelPage sidebarOpen={sidebarOpen} />} />
         <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>
           <Route index element={<Navigate to="channels" replace />} />
