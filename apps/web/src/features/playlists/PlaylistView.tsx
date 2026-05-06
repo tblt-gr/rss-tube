@@ -141,6 +141,19 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [currentVideoId, togglePlayback, sortedVideos, setQueue, play],
   )
 
+  const getPlayButtonLabel = useCallback(
+    (video: Video) => {
+      if (currentVideoId !== video.id) {
+        return t('playlistView.playVideoAriaLabel', { title: video.title })
+      }
+
+      return storeIsPlaying
+        ? t('player.pauseVideo', { title: video.title })
+        : t('player.resumeVideo', { title: video.title })
+    },
+    [currentVideoId, storeIsPlaying, t],
+  )
+
   const handleRemove = useCallback(
     (video: Video) => {
       if (!slug) return
@@ -419,11 +432,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   <button
                     className={styles.videoPlayButton}
                     onClick={() => handlePlay(item.video)}
-                    aria-label={
-                      currentVideoId === item.video.id
-                        ? t('player.nowPlaying')
-                        : t('playlistView.playVideoAriaLabel', { title: item.video.title })
-                    }
+                    aria-label={getPlayButtonLabel(item.video)}
                   >
                     <span className={styles.videoIndex}>{index + 1}</span>
                     <span className={styles.videoThumbnailWrapper}>

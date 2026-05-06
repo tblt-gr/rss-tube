@@ -461,7 +461,7 @@ describe('PlaylistView — Playback', () => {
 
     renderWithProviders()
 
-    await user.click(screen.getByRole('button', { name: 'player.nowPlaying' }))
+    await user.click(screen.getByRole('button', { name: 'player.resumeVideo' }))
 
     expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
     expect(mockSetQueue).not.toHaveBeenCalled()
