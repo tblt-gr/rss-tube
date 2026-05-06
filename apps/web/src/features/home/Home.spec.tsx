@@ -1,10 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import { Home } from './Home'
+import { useFeedVideos } from '@/api/feed'
+import { usePlaylist } from '@/api/playlists'
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (
@@ -43,9 +45,6 @@ vi.mock('@/api/playlists', () => ({
   usePlaylists: () => ({ data: [] }),
   useAddVideoToPlaylist: () => ({ mutate: vi.fn() }),
 }))
-
-import { useFeedVideos } from '@/api/feed'
-import { usePlaylist } from '@/api/playlists'
 
 const mockUseFeedVideos = vi.mocked(useFeedVideos)
 const mockUsePlaylist = vi.mocked(usePlaylist)
@@ -211,5 +210,31 @@ describe('Home', () => {
 
     expect(nextButton).toBeDisabled()
     clientWidthSpy.mockRestore()
+  })
+
+  it('shows action buttons on video card when hovered', async () => {
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    const latestSection = screen.getByRole('region', { name: 'home.latestVideos' })
+    const videoCard = within(latestSection).getAllByRole('button', { name: 'Latest first' })[0]
+    expect(videoCard).toBeInTheDocument()
+
+    // Les boutons d'action devraient être présents car les callbacks sont maintenant passés
+    expect(
+      within(latestSection).getAllByRole('button', { name: 'videoCard.hideTitle' })[0],
+    ).toBeInTheDocument()
+    expect(
+      within(latestSection).getAllByRole('button', { name: 'videoCard.watchLaterTitle' })[0],
+    ).toBeInTheDocument()
+    expect(
+      within(latestSection).getAllByRole('button', { name: 'videoCard.addToQueueTitle' })[0],
+    ).toBeInTheDocument()
+    expect(
+      within(latestSection).getAllByRole('button', { name: 'videoCard.moreOptions' })[0],
+    ).toBeInTheDocument()
   })
 })
