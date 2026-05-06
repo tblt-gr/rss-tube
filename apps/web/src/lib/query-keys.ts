@@ -17,7 +17,8 @@ export const queryKeys = {
   playlists: {
     all: ['playlists'] as const,
     list: () => ['playlists', 'list'] as const,
-    detail: (slug: string) => ['playlists', slug] as const,
+    detail: (slug: string, params?: Record<string, unknown>) =>
+      ['playlists', slug, params] as const,
     items: (slug: string) => ['playlists', slug, 'items'] as const,
     containingVideo: (videoId: number) => ['playlists', 'containing-video', videoId] as const,
   },

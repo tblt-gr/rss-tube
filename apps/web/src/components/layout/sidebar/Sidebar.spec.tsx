@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 
 const mockPush = vi.fn()
@@ -34,7 +35,12 @@ const mockUseCategories = vi.mocked(useCategories)
 function renderSidebar(activeCategoryId: number | null = null) {
   return render(
     <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <Sidebar isOpen activeCategoryId={activeCategoryId} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
+      <Sidebar
+        isOpen
+        activeCategoryId={activeCategoryId}
+        onAddChannel={vi.fn()}
+        onAddPlaylist={vi.fn()}
+      />
     </MemoryRouter>,
   )
 }
@@ -42,13 +48,27 @@ function renderSidebar(activeCategoryId: number | null = null) {
 describe('Sidebar — error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
-    mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
-    mockUsePlaylists.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof usePlaylists>)
-    mockUseCategories.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useCategories>)
+    mockUseChannels.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useChannels>)
+    mockUsePlaylists.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+    mockUseCategories.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useCategories>)
   })
 
   it('shows skeleton when channels are loading', () => {
-    mockUseChannels.mockReturnValue({ data: undefined, isLoading: true, error: null } as ReturnType<typeof useChannels>)
+    mockUseChannels.mockReturnValue({ data: undefined, isLoading: true, error: null } as ReturnType<
+      typeof useChannels
+    >)
 
     const { container } = renderSidebar()
     const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
@@ -80,7 +100,11 @@ describe('Sidebar — error handling', () => {
   })
 
   it('shows skeleton when playlists are loading', () => {
-    mockUsePlaylists.mockReturnValue({ data: undefined, isLoading: true, error: null } as ReturnType<typeof usePlaylists>)
+    mockUsePlaylists.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      error: null,
+    } as ReturnType<typeof usePlaylists>)
 
     const { container } = renderSidebar()
     const rows = container.querySelectorAll('[data-testid="sidebar-skeleton-row"]')
@@ -117,11 +141,68 @@ describe('Sidebar — error handling', () => {
   })
 })
 
+describe('Sidebar — primary navigation', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockUseChannels.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useChannels>)
+    mockUsePlaylists.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+    mockUseCategories.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useCategories>)
+  })
+
+  it('renders Home before Subscriptions', () => {
+    const { getByText } = renderSidebar()
+
+    const home = getByText('sidebar.homeLink')
+    const subscriptions = getByText('sidebar.subscriptionsLink')
+
+    expect(
+      home.compareDocumentPosition(subscriptions) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('navigates to subscriptions from the Subscriptions item', async () => {
+    const user = userEvent.setup()
+    const { getByText } = render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Sidebar isOpen activeCategoryId={null} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
+        <Routes>
+          <Route path="/" element={null} />
+          <Route path="/subscriptions" element={<div>subscriptions route</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await user.click(getByText('sidebar.subscriptionsLink'))
+
+    expect(getByText('subscriptions route')).toBeInTheDocument()
+  })
+})
+
 describe('Sidebar — playlist icons', () => {
   beforeEach(() => {
     mockPush.mockReset()
-    mockUseChannels.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
-    mockUseCategories.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useCategories>)
+    mockUseChannels.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useChannels>)
+    mockUseCategories.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useCategories>)
   })
 
   it('renders watch-later icon for WATCH_LATER playlist', () => {
@@ -172,9 +253,21 @@ describe('Sidebar — channel filtering by category', () => {
 
   beforeEach(() => {
     mockPush.mockReset()
-    mockUsePlaylists.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof usePlaylists>)
-    mockUseCategories.mockReturnValue({ data: [], isLoading: false, error: null } as unknown as ReturnType<typeof useCategories>)
-    mockUseChannels.mockReturnValue({ data: channels, isLoading: false, error: null } as unknown as ReturnType<typeof useChannels>)
+    mockUsePlaylists.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+    mockUseCategories.mockReturnValue({
+      data: [],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useCategories>)
+    mockUseChannels.mockReturnValue({
+      data: channels,
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useChannels>)
   })
 
   it('shows all channels when activeCategoryId is null', () => {

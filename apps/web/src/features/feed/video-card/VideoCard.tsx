@@ -42,7 +42,7 @@ export function VideoCard({
       <div className={styles.thumbnailArea}>
         <button
           className={styles.thumbnailWrapper}
-          onClick={() => isCurrentVideo ? togglePlayback() : onPlay(video)}
+          onClick={() => (isCurrentVideo ? togglePlayback() : onPlay(video))}
           aria-label={isCurrentVideo ? t('player.nowPlaying') : video.title}
         >
           {video.thumbnailUrl && (
@@ -56,9 +56,7 @@ export function VideoCard({
 
           {isCurrentVideo && (
             <>
-              <div className={styles.nowPlayingOverlay}>
-                {t('player.nowPlaying')}
-              </div>
+              <div className={styles.nowPlayingOverlay}>{t('player.nowPlaying')}</div>
               <div className={styles.equalizerWrapper} aria-hidden="true">
                 <Equalizer isPlaying={storeIsPlaying} />
               </div>
@@ -66,52 +64,60 @@ export function VideoCard({
           )}
         </button>
 
-        <button
-          className={`${styles.hoverButton} ${styles.hideButton}`}
-          title={t('videoCard.hideTitle')}
-          aria-label={t('videoCard.hideTitle')}
-          onClick={() => onHide?.(video)}
-        >
-          <Icon name="hide" aria-hidden />
-        </button>
+        {onHide && (
+          <button
+            className={`${styles.hoverButton} ${styles.hideButton}`}
+            title={t('videoCard.hideTitle')}
+            aria-label={t('videoCard.hideTitle')}
+            onClick={() => onHide(video)}
+          >
+            <Icon name="hide" aria-hidden />
+          </button>
+        )}
 
-        <button
-          className={`${styles.hoverButton} ${styles.watchLaterButton}`}
-          title={t('videoCard.watchLaterTitle')}
-          aria-label={t('videoCard.watchLaterTitle')}
-          onClick={() => onWatchLater?.(video)}
-        >
-          <Icon name="watch-later" aria-hidden />
-        </button>
+        {onWatchLater && (
+          <button
+            className={`${styles.hoverButton} ${styles.watchLaterButton}`}
+            title={t('videoCard.watchLaterTitle')}
+            aria-label={t('videoCard.watchLaterTitle')}
+            onClick={() => onWatchLater(video)}
+          >
+            <Icon name="watch-later" aria-hidden />
+          </button>
+        )}
 
-        <button
-          className={`${styles.hoverButton} ${styles.addToQueueButton}`}
-          title={t('videoCard.addToQueueTitle')}
-          aria-label={t('videoCard.addToQueueTitle')}
-          onClick={() => onAddToQueue?.(video)}
-        >
-          <Icon name="queue-add" aria-hidden />
-        </button>
+        {onAddToQueue && (
+          <button
+            className={`${styles.hoverButton} ${styles.addToQueueButton}`}
+            title={t('videoCard.addToQueueTitle')}
+            aria-label={t('videoCard.addToQueueTitle')}
+            onClick={() => onAddToQueue(video)}
+          >
+            <Icon name="queue-add" aria-hidden />
+          </button>
+        )}
       </div>
 
       <div className={styles.title}>
         {highlightQuery
           ? highlightText(video.title, highlightQuery).map((seg, i) =>
-              seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text
+              seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
             )
           : video.title}
       </div>
 
-      <button
-        className={styles.dotButton}
-        aria-label={t('videoCard.moreOptions')}
-        onClick={(e) => {
-          e.stopPropagation()
-          onContextMenu?.(video, e.currentTarget)
-        }}
-      >
-        <Icon name="more-vert" aria-hidden />
-      </button>
+      {onContextMenu && (
+        <button
+          className={styles.dotButton}
+          aria-label={t('videoCard.moreOptions')}
+          onClick={(e) => {
+            e.stopPropagation()
+            onContextMenu(video, e.currentTarget)
+          }}
+        >
+          <Icon name="more-vert" aria-hidden />
+        </button>
+      )}
 
       <div className={styles.info}>
         {video.channelYoutubeId != null ? (

@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
@@ -21,8 +22,10 @@ import {
   AddExternalVideoToPlaylistSchema,
   MoveVideoInPlaylistSchema,
   SetPlaylistThumbnailSchema,
+  PlaylistDetailQuerySchema,
   type Playlist,
   type PlaylistWithVideos,
+  type PlaylistDetailQuery,
   type CreatePlaylistDto,
   type UpdatePlaylistDto,
   type AddVideoToPlaylistDto,
@@ -58,8 +61,11 @@ export class PlaylistsController {
   }
 
   @Get(':slug')
-  async findOne(@Param('slug', ParseSlugPipe) slug: string): Promise<PlaylistWithVideos> {
-    return this.playlistsService.findOne(slug)
+  async findOne(
+    @Param('slug', ParseSlugPipe) slug: string,
+    @Query(new ZodValidationPipe(PlaylistDetailQuerySchema)) query: PlaylistDetailQuery,
+  ): Promise<PlaylistWithVideos> {
+    return this.playlistsService.findOne(slug, query)
   }
 
   @Patch(':slug')

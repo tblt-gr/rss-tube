@@ -24,6 +24,7 @@
   },
   "sidebar": {
     "navAriaLabel": "Menu lateral",
+    "homeLink": "Accueil",
     "subscriptionsLink": "Abonnements",
     "librarySectionTitle": "Bibliothèque",
     "subscriptionsSectionTitle": "Abonnements",
@@ -41,6 +42,14 @@
       "saveToPlaylist": "Enregistrer dans une playlist",
       "hideVideo": "Masquer la vidéo"
     }
+  },
+  "home": {
+    "latestVideos": "Dernières vidéos",
+    "watchLater": "À regarder plus tard",
+    "likes": "Vidéos \"J'aime\"",
+    "seeAll": "Tout voir",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "player": {
     "regionLabel": "Lecteur vidéo",

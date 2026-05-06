@@ -1,0 +1,99 @@
+.container,
+.containerWithMenu {
+  padding-top: calc(var(--header-height) + 24px);
+  padding-bottom: 48px;
+}
+
+.container {
+  margin-left: 8%;
+  margin-right: 8%;
+}
+
+.containerWithMenu {
+  margin-left: calc(8% + var(--sidebar-width));
+  margin-right: 8%;
+}
+
+.section {
+  margin-bottom: 32px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 25px;
+}
+
+.seeAll {
+  color: var(--accent-blue);
+  font-size: 14px;
+  line-height: 32px;
+  text-decoration: none;
+}
+
+.seeAll:hover {
+  text-decoration: underline;
+}
+
+.carouselShell {
+  position: relative;
+}
+
+.viewport {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  gap: 8px;
+  transition: transform 220ms ease;
+  will-change: transform;
+}
+
+.card {
+  flex: 0 0 min(240px, 72vw);
+}
+
+.navButton {
+  position: absolute;
+  top: 36%;
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.85);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.navButton:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.navButtonLeft {
+  left: 4px;
+}
+
+.navButtonRight {
+  right: 4px;
+}
+
+@media (max-width: 900px) {
+  .containerWithMenu,
+  .container {
+    margin-left: 8%;
+    margin-right: 8%;
+  }
+}

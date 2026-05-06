@@ -39,10 +39,21 @@ interface SidebarProps {
   onClose?: () => void
 }
 
-export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChannel, onAddPlaylist, onClose }: SidebarProps) {
+export function Sidebar({
+  isOpen,
+  isOverlay = false,
+  activeCategoryId,
+  onAddChannel,
+  onAddPlaylist,
+  onClose,
+}: SidebarProps) {
   const { t } = useTranslation()
   const { data: channels = [], isLoading: isLoadingChannels, error: channelsError } = useChannels()
-  const { data: playlists = [], isLoading: isLoadingPlaylists, error: playlistsError } = usePlaylists()
+  const {
+    data: playlists = [],
+    isLoading: isLoadingPlaylists,
+    error: playlistsError,
+  } = usePlaylists()
   const { data: categories = [] } = useCategories()
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
@@ -51,7 +62,7 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
   const minimize = usePlayerStore((s) => s.minimize)
 
   const mutedCategoryIds = new Set(
-    categories.filter((c: Category) => c.muted).map((c: Category) => c.id)
+    categories.filter((c: Category) => c.muted).map((c: Category) => c.id),
   )
 
   const navigateMiniPlayer = useCallback(
@@ -103,6 +114,7 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
   const hasMorePlaylists = sortedPlaylists.length > INITIAL_VISIBLE_PLAYLISTS
 
   const isHome = location.pathname === '/'
+  const isSubscriptions = location.pathname === '/subscriptions'
 
   function getInitial(name: string) {
     return name.charAt(0).toUpperCase()
@@ -116,6 +128,16 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
       <button
         className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
         onClick={() => navigateMiniPlayer('/')}
+      >
+        <span className={styles.iconLeft}>
+          <Icon name="home" aria-hidden />
+        </span>
+        <span className={styles.itemName}>{t('sidebar.homeLink')}</span>
+      </button>
+
+      <button
+        className={`${styles.listItem}${isSubscriptions ? ` ${styles.listItemActive}` : ''}`}
+        onClick={() => navigateMiniPlayer('/subscriptions')}
       >
         <span className={styles.iconLeft}>
           <Icon name="subscriptions" aria-hidden />
@@ -134,28 +156,28 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
             : undefined
         }
       >
-        {(isLoadingPlaylists || playlistsError) && <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />}
-        {!playlistsError && visiblePlaylists.map((playlist) => {
-          const isActive = location.pathname === `/playlists/${playlist.slug}`
-          return (
-            <button
-              key={playlist.slug}
-              className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
-              onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
-            >
-              <span className={styles.iconLeft}>
-                <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
-              </span>
-              <span className={styles.itemName}>{getPlaylistDisplayName(playlist, t)}</span>
-            </button>
-          )
-        })}
+        {(isLoadingPlaylists || playlistsError) && (
+          <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />
+        )}
+        {!playlistsError &&
+          visiblePlaylists.map((playlist) => {
+            const isActive = location.pathname === `/playlists/${playlist.slug}`
+            return (
+              <button
+                key={playlist.slug}
+                className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
+                onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
+              >
+                <span className={styles.iconLeft}>
+                  <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
+                </span>
+                <span className={styles.itemName}>{getPlaylistDisplayName(playlist, t)}</span>
+              </button>
+            )
+          })}
       </div>
       {hasMorePlaylists && (
-        <button
-          className={styles.listItem}
-          onClick={() => setShowAllPlaylists((prev) => !prev)}
-        >
+        <button className={styles.listItem} onClick={() => setShowAllPlaylists((prev) => !prev)}>
           <span className={styles.iconLeft}>
             <Icon name={showAllPlaylists ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
@@ -164,7 +186,13 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
           </span>
         </button>
       )}
-      <button className={styles.listItem} onClick={() => { onAddPlaylist(); if (isOverlay) onClose?.() }}>
+      <button
+        className={styles.listItem}
+        onClick={() => {
+          onAddPlaylist()
+          if (isOverlay) onClose?.()
+        }}
+      >
         <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
           <Icon name="add-circle" aria-hidden />
         </span>
@@ -179,39 +207,42 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
       <div
         className={!showAllChannels ? styles.collapsibleClosed : undefined}
         style={
-          !showAllChannels
-            ? { maxHeight: INITIAL_VISIBLE_CHANNELS * LIST_ITEM_HEIGHT }
-            : undefined
+          !showAllChannels ? { maxHeight: INITIAL_VISIBLE_CHANNELS * LIST_ITEM_HEIGHT } : undefined
         }
       >
-        {(isLoadingChannels || channelsError) && <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />}
-        {!channelsError && visibleChannels.map((channel: Channel) => {
-          const isMuted = channel.muted || (channel.categoryId !== null && mutedCategoryIds.has(channel.categoryId))
-          return (
-            <button
-              key={channel.id}
-              className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
-              onClick={() => { if (channel.youtubeChannelId != null) navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`) }}
-            >
-              {channel.avatarUrl?.startsWith('https://') ? (
-                <img
-                  src={channel.avatarUrl}
-                  alt={channel.name}
-                  className={styles.channelAvatarImg}
-                />
-              ) : (
-                <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
-              )}
-              <span className={styles.itemName}>{channel.name}</span>
-            </button>
-          )
-        })}
+        {(isLoadingChannels || channelsError) && (
+          <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />
+        )}
+        {!channelsError &&
+          visibleChannels.map((channel: Channel) => {
+            const isMuted =
+              channel.muted ||
+              (channel.categoryId !== null && mutedCategoryIds.has(channel.categoryId))
+            return (
+              <button
+                key={channel.id}
+                className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
+                onClick={() => {
+                  if (channel.youtubeChannelId != null)
+                    navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
+                }}
+              >
+                {channel.avatarUrl?.startsWith('https://') ? (
+                  <img
+                    src={channel.avatarUrl}
+                    alt={channel.name}
+                    className={styles.channelAvatarImg}
+                  />
+                ) : (
+                  <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
+                )}
+                <span className={styles.itemName}>{channel.name}</span>
+              </button>
+            )
+          })}
       </div>
       {hasMoreChannels && (
-        <button
-          className={styles.listItem}
-          onClick={() => setShowAllChannels((prev) => !prev)}
-        >
+        <button className={styles.listItem} onClick={() => setShowAllChannels((prev) => !prev)}>
           <span className={styles.iconLeft}>
             <Icon name={showAllChannels ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
@@ -220,7 +251,13 @@ export function Sidebar({ isOpen, isOverlay = false, activeCategoryId, onAddChan
           </span>
         </button>
       )}
-      <button className={styles.listItem} onClick={() => { onAddChannel(); if (isOverlay) onClose?.() }}>
+      <button
+        className={styles.listItem}
+        onClick={() => {
+          onAddChannel()
+          if (isOverlay) onClose?.()
+        }}
+      >
         <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
           <Icon name="add-circle" aria-hidden />
         </span>
