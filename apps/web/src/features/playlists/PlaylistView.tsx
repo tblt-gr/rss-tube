@@ -24,6 +24,7 @@ import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-naviga
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
+import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
 
@@ -51,6 +52,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const setQueue = usePlayerStore((s) => s.setQueue)
+  const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
+  const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
+  const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
@@ -126,11 +130,15 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   const handlePlay = useCallback(
     (video: Video) => {
+      if (currentVideoId === video.id) {
+        togglePlayback()
+        return
+      }
       const videos = sortedVideos.map((item) => item.video)
       setQueue(videos)
       play(video)
     },
-    [sortedVideos, setQueue, play],
+    [currentVideoId, togglePlayback, sortedVideos, setQueue, play],
   )
 
   const handleRemove = useCallback(
@@ -411,19 +419,28 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   <button
                     className={styles.videoPlayButton}
                     onClick={() => handlePlay(item.video)}
-                    aria-label={t('playlistView.playVideoAriaLabel', { title: item.video.title })}
+                    aria-label={
+                      currentVideoId === item.video.id
+                        ? t('player.nowPlaying')
+                        : t('playlistView.playVideoAriaLabel', { title: item.video.title })
+                    }
                   >
                     <span className={styles.videoIndex}>{index + 1}</span>
-                    {item.video.thumbnailUrl ? (
-                      <img
-                        className={styles.videoThumbnail}
-                        src={item.video.thumbnailUrl}
-                        alt={item.video.title}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className={styles.videoThumbnail} />
-                    )}
+                    <span className={styles.videoThumbnailWrapper}>
+                      {item.video.thumbnailUrl ? (
+                        <img
+                          className={styles.videoThumbnail}
+                          src={item.video.thumbnailUrl}
+                          alt={item.video.title}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className={styles.videoThumbnail} />
+                      )}
+                      {currentVideoId === item.video.id && (
+                        <NowPlayingOverlay isPlaying={storeIsPlaying} />
+                      )}
+                    </span>
                     <div className={styles.videoInfo}>
                       <div className={styles.videoTitle}>
                         {debouncedPlaylistSearch

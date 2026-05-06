@@ -15,6 +15,9 @@ vi.mock('@/stores/toast-store', () => ({
 const mockPlay = vi.fn()
 const mockAddToQueue = vi.fn()
 const mockSetQueue = vi.fn()
+const mockTogglePlayback = vi.fn()
+let mockCurrentVideo: { id: number } | null = null
+let mockIsPlaying = false
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (
@@ -22,8 +25,19 @@ vi.mock('@/stores/player-store', () => ({
       play: typeof mockPlay
       addToQueue: typeof mockAddToQueue
       setQueue: typeof mockSetQueue
+      currentVideo: typeof mockCurrentVideo
+      isPlaying: boolean
+      togglePlayback: typeof mockTogglePlayback
     }) => unknown,
-  ) => selector({ play: mockPlay, addToQueue: mockAddToQueue, setQueue: mockSetQueue }),
+  ) =>
+    selector({
+      play: mockPlay,
+      addToQueue: mockAddToQueue,
+      setQueue: mockSetQueue,
+      currentVideo: mockCurrentVideo,
+      isPlaying: mockIsPlaying,
+      togglePlayback: mockTogglePlayback,
+    }),
 }))
 
 const mockResetThumbnail = vi.fn()
@@ -114,6 +128,9 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
     mockSetQueue.mockReset()
+    mockTogglePlayback.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
     mockResetThumbnail.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
@@ -183,6 +200,9 @@ describe('PlaylistView — Sort', () => {
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
     mockSetQueue.mockReset()
+    mockTogglePlayback.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
@@ -323,6 +343,9 @@ describe('PlaylistView — Error handling', () => {
     mockPlay.mockReset()
     mockAddToQueue.mockReset()
     mockSetQueue.mockReset()
+    mockTogglePlayback.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
     mockUsePlaylistReturn = { data: undefined, isLoading: false, error: new Error('fetch failed') }
   })
 
@@ -346,6 +369,8 @@ describe('PlaylistView — Move video', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockMoveVideo.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
@@ -385,6 +410,9 @@ describe('PlaylistView — Playback', () => {
     mockPush.mockReset()
     mockPlay.mockReset()
     mockSetQueue.mockReset()
+    mockTogglePlayback.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
@@ -416,5 +444,27 @@ describe('PlaylistView — Playback', () => {
 
     expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
     expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
+  })
+
+  it('shows the now playing overlay on the active video thumbnail', () => {
+    mockCurrentVideo = mockPlaylist.videos[1].video
+    mockIsPlaying = true
+
+    renderWithProviders()
+
+    expect(screen.getByText('player.nowPlaying')).toBeInTheDocument()
+  })
+
+  it('clicking the active video thumbnail toggles playback', async () => {
+    const user = userEvent.setup()
+    mockCurrentVideo = mockPlaylist.videos[1].video
+
+    renderWithProviders()
+
+    await user.click(screen.getByRole('button', { name: 'player.nowPlaying' }))
+
+    expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
+    expect(mockSetQueue).not.toHaveBeenCalled()
+    expect(mockPlay).not.toHaveBeenCalled()
   })
 })

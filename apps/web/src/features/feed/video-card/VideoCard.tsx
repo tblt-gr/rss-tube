@@ -5,7 +5,7 @@ import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/ui/icon/Icon'
 import { usePlayerStore } from '@/stores/player-store'
 import { useChannelNavigate } from '@/hooks/use-channel-navigate'
-import { Equalizer } from '@/features/player/equalizer/Equalizer'
+import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { highlightText } from '@/lib/highlight-text'
 import styles from './VideoCard.module.css'
 
@@ -55,12 +55,7 @@ export function VideoCard({
           )}
 
           {isCurrentVideo && (
-            <>
-              <div className={styles.nowPlayingOverlay}>{t('player.nowPlaying')}</div>
-              <div className={styles.equalizerWrapper} aria-hidden="true">
-                <Equalizer isPlaying={storeIsPlaying} />
-              </div>
-            </>
+            <NowPlayingOverlay isPlaying={storeIsPlaying} />
           )}
         </button>
 
