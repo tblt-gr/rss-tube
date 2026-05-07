@@ -5,7 +5,6 @@ export type VideoWithChannel = {
   youtubeId: string
   channelId: number | null
   channelName: string
-  channelYoutubeId: string | null
   channelAvatarUrl: string | null
   title: string
   description: string | null
@@ -23,16 +22,14 @@ export type VideoWithChannel = {
 }
 
 export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
-  const channelYoutubeId = video.channel?.youtubeId || video.channelYoutubeId || null
+  const channelYoutubeId = video.channel?.youtubeId ?? null
   return {
     id: video.id,
     youtubeId: video.youtubeId,
     channelId: video.channelId,
     channelName: video.channel?.name ?? video.channelName,
     channelYoutubeId,
-    channelYoutubeUrl: channelYoutubeId
-      ? `https://www.youtube.com/channel/${channelYoutubeId}`
-      : null,
+    channelYoutubeUrl: channelYoutubeId ? `https://www.youtube.com/channel/${channelYoutubeId}` : null,
     channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
     title: video.title,
     description: video.description,

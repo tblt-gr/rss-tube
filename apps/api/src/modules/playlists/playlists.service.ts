@@ -414,7 +414,6 @@ export class PlaylistsService implements OnModuleInit {
           youtubeId,
           channelId: null,
           channelName: metadata.authorName,
-          channelYoutubeId: metadata.channelYoutubeId || null,
           channelAvatarUrl: metadata.channelAvatarUrl,
           title: metadata.title,
           description: metadata.description,
@@ -523,7 +522,6 @@ export class PlaylistsService implements OnModuleInit {
         youtubeId: string
         channelId: number | null
         channelName: string
-        channelYoutubeId: string | null
         channelAvatarUrl: string | null
         title: string
         description: string | null
