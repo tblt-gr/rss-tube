@@ -1,6 +1,6 @@
 {
   "name": "rss-tube",
-  "version": "2.1.4",
+  "version": "2.1.6",
   "private": true,
   "scripts": {
     "dev": "docker compose -f docker-compose.dev.yml up",
