@@ -63,6 +63,7 @@ const makeVideo = (
     channelId: 1,
     channelName: 'Test Channel',
     channelYoutubeUrl: 'https://www.youtube.com/channel/UCtest',
+    channelYoutubeId: 'UCtest',
     title,
     description: null,
     thumbnailUrl: `https://i3.ytimg.com/vi/vid${id}2345678/mqdefault.jpg`,
@@ -466,5 +467,13 @@ describe('PlaylistView — Playback', () => {
     expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
     expect(mockSetQueue).not.toHaveBeenCalled()
     expect(mockPlay).not.toHaveBeenCalled()
+  })
+
+  it('does not nest the channel button inside the row play button', () => {
+    renderWithProviders()
+
+    const channelButton = screen.getAllByRole('button', { name: 'Test Channel' })[0]
+
+    expect(channelButton.parentElement?.closest('button')).toBeNull()
   })
 })

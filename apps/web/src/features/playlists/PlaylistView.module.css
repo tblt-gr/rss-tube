@@ -223,6 +223,18 @@
   min-width: 0;
 }
 
+.videoTitleButton {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
 .videoTitle {
   font-size: var(--font-size-base);
   font-weight: 600;

@@ -450,30 +450,36 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                         <NowPlayingOverlay isPlaying={storeIsPlaying} />
                       )}
                     </span>
-                    <div className={styles.videoInfo}>
-                      <div className={styles.videoTitle}>
+                  </button>
+                  <div className={styles.videoInfo}>
+                    <button
+                      type="button"
+                      className={styles.videoTitleButton}
+                      onClick={() => handlePlay(item.video)}
+                    >
+                      <span className={styles.videoTitle}>
                         {debouncedPlaylistSearch
                           ? highlightText(item.video.title, debouncedPlaylistSearch).map((seg, i) =>
                               seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text
                             )
                           : item.video.title}
-                      </div>
-                      {item.video.channelYoutubeId != null ? (
-                        <button
-                          type="button"
-                          className={styles.videoChannel}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            navigateToChannel(item.video.channelYoutubeId!, item.video.channelName)
-                          }}
-                        >
-                          {item.video.channelName}
-                        </button>
-                      ) : (
-                        <span className={styles.videoChannel}>{item.video.channelName}</span>
-                      )}
-                    </div>
-                  </button>
+                      </span>
+                    </button>
+                    {item.video.channelYoutubeId != null ? (
+                      <button
+                        type="button"
+                        className={styles.videoChannel}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          navigateToChannel(item.video.channelYoutubeId!, item.video.channelName)
+                        }}
+                      >
+                        {item.video.channelName}
+                      </button>
+                    ) : (
+                      <span className={styles.videoChannel}>{item.video.channelName}</span>
+                    )}
+                  </div>
                   <div className={styles.videoActions}>
                     <button
                       className={styles.videoMenuButton}
