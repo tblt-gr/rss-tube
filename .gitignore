@@ -42,5 +42,8 @@ coverage/
 
 # AI
 .claude
-.ai
+.codex
+.ollamassist
+.agents
 CLAUDE.md
+AGENTS.md
