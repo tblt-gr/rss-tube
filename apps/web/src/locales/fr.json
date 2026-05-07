@@ -184,6 +184,8 @@
     "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
+    "reorderVideo": "Réorganiser {{title}}, position {{current}} sur {{total}}",
+    "reorderVideoHint": "Utilisez les flèches pour déplacer",
     "sort": {
       "position": "Ordre personnalisé",
       "dateAddedNewest": "Date d'ajout (plus récent)",

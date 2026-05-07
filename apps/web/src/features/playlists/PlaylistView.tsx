@@ -10,6 +10,7 @@ import {
   useMoveVideoInPlaylist,
   useSetPlaylistThumbnail,
   useResetPlaylistThumbnail,
+  useReorderPlaylistVideos,
 } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
@@ -26,6 +27,7 @@ import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { useClickOutside } from '@/hooks/use-click-outside'
+import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
 import styles from './PlaylistView.module.css'
 
 type SortOrder = 'position' | 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
@@ -49,6 +51,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
   const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
+  const { mutate: reorderVideos } = useReorderPlaylistVideos()
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const setQueue = usePlayerStore((s) => s.setQueue)
@@ -64,6 +67,14 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
+  const [justDroppedIndex, setJustDroppedIndex] = useState<number | null>(null)
+  const [dropIndicator, setDropIndicator] = useState<{
+    index: number
+    position: 'before' | 'after'
+  } | null>(null)
+  const [pendingFocusVideoId, setPendingFocusVideoId] = useState<number | null>(null)
+  const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
   const menuWrapperRef = useRef<HTMLDivElement>(null)
@@ -74,8 +85,16 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const isProtected = isWatchLater || isLikes
   const displayName = playlist ? getPlaylistDisplayName(playlist, t) : ''
 
+  const canDrag = sortOrder === 'position' && !debouncedPlaylistSearch.trim()
+
   useClickOutside(menuWrapperRef, showMenu, () => setShowMenu(false))
   useClickOutside(sortMenuWrapperRef, showSortMenu, () => setShowSortMenu(false))
+
+  useEffect(() => {
+    if (pendingFocusVideoId == null) return
+    handleRefs.current[pendingFocusVideoId]?.focus()
+    setPendingFocusVideoId(null)
+  }, [pendingFocusVideoId, playlist])
 
   useEffect(() => {
     if (!error) return
@@ -152,6 +171,22 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         : t('player.resumeVideo', { title: video.title })
     },
     [currentVideoId, storeIsPlaying, t],
+  )
+
+  const handleReorder = useCallback(
+    (fromIndex: number, toIndex: number) => {
+      if (!slug) return
+      const items = [...filteredVideos]
+      const [moved] = items.splice(fromIndex, 1)
+      items.splice(toIndex, 0, moved)
+      const focusVideoId = moved.video.id
+      reorderVideos(
+        { playlistSlug: slug, videoIds: items.map((item) => item.video.id).reverse() },
+        { onError: () => push(t('common.error'), 'error') },
+      )
+      setPendingFocusVideoId(focusVideoId)
+    },
+    [slug, filteredVideos, reorderVideos, push, t],
   )
 
   const handleRemove = useCallback(
@@ -428,13 +463,123 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             )}
             <div className={styles.videoList}>
               {filteredVideos.map((item, index) => (
-                <div key={item.id} className={styles.videoItem}>
+                <div
+                  key={item.id}
+                  className={[
+                    styles.videoItem,
+                    canDrag ? styles.videoItemDraggable : '',
+                    draggingIndex === index ? styles.videoItemDragging : '',
+                    justDroppedIndex === index ? styles.videoItemDropped : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  data-drop-position={
+                    dropIndicator?.index === index ? dropIndicator.position : undefined
+                  }
+                  draggable={canDrag}
+                  onDragStart={
+                    canDrag
+                      ? (e) => {
+                          if (e.dataTransfer) {
+                            e.dataTransfer.effectAllowed = 'move'
+                            e.dataTransfer.setData('text/plain', String(index))
+                          }
+                          setDraggingIndex(index)
+                        }
+                      : undefined
+                  }
+                  onDragEnd={
+                    canDrag
+                      ? () => {
+                          setJustDroppedIndex(index)
+                          setDraggingIndex(null)
+                          setDropIndicator(null)
+                          setTimeout(() => setJustDroppedIndex(null), 300)
+                        }
+                      : undefined
+                  }
+                  onDragOver={
+                    canDrag
+                      ? (e) => {
+                          e.preventDefault()
+                          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+                          if (draggingIndex == null || draggingIndex === index) return
+                          const placeAfter = shouldDropAfter(
+                            draggingIndex,
+                            index,
+                            e.currentTarget.getBoundingClientRect(),
+                            e.clientY,
+                          )
+                          setDropIndicator({ index, position: placeAfter ? 'after' : 'before' })
+                        }
+                      : undefined
+                  }
+                  onDragLeave={
+                    canDrag
+                      ? () => {
+                          setDropIndicator((current) =>
+                            current?.index === index ? null : current,
+                          )
+                        }
+                      : undefined
+                  }
+                  onDrop={
+                    canDrag
+                      ? (e) => {
+                          e.preventDefault()
+                          if (draggingIndex == null) return
+                          const placeAfter = shouldDropAfter(
+                            draggingIndex,
+                            index,
+                            e.currentTarget.getBoundingClientRect(),
+                            e.clientY,
+                          )
+                          handleReorder(
+                            draggingIndex,
+                            getDropIndex(draggingIndex, index, placeAfter),
+                          )
+                          setDraggingIndex(null)
+                          setDropIndicator(null)
+                        }
+                      : undefined
+                  }
+                >
+                  <div className={styles.positionCell}>
+                    <span className={styles.positionNumber} aria-hidden="true">{index + 1}</span>
+                    {canDrag && (
+                      <button
+                        ref={(node) => {
+                          handleRefs.current[item.video.id] = node
+                        }}
+                        type="button"
+                        className={styles.dragHandle}
+                        aria-label={t('playlistView.reorderVideo', {
+                          title: item.video.title,
+                          current: index + 1,
+                          total: filteredVideos.length,
+                        })}
+                        title={t('playlistView.reorderVideoHint')}
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'ArrowUp' && index > 0) {
+                            e.preventDefault()
+                            handleReorder(index, index - 1)
+                          }
+                          if (e.key === 'ArrowDown' && index < filteredVideos.length - 1) {
+                            e.preventDefault()
+                            handleReorder(index, index + 1)
+                          }
+                        }}
+                      >
+                        <Icon name="drag-handle" aria-hidden />
+                      </button>
+                    )}
+                  </div>
                   <button
-                    className={styles.videoPlayButton}
+                    className={styles.videoThumbnailButton}
                     onClick={() => handlePlay(item.video)}
                     aria-label={getPlayButtonLabel(item.video)}
                   >
-                    <span className={styles.videoIndex}>{index + 1}</span>
                     <span className={styles.videoThumbnailWrapper}>
                       {item.video.thumbnailUrl ? (
                         <img
@@ -459,8 +604,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     >
                       <span className={styles.videoTitle}>
                         {debouncedPlaylistSearch
-                          ? highlightText(item.video.title, debouncedPlaylistSearch).map((seg, i) =>
-                              seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text
+                          ? highlightText(item.video.title, debouncedPlaylistSearch).map(
+                              (seg, i) =>
+                                seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
                             )
                           : item.video.title}
                       </span>
