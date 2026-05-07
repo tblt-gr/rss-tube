@@ -48,7 +48,12 @@
   padding: 8px 0;
   align-items: center;
   overflow: hidden;
+  cursor: grab;
   transition: background var(--transition-hover);
+}
+
+.item:active {
+  cursor: grabbing;
 }
 
 .item:hover {
@@ -110,11 +115,11 @@
   color: var(--text-secondary);
   cursor: grab;
   opacity: 0;
-  transition: opacity var(--transition-hover);
+  transition: opacity 0.1s ease;
 }
 
 .positionNumber {
-  transition: opacity var(--transition-hover);
+  transition: opacity 0.1s ease;
 }
 
 .dragHandle:active {
@@ -129,6 +134,14 @@
 .item:hover .dragHandle,
 .item:focus-within .dragHandle {
   opacity: 1;
+}
+
+.item.itemDropped .positionNumber {
+  opacity: 1;
+}
+
+.item.itemDropped .dragHandle {
+  opacity: 0;
 }
 
 .dragHandle:hover,

@@ -38,6 +38,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
+  const [justDroppedIndex, setJustDroppedIndex] = useState<number | null>(null)
   const [dropIndicator, setDropIndicator] = useState<{
     index: number
     position: 'before' | 'after'
@@ -120,11 +121,25 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
             return (
               <li
                 key={video.id}
-                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingIndex === index ? ` ${styles.itemDragging}` : ''}`}
+                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingIndex === index ? ` ${styles.itemDragging}` : ''}${justDroppedIndex === index ? ` ${styles.itemDropped}` : ''}`}
                 aria-current={isActive ? 'true' : undefined}
                 data-drop-position={
                   dropIndicator?.index === index ? dropIndicator.position : undefined
                 }
+                draggable
+                onDragStart={(e) => {
+                  if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move'
+                    e.dataTransfer.setData('text/plain', String(index))
+                  }
+                  setDraggingIndex(index)
+                }}
+                onDragEnd={() => {
+                  setJustDroppedIndex(index)
+                  setDraggingIndex(null)
+                  setDropIndicator(null)
+                  setTimeout(() => setJustDroppedIndex(null), 300)
+                }}
                 onDragOver={(e) => {
                   e.preventDefault()
                   if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
@@ -164,24 +179,12 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                     }}
                     type="button"
                     className={styles.dragHandle}
-                    draggable
                     aria-label={t('player.reorderQueueItem', {
                       title: video.title,
                       current: index + 1,
                       total: queue.length,
                     })}
                     title={t('player.reorderQueueItemHint')}
-                    onDragStart={(e) => {
-                      if (e.dataTransfer) {
-                        e.dataTransfer.effectAllowed = 'move'
-                        e.dataTransfer.setData('text/plain', String(index))
-                      }
-                      setDraggingIndex(index)
-                    }}
-                    onDragEnd={() => {
-                      setDraggingIndex(null)
-                      setDropIndicator(null)
-                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'ArrowUp' && index > 0) {
                         e.preventDefault()
