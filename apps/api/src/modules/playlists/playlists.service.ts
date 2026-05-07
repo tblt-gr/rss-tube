@@ -33,6 +33,7 @@ import { YoutubeMetadataService } from './youtube-metadata.service.js'
 const YOUTUBE_VIDEO_ID_REGEX =
   /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
 const RAW_VIDEO_ID_REGEX = /^[\w-]{11}$/
+const YOUTUBE_CHANNEL_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
 
 @Injectable()
 export class PlaylistsService implements OnModuleInit {
@@ -412,11 +413,16 @@ export class PlaylistsService implements OnModuleInit {
 
     if (!video) {
       const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
+      const channelId = await this.findOrCreateExternalChannel({
+        name: metadata.authorName,
+        youtubeId: metadata.channelYoutubeId,
+        avatarUrl: metadata.channelAvatarUrl,
+      })
 
       video = await this.prisma.video.create({
         data: {
           youtubeId,
-          channelId: null,
+          channelId,
           channelName: metadata.authorName,
           channelAvatarUrl: metadata.channelAvatarUrl,
           title: metadata.title,
@@ -468,6 +474,34 @@ export class PlaylistsService implements OnModuleInit {
       },
       video: videoToDto(video),
     }
+  }
+
+  private async findOrCreateExternalChannel(metadata: {
+    name: string
+    youtubeId: string
+    avatarUrl: string | null
+  }): Promise<number | null> {
+    const youtubeId = metadata.youtubeId.trim()
+    if (!youtubeId) {
+      return null
+    }
+
+    const existingChannel = await this.prisma.channel.findFirst({ where: { youtubeId } })
+    if (existingChannel) {
+      return existingChannel.id
+    }
+
+    const channel = await this.prisma.channel.create({
+      data: {
+        name: metadata.name,
+        rssUrl: `${YOUTUBE_CHANNEL_FEED_URL}${youtubeId}`,
+        youtubeId,
+        avatarUrl: metadata.avatarUrl,
+        muted: true,
+      },
+    })
+
+    return channel.id
   }
 
   private extractVideoId(input: string): string | null {

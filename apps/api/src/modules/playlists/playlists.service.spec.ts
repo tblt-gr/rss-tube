@@ -717,12 +717,27 @@ describe('PlaylistsService', () => {
       channelAvatarUrl: null,
     }
 
-    it('should create video without placeholder channel when video not in DB', async () => {
+    it('should create muted placeholder channel when video not in DB', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
+      prisma.channel.findFirst.mockResolvedValue(null)
+      prisma.channel.create.mockResolvedValue({
+        id: 7,
+        name: 'Test Author',
+        rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123',
+        youtubeId: 'UCtest123',
+        avatarUrl: null,
+        muted: true,
+      })
       prisma.video.create.mockResolvedValue(
-        makeVideo({ youtubeId, isHidden: true, channelId: null, channelName: 'Test Author' }),
+        makeVideo({
+          youtubeId,
+          isHidden: true,
+          channelId: 7,
+          channelName: 'Test Author',
+          channel: { name: 'Test Author', youtubeId: 'UCtest123', avatarUrl: null },
+        }),
       )
       prisma.playlistItem.findUnique.mockResolvedValue(null)
       prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
@@ -736,17 +751,73 @@ describe('PlaylistsService', () => {
 
       const result = await service.addExternalVideo('my-playlist', youtubeUrl)
 
+      expect(prisma.channel.findFirst).toHaveBeenCalledWith({ where: { youtubeId: 'UCtest123' } })
+      expect(prisma.channel.create).toHaveBeenCalledWith({
+        data: {
+          name: 'Test Author',
+          rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123',
+          youtubeId: 'UCtest123',
+          avatarUrl: null,
+          muted: true,
+        },
+      })
       expect(prisma.video.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             youtubeId,
-            channelId: null,
+            channelId: 7,
             channelName: 'Test Author',
             isHidden: true,
           }),
         }),
       )
+      expect(result.video.channelYoutubeId).toBe('UCtest123')
       expect(result.playlistItem.position).toBe(0)
+    })
+
+    it('should reuse existing channel when external metadata matches it', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.video.findUnique.mockResolvedValue(null)
+      youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
+      prisma.channel.findFirst.mockResolvedValue({
+        id: 5,
+        name: 'Existing Author',
+        youtubeId: 'UCtest123',
+        avatarUrl: 'https://example.com/avatar.jpg',
+      })
+      prisma.video.create.mockResolvedValue(
+        makeVideo({
+          youtubeId,
+          isHidden: true,
+          channelId: 5,
+          channelName: 'Test Author',
+          channel: {
+            name: 'Existing Author',
+            youtubeId: 'UCtest123',
+            avatarUrl: 'https://example.com/avatar.jpg',
+          },
+        }),
+      )
+      prisma.playlistItem.findUnique.mockResolvedValue(null)
+      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
+      prisma.playlistItem.create.mockResolvedValue({
+        id: 1,
+        playlistId: 1,
+        videoId: 10,
+        position: 0,
+        addedAt: new Date('2024-01-02'),
+      })
+
+      await service.addExternalVideo('my-playlist', youtubeUrl)
+
+      expect(prisma.channel.create).not.toHaveBeenCalled()
+      expect(prisma.video.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            channelId: 5,
+          }),
+        }),
+      )
     })
 
     it('should reuse existing video if already in DB', async () => {
