@@ -17,6 +17,7 @@ export const ChannelFilterDumpSchema = z.object({
 export const ChannelDumpSchema = z.object({
   rssUrl: z.string().url(),
   name: z.string().min(1).max(255),
+  youtubeId: z.string().optional().default(''),
   avatarUrl: z.string().url().nullable(),
   categoryName: z.string().nullable(),
   muted: z.boolean(),

@@ -311,6 +311,35 @@ describe('VideosService', () => {
       expect(result.videos[0].isLiked).toBe(true)
     })
 
+    it('should return null channel fields when channel_youtube_id is empty string', async () => {
+      const videoRow = {
+        ...makeVideo(),
+        rank: 0.5,
+        channel_id: 1,
+        youtube_id: 'abc12345678',
+        channel_name: 'Test Channel',
+        channel_avatar_url: null,
+        channel_youtube_id: '',
+        thumbnail_url: null,
+        published_at: new Date('2024-01-01'),
+        is_hidden: false,
+        is_short: false,
+        is_live: false,
+        watched_at: null,
+        saved_position: null,
+        created_at: new Date('2024-01-01'),
+      }
+      prisma.$queryRaw
+        .mockResolvedValueOnce([videoRow])
+        .mockResolvedValueOnce([{ count: BigInt(1) }])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      const result = await service.findAll({ page: 1, limit: 30, q: 'test' })
+
+      expect(result.videos[0].channelYoutubeId).toBeNull()
+      expect(result.videos[0].channelYoutubeUrl).toBeNull()
+    })
+
     it('should order search results by creation date when sort is createdAt', async () => {
       prisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: BigInt(0) }])
       prisma.playlist.findUnique.mockResolvedValue(null)

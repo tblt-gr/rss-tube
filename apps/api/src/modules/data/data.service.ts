@@ -51,6 +51,7 @@ export class DataService {
       channels: channels.map((ch) => ({
         rssUrl: ch.rssUrl,
         name: ch.name,
+        youtubeId: ch.youtubeId,
         avatarUrl: ch.avatarUrl,
         categoryName: ch.categoryId !== null ? (categoryMap.get(ch.categoryId) ?? null) : null,
         muted: ch.muted,
@@ -184,10 +185,12 @@ export class DataService {
           }
           categoryId = resolved
         }
+        const youtubeId = ch.youtubeId ?? new URL(ch.rssUrl).searchParams.get('channel_id') ?? ''
         const created = await tx.channel.create({
           data: {
             rssUrl: ch.rssUrl,
             name: ch.name,
+            youtubeId,
             avatarUrl: ch.avatarUrl,
             categoryId,
             muted: ch.muted,

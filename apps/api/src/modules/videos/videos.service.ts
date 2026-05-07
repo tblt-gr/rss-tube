@@ -136,12 +136,8 @@ export class VideosService {
           watchedAt: row.watched_at,
           savedPosition: row.saved_position,
           createdAt: row.created_at,
-          channel: row.channel_youtube_id != null
-            ? {
-                name: row.channel_name,
-                youtubeId: row.channel_youtube_id,
-                avatarUrl: row.channel_avatar_url,
-              }
+          channel: row.channel_youtube_id != null && row.channel_youtube_id !== ''
+            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
             : null,
         },
         likedVideoIds.has(row.id),
