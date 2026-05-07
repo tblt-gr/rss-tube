@@ -50,7 +50,7 @@ export const VideoDumpSchema = z.object({
   channelRssUrl: z.string().url().nullable(),
   channelName: z.string(),
   channelAvatarUrl: z.string().url().nullable(),
-  channelYoutubeUrl: z.string().url().nullable().optional().default(null),
+  channelYoutubeUrl: z.string().url().nullable().optional(),
   title: z.string(),
   description: z.string().nullable(),
   thumbnailUrl: z.string().url().nullable(),
