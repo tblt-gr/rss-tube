@@ -75,6 +75,8 @@
     "clearQueue": "Supprimer",
     "saveQueue": "Enregistrer",
     "queueItemOptions": "Options pour {{title}}",
+    "reorderQueueItem": "Réorganiser {{title}}, position {{current}} sur {{total}}",
+    "reorderQueueItemHint": "Utilisez les flèches pour déplacer",
     "playQueueVideo": "Lire {{title}}",
     "prevVideo": "Vidéo précédente",
     "nextVideo": "Vidéo suivante",

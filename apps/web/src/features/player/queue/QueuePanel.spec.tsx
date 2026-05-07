@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
@@ -34,11 +34,14 @@ const v1 = makeVideo(1)
 const v2 = makeVideo(2)
 const v3 = makeVideo(3)
 
-function renderPanel(props?: { onWatchLater?: (v: Video) => void; onSaveToPlaylist?: (v: Video) => void }) {
+function renderPanel(props?: {
+  onWatchLater?: (v: Video) => void
+  onSaveToPlaylist?: (v: Video) => void
+}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <QueuePanel
           onWatchLater={props?.onWatchLater ?? vi.fn()}
           onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
@@ -99,7 +102,11 @@ describe('QueuePanel', () => {
       playerState: 'mini',
     })
     const mockPlay = vi.fn()
-    usePlayerStore.setState({ play: mockPlay } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    usePlayerStore.setState({ play: mockPlay } as unknown as typeof usePlayerStore extends {
+      setState: (s: infer S) => void
+    }
+      ? S
+      : never)
     renderPanel()
     await user.click(screen.getAllByRole('button', { name: /player\.playQueueVideo/ })[1])
     expect(mockPlay).toHaveBeenCalledWith(v2)
@@ -117,6 +124,110 @@ describe('QueuePanel', () => {
       name: /player\.queueItemOptions/,
     })
     expect(menuButtons).toHaveLength(2)
+  })
+
+  it('reorders queue items with drag and drop', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[2])
+    fireEvent.dragOver(items[0])
+    fireEvent.drop(items[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([3, 1, 2])
+  })
+
+  it('reorders queue items downward with drag and drop', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[2])
+    fireEvent.drop(items[2])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 3, 1])
+  })
+
+  it('shows the drop position while dragging over an item', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[2])
+
+    expect(items[2]).toHaveAttribute('data-drop-position', 'after')
+  })
+
+  it('writes drag data when starting mouse reordering', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handle = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })[0]
+    const dataTransfer = {
+      effectAllowed: '',
+      setData: vi.fn(),
+    }
+
+    fireEvent.dragStart(handle, { dataTransfer })
+
+    expect(dataTransfer.effectAllowed).toBe('move')
+    expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', '0')
+  })
+
+  it('reorders queue items from the keyboard drag handle', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+
+    handles[2].focus()
+    await user.keyboard('{ArrowUp}')
+    await user.keyboard('{ArrowUp}')
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([3, 1, 2])
+    expect(screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })[0]).toHaveFocus()
+  })
+
+  it('exposes position and keyboard instructions on reorder handles', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    expect(handles[0]).toHaveAttribute('title', 'player.reorderQueueItemHint')
   })
 
   it('opens context menu with expected entries when clicking three-dot button', async () => {
@@ -182,7 +293,9 @@ describe('QueuePanel', () => {
       playerState: 'mini',
     })
     const mockRemove = vi.fn()
-    usePlayerStore.setState({ removeFromQueue: mockRemove } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    usePlayerStore.setState({
+      removeFromQueue: mockRemove,
+    } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
     renderPanel()
     const menuButtons = screen.getAllByRole('button', {
       name: /player\.queueItemOptions/,
@@ -201,7 +314,11 @@ describe('QueuePanel', () => {
       playerState: 'mini',
     })
     const mockClear = vi.fn()
-    usePlayerStore.setState({ clearQueue: mockClear } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    usePlayerStore.setState({ clearQueue: mockClear } as unknown as typeof usePlayerStore extends {
+      setState: (s: infer S) => void
+    }
+      ? S
+      : never)
     renderPanel()
     await user.click(screen.getByRole('button', { name: /player\.clearQueue/ }))
     expect(mockClear).toHaveBeenCalled()

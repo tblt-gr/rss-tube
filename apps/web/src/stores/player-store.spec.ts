@@ -35,7 +35,7 @@ function resetStore(queue: Video[], currentPosition: number, currentVideo: Video
     queue,
     currentPosition,
     currentVideo: currentVideo ?? queue[currentPosition] ?? null,
-    playerState: currentVideo ?? queue[currentPosition] ? 'mini' : 'hidden',
+    playerState: (currentVideo ?? queue[currentPosition]) ? 'mini' : 'hidden',
   })
 }
 
@@ -143,7 +143,12 @@ describe('usePlayerStore — addToQueue', () => {
   })
 
   it('adds to queue without changing playback when player is active', () => {
-    usePlayerStore.setState({ currentVideo: v1, playerState: 'mini', queue: [v1], currentPosition: 0 })
+    usePlayerStore.setState({
+      currentVideo: v1,
+      playerState: 'mini',
+      queue: [v1],
+      currentPosition: 0,
+    })
     act(() => {
       usePlayerStore.getState().addToQueue(v2)
     })
@@ -185,5 +190,72 @@ describe('usePlayerStore — clearQueue', () => {
     expect(currentVideo?.id).toBe(v2.id)
     expect(playerState).toBe('mini')
     expect(currentPosition).toBe(0)
+  })
+})
+
+describe('usePlayerStore — reorderQueueItem', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      currentVideo: null,
+      playerState: 'hidden',
+      queue: [],
+      currentPosition: 0,
+    })
+  })
+
+  it('moves a video to a new queue position', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => {
+      usePlayerStore.getState().reorderQueueItem(2, 0)
+    })
+    const { queue } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([3, 1, 2])
+  })
+
+  it('keeps the current video selected when moving another item before it', () => {
+    resetStore([v1, v2, v3], 1)
+    act(() => {
+      usePlayerStore.getState().reorderQueueItem(2, 0)
+    })
+    const { queue, currentPosition, currentVideo } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([3, 1, 2])
+    expect(currentVideo?.id).toBe(2)
+    expect(currentPosition).toBe(2)
+  })
+
+  it('keeps the current video selected when moving it to a new position', () => {
+    resetStore([v1, v2, v3], 1)
+    act(() => {
+      usePlayerStore.getState().reorderQueueItem(1, 0)
+    })
+    const { queue, currentPosition, currentVideo } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([2, 1, 3])
+    expect(currentVideo?.id).toBe(2)
+    expect(currentPosition).toBe(0)
+  })
+
+  it('preserves current video state that is not synced to the queue', () => {
+    resetStore([v1, v2, v3], 1)
+    act(() => {
+      usePlayerStore.getState().savePosition(42)
+      usePlayerStore.getState().reorderQueueItem(2, 0)
+    })
+    const { queue, currentPosition, currentVideo } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([3, 1, 2])
+    expect(currentPosition).toBe(2)
+    expect(currentVideo?.id).toBe(2)
+    expect(currentVideo?.savedPosition).toBe(42)
+  })
+
+  it('uses the updated order for playback sequence', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => {
+      usePlayerStore.getState().reorderQueueItem(2, 1)
+      usePlayerStore.getState().playNext()
+    })
+    const { queue, currentPosition, currentVideo } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([1, 3, 2])
+    expect(currentPosition).toBe(1)
+    expect(currentVideo?.id).toBe(3)
   })
 })

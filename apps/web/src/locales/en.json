@@ -75,6 +75,8 @@
     "clearQueue": "Clear",
     "saveQueue": "Save",
     "queueItemOptions": "Options for {{title}}",
+    "reorderQueueItem": "Reorder {{title}}, position {{current}} of {{total}}",
+    "reorderQueueItemHint": "Use arrow keys to move",
     "playQueueVideo": "Play {{title}}",
     "prevVideo": "Previous video",
     "nextVideo": "Next video",
