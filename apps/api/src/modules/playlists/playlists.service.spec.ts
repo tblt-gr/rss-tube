@@ -868,6 +868,62 @@ describe('PlaylistsService', () => {
     })
   })
 
+  describe('reorderVideos', () => {
+    it('should reorder videos by updating positions in a transaction', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { id: 1, videoId: 10 },
+        { id: 2, videoId: 20 },
+        { id: 3, videoId: 30 },
+      ])
+      prisma.$transaction.mockResolvedValue([])
+
+      await service.reorderVideos('my-playlist', [30, 10, 20])
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({
+        where: { id: 3 },
+        data: { position: 0 },
+      })
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { position: 1 },
+      })
+      expect(prisma.playlistItem.update).toHaveBeenCalledWith({
+        where: { id: 2 },
+        data: { position: 2 },
+      })
+    })
+
+    it('should throw NotFoundException when playlist does not exist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await expect(service.reorderVideos('not-found', [10])).rejects.toThrow(NotFoundException)
+    })
+
+    it('should throw BadRequestException when videoIds count does not match', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { id: 1, videoId: 10 },
+        { id: 2, videoId: 20 },
+      ])
+
+      await expect(service.reorderVideos('my-playlist', [10])).rejects.toThrow(BadRequestException)
+    })
+
+    it('should throw BadRequestException when a videoId is not in the playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { id: 1, videoId: 10 },
+        { id: 2, videoId: 20 },
+      ])
+
+      await expect(service.reorderVideos('my-playlist', [10, 999])).rejects.toThrow(
+        BadRequestException,
+      )
+    })
+  })
+
   describe('addExternalVideo (raw YouTube ID)', () => {
     it('should accept a raw 11-character video ID without URL parsing', async () => {
       const rawId = 'abc12345678'

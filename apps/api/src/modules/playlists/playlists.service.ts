@@ -317,6 +317,39 @@ export class PlaylistsService implements OnModuleInit {
     )
   }
 
+  async reorderVideos(slug: string, videoIds: number[]): Promise<void> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
+    if (!playlist) {
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
+    }
+    const playlistId = playlist.id
+
+    const items = await this.prisma.playlistItem.findMany({
+      where: { playlistId },
+      select: { id: true, videoId: true },
+    })
+
+    if (items.length !== videoIds.length) {
+      throw new BadRequestException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
+    }
+
+    const itemMap = new Map(items.map((item) => [item.videoId, item.id]))
+    for (const videoId of videoIds) {
+      if (!itemMap.has(videoId)) {
+        throw new BadRequestException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
+      }
+    }
+
+    await this.prisma.$transaction(
+      videoIds.map((videoId, position) =>
+        this.prisma.playlistItem.update({
+          where: { id: itemMap.get(videoId)! },
+          data: { position },
+        }),
+      ),
+    )
+  }
+
   async setThumbnail(slug: string, videoId: number): Promise<void> {
     const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) {

@@ -55,6 +55,11 @@ export const AddExternalVideoToPlaylistSchema = z.object({
 export const MoveVideoInPlaylistSchema = z.object({ direction: z.enum(['first', 'last']) })
 export type MoveVideoInPlaylistDto = z.infer<typeof MoveVideoInPlaylistSchema>
 
+export const ReorderPlaylistSchema = z.object({
+  videoIds: z.array(z.number().int().positive()).min(1),
+})
+export type ReorderPlaylistDto = z.infer<typeof ReorderPlaylistSchema>
+
 export const SetPlaylistThumbnailSchema = z.object({ videoId: z.number().int().positive() })
 export type SetPlaylistThumbnailDto = z.infer<typeof SetPlaylistThumbnailSchema>
 

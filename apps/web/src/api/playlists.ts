@@ -7,6 +7,7 @@ import type {
   UpdatePlaylistDto,
   PlaylistVideoResponse,
   MoveVideoInPlaylistDto,
+  ReorderPlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
@@ -132,6 +133,22 @@ export function useSetPlaylistThumbnail() {
       api.patch(`/playlists/${playlistSlug}/thumbnail`, { videoId }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    },
+  })
+}
+
+export function useReorderPlaylistVideos() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      playlistSlug,
+      videoIds,
+    }: {
+      playlistSlug: string
+      videoIds: ReorderPlaylistDto['videoIds']
+    }) => api.patch(`/playlists/${playlistSlug}/videos/reorder`, { videoIds }),
+    onSuccess: (_data, { playlistSlug }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.detail(playlistSlug) })
     },
   })
 }

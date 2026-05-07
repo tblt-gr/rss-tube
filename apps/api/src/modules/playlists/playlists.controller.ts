@@ -33,6 +33,8 @@ import {
   type PlaylistVideoResponse,
   type MoveVideoInPlaylistDto,
   type SetPlaylistThumbnailDto,
+  ReorderPlaylistSchema,
+  type ReorderPlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import { PlaylistsService } from './playlists.service.js'
 
@@ -106,6 +108,15 @@ export class PlaylistsController {
     body: AddExternalVideoToPlaylistDto,
   ): Promise<PlaylistVideoResponse> {
     return this.playlistsService.addExternalVideo(slug, body.youtubeUrl)
+  }
+
+  @Patch(':slug/videos/reorder')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async reorderVideos(
+    @Param('slug', ParseSlugPipe) slug: string,
+    @Body(new ZodValidationPipe(ReorderPlaylistSchema)) body: ReorderPlaylistDto,
+  ): Promise<void> {
+    return this.playlistsService.reorderVideos(slug, body.videoIds)
   }
 
   @Patch(':slug/videos/:videoId/position')

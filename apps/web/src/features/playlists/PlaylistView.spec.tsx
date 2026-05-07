@@ -44,6 +44,7 @@ const mockResetThumbnail = vi.fn()
 const mockRemoveVideo = vi.fn()
 const mockMoveVideo = vi.fn()
 const mockSetThumbnail = vi.fn()
+const mockReorderVideos = vi.fn()
 
 const makeVideo = (
   id: number,
@@ -106,6 +107,7 @@ vi.mock('@/api/playlists', () => ({
   useMoveVideoInPlaylist: () => ({ mutate: mockMoveVideo }),
   useSetPlaylistThumbnail: () => ({ mutate: mockSetThumbnail }),
   useResetPlaylistThumbnail: () => ({ mutate: mockResetThumbnail }),
+  useReorderPlaylistVideos: () => ({ mutate: mockReorderVideos }),
 }))
 
 function renderWithProviders() {
@@ -133,6 +135,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockCurrentVideo = null
     mockIsPlaying = false
     mockResetThumbnail.mockReset()
+    mockReorderVideos.mockReset()
     mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
   })
 
