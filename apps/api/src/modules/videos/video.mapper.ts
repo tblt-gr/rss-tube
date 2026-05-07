@@ -18,11 +18,11 @@ export type VideoWithChannel = {
   watchedAt: Date | null
   savedPosition: number | null
   createdAt: Date
-  channel: { name: string; youtubeId: string; avatarUrl: string | null } | null
+  channel: { name: string; youtubeId: string | null; avatarUrl: string | null } | null
 }
 
 export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
-  const channelYoutubeId = video.channel?.youtubeId.trim() || null
+  const channelYoutubeId = video.channel?.youtubeId?.trim() || null
   return {
     id: video.id,
     youtubeId: video.youtubeId,

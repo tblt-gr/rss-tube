@@ -38,7 +38,7 @@ function makeChannel(overrides: Partial<{
   id: number
   name: string
   rssUrl: string
-  youtubeId: string
+  youtubeId: string | null
   avatarUrl: string | null
   categoryId: number | null
   muted: boolean
@@ -112,7 +112,7 @@ describe('ChannelsService', () => {
 
       expect(rss.fetchChannelVideos).toHaveBeenCalledWith(dto.rssUrl)
       expect(prisma.channel.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ name: 'Test Channel', rssUrl: dto.rssUrl }),
+        data: expect.objectContaining({ name: 'Test Channel', youtubeId: 'UC123' }),
       })
       expect(prisma.video.createMany).toHaveBeenCalledWith({
         data: [expect.objectContaining({ youtubeId: entry.youtubeId, channelId: channel.id })],

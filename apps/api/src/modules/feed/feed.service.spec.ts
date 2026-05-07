@@ -62,6 +62,7 @@ function makeChannel(overrides: Partial<Record<string, unknown>> = {}) {
     id: 1,
     name: 'Channel A',
     rssUrl: 'https://example.com/rss/a',
+    youtubeId: 'UC_test',
     muted: false,
     lastFetchedAt: null,
     filters: [],

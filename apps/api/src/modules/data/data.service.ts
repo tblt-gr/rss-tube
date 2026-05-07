@@ -4,6 +4,8 @@ import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 
+const YOUTUBE_CHANNEL_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
+
 @Injectable()
 export class DataService {
   constructor(
@@ -37,7 +39,7 @@ export class DataService {
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, ch.rssUrl]))
+    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, this.toRssUrl(ch.youtubeId)]))
 
     return {
       version: '1',
@@ -49,9 +51,9 @@ export class DataService {
         muted: c.muted,
       })),
       channels: channels.map((ch) => ({
-        rssUrl: ch.rssUrl,
+        rssUrl: this.toRssUrl(ch.youtubeId),
         name: ch.name,
-        youtubeId: ch.youtubeId,
+        youtubeId: ch.youtubeId ?? '',
         avatarUrl: ch.avatarUrl,
         categoryName: ch.categoryId !== null ? (categoryMap.get(ch.categoryId) ?? null) : null,
         muted: ch.muted,
@@ -185,10 +187,9 @@ export class DataService {
           }
           categoryId = resolved
         }
-        const youtubeId = ch.youtubeId ?? new URL(ch.rssUrl).searchParams.get('channel_id') ?? ''
+        const youtubeId = ch.youtubeId || new URL(ch.rssUrl).searchParams.get('channel_id')
         const created = await tx.channel.create({
           data: {
-            rssUrl: ch.rssUrl,
             name: ch.name,
             youtubeId,
             avatarUrl: ch.avatarUrl,
@@ -200,6 +201,9 @@ export class DataService {
           },
         })
         channelRssUrlToId.set(ch.rssUrl, created.id)
+        if (youtubeId) {
+          channelRssUrlToId.set(this.toRssUrl(youtubeId), created.id)
+        }
 
         for (const filter of ch.filters) {
           await tx.channelFilter.create({
@@ -325,5 +329,9 @@ export class DataService {
     if (Object.keys(dump.settings).length > 0) {
       await this.settingsService.update(dump.settings)
     }
+  }
+
+  private toRssUrl(youtubeId: string | null): string {
+    return youtubeId ? `${YOUTUBE_CHANNEL_FEED_URL}${youtubeId}` : 'https://www.youtube.com/feeds/videos.xml'
   }
 }

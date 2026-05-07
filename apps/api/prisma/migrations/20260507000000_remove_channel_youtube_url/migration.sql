@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE "channels" ADD COLUMN "youtube_id" VARCHAR(50) NOT NULL DEFAULT '';
+ALTER TABLE "channels" ADD COLUMN "youtube_id" VARCHAR(50);
 
 -- Populate youtube_id from rss_url channel_id query param
 UPDATE "channels"
@@ -44,5 +44,11 @@ WHERE "videos"."channel_id" IS NULL
 -- AlterTable
 ALTER TABLE "videos" DROP COLUMN "channel_youtube_url";
 
+-- DropIndex
+DROP INDEX "channels_rss_url_key";
+
+-- AlterTable
+ALTER TABLE "channels" DROP COLUMN "rss_url";
+
 -- CreateIndex
-CREATE INDEX "channels_youtube_id_idx" ON "channels"("youtube_id");
+CREATE UNIQUE INDEX "channels_youtube_id_key" ON "channels"("youtube_id");

@@ -5,6 +5,8 @@ import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 
+const YOUTUBE_CHANNEL_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
+
 @Injectable()
 export class ChannelsService {
   private readonly logger = new Logger(ChannelsService.name)
@@ -16,16 +18,18 @@ export class ChannelsService {
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
-    const existing = await this.prisma.channel.findUnique({
-      where: { rssUrl: dto.rssUrl },
-    })
+    const youtubeId = new URL(dto.rssUrl).searchParams.get('channel_id')
+    if (!youtubeId) {
+      throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
+    }
+
+    const existing = await this.prisma.channel.findUnique({ where: { youtubeId } })
     if (existing && !existing.muted) {
       throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
     }
 
     const entries = await this.rss.fetchChannelVideos(dto.rssUrl)
     const channelName = entries[0]?.authorName ?? 'Unknown Channel'
-    const youtubeId = new URL(dto.rssUrl).searchParams.get('channel_id') ?? ''
 
     const channel = existing
       ? await this.prisma.channel.update({
@@ -41,7 +45,6 @@ export class ChannelsService {
       : await this.prisma.channel.create({
           data: {
             name: channelName,
-            rssUrl: dto.rssUrl,
             youtubeId,
             categoryId: dto.categoryId ?? null,
             lastFetchedAt: new Date(),
@@ -91,7 +94,7 @@ export class ChannelsService {
       }
     }
 
-    this.logger.log(`Channel created: "${channel.name}" (${channel.rssUrl}) with ${entries.length} videos`)
+    this.logger.log(`Channel created: "${channel.name}" (${this.toRssUrl(channel.youtubeId)}) with ${entries.length} videos`)
     return this.toDto(channel)
   }
 
@@ -143,8 +146,7 @@ export class ChannelsService {
   private toDto(channel: {
     id: number
     name: string
-    rssUrl: string
-    youtubeId: string
+    youtubeId: string | null
     avatarUrl: string | null
     categoryId: number | null
     muted: boolean
@@ -156,7 +158,7 @@ export class ChannelsService {
     return {
       id: channel.id,
       name: channel.name,
-      rssUrl: channel.rssUrl,
+      rssUrl: this.toRssUrl(channel.youtubeId),
       avatarUrl: channel.avatarUrl,
       categoryId: channel.categoryId,
       muted: channel.muted,
@@ -164,7 +166,11 @@ export class ChannelsService {
       filterLive: channel.filterLive,
       createdAt: channel.createdAt.toISOString(),
       updatedAt: channel.updatedAt.toISOString(),
-      youtubeChannelId: channel.youtubeId || null,
+      youtubeChannelId: channel.youtubeId,
     }
+  }
+
+  private toRssUrl(youtubeId: string | null): string {
+    return youtubeId ? `${YOUTUBE_CHANNEL_FEED_URL}${youtubeId}` : 'https://www.youtube.com/feeds/videos.xml'
   }
 }

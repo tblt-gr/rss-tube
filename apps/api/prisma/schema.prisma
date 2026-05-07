@@ -20,8 +20,7 @@ model Category {
 model Channel {
   id            Int             @id @default(autoincrement())
   name          String          @db.VarChar(255)
-  rssUrl        String          @unique @map("rss_url") @db.VarChar(500)
-  youtubeId     String          @default("") @map("youtube_id") @db.VarChar(50)
+  youtubeId     String?         @unique @map("youtube_id") @db.VarChar(50)
   avatarUrl     String?         @map("avatar_url") @db.VarChar(500)
   categoryId    Int?            @map("category_id")
   muted         Boolean         @default(false)
@@ -35,7 +34,6 @@ model Channel {
   filters       ChannelFilter[]
 
   @@index([categoryId])
-  @@index([youtubeId])
   @@map("channels")
 }
 

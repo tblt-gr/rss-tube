@@ -725,7 +725,6 @@ describe('PlaylistsService', () => {
       prisma.channel.create.mockResolvedValue({
         id: 7,
         name: 'Test Author',
-        rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123',
         youtubeId: 'UCtest123',
         avatarUrl: null,
         muted: true,
@@ -755,7 +754,6 @@ describe('PlaylistsService', () => {
       expect(prisma.channel.create).toHaveBeenCalledWith({
         data: {
           name: 'Test Author',
-          rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest123',
           youtubeId: 'UCtest123',
           avatarUrl: null,
           muted: true,

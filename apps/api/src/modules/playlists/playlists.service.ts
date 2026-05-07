@@ -33,7 +33,6 @@ import { YoutubeMetadataService } from './youtube-metadata.service.js'
 const YOUTUBE_VIDEO_ID_REGEX =
   /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
 const RAW_VIDEO_ID_REGEX = /^[\w-]{11}$/
-const YOUTUBE_CHANNEL_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
 
 @Injectable()
 export class PlaylistsService implements OnModuleInit {
@@ -494,7 +493,6 @@ export class PlaylistsService implements OnModuleInit {
     const channel = await this.prisma.channel.create({
       data: {
         name: metadata.name,
-        rssUrl: `${YOUTUBE_CHANNEL_FEED_URL}${youtubeId}`,
         youtubeId,
         avatarUrl: metadata.avatarUrl,
         muted: true,
@@ -574,7 +572,7 @@ export class PlaylistsService implements OnModuleInit {
           watchedAt: Date | null
           savedPosition: number | null
           createdAt: Date
-          channel: { name: string; youtubeId: string; avatarUrl: string | null } | null
+          channel: { name: string; youtubeId: string | null; avatarUrl: string | null } | null
         }
       }[]
     },
