@@ -78,7 +78,7 @@ export class VideosService {
       this.prisma.$queryRaw<RawVideoRow[]>(
         Prisma.sql`
           SELECT v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-                 c.youtube_id AS channel_youtube_id,
+                 COALESCE(NULLIF(c.youtube_id, ''), v.channel_youtube_id) AS channel_youtube_id,
                  v.title, v.description, v.thumbnail_url,
                  v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
                  v.is_live, v.watched_at, v.saved_position, v.created_at,
@@ -123,6 +123,7 @@ export class VideosService {
           youtubeId: row.youtube_id,
           channelId: row.channel_id,
           channelName: row.channel_name,
+          channelYoutubeId: row.channel_youtube_id,
           channelAvatarUrl: row.channel_avatar_url,
           title: row.title,
           description: row.description,
@@ -136,9 +137,16 @@ export class VideosService {
           watchedAt: row.watched_at,
           savedPosition: row.saved_position,
           createdAt: row.created_at,
-          channel: row.channel_youtube_id != null && row.channel_youtube_id !== ''
-            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
-            : null,
+          channel:
+            row.channel_id != null &&
+            row.channel_youtube_id != null &&
+            row.channel_youtube_id !== ''
+              ? {
+                  name: row.channel_name,
+                  youtubeId: row.channel_youtube_id,
+                  avatarUrl: row.channel_avatar_url,
+                }
+              : null,
         },
         likedVideoIds.has(row.id),
       ),

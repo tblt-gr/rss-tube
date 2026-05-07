@@ -79,6 +79,7 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     savedPosition: null,
     createdAt: new Date('2024-01-15'),
     channelName: 'Test Channel',
+    channelYoutubeId: 'UCtest',
     channelAvatarUrl: null,
     channel: { name: 'Test Channel', youtubeId: 'UCtest', avatarUrl: null },
     viewCount: null,
@@ -697,12 +698,19 @@ describe('PlaylistsService', () => {
       channelAvatarUrl: null,
     }
 
-    it('should create video without placeholder channel when video not in DB', async () => {
+    it('should create video with external channel identity when video not in DB', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
       prisma.video.create.mockResolvedValue(
-        makeVideo({ youtubeId, isHidden: true, channelId: null, channelName: 'Test Author' }),
+        makeVideo({
+          youtubeId,
+          isHidden: true,
+          channelId: null,
+          channelName: 'Test Author',
+          channelYoutubeId: 'UCtest123',
+          channel: null,
+        }),
       )
       prisma.playlistItem.findUnique.mockResolvedValue(null)
       prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
@@ -722,10 +730,13 @@ describe('PlaylistsService', () => {
             youtubeId,
             channelId: null,
             channelName: 'Test Author',
+            channelYoutubeId: 'UCtest123',
             isHidden: true,
           }),
         }),
       )
+      expect(result.video.channelYoutubeId).toBe('UCtest123')
+      expect(result.video.channelYoutubeUrl).toBe('https://www.youtube.com/channel/UCtest123')
       expect(result.playlistItem.position).toBe(0)
     })
 
@@ -796,7 +807,6 @@ describe('PlaylistsService', () => {
       ).rejects.toThrow(BadRequestException)
       expect(youtubeMetadata.fetchVideoMetadata).not.toHaveBeenCalled()
     })
-
   })
 
   describe('findPlaylistsContainingVideo', () => {
