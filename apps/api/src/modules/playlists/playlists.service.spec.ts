@@ -79,13 +79,8 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     savedPosition: null,
     createdAt: new Date('2024-01-15'),
     channelName: 'Test Channel',
-    channelYoutubeUrl: 'https://www.youtube.com/channel/UCtest',
     channelAvatarUrl: null,
-    channel: {
-      name: 'Test Channel',
-      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest',
-      avatarUrl: null,
-    },
+    channel: { name: 'Test Channel', youtubeId: 'UCtest', avatarUrl: null },
     viewCount: null,
     ...overrides,
   }
@@ -802,41 +797,6 @@ describe('PlaylistsService', () => {
       expect(youtubeMetadata.fetchVideoMetadata).not.toHaveBeenCalled()
     })
 
-    it('should update channelYoutubeUrl metadata when video exists without it', async () => {
-      const existingVideo = makeVideo({ youtubeId, channelYoutubeUrl: null })
-      const updatedVideo = makeVideo({
-        youtubeId,
-        channelYoutubeUrl: mockMetadata.channelYoutubeUrl,
-      })
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
-      prisma.video.findUnique.mockResolvedValue(existingVideo)
-      youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
-      prisma.video.update.mockResolvedValue(updatedVideo)
-      prisma.playlistItem.findUnique.mockResolvedValue(null)
-      prisma.playlistItem.aggregate.mockResolvedValue({ _max: { position: null } })
-      prisma.playlistItem.create.mockResolvedValue({
-        id: 1,
-        playlistId: 1,
-        videoId: 10,
-        position: 0,
-        addedAt: new Date('2024-01-02'),
-      })
-
-      const result = await service.addExternalVideo('my-playlist', youtubeUrl)
-
-      expect(youtubeMetadata.fetchVideoMetadata).toHaveBeenCalledWith(youtubeId)
-      expect(prisma.video.update).toHaveBeenCalledWith({
-        where: { youtubeId },
-        data: {
-          channelYoutubeUrl: mockMetadata.channelYoutubeUrl,
-          channelAvatarUrl: mockMetadata.channelAvatarUrl,
-        },
-        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
-      })
-      expect(prisma.video.create).not.toHaveBeenCalled()
-      expect(result.playlistItem.position).toBe(0)
-      expect(result.video.id).toBe(10)
-    })
   })
 
   describe('findPlaylistsContainingVideo', () => {

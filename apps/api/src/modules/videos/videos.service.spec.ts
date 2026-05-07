@@ -31,7 +31,6 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     channelId: 1,
     channelName: 'Test Channel',
     channelAvatarUrl: null,
-    channelYoutubeUrl: null,
     title: 'Test Video',
     description: null,
     thumbnailUrl: null,
@@ -44,11 +43,7 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     watchedAt: null,
     savedPosition: null,
     createdAt: new Date('2024-01-01'),
-    channel: {
-      name: 'Test Channel',
-      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest',
-      avatarUrl: null,
-    },
+    channel: { name: 'Test Channel', youtubeId: 'UCtest', avatarUrl: null },
     ...overrides,
   }
 }
@@ -79,7 +74,7 @@ describe('VideosService', () => {
       expect(prisma.video.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { isHidden: true },
-        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+        include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
       })
     })
 
@@ -212,7 +207,7 @@ describe('VideosService', () => {
         youtube_id: 'abc12345678',
         channel_name: 'Test Channel',
         channel_avatar_url: null,
-        channel_youtube_url: null,
+        channel_youtube_id: 'UCtest',
         thumbnail_url: null,
         published_at: new Date('2024-01-01'),
         is_hidden: false,
@@ -255,7 +250,7 @@ describe('VideosService', () => {
         youtube_id: 'abc12345678',
         channel_name: 'Test Channel',
         channel_avatar_url: null,
-        channel_youtube_url: null,
+        channel_youtube_id: 'UCtest',
         thumbnail_url: null,
         published_at: new Date('2024-01-01'),
         is_hidden: false,
@@ -295,7 +290,7 @@ describe('VideosService', () => {
         youtube_id: 'abc12345678',
         channel_name: 'Test Channel',
         channel_avatar_url: null,
-        channel_youtube_url: null,
+        channel_youtube_id: 'UCtest',
         thumbnail_url: null,
         published_at: new Date('2024-01-01'),
         is_hidden: false,

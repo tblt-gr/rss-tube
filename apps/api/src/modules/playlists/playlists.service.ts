@@ -110,7 +110,7 @@ export class PlaylistsService implements OnModuleInit {
           take: query.limit,
           include: {
             video: {
-              include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+              include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
             },
           },
         },
@@ -195,7 +195,7 @@ export class PlaylistsService implements OnModuleInit {
 
     const video = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
     })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
@@ -403,7 +403,7 @@ export class PlaylistsService implements OnModuleInit {
 
     let video = await this.prisma.video.findUnique({
       where: { youtubeId },
-      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
     })
 
     if (!video) {
@@ -415,24 +415,13 @@ export class PlaylistsService implements OnModuleInit {
           channelId: null,
           channelName: metadata.authorName,
           channelAvatarUrl: metadata.channelAvatarUrl,
-          channelYoutubeUrl: metadata.channelYoutubeUrl,
           title: metadata.title,
           description: metadata.description,
           thumbnailUrl: metadata.thumbnailUrl,
           publishedAt: metadata.publishedAt,
           isHidden: true,
         },
-        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
-      })
-    } else if (!video.channelYoutubeUrl) {
-      const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
-      video = await this.prisma.video.update({
-        where: { youtubeId },
-        data: {
-          channelYoutubeUrl: metadata.channelYoutubeUrl,
-          channelAvatarUrl: metadata.channelAvatarUrl,
-        },
-        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+        include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
       })
     }
 
@@ -534,7 +523,6 @@ export class PlaylistsService implements OnModuleInit {
         channelId: number | null
         channelName: string
         channelAvatarUrl: string | null
-        channelYoutubeUrl: string | null
         title: string
         description: string | null
         thumbnailUrl: string | null
@@ -547,7 +535,7 @@ export class PlaylistsService implements OnModuleInit {
         watchedAt: Date | null
         savedPosition: number | null
         createdAt: Date
-        channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
+        channel: { name: string; youtubeId: string; avatarUrl: string | null } | null
       }
     }[]
   }): PlaylistWithVideos {

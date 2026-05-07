@@ -95,7 +95,6 @@ function makeVideo(
     channelId: number | null
     channelName: string
     channelAvatarUrl: string | null
-    channelYoutubeUrl: string | null
     title: string
     description: string | null
     thumbnailUrl: string | null
@@ -116,7 +115,6 @@ function makeVideo(
     channelId: null,
     channelName: 'Test Channel',
     channelAvatarUrl: null,
-    channelYoutubeUrl: null,
     title: 'Test Video',
     description: null,
     thumbnailUrl: null,

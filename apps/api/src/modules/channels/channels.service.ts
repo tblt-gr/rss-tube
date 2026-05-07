@@ -25,12 +25,14 @@ export class ChannelsService {
 
     const entries = await this.rss.fetchChannelVideos(dto.rssUrl)
     const channelName = entries[0]?.authorName ?? 'Unknown Channel'
+    const youtubeId = new URL(dto.rssUrl).searchParams.get('channel_id') ?? ''
 
     const channel = existing
       ? await this.prisma.channel.update({
           where: { id: existing.id },
           data: {
             name: channelName,
+            youtubeId,
             categoryId: dto.categoryId ?? null,
             muted: false,
             lastFetchedAt: new Date(),
@@ -40,6 +42,7 @@ export class ChannelsService {
           data: {
             name: channelName,
             rssUrl: dto.rssUrl,
+            youtubeId,
             categoryId: dto.categoryId ?? null,
             lastFetchedAt: new Date(),
           },
@@ -129,7 +132,7 @@ export class ChannelsService {
 
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
     const channel = await this.prisma.channel.findFirst({
-      where: { rssUrl: { contains: `channel_id=${youtubeChannelId}` } },
+      where: { youtubeId: youtubeChannelId },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -141,6 +144,7 @@ export class ChannelsService {
     id: number
     name: string
     rssUrl: string
+    youtubeId: string
     avatarUrl: string | null
     categoryId: number | null
     muted: boolean
@@ -160,15 +164,7 @@ export class ChannelsService {
       filterLive: channel.filterLive,
       createdAt: channel.createdAt.toISOString(),
       updatedAt: channel.updatedAt.toISOString(),
-      youtubeChannelId: extractYoutubeChannelId(channel.rssUrl),
+      youtubeChannelId: channel.youtubeId || null,
     }
-  }
-}
-
-function extractYoutubeChannelId(rssUrl: string): string | null {
-  try {
-    return new URL(rssUrl).searchParams.get('channel_id')
-  } catch {
-    return null
   }
 }

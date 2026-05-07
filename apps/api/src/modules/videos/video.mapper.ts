@@ -6,7 +6,6 @@ export type VideoWithChannel = {
   channelId: number | null
   channelName: string
   channelAvatarUrl: string | null
-  channelYoutubeUrl: string | null
   title: string
   description: string | null
   thumbnailUrl: string | null
@@ -19,47 +18,18 @@ export type VideoWithChannel = {
   watchedAt: Date | null
   savedPosition: number | null
   createdAt: Date
-  channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
-}
-
-export function extractChannelUrl(rssUrl: string): string | null {
-  try {
-    const url = new URL(rssUrl)
-    const channelId = url.searchParams.get('channel_id')
-    return channelId ? `https://www.youtube.com/channel/${channelId}` : null
-  } catch {
-    return null
-  }
-}
-
-export function extractChannelId(rssUrl: string): string | null {
-  try {
-    return new URL(rssUrl).searchParams.get('channel_id')
-  } catch {
-    return null
-  }
-}
-
-function extractChannelIdFromUrl(url: string): string | null {
-  try {
-    const match = url.match(/\/channel\/(UC[^/?]+)/)
-    return match?.[1] ?? null
-  } catch {
-    return null
-  }
+  channel: { name: string; youtubeId: string; avatarUrl: string | null } | null
 }
 
 export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
+  const channelYoutubeId = video.channel?.youtubeId ?? null
   return {
     id: video.id,
     youtubeId: video.youtubeId,
     channelId: video.channelId,
     channelName: video.channel?.name ?? video.channelName,
-    channelYoutubeUrl: extractChannelUrl(video.channel?.rssUrl ?? '') ?? video.channelYoutubeUrl,
-    channelYoutubeId:
-      extractChannelId(video.channel?.rssUrl ?? '') ??
-      extractChannelIdFromUrl(video.channelYoutubeUrl ?? '') ??
-      null,
+    channelYoutubeId,
+    channelYoutubeUrl: channelYoutubeId ? `https://www.youtube.com/channel/${channelYoutubeId}` : null,
     channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
     title: video.title,
     description: video.description,

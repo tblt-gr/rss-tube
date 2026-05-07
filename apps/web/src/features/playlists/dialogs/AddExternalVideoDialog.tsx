@@ -54,7 +54,8 @@ export function AddExternalVideoDialog({
           setInput('')
 
           if (subscribeChecked && data.video.channelYoutubeUrl) {
-            const channelId = data.video.channelYoutubeUrl.split('/channel/')[1]
+            const channelIdMatch = data.video.channelYoutubeUrl.match(/\/channel\/(UC[\w-]+)/)
+            const channelId = channelIdMatch?.[1]
             if (!channelId) {
               push(t('addExternalVideoDialog.subscribeError', { error: 'invalid URL' }), 'error')
               return

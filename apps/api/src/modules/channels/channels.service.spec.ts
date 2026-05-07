@@ -38,6 +38,7 @@ function makeChannel(overrides: Partial<{
   id: number
   name: string
   rssUrl: string
+  youtubeId: string
   avatarUrl: string | null
   categoryId: number | null
   muted: boolean
@@ -50,6 +51,7 @@ function makeChannel(overrides: Partial<{
     id: 1,
     name: 'Test Channel',
     rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
+    youtubeId: 'UC123',
     avatarUrl: null,
     categoryId: null,
     muted: false,
@@ -352,7 +354,7 @@ describe('ChannelsService', () => {
       const result = await service.findByYoutubeId('UC123')
 
       expect(prisma.channel.findFirst).toHaveBeenCalledWith({
-        where: { rssUrl: { contains: 'channel_id=UC123' } },
+        where: { youtubeId: 'UC123' },
       })
       expect(result.id).toBe(1)
       expect(result.youtubeChannelId).toBe('UC123')
