@@ -73,9 +73,18 @@ describe('VideoCard', () => {
 
     render(<VideoCard video={video} onPlay={onPlay} />)
 
-    await user.click(screen.getByRole('button', { name: 'player.nowPlaying' }))
+    await user.click(screen.getByRole('button', { name: 'player.resumeVideo' }))
 
     expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
     expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('uses an action-oriented label for the active feed video thumbnail', () => {
+    mockCurrentVideo = video
+    mockIsPlaying = true
+
+    render(<VideoCard video={video} onPlay={vi.fn()} />)
+
+    expect(screen.getByRole('button', { name: 'player.pauseVideo' })).toBeInTheDocument()
   })
 })

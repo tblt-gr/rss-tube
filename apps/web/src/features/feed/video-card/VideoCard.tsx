@@ -36,6 +36,11 @@ export function VideoCard({
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const isCurrentVideo = currentVideoId === video.id
+  const thumbnailButtonLabel = isCurrentVideo
+    ? storeIsPlaying
+      ? t('player.pauseVideo', { title: video.title })
+      : t('player.resumeVideo', { title: video.title })
+    : video.title
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
@@ -43,7 +48,7 @@ export function VideoCard({
         <button
           className={styles.thumbnailWrapper}
           onClick={() => (isCurrentVideo ? togglePlayback() : onPlay(video))}
-          aria-label={isCurrentVideo ? t('player.nowPlaying') : video.title}
+          aria-label={thumbnailButtonLabel}
         >
           {video.thumbnailUrl && (
             <img
