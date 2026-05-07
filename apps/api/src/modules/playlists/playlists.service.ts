@@ -119,7 +119,11 @@ export class PlaylistsService implements OnModuleInit {
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
-    return this.toDetailDto(playlist)
+    const likedVideoIds =
+      playlist.type === PlaylistType.LIKES
+        ? new Set(playlist.items.map((item) => item.videoId))
+        : new Set<number>()
+    return this.toDetailDto(playlist, likedVideoIds)
   }
 
   async update(slug: string, dto: UpdatePlaylistDto): Promise<Playlist> {
@@ -503,42 +507,45 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  private toDetailDto(playlist: {
-    id: number
-    name: string
-    slug: string
-    type: PlaylistType
-    thumbnailUrl?: string | null
-    createdAt: Date
-    updatedAt: Date
-    items: {
+  private toDetailDto(
+    playlist: {
       id: number
-      playlistId: number
-      videoId: number
-      position: number
-      addedAt: Date
-      video: {
+      name: string
+      slug: string
+      type: PlaylistType
+      thumbnailUrl?: string | null
+      createdAt: Date
+      updatedAt: Date
+      items: {
         id: number
-        youtubeId: string
-        channelId: number | null
-        channelName: string
-        channelAvatarUrl: string | null
-        title: string
-        description: string | null
-        thumbnailUrl: string | null
-        publishedAt: Date
-        duration: number | null
-        viewCount: number | null
-        isHidden: boolean
-        isShort: boolean
-        isLive: boolean
-        watchedAt: Date | null
-        savedPosition: number | null
-        createdAt: Date
-        channel: { name: string; youtubeId: string; avatarUrl: string | null } | null
-      }
-    }[]
-  }): PlaylistWithVideos {
+        playlistId: number
+        videoId: number
+        position: number
+        addedAt: Date
+        video: {
+          id: number
+          youtubeId: string
+          channelId: number | null
+          channelName: string
+          channelAvatarUrl: string | null
+          title: string
+          description: string | null
+          thumbnailUrl: string | null
+          publishedAt: Date
+          duration: number | null
+          viewCount: number | null
+          isHidden: boolean
+          isShort: boolean
+          isLive: boolean
+          watchedAt: Date | null
+          savedPosition: number | null
+          createdAt: Date
+          channel: { name: string; youtubeId: string; avatarUrl: string | null } | null
+        }
+      }[]
+    },
+    likedVideoIds = new Set<number>(),
+  ): PlaylistWithVideos {
     return {
       id: playlist.id,
       name: playlist.name,
@@ -554,7 +561,7 @@ export class PlaylistsService implements OnModuleInit {
         videoId: item.videoId,
         position: item.position,
         addedAt: item.addedAt.toISOString(),
-        video: videoToDto(item.video),
+        video: videoToDto(item.video, likedVideoIds.has(item.videoId)),
       })),
     }
   }

@@ -224,6 +224,26 @@ describe('PlaylistsService', () => {
       expect(result.videos[0].video.title).toBe('Test Video')
     })
 
+    it('should mark videos as liked in Likes playlist details', async () => {
+      prisma.playlist.findUnique.mockResolvedValue({
+        ...makePlaylist({ slug: 'like', type: PlaylistType.LIKES }),
+        items: [
+          {
+            id: 1,
+            playlistId: 2,
+            videoId: 10,
+            position: 0,
+            addedAt: new Date('2024-01-02'),
+            video: makeVideo(),
+          },
+        ],
+      })
+
+      const result = await service.findOne('like')
+
+      expect(result.videos[0].video.isLiked).toBe(true)
+    })
+
     it('should return limited recent playlist videos by added date', async () => {
       prisma.playlist.findUnique.mockResolvedValue({
         ...makePlaylist(),
@@ -796,7 +816,6 @@ describe('PlaylistsService', () => {
       ).rejects.toThrow(BadRequestException)
       expect(youtubeMetadata.fetchVideoMetadata).not.toHaveBeenCalled()
     })
-
   })
 
   describe('findPlaylistsContainingVideo', () => {
