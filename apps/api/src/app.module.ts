@@ -21,6 +21,7 @@ import { DataModule } from './modules/data/data.module.js'
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
+      envFilePath: ['.env', '../../.env'],
     }),
     ScheduleModule.forRoot(),
     PrismaModule,
