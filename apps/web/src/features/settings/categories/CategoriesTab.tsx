@@ -118,11 +118,7 @@ export function CategoriesTab() {
     <div className={styles.container}>
       <div className={styles.header}>
         <span />
-        <button
-          type="button"
-          className={styles.createButton}
-          onClick={() => openDialog('create')}
-        >
+        <button type="button" className={styles.createButton} onClick={() => openDialog('create')}>
           {t('categoriesTab.createButton')}
         </button>
       </div>
@@ -153,7 +149,7 @@ export function CategoriesTab() {
                 className={styles.dragHandle}
                 aria-label={t('categoriesTab.dragHandleAriaLabel', { name: category.name })}
               >
-                ⠿
+                <Icon name="drag-handle" aria-hidden />
               </span>
               <span className={styles.name}>{category.name}</span>
               <span className={styles.channelCount}>
@@ -165,9 +161,7 @@ export function CategoriesTab() {
                   className={styles.actionButton}
                   onClick={() => handleToggleMute(category)}
                   aria-label={
-                    category.muted
-                      ? t('categoriesTab.unmuteButton')
-                      : t('categoriesTab.muteButton')
+                    category.muted ? t('categoriesTab.unmuteButton') : t('categoriesTab.muteButton')
                   }
                 >
                   <Icon name={category.muted ? 'notifications-off' : 'notifications'} aria-hidden />
