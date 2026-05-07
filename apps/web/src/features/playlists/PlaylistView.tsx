@@ -27,18 +27,8 @@ import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { useClickOutside } from '@/hooks/use-click-outside'
+import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
 import styles from './PlaylistView.module.css'
-
-function getDropIndex(fromIndex: number, targetIndex: number, placeAfter: boolean) {
-  if (fromIndex < targetIndex) return placeAfter ? targetIndex : targetIndex - 1
-  if (fromIndex > targetIndex) return placeAfter ? targetIndex + 1 : targetIndex
-  return targetIndex
-}
-
-function shouldDropAfter(fromIndex: number, targetIndex: number, rect: DOMRect, clientY: number) {
-  if (rect.height > 0) return clientY > rect.top + rect.height / 2
-  return fromIndex < targetIndex
-}
 
 type SortOrder = 'position' | 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
 

@@ -10,23 +10,13 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueuePlaylistSelectorDialog'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
+import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
 import styles from './QueuePanel.module.css'
 
 interface QueuePanelProps {
   onWatchLater: (video: Video) => void
   onSaveToPlaylist: (video: Video) => void
   defaultExpanded?: boolean
-}
-
-function getDropIndex(fromIndex: number, targetIndex: number, placeAfter: boolean) {
-  if (fromIndex < targetIndex) return placeAfter ? targetIndex : targetIndex - 1
-  if (fromIndex > targetIndex) return placeAfter ? targetIndex + 1 : targetIndex
-  return targetIndex
-}
-
-function shouldDropAfter(fromIndex: number, targetIndex: number, rect: DOMRect, clientY: number) {
-  if (rect.height > 0) return clientY > rect.top + rect.height / 2
-  return fromIndex < targetIndex
 }
 
 export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: QueuePanelProps) {
