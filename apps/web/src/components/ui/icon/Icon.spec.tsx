@@ -48,6 +48,7 @@ describe('Icon', () => {
       'save-to-playlist',
       'hide',
       'more-vert',
+      'drag-handle',
       'play',
       'shuffle',
       'more-horiz',
@@ -68,5 +69,4 @@ describe('Icon', () => {
     const svg = container.querySelector('svg')
     expect(svg?.getAttribute('class')).toContain('my-custom-class')
   })
-
 })

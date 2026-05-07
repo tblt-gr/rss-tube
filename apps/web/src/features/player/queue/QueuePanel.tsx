@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
@@ -18,23 +18,50 @@ interface QueuePanelProps {
   defaultExpanded?: boolean
 }
 
+function getDropIndex(fromIndex: number, targetIndex: number, placeAfter: boolean) {
+  if (fromIndex < targetIndex) return placeAfter ? targetIndex : targetIndex - 1
+  if (fromIndex > targetIndex) return placeAfter ? targetIndex + 1 : targetIndex
+  return targetIndex
+}
+
+function shouldDropAfter(fromIndex: number, targetIndex: number, rect: DOMRect, clientY: number) {
+  if (rect.height > 0) return clientY > rect.top + rect.height / 2
+  return fromIndex < targetIndex
+}
+
 export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: QueuePanelProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
-  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } =
+    useChannelNavigateWithSubscribeCheck()
 
   const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
   const [showSaveDialog, setShowSaveDialog] = useState(false)
+  const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
+  const [dropIndicator, setDropIndicator] = useState<{
+    index: number
+    position: 'before' | 'after'
+  } | null>(null)
+  const [pendingFocusVideoId, setPendingFocusVideoId] = useState<number | null>(null)
+  const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
 
-  const { queue, currentPosition, play, removeFromQueue, clearQueue } = usePlayerStore(
-    useShallow((s) => ({
-      queue: s.queue,
-      currentPosition: s.currentPosition,
-      play: s.play,
-      removeFromQueue: s.removeFromQueue,
-      clearQueue: s.clearQueue,
-    })),
-  )
+  const { queue, currentPosition, play, removeFromQueue, clearQueue, reorderQueueItem } =
+    usePlayerStore(
+      useShallow((s) => ({
+        queue: s.queue,
+        currentPosition: s.currentPosition,
+        play: s.play,
+        removeFromQueue: s.removeFromQueue,
+        clearQueue: s.clearQueue,
+        reorderQueueItem: s.reorderQueueItem,
+      })),
+    )
+
+  useEffect(() => {
+    if (pendingFocusVideoId == null) return
+    handleRefs.current[pendingFocusVideoId]?.focus()
+    setPendingFocusVideoId(null)
+  }, [pendingFocusVideoId, queue])
 
   const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
@@ -74,10 +101,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
         defaultExpanded={defaultExpanded}
       >
         <div className={styles.actions}>
-          <button
-            className={styles.ghostButton}
-            onClick={() => setShowSaveDialog(true)}
-          >
+          <button className={styles.ghostButton} onClick={() => setShowSaveDialog(true)}>
             <Icon name="save-to-playlist" aria-hidden />
             {t('player.saveQueue')}
           </button>
@@ -89,14 +113,88 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
         <ul role="list" className={styles.list}>
           {queue.map((video, index) => {
             const isActive = index === currentPosition
+            const moveQueueItem = (targetIndex: number) => {
+              reorderQueueItem(index, targetIndex)
+              setPendingFocusVideoId(video.id)
+            }
             return (
               <li
                 key={video.id}
-                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}`}
+                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingIndex === index ? ` ${styles.itemDragging}` : ''}`}
                 aria-current={isActive ? 'true' : undefined}
+                data-drop-position={
+                  dropIndicator?.index === index ? dropIndicator.position : undefined
+                }
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+                  if (draggingIndex == null || draggingIndex === index) return
+                  const placeAfter = shouldDropAfter(
+                    draggingIndex,
+                    index,
+                    e.currentTarget.getBoundingClientRect(),
+                    e.clientY,
+                  )
+                  setDropIndicator({ index, position: placeAfter ? 'after' : 'before' })
+                }}
+                onDragLeave={() => {
+                  setDropIndicator((current) => (current?.index === index ? null : current))
+                }}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  if (draggingIndex == null) return
+                  const placeAfter = shouldDropAfter(
+                    draggingIndex,
+                    index,
+                    e.currentTarget.getBoundingClientRect(),
+                    e.clientY,
+                  )
+                  reorderQueueItem(draggingIndex, getDropIndex(draggingIndex, index, placeAfter))
+                  setDraggingIndex(null)
+                  setDropIndicator(null)
+                }}
               >
-                <span className={styles.position} aria-hidden="true">
-                  {index + 1}
+                <span className={styles.position}>
+                  <span className={styles.positionNumber} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <button
+                    ref={(node) => {
+                      handleRefs.current[video.id] = node
+                    }}
+                    type="button"
+                    className={styles.dragHandle}
+                    draggable
+                    aria-label={t('player.reorderQueueItem', {
+                      title: video.title,
+                      current: index + 1,
+                      total: queue.length,
+                    })}
+                    title={t('player.reorderQueueItemHint')}
+                    onDragStart={(e) => {
+                      if (e.dataTransfer) {
+                        e.dataTransfer.effectAllowed = 'move'
+                        e.dataTransfer.setData('text/plain', String(index))
+                      }
+                      setDraggingIndex(index)
+                    }}
+                    onDragEnd={() => {
+                      setDraggingIndex(null)
+                      setDropIndicator(null)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowUp' && index > 0) {
+                        e.preventDefault()
+                        moveQueueItem(index - 1)
+                      }
+                      if (e.key === 'ArrowDown' && index < queue.length - 1) {
+                        e.preventDefault()
+                        moveQueueItem(index + 1)
+                      }
+                    }}
+                  >
+                    <Icon name="drag-handle" aria-hidden />
+                  </button>
                 </span>
 
                 {video.thumbnailUrl ? (
@@ -158,19 +256,10 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
         </ul>
       </CollapsibleSection>
 
-      {menu && (
-        <ContextMenu
-          anchor={menu.anchor}
-          items={menuItems}
-          onClose={() => setMenu(null)}
-        />
-      )}
+      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
 
       {showSaveDialog && (
-        <QueuePlaylistSelectorDialog
-          queue={queue}
-          onClose={() => setShowSaveDialog(false)}
-        />
+        <QueuePlaylistSelectorDialog queue={queue} onClose={() => setShowSaveDialog(false)} />
       )}
 
       {pendingChannel && (

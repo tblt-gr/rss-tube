@@ -28,6 +28,7 @@ interface PlayerStore {
   completeMinimize: () => void
   addToQueue: (video: Video) => void
   setQueue: (videos: Video[]) => void
+  reorderQueueItem: (fromIndex: number, toIndex: number) => void
   playNext: () => void
   playPrev: () => void
   removeFromQueue: (videoId: number) => void
@@ -76,13 +77,41 @@ export const usePlayerStore = create<PlayerStore>()(
         if (queue.some((v) => v.id === video.id)) return
         const newQueue = [...queue, video]
         if (playerState === PLAYER_STATE.HIDDEN) {
-          set({ queue: newQueue, currentVideo: video, playerState: PLAYER_STATE.MINI, currentPosition: newQueue.length - 1 })
+          set({
+            queue: newQueue,
+            currentVideo: video,
+            playerState: PLAYER_STATE.MINI,
+            currentPosition: newQueue.length - 1,
+          })
         } else {
           set({ queue: newQueue })
         }
       },
 
       setQueue: (videos) => set({ queue: videos }),
+
+      reorderQueueItem: (fromIndex, toIndex) => {
+        const { queue, currentVideo, currentPosition } = get()
+        if (
+          fromIndex === toIndex ||
+          fromIndex < 0 ||
+          toIndex < 0 ||
+          fromIndex >= queue.length ||
+          toIndex >= queue.length
+        ) {
+          return
+        }
+        const nextQueue = [...queue]
+        const [moved] = nextQueue.splice(fromIndex, 1)
+        nextQueue.splice(toIndex, 0, moved)
+        const currentVideoId = currentVideo?.id ?? queue[currentPosition]?.id
+        const nextPosition = nextQueue.findIndex((video) => video.id === currentVideoId)
+        set({
+          queue: nextQueue,
+          currentPosition: nextPosition >= 0 ? nextPosition : 0,
+          currentVideo: currentVideo ?? (nextPosition >= 0 ? nextQueue[nextPosition] : null),
+        })
+      },
 
       playNext: () => {
         const { queue, currentPosition } = get()
@@ -165,7 +194,8 @@ export const usePlayerStore = create<PlayerStore>()(
       name: 'player-store',
       partialize: (state) => ({
         currentVideo: state.currentVideo,
-        playerState: state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
+        playerState:
+          state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
         queue: state.queue,
         currentPosition: state.currentPosition,
       }),
