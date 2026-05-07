@@ -20,6 +20,7 @@ import { CleanupModule } from './modules/cleanup/cleanup.module.js'
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
+      envFilePath: ['.env', '../../.env'],
     }),
     ScheduleModule.forRoot(),
     PrismaModule,
