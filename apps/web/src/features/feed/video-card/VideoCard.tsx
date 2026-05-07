@@ -5,7 +5,7 @@ import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/ui/icon/Icon'
 import { usePlayerStore } from '@/stores/player-store'
 import { useChannelNavigate } from '@/hooks/use-channel-navigate'
-import { Equalizer } from '@/features/player/equalizer/Equalizer'
+import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { highlightText } from '@/lib/highlight-text'
 import styles from './VideoCard.module.css'
 
@@ -36,6 +36,11 @@ export function VideoCard({
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const isCurrentVideo = currentVideoId === video.id
+  const thumbnailButtonLabel = isCurrentVideo
+    ? storeIsPlaying
+      ? t('player.pauseVideo', { title: video.title })
+      : t('player.resumeVideo', { title: video.title })
+    : video.title
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
@@ -43,7 +48,7 @@ export function VideoCard({
         <button
           className={styles.thumbnailWrapper}
           onClick={() => (isCurrentVideo ? togglePlayback() : onPlay(video))}
-          aria-label={isCurrentVideo ? t('player.nowPlaying') : video.title}
+          aria-label={thumbnailButtonLabel}
         >
           {video.thumbnailUrl && (
             <img
@@ -55,12 +60,7 @@ export function VideoCard({
           )}
 
           {isCurrentVideo && (
-            <>
-              <div className={styles.nowPlayingOverlay}>{t('player.nowPlaying')}</div>
-              <div className={styles.equalizerWrapper} aria-hidden="true">
-                <Equalizer isPlaying={storeIsPlaying} />
-              </div>
-            </>
+            <NowPlayingOverlay isPlaying={storeIsPlaying} />
           )}
         </button>
 

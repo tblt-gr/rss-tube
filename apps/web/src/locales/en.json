@@ -78,6 +78,8 @@
     "playQueueVideo": "Play {{title}}",
     "prevVideo": "Previous video",
     "nextVideo": "Next video",
+    "pauseVideo": "Pause {{title}}",
+    "resumeVideo": "Resume {{title}}",
     "videoError": "Unable to load this video.",
     "openOnYoutube": "Open on YouTube",
     "like": "Like",

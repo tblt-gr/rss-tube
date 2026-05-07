@@ -1,0 +1,22 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  z-index: 2;
+  pointer-events: none;
+  padding: var(--spacing-md);
+}
+
+.equalizerWrapper {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 3;
+  pointer-events: none;
+}

@@ -24,6 +24,7 @@ import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-naviga
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
+import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import styles from './PlaylistView.module.css'
 
@@ -51,6 +52,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const setQueue = usePlayerStore((s) => s.setQueue)
+  const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
+  const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
+  const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const push = useToastStore((s) => s.push)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [showAddExternal, setShowAddExternal] = useState(false)
@@ -126,11 +130,28 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   const handlePlay = useCallback(
     (video: Video) => {
+      if (currentVideoId === video.id) {
+        togglePlayback()
+        return
+      }
       const videos = sortedVideos.map((item) => item.video)
       setQueue(videos)
       play(video)
     },
-    [sortedVideos, setQueue, play],
+    [currentVideoId, togglePlayback, sortedVideos, setQueue, play],
+  )
+
+  const getPlayButtonLabel = useCallback(
+    (video: Video) => {
+      if (currentVideoId !== video.id) {
+        return t('playlistView.playVideoAriaLabel', { title: video.title })
+      }
+
+      return storeIsPlaying
+        ? t('player.pauseVideo', { title: video.title })
+        : t('player.resumeVideo', { title: video.title })
+    },
+    [currentVideoId, storeIsPlaying, t],
   )
 
   const handleRemove = useCallback(
@@ -411,43 +432,54 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   <button
                     className={styles.videoPlayButton}
                     onClick={() => handlePlay(item.video)}
-                    aria-label={t('playlistView.playVideoAriaLabel', { title: item.video.title })}
+                    aria-label={getPlayButtonLabel(item.video)}
                   >
                     <span className={styles.videoIndex}>{index + 1}</span>
-                    {item.video.thumbnailUrl ? (
-                      <img
-                        className={styles.videoThumbnail}
-                        src={item.video.thumbnailUrl}
-                        alt={item.video.title}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className={styles.videoThumbnail} />
-                    )}
-                    <div className={styles.videoInfo}>
-                      <div className={styles.videoTitle}>
+                    <span className={styles.videoThumbnailWrapper}>
+                      {item.video.thumbnailUrl ? (
+                        <img
+                          className={styles.videoThumbnail}
+                          src={item.video.thumbnailUrl}
+                          alt={item.video.title}
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className={styles.videoThumbnail} />
+                      )}
+                      {currentVideoId === item.video.id && (
+                        <NowPlayingOverlay isPlaying={storeIsPlaying} />
+                      )}
+                    </span>
+                  </button>
+                  <div className={styles.videoInfo}>
+                    <button
+                      type="button"
+                      className={styles.videoTitleButton}
+                      onClick={() => handlePlay(item.video)}
+                    >
+                      <span className={styles.videoTitle}>
                         {debouncedPlaylistSearch
                           ? highlightText(item.video.title, debouncedPlaylistSearch).map((seg, i) =>
                               seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text
                             )
                           : item.video.title}
-                      </div>
-                      {item.video.channelYoutubeId != null ? (
-                        <button
-                          type="button"
-                          className={styles.videoChannel}
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            navigateToChannel(item.video.channelYoutubeId!, item.video.channelName)
-                          }}
-                        >
-                          {item.video.channelName}
-                        </button>
-                      ) : (
-                        <span className={styles.videoChannel}>{item.video.channelName}</span>
-                      )}
-                    </div>
-                  </button>
+                      </span>
+                    </button>
+                    {item.video.channelYoutubeId != null ? (
+                      <button
+                        type="button"
+                        className={styles.videoChannel}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          navigateToChannel(item.video.channelYoutubeId!, item.video.channelName)
+                        }}
+                      >
+                        {item.video.channelName}
+                      </button>
+                    ) : (
+                      <span className={styles.videoChannel}>{item.video.channelName}</span>
+                    )}
+                  </div>
                   <div className={styles.videoActions}>
                     <button
                       className={styles.videoMenuButton}

@@ -202,16 +202,37 @@
   color: var(--text-secondary);
 }
 
-.videoThumbnail {
+.videoThumbnailWrapper {
+  position: relative;
+  display: block;
   width: 120px;
   height: 68px;
   border-radius: var(--border-radius-sm);
+  overflow: hidden;
+  background: var(--bg-secondary);
+}
+
+.videoThumbnail {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   background: var(--bg-secondary);
 }
 
 .videoInfo {
   min-width: 0;
+}
+
+.videoTitleButton {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 .videoTitle {

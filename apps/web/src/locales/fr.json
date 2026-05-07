@@ -78,6 +78,8 @@
     "playQueueVideo": "Lire {{title}}",
     "prevVideo": "Vidéo précédente",
     "nextVideo": "Vidéo suivante",
+    "pauseVideo": "Mettre en pause {{title}}",
+    "resumeVideo": "Reprendre {{title}}",
     "videoError": "Impossible de charger cette vidéo.",
     "openOnYoutube": "Ouvrir sur YouTube",
     "like": "J'aime",

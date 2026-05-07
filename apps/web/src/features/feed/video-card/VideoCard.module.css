@@ -3,8 +3,6 @@
   cursor: pointer;
 }
 
-/* Hover buttons (hoverButton) are absolutely positioned relative to this element.
-   Do not add padding or border — it would shift button positions off the thumbnail. */
 .thumbnailArea {
   position: relative;
   width: 100%;
@@ -30,30 +28,6 @@
   object-fit: cover;
 }
 
-/* Now Playing overlay */
-.nowPlayingOverlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.equalizerWrapper {
-  position: absolute;
-  bottom: 6px;
-  right: 6px;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* Hover action buttons on thumbnail */
 .hoverButton {
   position: absolute;
   width: 30px;
