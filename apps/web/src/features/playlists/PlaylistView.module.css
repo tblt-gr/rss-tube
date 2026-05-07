@@ -384,7 +384,8 @@
   visibility: hidden;
 }
 
-.videoItem:hover .videoMenuButton {
+.videoItem:hover .videoMenuButton,
+.videoItem:focus-within .videoMenuButton {
   visibility: visible;
 }
 

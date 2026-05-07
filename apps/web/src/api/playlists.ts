@@ -147,8 +147,8 @@ export function useReorderPlaylistVideos() {
       playlistSlug: string
       videoIds: ReorderPlaylistDto['videoIds']
     }) => api.patch(`/playlists/${playlistSlug}/videos/reorder`, { videoIds }),
-    onSuccess: (_data, { playlistSlug }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.detail(playlistSlug) })
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
     },
   })
 }

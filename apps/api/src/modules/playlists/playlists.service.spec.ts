@@ -922,6 +922,18 @@ describe('PlaylistsService', () => {
         BadRequestException,
       )
     })
+
+    it('should throw BadRequestException when videoIds contains duplicates', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { id: 1, videoId: 10 },
+        { id: 2, videoId: 20 },
+      ])
+
+      await expect(service.reorderVideos('my-playlist', [10, 10])).rejects.toThrow(
+        BadRequestException,
+      )
+    })
   })
 
   describe('addExternalVideo (raw YouTube ID)', () => {

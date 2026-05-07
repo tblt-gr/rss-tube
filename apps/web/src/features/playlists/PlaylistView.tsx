@@ -191,7 +191,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       items.splice(toIndex, 0, moved)
       const focusVideoId = moved.video.id
       reorderVideos(
-        { playlistSlug: slug, videoIds: items.map((item) => item.video.id) },
+        { playlistSlug: slug, videoIds: items.map((item) => item.video.id).reverse() },
         { onError: () => push(t('common.error'), 'error') },
       )
       setPendingFocusVideoId(focusVideoId)
@@ -555,7 +555,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   }
                 >
                   <div className={styles.positionCell}>
-                    <span className={styles.positionNumber}>{index + 1}</span>
+                    <span className={styles.positionNumber} aria-hidden="true">{index + 1}</span>
                     {canDrag && (
                       <button
                         ref={(node) => {

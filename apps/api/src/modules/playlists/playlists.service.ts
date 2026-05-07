@@ -333,6 +333,10 @@ export class PlaylistsService implements OnModuleInit {
       throw new BadRequestException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
     }
 
+    if (new Set(videoIds).size !== videoIds.length) {
+      throw new BadRequestException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
+    }
+
     const itemMap = new Map(items.map((item) => [item.videoId, item.id]))
     for (const videoId of videoIds) {
       if (!itemMap.has(videoId)) {
