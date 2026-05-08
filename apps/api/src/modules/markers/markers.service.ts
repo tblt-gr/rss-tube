@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import type { Marker, MarkerWithVideo, CreateMarkerDto } from '@shared/schemas/marker.schema'
 import { ErrorCode } from '@shared/errors'
+import { LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 
@@ -9,10 +10,26 @@ export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAllMarkersWithVideos(): Promise<MarkerWithVideo[]> {
-    const markers = await this.prisma.marker.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: { video: { include: { channel: true } } },
-    })
+    const [markers, likesPlaylist] = await Promise.all([
+      this.prisma.marker.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: { video: { include: { channel: true } } },
+      }),
+      this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
+    ])
+
+    const videoIds = markers.map((m) => m.video.id)
+    const likedVideoIds = new Set(
+      likesPlaylist && videoIds.length > 0
+        ? (
+            await this.prisma.playlistVideo.findMany({
+              where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
+              select: { videoId: true },
+            })
+          ).map((pv) => pv.videoId)
+        : [],
+    )
+
     return markers.map((m) => ({
       ...this.markerToDto(m),
       video: videoToDto(
@@ -22,7 +39,7 @@ export class MarkersService {
             ? { name: m.video.channel.name, youtubeId: m.video.channel.youtubeId, avatarUrl: m.video.channel.avatarUrl }
             : null,
         },
-        false,
+        likedVideoIds.has(m.video.id),
       ),
     }))
   }
