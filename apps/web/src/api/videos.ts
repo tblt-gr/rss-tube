@@ -3,11 +3,13 @@ import type { VideoListResponse, VideoSuggestionsResponse } from '@shared/schema
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 
+const SUGGESTIONS_STALE_TIME = 5 * 60 * 1000
+
 export function useVideoSuggestions(videoId: number) {
   return useQuery({
     queryKey: queryKeys.videos.suggestions(videoId),
     queryFn: () => api.get<VideoSuggestionsResponse>(`/videos/${videoId}/suggestions`),
-    staleTime: 5 * 60 * 1000,
+    staleTime: SUGGESTIONS_STALE_TIME,
   })
 }
 
