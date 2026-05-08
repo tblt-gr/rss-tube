@@ -99,3 +99,19 @@
 .menuButton:hover {
   color: var(--text-primary);
 }
+
+.skeletonItem {
+  display: grid;
+  grid-template-columns: 100px auto;
+  min-height: 56px;
+  padding: 8px 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.skeletonInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px;
+}

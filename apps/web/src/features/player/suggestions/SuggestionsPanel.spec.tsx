@@ -66,14 +66,14 @@ describe('SuggestionsPanel', () => {
     mockUseVideoSuggestions.mockReset()
   })
 
-  it('returns null when loading', () => {
+  it('renders skeleton when loading', () => {
     mockUseVideoSuggestions.mockReturnValue({
       data: undefined,
       isLoading: true,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
     const { container } = renderPanel()
-    expect(container).toBeEmptyDOMElement()
+    expect(container).not.toBeEmptyDOMElement()
   })
 
   it('returns null when no suggestions', () => {

@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useVideoSuggestions } from '@/api/videos'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import styles from './SuggestionsPanel.module.css'
 
 interface SuggestionsPanelProps {
@@ -28,31 +29,43 @@ export function SuggestionsPanel({
   const { data, isLoading } = useVideoSuggestions(videoId)
   const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
 
-  const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('feed.contextMenu.addToQueue'),
-              onClick: () => onAddToQueue(menu.video),
-            },
-            {
-              icon: <Icon name="watch-later" aria-hidden />,
-              label: t('feed.contextMenu.watchLater'),
-              onClick: () => onWatchLater(menu.video),
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('feed.contextMenu.saveToPlaylist'),
-              onClick: () => onSaveToPlaylist(menu.video),
-            },
-          ]
-        : [],
-    [menu, onAddToQueue, onWatchLater, onSaveToPlaylist, t],
-  )
+  const menuItems: ContextMenuEntry[] = menu
+    ? [
+        {
+          icon: <Icon name="queue-add" aria-hidden />,
+          label: t('feed.contextMenu.addToQueue'),
+          onClick: () => onAddToQueue(menu.video),
+        },
+        {
+          icon: <Icon name="watch-later" aria-hidden />,
+          label: t('feed.contextMenu.watchLater'),
+          onClick: () => onWatchLater(menu.video),
+        },
+        {
+          icon: <Icon name="save-to-playlist" aria-hidden />,
+          label: t('feed.contextMenu.saveToPlaylist'),
+          onClick: () => onSaveToPlaylist(menu.video),
+        },
+      ]
+    : []
 
-  if (isLoading || !data || data.videos.length === 0) return null
+  if (isLoading) {
+    return (
+      <CollapsibleSection title={t('player.suggestions')} defaultExpanded={defaultExpanded}>
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className={styles.skeletonItem} aria-hidden="true">
+            <Skeleton width={100} height={56} />
+            <div className={styles.skeletonInfo}>
+              <Skeleton width="80%" height={13} />
+              <Skeleton width="50%" height={12} />
+            </div>
+          </div>
+        ))}
+      </CollapsibleSection>
+    )
+  }
+
+  if (!data || data.videos.length === 0) return null
 
   return (
     <>

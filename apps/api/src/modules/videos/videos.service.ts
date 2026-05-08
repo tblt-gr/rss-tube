@@ -308,8 +308,8 @@ export class VideosService {
           v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
           v.is_live, v.watched_at, v.saved_position, v.created_at,
           CASE
-            WHEN v.channel_id = ${sourceChannelId} THEN 3
-            WHEN c.category_id = ${sourceCategoryId} THEN 2
+            WHEN ${sourceChannelId} IS NOT NULL AND v.channel_id = ${sourceChannelId} THEN 3
+            WHEN ${sourceCategoryId} IS NOT NULL AND c.category_id = ${sourceCategoryId} THEN 2
             ELSE 1
           END AS weight
         FROM videos v
