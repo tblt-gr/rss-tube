@@ -223,7 +223,6 @@ describe('Home', () => {
     const videoCard = within(latestSection).getAllByRole('button', { name: 'Latest first' })[0]
     expect(videoCard).toBeInTheDocument()
 
-    // Les boutons d'action devraient être présents car les callbacks sont maintenant passés
     expect(
       within(latestSection).getAllByRole('button', { name: 'videoCard.hideTitle' })[0],
     ).toBeInTheDocument()
@@ -236,5 +235,125 @@ describe('Home', () => {
     expect(
       within(latestSection).getAllByRole('button', { name: 'videoCard.moreOptions' })[0],
     ).toBeInTheDocument()
+  })
+
+  it('does not show hide button in watch later and liked sections', () => {
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    const watchLaterSection = screen.getByRole('region', { name: 'home.watchLater' })
+    const likesSection = screen.getByRole('region', { name: 'home.likes' })
+
+    expect(
+      within(watchLaterSection).queryAllByRole('button', { name: 'videoCard.hideTitle' }),
+    ).toHaveLength(0)
+    expect(
+      within(likesSection).queryAllByRole('button', { name: 'videoCard.hideTitle' }),
+    ).toHaveLength(0)
+  })
+
+  it('hides empty sections', () => {
+    mockUsePlaylist.mockImplementation((slug) => ({
+      data: makePlaylist(slug as string, []),
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylist>))
+
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByRole('region', { name: 'home.watchLater' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'home.likes' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'home.latestVideos' })).toBeInTheDocument()
+  })
+
+  it('shows empty state when all sections are empty', () => {
+    mockUseFeedVideos.mockReturnValue({
+      data: { videos: [], total: 0, page: 1, limit: 10, totalPages: 0 },
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useFeedVideos>)
+    mockUsePlaylist.mockImplementation((slug) => ({
+      data: makePlaylist(slug as string, []),
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylist>))
+
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByRole('region', { name: 'home.latestVideos' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'home.watchLater' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'home.likes' })).not.toBeInTheDocument()
+    expect(screen.getByText('emptyState.title')).toBeInTheDocument()
+  })
+
+  it('does not show empty state when some sections have videos', () => {
+    mockUsePlaylist.mockImplementation((slug) => ({
+      data: makePlaylist(slug as string, []),
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylist>))
+
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByText('emptyState.title')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'home.latestVideos' })).toBeInTheDocument()
+  })
+
+  it('does not show empty state when a query errors', () => {
+    mockUseFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error('network error'),
+    } as unknown as ReturnType<typeof useFeedVideos>)
+
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByText('emptyState.title')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'home.latestVideos' })).toBeInTheDocument()
+  })
+
+  it('hides video from context menu only in latest videos section', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    const watchLaterSection = screen.getByRole('region', { name: 'home.watchLater' })
+    const watchLaterMoreButton = within(watchLaterSection).getAllByRole('button', {
+      name: 'videoCard.moreOptions',
+    })[0]
+    await user.click(watchLaterMoreButton)
+    expect(screen.queryByText('feed.contextMenu.hideVideo')).not.toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+
+    const latestSection = screen.getByRole('region', { name: 'home.latestVideos' })
+    const latestMoreButton = within(latestSection).getAllByRole('button', {
+      name: 'videoCard.moreOptions',
+    })[0]
+    await user.click(latestMoreButton)
+    expect(screen.getByText('feed.contextMenu.hideVideo')).toBeInTheDocument()
   })
 })

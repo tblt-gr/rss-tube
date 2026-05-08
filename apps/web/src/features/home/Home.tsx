@@ -6,6 +6,7 @@ import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { useAddVideoToPlaylist, usePlaylist, usePlaylists } from '@/api/playlists'
 import { Icon } from '@/components/ui/icon/Icon'
 import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
+import { EmptyState } from '@/features/feed/empty-state/EmptyState'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { LIKES_SLUG, WATCH_LATER_SLUG } from '@/lib/constants'
@@ -30,6 +31,7 @@ function getRecentPlaylistVideos(playlist: PlaylistWithVideos | undefined): Vide
 interface MenuState {
   video: Video
   anchor: HTMLElement
+  canHide: boolean
 }
 
 export function Home({ sidebarOpen = true }: HomeProps) {
@@ -37,7 +39,6 @@ export function Home({ sidebarOpen = true }: HomeProps) {
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const push = useToastStore((s) => s.push)
-  usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
@@ -102,9 +103,11 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     setSaveToPlaylistVideo(video)
   }, [])
 
-  const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor })
-  }, [])
+  const makeContextMenuHandler = useCallback(
+    (canHide: boolean) => (video: Video, anchor: HTMLElement) =>
+      setMenu({ video, anchor, canHide }),
+    [],
+  )
 
   const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
@@ -128,55 +131,75 @@ export function Home({ sidebarOpen = true }: HomeProps) {
               label: t('feed.contextMenu.saveToPlaylist'),
               onClick: () => handleSaveToPlaylist(menu.video),
             },
-            { separator: true as const },
-            {
-              icon: <Icon name="hide" aria-hidden />,
-              label: t('feed.contextMenu.hideVideo'),
-              onClick: () => handleHide(menu.video),
-            },
+            ...(menu.canHide
+              ? [
+                  { separator: true as const },
+                  {
+                    icon: <Icon name="hide" aria-hidden />,
+                    label: t('feed.contextMenu.hideVideo'),
+                    onClick: () => handleHide(menu.video),
+                  },
+                ]
+              : []),
           ]
         : [],
     [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
   )
 
+  const latestVideos = latestVideosQuery.data?.videos ?? []
+  const allLoaded =
+    !latestVideosQuery.isLoading && !watchLaterQuery.isLoading && !likesQuery.isLoading
+  const hasError = latestVideosQuery.isError || watchLaterQuery.isError || likesQuery.isError
+  const allEmpty =
+    allLoaded &&
+    !hasError &&
+    latestVideos.length === 0 &&
+    watchLaterVideos.length === 0 &&
+    likedVideos.length === 0
+
   return (
     <main className={sidebarOpen ? styles.containerWithMenu : styles.container}>
-      <CarouselSection
-        sectionId="home-latest-videos"
-        title={t('home.latestVideos')}
-        seeAllHref="/subscriptions"
-        videos={latestVideosQuery.data?.videos ?? []}
-        isLoading={latestVideosQuery.isLoading}
-        onHide={handleHide}
-        onWatchLater={handleWatchLater}
-        onAddToQueue={handleAddToQueue}
-        onContextMenu={handleContextMenu}
-        activeVideoId={menu?.video.id}
-      />
-      <CarouselSection
-        sectionId="home-watch-later"
-        title={t('home.watchLater')}
-        seeAllHref={`/playlists/${WATCH_LATER_SLUG}`}
-        videos={watchLaterVideos}
-        isLoading={watchLaterQuery.isLoading}
-        onHide={handleHide}
-        onWatchLater={handleWatchLater}
-        onAddToQueue={handleAddToQueue}
-        onContextMenu={handleContextMenu}
-        activeVideoId={menu?.video.id}
-      />
-      <CarouselSection
-        sectionId="home-likes"
-        title={t('home.likes')}
-        seeAllHref={`/playlists/${LIKES_SLUG}`}
-        videos={likedVideos}
-        isLoading={likesQuery.isLoading}
-        onHide={handleHide}
-        onWatchLater={handleWatchLater}
-        onAddToQueue={handleAddToQueue}
-        onContextMenu={handleContextMenu}
-        activeVideoId={menu?.video.id}
-      />
+      {allEmpty && <EmptyState />}
+      {(!allLoaded || latestVideosQuery.isError || latestVideos.length > 0) && (
+        <CarouselSection
+          sectionId="home-latest-videos"
+          title={t('home.latestVideos')}
+          seeAllHref="/subscriptions"
+          videos={latestVideos}
+          isLoading={latestVideosQuery.isLoading}
+          onHide={handleHide}
+          onWatchLater={handleWatchLater}
+          onAddToQueue={handleAddToQueue}
+          onContextMenu={makeContextMenuHandler(true)}
+          activeVideoId={menu?.video.id}
+        />
+      )}
+      {(!allLoaded || watchLaterQuery.isError || watchLaterVideos.length > 0) && (
+        <CarouselSection
+          sectionId="home-watch-later"
+          title={t('home.watchLater')}
+          seeAllHref={`/playlists/${WATCH_LATER_SLUG}`}
+          videos={watchLaterVideos}
+          isLoading={watchLaterQuery.isLoading}
+          onWatchLater={handleWatchLater}
+          onAddToQueue={handleAddToQueue}
+          onContextMenu={makeContextMenuHandler(false)}
+          activeVideoId={menu?.video.id}
+        />
+      )}
+      {(!allLoaded || likesQuery.isError || likedVideos.length > 0) && (
+        <CarouselSection
+          sectionId="home-likes"
+          title={t('home.likes')}
+          seeAllHref={`/playlists/${LIKES_SLUG}`}
+          videos={likedVideos}
+          isLoading={likesQuery.isLoading}
+          onWatchLater={handleWatchLater}
+          onAddToQueue={handleAddToQueue}
+          onContextMenu={makeContextMenuHandler(false)}
+          activeVideoId={menu?.video.id}
+        />
+      )}
 
       {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
 
