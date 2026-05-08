@@ -15,8 +15,8 @@
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: 100px auto 36px;
-  min-height: 56px;
+  grid-template-columns: 160px auto 36px;
+  min-height: 90px;
   padding: 8px 0;
   align-items: center;
   overflow: hidden;
@@ -36,16 +36,16 @@
 }
 
 .thumbnail {
-  width: 100px;
-  height: 56px;
+  width: 160px;
+  height: 90px;
   object-fit: cover;
   border-radius: 4px;
   display: block;
 }
 
 .thumbnailPlaceholder {
-  width: 100px;
-  height: 56px;
+  width: 160px;
+  height: 90px;
   background: var(--background-third-color);
   border-radius: 4px;
   flex-shrink: 0;
@@ -114,8 +114,8 @@
 
 .skeletonItem {
   display: grid;
-  grid-template-columns: 100px auto;
-  min-height: 56px;
+  grid-template-columns: 160px auto;
+  min-height: 90px;
   padding: 8px 0;
   align-items: center;
   gap: 8px;

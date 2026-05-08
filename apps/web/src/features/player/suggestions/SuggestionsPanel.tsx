@@ -58,7 +58,7 @@ export function SuggestionsPanel({
       <CollapsibleSection title={t('player.suggestions')} defaultExpanded={defaultExpanded}>
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className={styles.skeletonItem} aria-hidden="true">
-            <Skeleton width={100} height={56} />
+            <Skeleton width={160} height={90} />
             <div className={styles.skeletonInfo}>
               <Skeleton width="80%" height={13} />
               <Skeleton width="50%" height={12} />
