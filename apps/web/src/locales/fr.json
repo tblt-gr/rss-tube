@@ -445,7 +445,6 @@
     "title": "Marqueurs",
     "emptyState": "Aucun marqueur. Ajoutez des marqueurs depuis le lecteur.",
     "playVideoAriaLabel": "Lire {{title}}",
-    "markerChipAriaLabel": "Aller au marqueur {{label}} dans {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",

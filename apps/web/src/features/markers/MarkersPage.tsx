@@ -116,32 +116,40 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
 
       {markers.length > 0 && (
         <ul className={styles.videoList} aria-label={t('markersPage.title')}>
-          {markers.map((marker) => {
-            const label = marker.note ?? formatPosition(marker.position)
-            return (
-              <li key={marker.id} className={styles.videoItem}>
+          {markers.map((marker) => (
+            <li key={marker.id} className={styles.videoItem}>
+              <button
+                type="button"
+                className={styles.videoButton}
+                aria-label={t('markersPage.playVideoAriaLabel', { title: marker.video.title })}
+                onClick={() => handleMarkerClick(marker)}
+              >
+                <span className={styles.thumbnailWrapper}>
+                  {marker.video.thumbnailUrl ? (
+                    <img
+                      className={styles.thumbnail}
+                      src={marker.video.thumbnailUrl}
+                      alt={marker.video.title}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className={styles.thumbnail} />
+                  )}
+                  {currentVideoId === marker.video.id && <NowPlayingOverlay isPlaying={isPlaying} />}
+                </span>
+              </button>
+
+              <div className={styles.videoInfo}>
                 <button
                   type="button"
-                  className={styles.videoButton}
+                  className={styles.markerRow}
                   aria-label={t('markersPage.playVideoAriaLabel', { title: marker.video.title })}
                   onClick={() => handleMarkerClick(marker)}
                 >
-                  <span className={styles.thumbnailWrapper}>
-                    {marker.video.thumbnailUrl ? (
-                      <img
-                        className={styles.thumbnail}
-                        src={marker.video.thumbnailUrl}
-                        alt={marker.video.title}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className={styles.thumbnail} />
-                    )}
-                    {currentVideoId === marker.video.id && <NowPlayingOverlay isPlaying={isPlaying} />}
-                  </span>
+                  <span className={styles.timecode}>{formatPosition(marker.position)}</span>
+                  {marker.note && <span className={styles.markerTitle}>{marker.note}</span>}
                 </button>
-
-                <div className={styles.videoInfo}>
+                <div className={styles.subInfo}>
                   <button
                     type="button"
                     className={styles.videoTitle}
@@ -161,32 +169,18 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                     <span className={styles.channelName}>{marker.video.channelName}</span>
                   )}
                 </div>
+              </div>
 
-                <div>
-                  <button
-                    type="button"
-                    className={styles.markerChip}
-                    aria-label={t('markersPage.markerChipAriaLabel', {
-                      label,
-                      title: marker.video.title,
-                    })}
-                    onClick={() => handleMarkerClick(marker)}
-                  >
-                    {label}
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  className={styles.menuButton}
-                  aria-label={t('markersPage.videoOptionsAriaLabel', { title: marker.video.title })}
-                  onClick={(e) => handleContextMenu(marker, e.currentTarget)}
-                >
-                  <Icon name="more-vert" aria-hidden />
-                </button>
-              </li>
-            )
-          })}
+              <button
+                type="button"
+                className={styles.menuButton}
+                aria-label={t('markersPage.videoOptionsAriaLabel', { title: marker.video.title })}
+                onClick={(e) => handleContextMenu(marker, e.currentTarget)}
+              >
+                <Icon name="more-vert" aria-hidden />
+              </button>
+            </li>
+          ))}
         </ul>
       )}
 

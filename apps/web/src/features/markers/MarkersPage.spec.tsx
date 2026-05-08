@@ -145,27 +145,27 @@ describe('MarkersPage', () => {
     expect(screen.getByText('markersPage.emptyState')).toBeInTheDocument()
   })
 
-  it('clicking marker chip calls play() when video is not currently playing', async () => {
+  it('clicking marker row calls play() when video is not currently playing', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const chips = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.markerChipAriaLabel'),
+    const buttons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
     })
-    await user.click(chips[0])
+    await user.click(buttons[1])
 
     expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
   })
 
-  it('clicking marker chip calls seekTo() when video is already playing', async () => {
+  it('clicking marker row calls seekTo() when video is already playing', async () => {
     mockCurrentVideo = { id: 10 }
     const user = userEvent.setup()
     renderWithProviders()
 
-    const chips = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.markerChipAriaLabel'),
+    const buttons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
     })
-    await user.click(chips[0])
+    await user.click(buttons[1])
 
     expect(mockSeekTo).toHaveBeenCalledWith(60)
     expect(mockPlay).not.toHaveBeenCalled()
@@ -253,10 +253,10 @@ describe('MarkersPage', () => {
       </QueryClientProvider>,
     )
 
-    const chips = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.markerChipAriaLabel'),
+    const buttons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
     })
-    await user.click(chips[0])
+    await user.click(buttons[1])
 
     expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
     expect(mockSeekTo).not.toHaveBeenCalled()
