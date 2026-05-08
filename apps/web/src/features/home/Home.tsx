@@ -39,7 +39,6 @@ export function Home({ sidebarOpen = true }: HomeProps) {
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const push = useToastStore((s) => s.push)
-  usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
@@ -104,13 +103,11 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     setSaveToPlaylistVideo(video)
   }, [])
 
-  const handleContextMenuLatest = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor, canHide: true })
-  }, [])
-
-  const handleContextMenuOther = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor, canHide: false })
-  }, [])
+  const makeContextMenuHandler = useCallback(
+    (canHide: boolean) => (video: Video, anchor: HTMLElement) =>
+      setMenu({ video, anchor, canHide }),
+    [],
+  )
 
   const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
@@ -157,7 +154,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
   return (
     <main className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       {allEmpty && <EmptyState />}
-      {(latestVideosQuery.isLoading || latestVideos.length > 0) && (
+      {(!allLoaded || latestVideos.length > 0) && (
         <CarouselSection
           sectionId="home-latest-videos"
           title={t('home.latestVideos')}
@@ -167,11 +164,11 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onHide={handleHide}
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
-          onContextMenu={handleContextMenuLatest}
+          onContextMenu={makeContextMenuHandler(true)}
           activeVideoId={menu?.video.id}
         />
       )}
-      {(watchLaterQuery.isLoading || watchLaterVideos.length > 0) && (
+      {(!allLoaded || watchLaterVideos.length > 0) && (
         <CarouselSection
           sectionId="home-watch-later"
           title={t('home.watchLater')}
@@ -180,11 +177,11 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           isLoading={watchLaterQuery.isLoading}
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
-          onContextMenu={handleContextMenuOther}
+          onContextMenu={makeContextMenuHandler(false)}
           activeVideoId={menu?.video.id}
         />
       )}
-      {(likesQuery.isLoading || likedVideos.length > 0) && (
+      {(!allLoaded || likedVideos.length > 0) && (
         <CarouselSection
           sectionId="home-likes"
           title={t('home.likes')}
@@ -193,7 +190,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           isLoading={likesQuery.isLoading}
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
-          onContextMenu={handleContextMenuOther}
+          onContextMenu={makeContextMenuHandler(false)}
           activeVideoId={menu?.video.id}
         />
       )}
