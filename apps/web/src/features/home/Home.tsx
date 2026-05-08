@@ -6,6 +6,7 @@ import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { useAddVideoToPlaylist, usePlaylist, usePlaylists } from '@/api/playlists'
 import { Icon } from '@/components/ui/icon/Icon'
 import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
+import { EmptyState } from '@/features/feed/empty-state/EmptyState'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { LIKES_SLUG, WATCH_LATER_SLUG } from '@/lib/constants'
@@ -30,6 +31,7 @@ function getRecentPlaylistVideos(playlist: PlaylistWithVideos | undefined): Vide
 interface MenuState {
   video: Video
   anchor: HTMLElement
+  canHide: boolean
 }
 
 export function Home({ sidebarOpen = true }: HomeProps) {
@@ -102,8 +104,12 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     setSaveToPlaylistVideo(video)
   }, [])
 
-  const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor })
+  const handleContextMenuLatest = useCallback((video: Video, anchor: HTMLElement) => {
+    setMenu({ video, anchor, canHide: true })
+  }, [])
+
+  const handleContextMenuOther = useCallback((video: Video, anchor: HTMLElement) => {
+    setMenu({ video, anchor, canHide: false })
   }, [])
 
   const menuItems = useMemo<ContextMenuEntry[]>(
@@ -128,55 +134,69 @@ export function Home({ sidebarOpen = true }: HomeProps) {
               label: t('feed.contextMenu.saveToPlaylist'),
               onClick: () => handleSaveToPlaylist(menu.video),
             },
-            { separator: true as const },
-            {
-              icon: <Icon name="hide" aria-hidden />,
-              label: t('feed.contextMenu.hideVideo'),
-              onClick: () => handleHide(menu.video),
-            },
+            ...(menu.canHide
+              ? [
+                  { separator: true as const },
+                  {
+                    icon: <Icon name="hide" aria-hidden />,
+                    label: t('feed.contextMenu.hideVideo'),
+                    onClick: () => handleHide(menu.video),
+                  },
+                ]
+              : []),
           ]
         : [],
     [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
   )
 
+  const latestVideos = latestVideosQuery.data?.videos ?? []
+  const allLoaded =
+    !latestVideosQuery.isLoading && !watchLaterQuery.isLoading && !likesQuery.isLoading
+  const allEmpty = allLoaded && latestVideos.length === 0 && watchLaterVideos.length === 0 && likedVideos.length === 0
+
   return (
     <main className={sidebarOpen ? styles.containerWithMenu : styles.container}>
-      <CarouselSection
-        sectionId="home-latest-videos"
-        title={t('home.latestVideos')}
-        seeAllHref="/subscriptions"
-        videos={latestVideosQuery.data?.videos ?? []}
-        isLoading={latestVideosQuery.isLoading}
-        onHide={handleHide}
-        onWatchLater={handleWatchLater}
-        onAddToQueue={handleAddToQueue}
-        onContextMenu={handleContextMenu}
-        activeVideoId={menu?.video.id}
-      />
-      <CarouselSection
-        sectionId="home-watch-later"
-        title={t('home.watchLater')}
-        seeAllHref={`/playlists/${WATCH_LATER_SLUG}`}
-        videos={watchLaterVideos}
-        isLoading={watchLaterQuery.isLoading}
-        onHide={handleHide}
-        onWatchLater={handleWatchLater}
-        onAddToQueue={handleAddToQueue}
-        onContextMenu={handleContextMenu}
-        activeVideoId={menu?.video.id}
-      />
-      <CarouselSection
-        sectionId="home-likes"
-        title={t('home.likes')}
-        seeAllHref={`/playlists/${LIKES_SLUG}`}
-        videos={likedVideos}
-        isLoading={likesQuery.isLoading}
-        onHide={handleHide}
-        onWatchLater={handleWatchLater}
-        onAddToQueue={handleAddToQueue}
-        onContextMenu={handleContextMenu}
-        activeVideoId={menu?.video.id}
-      />
+      {allEmpty && <EmptyState />}
+      {(latestVideosQuery.isLoading || latestVideos.length > 0) && (
+        <CarouselSection
+          sectionId="home-latest-videos"
+          title={t('home.latestVideos')}
+          seeAllHref="/subscriptions"
+          videos={latestVideos}
+          isLoading={latestVideosQuery.isLoading}
+          onHide={handleHide}
+          onWatchLater={handleWatchLater}
+          onAddToQueue={handleAddToQueue}
+          onContextMenu={handleContextMenuLatest}
+          activeVideoId={menu?.video.id}
+        />
+      )}
+      {(watchLaterQuery.isLoading || watchLaterVideos.length > 0) && (
+        <CarouselSection
+          sectionId="home-watch-later"
+          title={t('home.watchLater')}
+          seeAllHref={`/playlists/${WATCH_LATER_SLUG}`}
+          videos={watchLaterVideos}
+          isLoading={watchLaterQuery.isLoading}
+          onWatchLater={handleWatchLater}
+          onAddToQueue={handleAddToQueue}
+          onContextMenu={handleContextMenuOther}
+          activeVideoId={menu?.video.id}
+        />
+      )}
+      {(likesQuery.isLoading || likedVideos.length > 0) && (
+        <CarouselSection
+          sectionId="home-likes"
+          title={t('home.likes')}
+          seeAllHref={`/playlists/${LIKES_SLUG}`}
+          videos={likedVideos}
+          isLoading={likesQuery.isLoading}
+          onWatchLater={handleWatchLater}
+          onAddToQueue={handleAddToQueue}
+          onContextMenu={handleContextMenuOther}
+          activeVideoId={menu?.video.id}
+        />
+      )}
 
       {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
 
