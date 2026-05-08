@@ -436,12 +436,14 @@ describe('VideosService', () => {
 
     it('should throw NotFoundException when source video does not exist', async () => {
       prisma.video.findUnique.mockResolvedValue(null)
+      prisma.playlist.findUnique.mockResolvedValue(null)
 
       await expect(service.findSuggestions(999)).rejects.toThrow(NotFoundException)
     })
 
     it('should return empty array when no other videos exist', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
+      prisma.playlist.findUnique.mockResolvedValue(null)
       prisma.$queryRaw.mockResolvedValue([])
 
       const result = await service.findSuggestions(1)
@@ -451,6 +453,7 @@ describe('VideosService', () => {
 
     it('should exclude the source video itself', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
+      prisma.playlist.findUnique.mockResolvedValue(null)
       prisma.$queryRaw.mockResolvedValue([makeRawRow({ id: 2 })])
 
       const result = await service.findSuggestions(1)
@@ -462,6 +465,7 @@ describe('VideosService', () => {
 
     it('should exclude hidden videos', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
+      prisma.playlist.findUnique.mockResolvedValue(null)
       prisma.$queryRaw.mockResolvedValue([makeRawRow({ id: 2, is_hidden: false })])
 
       const result = await service.findSuggestions(1)
@@ -471,6 +475,7 @@ describe('VideosService', () => {
 
     it('should order by weight: same-channel videos first', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
+      prisma.playlist.findUnique.mockResolvedValue(null)
       prisma.$queryRaw.mockResolvedValue([
         makeRawRow({ id: 2, channel_id: 10, weight: 3 }),
         makeRawRow({ id: 3, channel_id: 20, weight: 1 }),
@@ -484,6 +489,7 @@ describe('VideosService', () => {
 
     it('should limit to 20 results', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
+      prisma.playlist.findUnique.mockResolvedValue(null)
       const rows = Array.from({ length: 20 }, (_, i) => makeRawRow({ id: i + 2 }))
       prisma.$queryRaw.mockResolvedValue(rows)
 
@@ -492,8 +498,10 @@ describe('VideosService', () => {
       expect(result.videos).toHaveLength(20)
     })
 
-    it('should set isLiked to false for all suggestions', async () => {
+    it('should set isLiked to false when video is not in likes playlist', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
+      prisma.playlist.findUnique.mockResolvedValue({ id: 42 })
+      prisma.playlistItem.findMany.mockResolvedValue([])
       prisma.$queryRaw.mockResolvedValue([makeRawRow()])
 
       const result = await service.findSuggestions(1)
@@ -501,8 +509,20 @@ describe('VideosService', () => {
       expect(result.videos.every((v) => v.isLiked === false)).toBe(true)
     })
 
+    it('should set isLiked to true when video is in likes playlist', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
+      prisma.playlist.findUnique.mockResolvedValue({ id: 42 })
+      prisma.playlistItem.findMany.mockResolvedValue([{ videoId: 2 }])
+      prisma.$queryRaw.mockResolvedValue([makeRawRow({ id: 2 })])
+
+      const result = await service.findSuggestions(1)
+
+      expect(result.videos[0].isLiked).toBe(true)
+    })
+
     it('should handle source video with no channel', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo({ channel: null, channelId: null }))
+      prisma.playlist.findUnique.mockResolvedValue(null)
       prisma.$queryRaw.mockResolvedValue([makeRawRow()])
 
       const result = await service.findSuggestions(1)
