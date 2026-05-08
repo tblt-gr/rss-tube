@@ -40,6 +40,35 @@ type RawSuggestionRow = Omit<RawVideoRow, 'rank'> & { weight: number }
 export class VideosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private mapRawRow(row: Omit<RawVideoRow, 'rank'>, likedVideoIds: Set<number>): Video {
+    return videoToDto(
+      {
+        id: row.id,
+        youtubeId: row.youtube_id,
+        channelId: row.channel_id,
+        channelName: row.channel_name,
+        channelAvatarUrl: row.channel_avatar_url,
+        title: row.title,
+        description: row.description,
+        thumbnailUrl: row.thumbnail_url,
+        publishedAt: row.published_at,
+        duration: row.duration,
+        viewCount: row.view_count,
+        isHidden: row.is_hidden,
+        isShort: row.is_short,
+        isLive: row.is_live,
+        watchedAt: row.watched_at,
+        savedPosition: row.saved_position,
+        createdAt: row.created_at,
+        channel:
+          row.channel_youtube_id != null && row.channel_youtube_id !== ''
+            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
+            : null,
+      },
+      likedVideoIds.has(row.id),
+    )
+  }
+
   private buildPrefixTsQuery(q: string): string {
     const words = q
       .trim()
@@ -119,33 +148,7 @@ export class VideosService {
           )
         : new Set<number>()
 
-    const videos = rows.map((row) =>
-      videoToDto(
-        {
-          id: row.id,
-          youtubeId: row.youtube_id,
-          channelId: row.channel_id,
-          channelName: row.channel_name,
-          channelAvatarUrl: row.channel_avatar_url,
-          title: row.title,
-          description: row.description,
-          thumbnailUrl: row.thumbnail_url,
-          publishedAt: row.published_at,
-          duration: row.duration,
-          viewCount: row.view_count,
-          isHidden: row.is_hidden,
-          isShort: row.is_short,
-          isLive: row.is_live,
-          watchedAt: row.watched_at,
-          savedPosition: row.saved_position,
-          createdAt: row.created_at,
-          channel: row.channel_youtube_id != null && row.channel_youtube_id !== ''
-            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
-            : null,
-        },
-        likedVideoIds.has(row.id),
-      ),
-    )
+    const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
     return {
       videos,
@@ -339,38 +342,7 @@ export class VideosService {
           )
         : new Set<number>()
 
-    const videos = rows.map((row) =>
-      videoToDto(
-        {
-          id: row.id,
-          youtubeId: row.youtube_id,
-          channelId: row.channel_id,
-          channelName: row.channel_name,
-          channelAvatarUrl: row.channel_avatar_url,
-          title: row.title,
-          description: row.description,
-          thumbnailUrl: row.thumbnail_url,
-          publishedAt: row.published_at,
-          duration: row.duration,
-          viewCount: row.view_count,
-          isHidden: row.is_hidden,
-          isShort: row.is_short,
-          isLive: row.is_live,
-          watchedAt: row.watched_at,
-          savedPosition: row.saved_position,
-          createdAt: row.created_at,
-          channel:
-            row.channel_youtube_id != null && row.channel_youtube_id !== ''
-              ? {
-                  name: row.channel_name,
-                  youtubeId: row.channel_youtube_id,
-                  avatarUrl: row.channel_avatar_url,
-                }
-              : null,
-        },
-        likedVideoIds.has(row.id),
-      ),
-    )
+    const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
     return { videos }
   }
