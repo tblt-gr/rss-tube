@@ -13,19 +13,22 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = {
+    ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    Authorization: `Bearer ${API_TOKEN}`,
+    ...options.headers,
+  }
+
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${API_TOKEN}`,
-      ...options.headers,
-    },
+    headers,
   })
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({ message: response.statusText }))
     const rawMessage = body.message
-    const code = typeof rawMessage === 'object' && rawMessage !== null ? rawMessage.code ?? null : null
+    const code =
+      typeof rawMessage === 'object' && rawMessage !== null ? (rawMessage.code ?? null) : null
     const message = typeof rawMessage === 'string' ? rawMessage : `HTTP ${response.status}`
     throw new ApiError(message, response.status, code)
   }

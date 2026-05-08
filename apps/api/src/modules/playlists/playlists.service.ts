@@ -110,7 +110,7 @@ export class PlaylistsService implements OnModuleInit {
           take: query.limit,
           include: {
             video: {
-              include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+              include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
             },
           },
         },
@@ -119,7 +119,11 @@ export class PlaylistsService implements OnModuleInit {
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
-    return this.toDetailDto(playlist)
+    const likedVideoIds =
+      playlist.type === PlaylistType.LIKES
+        ? new Set(playlist.items.map((item) => item.videoId))
+        : new Set<number>()
+    return this.toDetailDto(playlist, likedVideoIds)
   }
 
   async update(slug: string, dto: UpdatePlaylistDto): Promise<Playlist> {
@@ -195,7 +199,7 @@ export class PlaylistsService implements OnModuleInit {
 
     const video = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
     })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
@@ -403,36 +407,30 @@ export class PlaylistsService implements OnModuleInit {
 
     let video = await this.prisma.video.findUnique({
       where: { youtubeId },
-      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
     })
 
     if (!video) {
       const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
+      const channelId = await this.findOrCreateExternalChannel({
+        name: metadata.authorName,
+        youtubeId: metadata.channelYoutubeId,
+        avatarUrl: metadata.channelAvatarUrl,
+      })
 
       video = await this.prisma.video.create({
         data: {
           youtubeId,
-          channelId: null,
+          channelId,
           channelName: metadata.authorName,
           channelAvatarUrl: metadata.channelAvatarUrl,
-          channelYoutubeUrl: metadata.channelYoutubeUrl,
           title: metadata.title,
           description: metadata.description,
           thumbnailUrl: metadata.thumbnailUrl,
           publishedAt: metadata.publishedAt,
           isHidden: true,
         },
-        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
-      })
-    } else if (!video.channelYoutubeUrl) {
-      const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
-      video = await this.prisma.video.update({
-        where: { youtubeId },
-        data: {
-          channelYoutubeUrl: metadata.channelYoutubeUrl,
-          channelAvatarUrl: metadata.channelAvatarUrl,
-        },
-        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+        include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
       })
     }
 
@@ -477,6 +475,33 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
+  private async findOrCreateExternalChannel(metadata: {
+    name: string
+    youtubeId: string
+    avatarUrl: string | null
+  }): Promise<number | null> {
+    const youtubeId = metadata.youtubeId.trim()
+    if (!youtubeId) {
+      return null
+    }
+
+    const existingChannel = await this.prisma.channel.findUnique({ where: { youtubeId } })
+    if (existingChannel) {
+      return existingChannel.id
+    }
+
+    const channel = await this.prisma.channel.create({
+      data: {
+        name: metadata.name,
+        youtubeId,
+        avatarUrl: metadata.avatarUrl,
+        muted: true,
+      },
+    })
+
+    return channel.id
+  }
+
   private extractVideoId(input: string): string | null {
     const trimmed = input.trim()
 
@@ -514,43 +539,45 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  private toDetailDto(playlist: {
-    id: number
-    name: string
-    slug: string
-    type: PlaylistType
-    thumbnailUrl?: string | null
-    createdAt: Date
-    updatedAt: Date
-    items: {
+  private toDetailDto(
+    playlist: {
       id: number
-      playlistId: number
-      videoId: number
-      position: number
-      addedAt: Date
-      video: {
+      name: string
+      slug: string
+      type: PlaylistType
+      thumbnailUrl?: string | null
+      createdAt: Date
+      updatedAt: Date
+      items: {
         id: number
-        youtubeId: string
-        channelId: number | null
-        channelName: string
-        channelAvatarUrl: string | null
-        channelYoutubeUrl: string | null
-        title: string
-        description: string | null
-        thumbnailUrl: string | null
-        publishedAt: Date
-        duration: number | null
-        viewCount: number | null
-        isHidden: boolean
-        isShort: boolean
-        isLive: boolean
-        watchedAt: Date | null
-        savedPosition: number | null
-        createdAt: Date
-        channel: { name: string; rssUrl: string; avatarUrl: string | null } | null
-      }
-    }[]
-  }): PlaylistWithVideos {
+        playlistId: number
+        videoId: number
+        position: number
+        addedAt: Date
+        video: {
+          id: number
+          youtubeId: string
+          channelId: number | null
+          channelName: string
+          channelAvatarUrl: string | null
+          title: string
+          description: string | null
+          thumbnailUrl: string | null
+          publishedAt: Date
+          duration: number | null
+          viewCount: number | null
+          isHidden: boolean
+          isShort: boolean
+          isLive: boolean
+          watchedAt: Date | null
+          savedPosition: number | null
+          createdAt: Date
+          channel: { name: string; youtubeId: string | null; avatarUrl: string | null } | null
+        }
+      }[]
+    },
+    likedVideoIds = new Set<number>(),
+  ): PlaylistWithVideos {
     return {
       id: playlist.id,
       name: playlist.name,
@@ -566,7 +593,7 @@ export class PlaylistsService implements OnModuleInit {
         videoId: item.videoId,
         position: item.position,
         addedAt: item.addedAt.toISOString(),
-        video: videoToDto(item.video),
+        video: videoToDto(item.video, likedVideoIds.has(item.videoId)),
       })),
     }
   }

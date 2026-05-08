@@ -17,8 +17,7 @@ type RawVideoRow = {
   channel_id: number | null
   channel_name: string
   channel_avatar_url: string | null
-  channel_youtube_url: string | null
-  channel_rss_url: string | null
+  channel_youtube_id: string | null
   title: string
   description: string | null
   thumbnail_url: string | null
@@ -79,7 +78,7 @@ export class VideosService {
       this.prisma.$queryRaw<RawVideoRow[]>(
         Prisma.sql`
           SELECT v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-                 v.channel_youtube_url, c.rss_url AS channel_rss_url,
+                 c.youtube_id AS channel_youtube_id,
                  v.title, v.description, v.thumbnail_url,
                  v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
                  v.is_live, v.watched_at, v.saved_position, v.created_at,
@@ -125,7 +124,6 @@ export class VideosService {
           channelId: row.channel_id,
           channelName: row.channel_name,
           channelAvatarUrl: row.channel_avatar_url,
-          channelYoutubeUrl: row.channel_youtube_url,
           title: row.title,
           description: row.description,
           thumbnailUrl: row.thumbnail_url,
@@ -138,12 +136,8 @@ export class VideosService {
           watchedAt: row.watched_at,
           savedPosition: row.saved_position,
           createdAt: row.created_at,
-          channel: row.channel_rss_url
-            ? {
-                name: row.channel_name,
-                rssUrl: row.channel_rss_url,
-                avatarUrl: row.channel_avatar_url,
-              }
+          channel: row.channel_youtube_id != null && row.channel_youtube_id !== ''
+            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
             : null,
         },
         likedVideoIds.has(row.id),
@@ -195,7 +189,7 @@ export class VideosService {
           skip: (query.page - 1) * query.limit,
           take: query.limit,
           include: {
-            channel: { select: { name: true, rssUrl: true, avatarUrl: true } },
+            channel: { select: { name: true, youtubeId: true, avatarUrl: true } },
             playlistItems: false,
           },
         }),
@@ -232,7 +226,7 @@ export class VideosService {
     const updated = await this.prisma.video.update({
       where: { id },
       data: { isHidden },
-      include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
     })
 
     return videoToDto(updated, false)

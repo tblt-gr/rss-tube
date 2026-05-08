@@ -31,7 +31,6 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     channelId: 1,
     channelName: 'Test Channel',
     channelAvatarUrl: null,
-    channelYoutubeUrl: null,
     title: 'Test Video',
     description: null,
     thumbnailUrl: null,
@@ -44,11 +43,7 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
     watchedAt: null,
     savedPosition: null,
     createdAt: new Date('2024-01-01'),
-    channel: {
-      name: 'Test Channel',
-      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCtest',
-      avatarUrl: null,
-    },
+    channel: { name: 'Test Channel', youtubeId: 'UCtest', avatarUrl: null },
     ...overrides,
   }
 }
@@ -79,7 +74,7 @@ describe('VideosService', () => {
       expect(prisma.video.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { isHidden: true },
-        include: { channel: { select: { name: true, rssUrl: true, avatarUrl: true } } },
+        include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
       })
     })
 
@@ -212,7 +207,7 @@ describe('VideosService', () => {
         youtube_id: 'abc12345678',
         channel_name: 'Test Channel',
         channel_avatar_url: null,
-        channel_youtube_url: null,
+        channel_youtube_id: 'UCtest',
         thumbnail_url: null,
         published_at: new Date('2024-01-01'),
         is_hidden: false,
@@ -255,7 +250,7 @@ describe('VideosService', () => {
         youtube_id: 'abc12345678',
         channel_name: 'Test Channel',
         channel_avatar_url: null,
-        channel_youtube_url: null,
+        channel_youtube_id: 'UCtest',
         thumbnail_url: null,
         published_at: new Date('2024-01-01'),
         is_hidden: false,
@@ -295,7 +290,7 @@ describe('VideosService', () => {
         youtube_id: 'abc12345678',
         channel_name: 'Test Channel',
         channel_avatar_url: null,
-        channel_youtube_url: null,
+        channel_youtube_id: 'UCtest',
         thumbnail_url: null,
         published_at: new Date('2024-01-01'),
         is_hidden: false,
@@ -314,6 +309,35 @@ describe('VideosService', () => {
       const result = await service.findAll({ page: 1, limit: 30, q: 'test' })
 
       expect(result.videos[0].isLiked).toBe(true)
+    })
+
+    it('should return null channel fields when channel_youtube_id is empty string', async () => {
+      const videoRow = {
+        ...makeVideo(),
+        rank: 0.5,
+        channel_id: 1,
+        youtube_id: 'abc12345678',
+        channel_name: 'Test Channel',
+        channel_avatar_url: null,
+        channel_youtube_id: '',
+        thumbnail_url: null,
+        published_at: new Date('2024-01-01'),
+        is_hidden: false,
+        is_short: false,
+        is_live: false,
+        watched_at: null,
+        saved_position: null,
+        created_at: new Date('2024-01-01'),
+      }
+      prisma.$queryRaw
+        .mockResolvedValueOnce([videoRow])
+        .mockResolvedValueOnce([{ count: BigInt(1) }])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      const result = await service.findAll({ page: 1, limit: 30, q: 'test' })
+
+      expect(result.videos[0].channelYoutubeId).toBeNull()
+      expect(result.videos[0].channelYoutubeUrl).toBeNull()
     })
 
     it('should order search results by creation date when sort is createdAt', async () => {

@@ -17,6 +17,7 @@ export const ChannelFilterDumpSchema = z.object({
 export const ChannelDumpSchema = z.object({
   rssUrl: z.string().url(),
   name: z.string().min(1).max(255),
+  youtubeId: z.string().optional().default(''),
   avatarUrl: z.string().url().nullable(),
   categoryName: z.string().nullable(),
   muted: z.boolean(),
@@ -49,7 +50,7 @@ export const VideoDumpSchema = z.object({
   channelRssUrl: z.string().url().nullable(),
   channelName: z.string(),
   channelAvatarUrl: z.string().url().nullable(),
-  channelYoutubeUrl: z.string().url().nullable().optional().default(null),
+  channelYoutubeUrl: z.string().url().nullable().optional(),
   title: z.string(),
   description: z.string().nullable(),
   thumbnailUrl: z.string().url().nullable(),

@@ -83,6 +83,22 @@ export function useRemoveVideoFromPlaylist() {
   return useMutation({
     mutationFn: ({ playlistSlug, videoId }: { playlistSlug: string; videoId: number }) =>
       api.delete<void>(`/playlists/${playlistSlug}/videos/${videoId}`),
+    onMutate: async ({ playlistSlug, videoId }) => {
+      const queryKey = queryKeys.playlists.detail(playlistSlug)
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData<PlaylistWithVideos>(queryKey)
+      queryClient.setQueryData<PlaylistWithVideos>(queryKey, (old) => {
+        if (!old) return old
+        const videos = old.videos.filter((item) => item.videoId !== videoId)
+        return { ...old, videos, videoCount: videos.length }
+      })
+      return { previous, queryKey }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous)
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
     },

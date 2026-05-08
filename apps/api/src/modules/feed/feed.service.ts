@@ -6,6 +6,7 @@ import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '../../config/defaults.js'
 import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
+import { YOUTUBE_CHANNEL_FEED_URL } from '../../lib/youtube-utils.js'
 
 const RSS_CONCURRENCY = 1
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
@@ -149,14 +150,16 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     channel: {
       id: number
       name: string
-      rssUrl: string
+      youtubeId: string | null
       filters: { field: string; mode: string; expressions: string[] }[]
     },
     periodDate: Date,
     globalFilters: { field: string; expressions: string[] }[],
     hideNoDescription: boolean,
   ): Promise<number> {
-    const entries = await this.rss.fetchChannelVideos(channel.rssUrl)
+    if (!channel.youtubeId) return 0
+
+    const entries = await this.rss.fetchChannelVideos(`${YOUTUBE_CHANNEL_FEED_URL}${channel.youtubeId}`)
 
     const periodFiltered = entries.filter((e) => e.publishedAt >= periodDate)
     if (periodFiltered.length === 0) return 0

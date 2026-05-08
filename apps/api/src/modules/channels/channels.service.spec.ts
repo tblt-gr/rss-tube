@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ConflictException, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
 import { ChannelsService } from './channels.service.js'
 
 function createMockPrisma() {
@@ -38,6 +38,7 @@ function makeChannel(overrides: Partial<{
   id: number
   name: string
   rssUrl: string
+  youtubeId: string | null
   avatarUrl: string | null
   categoryId: number | null
   muted: boolean
@@ -50,6 +51,7 @@ function makeChannel(overrides: Partial<{
     id: 1,
     name: 'Test Channel',
     rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
+    youtubeId: 'UC123',
     avatarUrl: null,
     categoryId: null,
     muted: false,
@@ -110,7 +112,7 @@ describe('ChannelsService', () => {
 
       expect(rss.fetchChannelVideos).toHaveBeenCalledWith(dto.rssUrl)
       expect(prisma.channel.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ name: 'Test Channel', rssUrl: dto.rssUrl }),
+        data: expect.objectContaining({ name: 'Test Channel', youtubeId: 'UC123' }),
       })
       expect(prisma.video.createMany).toHaveBeenCalledWith({
         data: [expect.objectContaining({ youtubeId: entry.youtubeId, channelId: channel.id })],
@@ -225,6 +227,13 @@ describe('ChannelsService', () => {
         data: expect.objectContaining({ categoryId: 5 }),
       })
       expect(result.categoryId).toBe(5)
+    })
+
+    it('should throw BadRequestException when rssUrl has no channel_id param', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml' }
+
+      await expect(service.create(dto)).rejects.toThrow(BadRequestException)
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
     })
 
     it('should throw ConflictException on an already-active channel', async () => {
@@ -347,19 +356,19 @@ describe('ChannelsService', () => {
   describe('findByYoutubeId', () => {
     it('should return the channel when found by YouTube channel ID', async () => {
       const channel = makeChannel()
-      prisma.channel.findFirst.mockResolvedValue(channel)
+      prisma.channel.findUnique.mockResolvedValue(channel)
 
       const result = await service.findByYoutubeId('UC123')
 
-      expect(prisma.channel.findFirst).toHaveBeenCalledWith({
-        where: { rssUrl: { contains: 'channel_id=UC123' } },
+      expect(prisma.channel.findUnique).toHaveBeenCalledWith({
+        where: { youtubeId: 'UC123' },
       })
       expect(result.id).toBe(1)
       expect(result.youtubeChannelId).toBe('UC123')
     })
 
     it('should throw NotFoundException when no channel matches the YouTube ID', async () => {
-      prisma.channel.findFirst.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValue(null)
 
       await expect(service.findByYoutubeId('UCnotfound')).rejects.toThrow(NotFoundException)
     })

@@ -1,9 +1,10 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'
+import { toRssUrl } from '../../lib/youtube-utils.js'
 
 @Injectable()
 export class ChannelsService {
@@ -16,9 +17,12 @@ export class ChannelsService {
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
-    const existing = await this.prisma.channel.findUnique({
-      where: { rssUrl: dto.rssUrl },
-    })
+    const youtubeId = new URL(dto.rssUrl).searchParams.get('channel_id')
+    if (!youtubeId) {
+      throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
+    }
+
+    const existing = await this.prisma.channel.findUnique({ where: { youtubeId } })
     if (existing && !existing.muted) {
       throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
     }
@@ -31,6 +35,7 @@ export class ChannelsService {
           where: { id: existing.id },
           data: {
             name: channelName,
+            youtubeId,
             categoryId: dto.categoryId ?? null,
             muted: false,
             lastFetchedAt: new Date(),
@@ -39,7 +44,7 @@ export class ChannelsService {
       : await this.prisma.channel.create({
           data: {
             name: channelName,
-            rssUrl: dto.rssUrl,
+            youtubeId,
             categoryId: dto.categoryId ?? null,
             lastFetchedAt: new Date(),
           },
@@ -88,7 +93,7 @@ export class ChannelsService {
       }
     }
 
-    this.logger.log(`Channel created: "${channel.name}" (${channel.rssUrl}) with ${entries.length} videos`)
+    this.logger.log(`Channel created: "${channel.name}" (${toRssUrl(channel.youtubeId)}) with ${entries.length} videos`)
     return this.toDto(channel)
   }
 
@@ -128,8 +133,8 @@ export class ChannelsService {
   }
 
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
-    const channel = await this.prisma.channel.findFirst({
-      where: { rssUrl: { contains: `channel_id=${youtubeChannelId}` } },
+    const channel = await this.prisma.channel.findUnique({
+      where: { youtubeId: youtubeChannelId },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -140,7 +145,7 @@ export class ChannelsService {
   private toDto(channel: {
     id: number
     name: string
-    rssUrl: string
+    youtubeId: string | null
     avatarUrl: string | null
     categoryId: number | null
     muted: boolean
@@ -152,7 +157,7 @@ export class ChannelsService {
     return {
       id: channel.id,
       name: channel.name,
-      rssUrl: channel.rssUrl,
+      rssUrl: toRssUrl(channel.youtubeId),
       avatarUrl: channel.avatarUrl,
       categoryId: channel.categoryId,
       muted: channel.muted,
@@ -160,15 +165,8 @@ export class ChannelsService {
       filterLive: channel.filterLive,
       createdAt: channel.createdAt.toISOString(),
       updatedAt: channel.updatedAt.toISOString(),
-      youtubeChannelId: extractYoutubeChannelId(channel.rssUrl),
+      youtubeChannelId: channel.youtubeId,
     }
   }
-}
 
-function extractYoutubeChannelId(rssUrl: string): string | null {
-  try {
-    return new URL(rssUrl).searchParams.get('channel_id')
-  } catch {
-    return null
-  }
 }

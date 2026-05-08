@@ -3,6 +3,7 @@ import type { AppDump } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
+import { toRssUrl } from '../../lib/youtube-utils.js'
 
 @Injectable()
 export class DataService {
@@ -37,7 +38,7 @@ export class DataService {
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, ch.rssUrl]))
+    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, toRssUrl(ch.youtubeId)]))
 
     return {
       version: '1',
@@ -49,8 +50,9 @@ export class DataService {
         muted: c.muted,
       })),
       channels: channels.map((ch) => ({
-        rssUrl: ch.rssUrl,
+        rssUrl: toRssUrl(ch.youtubeId),
         name: ch.name,
+        youtubeId: ch.youtubeId ?? '',
         avatarUrl: ch.avatarUrl,
         categoryName: ch.categoryId !== null ? (categoryMap.get(ch.categoryId) ?? null) : null,
         muted: ch.muted,
@@ -82,7 +84,6 @@ export class DataService {
         channelRssUrl: v.channelId !== null ? (channelRssUrlMap.get(v.channelId) ?? null) : null,
         channelName: v.channelName,
         channelAvatarUrl: v.channelAvatarUrl,
-        channelYoutubeUrl: v.channelYoutubeUrl,
         title: v.title,
         description: v.description ?? null,
         thumbnailUrl: v.thumbnailUrl ?? null,
@@ -185,10 +186,11 @@ export class DataService {
           }
           categoryId = resolved
         }
+        const youtubeId = ch.youtubeId || new URL(ch.rssUrl).searchParams.get('channel_id')
         const created = await tx.channel.create({
           data: {
-            rssUrl: ch.rssUrl,
             name: ch.name,
+            youtubeId,
             avatarUrl: ch.avatarUrl,
             categoryId,
             muted: ch.muted,
@@ -198,6 +200,9 @@ export class DataService {
           },
         })
         channelRssUrlToId.set(ch.rssUrl, created.id)
+        if (youtubeId) {
+          channelRssUrlToId.set(toRssUrl(youtubeId), created.id)
+        }
 
         for (const filter of ch.filters) {
           await tx.channelFilter.create({
@@ -241,7 +246,6 @@ export class DataService {
             channelId,
             channelName: v.channelName,
             channelAvatarUrl: v.channelAvatarUrl,
-            channelYoutubeUrl: v.channelYoutubeUrl,
             title: v.title,
             description: v.description,
             thumbnailUrl: v.thumbnailUrl,
@@ -325,4 +329,5 @@ export class DataService {
       await this.settingsService.update(dump.settings)
     }
   }
+
 }
