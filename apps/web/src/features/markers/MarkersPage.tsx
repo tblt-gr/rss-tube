@@ -127,6 +127,12 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         </div>
       )}
 
+      {markers.length > 0 && filteredMarkers.length === 0 && (
+        <div className={styles.emptyState}>
+          <span>{t('markersPage.noResults')}</span>
+        </div>
+      )}
+
       {filteredMarkers.length > 0 && (
         <ul className={styles.videoList} aria-label={t('markersPage.title')}>
           {filteredMarkers.map((marker) => (

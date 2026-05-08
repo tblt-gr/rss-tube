@@ -8,6 +8,8 @@ import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { Icon } from '../../ui/icon/Icon'
 import styles from './Header.module.css'
 
+const noop = () => {}
+
 interface HeaderProps {
   onMenuToggle: () => void
 }
@@ -85,7 +87,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
               ariaLabel={isMarkersPage ? t('markersPage.searchPlaceholder') : t('search.ariaLabel')}
               clearAriaLabel={t('search.clearAriaLabel')}
               submitAriaLabel={t('search.submitAriaLabel')}
-              onSearch={isMarkersPage ? () => {} : undefined}
+              onSearch={isMarkersPage ? noop : undefined}
             />
           </div>
         )}

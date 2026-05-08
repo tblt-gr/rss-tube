@@ -101,7 +101,7 @@ const makeMarker = (id: number, videoId: number, position: number, note: string 
   videoId,
   position,
   note,
-  createdAt: `2024-0${id}-01T00:00:00.000Z`,
+  createdAt: `2024-${String(id).padStart(2, '0')}-01T00:00:00.000Z`,
   video: makeVideo(videoId, `Video ${videoId}`),
 })
 

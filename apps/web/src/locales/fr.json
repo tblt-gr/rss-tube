@@ -447,6 +447,7 @@
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "searchPlaceholder": "Rechercher dans les marqueurs",
+    "noResults": "Aucun marqueur ne correspond à votre recherche.",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "saveToPlaylist": "Enregistrer dans une playlist",

@@ -74,14 +74,13 @@ describe('MarkersListController', () => {
     controller = new MarkersListController(markersService as unknown as MarkersService)
   })
 
-  it('GET /markers returns markers sorted by createdAt DESC', async () => {
+  it('returns the result from markersService.findAllMarkersWithVideos', async () => {
     markersService.findAllMarkersWithVideos.mockResolvedValue(MOCK_MARKERS)
 
     const result = await controller.getMarkers()
 
     expect(markersService.findAllMarkersWithVideos).toHaveBeenCalledOnce()
     expect(result).toEqual(MOCK_MARKERS)
-    expect(result[0].createdAt > result[1].createdAt).toBe(true)
   })
 
   it('delegates to markersService.findAllMarkersWithVideos', async () => {

@@ -423,8 +423,9 @@
     "title": "Markers",
     "emptyState": "No markers. Add markers from the player.",
     "playVideoAriaLabel": "Play {{title}}",
-    "markerChipAriaLabel": "Go to marker {{label}} in {{title}}",
     "videoOptionsAriaLabel": "Options for {{title}}",
+    "searchPlaceholder": "Search in markers",
+    "noResults": "No markers match your search.",
     "contextMenu": {
       "addToQueue": "Add to queue",
       "saveToPlaylist": "Save to playlist",
