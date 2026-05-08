@@ -463,7 +463,7 @@ describe('VideosService', () => {
       expect(ids).toContain(2)
     })
 
-    it('should exclude hidden videos', async () => {
+    it('should pass through non-hidden videos from query result', async () => {
       prisma.video.findUnique.mockResolvedValue(makeSourceVideo())
       prisma.playlist.findUnique.mockResolvedValue(null)
       prisma.$queryRaw.mockResolvedValue([makeRawRow({ id: 2, is_hidden: false })])

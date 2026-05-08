@@ -29,7 +29,6 @@
 
 .thumbnailButton {
   display: block;
-  flex-shrink: 0;
   padding: 0;
   background: transparent;
   cursor: pointer;
