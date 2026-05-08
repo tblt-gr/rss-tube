@@ -5,6 +5,7 @@ import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
 import { useMarkersWithVideos, useDeleteMarker } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
+import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigate } from '@/hooks/use-channel-navigate.js'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -41,6 +42,8 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const push = useToastStore((s) => s.push)
   const navigateToChannel = useChannelNavigate()
   const { mutate: deleteMarker } = useDeleteMarker()
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const resetSearch = useSearchStore((s) => s.reset)
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const [pendingSeek, setPendingSeek] = useState<{ videoId: number; position: number } | null>(null)
@@ -52,6 +55,16 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
       setPendingSeek(null)
     }
   }, [currentVideoId, pendingSeek, seekTo])
+
+  useEffect(() => {
+    return () => resetSearch()
+  }, [resetSearch])
+
+  const filteredMarkers = useMemo(() => {
+    if (!searchQuery) return markers
+    const q = searchQuery.toLowerCase()
+    return markers.filter((m) => m.note && m.note.toLowerCase().includes(q))
+  }, [markers, searchQuery])
 
   const handleMarkerClick = useCallback(
     (marker: MarkerWithVideo) => {
@@ -114,9 +127,9 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         </div>
       )}
 
-      {markers.length > 0 && (
+      {filteredMarkers.length > 0 && (
         <ul className={styles.videoList} aria-label={t('markersPage.title')}>
-          {markers.map((marker) => (
+          {filteredMarkers.map((marker) => (
             <li key={marker.id} className={styles.videoItem}>
               <button
                 type="button"

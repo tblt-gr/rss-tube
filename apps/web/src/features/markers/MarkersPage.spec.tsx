@@ -44,6 +44,13 @@ vi.mock('@/stores/player-store', () => ({
 }))
 
 const mockDeleteMarker = vi.fn()
+const mockResetSearch = vi.fn()
+let mockSearchQuery = ''
+
+vi.mock('@/stores/search-store', () => ({
+  useSearchStore: (selector: (s: { searchQuery: string; reset: typeof mockResetSearch }) => unknown) =>
+    selector({ searchQuery: mockSearchQuery, reset: mockResetSearch }),
+}))
 
 vi.mock('@/api/markers', () => ({
   useMarkersWithVideos: () => ({ data: mockMarkersData }),
@@ -120,9 +127,11 @@ describe('MarkersPage', () => {
     mockAddToQueue.mockReset()
     mockSeekTo.mockReset()
     mockDeleteMarker.mockReset()
+    mockResetSearch.mockReset()
     mockNavigateToChannel.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
+    mockSearchQuery = ''
     mockMarkersData = [
       makeMarker(1, 10, 60, 'My note'),
       makeMarker(2, 20, 120),
@@ -330,5 +339,43 @@ describe('MarkersPage', () => {
 
     const channelElement = screen.getAllByText('Test Channel')[0]
     expect(channelElement.tagName).toBe('SPAN')
+  })
+
+  it('search query hides non-matching markers', () => {
+    mockMarkersData = [
+      makeMarker(1, 10, 60, 'intro scene'),
+      makeMarker(2, 20, 120, 'outro scene'),
+      makeMarker(3, 30, 180, 'mid section'),
+    ]
+    mockSearchQuery = 'intro'
+    renderWithProviders()
+
+    expect(screen.getByText('intro scene')).toBeInTheDocument()
+    expect(screen.queryByText('outro scene')).not.toBeInTheDocument()
+    expect(screen.queryByText('mid section')).not.toBeInTheDocument()
+  })
+
+  it('empty search query shows all markers', () => {
+    mockMarkersData = [
+      makeMarker(1, 10, 60, 'intro scene'),
+      makeMarker(2, 20, 120, 'outro scene'),
+    ]
+    mockSearchQuery = ''
+    renderWithProviders()
+
+    expect(screen.getByText('intro scene')).toBeInTheDocument()
+    expect(screen.getByText('outro scene')).toBeInTheDocument()
+  })
+
+  it('markers with no note are hidden when search query is active', () => {
+    mockMarkersData = [
+      makeMarker(1, 10, 60, 'intro scene'),
+      makeMarker(2, 20, 120),
+    ]
+    mockSearchQuery = 'i'
+    renderWithProviders()
+
+    expect(screen.getByText('intro scene')).toBeInTheDocument()
+    expect(screen.queryByText('Video 20')).not.toBeInTheDocument()
   })
 })

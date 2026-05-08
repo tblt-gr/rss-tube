@@ -30,6 +30,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
     location.pathname === '/settings' ||
     location.pathname.startsWith('/settings/')
 
+  const isMarkersPage = location.pathname === '/markers'
+
   useEffect(() => {
     if (!error) return
     const timer = setTimeout(clearError, 5000)
@@ -79,11 +81,11 @@ export function Header({ onMenuToggle }: HeaderProps) {
             <SearchBar
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder={t('search.placeholder')}
-              ariaLabel={t('search.ariaLabel')}
+              placeholder={isMarkersPage ? t('markersPage.searchPlaceholder') : t('search.placeholder')}
+              ariaLabel={isMarkersPage ? t('markersPage.searchPlaceholder') : t('search.ariaLabel')}
               clearAriaLabel={t('search.clearAriaLabel')}
               submitAriaLabel={t('search.submitAriaLabel')}
-              aria-label={t('search.submitAriaLabel')}
+              onSearch={isMarkersPage ? () => {} : undefined}
             />
           </div>
         )}
