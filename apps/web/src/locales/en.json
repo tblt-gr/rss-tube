@@ -26,6 +26,7 @@
     "navAriaLabel": "Sidebar menu",
     "homeLink": "Home",
     "subscriptionsLink": "Subscriptions",
+    "markersLink": "Markers",
     "librarySectionTitle": "Library",
     "subscriptionsSectionTitle": "Subscriptions",
     "addPlaylist": "Add playlist",
@@ -417,6 +418,17 @@
     "clearAriaLabel": "Clear search",
     "submitAriaLabel": "Search in Youtube",
     "noResults": "No videos match your search."
+  },
+  "markersPage": {
+    "title": "Markers",
+    "emptyState": "No markers. Add markers from the player.",
+    "markerChipAriaLabel": "Go to marker {{label}} in {{title}}",
+    "videoOptionsAriaLabel": "Options for {{title}}",
+    "contextMenu": {
+      "addToQueue": "Add to queue",
+      "saveToPlaylist": "Save to playlist",
+      "deleteMarker": "Delete marker"
+    }
   },
   "relativeDate": {
     "justNow": "just now",

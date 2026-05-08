@@ -31,5 +31,6 @@ export const queryKeys = {
   markers: {
     all: ['markers'] as const,
     list: (videoId: number) => ['markers', videoId] as const,
+    withVideos: () => ['markers', 'with-videos'] as const,
   },
 }

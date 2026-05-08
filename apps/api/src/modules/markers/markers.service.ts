@@ -1,11 +1,31 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema'
+import type { Marker, MarkerWithVideo, CreateMarkerDto } from '@shared/schemas/marker.schema'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
+import { videoToDto } from '../videos/video.mapper.js'
 
 @Injectable()
 export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findAllMarkersWithVideos(): Promise<MarkerWithVideo[]> {
+    const markers = await this.prisma.marker.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { video: { include: { channel: true } } },
+    })
+    return markers.map((m) => ({
+      ...this.markerToDto(m),
+      video: videoToDto(
+        {
+          ...m.video,
+          channel: m.video.channel
+            ? { name: m.video.channel.name, youtubeId: m.video.channel.youtubeId, avatarUrl: m.video.channel.avatarUrl }
+            : null,
+        },
+        false,
+      ),
+    }))
+  }
 
   async findMarkers(videoId: number): Promise<Marker[]> {
     const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })

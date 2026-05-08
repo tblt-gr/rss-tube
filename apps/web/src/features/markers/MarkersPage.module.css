@@ -1,0 +1,140 @@
+.container {
+  position: relative;
+  margin-left: calc(24px + var(--sidebar-width));
+  margin-right: 24px;
+  padding-top: calc(var(--header-height) + var(--spacing-xl));
+  padding-bottom: var(--spacing-xl);
+}
+
+.containerNoMenu {
+  position: relative;
+  margin-left: 24px;
+  margin-right: 24px;
+  padding-top: calc(var(--header-height) + var(--spacing-xl));
+  padding-bottom: var(--spacing-xl);
+}
+
+.videoList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.videoItem {
+  display: grid;
+  grid-template-columns: 120px auto 1fr 50px;
+  align-items: center;
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius-lg);
+  gap: var(--spacing-sm);
+  cursor: pointer;
+}
+
+.videoItem:hover {
+  background: var(--bg-elevated);
+}
+
+.thumbnailWrapper {
+  position: relative;
+  width: 120px;
+  height: 68px;
+  border-radius: var(--border-radius-sm);
+  overflow: hidden;
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.videoInfo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.videoTitle {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--text-primary);
+  line-height: 16px;
+}
+
+.videoMeta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.markerChip {
+  display: inline-flex;
+  align-items: center;
+  background: #272727;
+  border-radius: 8px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--text-primary);
+  cursor: pointer;
+  border: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  font-family: inherit;
+}
+
+.markerChip:hover {
+  background: #333333;
+  transition: background 0.5s cubic-bezier(0.05, 0, 0, 1);
+}
+
+.menuButton {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--text-primary);
+  visibility: hidden;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.videoItem:hover .menuButton,
+.videoItem:focus-within .menuButton {
+  visibility: visible;
+}
+
+.menuButton:hover {
+  background: var(--hover-color);
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+  color: var(--text-secondary);
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 900px) {
+  .container {
+    margin-left: 8%;
+  }
+}

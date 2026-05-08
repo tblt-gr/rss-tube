@@ -26,6 +26,7 @@
     "navAriaLabel": "Menu lateral",
     "homeLink": "Accueil",
     "subscriptionsLink": "Abonnements",
+    "markersLink": "Marqueurs",
     "librarySectionTitle": "Bibliothèque",
     "subscriptionsSectionTitle": "Abonnements",
     "addPlaylist": "Ajouter une playlist",
@@ -439,6 +440,17 @@
     "clearAriaLabel": "Effacer la recherche",
     "submitAriaLabel": "Rechercher sur Youtube",
     "noResults": "Aucune vidéo ne correspond à votre recherche."
+  },
+  "markersPage": {
+    "title": "Marqueurs",
+    "emptyState": "Aucun marqueur. Ajoutez des marqueurs depuis le lecteur.",
+    "markerChipAriaLabel": "Aller au marqueur {{label}} dans {{title}}",
+    "videoOptionsAriaLabel": "Options pour {{title}}",
+    "contextMenu": {
+      "addToQueue": "Ajouter à la file d'attente",
+      "saveToPlaylist": "Enregistrer dans une playlist",
+      "deleteMarker": "Supprimer le marqueur"
+    }
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

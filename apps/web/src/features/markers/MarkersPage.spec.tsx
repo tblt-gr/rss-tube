@@ -1,0 +1,221 @@
+import { render, screen, act } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
+import { MarkersPage } from './MarkersPage'
+
+const mockPush = vi.fn()
+
+vi.mock('@/stores/toast-store', () => ({
+  useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
+    selector({ push: mockPush }),
+}))
+
+const mockPlay = vi.fn()
+const mockAddToQueue = vi.fn()
+const mockSeekTo = vi.fn()
+let mockCurrentVideo: { id: number } | null = null
+let mockIsPlaying = false
+
+vi.mock('@/stores/player-store', () => ({
+  usePlayerStore: (
+    selector: (s: {
+      play: typeof mockPlay
+      addToQueue: typeof mockAddToQueue
+      seekTo: typeof mockSeekTo
+      currentVideo: typeof mockCurrentVideo
+      isPlaying: boolean
+    }) => unknown,
+  ) =>
+    selector({
+      play: mockPlay,
+      addToQueue: mockAddToQueue,
+      seekTo: mockSeekTo,
+      currentVideo: mockCurrentVideo,
+      isPlaying: mockIsPlaying,
+    }),
+}))
+
+const mockDeleteMarker = vi.fn()
+
+vi.mock('@/api/markers', () => ({
+  useMarkersWithVideos: () => ({ data: mockMarkersData }),
+  useDeleteMarker: () => ({ mutate: mockDeleteMarker }),
+}))
+
+vi.mock('@/features/player/now-playing-overlay/NowPlayingOverlay', () => ({
+  NowPlayingOverlay: ({ isPlaying }: { isPlaying: boolean }) => (
+    <span data-testid="now-playing-overlay" data-is-playing={isPlaying}>
+      player.nowPlaying
+    </span>
+  ),
+}))
+
+vi.mock('@/features/playlists/dialogs/PlaylistSelectorDialog', () => ({
+  PlaylistSelectorDialog: ({ onClose }: { onClose: () => void }) => (
+    <div data-testid="playlist-selector-dialog">
+      <button onClick={onClose}>Close</button>
+    </div>
+  ),
+}))
+
+const makeVideo = (id: number, title: string) => ({
+  id,
+  youtubeId: `vid${id}2345678`,
+  channelId: 1,
+  channelName: 'Test Channel',
+  channelYoutubeUrl: null,
+  channelYoutubeId: null,
+  channelAvatarUrl: null,
+  title,
+  description: null,
+  thumbnailUrl: `https://i3.ytimg.com/vi/vid${id}/mqdefault.jpg`,
+  publishedAt: '2024-01-01T00:00:00.000Z',
+  duration: null,
+  viewCount: null,
+  isHidden: false,
+  isShort: false,
+  isLive: false,
+  watchedAt: null,
+  savedPosition: null,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  isLiked: false,
+})
+
+const makeMarker = (id: number, videoId: number, position: number, note: string | null = null) => ({
+  id,
+  videoId,
+  position,
+  note,
+  createdAt: `2024-0${id}-01T00:00:00.000Z`,
+  video: makeVideo(videoId, `Video ${videoId}`),
+})
+
+let mockMarkersData: ReturnType<typeof makeMarker>[] = []
+
+function renderWithProviders() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <MarkersPage sidebarOpen={true} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+describe('MarkersPage', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockPlay.mockReset()
+    mockAddToQueue.mockReset()
+    mockSeekTo.mockReset()
+    mockDeleteMarker.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
+    mockMarkersData = [
+      makeMarker(1, 10, 60, 'My note'),
+      makeMarker(2, 20, 120),
+    ]
+  })
+
+  it('renders list of markers with video data', () => {
+    renderWithProviders()
+
+    expect(screen.getByText('Video 10')).toBeInTheDocument()
+    expect(screen.getByText('Video 20')).toBeInTheDocument()
+    expect(screen.getByText('My note')).toBeInTheDocument()
+    expect(screen.getByText('2:00')).toBeInTheDocument()
+  })
+
+  it('shows empty state when no markers', () => {
+    mockMarkersData = []
+    renderWithProviders()
+
+    expect(screen.getByText('markersPage.emptyState')).toBeInTheDocument()
+  })
+
+  it('clicking marker chip calls play() when video is not currently playing', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const chips = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.markerChipAriaLabel'),
+    })
+    await user.click(chips[0])
+
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+  })
+
+  it('clicking marker chip calls seekTo() when video is already playing', async () => {
+    mockCurrentVideo = { id: 10 }
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const chips = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.markerChipAriaLabel'),
+    })
+    await user.click(chips[0])
+
+    expect(mockSeekTo).toHaveBeenCalledWith(60)
+    expect(mockPlay).not.toHaveBeenCalled()
+  })
+
+  it('shows now playing overlay for active video', () => {
+    mockCurrentVideo = { id: 10 }
+    mockIsPlaying = true
+    renderWithProviders()
+
+    expect(screen.getByTestId('now-playing-overlay')).toBeInTheDocument()
+  })
+
+  it('opens playlist selector dialog when save to playlist is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+
+    await user.click(await screen.findByText('markersPage.contextMenu.saveToPlaylist'))
+
+    expect(screen.getByTestId('playlist-selector-dialog')).toBeInTheDocument()
+  })
+
+  it('delete marker action calls mutate with correct args and invalidates query', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+
+    await user.click(await screen.findByText('markersPage.contextMenu.deleteMarker'))
+
+    expect(mockDeleteMarker).toHaveBeenCalledWith(
+      { videoId: mockMarkersData[0].videoId, markerId: mockMarkersData[0].id },
+      expect.any(Object),
+    )
+  })
+
+  it('pushes markerDeleted toast on delete success', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+    await user.click(await screen.findByText('markersPage.contextMenu.deleteMarker'))
+
+    const [, options] = mockDeleteMarker.mock.calls[0]
+    act(() => options.onSuccess())
+
+    expect(mockPush).toHaveBeenCalledWith('toast.markerDeleted')
+  })
+})

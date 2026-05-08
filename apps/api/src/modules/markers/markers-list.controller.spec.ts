@@ -1,0 +1,94 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+vi.mock('@nestjs/common', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@nestjs/common')>()
+  return {
+    ...actual,
+    Controller: () => () => undefined,
+    Get: () => () => undefined,
+    UseGuards: () => () => undefined,
+  }
+})
+
+vi.mock('../../common/guards/auth.guard.js', () => ({
+  AuthGuard: class AuthGuard {},
+}))
+
+import { MarkersListController } from './markers-list.controller.js'
+import { MarkersService } from './markers.service.js'
+
+const MOCK_VIDEO = {
+  id: 1,
+  youtubeId: 'abc123',
+  channelId: 1,
+  channelName: 'Test Channel',
+  channelYoutubeUrl: null,
+  channelYoutubeId: null,
+  channelAvatarUrl: null,
+  title: 'Test Video',
+  description: null,
+  thumbnailUrl: null,
+  publishedAt: '2024-01-01T00:00:00.000Z',
+  duration: null,
+  viewCount: null,
+  isHidden: false,
+  isShort: false,
+  isLive: false,
+  watchedAt: null,
+  savedPosition: null,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  isLiked: false,
+}
+
+const MOCK_MARKERS = [
+  {
+    id: 2,
+    videoId: 1,
+    position: 120,
+    note: null,
+    createdAt: '2024-02-01T00:00:00.000Z',
+    video: MOCK_VIDEO,
+  },
+  {
+    id: 1,
+    videoId: 1,
+    position: 60,
+    note: 'Important',
+    createdAt: '2024-01-01T00:00:00.000Z',
+    video: MOCK_VIDEO,
+  },
+]
+
+function createMockMarkersService() {
+  return {
+    findAllMarkersWithVideos: vi.fn(),
+  }
+}
+
+describe('MarkersListController', () => {
+  let controller: MarkersListController
+  let markersService: ReturnType<typeof createMockMarkersService>
+
+  beforeEach(() => {
+    markersService = createMockMarkersService()
+    controller = new MarkersListController(markersService as unknown as MarkersService)
+  })
+
+  it('GET /markers returns markers sorted by createdAt DESC', async () => {
+    markersService.findAllMarkersWithVideos.mockResolvedValue(MOCK_MARKERS)
+
+    const result = await controller.getMarkers()
+
+    expect(markersService.findAllMarkersWithVideos).toHaveBeenCalledOnce()
+    expect(result).toEqual(MOCK_MARKERS)
+    expect(result[0].createdAt > result[1].createdAt).toBe(true)
+  })
+
+  it('delegates to markersService.findAllMarkersWithVideos', async () => {
+    markersService.findAllMarkersWithVideos.mockResolvedValue([])
+
+    await controller.getMarkers()
+
+    expect(markersService.findAllMarkersWithVideos).toHaveBeenCalledOnce()
+  })
+})

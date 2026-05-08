@@ -115,6 +115,7 @@ export function Sidebar({
 
   const isHome = location.pathname === '/'
   const isSubscriptions = location.pathname === '/subscriptions'
+  const isMarkers = location.pathname === '/markers'
 
   function getInitial(name: string) {
     return name.charAt(0).toUpperCase()
@@ -143,6 +144,16 @@ export function Sidebar({
           <Icon name="subscriptions" aria-hidden />
         </span>
         <span className={styles.itemName}>{t('sidebar.subscriptionsLink')}</span>
+      </button>
+
+      <button
+        className={`${styles.listItem}${isMarkers ? ` ${styles.listItemActive}` : ''}`}
+        onClick={() => navigateMiniPlayer('/markers')}
+      >
+        <span className={styles.iconLeft}>
+          <Icon name="marker" aria-hidden />
+        </span>
+        <span className={styles.itemName}>{t('sidebar.markersLink')}</span>
       </button>
 
       <div className={styles.separator} />
