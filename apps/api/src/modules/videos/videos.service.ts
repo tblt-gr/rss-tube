@@ -294,7 +294,7 @@ export class VideosService {
       where: { id: videoId },
       include: { channel: { select: { id: true, categoryId: true } } },
     })
-    if (!source) throw new NotFoundException(`Video ${videoId} not found`)
+    if (!source) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
 
     const sourceChannelId = source.channel?.id ?? null
     const sourceCategoryId = source.channel?.categoryId ?? null

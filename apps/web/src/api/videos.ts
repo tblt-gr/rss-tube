@@ -3,11 +3,10 @@ import type { VideoListResponse, VideoSuggestionsResponse } from '@shared/schema
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 
-export function useVideoSuggestions(videoId: number | null) {
+export function useVideoSuggestions(videoId: number) {
   return useQuery({
-    queryKey: queryKeys.videos.suggestions(videoId!),
+    queryKey: queryKeys.videos.suggestions(videoId),
     queryFn: () => api.get<VideoSuggestionsResponse>(`/videos/${videoId}/suggestions`),
-    enabled: videoId !== null,
     staleTime: 5 * 60 * 1000,
   })
 }
