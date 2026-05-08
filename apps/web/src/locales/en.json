@@ -422,6 +422,7 @@
   "markersPage": {
     "title": "Markers",
     "emptyState": "No markers. Add markers from the player.",
+    "videoAreaAriaLabel": "Play {{title}}",
     "markerChipAriaLabel": "Go to marker {{label}} in {{title}}",
     "videoOptionsAriaLabel": "Options for {{title}}",
     "contextMenu": {

@@ -265,4 +265,30 @@ describe('MarkersPage', () => {
 
     expect(mockSeekTo).toHaveBeenCalledWith(60)
   })
+
+  it('clicking video title area calls play() when video is not currently playing', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const videoButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.videoAreaAriaLabel'),
+    })
+    await user.click(videoButtons[0])
+
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+  })
+
+  it('clicking video title area calls seekTo() when video is already playing', async () => {
+    mockCurrentVideo = { id: 10 }
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const videoButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.videoAreaAriaLabel'),
+    })
+    await user.click(videoButtons[0])
+
+    expect(mockSeekTo).toHaveBeenCalledWith(60)
+    expect(mockPlay).not.toHaveBeenCalled()
+  })
 })

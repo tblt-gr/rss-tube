@@ -27,11 +27,24 @@
   padding: var(--spacing-sm);
   border-radius: var(--border-radius-lg);
   gap: var(--spacing-sm);
-  cursor: pointer;
 }
 
 .videoItem:hover {
   background: var(--bg-elevated);
+}
+
+.videoButton {
+  display: grid;
+  grid-template-columns: 120px auto 1fr;
+  align-items: center;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  text-align: left;
+  grid-column: 1 / 3;
 }
 
 .thumbnailWrapper {

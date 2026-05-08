@@ -119,26 +119,33 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
             const label = marker.note ?? formatPosition(marker.position)
             return (
               <li key={marker.id} className={styles.videoItem}>
-                <div className={styles.thumbnailWrapper}>
-                  {marker.video.thumbnailUrl ? (
-                    <img
-                      className={styles.thumbnail}
-                      src={marker.video.thumbnailUrl}
-                      alt={marker.video.title}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className={styles.thumbnail} />
-                  )}
-                  {currentVideoId === marker.video.id && <NowPlayingOverlay isPlaying={isPlaying} />}
-                </div>
+                <button
+                  type="button"
+                  className={styles.videoButton}
+                  aria-label={t('markersPage.videoAreaAriaLabel', { title: marker.video.title })}
+                  onClick={() => handleMarkerClick(marker)}
+                >
+                  <div className={styles.thumbnailWrapper}>
+                    {marker.video.thumbnailUrl ? (
+                      <img
+                        className={styles.thumbnail}
+                        src={marker.video.thumbnailUrl}
+                        alt={marker.video.title}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className={styles.thumbnail} />
+                    )}
+                    {currentVideoId === marker.video.id && <NowPlayingOverlay isPlaying={isPlaying} />}
+                  </div>
 
-                <div className={styles.videoInfo}>
-                  <span className={styles.videoTitle}>{marker.video.title}</span>
-                  <span className={styles.videoMeta}>
-                    {marker.video.channelName} · {formatRelativeDate(marker.video.publishedAt, t)}
-                  </span>
-                </div>
+                  <div className={styles.videoInfo}>
+                    <span className={styles.videoTitle}>{marker.video.title}</span>
+                    <span className={styles.videoMeta}>
+                      {marker.video.channelName} · {formatRelativeDate(marker.video.publishedAt, t)}
+                    </span>
+                  </div>
+                </button>
 
                 <div>
                   <button

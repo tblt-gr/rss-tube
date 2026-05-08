@@ -444,6 +444,7 @@
   "markersPage": {
     "title": "Marqueurs",
     "emptyState": "Aucun marqueur. Ajoutez des marqueurs depuis le lecteur.",
+    "videoAreaAriaLabel": "Lecture {{title}}",
     "markerChipAriaLabel": "Aller au marqueur {{label}} dans {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "contextMenu": {
