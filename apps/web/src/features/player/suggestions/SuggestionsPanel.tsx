@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useVideoSuggestions } from '@/api/videos'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { Skeleton } from '@/components/skeleton/Skeleton'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import styles from './SuggestionsPanel.module.css'
 
 interface SuggestionsPanelProps {
@@ -28,6 +30,8 @@ export function SuggestionsPanel({
   const { t } = useTranslation()
   const { data, isLoading } = useVideoSuggestions(videoId)
   const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
+  const { navigateToChannel, pendingChannel, clearPendingChannel } =
+    useChannelNavigateWithSubscribeCheck()
 
   const menuItems: ContextMenuEntry[] = menu
     ? [
@@ -74,12 +78,19 @@ export function SuggestionsPanel({
           {data.videos.map((video) => (
             <li key={video.id} className={styles.item}>
               {video.thumbnailUrl ? (
-                <img
-                  className={styles.thumbnail}
-                  src={video.thumbnailUrl}
-                  alt={video.title}
-                  loading="lazy"
-                />
+                <button
+                  className={styles.thumbnailButton}
+                  onClick={() => onPlayVideo(video)}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                >
+                  <img
+                    className={styles.thumbnail}
+                    src={video.thumbnailUrl}
+                    alt={video.title}
+                    loading="lazy"
+                  />
+                </button>
               ) : (
                 <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
               )}
@@ -92,7 +103,26 @@ export function SuggestionsPanel({
                 >
                   <span className={styles.videoTitle}>{video.title}</span>
                 </button>
-                <span className={styles.channelName}>{video.channelName}</span>
+                {video.channelYoutubeId != null ? (
+                  <button
+                    type="button"
+                    className={styles.channelName}
+                    onClick={() => navigateToChannel(video.channelYoutubeId!, video.channelName)}
+                  >
+                    {video.channelName}
+                  </button>
+                ) : video.channelYoutubeUrl ? (
+                  <a
+                    className={styles.channelName}
+                    href={video.channelYoutubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {video.channelName}
+                  </a>
+                ) : (
+                  <span className={styles.channelName}>{video.channelName}</span>
+                )}
               </div>
 
               <button
@@ -113,6 +143,14 @@ export function SuggestionsPanel({
       </CollapsibleSection>
 
       {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+
+      {pendingChannel && (
+        <SubscribeConfirmDialog
+          channelName={pendingChannel.name}
+          channelYoutubeId={pendingChannel.youtubeId}
+          onClose={clearPendingChannel}
+        />
+      )}
     </>
   )
 }

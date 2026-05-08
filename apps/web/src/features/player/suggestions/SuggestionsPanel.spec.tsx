@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router-dom'
 import { SuggestionsPanel } from './SuggestionsPanel'
 import type { Video } from '@shared/schemas/video.schema'
 
@@ -48,16 +49,18 @@ function renderPanel(props?: {
 }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <QueryClientProvider client={queryClient}>
-      <SuggestionsPanel
-        videoId={props?.videoId ?? 1}
-        onPlayVideo={props?.onPlayVideo ?? vi.fn()}
-        onAddToQueue={props?.onAddToQueue ?? vi.fn()}
-        onWatchLater={props?.onWatchLater ?? vi.fn()}
-        onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
-        defaultExpanded
-      />
-    </QueryClientProvider>,
+    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <QueryClientProvider client={queryClient}>
+        <SuggestionsPanel
+          videoId={props?.videoId ?? 1}
+          onPlayVideo={props?.onPlayVideo ?? vi.fn()}
+          onAddToQueue={props?.onAddToQueue ?? vi.fn()}
+          onWatchLater={props?.onWatchLater ?? vi.fn()}
+          onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
+          defaultExpanded
+        />
+      </QueryClientProvider>
+    </MemoryRouter>,
   )
 }
 
@@ -97,14 +100,14 @@ describe('SuggestionsPanel', () => {
     expect(screen.getByText('Video 2')).toBeInTheDocument()
   })
 
-  it('renders thumbnails with descriptive alt text', () => {
+  it('renders thumbnails with correct src', () => {
     mockUseVideoSuggestions.mockReturnValue({
       data: { videos: [v1] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
     renderPanel()
-    const img = screen.getByRole('img', { name: 'Video 1' })
+    const img = screen.getByAltText('Video 1')
     expect(img).toBeInTheDocument()
     expect(img).toHaveAttribute('src', 'https://example.com/thumb1.jpg')
   })

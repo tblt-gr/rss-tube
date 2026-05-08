@@ -27,13 +27,20 @@
   background: var(--hover-color);
 }
 
+.thumbnailButton {
+  display: block;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
 .thumbnail {
   width: 100px;
   height: 56px;
   object-fit: cover;
   border-radius: 4px;
   display: block;
-  flex-shrink: 0;
 }
 
 .thumbnailPlaceholder {
@@ -76,6 +83,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: left;
+}
+
+.channelName:hover {
+  color: var(--text-primary);
 }
 
 .menuButton {
