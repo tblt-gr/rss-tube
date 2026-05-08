@@ -149,12 +149,18 @@ export function Home({ sidebarOpen = true }: HomeProps) {
   const latestVideos = latestVideosQuery.data?.videos ?? []
   const allLoaded =
     !latestVideosQuery.isLoading && !watchLaterQuery.isLoading && !likesQuery.isLoading
-  const allEmpty = allLoaded && latestVideos.length === 0 && watchLaterVideos.length === 0 && likedVideos.length === 0
+  const hasError = latestVideosQuery.isError || watchLaterQuery.isError || likesQuery.isError
+  const allEmpty =
+    allLoaded &&
+    !hasError &&
+    latestVideos.length === 0 &&
+    watchLaterVideos.length === 0 &&
+    likedVideos.length === 0
 
   return (
     <main className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       {allEmpty && <EmptyState />}
-      {(!allLoaded || latestVideos.length > 0) && (
+      {(!allLoaded || latestVideosQuery.isError || latestVideos.length > 0) && (
         <CarouselSection
           sectionId="home-latest-videos"
           title={t('home.latestVideos')}
@@ -168,7 +174,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           activeVideoId={menu?.video.id}
         />
       )}
-      {(!allLoaded || watchLaterVideos.length > 0) && (
+      {(!allLoaded || watchLaterQuery.isError || watchLaterVideos.length > 0) && (
         <CarouselSection
           sectionId="home-watch-later"
           title={t('home.watchLater')}
@@ -181,7 +187,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           activeVideoId={menu?.video.id}
         />
       )}
-      {(!allLoaded || likedVideos.length > 0) && (
+      {(!allLoaded || likesQuery.isError || likedVideos.length > 0) && (
         <CarouselSection
           sectionId="home-likes"
           title={t('home.likes')}

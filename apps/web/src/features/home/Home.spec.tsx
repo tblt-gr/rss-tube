@@ -314,6 +314,24 @@ describe('Home', () => {
     expect(screen.getByRole('region', { name: 'home.latestVideos' })).toBeInTheDocument()
   })
 
+  it('does not show empty state when a query errors', () => {
+    mockUseFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error('network error'),
+    } as unknown as ReturnType<typeof useFeedVideos>)
+
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    expect(screen.queryByText('emptyState.title')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'home.latestVideos' })).toBeInTheDocument()
+  })
+
   it('hides video from context menu only in latest videos section', async () => {
     const user = userEvent.setup()
     render(
