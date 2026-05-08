@@ -22,7 +22,7 @@ export class MarkersService {
     const likedVideoIds = new Set(
       likesPlaylist && videoIds.length > 0
         ? (
-            await this.prisma.playlistVideo.findMany({
+            await this.prisma.playlistItem.findMany({
               where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
               select: { videoId: true },
             })
