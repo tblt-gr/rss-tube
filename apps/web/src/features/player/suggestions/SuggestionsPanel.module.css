@@ -47,7 +47,6 @@
   height: 90px;
   background: var(--background-third-color);
   border-radius: 4px;
-  flex-shrink: 0;
 }
 
 .videoInfo {
