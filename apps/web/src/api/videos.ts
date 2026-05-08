@@ -1,7 +1,16 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { VideoListResponse } from '@shared/schemas/video.schema'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { VideoListResponse, VideoSuggestionsResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+
+export function useVideoSuggestions(videoId: number | null) {
+  return useQuery({
+    queryKey: queryKeys.videos.suggestions(videoId!),
+    queryFn: () => api.get<VideoSuggestionsResponse>(`/videos/${videoId}/suggestions`),
+    enabled: videoId !== null,
+    staleTime: 5 * 60 * 1000,
+  })
+}
 
 export function useUpdateVideoPosition() {
   return useMutation({

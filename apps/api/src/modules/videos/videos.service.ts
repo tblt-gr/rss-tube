@@ -5,6 +5,7 @@ import type {
   VideoListResponse,
   Video,
   SavePositionDto,
+  VideoSuggestionsResponse,
 } from '@shared/schemas/video.schema'
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
@@ -32,6 +33,8 @@ type RawVideoRow = {
   created_at: Date
   rank: number
 }
+
+type RawSuggestionRow = Omit<RawVideoRow, 'rank'> & { weight: number }
 
 @Injectable()
 export class VideosService {
@@ -284,5 +287,75 @@ export class VideosService {
     }
 
     await this.prisma.playlistItem.delete({ where: { id: item.id } })
+  }
+
+  async findSuggestions(videoId: number): Promise<VideoSuggestionsResponse> {
+    const source = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      include: { channel: { select: { id: true, categoryId: true } } },
+    })
+    if (!source) throw new NotFoundException(`Video ${videoId} not found`)
+
+    const sourceChannelId = source.channel?.id ?? null
+    const sourceCategoryId = source.channel?.categoryId ?? null
+
+    const rows = await this.prisma.$queryRaw<RawSuggestionRow[]>(
+      Prisma.sql`
+        SELECT
+          v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
+          c.youtube_id AS channel_youtube_id,
+          v.title, v.description, v.thumbnail_url,
+          v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
+          v.is_live, v.watched_at, v.saved_position, v.created_at,
+          CASE
+            WHEN v.channel_id = ${sourceChannelId} THEN 3
+            WHEN c.category_id = ${sourceCategoryId} THEN 2
+            ELSE 1
+          END AS weight
+        FROM videos v
+        LEFT JOIN channels c ON c.id = v.channel_id
+        WHERE
+          v.id != ${videoId}
+          AND v.is_hidden = false
+          AND (c.id IS NULL OR c.muted = false)
+        ORDER BY weight DESC, v.published_at DESC
+        LIMIT 20
+      `,
+    )
+
+    const videos = rows.map((row) =>
+      videoToDto(
+        {
+          id: row.id,
+          youtubeId: row.youtube_id,
+          channelId: row.channel_id,
+          channelName: row.channel_name,
+          channelAvatarUrl: row.channel_avatar_url,
+          title: row.title,
+          description: row.description,
+          thumbnailUrl: row.thumbnail_url,
+          publishedAt: row.published_at,
+          duration: row.duration,
+          viewCount: row.view_count,
+          isHidden: row.is_hidden,
+          isShort: row.is_short,
+          isLive: row.is_live,
+          watchedAt: row.watched_at,
+          savedPosition: row.saved_position,
+          createdAt: row.created_at,
+          channel:
+            row.channel_youtube_id != null && row.channel_youtube_id !== ''
+              ? {
+                  name: row.channel_name,
+                  youtubeId: row.channel_youtube_id,
+                  avatarUrl: row.channel_avatar_url,
+                }
+              : null,
+        },
+        false,
+      ),
+    )
+
+    return { videos }
   }
 }

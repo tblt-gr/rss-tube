@@ -1,0 +1,213 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { SuggestionsPanel } from './SuggestionsPanel'
+import type { Video } from '@shared/schemas/video.schema'
+
+vi.mock('@/api/videos', () => ({
+  useVideoSuggestions: vi.fn(),
+}))
+
+import { useVideoSuggestions } from '@/api/videos'
+
+const mockUseVideoSuggestions = vi.mocked(useVideoSuggestions)
+
+const makeVideo = (id: number): Video => ({
+  id,
+  youtubeId: `yt${id}`,
+  channelId: 1,
+  channelName: `Channel ${id}`,
+  channelYoutubeUrl: null,
+  channelYoutubeId: null,
+  channelAvatarUrl: null,
+  title: `Video ${id}`,
+  description: null,
+  thumbnailUrl: `https://example.com/thumb${id}.jpg`,
+  publishedAt: new Date().toISOString(),
+  duration: null,
+  isHidden: false,
+  isShort: false,
+  isLive: false,
+  savedPosition: null,
+  viewCount: null,
+  watchedAt: null,
+  createdAt: new Date().toISOString(),
+  isLiked: false,
+})
+
+const v1 = makeVideo(1)
+const v2 = makeVideo(2)
+
+function renderPanel(props?: {
+  videoId?: number
+  onPlayVideo?: (v: Video) => void
+  onAddToQueue?: (v: Video) => void
+  onWatchLater?: (v: Video) => void
+  onSaveToPlaylist?: (v: Video) => void
+}) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <SuggestionsPanel
+        videoId={props?.videoId ?? 1}
+        onPlayVideo={props?.onPlayVideo ?? vi.fn()}
+        onAddToQueue={props?.onAddToQueue ?? vi.fn()}
+        onWatchLater={props?.onWatchLater ?? vi.fn()}
+        onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
+        defaultExpanded
+      />
+    </QueryClientProvider>,
+  )
+}
+
+describe('SuggestionsPanel', () => {
+  beforeEach(() => {
+    mockUseVideoSuggestions.mockReset()
+  })
+
+  it('returns null when loading', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    const { container } = renderPanel()
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('returns null when no suggestions', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    const { container } = renderPanel()
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('renders suggestions when data is available', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1, v2] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    expect(screen.getByText('Video 1')).toBeInTheDocument()
+    expect(screen.getByText('Video 2')).toBeInTheDocument()
+  })
+
+  it('renders thumbnails with descriptive alt text', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    const img = screen.getByRole('img', { name: 'Video 1' })
+    expect(img).toBeInTheDocument()
+    expect(img).toHaveAttribute('src', 'https://example.com/thumb1.jpg')
+  })
+
+  it('calls onPlayVideo when clicking a suggestion title', async () => {
+    const user = userEvent.setup()
+    const mockPlay = vi.fn()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel({ onPlayVideo: mockPlay })
+    await user.click(screen.getByRole('button', { name: /player\.playQueueVideo/ }))
+    expect(mockPlay).toHaveBeenCalledWith(v1)
+  })
+
+  it('renders a three-dot menu button for each suggestion', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1, v2] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', { name: /player\.queueItemOptions/ })
+    expect(menuButtons).toHaveLength(2)
+  })
+
+  it('renders correct context menu items: add to queue, watch later, save to playlist', async () => {
+    const user = userEvent.setup()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    const menuButton = screen.getByRole('button', { name: /player\.queueItemOptions/ })
+    await user.click(menuButton)
+
+    expect(screen.getByText('feed.contextMenu.addToQueue')).toBeInTheDocument()
+    expect(screen.getByText('feed.contextMenu.watchLater')).toBeInTheDocument()
+    expect(screen.getByText('feed.contextMenu.saveToPlaylist')).toBeInTheDocument()
+  })
+
+  it('does not render hide video in context menu', async () => {
+    const user = userEvent.setup()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    const menuButton = screen.getByRole('button', { name: /player\.queueItemOptions/ })
+    await user.click(menuButton)
+
+    expect(screen.queryByText('feed.contextMenu.hideVideo')).not.toBeInTheDocument()
+  })
+
+  it('calls onAddToQueue when selecting add to queue from context menu', async () => {
+    const user = userEvent.setup()
+    const mockAddToQueue = vi.fn()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel({ onAddToQueue: mockAddToQueue })
+    await user.click(screen.getByRole('button', { name: /player\.queueItemOptions/ }))
+    await user.click(screen.getByText('feed.contextMenu.addToQueue'))
+    expect(mockAddToQueue).toHaveBeenCalledWith(v1)
+  })
+
+  it('calls onWatchLater when selecting watch later from context menu', async () => {
+    const user = userEvent.setup()
+    const mockWatchLater = vi.fn()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel({ onWatchLater: mockWatchLater })
+    await user.click(screen.getByRole('button', { name: /player\.queueItemOptions/ }))
+    await user.click(screen.getByText('feed.contextMenu.watchLater'))
+    expect(mockWatchLater).toHaveBeenCalledWith(v1)
+  })
+
+  it('calls onSaveToPlaylist when selecting save to playlist from context menu', async () => {
+    const user = userEvent.setup()
+    const mockSaveToPlaylist = vi.fn()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel({ onSaveToPlaylist: mockSaveToPlaylist })
+    await user.click(screen.getByRole('button', { name: /player\.queueItemOptions/ }))
+    await user.click(screen.getByText('feed.contextMenu.saveToPlaylist'))
+    expect(mockSaveToPlaylist).toHaveBeenCalledWith(v1)
+  })
+})

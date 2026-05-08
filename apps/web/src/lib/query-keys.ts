@@ -2,6 +2,7 @@ export const queryKeys = {
   videos: {
     all: ['videos'] as const,
     list: (params: Record<string, unknown>) => ['videos', 'list', params] as const,
+    suggestions: (videoId: number) => ['videos', videoId, 'suggestions'] as const,
   },
   channels: {
     all: ['channels'] as const,

@@ -496,11 +496,14 @@ export function Player() {
 
       <div className={styles.sideColumn}>
         <PlayerSidePanel
+          currentVideoId={currentVideo.id}
           chapters={chapters}
           markers={markersQuery.data ?? []}
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}
           onDeleteMarker={handleDeleteMarker}
+          onPlayVideo={(video) => usePlayerStore.getState().play(video)}
+          onAddToQueue={(video) => usePlayerStore.getState().addToQueue(video)}
           onWatchLater={handleQueueWatchLater}
           onSaveToPlaylist={handleQueueSaveToPlaylist}
           isMobile={isMobilePlayer}
