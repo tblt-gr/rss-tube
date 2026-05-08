@@ -35,6 +35,7 @@ function createMockPrisma() {
     },
     channel: {
       findFirst: vi.fn(),
+      findUnique: vi.fn(),
       create: vi.fn(),
     },
     $transaction: vi.fn(),
@@ -721,7 +722,7 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
-      prisma.channel.findFirst.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValue(null)
       prisma.channel.create.mockResolvedValue({
         id: 7,
         name: 'Test Author',
@@ -750,7 +751,7 @@ describe('PlaylistsService', () => {
 
       const result = await service.addExternalVideo('my-playlist', youtubeUrl)
 
-      expect(prisma.channel.findFirst).toHaveBeenCalledWith({ where: { youtubeId: 'UCtest123' } })
+      expect(prisma.channel.findUnique).toHaveBeenCalledWith({ where: { youtubeId: 'UCtest123' } })
       expect(prisma.channel.create).toHaveBeenCalledWith({
         data: {
           name: 'Test Author',
@@ -777,7 +778,7 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
-      prisma.channel.findFirst.mockResolvedValue({
+      prisma.channel.findUnique.mockResolvedValue({
         id: 5,
         name: 'Existing Author',
         youtubeId: 'UCtest123',

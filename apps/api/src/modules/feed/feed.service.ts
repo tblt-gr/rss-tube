@@ -6,10 +6,10 @@ import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '../../config/defaults.js'
 import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
+import { YOUTUBE_CHANNEL_FEED_URL } from '../../lib/youtube-utils.js'
 
 const RSS_CONCURRENCY = 1
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
-const YOUTUBE_CHANNEL_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
 
 @Injectable()
 export class FeedService implements OnModuleInit, OnModuleDestroy {

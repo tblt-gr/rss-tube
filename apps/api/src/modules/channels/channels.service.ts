@@ -1,11 +1,10 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'
-
-const YOUTUBE_CHANNEL_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
+import { toRssUrl } from '../../lib/youtube-utils.js'
 
 @Injectable()
 export class ChannelsService {
@@ -20,7 +19,7 @@ export class ChannelsService {
   async create(dto: CreateChannelDto): Promise<Channel> {
     const youtubeId = new URL(dto.rssUrl).searchParams.get('channel_id')
     if (!youtubeId) {
-      throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
+      throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
     }
 
     const existing = await this.prisma.channel.findUnique({ where: { youtubeId } })
@@ -94,7 +93,7 @@ export class ChannelsService {
       }
     }
 
-    this.logger.log(`Channel created: "${channel.name}" (${this.toRssUrl(channel.youtubeId)}) with ${entries.length} videos`)
+    this.logger.log(`Channel created: "${channel.name}" (${toRssUrl(channel.youtubeId)}) with ${entries.length} videos`)
     return this.toDto(channel)
   }
 
@@ -134,7 +133,7 @@ export class ChannelsService {
   }
 
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
-    const channel = await this.prisma.channel.findFirst({
+    const channel = await this.prisma.channel.findUnique({
       where: { youtubeId: youtubeChannelId },
     })
     if (!channel) {
@@ -158,7 +157,7 @@ export class ChannelsService {
     return {
       id: channel.id,
       name: channel.name,
-      rssUrl: this.toRssUrl(channel.youtubeId),
+      rssUrl: toRssUrl(channel.youtubeId),
       avatarUrl: channel.avatarUrl,
       categoryId: channel.categoryId,
       muted: channel.muted,
@@ -170,7 +169,4 @@ export class ChannelsService {
     }
   }
 
-  private toRssUrl(youtubeId: string | null): string {
-    return youtubeId ? `${YOUTUBE_CHANNEL_FEED_URL}${youtubeId}` : 'https://www.youtube.com/feeds/videos.xml'
-  }
 }

@@ -485,7 +485,7 @@ export class PlaylistsService implements OnModuleInit {
       return null
     }
 
-    const existingChannel = await this.prisma.channel.findFirst({ where: { youtubeId } })
+    const existingChannel = await this.prisma.channel.findUnique({ where: { youtubeId } })
     if (existingChannel) {
       return existingChannel.id
     }

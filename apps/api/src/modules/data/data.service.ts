@@ -3,8 +3,7 @@ import type { AppDump } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
-
-const YOUTUBE_CHANNEL_FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id='
+import { toRssUrl } from '../../lib/youtube-utils.js'
 
 @Injectable()
 export class DataService {
@@ -39,7 +38,7 @@ export class DataService {
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, this.toRssUrl(ch.youtubeId)]))
+    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, toRssUrl(ch.youtubeId)]))
 
     return {
       version: '1',
@@ -51,7 +50,7 @@ export class DataService {
         muted: c.muted,
       })),
       channels: channels.map((ch) => ({
-        rssUrl: this.toRssUrl(ch.youtubeId),
+        rssUrl: toRssUrl(ch.youtubeId),
         name: ch.name,
         youtubeId: ch.youtubeId ?? '',
         avatarUrl: ch.avatarUrl,
@@ -202,7 +201,7 @@ export class DataService {
         })
         channelRssUrlToId.set(ch.rssUrl, created.id)
         if (youtubeId) {
-          channelRssUrlToId.set(this.toRssUrl(youtubeId), created.id)
+          channelRssUrlToId.set(toRssUrl(youtubeId), created.id)
         }
 
         for (const filter of ch.filters) {
@@ -331,7 +330,4 @@ export class DataService {
     }
   }
 
-  private toRssUrl(youtubeId: string | null): string {
-    return youtubeId ? `${YOUTUBE_CHANNEL_FEED_URL}${youtubeId}` : 'https://www.youtube.com/feeds/videos.xml'
-  }
 }
