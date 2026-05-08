@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
 import { useMarkersWithVideos, useDeleteMarker } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
-import { useQueryClient } from '@tanstack/react-query'
-import { queryKeys } from '@/lib/query-keys'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
@@ -41,7 +39,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const push = useToastStore((s) => s.push)
-  const queryClient = useQueryClient()
   const { mutate: deleteMarker } = useDeleteMarker()
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
@@ -71,9 +68,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     setMenu({ marker, anchor })
   }, [])
 
-  const menuItemsRef = useRef<ContextMenuEntry[]>([])
-
-  menuItemsRef.current = useMemo(
+  const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
       menu
         ? [
@@ -98,10 +93,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                 deleteMarker(
                   { videoId: menu.marker.videoId, markerId: menu.marker.id },
                   {
-                    onSuccess: () => {
-                      queryClient.invalidateQueries({ queryKey: queryKeys.markers.withVideos() })
-                      push(t('toast.markerDeleted'))
-                    },
+                    onSuccess: () => push(t('toast.markerDeleted')),
                     onError: () => push(t('common.error'), 'error'),
                   },
                 )
@@ -109,7 +101,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
             },
           ]
         : [],
-    [menu, addToQueue, deleteMarker, push, queryClient, t],
+    [menu, addToQueue, deleteMarker, push, t],
   )
 
   return (
@@ -177,7 +169,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
       )}
 
       {menu && (
-        <ContextMenu anchor={menu.anchor} items={menuItemsRef.current} onClose={() => setMenu(null)} />
+        <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />
       )}
 
       {saveToPlaylistVideo && (

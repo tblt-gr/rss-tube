@@ -218,4 +218,51 @@ describe('MarkersPage', () => {
 
     expect(mockPush).toHaveBeenCalledWith('toast.markerDeleted')
   })
+
+  it('pushes error toast on delete failure', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+    await user.click(await screen.findByText('markersPage.contextMenu.deleteMarker'))
+
+    const [, options] = mockDeleteMarker.mock.calls[0]
+    act(() => options.onError())
+
+    expect(mockPush).toHaveBeenCalledWith('common.error', 'error')
+  })
+
+  it('seeks to position after play completes for a different video (pendingSeek flow)', async () => {
+    const user = userEvent.setup()
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const { rerender } = render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <MarkersPage sidebarOpen={true} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    const chips = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.markerChipAriaLabel'),
+    })
+    await user.click(chips[0])
+
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+    expect(mockSeekTo).not.toHaveBeenCalled()
+
+    mockCurrentVideo = { id: 10 }
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <MarkersPage sidebarOpen={true} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(mockSeekTo).toHaveBeenCalledWith(60)
+  })
 })

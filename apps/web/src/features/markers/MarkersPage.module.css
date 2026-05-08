@@ -79,7 +79,7 @@
 .markerChip {
   display: inline-flex;
   align-items: center;
-  background: #272727;
+  background: var(--bg-elevated);
   border-radius: 8px;
   height: 30px;
   padding: 0 12px;
@@ -95,7 +95,7 @@
 }
 
 .markerChip:hover {
-  background: #333333;
+  background: var(--hover-color);
   transition: background 0.5s cubic-bezier(0.05, 0, 0, 1);
 }
 

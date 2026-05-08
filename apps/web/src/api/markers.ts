@@ -36,6 +36,7 @@ export function useDeleteMarker() {
       api.delete<void>(`/videos/${videoId}/markers/${markerId}`),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.withVideos() })
     },
   })
 }
