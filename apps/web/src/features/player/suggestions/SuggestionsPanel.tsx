@@ -8,6 +8,7 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
+import { ChannelNameLink } from '../ChannelNameLink'
 import styles from './SuggestionsPanel.module.css'
 
 interface SuggestionsPanelProps {
@@ -103,26 +104,12 @@ export function SuggestionsPanel({
                 >
                   <span className={styles.videoTitle}>{video.title}</span>
                 </button>
-                {video.channelYoutubeId != null ? (
-                  <button
-                    type="button"
-                    className={styles.channelName}
-                    onClick={() => navigateToChannel(video.channelYoutubeId!, video.channelName)}
-                  >
-                    {video.channelName}
-                  </button>
-                ) : video.channelYoutubeUrl ? (
-                  <a
-                    className={styles.channelName}
-                    href={video.channelYoutubeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {video.channelName}
-                  </a>
-                ) : (
-                  <span className={styles.channelName}>{video.channelName}</span>
-                )}
+                <ChannelNameLink
+                  channelName={video.channelName}
+                  channelYoutubeId={video.channelYoutubeId}
+                  channelYoutubeUrl={video.channelYoutubeUrl}
+                  onNavigate={navigateToChannel}
+                />
               </div>
 
               <button

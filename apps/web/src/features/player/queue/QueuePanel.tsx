@@ -11,6 +11,7 @@ import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueueP
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
+import { ChannelNameLink } from '../ChannelNameLink'
 import styles from './QueuePanel.module.css'
 
 interface QueuePanelProps {
@@ -209,26 +210,12 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                   >
                     <span className={styles.videoTitle}>{video.title}</span>
                   </button>
-                  {video.channelYoutubeId != null ? (
-                    <button
-                      type="button"
-                      className={styles.channelName}
-                      onClick={() => navigateToChannel(video.channelYoutubeId!, video.channelName)}
-                    >
-                      {video.channelName}
-                    </button>
-                  ) : video.channelYoutubeUrl ? (
-                    <a
-                      className={styles.channelName}
-                      href={video.channelYoutubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {video.channelName}
-                    </a>
-                  ) : (
-                    <span className={styles.channelName}>{video.channelName}</span>
-                  )}
+                  <ChannelNameLink
+                    channelName={video.channelName}
+                    channelYoutubeId={video.channelYoutubeId}
+                    channelYoutubeUrl={video.channelYoutubeUrl}
+                    onNavigate={navigateToChannel}
+                  />
                 </div>
 
                 <button
