@@ -5,11 +5,11 @@ import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
 import { useMarkersWithVideos, useDeleteMarker } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
+import { useChannelNavigate } from '@/hooks/use-channel-navigate.js'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
-import { formatRelativeDate } from '@/lib/relative-date'
 import styles from './MarkersPage.module.css'
 
 interface MenuState {
@@ -39,6 +39,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const push = useToastStore((s) => s.push)
+  const navigateToChannel = useChannelNavigate()
   const { mutate: deleteMarker } = useDeleteMarker()
   const [menu, setMenu] = useState<MenuState | null>(null)
   const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
@@ -122,10 +123,10 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                 <button
                   type="button"
                   className={styles.videoButton}
-                  aria-label={t('markersPage.videoAreaAriaLabel', { title: marker.video.title })}
+                  aria-label={t('markersPage.playVideoAriaLabel', { title: marker.video.title })}
                   onClick={() => handleMarkerClick(marker)}
                 >
-                  <div className={styles.thumbnailWrapper}>
+                  <span className={styles.thumbnailWrapper}>
                     {marker.video.thumbnailUrl ? (
                       <img
                         className={styles.thumbnail}
@@ -137,15 +138,29 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                       <span className={styles.thumbnail} />
                     )}
                     {currentVideoId === marker.video.id && <NowPlayingOverlay isPlaying={isPlaying} />}
-                  </div>
-
-                  <div className={styles.videoInfo}>
-                    <span className={styles.videoTitle}>{marker.video.title}</span>
-                    <span className={styles.videoMeta}>
-                      {marker.video.channelName} · {formatRelativeDate(marker.video.publishedAt, t)}
-                    </span>
-                  </div>
+                  </span>
                 </button>
+
+                <div className={styles.videoInfo}>
+                  <button
+                    type="button"
+                    className={styles.videoTitle}
+                    onClick={() => handleMarkerClick(marker)}
+                  >
+                    {marker.video.title}
+                  </button>
+                  {marker.video.channelYoutubeId != null ? (
+                    <button
+                      type="button"
+                      className={styles.channelName}
+                      onClick={() => navigateToChannel(marker.video.channelYoutubeId!)}
+                    >
+                      {marker.video.channelName}
+                    </button>
+                  ) : (
+                    <span className={styles.channelName}>{marker.video.channelName}</span>
+                  )}
+                </div>
 
                 <div>
                   <button

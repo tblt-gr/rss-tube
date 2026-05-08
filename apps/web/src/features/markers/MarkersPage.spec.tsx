@@ -12,6 +12,12 @@ vi.mock('@/stores/toast-store', () => ({
     selector({ push: mockPush }),
 }))
 
+const mockNavigateToChannel = vi.fn()
+
+vi.mock('@/hooks/use-channel-navigate', () => ({
+  useChannelNavigate: () => mockNavigateToChannel,
+}))
+
 const mockPlay = vi.fn()
 const mockAddToQueue = vi.fn()
 const mockSeekTo = vi.fn()
@@ -60,13 +66,13 @@ vi.mock('@/features/playlists/dialogs/PlaylistSelectorDialog', () => ({
   ),
 }))
 
-const makeVideo = (id: number, title: string) => ({
+const makeVideo = (id: number, title: string, channelYoutubeId: string | null = null) => ({
   id,
   youtubeId: `vid${id}2345678`,
   channelId: 1,
   channelName: 'Test Channel',
   channelYoutubeUrl: null,
-  channelYoutubeId: null,
+  channelYoutubeId,
   channelAvatarUrl: null,
   title,
   description: null,
@@ -114,6 +120,7 @@ describe('MarkersPage', () => {
     mockAddToQueue.mockReset()
     mockSeekTo.mockReset()
     mockDeleteMarker.mockReset()
+    mockNavigateToChannel.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
     mockMarkersData = [
@@ -271,7 +278,7 @@ describe('MarkersPage', () => {
     renderWithProviders()
 
     const videoButtons = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.videoAreaAriaLabel'),
+      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
     })
     await user.click(videoButtons[0])
 
@@ -284,11 +291,44 @@ describe('MarkersPage', () => {
     renderWithProviders()
 
     const videoButtons = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.videoAreaAriaLabel'),
+      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
     })
     await user.click(videoButtons[0])
 
     expect(mockSeekTo).toHaveBeenCalledWith(60)
     expect(mockPlay).not.toHaveBeenCalled()
+  })
+
+  it('clicking video title button calls play() when video is not currently playing', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const titleButton = screen.getByRole('button', { name: 'Video 10' })
+    await user.click(titleButton)
+
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+  })
+
+  it('clicking channel name with channelYoutubeId navigates to channel', async () => {
+    mockMarkersData = [
+      {
+        ...makeMarker(1, 10, 60, 'My note'),
+        video: makeVideo(10, 'Video 10', 'channel123'),
+      },
+    ]
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const channelButton = screen.getByRole('button', { name: 'Test Channel' })
+    await user.click(channelButton)
+
+    expect(mockNavigateToChannel).toHaveBeenCalledWith('channel123')
+  })
+
+  it('channel name without channelYoutubeId is not clickable', () => {
+    renderWithProviders()
+
+    const channelElement = screen.getAllByText('Test Channel')[0]
+    expect(channelElement.tagName).toBe('SPAN')
   })
 })
