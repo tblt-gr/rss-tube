@@ -8,6 +8,8 @@ import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { Icon } from '../../ui/icon/Icon'
 import styles from './Header.module.css'
 
+const noop = () => {}
+
 interface HeaderProps {
   onMenuToggle: () => void
 }
@@ -29,6 +31,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
     location.pathname === '/' ||
     location.pathname === '/settings' ||
     location.pathname.startsWith('/settings/')
+
+  const isMarkersPage = location.pathname === '/markers'
 
   useEffect(() => {
     if (!error) return
@@ -79,11 +83,11 @@ export function Header({ onMenuToggle }: HeaderProps) {
             <SearchBar
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder={t('search.placeholder')}
-              ariaLabel={t('search.ariaLabel')}
+              placeholder={isMarkersPage ? t('markersPage.searchPlaceholder') : t('search.placeholder')}
+              ariaLabel={isMarkersPage ? t('markersPage.searchPlaceholder') : t('search.ariaLabel')}
               clearAriaLabel={t('search.clearAriaLabel')}
               submitAriaLabel={t('search.submitAriaLabel')}
-              aria-label={t('search.submitAriaLabel')}
+              onSearch={isMarkersPage ? noop : undefined}
             />
           </div>
         )}

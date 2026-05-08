@@ -1,7 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
-import type { Marker, CreateMarkerDto } from '@shared/schemas/marker.schema'
+import type { Marker, MarkerWithVideo, CreateMarkerDto } from '@shared/schemas/marker.schema'
+
+export function useMarkersWithVideos() {
+  return useQuery({
+    queryKey: queryKeys.markers.withVideos(),
+    queryFn: () => api.get<MarkerWithVideo[]>('/markers'),
+  })
+}
 
 export function useMarkers(videoId: number | null) {
   return useQuery({
@@ -18,6 +25,7 @@ export function useCreateMarker() {
       api.post<Marker>(`/videos/${videoId}/markers`, dto),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.withVideos() })
     },
   })
 }
@@ -29,6 +37,7 @@ export function useDeleteMarker() {
       api.delete<void>(`/videos/${videoId}/markers/${markerId}`),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.withVideos() })
     },
   })
 }
