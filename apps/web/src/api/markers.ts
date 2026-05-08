@@ -25,6 +25,7 @@ export function useCreateMarker() {
       api.post<Marker>(`/videos/${videoId}/markers`, dto),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.withVideos() })
     },
   })
 }
