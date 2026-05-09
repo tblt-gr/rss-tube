@@ -88,7 +88,7 @@ export function SuggestionsPanel({
                   <img
                     className={styles.thumbnail}
                     src={video.thumbnailUrl}
-                    alt={video.title}
+                    alt=""
                     loading="lazy"
                   />
                   {video.savedPosition != null &&
