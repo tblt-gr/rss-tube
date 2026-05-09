@@ -21,6 +21,7 @@ import { ApiError } from '@/lib/api'
 import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/settings/channels/dialogs/ChannelFiltersDialog'
+import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import styles from './ChannelPage.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -69,6 +70,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
   const { data: channel } = useChannelByYoutubeId(youtubeChannelId)
+  useSetSearchPlaceholder(channel?.name ? t('channelPage.searchPlaceholder', { name: channel.name }) : undefined)
   const { data, isLoading, error } = useFeedVideos(
     {
       page,
