@@ -6,11 +6,13 @@ import { useMarkersWithVideos, useDeleteMarker } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
-import { useChannelNavigate } from '@/hooks/use-channel-navigate.js'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import styles from './MarkersPage.module.css'
 
 interface MenuState {
@@ -40,7 +42,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const push = useToastStore((s) => s.push)
-  const navigateToChannel = useChannelNavigate()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
   const { mutate: deleteMarker } = useDeleteMarker()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
@@ -176,17 +178,12 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                   >
                     {marker.video.title}
                   </button>
-                  {marker.video.channelYoutubeId != null ? (
-                    <button
-                      type="button"
-                      className={styles.channelName}
-                      onClick={() => navigateToChannel(marker.video.channelYoutubeId!)}
-                    >
-                      {marker.video.channelName}
-                    </button>
-                  ) : (
-                    <span className={styles.channelName}>{marker.video.channelName}</span>
-                  )}
+                  <ChannelNameLink
+                    channelName={marker.video.channelName}
+                    channelYoutubeId={marker.video.channelYoutubeId}
+                    channelYoutubeUrl={marker.video.channelYoutubeUrl}
+                    onNavigate={navigateToChannel}
+                  />
                 </div>
               </div>
 
@@ -213,6 +210,14 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           videoTitle={saveToPlaylistVideo.title}
           videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
           onClose={() => setSaveToPlaylistVideo(null)}
+        />
+      )}
+
+      {pendingChannel && (
+        <SubscribeConfirmDialog
+          channelName={pendingChannel.name}
+          channelYoutubeId={pendingChannel.youtubeId}
+          onClose={clearPendingChannel}
         />
       )}
     </div>

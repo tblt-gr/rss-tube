@@ -8,7 +8,7 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
-import { ChannelNameLink } from '../ChannelNameLink'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import styles from './SuggestionsPanel.module.css'
 
 interface SuggestionsPanelProps {

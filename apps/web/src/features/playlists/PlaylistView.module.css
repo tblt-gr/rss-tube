@@ -347,25 +347,7 @@
 }
 
 .videoChannel {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
   margin-top: var(--spacing-xs);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.videoChannel:hover {
-  color: var(--text-primary);
 }
 
 .videoActions {

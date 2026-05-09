@@ -40,6 +40,18 @@ type RawSuggestionRow = Omit<RawVideoRow, 'rank'> & { weight: number }
 export class VideosService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
+    if (videoIds.length === 0) return new Set()
+    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
+    if (!likesPlaylist) return new Set()
+    const items = await this.prisma.playlistItem.findMany({
+      where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
+      select: { videoId: true },
+    })
+    return new Set(items.map((item) => item.videoId))
+  }
+
+
   private mapRawRow(row: Omit<RawVideoRow, 'rank'>, likedVideoIds: Set<number>): Video {
     return videoToDto(
       {
@@ -134,20 +146,7 @@ export class VideosService {
 
     const total = Number(countRows[0].count)
 
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    const likesPlaylistId = likesPlaylist?.id ?? null
-    const likedVideoIds =
-      likesPlaylistId && rows.length > 0
-        ? new Set(
-            (
-              await this.prisma.playlistItem.findMany({
-                where: { playlistId: likesPlaylistId, videoId: { in: rows.map((r) => r.id) } },
-                select: { videoId: true },
-              })
-            ).map((item) => item.videoId),
-          )
-        : new Set<number>()
-
+    const likedVideoIds = await this.resolveLikedVideoIds(rows.map((r) => r.id))
     const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
     return {
@@ -186,33 +185,20 @@ export class VideosService {
       where.isLive = false
     }
 
-    const [likesPlaylist, [videos, total]] = await Promise.all([
-      this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
-      Promise.all([
-        this.prisma.video.findMany({
-          where,
-          orderBy: { [query.sort ?? 'publishedAt']: 'desc' },
-          skip: (query.page - 1) * query.limit,
-          take: query.limit,
-          include: {
-            channel: { select: { name: true, youtubeId: true, avatarUrl: true } },
-            playlistItems: false,
-          },
-        }),
-        this.prisma.video.count({ where }),
-      ]),
+    const [videos, total] = await Promise.all([
+      this.prisma.video.findMany({
+        where,
+        orderBy: { [query.sort ?? 'publishedAt']: 'desc' },
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+        include: {
+          channel: { select: { name: true, youtubeId: true, avatarUrl: true } },
+          playlistItems: false,
+        },
+      }),
+      this.prisma.video.count({ where }),
     ])
-    const likesPlaylistId = likesPlaylist?.id ?? null
-    const likedVideoIds = likesPlaylistId
-      ? new Set(
-          (
-            await this.prisma.playlistItem.findMany({
-              where: { playlistId: likesPlaylistId, videoId: { in: videos.map((v) => v.id) } },
-              select: { videoId: true },
-            })
-          ).map((item) => item.videoId),
-        )
-      : new Set<number>()
+    const likedVideoIds = await this.resolveLikedVideoIds(videos.map((v) => v.id))
 
     return {
       videos: videos.map((v) => videoToDto(v, likedVideoIds.has(v.id))),
@@ -302,46 +288,31 @@ export class VideosService {
     const sourceChannelId = source.channel?.id ?? null
     const sourceCategoryId = source.channel?.categoryId ?? null
 
-    const [rows, likesPlaylist] = await Promise.all([
-      this.prisma.$queryRaw<RawSuggestionRow[]>(
-        Prisma.sql`
-          SELECT
-            v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-            c.youtube_id AS channel_youtube_id,
-            v.title, v.description, v.thumbnail_url,
-            v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
-            v.is_live, v.watched_at, v.saved_position, v.created_at,
-            CASE
-              WHEN ${sourceChannelId}::int IS NOT NULL AND v.channel_id = ${sourceChannelId}::int THEN 3
-              WHEN ${sourceCategoryId}::int IS NOT NULL AND c.category_id = ${sourceCategoryId}::int THEN 2
-              ELSE 1
-            END AS weight
-          FROM videos v
-          LEFT JOIN channels c ON c.id = v.channel_id
-          WHERE
-            v.id != ${videoId}
-            AND v.is_hidden = false
-            AND (c.id IS NULL OR c.muted = false)
-          ORDER BY weight DESC, v.published_at DESC
-          LIMIT 20
-        `,
-      ),
-      this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
-    ])
+    const rows = await this.prisma.$queryRaw<RawSuggestionRow[]>(
+      Prisma.sql`
+        SELECT
+          v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
+          c.youtube_id AS channel_youtube_id,
+          v.title, v.description, v.thumbnail_url,
+          v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
+          v.is_live, v.watched_at, v.saved_position, v.created_at,
+          CASE
+            WHEN ${sourceChannelId}::int IS NOT NULL AND v.channel_id = ${sourceChannelId}::int THEN 3
+            WHEN ${sourceCategoryId}::int IS NOT NULL AND c.category_id = ${sourceCategoryId}::int THEN 2
+            ELSE 1
+          END AS weight
+        FROM videos v
+        LEFT JOIN channels c ON c.id = v.channel_id
+        WHERE
+          v.id != ${videoId}
+          AND v.is_hidden = false
+          AND (c.id IS NULL OR c.muted = false)
+        ORDER BY weight DESC, v.published_at DESC
+        LIMIT 20
+      `,
+    )
 
-    const likesPlaylistId = likesPlaylist?.id ?? null
-    const likedVideoIds =
-      likesPlaylistId && rows.length > 0
-        ? new Set(
-            (
-              await this.prisma.playlistItem.findMany({
-                where: { playlistId: likesPlaylistId, videoId: { in: rows.map((r) => r.id) } },
-                select: { videoId: true },
-              })
-            ).map((item) => item.videoId),
-          )
-        : new Set<number>()
-
+    const likedVideoIds = await this.resolveLikedVideoIds(rows.map((r) => r.id))
     const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
     return { videos }

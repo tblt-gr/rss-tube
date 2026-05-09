@@ -14,8 +14,12 @@ vi.mock('@/stores/toast-store', () => ({
 
 const mockNavigateToChannel = vi.fn()
 
-vi.mock('@/hooks/use-channel-navigate', () => ({
-  useChannelNavigate: () => mockNavigateToChannel,
+vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
+  useChannelNavigateWithSubscribeCheck: () => ({
+    navigateToChannel: mockNavigateToChannel,
+    pendingChannel: null,
+    clearPendingChannel: vi.fn(),
+  }),
 }))
 
 const mockPlay = vi.fn()
@@ -331,7 +335,7 @@ describe('MarkersPage', () => {
     const channelButton = screen.getByRole('button', { name: 'Test Channel' })
     await user.click(channelButton)
 
-    expect(mockNavigateToChannel).toHaveBeenCalledWith('channel123')
+    expect(mockNavigateToChannel).toHaveBeenCalledWith('channel123', 'Test Channel')
   })
 
   it('channel name without channelYoutubeId is not clickable', () => {
