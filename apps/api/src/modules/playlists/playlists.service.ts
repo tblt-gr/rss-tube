@@ -412,7 +412,7 @@ export class PlaylistsService implements OnModuleInit {
 
     if (!video) {
       const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
-      const channelId = await this.findOrCreateExternalChannel({
+      const channelId = await this.findExistingChannel({
         name: metadata.authorName,
         youtubeId: metadata.channelYoutubeId,
         avatarUrl: metadata.channelAvatarUrl,
@@ -476,7 +476,7 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  private async findOrCreateExternalChannel(metadata: {
+  private async findExistingChannel(metadata: {
     name: string
     youtubeId: string
     avatarUrl: string | null
