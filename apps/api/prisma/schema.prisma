@@ -64,9 +64,10 @@ model ChannelFilter {
 model Video {
   id            Int            @id @default(autoincrement())
   youtubeId     String         @unique @map("youtube_id") @db.VarChar(20)
-  channelId        Int?    @map("channel_id")
-  channelName      String  @default("") @map("channel_name") @db.VarChar(255)
-  channelAvatarUrl String? @map("channel_avatar_url") @db.VarChar(500)
+  channelId           Int?    @map("channel_id")
+  channelName         String  @default("") @map("channel_name") @db.VarChar(255)
+  channelYoutubeId    String? @map("channel_youtube_id") @db.VarChar(50)
+  channelAvatarUrl    String? @map("channel_avatar_url") @db.VarChar(500)
   title         String         @db.VarChar(500)
   description   String?        @db.Text
   thumbnailUrl  String?        @map("thumbnail_url") @db.VarChar(500)
