@@ -21,19 +21,8 @@ import { VideoDescription } from './video-description/VideoDescription'
 import { CollapsibleSection } from './collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
 import { AddMarkerDialog } from './markers/AddMarkerDialog'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './Player.module.css'
-
-function ChannelAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
-  const initial = name.charAt(0).toUpperCase()
-  if (avatarUrl?.startsWith('https://')) {
-    return <img src={avatarUrl} alt={name} className={styles.channelAvatar} aria-hidden="true" />
-  }
-  return (
-    <div className={styles.channelAvatar} aria-hidden="true">
-      {initial}
-    </div>
-  )
-}
 
 export function Player() {
   const { t } = useTranslation()
@@ -401,7 +390,7 @@ export function Player() {
           <div className={styles.videoTitle}>{currentVideo.title}</div>
           <div className={styles.channelRow}>
             <div className={styles.channelInfo}>
-              <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} />
+              <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} className={styles.channelAvatar} />
               {currentVideo.channelYoutubeUrl ? (
                 <a
                   className={styles.channelName}
