@@ -11,7 +11,7 @@ import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueueP
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
-import { ChannelNameLink } from '../ChannelNameLink'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import styles from './QueuePanel.module.css'
 
 interface QueuePanelProps {

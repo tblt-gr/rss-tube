@@ -28,6 +28,7 @@ import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistVie
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { useClickOutside } from '@/hooks/use-click-outside'
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import styles from './PlaylistView.module.css'
 
 type SortOrder = 'position' | 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
@@ -611,20 +612,14 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           : item.video.title}
                       </span>
                     </button>
-                    {item.video.channelYoutubeId != null ? (
-                      <button
-                        type="button"
-                        className={styles.videoChannel}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          navigateToChannel(item.video.channelYoutubeId!, item.video.channelName)
-                        }}
-                      >
-                        {item.video.channelName}
-                      </button>
-                    ) : (
-                      <span className={styles.videoChannel}>{item.video.channelName}</span>
-                    )}
+                    <ChannelNameLink
+                      channelName={item.video.channelName}
+                      channelYoutubeId={item.video.channelYoutubeId}
+                      channelYoutubeUrl={item.video.channelYoutubeUrl}
+                      onNavigate={navigateToChannel}
+                      stopPropagation
+                      className={styles.videoChannel}
+                    />
                   </div>
                   <div className={styles.videoActions}>
                     <button

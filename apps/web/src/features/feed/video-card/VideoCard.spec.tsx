@@ -23,8 +23,12 @@ vi.mock('@/stores/player-store', () => ({
     }),
 }))
 
-vi.mock('@/hooks/use-channel-navigate', () => ({
-  useChannelNavigate: () => vi.fn(),
+vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
+  useChannelNavigateWithSubscribeCheck: () => ({
+    navigateToChannel: vi.fn(),
+    pendingChannel: null,
+    clearPendingChannel: vi.fn(),
+  }),
 }))
 
 const video: Video = {

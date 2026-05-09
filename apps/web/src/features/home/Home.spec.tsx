@@ -31,8 +31,12 @@ vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: () => void }) => unknown) => selector({ push: vi.fn() }),
 }))
 
-vi.mock('@/hooks/use-channel-navigate', () => ({
-  useChannelNavigate: () => vi.fn(),
+vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
+  useChannelNavigateWithSubscribeCheck: () => ({
+    navigateToChannel: vi.fn(),
+    pendingChannel: null,
+    clearPendingChannel: vi.fn(),
+  }),
 }))
 
 vi.mock('@/api/feed', () => ({

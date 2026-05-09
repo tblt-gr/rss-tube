@@ -4,9 +4,11 @@ import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { Icon } from '@/components/ui/icon/Icon'
 import { usePlayerStore } from '@/stores/player-store'
-import { useChannelNavigate } from '@/hooks/use-channel-navigate'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { highlightText } from '@/lib/highlight-text'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -31,7 +33,7 @@ export function VideoCard({
   highlightQuery,
 }: VideoCardProps) {
   const { t } = useTranslation()
-  const navigateToChannel = useChannelNavigate()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
@@ -120,25 +122,26 @@ export function VideoCard({
       )}
 
       <div className={styles.info}>
-        {video.channelYoutubeId != null ? (
-          <button
-            type="button"
-            className={styles.channelName}
-            onClick={(e) => {
-              e.stopPropagation()
-              navigateToChannel(video.channelYoutubeId!)
-            }}
-          >
-            {video.channelName}
-          </button>
-        ) : (
-          <span className={styles.channelName}>{video.channelName}</span>
-        )}
+        <ChannelNameLink
+          channelName={video.channelName}
+          channelYoutubeId={video.channelYoutubeId}
+          channelYoutubeUrl={video.channelYoutubeUrl}
+          onNavigate={navigateToChannel}
+          stopPropagation
+        />
         <span className={styles.meta}>
           {video.viewCount != null && `${formatViewCount(video.viewCount, t)} · `}
           {formatRelativeDate(video.publishedAt, t)}
         </span>
       </div>
+
+      {pendingChannel && (
+        <SubscribeConfirmDialog
+          channelName={pendingChannel.name}
+          channelYoutubeId={pendingChannel.youtubeId}
+          onClose={clearPendingChannel}
+        />
+      )}
     </div>
   )
 }

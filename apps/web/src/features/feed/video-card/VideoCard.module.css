@@ -105,25 +105,6 @@
   margin-top: 10px;
 }
 
-.channelName {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: block;
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.channelName:hover {
-  color: var(--text-primary);
-}
-
 .meta {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);

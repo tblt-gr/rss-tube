@@ -23,19 +23,9 @@ import { VideoDescription } from './video-description/VideoDescription'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
 import { AddMarkerDialog } from './markers/AddMarkerDialog'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './Player.module.css'
-
-function ChannelAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
-  const initial = name.charAt(0).toUpperCase()
-  if (avatarUrl?.startsWith('https://')) {
-    return <img src={avatarUrl} alt={name} className={styles.channelAvatar} aria-hidden="true" />
-  }
-  return (
-    <div className={styles.channelAvatar} aria-hidden="true">
-      {initial}
-    </div>
-  )
-}
 
 export function Player() {
   const { t } = useTranslation()
@@ -412,28 +402,15 @@ export function Player() {
           <div className={styles.videoTitle}>{currentVideo.title}</div>
           <div className={styles.channelRow}>
             <div className={styles.channelInfo}>
-              <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} />
-              {currentVideo.channelYoutubeId != null ? (
-                <button
-                  type="button"
-                  className={styles.channelName}
-                  aria-label={t('player.goToChannel', { name: currentVideo.channelName })}
-                  onClick={() => navigateToChannel(currentVideo.channelYoutubeId!, currentVideo.channelName)}
-                >
-                  {currentVideo.channelName}
-                </button>
-              ) : currentVideo.channelYoutubeUrl ? (
-                <a
-                  className={styles.channelName}
-                  href={currentVideo.channelYoutubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {currentVideo.channelName}
-                </a>
-              ) : (
-                <span className={styles.channelName}>{currentVideo.channelName}</span>
-              )}
+              <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} className={styles.channelAvatar} />
+              <ChannelNameLink
+                channelName={currentVideo.channelName}
+                channelYoutubeId={currentVideo.channelYoutubeId}
+                channelYoutubeUrl={currentVideo.channelYoutubeUrl}
+                onNavigate={navigateToChannel}
+                className={styles.channelName}
+                ariaLabel={t('player.goToChannel', { name: currentVideo.channelName })}
+              />
             </div>
             <div className={styles.channelActions}>
               <button
