@@ -256,7 +256,9 @@
     "renameButton": "Rename",
     "deleteButton": "Delete",
     "mutedBadge": "Muted",
-    "dragHandleAriaLabel": "Move {{name}}"
+    "dragHandleAriaLabel": "Move {{name}}",
+    "moveUpButton": "Move {{name}} up",
+    "moveDownButton": "Move {{name}} down"
   },
   "createCategoryDialog": {
     "title": "Add category",

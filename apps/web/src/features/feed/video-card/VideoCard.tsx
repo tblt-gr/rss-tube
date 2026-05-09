@@ -56,7 +56,7 @@ export function VideoCard({
             <img
               className={styles.thumbnail}
               src={video.thumbnailUrl}
-              alt={video.title}
+              alt=""
               loading="lazy"
             />
           )}

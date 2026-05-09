@@ -58,6 +58,19 @@ export function CategoriesTab() {
     )
   }
 
+  const handleMove = (id: number, direction: -1 | 1) => {
+    const index = sorted.findIndex((c) => c.id === id)
+    const newIndex = index + direction
+    if (newIndex < 0 || newIndex >= sorted.length) return
+    const reordered = [...sorted]
+    const [moved] = reordered.splice(index, 1)
+    reordered.splice(newIndex, 0, moved)
+    reorder(
+      { orderedIds: reordered.map((c) => c.id) },
+      { onError: () => push(t('common.error'), 'error') },
+    )
+  }
+
   const handleDragStart = (e: React.DragEvent, id: number) => {
     draggedIdRef.current = id
     setDraggingId(id)
@@ -127,7 +140,7 @@ export function CategoriesTab() {
         <p className={styles.emptyState}>{t('categoriesTab.emptyState')}</p>
       ) : (
         <ul className={styles.list} role="list">
-          {sorted.map((category) => (
+          {sorted.map((category, index) => (
             <li
               key={category.id}
               draggable
@@ -156,6 +169,24 @@ export function CategoriesTab() {
                 {t('categoriesTab.channelCount', { count: category.channelCount })}
               </span>
               <span className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.actionButton}
+                  onClick={() => handleMove(category.id, -1)}
+                  disabled={index === 0}
+                  aria-label={t('categoriesTab.moveUpButton', { name: category.name })}
+                >
+                  <Icon name="chevron-up" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className={styles.actionButton}
+                  onClick={() => handleMove(category.id, 1)}
+                  disabled={index === sorted.length - 1}
+                  aria-label={t('categoriesTab.moveDownButton', { name: category.name })}
+                >
+                  <Icon name="chevron-down" aria-hidden />
+                </button>
                 <button
                   type="button"
                   className={styles.actionButton}

@@ -195,7 +195,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                   <img
                     className={styles.thumbnail}
                     src={video.thumbnailUrl}
-                    alt={video.title}
+                    alt=""
                     loading="lazy"
                   />
                 ) : (

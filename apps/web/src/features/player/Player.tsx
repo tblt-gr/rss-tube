@@ -310,7 +310,7 @@ export function Player() {
       }
       if (e.key === 'i' && !e.defaultPrevented) {
         const tag = (e.target as HTMLElement).tagName
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !(e.target as HTMLElement).isContentEditable) {
           if (playerState === PLAYER_STATE.FULLSCREEN) handleMinimize()
           else if (playerState === PLAYER_STATE.MINI) handleFullscreen()
         }
