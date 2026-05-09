@@ -114,14 +114,6 @@
   overflow: hidden;
 }
 
-.channelAvatarImg {
-  width: var(--icons-size);
-  height: var(--icons-size);
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-right: 10px;
-  object-fit: cover;
-}
 
 .collapsibleClosed {
   overflow: hidden;
