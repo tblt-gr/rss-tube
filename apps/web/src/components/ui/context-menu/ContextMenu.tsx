@@ -56,14 +56,18 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
     if (!menu) return
 
     const handleArrowKey = (e: KeyboardEvent) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
       e.preventDefault()
       const menuItems = getMenuItems(menu)
       if (menuItems.length === 0) return
       const focused = document.activeElement as HTMLButtonElement
       const currentIndex = menuItems.indexOf(focused)
       let nextIndex: number
-      if (e.key === 'ArrowDown') {
+      if (e.key === 'Home') {
+        nextIndex = 0
+      } else if (e.key === 'End') {
+        nextIndex = menuItems.length - 1
+      } else if (e.key === 'ArrowDown') {
         nextIndex = currentIndex === -1 || currentIndex === menuItems.length - 1 ? 0 : currentIndex + 1
       } else {
         nextIndex = currentIndex <= 0 ? menuItems.length - 1 : currentIndex - 1
