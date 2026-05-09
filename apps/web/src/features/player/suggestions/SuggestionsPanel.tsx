@@ -91,6 +91,25 @@ export function SuggestionsPanel({
                     alt={video.title}
                     loading="lazy"
                   />
+                  {video.savedPosition != null &&
+                    video.savedPosition > 0 &&
+                    video.duration != null && (
+                      <div
+                        className={styles.progressBar}
+                        role="progressbar"
+                        aria-valuenow={video.savedPosition}
+                        aria-valuemin={0}
+                        aria-valuemax={video.duration}
+                        aria-label={t('videoCard.watchProgress')}
+                      >
+                        <div
+                          className={styles.progressFill}
+                          style={{
+                            width: `${Math.min(100, (video.savedPosition / video.duration) * 100)}%`,
+                          }}
+                        />
+                      </div>
+                    )}
                 </button>
               ) : (
                 <div className={styles.thumbnailPlaceholder} aria-hidden="true" />

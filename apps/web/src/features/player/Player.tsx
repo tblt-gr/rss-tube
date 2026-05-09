@@ -104,23 +104,13 @@ export function Player() {
       if (state === 1 && restoredForVideoRef.current !== currentVideo?.id) {
         restoredForVideoRef.current = currentVideo?.id ?? null
         const savedPos = currentVideo?.savedPosition ?? 0
-        if (savedPos > 0) {
-          if (currentVideo?.duration != null && savedPos >= currentVideo.duration) {
-            updateVideoPosition({
-              videoId: currentVideo.id,
-              position: 0,
-              duration:
-                currentVideo.duration != null && currentVideo.duration > 0 ? currentVideo.duration : undefined,
-            })
-            savePosition(0)
-            playNext()
-          } else {
-            usePlayerStore.getState().seekTo(savedPos)
-          }
+        const isAlreadyWatched = currentVideo?.watchedAt != null
+        if (!isAlreadyWatched && savedPos > 0) {
+          usePlayerStore.getState().seekTo(savedPos)
         }
       }
     },
-    [setIsPlaying, currentVideo, playNext, savePosition, updateVideoPosition],
+    [setIsPlaying, currentVideo],
   )
 
   useEffect(() => {
