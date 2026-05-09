@@ -102,9 +102,11 @@ describe('playlist query cache policy', () => {
 
     await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/playlists'))
 
-    expect(
-      queryClient.getQueryCache().find({ queryKey: queryKeys.playlists.list() })?.options.staleTime,
-    ).toBe(QUERY_STALE_TIMES.stableResource)
+    const playlistListQuery = queryClient.getQueryCache().find({
+      queryKey: queryKeys.playlists.list(),
+    }) as { options: { staleTime?: number } } | undefined
+
+    expect(playlistListQuery?.options.staleTime).toBe(QUERY_STALE_TIMES.stableResource)
   })
 
   it('invalidates only playlist list, changed detail, and video membership after adding a video', async () => {
