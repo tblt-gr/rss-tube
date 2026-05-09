@@ -121,12 +121,14 @@ export function Player() {
   useEffect(() => {
     if (!isPlaying || !currentVideo) return
     const interval = setInterval(() => {
+      const video = usePlayerStore.getState().currentVideo
+      if (!video) return
       const pos = usePlayerStore.getState().getCurrentTime()
       if (pos > 0) {
         const rawDuration = usePlayerStore.getState().getDuration()
-        const duration = rawDuration > 0 ? Math.floor(rawDuration) : (currentVideo.duration ?? undefined)
+        const duration = rawDuration > 0 ? Math.floor(rawDuration) : (video.duration ?? undefined)
         savePosition(Math.floor(pos))
-        updateVideoPosition({ videoId: currentVideo.id, position: Math.floor(pos), duration })
+        updateVideoPosition({ videoId: video.id, position: Math.floor(pos), duration })
       }
     }, 5000)
     return () => clearInterval(interval)

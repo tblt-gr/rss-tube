@@ -24,6 +24,7 @@ function createMockPrisma() {
       delete: vi.fn(),
       aggregate: vi.fn(),
     },
+    $transaction: vi.fn().mockImplementation((queries: Promise<unknown>[]) => Promise.all(queries)),
     $queryRaw: vi.fn(),
   }
 }
@@ -143,6 +144,13 @@ describe('VideosService', () => {
   })
 
   describe('updatePosition', () => {
+    it('should throw NotFoundException when video does not exist', async () => {
+      prisma.video.findUnique.mockResolvedValue(null)
+
+      await expect(service.updatePosition(999, { position: 100 })).rejects.toThrow(NotFoundException)
+      expect(prisma.$transaction).not.toHaveBeenCalled()
+    })
+
     it('should upsert VideoProgress with position', async () => {
       prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
       prisma.videoProgress.upsert.mockResolvedValue({})

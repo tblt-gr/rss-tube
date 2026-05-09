@@ -157,6 +157,7 @@ model VideoProgress {
   position  Int       @default(0)
   duration  Int?
   watchedAt DateTime? @map("watched_at")
+  createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
   video     Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
 
