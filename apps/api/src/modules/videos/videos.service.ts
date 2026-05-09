@@ -5,6 +5,7 @@ import type {
   VideoListResponse,
   Video,
   SavePositionDto,
+  VideoSuggestionsResponse,
 } from '@shared/schemas/video.schema'
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
@@ -33,9 +34,40 @@ type RawVideoRow = {
   rank: number
 }
 
+type RawSuggestionRow = Omit<RawVideoRow, 'rank'> & { weight: number }
+
 @Injectable()
 export class VideosService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private mapRawRow(row: Omit<RawVideoRow, 'rank'>, likedVideoIds: Set<number>): Video {
+    return videoToDto(
+      {
+        id: row.id,
+        youtubeId: row.youtube_id,
+        channelId: row.channel_id,
+        channelName: row.channel_name,
+        channelAvatarUrl: row.channel_avatar_url,
+        title: row.title,
+        description: row.description,
+        thumbnailUrl: row.thumbnail_url,
+        publishedAt: row.published_at,
+        duration: row.duration,
+        viewCount: row.view_count,
+        isHidden: row.is_hidden,
+        isShort: row.is_short,
+        isLive: row.is_live,
+        watchedAt: row.watched_at,
+        savedPosition: row.saved_position,
+        createdAt: row.created_at,
+        channel:
+          row.channel_youtube_id != null && row.channel_youtube_id !== ''
+            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
+            : null,
+      },
+      likedVideoIds.has(row.id),
+    )
+  }
 
   private buildPrefixTsQuery(q: string): string {
     const words = q
@@ -116,33 +148,7 @@ export class VideosService {
           )
         : new Set<number>()
 
-    const videos = rows.map((row) =>
-      videoToDto(
-        {
-          id: row.id,
-          youtubeId: row.youtube_id,
-          channelId: row.channel_id,
-          channelName: row.channel_name,
-          channelAvatarUrl: row.channel_avatar_url,
-          title: row.title,
-          description: row.description,
-          thumbnailUrl: row.thumbnail_url,
-          publishedAt: row.published_at,
-          duration: row.duration,
-          viewCount: row.view_count,
-          isHidden: row.is_hidden,
-          isShort: row.is_short,
-          isLive: row.is_live,
-          watchedAt: row.watched_at,
-          savedPosition: row.saved_position,
-          createdAt: row.created_at,
-          channel: row.channel_youtube_id != null && row.channel_youtube_id !== ''
-            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
-            : null,
-        },
-        likedVideoIds.has(row.id),
-      ),
-    )
+    const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
     return {
       videos,
@@ -284,5 +290,60 @@ export class VideosService {
     }
 
     await this.prisma.playlistItem.delete({ where: { id: item.id } })
+  }
+
+  async findSuggestions(videoId: number): Promise<VideoSuggestionsResponse> {
+    const source = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      include: { channel: { select: { id: true, categoryId: true } } },
+    })
+    if (!source) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
+
+    const sourceChannelId = source.channel?.id ?? null
+    const sourceCategoryId = source.channel?.categoryId ?? null
+
+    const [rows, likesPlaylist] = await Promise.all([
+      this.prisma.$queryRaw<RawSuggestionRow[]>(
+        Prisma.sql`
+          SELECT
+            v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
+            c.youtube_id AS channel_youtube_id,
+            v.title, v.description, v.thumbnail_url,
+            v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
+            v.is_live, v.watched_at, v.saved_position, v.created_at,
+            CASE
+              WHEN ${sourceChannelId}::int IS NOT NULL AND v.channel_id = ${sourceChannelId}::int THEN 3
+              WHEN ${sourceCategoryId}::int IS NOT NULL AND c.category_id = ${sourceCategoryId}::int THEN 2
+              ELSE 1
+            END AS weight
+          FROM videos v
+          LEFT JOIN channels c ON c.id = v.channel_id
+          WHERE
+            v.id != ${videoId}
+            AND v.is_hidden = false
+            AND (c.id IS NULL OR c.muted = false)
+          ORDER BY weight DESC, v.published_at DESC
+          LIMIT 20
+        `,
+      ),
+      this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
+    ])
+
+    const likesPlaylistId = likesPlaylist?.id ?? null
+    const likedVideoIds =
+      likesPlaylistId && rows.length > 0
+        ? new Set(
+            (
+              await this.prisma.playlistItem.findMany({
+                where: { playlistId: likesPlaylistId, videoId: { in: rows.map((r) => r.id) } },
+                select: { videoId: true },
+              })
+            ).map((item) => item.videoId),
+          )
+        : new Set<number>()
+
+    const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
+
+    return { videos }
   }
 }

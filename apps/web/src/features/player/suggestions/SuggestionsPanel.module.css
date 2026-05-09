@@ -1,0 +1,113 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 407px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.list:hover {
+  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 160px auto 36px;
+  min-height: 90px;
+  padding: 8px 0;
+  align-items: center;
+  overflow: hidden;
+  transition: background var(--transition-hover);
+}
+
+.item:hover {
+  background: var(--hover-color);
+}
+
+.thumbnailButton {
+  display: block;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.thumbnail {
+  width: 160px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.thumbnailPlaceholder {
+  width: 160px;
+  height: 90px;
+  background: var(--background-third-color);
+  border-radius: 4px;
+}
+
+.videoInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+}
+
+.playButton {
+  text-align: left;
+}
+
+.videoTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  padding: 4px;
+  border-radius: var(--border-radius-sm);
+  opacity: 0;
+  transition: opacity var(--transition-hover);
+}
+
+.item:hover .menuButton,
+.item:focus-within .menuButton {
+  opacity: 1;
+}
+
+.menuButton:hover {
+  color: var(--text-primary);
+}
+
+.skeletonItem {
+  display: grid;
+  grid-template-columns: 160px auto;
+  min-height: 90px;
+  padding: 8px 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.skeletonInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px;
+}

@@ -264,6 +264,14 @@ export function Player() {
     usePlayerStore.getState().seekTo(seconds)
   }, [])
 
+  const handleSuggestionPlay = useCallback((video: Video) => {
+    usePlayerStore.getState().play(video)
+  }, [])
+
+  const handleSuggestionAddToQueue = useCallback((video: Video) => {
+    usePlayerStore.getState().addToQueue(video)
+  }, [])
+
   const chapters = useMemo(
     () => extractChapters(currentVideo?.description ?? ''),
     [currentVideo?.description],
@@ -496,11 +504,14 @@ export function Player() {
 
       <div className={styles.sideColumn}>
         <PlayerSidePanel
+          currentVideoId={currentVideo.id}
           chapters={chapters}
           markers={markersQuery.data ?? []}
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}
           onDeleteMarker={handleDeleteMarker}
+          onPlayVideo={handleSuggestionPlay}
+          onAddToQueue={handleSuggestionAddToQueue}
           onWatchLater={handleQueueWatchLater}
           onSaveToPlaylist={handleQueueSaveToPlaylist}
           isMobile={isMobilePlayer}

@@ -20,6 +20,7 @@ import {
   SavePositionSchema,
   type VideoListQuery,
   type VideoListResponse,
+  type VideoSuggestionsResponse,
   type Video,
   type HideVideoDto,
   type SavePositionDto,
@@ -67,4 +68,8 @@ export class VideosController {
     return this.videosService.unlikeVideo(id)
   }
 
+  @Get(':id/suggestions')
+  async getSuggestions(@Param('id', ParseIntPipe) id: number): Promise<VideoSuggestionsResponse> {
+    return this.videosService.findSuggestions(id)
+  }
 }

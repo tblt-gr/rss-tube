@@ -51,8 +51,13 @@ export const SavePositionSchema = z.object({
   position: z.number().int().nonnegative().max(86400),
 })
 
+export const VideoSuggestionsResponseSchema = z.object({
+  videos: z.array(VideoSchema),
+})
+
 export type Video = z.infer<typeof VideoSchema>
 export type HideVideoDto = z.infer<typeof HideVideoSchema>
 export type SavePositionDto = z.infer<typeof SavePositionSchema>
 export type VideoListQuery = z.infer<typeof VideoListQuerySchema>
 export type VideoListResponse = z.infer<typeof VideoListResponseSchema>
+export type VideoSuggestionsResponse = z.infer<typeof VideoSuggestionsResponseSchema>
