@@ -44,6 +44,9 @@
       "hideVideo": "Masquer la vidéo"
     }
   },
+  "subscriptions": {
+    "searchPlaceholder": "Rechercher dans le feed"
+  },
   "home": {
     "latestVideos": "Dernières vidéos",
     "watchLater": "À regarder plus tard",
@@ -189,6 +192,7 @@
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "reorderVideo": "Réorganiser {{title}}, position {{current}} sur {{total}}",
     "reorderVideoHint": "Utilisez les flèches pour déplacer",
+    "searchPlaceholder": "Rechercher dans {{name}}",
     "sort": {
       "position": "Ordre personnalisé",
       "dateAddedNewest": "Date d'ajout (plus récent)",
@@ -429,7 +433,8 @@
     "unmuteButton": "Réactiver",
     "filtersButton": "Filtres",
     "editButton": "Modifier",
-    "deleteButton": "Supprimer"
+    "deleteButton": "Supprimer",
+    "searchPlaceholder": "Rechercher dans {{name}}"
   },
   "themeToggle": {
     "label": "Thème",

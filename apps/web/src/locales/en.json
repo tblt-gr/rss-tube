@@ -44,6 +44,9 @@
       "hideVideo": "Hide video"
     }
   },
+  "subscriptions": {
+    "searchPlaceholder": "Search in feed"
+  },
   "home": {
     "latestVideos": "Latest videos",
     "watchLater": "Watch Later",
@@ -178,6 +181,7 @@
     "emptyPlaylist": "This playlist is empty. Add videos to get started.",
     "playVideoAriaLabel": "Play {{title}}",
     "videoOptionsAriaLabel": "Options for {{title}}",
+    "searchPlaceholder": "Search in {{name}}",
     "sort": {
       "position": "Custom order",
       "dateAddedNewest": "Date added (newest)",
@@ -407,6 +411,9 @@
   "playlist": {
     "watchLaterName": "Watch Later",
     "likesName": "Liked Videos"
+  },
+  "channelPage": {
+    "searchPlaceholder": "Search in {{name}}"
   },
   "themeToggle": {
     "label": "Theme",
