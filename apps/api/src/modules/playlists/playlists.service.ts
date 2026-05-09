@@ -490,16 +490,7 @@ export class PlaylistsService implements OnModuleInit {
       return existingChannel.id
     }
 
-    const channel = await this.prisma.channel.create({
-      data: {
-        name: metadata.name,
-        youtubeId,
-        avatarUrl: metadata.avatarUrl,
-        muted: true,
-      },
-    })
-
-    return channel.id
+    return null
   }
 
   private extractVideoId(input: string): string | null {

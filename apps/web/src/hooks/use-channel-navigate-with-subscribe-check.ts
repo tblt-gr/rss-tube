@@ -10,11 +10,13 @@ interface PendingChannel {
 
 export function useChannelNavigateWithSubscribeCheck() {
   const navigate = useNavigate()
-  const { data: channels = [] } = useChannels()
+  const { data: channels = [], isLoading } = useChannels()
   const [pendingChannel, setPendingChannel] = useState<PendingChannel | null>(null)
 
   const navigateToChannel = useCallback(
     (youtubeId: string, channelName: string) => {
+      if (isLoading) return
+
       const { playerState, minimize } = usePlayerStore.getState()
       if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
 
@@ -25,7 +27,7 @@ export function useChannelNavigateWithSubscribeCheck() {
         setPendingChannel({ youtubeId, name: channelName })
       }
     },
-    [channels, navigate],
+    [channels, isLoading, navigate],
   )
 
   return { navigateToChannel, pendingChannel, clearPendingChannel: () => setPendingChannel(null) }
