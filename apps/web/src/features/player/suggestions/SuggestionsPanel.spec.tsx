@@ -107,9 +107,9 @@ describe('SuggestionsPanel', () => {
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
     renderPanel()
-    const img = screen.getByAltText('Video 1')
+    const img = document.querySelector('img[src="https://example.com/thumb1.jpg"]')
     expect(img).toBeInTheDocument()
-    expect(img).toHaveAttribute('src', 'https://example.com/thumb1.jpg')
+    expect(img).toHaveAttribute('alt', '')
   })
 
   it('calls onPlayVideo when clicking a suggestion title', async () => {
