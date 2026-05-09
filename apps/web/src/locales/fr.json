@@ -265,7 +265,9 @@
     "manageChannelsButton": "Gérer les chaînes",
     "renameButton": "Renommer",
     "deleteButton": "Supprimer",
-    "dragHandleAriaLabel": "Déplacer {{name}}"
+    "dragHandleAriaLabel": "Déplacer {{name}}",
+    "moveUpButton": "Monter {{name}}",
+    "moveDownButton": "Descendre {{name}}"
   },
   "createCategoryDialog": {
     "title": "Ajouter une catégorie",
