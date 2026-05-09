@@ -106,7 +106,8 @@
     "moreOptions": "Plus d'options",
     "viewCountK": "{{value}} k vues",
     "viewCountM": "{{value}} M vues",
-    "viewCountRaw": "{{value}} vues"
+    "viewCountRaw": "{{value}} vues",
+    "watchProgress": "Progression de visionnage"
   },
   "emptyState": {
     "title": "Pas de nouvelle notification !",

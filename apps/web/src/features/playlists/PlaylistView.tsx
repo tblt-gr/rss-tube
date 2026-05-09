@@ -595,6 +595,25 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       {currentVideoId === item.video.id && (
                         <NowPlayingOverlay isPlaying={storeIsPlaying} />
                       )}
+                      {item.video.savedPosition != null &&
+                        item.video.savedPosition > 0 &&
+                        item.video.duration != null && (
+                          <div
+                            className={styles.progressBar}
+                            role="progressbar"
+                            aria-valuenow={item.video.savedPosition}
+                            aria-valuemin={0}
+                            aria-valuemax={item.video.duration}
+                            aria-label={t('videoCard.watchProgress')}
+                          >
+                            <div
+                              className={styles.progressFill}
+                              style={{
+                                width: `${Math.min(100, (item.video.savedPosition / item.video.duration) * 100)}%`,
+                              }}
+                            />
+                          </div>
+                        )}
                     </span>
                   </button>
                   <div className={styles.videoInfo}>

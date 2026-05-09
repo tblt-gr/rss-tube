@@ -14,9 +14,26 @@ export function useVideoSuggestions(videoId: number) {
 }
 
 export function useUpdateVideoPosition() {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ videoId, position }: { videoId: number; position: number }) =>
-      api.patch<void>(`/videos/${videoId}/position`, { position }),
+    mutationFn: ({ videoId, position, duration }: { videoId: number; position: number; duration?: number }) =>
+      api.patch<void>(`/videos/${videoId}/position`, { position, ...(duration !== undefined ? { duration } : {}) }),
+    onSuccess: (_data, { videoId, position, duration }) => {
+      queryClient.setQueriesData<VideoListResponse>({ queryKey: queryKeys.videos.all }, (old) => {
+        if (!old) return old
+        return {
+          ...old,
+          videos: old.videos.map((v) =>
+            v.id === videoId
+              ? { ...v, savedPosition: position, ...(duration != null ? { duration } : {}) }
+              : v,
+          ),
+        }
+      })
+      if (duration != null && position >= duration - 10) {
+        queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
+      }
+    },
     onError: (err) => {
       if (import.meta.env.DEV) console.warn('[useUpdateVideoPosition] failed:', err)
     },

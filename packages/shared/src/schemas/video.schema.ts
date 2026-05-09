@@ -49,6 +49,7 @@ export const HideVideoSchema = z.object({
 
 export const SavePositionSchema = z.object({
   position: z.number().int().nonnegative().max(86400),
+  duration: z.number().int().positive().max(86400).optional(),
 })
 
 export const VideoSuggestionsResponseSchema = z.object({

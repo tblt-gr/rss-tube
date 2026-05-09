@@ -226,7 +226,47 @@ export class VideosService {
   }
 
   async updatePosition(id: number, dto: SavePositionDto): Promise<void> {
-    await this.prisma.video.updateMany({ where: { id }, data: { savedPosition: dto.position } })
+    const isWatched = dto.duration != null && dto.position >= dto.duration - 10
+
+    const existing = await this.prisma.video.findUnique({ where: { id }, select: { watchedAt: true } })
+    if (!existing) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
+
+    const watchedAt = isWatched ? (existing.watchedAt ?? new Date()) : undefined
+
+    try {
+      await this.prisma.$transaction([
+        this.prisma.videoProgress.upsert({
+          where: { videoId: id },
+          create: {
+            videoId: id,
+            position: dto.position,
+            duration: dto.duration,
+            watchedAt: watchedAt ?? null,
+          },
+          update: {
+            position: dto.position,
+            ...(dto.duration != null ? { duration: dto.duration } : {}),
+            ...(watchedAt != null ? { watchedAt } : {}),
+          },
+        }),
+        this.prisma.video.update({
+          where: { id },
+          data: {
+            savedPosition: dto.position,
+            ...(dto.duration != null ? { duration: dto.duration } : {}),
+            ...(watchedAt != null ? { watchedAt } : {}),
+          },
+        }),
+      ])
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === 'P2003' || error.code === 'P2025')
+      ) {
+        throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
+      }
+      throw error
+    }
   }
 
   async likeVideo(id: number): Promise<void> {
