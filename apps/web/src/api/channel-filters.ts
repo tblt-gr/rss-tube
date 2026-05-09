@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import type {
   ChannelFilter,
   CreateChannelFilterDto,
@@ -11,6 +12,7 @@ export function useChannelFilters(channelId: number) {
   return useQuery({
     queryKey: queryKeys.channels.filters(channelId),
     queryFn: () => api.get<ChannelFilter[]>(`/channels/${channelId}/filters`),
+    staleTime: QUERY_STALE_TIMES.filters,
   })
 }
 

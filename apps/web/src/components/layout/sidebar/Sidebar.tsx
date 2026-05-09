@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { Category } from '@shared/schemas/category.schema'
 import { useChannels } from '@/api/channels'
-import { usePlaylists } from '@/api/playlists'
+import { usePlaylists, usePrefetchPlaylist } from '@/api/playlists'
 import { useCategories } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
@@ -55,6 +55,7 @@ export function Sidebar({
     isLoading: isLoadingPlaylists,
     error: playlistsError,
   } = usePlaylists()
+  const prefetchPlaylist = usePrefetchPlaylist()
   const { data: categories = [] } = useCategories()
   const push = useToastStore((s) => s.push)
   const navigate = useNavigate()
@@ -190,6 +191,8 @@ export function Sidebar({
                 key={playlist.slug}
                 type="button"
                 className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
+                onFocus={() => void prefetchPlaylist(playlist.slug)}
+                onPointerEnter={() => void prefetchPlaylist(playlist.slug)}
                 onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
               >
                 <span className={styles.iconLeft}>
@@ -201,7 +204,11 @@ export function Sidebar({
           })}
       </div>
       {hasMorePlaylists && (
-        <button type="button" className={styles.listItem} onClick={() => setShowAllPlaylists((prev) => !prev)}>
+        <button
+          type="button"
+          className={styles.listItem}
+          onClick={() => setShowAllPlaylists((prev) => !prev)}
+        >
           <span className={styles.iconLeft}>
             <Icon name={showAllPlaylists ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
@@ -253,14 +260,22 @@ export function Sidebar({
                     navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
                 }}
               >
-                <ChannelAvatar name={channel.name} avatarUrl={channel.avatarUrl} className={styles.channelAvatar} />
+                <ChannelAvatar
+                  name={channel.name}
+                  avatarUrl={channel.avatarUrl}
+                  className={styles.channelAvatar}
+                />
                 <span className={styles.itemName}>{channel.name}</span>
               </button>
             )
           })}
       </div>
       {hasMoreChannels && (
-        <button type="button" className={styles.listItem} onClick={() => setShowAllChannels((prev) => !prev)}>
+        <button
+          type="button"
+          className={styles.listItem}
+          onClick={() => setShowAllChannels((prev) => !prev)}
+        >
           <span className={styles.iconLeft}>
             <Icon name={showAllChannels ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>

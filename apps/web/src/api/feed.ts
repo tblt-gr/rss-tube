@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 
 function buildSearchParams(params: VideoListQuery): string {
   const entries = Object.entries(params).filter(([_, v]) => v !== undefined)
@@ -12,6 +13,7 @@ export function useFeedVideos(params: VideoListQuery, options?: { enabled?: bool
   return useQuery({
     queryKey: queryKeys.videos.list(params),
     queryFn: () => api.get<VideoListResponse>(`/videos?${buildSearchParams(params)}`),
+    staleTime: QUERY_STALE_TIMES.feed,
     enabled: options?.enabled,
   })
 }

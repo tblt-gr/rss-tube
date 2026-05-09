@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import type {
   GlobalFilter,
   CreateGlobalFilterDto,
@@ -11,6 +12,7 @@ export function useGlobalFilters() {
   return useQuery({
     queryKey: queryKeys.globalFilters.all,
     queryFn: () => api.get<GlobalFilter[]>('/global-filters'),
+    staleTime: QUERY_STALE_TIMES.filters,
   })
 }
 

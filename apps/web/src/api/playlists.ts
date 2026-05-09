@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   Playlist,
@@ -11,11 +12,40 @@ import type {
 } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
+
+function playlistDetailQueryOptions(slug: string, params?: PlaylistDetailQuery) {
+  return {
+    queryKey: queryKeys.playlists.detail(slug, params),
+    queryFn: () =>
+      api.get<PlaylistWithVideos>(`/playlists/${slug}${buildPlaylistSearchParams(params)}`),
+    staleTime: QUERY_STALE_TIMES.stableResource,
+  }
+}
+
+function invalidatePlaylistList(queryClient: ReturnType<typeof useQueryClient>) {
+  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.list() })
+}
+
+function invalidatePlaylistDetails(
+  queryClient: ReturnType<typeof useQueryClient>,
+  playlistSlug: string,
+) {
+  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.detailPrefix(playlistSlug) })
+}
+
+function invalidatePlaylistMembership(
+  queryClient: ReturnType<typeof useQueryClient>,
+  videoId: number,
+) {
+  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.containingVideo(videoId) })
+}
 
 export function usePlaylists() {
   return useQuery({
     queryKey: queryKeys.playlists.list(),
     queryFn: () => api.get<Playlist[]>('/playlists'),
+    staleTime: QUERY_STALE_TIMES.stableResource,
   })
 }
 
@@ -28,11 +58,17 @@ function buildPlaylistSearchParams(params?: PlaylistDetailQuery): string {
 
 export function usePlaylist(slug: string | null, params?: PlaylistDetailQuery) {
   return useQuery({
-    queryKey: queryKeys.playlists.detail(slug!, params),
-    queryFn: () =>
-      api.get<PlaylistWithVideos>(`/playlists/${slug}${buildPlaylistSearchParams(params)}`),
+    ...playlistDetailQueryOptions(slug!, params),
     enabled: slug !== null,
   })
+}
+
+export function usePrefetchPlaylist() {
+  const queryClient = useQueryClient()
+  return useCallback(
+    (slug: string) => queryClient.prefetchQuery(playlistDetailQueryOptions(slug)),
+    [queryClient],
+  )
 }
 
 export function useCreatePlaylist() {
@@ -40,7 +76,7 @@ export function useCreatePlaylist() {
   return useMutation({
     mutationFn: (dto: CreatePlaylistDto) => api.post<Playlist>('/playlists', dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+      invalidatePlaylistList(queryClient)
     },
   })
 }
@@ -50,9 +86,10 @@ export function useUpdatePlaylist() {
   return useMutation({
     mutationFn: ({ slug, ...dto }: UpdatePlaylistDto & { slug: string }) =>
       api.patch<Playlist>(`/playlists/${slug}`, dto),
-    onSuccess: (_data, { slug: oldSlug }) => {
-      queryClient.removeQueries({ queryKey: queryKeys.playlists.detail(oldSlug) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (playlist, { slug: oldSlug }) => {
+      invalidatePlaylistList(queryClient)
+      queryClient.removeQueries({ queryKey: queryKeys.playlists.detailPrefix(oldSlug) })
+      invalidatePlaylistDetails(queryClient, playlist.slug)
     },
   })
 }
@@ -61,8 +98,9 @@ export function useDeletePlaylist() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (slug: string) => api.delete<void>(`/playlists/${slug}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (_data, slug) => {
+      invalidatePlaylistList(queryClient)
+      queryClient.removeQueries({ queryKey: queryKeys.playlists.detailPrefix(slug) })
     },
   })
 }
@@ -72,8 +110,10 @@ export function useAddVideoToPlaylist() {
   return useMutation({
     mutationFn: ({ playlistSlug, videoId }: { playlistSlug: string; videoId: number }) =>
       api.post<PlaylistVideoResponse>(`/playlists/${playlistSlug}/videos`, { videoId }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (_data, { playlistSlug, videoId }) => {
+      invalidatePlaylistList(queryClient)
+      invalidatePlaylistDetails(queryClient, playlistSlug)
+      invalidatePlaylistMembership(queryClient, videoId)
     },
   })
 }
@@ -99,8 +139,10 @@ export function useRemoveVideoFromPlaylist() {
         queryClient.setQueryData(context.queryKey, context.previous)
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (_data, { playlistSlug, videoId }) => {
+      invalidatePlaylistList(queryClient)
+      invalidatePlaylistDetails(queryClient, playlistSlug)
+      invalidatePlaylistMembership(queryClient, videoId)
     },
   })
 }
@@ -109,6 +151,7 @@ export function usePlaylistsContainingVideo(videoId: number) {
   return useQuery({
     queryKey: queryKeys.playlists.containingVideo(videoId),
     queryFn: () => api.get<string[]>(`/playlists/containing-video/${videoId}`),
+    staleTime: QUERY_STALE_TIMES.stableResource,
     enabled: videoId > 0,
   })
 }
@@ -118,8 +161,10 @@ export function useAddExternalVideoToPlaylist() {
   return useMutation({
     mutationFn: ({ playlistSlug, youtubeUrl }: { playlistSlug: string; youtubeUrl: string }) =>
       api.post<PlaylistVideoResponse>(`/playlists/${playlistSlug}/videos/external`, { youtubeUrl }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (response, { playlistSlug }) => {
+      invalidatePlaylistList(queryClient)
+      invalidatePlaylistDetails(queryClient, playlistSlug)
+      invalidatePlaylistMembership(queryClient, response.video.id)
     },
   })
 }
@@ -136,8 +181,8 @@ export function useMoveVideoInPlaylist() {
       videoId: number
       direction: MoveVideoInPlaylistDto['direction']
     }) => api.patch(`/playlists/${playlistSlug}/videos/${videoId}/position`, { direction }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (_data, { playlistSlug }) => {
+      invalidatePlaylistDetails(queryClient, playlistSlug)
     },
   })
 }
@@ -147,8 +192,9 @@ export function useSetPlaylistThumbnail() {
   return useMutation({
     mutationFn: ({ playlistSlug, videoId }: { playlistSlug: string; videoId: number }) =>
       api.patch(`/playlists/${playlistSlug}/thumbnail`, { videoId }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (_data, { playlistSlug }) => {
+      invalidatePlaylistList(queryClient)
+      invalidatePlaylistDetails(queryClient, playlistSlug)
     },
   })
 }
@@ -163,8 +209,8 @@ export function useReorderPlaylistVideos() {
       playlistSlug: string
       videoIds: ReorderPlaylistDto['videoIds']
     }) => api.patch(`/playlists/${playlistSlug}/videos/reorder`, { videoIds }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    onSuccess: (_data, { playlistSlug }) => {
+      invalidatePlaylistDetails(queryClient, playlistSlug)
     },
   })
 }
@@ -174,6 +220,9 @@ export function useResetPlaylistThumbnail() {
   return useMutation({
     mutationFn: ({ playlistSlug }: { playlistSlug: string }) =>
       api.delete(`/playlists/${playlistSlug}/thumbnail`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all }),
+    onSuccess: (_data, { playlistSlug }) => {
+      invalidatePlaylistList(queryClient)
+      invalidatePlaylistDetails(queryClient, playlistSlug)
+    },
   })
 }

@@ -2,22 +2,32 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { VideoListResponse, VideoSuggestionsResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
-
-const SUGGESTIONS_STALE_TIME = 5 * 60 * 1000
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 
 export function useVideoSuggestions(videoId: number) {
   return useQuery({
     queryKey: queryKeys.videos.suggestions(videoId),
     queryFn: () => api.get<VideoSuggestionsResponse>(`/videos/${videoId}/suggestions`),
-    staleTime: SUGGESTIONS_STALE_TIME,
+    staleTime: QUERY_STALE_TIMES.videoMetadata,
   })
 }
 
 export function useUpdateVideoPosition() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ videoId, position, duration }: { videoId: number; position: number; duration?: number }) =>
-      api.patch<void>(`/videos/${videoId}/position`, { position, ...(duration !== undefined ? { duration } : {}) }),
+    mutationFn: ({
+      videoId,
+      position,
+      duration,
+    }: {
+      videoId: number
+      position: number
+      duration?: number
+    }) =>
+      api.patch<void>(`/videos/${videoId}/position`, {
+        position,
+        ...(duration !== undefined ? { duration } : {}),
+      }),
     onSuccess: (_data, { videoId, position, duration }) => {
       queryClient.setQueriesData<VideoListResponse>({ queryKey: queryKeys.videos.all }, (old) => {
         if (!old) return old
@@ -40,7 +50,11 @@ export function useUpdateVideoPosition() {
   })
 }
 
-function patchLikedInCache(queryClient: ReturnType<typeof useQueryClient>, videoId: number, isLiked: boolean) {
+function patchLikedInCache(
+  queryClient: ReturnType<typeof useQueryClient>,
+  videoId: number,
+  isLiked: boolean,
+) {
   queryClient.setQueriesData<VideoListResponse>({ queryKey: queryKeys.videos.all }, (old) => {
     if (!old) return old
     return { ...old, videos: old.videos.map((v) => (v.id === videoId ? { ...v, isLiked } : v)) }
@@ -53,7 +67,9 @@ export function useLikeVideo() {
     mutationFn: (videoId: number) => api.post<void>(`/videos/${videoId}/like`, {}),
     onMutate: async (videoId) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.videos.all })
-      const previous = queryClient.getQueriesData<VideoListResponse>({ queryKey: queryKeys.videos.all })
+      const previous = queryClient.getQueriesData<VideoListResponse>({
+        queryKey: queryKeys.videos.all,
+      })
       patchLikedInCache(queryClient, videoId, true)
       return { previous }
     },
@@ -72,7 +88,9 @@ export function useUnlikeVideo() {
     mutationFn: (videoId: number) => api.delete<void>(`/videos/${videoId}/like`),
     onMutate: async (videoId) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.videos.all })
-      const previous = queryClient.getQueriesData<VideoListResponse>({ queryKey: queryKeys.videos.all })
+      const previous = queryClient.getQueriesData<VideoListResponse>({
+        queryKey: queryKeys.videos.all,
+      })
       patchLikedInCache(queryClient, videoId, false)
       return { previous }
     },

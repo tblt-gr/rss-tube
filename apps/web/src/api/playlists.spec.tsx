@@ -3,14 +3,19 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/lib/query-keys'
-import { useRemoveVideoFromPlaylist } from './playlists'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
+import { useAddVideoToPlaylist, usePlaylists, useRemoveVideoFromPlaylist } from './playlists'
 
 const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
   delete: vi.fn(),
 }))
 
 vi.mock('@/lib/api', () => ({
   api: {
+    get: mocks.get,
+    post: mocks.post,
     delete: mocks.delete,
   },
 }))
@@ -23,6 +28,8 @@ function createWrapper(queryClient: QueryClient) {
 
 describe('useRemoveVideoFromPlaylist', () => {
   beforeEach(() => {
+    mocks.get.mockReset()
+    mocks.post.mockReset()
     mocks.delete.mockReset()
   })
 
@@ -63,5 +70,60 @@ describe('useRemoveVideoFromPlaylist', () => {
       videoCount: 1,
       videos: [{ videoId: 20 }],
     })
+  })
+})
+
+describe('playlist query cache policy', () => {
+  beforeEach(() => {
+    mocks.get.mockReset()
+    mocks.post.mockReset()
+    mocks.delete.mockReset()
+  })
+
+  it('keeps playlist list data fresh longer than the feed default', async () => {
+    mocks.get.mockResolvedValue([])
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    renderHook(() => usePlaylists(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/playlists'))
+
+    expect(
+      queryClient.getQueryCache().find({ queryKey: queryKeys.playlists.list() })?.options.staleTime,
+    ).toBe(QUERY_STALE_TIMES.stableResource)
+  })
+
+  it('invalidates only playlist list, changed detail, and video membership after adding a video', async () => {
+    mocks.post.mockResolvedValue({
+      playlistItem: { videoId: 10 },
+      video: { id: 10 },
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
+
+    const { result } = renderHook(() => useAddVideoToPlaylist(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    result.current.mutate({ playlistSlug: 'test-playlist', videoId: 10 })
+
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/playlists/test-playlist/videos', { videoId: 10 }),
+    )
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.playlists.list() })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.detailPrefix('test-playlist'),
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.containingVideo(10),
+    })
+    expect(invalidateQueries).not.toHaveBeenCalledWith({ queryKey: queryKeys.playlists.all })
   })
 })
