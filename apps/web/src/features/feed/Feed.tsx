@@ -17,6 +17,7 @@ import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
 import { ApiError } from '@/lib/api'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -34,6 +35,7 @@ interface FeedProps {
 
 export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
+  useSetSearchPlaceholder(t('subscriptions.searchPlaceholder'))
   const [page, setPage] = useState(1)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
