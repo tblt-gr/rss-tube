@@ -41,6 +41,10 @@ function invalidatePlaylistMembership(
   return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.containingVideo(videoId) })
 }
 
+function invalidateAllPlaylistMemberships(queryClient: ReturnType<typeof useQueryClient>) {
+  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.containingVideoAll() })
+}
+
 export function usePlaylists() {
   return useQuery({
     queryKey: queryKeys.playlists.list(),
@@ -90,6 +94,7 @@ export function useUpdatePlaylist() {
       invalidatePlaylistList(queryClient)
       queryClient.removeQueries({ queryKey: queryKeys.playlists.detailPrefix(oldSlug) })
       invalidatePlaylistDetails(queryClient, playlist.slug)
+      invalidateAllPlaylistMemberships(queryClient)
     },
   })
 }
@@ -101,6 +106,7 @@ export function useDeletePlaylist() {
     onSuccess: (_data, slug) => {
       invalidatePlaylistList(queryClient)
       queryClient.removeQueries({ queryKey: queryKeys.playlists.detailPrefix(slug) })
+      invalidateAllPlaylistMemberships(queryClient)
     },
   })
 }

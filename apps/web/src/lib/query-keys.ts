@@ -8,6 +8,7 @@ export const queryKeys = {
     all: ['channels'] as const,
     list: () => ['channels', 'list'] as const,
     detail: (id: number) => ['channels', id] as const,
+    byYoutubeIdAll: () => ['channels', 'by-youtube-id'] as const,
     byYoutubeId: (youtubeId: string) => ['channels', 'by-youtube-id', youtubeId] as const,
     filters: (channelId: number) => ['channels', channelId, 'filters'] as const,
   },
@@ -22,6 +23,7 @@ export const queryKeys = {
     detail: (slug: string, params?: Record<string, unknown>) =>
       (params === undefined ? ['playlists', slug] : ['playlists', slug, params]) as const,
     items: (slug: string) => ['playlists', slug, 'items'] as const,
+    containingVideoAll: () => ['playlists', 'containing-video'] as const,
     containingVideo: (videoId: number) => ['playlists', 'containing-video', videoId] as const,
   },
   settings: {

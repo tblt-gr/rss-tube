@@ -49,6 +49,7 @@ export function useUpdateChannel() {
     onSuccess: (channel, { id }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.detail(id) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
       if (channel.youtubeChannelId !== null) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.channels.byYoutubeId(channel.youtubeChannelId),
@@ -66,6 +67,7 @@ export function useDeleteChannel() {
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
       queryClient.removeQueries({ queryKey: queryKeys.channels.detail(id) })
+      queryClient.removeQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     },
   })
