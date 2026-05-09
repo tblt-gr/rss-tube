@@ -29,6 +29,7 @@ import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlay
 import { useClickOutside } from '@/hooks/use-click-outside'
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import styles from './PlaylistView.module.css'
 
 type SortOrder = 'position' | 'dateAddedNewest' | 'dateAddedOldest' | 'publishedNewest' | 'publishedOldest'
@@ -85,6 +86,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const isLikes = playlist?.type === 'LIKES'
   const isProtected = isWatchLater || isLikes
   const displayName = playlist ? getPlaylistDisplayName(playlist, t) : ''
+  useSetSearchPlaceholder(displayName ? t('playlistView.searchPlaceholder', { name: displayName }) : undefined)
 
   const canDrag = sortOrder === 'position' && !debouncedPlaylistSearch.trim()
 
