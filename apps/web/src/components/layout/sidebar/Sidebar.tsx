@@ -124,6 +124,7 @@ export function Sidebar({
       aria-label={t('sidebar.navAriaLabel')}
     >
       <button
+        type="button"
         className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
         onClick={() => navigateMiniPlayer('/')}
       >
@@ -134,6 +135,7 @@ export function Sidebar({
       </button>
 
       <button
+        type="button"
         className={`${styles.listItem}${isSubscriptions ? ` ${styles.listItemActive}` : ''}`}
         onClick={() => navigateMiniPlayer('/subscriptions')}
       >
@@ -144,6 +146,7 @@ export function Sidebar({
       </button>
 
       <button
+        type="button"
         className={`${styles.listItem}${isMarkers ? ` ${styles.listItemActive}` : ''}`}
         onClick={() => navigateMiniPlayer('/markers')}
       >
@@ -173,6 +176,7 @@ export function Sidebar({
             return (
               <button
                 key={playlist.slug}
+                type="button"
                 className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
                 onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
               >
@@ -185,7 +189,7 @@ export function Sidebar({
           })}
       </div>
       {hasMorePlaylists && (
-        <button className={styles.listItem} onClick={() => setShowAllPlaylists((prev) => !prev)}>
+        <button type="button" className={styles.listItem} onClick={() => setShowAllPlaylists((prev) => !prev)}>
           <span className={styles.iconLeft}>
             <Icon name={showAllPlaylists ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
@@ -195,6 +199,7 @@ export function Sidebar({
         </button>
       )}
       <button
+        type="button"
         className={styles.listItem}
         onClick={() => {
           onAddPlaylist()
@@ -229,6 +234,7 @@ export function Sidebar({
             return (
               <button
                 key={channel.id}
+                type="button"
                 className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
                 onClick={() => {
                   if (channel.youtubeChannelId != null)
@@ -242,7 +248,7 @@ export function Sidebar({
           })}
       </div>
       {hasMoreChannels && (
-        <button className={styles.listItem} onClick={() => setShowAllChannels((prev) => !prev)}>
+        <button type="button" className={styles.listItem} onClick={() => setShowAllChannels((prev) => !prev)}>
           <span className={styles.iconLeft}>
             <Icon name={showAllChannels ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
@@ -252,6 +258,7 @@ export function Sidebar({
         </button>
       )}
       <button
+        type="button"
         className={styles.listItem}
         onClick={() => {
           onAddChannel()
