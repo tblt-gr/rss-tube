@@ -13,5 +13,5 @@ export const useSearchStore = create<SearchStore>((set) => ({
   setSearchQuery: (q) => set({ searchQuery: q }),
   searchPlaceholder: null,
   setSearchPlaceholder: (p) => set({ searchPlaceholder: p }),
-  reset: () => set({ searchQuery: '', searchPlaceholder: null }),
+  reset: () => set({ searchQuery: '' }),
 }))

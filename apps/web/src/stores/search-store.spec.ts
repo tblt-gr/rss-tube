@@ -30,7 +30,7 @@ describe('useSearchStore', () => {
     expect(useSearchStore.getState().searchPlaceholder).toBeNull()
   })
 
-  it('reset clears both searchQuery and searchPlaceholder', () => {
+  it('reset clears searchQuery and preserves searchPlaceholder', () => {
     act(() => {
       useSearchStore.getState().setSearchQuery('hello')
       useSearchStore.getState().setSearchPlaceholder('Rechercher dans le feed')
@@ -39,6 +39,6 @@ describe('useSearchStore', () => {
       useSearchStore.getState().reset()
     })
     expect(useSearchStore.getState().searchQuery).toBe('')
-    expect(useSearchStore.getState().searchPlaceholder).toBeNull()
+    expect(useSearchStore.getState().searchPlaceholder).toBe('Rechercher dans le feed')
   })
 })
