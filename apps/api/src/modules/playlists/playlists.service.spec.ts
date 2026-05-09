@@ -718,25 +718,18 @@ describe('PlaylistsService', () => {
       channelAvatarUrl: null,
     }
 
-    it('should create muted placeholder channel when video not in DB', async () => {
+    it('should not create a channel when video is external and channel unknown', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
       prisma.channel.findUnique.mockResolvedValue(null)
-      prisma.channel.create.mockResolvedValue({
-        id: 7,
-        name: 'Test Author',
-        youtubeId: 'UCtest123',
-        avatarUrl: null,
-        muted: true,
-      })
       prisma.video.create.mockResolvedValue(
         makeVideo({
           youtubeId,
           isHidden: true,
-          channelId: 7,
+          channelId: null,
           channelName: 'Test Author',
-          channel: { name: 'Test Author', youtubeId: 'UCtest123', avatarUrl: null },
+          channel: null,
         }),
       )
       prisma.playlistItem.findUnique.mockResolvedValue(null)
@@ -752,25 +745,17 @@ describe('PlaylistsService', () => {
       const result = await service.addExternalVideo('my-playlist', youtubeUrl)
 
       expect(prisma.channel.findUnique).toHaveBeenCalledWith({ where: { youtubeId: 'UCtest123' } })
-      expect(prisma.channel.create).toHaveBeenCalledWith({
-        data: {
-          name: 'Test Author',
-          youtubeId: 'UCtest123',
-          avatarUrl: null,
-          muted: true,
-        },
-      })
+      expect(prisma.channel.create).not.toHaveBeenCalled()
       expect(prisma.video.create).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             youtubeId,
-            channelId: 7,
+            channelId: null,
             channelName: 'Test Author',
             isHidden: true,
           }),
         }),
       )
-      expect(result.video.channelYoutubeId).toBe('UCtest123')
       expect(result.playlistItem.position).toBe(0)
     })
 

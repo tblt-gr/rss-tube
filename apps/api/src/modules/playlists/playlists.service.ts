@@ -412,7 +412,7 @@ export class PlaylistsService implements OnModuleInit {
 
     if (!video) {
       const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
-      const channelId = await this.findOrCreateExternalChannel({
+      const channelId = await this.findExistingChannel({
         name: metadata.authorName,
         youtubeId: metadata.channelYoutubeId,
         avatarUrl: metadata.channelAvatarUrl,
@@ -423,6 +423,7 @@ export class PlaylistsService implements OnModuleInit {
           youtubeId,
           channelId,
           channelName: metadata.authorName,
+          channelYoutubeId: metadata.channelYoutubeId || null,
           channelAvatarUrl: metadata.channelAvatarUrl,
           title: metadata.title,
           description: metadata.description,
@@ -475,7 +476,7 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  private async findOrCreateExternalChannel(metadata: {
+  private async findExistingChannel(metadata: {
     name: string
     youtubeId: string
     avatarUrl: string | null
@@ -490,16 +491,7 @@ export class PlaylistsService implements OnModuleInit {
       return existingChannel.id
     }
 
-    const channel = await this.prisma.channel.create({
-      data: {
-        name: metadata.name,
-        youtubeId,
-        avatarUrl: metadata.avatarUrl,
-        muted: true,
-      },
-    })
-
-    return channel.id
+    return null
   }
 
   private extractVideoId(input: string): string | null {
@@ -559,6 +551,7 @@ export class PlaylistsService implements OnModuleInit {
           youtubeId: string
           channelId: number | null
           channelName: string
+          channelYoutubeId: string | null
           channelAvatarUrl: string | null
           title: string
           description: string | null
