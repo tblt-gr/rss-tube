@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { EditChannelDialog } from './dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './ChannelsTab.module.css'
 
 export function ChannelsTab() {
@@ -60,19 +61,7 @@ export function ChannelsTab() {
       <ul className={styles.list} role="list">
         {channels.map((channel) => (
           <li key={channel.id} className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}>
-            <span className={styles.avatar} aria-hidden>
-              {channel.avatarUrl?.startsWith('https://') ? (
-                <img
-                  src={channel.avatarUrl}
-                  alt={channel.name}
-                  className={styles.avatarImg}
-                />
-              ) : (
-                <span className={styles.avatarInitial}>
-                  {channel.name.charAt(0).toUpperCase()}
-                </span>
-              )}
-            </span>
+            <ChannelAvatar name={channel.name} avatarUrl={channel.avatarUrl} className={styles.avatar} />
             <span className={styles.name}>
               {channel.name}
             </span>

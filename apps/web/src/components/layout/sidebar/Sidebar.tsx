@@ -12,6 +12,7 @@ import { SidebarSkeleton } from '../../skeleton/sidebar/SidebarSkeleton'
 import { Icon, type IconName } from '../../ui/icon/Icon'
 import type { PlaylistType } from '@shared/schemas/playlist.schema.js'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './Sidebar.module.css'
 
 const PLAYLIST_ICON_MAP: Record<PlaylistType, IconName> = {
@@ -116,10 +117,6 @@ export function Sidebar({
   const isHome = location.pathname === '/'
   const isSubscriptions = location.pathname === '/subscriptions'
   const isMarkers = location.pathname === '/markers'
-
-  function getInitial(name: string) {
-    return name.charAt(0).toUpperCase()
-  }
 
   return (
     <nav
@@ -238,15 +235,7 @@ export function Sidebar({
                     navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
                 }}
               >
-                {channel.avatarUrl?.startsWith('https://') ? (
-                  <img
-                    src={channel.avatarUrl}
-                    alt={channel.name}
-                    className={styles.channelAvatarImg}
-                  />
-                ) : (
-                  <span className={styles.channelAvatar}>{getInitial(channel.name)}</span>
-                )}
+                <ChannelAvatar name={channel.name} avatarUrl={channel.avatarUrl} className={styles.channelAvatar} />
                 <span className={styles.itemName}>{channel.name}</span>
               </button>
             )
