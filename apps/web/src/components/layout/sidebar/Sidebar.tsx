@@ -76,6 +76,15 @@ export function Sidebar({
   )
 
   useEffect(() => {
+    if (!isOverlay || !onClose) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [isOverlay, onClose])
+
+  useEffect(() => {
     if (!channelsError) return
     push(t('sidebar.channelsLoadError'), 'error')
   }, [channelsError, push, t])
