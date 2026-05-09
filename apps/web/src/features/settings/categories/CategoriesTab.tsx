@@ -140,7 +140,7 @@ export function CategoriesTab() {
         <p className={styles.emptyState}>{t('categoriesTab.emptyState')}</p>
       ) : (
         <ul className={styles.list} role="list">
-          {sorted.map((category) => (
+          {sorted.map((category, index) => (
             <li
               key={category.id}
               draggable
@@ -173,7 +173,7 @@ export function CategoriesTab() {
                   type="button"
                   className={styles.actionButton}
                   onClick={() => handleMove(category.id, -1)}
-                  disabled={sorted.indexOf(category) === 0}
+                  disabled={index === 0}
                   aria-label={t('categoriesTab.moveUpButton', { name: category.name })}
                 >
                   <Icon name="chevron-up" aria-hidden />
@@ -182,7 +182,7 @@ export function CategoriesTab() {
                   type="button"
                   className={styles.actionButton}
                   onClick={() => handleMove(category.id, 1)}
-                  disabled={sorted.indexOf(category) === sorted.length - 1}
+                  disabled={index === sorted.length - 1}
                   aria-label={t('categoriesTab.moveDownButton', { name: category.name })}
                 >
                   <Icon name="chevron-down" aria-hidden />
