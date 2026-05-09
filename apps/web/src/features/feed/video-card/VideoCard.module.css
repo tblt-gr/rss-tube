@@ -117,3 +117,20 @@
   color: inherit;
   border-radius: 2px;
 }
+
+.progressBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent-red);
+  transition: width 0.3s ease;
+}

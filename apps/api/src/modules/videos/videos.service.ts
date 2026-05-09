@@ -226,7 +226,34 @@ export class VideosService {
   }
 
   async updatePosition(id: number, dto: SavePositionDto): Promise<void> {
-    await this.prisma.video.updateMany({ where: { id }, data: { savedPosition: dto.position } })
+    const isWatched = dto.duration != null && dto.position >= dto.duration - 10
+
+    const existing = await this.prisma.video.findUnique({ where: { id }, select: { watchedAt: true } })
+    const existingWatchedAt = existing?.watchedAt ?? null
+
+    await this.prisma.videoProgress.upsert({
+      where: { videoId: id },
+      create: {
+        videoId: id,
+        position: dto.position,
+        duration: dto.duration,
+        watchedAt: isWatched ? new Date() : null,
+      },
+      update: {
+        position: dto.position,
+        ...(dto.duration ? { duration: dto.duration } : {}),
+        ...(isWatched ? { watchedAt: new Date() } : {}),
+      },
+    })
+
+    await this.prisma.video.update({
+      where: { id },
+      data: {
+        savedPosition: dto.position,
+        ...(dto.duration ? { duration: dto.duration } : {}),
+        ...(isWatched ? { watchedAt: existingWatchedAt ?? new Date() } : {}),
+      },
+    })
   }
 
   async likeVideo(id: number): Promise<void> {

@@ -15,8 +15,8 @@ export function useVideoSuggestions(videoId: number) {
 
 export function useUpdateVideoPosition() {
   return useMutation({
-    mutationFn: ({ videoId, position }: { videoId: number; position: number }) =>
-      api.patch<void>(`/videos/${videoId}/position`, { position }),
+    mutationFn: ({ videoId, position, duration }: { videoId: number; position: number; duration?: number }) =>
+      api.patch<void>(`/videos/${videoId}/position`, { position, ...(duration !== undefined ? { duration } : {}) }),
     onError: (err) => {
       if (import.meta.env.DEV) console.warn('[useUpdateVideoPosition] failed:', err)
     },

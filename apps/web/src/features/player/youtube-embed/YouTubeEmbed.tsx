@@ -21,6 +21,7 @@ interface YouTubeEmbedProps {
     togglePlayPause: () => void
     seekTo: (seconds: number) => void
     getCurrentTime: () => number
+    getDuration: () => number
   }) => void
   onMaxRetriesReached?: () => void
 }
@@ -92,6 +93,7 @@ export function YouTubeEmbed({
               playerRef.current?.seekTo(seconds, true)
             },
             getCurrentTime: () => playerRef.current?.getCurrentTime() ?? 0,
+            getDuration: () => playerRef.current?.getDuration() ?? 0,
           })
         },
         onStateChange: (e: YT.OnStateChangeEvent) => {

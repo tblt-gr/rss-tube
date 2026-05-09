@@ -14,6 +14,7 @@ export type PlayerState = (typeof PLAYER_STATE)[keyof typeof PLAYER_STATE]
 let _togglePlayback: (() => void) | null = null
 let _seekTo: ((seconds: number) => void) | null = null
 let _getCurrentTime: (() => number) | null = null
+let _getDuration: (() => number) | null = null
 
 interface PlayerStore {
   currentVideo: Video | null
@@ -43,6 +44,8 @@ interface PlayerStore {
   setSeekTo: (fn: ((seconds: number) => void) | null) => void
   getCurrentTime: () => number
   setGetCurrentTime: (fn: (() => number) | null) => void
+  getDuration: () => number
+  setGetDuration: (fn: (() => number) | null) => void
 }
 
 export const usePlayerStore = create<PlayerStore>()(
@@ -158,6 +161,7 @@ export const usePlayerStore = create<PlayerStore>()(
         _seekTo = null
         _togglePlayback = null
         _getCurrentTime = null
+        _getDuration = null
         set({ currentVideo: null, playerState: PLAYER_STATE.HIDDEN, queue: [], currentPosition: 0 })
       },
 
@@ -189,6 +193,10 @@ export const usePlayerStore = create<PlayerStore>()(
         _getCurrentTime = fn
       },
       getCurrentTime: () => _getCurrentTime?.() ?? 0,
+      setGetDuration: (fn) => {
+        _getDuration = fn
+      },
+      getDuration: () => _getDuration?.() ?? 0,
     }),
     {
       name: 'player-store',

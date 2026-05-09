@@ -46,6 +46,7 @@ export function Player() {
     setTogglePlayback,
     setSeekTo,
     setGetCurrentTime,
+    setGetDuration,
   } = usePlayerStore(
     useShallow((s) => ({
       currentVideo: s.currentVideo,
@@ -64,6 +65,7 @@ export function Player() {
       setTogglePlayback: s.setTogglePlayback,
       setSeekTo: s.setSeekTo,
       setGetCurrentTime: s.setGetCurrentTime,
+      setGetDuration: s.setGetDuration,
     })),
   )
 
@@ -88,6 +90,7 @@ export function Player() {
       setTogglePlayback(null)
       setSeekTo(null)
       setGetCurrentTime(null)
+      setGetDuration(null)
     }
   }, [])
 
@@ -103,7 +106,7 @@ export function Player() {
         const savedPos = currentVideo?.savedPosition ?? 0
         if (savedPos > 0) {
           if (currentVideo?.duration != null && savedPos >= currentVideo.duration) {
-            updateVideoPosition({ videoId: currentVideo.id, position: 0 })
+            updateVideoPosition({ videoId: currentVideo.id, position: 0, duration: currentVideo.duration ?? undefined })
             savePosition(0)
             playNext()
           } else {
@@ -120,8 +123,10 @@ export function Player() {
     const interval = setInterval(() => {
       const pos = usePlayerStore.getState().getCurrentTime()
       if (pos > 0) {
+        const rawDuration = usePlayerStore.getState().getDuration()
+        const duration = rawDuration > 0 ? Math.floor(rawDuration) : (currentVideo.duration ?? undefined)
         savePosition(Math.floor(pos))
-        updateVideoPosition({ videoId: currentVideo.id, position: Math.floor(pos) })
+        updateVideoPosition({ videoId: currentVideo.id, position: Math.floor(pos), duration })
       }
     }, 5000)
     return () => clearInterval(interval)
@@ -335,10 +340,11 @@ export function Player() {
               playbackRate={playbackRate}
               onEnd={playNext}
               onStateChange={handleStateChange}
-              onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime }) => {
+              onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
                 setTogglePlayback(togglePlayPause)
                 setSeekTo(seekTo)
                 setGetCurrentTime(getCurrentTime)
+                setGetDuration(getDuration)
               }}
               onMaxRetriesReached={() => {
                 if (currentPosition < queue.length - 1) playNext()

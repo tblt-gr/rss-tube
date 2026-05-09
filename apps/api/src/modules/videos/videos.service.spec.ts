@@ -9,6 +9,10 @@ function createMockPrisma() {
       findMany: vi.fn(),
       count: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
+    },
+    videoProgress: {
+      upsert: vi.fn(),
     },
     playlist: {
       findUnique: vi.fn(),
@@ -135,6 +139,102 @@ describe('VideosService', () => {
 
       expect(result.videos[0].isLiked).toBe(false)
       expect(prisma.playlistItem.findMany).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('updatePosition', () => {
+    it('should upsert VideoProgress with position', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
+      prisma.videoProgress.upsert.mockResolvedValue({})
+      prisma.video.update.mockResolvedValue({})
+
+      await service.updatePosition(1, { position: 100 })
+
+      expect(prisma.videoProgress.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { videoId: 1 },
+          create: expect.objectContaining({ videoId: 1, position: 100 }),
+        }),
+      )
+    })
+
+    it('should update Video.savedPosition', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
+      prisma.videoProgress.upsert.mockResolvedValue({})
+      prisma.video.update.mockResolvedValue({})
+
+      await service.updatePosition(1, { position: 200, duration: 600 })
+
+      expect(prisma.video.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 1 },
+          data: expect.objectContaining({ savedPosition: 200 }),
+        }),
+      )
+    })
+
+    it('should write duration to Video when provided', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
+      prisma.videoProgress.upsert.mockResolvedValue({})
+      prisma.video.update.mockResolvedValue({})
+
+      await service.updatePosition(1, { position: 100, duration: 600 })
+
+      expect(prisma.video.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ duration: 600 }),
+        }),
+      )
+    })
+
+    it('should set watchedAt when position >= duration - 10', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
+      prisma.videoProgress.upsert.mockResolvedValue({})
+      prisma.video.update.mockResolvedValue({})
+
+      await service.updatePosition(1, { position: 595, duration: 600 })
+
+      expect(prisma.videoProgress.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: expect.objectContaining({ watchedAt: expect.any(Date) }),
+        }),
+      )
+      expect(prisma.video.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ watchedAt: expect.any(Date) }),
+        }),
+      )
+    })
+
+    it('should not set watchedAt when position < duration - 10', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
+      prisma.videoProgress.upsert.mockResolvedValue({})
+      prisma.video.update.mockResolvedValue({})
+
+      await service.updatePosition(1, { position: 100, duration: 600 })
+
+      expect(prisma.videoProgress.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: expect.objectContaining({ watchedAt: null }),
+        }),
+      )
+      const videoUpdateCall = prisma.video.update.mock.calls[0][0]
+      expect(videoUpdateCall.data.watchedAt).toBeUndefined()
+    })
+
+    it('should preserve existing watchedAt on Video when already watched', async () => {
+      const originalDate = new Date('2024-01-01')
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: originalDate }))
+      prisma.videoProgress.upsert.mockResolvedValue({})
+      prisma.video.update.mockResolvedValue({})
+
+      await service.updatePosition(1, { position: 595, duration: 600 })
+
+      expect(prisma.video.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ watchedAt: originalDate }),
+        }),
+      )
     })
   })
 
