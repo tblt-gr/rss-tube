@@ -7,6 +7,7 @@ import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -35,6 +36,7 @@ function formatPosition(seconds: number): string {
 
 export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { t } = useTranslation()
+  useSetSearchPlaceholder(t('markersPage.searchPlaceholder'))
   const { data: markers = [] } = useMarkersWithVideos()
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)

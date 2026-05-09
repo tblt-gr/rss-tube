@@ -49,11 +49,22 @@ vi.mock('@/stores/player-store', () => ({
 
 const mockDeleteMarker = vi.fn()
 const mockResetSearch = vi.fn()
+const mockSetSearchPlaceholder = vi.fn()
 let mockSearchQuery = ''
 
 vi.mock('@/stores/search-store', () => ({
-  useSearchStore: (selector: (s: { searchQuery: string; reset: typeof mockResetSearch }) => unknown) =>
-    selector({ searchQuery: mockSearchQuery, reset: mockResetSearch }),
+  useSearchStore: (
+    selector: (s: {
+      searchQuery: string
+      reset: typeof mockResetSearch
+      setSearchPlaceholder: typeof mockSetSearchPlaceholder
+    }) => unknown,
+  ) =>
+    selector({
+      searchQuery: mockSearchQuery,
+      reset: mockResetSearch,
+      setSearchPlaceholder: mockSetSearchPlaceholder,
+    }),
 }))
 
 vi.mock('@/api/markers', () => ({

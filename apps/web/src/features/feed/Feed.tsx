@@ -17,6 +17,7 @@ import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
 import { ApiError } from '@/lib/api'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -51,6 +52,12 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
   const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
+  const activeCategory =
+    activeCategoryId == null ? null : categories.find((category) => category.id === activeCategoryId)
+  const searchPlaceholder = activeCategory
+    ? t('subscriptions.categorySearchPlaceholder', { name: activeCategory.name })
+    : t('subscriptions.searchPlaceholder')
+  useSetSearchPlaceholder(searchPlaceholder)
 
   const { data, isLoading, error } = useFeedVideos({
     page,

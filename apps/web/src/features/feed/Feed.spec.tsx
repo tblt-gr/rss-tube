@@ -1,6 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { Category } from '@shared/schemas/category.schema'
 import { Feed } from './Feed'
+import { useSearchStore } from '@/stores/search-store'
 
 const mockPush = vi.fn()
 
@@ -23,8 +25,10 @@ vi.mock('@/api/settings', () => ({
   useSettings: () => ({ data: undefined }),
 }))
 
+let mockCategories: Category[] = []
+
 vi.mock('@/api/categories', () => ({
-  useCategories: () => ({ data: [] }),
+  useCategories: () => ({ data: mockCategories }),
 }))
 
 vi.mock('@/api/feed', () => ({
@@ -43,6 +47,8 @@ function renderFeed(props: { activeCategoryId?: number | null; onCategoryChange?
 describe('Feed — error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
+    mockCategories = []
+    useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
   })
 
   it('shows skeleton when loading', () => {
@@ -150,5 +156,48 @@ describe('Feed — error handling', () => {
     const { container } = renderFeed()
     const skeletonCards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
     expect(skeletonCards).toHaveLength(0)
+  })
+
+  it('sets feed search placeholder when all categories are selected', async () => {
+    mockUseFeedVideos.mockReturnValue({
+      data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useFeedVideos>)
+
+    renderFeed({ activeCategoryId: null })
+
+    await waitFor(() => {
+      expect(useSearchStore.getState().searchPlaceholder).toBe('subscriptions.searchPlaceholder')
+    })
+  })
+
+  it('sets category search placeholder when a category is selected', async () => {
+    mockCategories = [
+      {
+        id: 1,
+        name: 'Music',
+        position: 0,
+        muted: false,
+        channelCount: 1,
+        videoCount: 2,
+        createdAt: '2024-01-01T00:00:00.000Z',
+      },
+    ]
+    mockUseFeedVideos.mockReturnValue({
+      data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useFeedVideos>)
+
+    renderFeed({ activeCategoryId: 1 })
+
+    await waitFor(() => {
+      expect(useSearchStore.getState().searchPlaceholder).toBe(
+        'subscriptions.categorySearchPlaceholder',
+      )
+    })
   })
 })

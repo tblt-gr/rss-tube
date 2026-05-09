@@ -21,6 +21,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const setSearchQuery = useSearchStore((s) => s.setSearchQuery)
+  const searchPlaceholder = useSearchStore((s) => s.searchPlaceholder)
 
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
 
@@ -83,8 +84,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
             <SearchBar
               value={searchQuery}
               onChange={setSearchQuery}
-              placeholder={isMarkersPage ? t('markersPage.searchPlaceholder') : t('search.placeholder')}
-              ariaLabel={isMarkersPage ? t('markersPage.searchPlaceholder') : t('search.ariaLabel')}
+              placeholder={searchPlaceholder ?? t('search.placeholder')}
+              ariaLabel={searchPlaceholder ?? t('search.ariaLabel')}
               clearAriaLabel={t('search.clearAriaLabel')}
               submitAriaLabel={t('search.submitAriaLabel')}
               onSearch={isMarkersPage ? noop : undefined}
