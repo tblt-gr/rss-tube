@@ -106,7 +106,12 @@ export function Player() {
         const savedPos = currentVideo?.savedPosition ?? 0
         if (savedPos > 0) {
           if (currentVideo?.duration != null && savedPos >= currentVideo.duration) {
-            updateVideoPosition({ videoId: currentVideo.id, position: 0, duration: currentVideo.duration ?? undefined })
+            updateVideoPosition({
+              videoId: currentVideo.id,
+              position: 0,
+              duration:
+                currentVideo.duration != null && currentVideo.duration > 0 ? currentVideo.duration : undefined,
+            })
             savePosition(0)
             playNext()
           } else {
@@ -126,7 +131,8 @@ export function Player() {
       const pos = usePlayerStore.getState().getCurrentTime()
       if (pos > 0) {
         const rawDuration = usePlayerStore.getState().getDuration()
-        const duration = rawDuration > 0 ? Math.floor(rawDuration) : (video.duration ?? undefined)
+        const resolvedDuration = rawDuration > 0 ? Math.floor(rawDuration) : (video.duration ?? 0)
+        const duration = resolvedDuration > 0 ? resolvedDuration : undefined
         savePosition(Math.floor(pos))
         updateVideoPosition({ videoId: video.id, position: Math.floor(pos), duration })
       }

@@ -151,6 +151,27 @@ describe('VideosService', () => {
       expect(prisma.$transaction).not.toHaveBeenCalled()
     })
 
+    it('should throw NotFoundException on FK constraint error (P2003)', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
+      const fkError = Object.assign(new Error('FK constraint'), { code: 'P2003' })
+      Object.setPrototypeOf(fkError, (await import('@prisma/client')).Prisma.PrismaClientKnownRequestError.prototype)
+      prisma.$transaction.mockRejectedValue(fkError)
+
+      await expect(service.updatePosition(1, { position: 100 })).rejects.toThrow(NotFoundException)
+    })
+
+    it('should throw NotFoundException on record-not-found error (P2025)', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
+      const notFoundError = Object.assign(new Error('Record not found'), { code: 'P2025' })
+      Object.setPrototypeOf(
+        notFoundError,
+        (await import('@prisma/client')).Prisma.PrismaClientKnownRequestError.prototype,
+      )
+      prisma.$transaction.mockRejectedValue(notFoundError)
+
+      await expect(service.updatePosition(1, { position: 100 })).rejects.toThrow(NotFoundException)
+    })
+
     it('should upsert VideoProgress with position', async () => {
       prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
       prisma.videoProgress.upsert.mockResolvedValue({})
