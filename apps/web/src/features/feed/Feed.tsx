@@ -35,7 +35,6 @@ interface FeedProps {
 
 export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
-  useSetSearchPlaceholder(t('subscriptions.searchPlaceholder'))
   const [page, setPage] = useState(1)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
@@ -53,6 +52,12 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
   const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
+  const activeCategory =
+    activeCategoryId == null ? null : categories.find((category) => category.id === activeCategoryId)
+  const searchPlaceholder = activeCategory
+    ? t('subscriptions.categorySearchPlaceholder', { name: activeCategory.name })
+    : t('subscriptions.searchPlaceholder')
+  useSetSearchPlaceholder(searchPlaceholder)
 
   const { data, isLoading, error } = useFeedVideos({
     page,

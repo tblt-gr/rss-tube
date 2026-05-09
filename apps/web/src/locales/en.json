@@ -45,7 +45,8 @@
     }
   },
   "subscriptions": {
-    "searchPlaceholder": "Search in feed"
+    "searchPlaceholder": "Search in feed",
+    "categorySearchPlaceholder": "Search in {{name}}"
   },
   "home": {
     "latestVideos": "Latest videos",
