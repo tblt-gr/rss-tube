@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 const FOCUSABLE_SELECTORS =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), details, audio[controls], [tabindex]:not([tabindex="-1"])'
 
 export function useFocusTrap(active = true) {
   const containerRef = useRef<HTMLElement>(null)
