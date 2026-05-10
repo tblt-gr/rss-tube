@@ -18,6 +18,9 @@ function createMockPrisma() {
       update: vi.fn(),
       updateMany: vi.fn(),
     },
+    globalFilter: {
+      findMany: vi.fn(),
+    },
     $transaction: vi.fn(),
   }
 }
@@ -105,6 +108,7 @@ describe('ChannelsService', () => {
     settingsService = createMockSettings()
     youtubeMetadata = createMockYoutubeMetadata()
     youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl: null })
+    prisma.globalFilter.findMany.mockResolvedValue([])
     service = new ChannelsService(
       prisma as never,
       rss as never,
@@ -146,6 +150,65 @@ describe('ChannelsService', () => {
       expect(result.id).toBe(1)
       expect(result.name).toBe('Test Channel')
       expect(result.createdAt).toBe('2024-01-01T00:00:00.000Z')
+    })
+
+    it('should apply global filters when importing videos for a new subscription', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const sponsoredEntry = makeRssEntry({
+        youtubeId: 'sponsored1',
+        title: 'Sponsored video',
+      })
+      const cleanEntry = makeRssEntry({ youtubeId: 'cleanvideo1', title: 'Clean video' })
+      const channel = makeChannel()
+
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([sponsoredEntry, cleanEntry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({
+        feedPeriodDays: 30,
+        hideNoDescriptionGlobal: false,
+      })
+      prisma.globalFilter.findMany.mockResolvedValue([
+        { field: 'TITLE', expressions: ['sponsored'] },
+      ])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      await service.create(dto)
+
+      expect(prisma.video.createMany).toHaveBeenCalledWith({
+        data: [expect.objectContaining({ youtubeId: cleanEntry.youtubeId, channelId: channel.id })],
+        skipDuplicates: true,
+      })
+    })
+
+    it('should apply hideNoDescriptionGlobal when importing videos for a new subscription', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const withoutDescription = makeRssEntry({ youtubeId: 'emptydesc01', description: '' })
+      const withDescription = makeRssEntry({
+        youtubeId: 'withdesc001',
+        description: 'Useful details',
+      })
+      const channel = makeChannel()
+
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([withoutDescription, withDescription])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({
+        feedPeriodDays: 30,
+        hideNoDescriptionGlobal: true,
+      })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      await service.create(dto)
+
+      expect(prisma.video.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({ youtubeId: withDescription.youtubeId, channelId: channel.id }),
+        ],
+        skipDuplicates: true,
+      })
     })
 
     it('should resolve a YouTube handle URL before creating the channel', async () => {

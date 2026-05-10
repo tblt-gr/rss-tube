@@ -12,6 +12,7 @@ import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
 import { toRssUrl } from '../../lib/youtube-utils.js'
+import { applyGlobalFilters } from '../feed/filter-entries.js'
 
 @Injectable()
 export class ChannelsService {
@@ -69,7 +70,13 @@ export class ChannelsService {
     const periodDate = new Date()
     periodDate.setDate(periodDate.getDate() - settings.feedPeriodDays)
 
-    const filtered = entries.filter((e) => e.publishedAt >= periodDate)
+    const periodFiltered = entries.filter((e) => e.publishedAt >= periodDate)
+    const globalFilters = await this.prisma.globalFilter.findMany()
+    const filtered = applyGlobalFilters(
+      periodFiltered,
+      globalFilters as { field: 'TITLE' | 'DESCRIPTION'; expressions: string[] }[],
+      settings.hideNoDescriptionGlobal ?? false,
+    )
 
     if (filtered.length > 0) {
       const youtubeIds = filtered.map((e) => e.youtubeId)
