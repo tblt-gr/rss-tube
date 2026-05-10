@@ -129,6 +129,7 @@ export class ChannelsService {
     if (parsed.hostname === 'youtube.com' || parsed.hostname === 'www.youtube.com') {
       const handleMatch = parsed.pathname.match(/^\/@[\w.-]+\/?$/)
       if (handleMatch) {
+        parsed.hostname = 'www.youtube.com'
         const channelMeta = await this.youtubeMetadata.resolveChannelMeta(parsed.href)
         return channelMeta.channelId
       }

@@ -184,6 +184,33 @@ describe('ChannelsService', () => {
       })
     })
 
+    it('should normalize a non-www YouTube handle URL before resolving metadata', async () => {
+      const dto = { rssUrl: 'https://youtube.com/@RickAstleyYT' }
+      const entry = makeRssEntry()
+      const channel = makeChannel({ youtubeId: 'UCresolved123' })
+
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UCresolved123',
+        avatarUrl: null,
+      })
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([entry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      await service.create(dto)
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenNthCalledWith(
+        1,
+        'https://www.youtube.com/@RickAstleyYT',
+      )
+      expect(rss.fetchChannelVideos).toHaveBeenCalledWith(
+        'https://www.youtube.com/feeds/videos.xml?channel_id=UCresolved123',
+      )
+    })
+
     it('should throw BadRequestException when a YouTube handle URL cannot be resolved', async () => {
       const dto = { rssUrl: 'https://www.youtube.com/@missing-channel' }
 
