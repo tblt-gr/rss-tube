@@ -21,12 +21,13 @@ import { MarkersPage } from '@/features/markers/MarkersPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import '@/styles/global.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60,
+      staleTime: QUERY_STALE_TIMES.feed,
       retry: 1,
     },
   },

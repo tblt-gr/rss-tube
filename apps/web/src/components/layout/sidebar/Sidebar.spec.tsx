@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 
 const mockPush = vi.fn()
+const mockPrefetchPlaylist = vi.fn()
 
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
@@ -17,6 +18,7 @@ vi.mock('@/api/channels', () => ({
 
 vi.mock('@/api/playlists', () => ({
   usePlaylists: vi.fn(),
+  usePrefetchPlaylist: () => mockPrefetchPlaylist,
 }))
 
 vi.mock('@/api/categories', () => ({
@@ -48,6 +50,7 @@ function renderSidebar(activeCategoryId: number | null = null) {
 describe('Sidebar — error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
+    mockPrefetchPlaylist.mockReset()
     mockUseChannels.mockReturnValue({
       data: [],
       isLoading: false,
@@ -144,6 +147,7 @@ describe('Sidebar — error handling', () => {
 describe('Sidebar — primary navigation', () => {
   beforeEach(() => {
     mockPush.mockReset()
+    mockPrefetchPlaylist.mockReset()
     mockUseChannels.mockReturnValue({
       data: [],
       isLoading: false,
@@ -193,6 +197,7 @@ describe('Sidebar — primary navigation', () => {
 describe('Sidebar — playlist icons', () => {
   beforeEach(() => {
     mockPush.mockReset()
+    mockPrefetchPlaylist.mockReset()
     mockUseChannels.mockReturnValue({
       data: [],
       isLoading: false,
@@ -242,6 +247,33 @@ describe('Sidebar — playlist icons', () => {
     const { container } = renderSidebar()
     expect(container.querySelector('[data-icon="playlist"]')).toBeTruthy()
   })
+
+  it('prefetches playlist detail from sidebar hover and focus', async () => {
+    const user = userEvent.setup()
+    const playlist: Playlist = {
+      id: 2,
+      slug: 'ma-playlist',
+      name: 'Ma playlist',
+      type: 'DEFAULT',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+    }
+    mockUsePlaylists.mockReturnValue({
+      data: [playlist],
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof usePlaylists>)
+
+    const { getByText } = renderSidebar()
+    const playlistButton = getByText('Ma playlist').closest('button')
+    expect(playlistButton).not.toBeNull()
+
+    await user.hover(playlistButton!)
+    playlistButton!.focus()
+
+    expect(mockPrefetchPlaylist).toHaveBeenCalledWith('ma-playlist')
+    expect(mockPrefetchPlaylist).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('Sidebar — channel filtering by category', () => {
@@ -253,6 +285,7 @@ describe('Sidebar — channel filtering by category', () => {
 
   beforeEach(() => {
     mockPush.mockReset()
+    mockPrefetchPlaylist.mockReset()
     mockUsePlaylists.mockReturnValue({
       data: [],
       isLoading: false,

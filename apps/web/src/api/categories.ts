@@ -9,11 +9,13 @@ import type {
 } from '@shared/schemas/category.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 
 export function useCategories() {
   return useQuery({
     queryKey: queryKeys.categories.list(),
     queryFn: () => api.get<Category[]>('/categories'),
+    staleTime: QUERY_STALE_TIMES.stableResource,
   })
 }
 
@@ -22,8 +24,8 @@ export function useCreateCategory() {
   return useMutation({
     mutationFn: (dto: CreateCategoryDto) => api.post<Category>('/categories', dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
     },
   })
 }
@@ -34,7 +36,7 @@ export function useUpdateCategory() {
     mutationFn: ({ id, ...dto }: UpdateCategoryDto & { id: number }) =>
       api.patch<Category>(`/categories/${id}`, dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
     },
   })
 }
@@ -44,8 +46,8 @@ export function useDeleteCategory() {
   return useMutation({
     mutationFn: (id: number) => api.delete<void>(`/categories/${id}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
     },
   })
 }
@@ -55,7 +57,7 @@ export function useReorderCategories() {
   return useMutation({
     mutationFn: (dto: ReorderCategoriesDto) => api.patch<void>('/categories/reorder', dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
     },
   })
 }
@@ -66,7 +68,7 @@ export function useSetCategoryMute() {
     mutationFn: ({ id, ...dto }: SetCategoryMuteDto & { id: number }) =>
       api.patch<Category>(`/categories/${id}/mute`, dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     },
   })
@@ -78,8 +80,8 @@ export function useSetCategoryChannels() {
     mutationFn: ({ id, ...dto }: SetCategoryChannelsDto & { id: number }) =>
       api.patch<void>(`/categories/${id}/channels`, dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
     },
   })
 }

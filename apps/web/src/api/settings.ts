@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 
 export function useSettings() {
   return useQuery({
     queryKey: queryKeys.settings.all,
     queryFn: () => api.get<Settings>('/settings'),
-    staleTime: 5 * 60 * 1000,
+    staleTime: QUERY_STALE_TIMES.settings,
   })
 }
 
