@@ -34,8 +34,14 @@ export function useCreateChannel() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (dto: CreateChannelDto) => api.post<Channel>('/channels', dto),
-    onSuccess: () => {
+    onSuccess: (channel) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
+      if (channel.youtubeChannelId !== null) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.channels.byYoutubeId(channel.youtubeChannelId),
+        })
+      }
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     },
   })

@@ -3,15 +3,17 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/lib/query-keys'
-import { useDeleteChannel } from './channels'
+import { useCreateChannel, useDeleteChannel } from './channels'
 
 const mocks = vi.hoisted(() => ({
   delete: vi.fn(),
+  post: vi.fn(),
 }))
 
 vi.mock('@/lib/api', () => ({
   api: {
     delete: mocks.delete,
+    post: mocks.post,
   },
 }))
 
@@ -24,6 +26,50 @@ function createWrapper(queryClient: QueryClient) {
 describe('channel query invalidation', () => {
   beforeEach(() => {
     mocks.delete.mockReset()
+    mocks.post.mockReset()
+  })
+
+  it('invalidates feed and youtube id caches after creating a channel', async () => {
+    mocks.post.mockResolvedValue({
+      id: 42,
+      name: 'New Channel',
+      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCnew',
+      avatarUrl: null,
+      categoryId: null,
+      muted: false,
+      filterShorts: false,
+      filterLive: false,
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-01-01T00:00:00.000Z',
+      youtubeChannelId: 'UCnew',
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
+
+    const { result } = renderHook(() => useCreateChannel(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    result.current.mutate({
+      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCnew',
+    })
+
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/channels', {
+        rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCnew',
+      }),
+    )
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.list() })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.channels.byYoutubeIdAll(),
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.channels.byYoutubeId('UCnew'),
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.videos.all })
   })
 
   it('removes alternate youtube id lookup caches after deleting a channel', async () => {
