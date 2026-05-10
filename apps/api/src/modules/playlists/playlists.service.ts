@@ -28,7 +28,7 @@ import { generateSlug } from '@shared/slug'
 import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
-import { YoutubeMetadataService } from './youtube-metadata.service.js'
+import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
 
 const YOUTUBE_VIDEO_ID_REGEX =
   /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
