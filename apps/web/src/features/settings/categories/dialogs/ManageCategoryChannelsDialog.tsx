@@ -5,6 +5,7 @@ import { useChannels } from '@/api/channels'
 import { useSetCategoryChannels } from '@/api/categories'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './ManageCategoryChannelsDialog.module.css'
 
 interface ManageCategoryChannelsDialogProps {
@@ -25,9 +26,7 @@ export function ManageCategoryChannelsDialog({
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
 
   useEffect(() => {
-    setCheckedIds(
-      new Set(channels.filter((c) => c.categoryId === category.id).map((c) => c.id)),
-    )
+    setCheckedIds(new Set(channels.filter((c) => c.categoryId === category.id).map((c) => c.id)))
   }, [channels, category.id])
 
   useEffect(() => {
@@ -86,8 +85,14 @@ export function ManageCategoryChannelsDialog({
                   <input
                     type="checkbox"
                     className={styles.checkbox}
+                    aria-label={channel.name}
                     checked={checkedIds.has(channel.id)}
                     onChange={() => toggle(channel.id)}
+                  />
+                  <ChannelAvatar
+                    name={channel.name}
+                    avatarUrl={channel.avatarUrl}
+                    className={styles.channelAvatar}
                   />
                   <span className={styles.channelName}>{channel.name}</span>
                 </label>
