@@ -125,8 +125,8 @@
   "addChannelDialog": {
     "title": "Ajouter une chaîne",
     "label": "URL de la chaîne ou ID",
-    "hint": "URL YouTube, ID de chaîne (UC...) ou URL RSS directe",
-    "placeholder": "https://www.youtube.com/channel/UC... ou UC..."
+    "hint": "URL YouTube, handle @username, ID de chaîne (UC...) ou URL RSS directe",
+    "placeholder": "https://www.youtube.com/@username ou UC..."
   },
   "subscribeConfirmDialog": {
     "title": "Chaîne non suivie",
@@ -399,6 +399,7 @@
     "UNKNOWN": "Une erreur est survenue",
     "CHANNEL_ALREADY_EXISTS": "Cette chaîne est déjà dans vos abonnements.",
     "CHANNEL_NOT_FOUND": "Chaîne introuvable.",
+    "INVALID_CHANNEL_URL": "Impossible de trouver cette chaîne YouTube. Vérifiez l'URL ou le @username.",
     "CATEGORY_NOT_FOUND": "Catégorie introuvable.",
     "CATEGORY_REORDER_INVALID": "L'ordre fourni ne correspond pas aux catégories existantes.",
     "VIDEO_NOT_FOUND": "Vidéo introuvable.",

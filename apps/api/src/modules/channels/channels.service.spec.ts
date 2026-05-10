@@ -40,19 +40,21 @@ function createMockYoutubeMetadata() {
   }
 }
 
-function makeChannel(overrides: Partial<{
-  id: number
-  name: string
-  rssUrl: string
-  youtubeId: string | null
-  avatarUrl: string | null
-  categoryId: number | null
-  muted: boolean
-  filterShorts: boolean
-  filterLive: boolean
-  createdAt: Date
-  updatedAt: Date
-}> = {}) {
+function makeChannel(
+  overrides: Partial<{
+    id: number
+    name: string
+    rssUrl: string
+    youtubeId: string | null
+    avatarUrl: string | null
+    categoryId: number | null
+    muted: boolean
+    filterShorts: boolean
+    filterLive: boolean
+    createdAt: Date
+    updatedAt: Date
+  }> = {},
+) {
   return {
     id: 1,
     name: 'Test Channel',
@@ -69,14 +71,16 @@ function makeChannel(overrides: Partial<{
   }
 }
 
-function makeRssEntry(overrides: Partial<{
-  youtubeId: string
-  title: string
-  description: string
-  thumbnailUrl: string
-  publishedAt: Date
-  authorName: string
-}> = {}) {
+function makeRssEntry(
+  overrides: Partial<{
+    youtubeId: string
+    title: string
+    description: string
+    thumbnailUrl: string
+    publishedAt: Date
+    authorName: string
+  }> = {},
+) {
   return {
     youtubeId: 'abc12345678',
     title: 'Test Video',
@@ -142,6 +146,79 @@ describe('ChannelsService', () => {
       expect(result.id).toBe(1)
       expect(result.name).toBe('Test Channel')
       expect(result.createdAt).toBe('2024-01-01T00:00:00.000Z')
+    })
+
+    it('should resolve a YouTube handle URL before creating the channel', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/@RickAstleyYT' }
+      const entry = makeRssEntry()
+      const channel = makeChannel({ youtubeId: 'UCresolved123' })
+
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UCresolved123',
+        avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+      })
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([entry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      await service.create(dto)
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenNthCalledWith(
+        1,
+        'https://www.youtube.com/@RickAstleyYT',
+      )
+      expect(prisma.channel.findUnique).toHaveBeenCalledWith({
+        where: { youtubeId: 'UCresolved123' },
+      })
+      expect(rss.fetchChannelVideos).toHaveBeenCalledWith(
+        'https://www.youtube.com/feeds/videos.xml?channel_id=UCresolved123',
+      )
+      expect(prisma.channel.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          youtubeId: 'UCresolved123',
+          avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+        }),
+      })
+    })
+
+    it('should normalize a non-www YouTube handle URL before resolving metadata', async () => {
+      const dto = { rssUrl: 'https://youtube.com/@RickAstleyYT' }
+      const entry = makeRssEntry()
+      const channel = makeChannel({ youtubeId: 'UCresolved123' })
+
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UCresolved123',
+        avatarUrl: null,
+      })
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([entry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      await service.create(dto)
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenNthCalledWith(
+        1,
+        'https://www.youtube.com/@RickAstleyYT',
+      )
+      expect(rss.fetchChannelVideos).toHaveBeenCalledWith(
+        'https://www.youtube.com/feeds/videos.xml?channel_id=UCresolved123',
+      )
+    })
+
+    it('should throw BadRequestException when a YouTube handle URL cannot be resolved', async () => {
+      const dto = { rssUrl: 'https://www.youtube.com/@missing-channel' }
+
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: null, avatarUrl: null })
+
+      await expect(service.create(dto)).rejects.toThrow(BadRequestException)
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
+      expect(prisma.channel.findUnique).not.toHaveBeenCalled()
     })
 
     it('should store the resolved channel avatar when creating a channel', async () => {
@@ -277,7 +354,10 @@ describe('ChannelsService', () => {
     })
 
     it('should forward categoryId when creating a new channel', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123', categoryId: 5 }
+      const dto = {
+        rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
+        categoryId: 5,
+      }
       const entry = makeRssEntry()
       const channel = makeChannel({ categoryId: 5 })
 

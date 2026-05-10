@@ -122,8 +122,8 @@
   "addChannelDialog": {
     "title": "Add channel",
     "label": "Channel URL or ID",
-    "hint": "YouTube URL, channel ID (UC...) or direct RSS URL",
-    "placeholder": "https://www.youtube.com/channel/UC... or UC..."
+    "hint": "YouTube URL, @username handle, channel ID (UC...) or direct RSS URL",
+    "placeholder": "https://www.youtube.com/@username or UC..."
   },
   "playlistDialog": {
     "createTitle": "Create playlist",
@@ -390,6 +390,7 @@
     "UNKNOWN": "An error occurred",
     "CHANNEL_ALREADY_EXISTS": "This channel is already in your subscriptions.",
     "CHANNEL_NOT_FOUND": "Channel not found.",
+    "INVALID_CHANNEL_URL": "Unable to find this YouTube channel. Check the URL or @username.",
     "CATEGORY_NOT_FOUND": "Category not found.",
     "CATEGORY_REORDER_INVALID": "The provided order does not match existing categories.",
     "VIDEO_NOT_FOUND": "Video not found.",
