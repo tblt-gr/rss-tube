@@ -42,7 +42,7 @@
 .channelRow {
   display: flex;
   align-items: center;
-  height: 36px;
+  min-height: 40px;
   padding: 0 var(--spacing-xs);
   border-radius: var(--border-radius-sm);
 }
@@ -66,6 +66,21 @@
   flex-shrink: 0;
   cursor: pointer;
   accent-color: var(--accent-blue);
+}
+
+.channelAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .channelName {
