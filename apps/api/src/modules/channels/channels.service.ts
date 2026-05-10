@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common'
 import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
@@ -19,17 +25,18 @@ export class ChannelsService {
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
-    const youtubeId = new URL(dto.rssUrl).searchParams.get('channel_id')
+    const youtubeId = await this.resolveYoutubeId(dto.rssUrl)
     if (!youtubeId) {
       throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
     }
+    const rssUrl = toRssUrl(youtubeId)
 
     const existing = await this.prisma.channel.findUnique({ where: { youtubeId } })
     if (existing && !existing.muted) {
       throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
     }
 
-    const entries = await this.rss.fetchChannelVideos(dto.rssUrl)
+    const entries = await this.rss.fetchChannelVideos(rssUrl)
     const channelName = entries[0]?.authorName ?? 'Unknown Channel'
     const channelMeta = await this.youtubeMetadata.resolveChannelMeta(
       `https://www.youtube.com/channel/${youtubeId}`,
@@ -101,8 +108,33 @@ export class ChannelsService {
       }
     }
 
-    this.logger.log(`Channel created: "${channel.name}" (${toRssUrl(channel.youtubeId)}) with ${entries.length} videos`)
+    this.logger.log(
+      `Channel created: "${channel.name}" (${toRssUrl(channel.youtubeId)}) with ${entries.length} videos`,
+    )
     return this.toDto(channel)
+  }
+
+  private async resolveYoutubeId(url: string): Promise<string | null> {
+    const parsed = new URL(url)
+    const rssChannelId = parsed.searchParams.get('channel_id')
+    if (rssChannelId) {
+      return rssChannelId
+    }
+
+    const channelMatch = parsed.pathname.match(/^\/channel\/(UC[\w-]+)\/?$/)
+    if (channelMatch) {
+      return channelMatch[1]
+    }
+
+    if (parsed.hostname === 'youtube.com' || parsed.hostname === 'www.youtube.com') {
+      const handleMatch = parsed.pathname.match(/^\/@[\w.-]+\/?$/)
+      if (handleMatch) {
+        const channelMeta = await this.youtubeMetadata.resolveChannelMeta(parsed.href)
+        return channelMeta.channelId
+      }
+    }
+
+    return null
   }
 
   async findAll(): Promise<Channel[]> {
@@ -176,5 +208,4 @@ export class ChannelsService {
       youtubeChannelId: channel.youtubeId,
     }
   }
-
 }
