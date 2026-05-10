@@ -1,17 +1,13 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import axios from 'axios'
-import { RssService } from '../feed/rss.service.js'
 import { ErrorCode } from '@shared/errors'
 
 @Injectable()
 export class YoutubeMetadataService {
   private readonly logger = new Logger(YoutubeMetadataService.name)
 
-  constructor(
-    private readonly configService: ConfigService,
-    private readonly rssService: RssService,
-  ) {}
+  constructor(private readonly configService: ConfigService) {}
 
   async fetchVideoMetadata(youtubeId: string): Promise<{
     title: string
@@ -78,37 +74,6 @@ export class YoutubeMetadataService {
       } catch (err) {
         this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
       }
-    }
-
-    try {
-      const rssUrl = `https://www.youtube.com/feeds/videos.xml?video_id=${youtubeId}`
-      const entries = await this.rssService.fetchChannelVideos(rssUrl)
-      const entry = entries[0]
-
-      if (entry) {
-        let channelAvatarUrl: string | null = null
-        if (entry.channelYoutubeId) {
-          const meta = await this.resolveChannelMeta(
-            `https://www.youtube.com/channel/${entry.channelYoutubeId}`,
-          )
-          channelAvatarUrl = meta.avatarUrl
-        }
-
-        return {
-          title: entry.title,
-          description: entry.description,
-          thumbnailUrl: `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`,
-          publishedAt: entry.publishedAt,
-          authorName: entry.authorName,
-          channelYoutubeId: entry.channelYoutubeId,
-          channelYoutubeUrl: entry.channelYoutubeId
-            ? `https://www.youtube.com/channel/${entry.channelYoutubeId}`
-            : null,
-          channelAvatarUrl,
-        }
-      }
-    } catch (err) {
-      this.logger.warn(`Failed to fetch RSS metadata for video ${youtubeId}: ${err}`)
     }
 
     try {
