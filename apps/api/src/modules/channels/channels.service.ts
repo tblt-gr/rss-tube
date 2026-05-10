@@ -4,6 +4,7 @@ import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'
+import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
 import { toRssUrl } from '../../lib/youtube-utils.js'
 
 @Injectable()
@@ -14,6 +15,7 @@ export class ChannelsService {
     private readonly prisma: PrismaService,
     private readonly rss: RssService,
     private readonly settingsService: SettingsService,
+    private readonly youtubeMetadata: YoutubeMetadataService,
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
@@ -29,6 +31,10 @@ export class ChannelsService {
 
     const entries = await this.rss.fetchChannelVideos(dto.rssUrl)
     const channelName = entries[0]?.authorName ?? 'Unknown Channel'
+    const channelMeta = await this.youtubeMetadata.resolveChannelMeta(
+      `https://www.youtube.com/channel/${youtubeId}`,
+    )
+    const avatarUrl = channelMeta.avatarUrl ?? existing?.avatarUrl ?? null
 
     const channel = existing
       ? await this.prisma.channel.update({
@@ -36,6 +42,7 @@ export class ChannelsService {
           data: {
             name: channelName,
             youtubeId,
+            avatarUrl,
             categoryId: dto.categoryId ?? null,
             muted: false,
             lastFetchedAt: new Date(),
@@ -45,6 +52,7 @@ export class ChannelsService {
           data: {
             name: channelName,
             youtubeId,
+            avatarUrl,
             categoryId: dto.categoryId ?? null,
             lastFetchedAt: new Date(),
           },
