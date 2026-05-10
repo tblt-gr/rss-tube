@@ -33,37 +33,35 @@ export function VideoCard({
   highlightQuery,
 }: VideoCardProps) {
   const { t } = useTranslation()
-  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } =
+    useChannelNavigateWithSubscribeCheck()
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const isCurrentVideo = currentVideoId === video.id
+  const handlePlay = () => (isCurrentVideo ? togglePlayback() : onPlay(video))
   const thumbnailButtonLabel = isCurrentVideo
     ? storeIsPlaying
       ? t('player.pauseVideo', { title: video.title })
       : t('player.resumeVideo', { title: video.title })
     : video.title
+  const titleButtonLabel = isCurrentVideo
+    ? thumbnailButtonLabel
+    : t('videoCard.playTitle', { title: video.title })
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
       <div className={styles.thumbnailArea}>
         <button
           className={styles.thumbnailWrapper}
-          onClick={() => (isCurrentVideo ? togglePlayback() : onPlay(video))}
+          onClick={handlePlay}
           aria-label={thumbnailButtonLabel}
         >
           {video.thumbnailUrl && (
-            <img
-              className={styles.thumbnail}
-              src={video.thumbnailUrl}
-              alt=""
-              loading="lazy"
-            />
+            <img className={styles.thumbnail} src={video.thumbnailUrl} alt="" loading="lazy" />
           )}
 
-          {isCurrentVideo && (
-            <NowPlayingOverlay isPlaying={storeIsPlaying} />
-          )}
+          {isCurrentVideo && <NowPlayingOverlay isPlaying={storeIsPlaying} />}
 
           {video.duration != null && video.savedPosition != null && video.savedPosition > 0 && (
             <div
@@ -116,13 +114,18 @@ export function VideoCard({
         )}
       </div>
 
-      <div className={styles.title}>
+      <button
+        className={styles.title}
+        type="button"
+        onClick={handlePlay}
+        aria-label={titleButtonLabel}
+      >
         {highlightQuery
           ? highlightText(video.title, highlightQuery).map((seg, i) =>
               seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
             )
           : video.title}
-      </div>
+      </button>
 
       {onContextMenu && (
         <button

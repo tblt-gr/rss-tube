@@ -102,13 +102,15 @@
     "cancel": "Cancel"
   },
   "videoCard": {
+    "playTitle": "Play {{title}}",
     "hideTitle": "Hide",
     "watchLaterTitle": "Watch Later",
     "addToQueueTitle": "Add to queue",
     "moreOptions": "More options",
     "viewCountK": "{{value}}K views",
     "viewCountM": "{{value}}M views",
-    "viewCountRaw": "{{value}} views"
+    "viewCountRaw": "{{value}} views",
+    "watchProgress": "Watch progress"
   },
   "emptyState": {
     "title": "No new notifications!",

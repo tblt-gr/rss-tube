@@ -104,6 +104,7 @@
     "cancel": "Annuler"
   },
   "videoCard": {
+    "playTitle": "Lire {{title}}",
     "hideTitle": "Masquer",
     "watchLaterTitle": "À regarder plus tard",
     "addToQueueTitle": "Ajouter à la file d'attente",
