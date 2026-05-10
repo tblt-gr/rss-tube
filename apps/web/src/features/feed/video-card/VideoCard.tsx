@@ -54,6 +54,7 @@ export function VideoCard({
       <div className={styles.thumbnailArea}>
         <button
           className={styles.thumbnailWrapper}
+          type="button"
           onClick={handlePlay}
           aria-label={thumbnailButtonLabel}
         >
@@ -83,6 +84,7 @@ export function VideoCard({
         {onHide && (
           <button
             className={`${styles.hoverButton} ${styles.hideButton}`}
+            type="button"
             title={t('videoCard.hideTitle')}
             aria-label={t('videoCard.hideTitle')}
             onClick={() => onHide(video)}
@@ -94,6 +96,7 @@ export function VideoCard({
         {onWatchLater && (
           <button
             className={`${styles.hoverButton} ${styles.watchLaterButton}`}
+            type="button"
             title={t('videoCard.watchLaterTitle')}
             aria-label={t('videoCard.watchLaterTitle')}
             onClick={() => onWatchLater(video)}
@@ -105,6 +108,7 @@ export function VideoCard({
         {onAddToQueue && (
           <button
             className={`${styles.hoverButton} ${styles.addToQueueButton}`}
+            type="button"
             title={t('videoCard.addToQueueTitle')}
             aria-label={t('videoCard.addToQueueTitle')}
             onClick={() => onAddToQueue(video)}
@@ -130,6 +134,7 @@ export function VideoCard({
       {onContextMenu && (
         <button
           className={styles.dotButton}
+          type="button"
           aria-label={t('videoCard.moreOptions')}
           onClick={(e) => {
             e.stopPropagation()
