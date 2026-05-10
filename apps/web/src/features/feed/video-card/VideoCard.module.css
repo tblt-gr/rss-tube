@@ -94,6 +94,11 @@
 }
 
 .title {
+  width: calc(100% - 26px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
   font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 20px;

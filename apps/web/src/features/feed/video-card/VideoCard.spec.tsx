@@ -31,6 +31,31 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   }),
 }))
 
+vi.mock('react-i18next', () => {
+  const translations: Record<string, string> = {
+    'player.nowPlaying': 'Lecture en cours',
+    'player.pauseVideo': 'Mettre en pause {{title}}',
+    'player.resumeVideo': 'Reprendre {{title}}',
+    'videoCard.playTitle': 'Lire {{title}}',
+  }
+
+  return {
+    useTranslation: () => ({
+      t: (key: string, opts?: Record<string, unknown>) => {
+        const value = translations[key] ?? key
+
+        if (!opts) return value
+
+        return Object.entries(opts).reduce(
+          (result, [name, replacement]) => result.replace(`{{${name}}}`, String(replacement)),
+          value,
+        )
+      },
+      i18n: { language: 'fr', changeLanguage: vi.fn() },
+    }),
+  }
+})
+
 const video: Video = {
   id: 1,
   youtubeId: 'video-1',
@@ -67,7 +92,7 @@ describe('VideoCard', () => {
 
     render(<VideoCard video={video} onPlay={vi.fn()} />)
 
-    expect(screen.getByText('player.nowPlaying')).toBeInTheDocument()
+    expect(screen.getByText('Lecture en cours')).toBeInTheDocument()
   })
 
   it('toggles playback when clicking the active feed video thumbnail', async () => {
@@ -77,7 +102,44 @@ describe('VideoCard', () => {
 
     render(<VideoCard video={video} onPlay={onPlay} />)
 
-    await user.click(screen.getByRole('button', { name: 'player.resumeVideo' }))
+    await user.click(screen.getAllByRole('button', { name: 'Reprendre Test Video' })[0])
+
+    expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
+    expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('starts playback when clicking the feed video title', async () => {
+    const user = userEvent.setup()
+    const onPlay = vi.fn()
+
+    render(<VideoCard video={video} onPlay={onPlay} />)
+
+    await user.click(screen.getByRole('button', { name: 'Lire Test Video' }))
+
+    expect(onPlay).toHaveBeenCalledWith(video)
+    expect(mockTogglePlayback).not.toHaveBeenCalled()
+  })
+
+  it('starts playback when activating the feed video title with the keyboard', async () => {
+    const user = userEvent.setup()
+    const onPlay = vi.fn()
+
+    render(<VideoCard video={video} onPlay={onPlay} />)
+
+    screen.getByRole('button', { name: 'Lire Test Video' }).focus()
+    await user.keyboard('{Enter}')
+
+    expect(onPlay).toHaveBeenCalledWith(video)
+  })
+
+  it('toggles playback when clicking the active feed video title', async () => {
+    const user = userEvent.setup()
+    const onPlay = vi.fn()
+    mockCurrentVideo = video
+
+    render(<VideoCard video={video} onPlay={onPlay} />)
+
+    await user.click(screen.getAllByRole('button', { name: 'Reprendre Test Video' })[1])
 
     expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
     expect(onPlay).not.toHaveBeenCalled()
@@ -89,6 +151,8 @@ describe('VideoCard', () => {
 
     render(<VideoCard video={video} onPlay={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: 'player.pauseVideo' })).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('button', { name: 'Mettre en pause Test Video' })[0],
+    ).toBeInTheDocument()
   })
 })
