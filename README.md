@@ -22,7 +22,7 @@
 </p>
 <hr>
 
-Subscribe to YouTube channels via RSS, no account required. Organize, filter, and watch from a unified interface. Optional YouTube Data API enrichment (view counts, duration, Shorts/live flags).
+Subscribe to YouTube channels via RSS, no account required. Organize, filter, and watch from a unified interface. Optional YouTube Data API enrichment is used when manually adding external videos.
 
 ## Screenshots
 
@@ -94,7 +94,7 @@ Migrations run automatically on API startup.
 | `POSTGRES_DB`              | Database name                          | `rsstube`               |
 | `DATABASE_URL`             | Prisma connection string               | —                       |
 | `API_TOKEN`                | Bearer token for the API (32+ chars)   | —                       |
-| `GOOGLE_API_KEY`           | YouTube Data API v3 key (optional)     | —                       |
+| `GOOGLE_API_KEY`           | Optional YouTube Data API v3 key for richer external video metadata, including descriptions | — |
 | `REFRESH_INTERVAL_MINUTES` | Feed poll interval                     | `15`                    |
 | `FEED_PERIOD_DAYS`         | Video retention window                 | `7`                     |
 | `CORS_ORIGIN`              | Allowed origin for CORS                | `http://localhost:5173` |
