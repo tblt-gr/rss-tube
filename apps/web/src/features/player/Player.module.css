@@ -97,6 +97,10 @@
   position: relative;
 }
 
+.container[data-state='fullscreen'] iframe {
+  border-radius: var(--border-radius-lg);
+}
+
 /* Mini controls bar hidden in fullscreen mode */
 .container[data-state='fullscreen'] .miniControls {
   display: none;
