@@ -434,13 +434,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             <div className={styles.sortBar}>
               <div className={styles.menuWrapper} ref={sortMenuWrapperRef}>
                 <button
-                  className={styles.actionButton}
+                  className={styles.sortButton}
                   onClick={() => setShowSortMenu((prev) => !prev)}
                   aria-expanded={showSortMenu}
                   aria-haspopup="menu"
                 >
-                  <Icon name="sort" aria-hidden />
                   {t('playlistView.sortAriaLabel')}
+                  <Icon name="chevron-down" aria-hidden />
                 </button>
                 {showSortMenu && (
                   <div

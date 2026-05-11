@@ -223,6 +223,18 @@ describe('PlaylistView — Sort', () => {
     expect(screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
   })
 
+  it('renders the sort chevron after the label', () => {
+    renderWithProviders()
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    const icon = sortButton.querySelector('svg')
+    const path = sortButton.querySelector('path')
+
+    expect(sortButton.textContent).toBe('playlistView.sortAriaLabel')
+    expect(icon).toBe(sortButton.lastElementChild)
+    expect(path).toHaveAttribute('d', 'M12,15.7L5.6,9.4l0.7-0.7l5.6,5.6l5.6-5.6l0.7,0.7L12,15.7z')
+  })
+
   it('opens sort menu when sort button is clicked', async () => {
     const user = userEvent.setup()
     renderWithProviders()

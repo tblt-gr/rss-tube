@@ -69,15 +69,24 @@
   margin-top: var(--spacing-lg);
 }
 
-.actionButton {
+.actionButton, .sortButton {
   background: var(--bg-elevated);
-  border-radius: var(--border-radius-xl);
   padding: 5px 12px;
   font-size: 15px;
   color: var(--text-primary);
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-xs);
+}
+
+.actionButton {
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.sortButton {
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
 }
 
 .actionButton:hover {
