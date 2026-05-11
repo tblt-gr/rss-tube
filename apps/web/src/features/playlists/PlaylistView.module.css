@@ -372,6 +372,11 @@
   margin-top: var(--spacing-xs);
 }
 
+.videoMeta {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
 .videoActions {
   display: flex;
   align-items: center;

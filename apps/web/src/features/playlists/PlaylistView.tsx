@@ -31,6 +31,8 @@ import { useClickOutside } from '@/hooks/use-click-outside'
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
+import { formatRelativeDate } from '@/lib/relative-date.js'
+import { formatViewCount } from '@/lib/format-view-count.js'
 import styles from './PlaylistView.module.css'
 
 type SortOrder =
@@ -656,6 +658,11 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       stopPropagation
                       className={styles.videoChannel}
                     />
+                    <span className={styles.videoMeta}>
+                      {item.video.viewCount != null &&
+                        `${formatViewCount(item.video.viewCount, t)} · `}
+                      {formatRelativeDate(item.video.publishedAt, t)}
+                    </span>
                   </div>
                   <div className={styles.videoActions}>
                     <IconButton
