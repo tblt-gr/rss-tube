@@ -120,31 +120,33 @@ export function VideoCard({
         )}
       </div>
 
-      <button
-        className={styles.title}
-        type="button"
-        onClick={handlePlay}
-        aria-label={titleButtonLabel}
-      >
-        {highlightQuery
-          ? highlightText(video.title, highlightQuery).map((seg, i) =>
-              seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
-            )
-          : video.title}
-      </button>
+      <div className={styles.titleRow}>
+        <button
+          className={styles.title}
+          type="button"
+          onClick={handlePlay}
+          aria-label={titleButtonLabel}
+        >
+          {highlightQuery
+            ? highlightText(video.title, highlightQuery).map((seg, i) =>
+                seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
+              )
+            : video.title}
+        </button>
 
-      {onContextMenu && (
-        <IconButton
-          className={styles.dotButton}
-          icon="more-vert"
-          size="sm"
-          label={t('videoCard.moreOptions')}
-          onClick={(e) => {
-            e.stopPropagation()
-            onContextMenu(video, e.currentTarget)
-          }}
-        />
-      )}
+        {onContextMenu && (
+          <IconButton
+            className={styles.dotButton}
+            icon="more-vert"
+            size="sm"
+            label={t('videoCard.moreOptions')}
+            onClick={(e) => {
+              e.stopPropagation()
+              onContextMenu(video, e.currentTarget)
+            }}
+          />
+        )}
+      </div>
 
       <div className={styles.info}>
         <ChannelNameLink
