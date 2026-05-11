@@ -169,6 +169,35 @@ export class ChannelsService {
     return this.toDto(updated)
   }
 
+  async refreshMetadata(id: number): Promise<Channel> {
+    const channel = await this.prisma.channel.findUnique({ where: { id } })
+    if (!channel) {
+      throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
+    }
+    if (!channel.youtubeId) {
+      throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
+    }
+
+    const rssUrl = toRssUrl(channel.youtubeId)
+    const [entries, channelMeta] = await Promise.all([
+      this.rss.fetchChannelVideos(rssUrl),
+      this.youtubeMetadata.resolveChannelMeta(
+        `https://www.youtube.com/channel/${channel.youtubeId}`,
+      ),
+    ])
+    const name = entries[0]?.authorName ?? channel.name
+    const avatarUrl = channelMeta.avatarUrl ?? channel.avatarUrl
+
+    const updated = await this.prisma.channel.update({
+      where: { id },
+      data: {
+        name,
+        avatarUrl,
+      },
+    })
+    return this.toDto(updated)
+  }
+
   async remove(id: number): Promise<void> {
     await this.findOne(id)
     await this.prisma.$transaction([
