@@ -571,7 +571,6 @@ describe('ChannelsService', () => {
         data: {
           name: 'Fresh Name',
           avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
-          lastFetchedAt: expect.any(Date),
         },
       })
       expect(prisma.video.createMany).not.toHaveBeenCalled()
@@ -597,9 +596,17 @@ describe('ChannelsService', () => {
         data: {
           name: 'Existing Name',
           avatarUrl: 'https://old.example/avatar.jpg',
-          lastFetchedAt: expect.any(Date),
         },
       })
+    })
+
+    it('should throw BadRequestException when the channel has no YouTube id', async () => {
+      prisma.channel.findUnique.mockResolvedValue(makeChannel({ youtubeId: null }))
+
+      await expect(service.refreshMetadata(1)).rejects.toThrow(BadRequestException)
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
+      expect(youtubeMetadata.resolveChannelMeta).not.toHaveBeenCalled()
+      expect(prisma.channel.update).not.toHaveBeenCalled()
     })
 
     it('should throw NotFoundException when refreshing an unknown channel', async () => {

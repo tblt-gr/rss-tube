@@ -118,7 +118,9 @@ describe('channel query invalidation', () => {
 
     result.current.mutate(42)
 
-    await waitFor(() => expect(mocks.post).toHaveBeenCalledWith('/channels/42/refresh-metadata'))
+    await waitFor(() =>
+      expect(mocks.post).toHaveBeenCalledWith('/channels/42/refresh-metadata', {}),
+    )
 
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.list() })
     expect(invalidateQueries).toHaveBeenCalledWith({
@@ -130,5 +132,6 @@ describe('channel query invalidation', () => {
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: queryKeys.channels.byYoutubeId('UCfresh'),
     })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.videos.all })
   })
 })

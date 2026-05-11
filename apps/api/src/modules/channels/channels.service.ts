@@ -174,6 +174,9 @@ export class ChannelsService {
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
+    if (!channel.youtubeId) {
+      throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
+    }
 
     const rssUrl = toRssUrl(channel.youtubeId)
     const [entries, channelMeta] = await Promise.all([
@@ -190,7 +193,6 @@ export class ChannelsService {
       data: {
         name,
         avatarUrl,
-        lastFetchedAt: new Date(),
       },
     })
     return this.toDto(updated)
