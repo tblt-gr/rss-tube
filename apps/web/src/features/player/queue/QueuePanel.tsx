@@ -7,6 +7,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueuePlaylistSelectorDialog'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
@@ -60,16 +61,10 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
     () =>
       menu
         ? [
-            {
-              icon: <Icon name="watch-later" aria-hidden />,
-              label: t('feed.contextMenu.watchLater'),
-              onClick: () => onWatchLater(menu.video),
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('feed.contextMenu.saveToPlaylist'),
-              onClick: () => onSaveToPlaylist(menu.video),
-            },
+            ...createVideoContextMenuItems(menu.video, t, [
+              { type: 'watchLater', onSelect: onWatchLater },
+              { type: 'saveToPlaylist', onSelect: onSaveToPlaylist },
+            ]),
             { separator: true as const },
             {
               icon: <Icon name="delete" aria-hidden />,

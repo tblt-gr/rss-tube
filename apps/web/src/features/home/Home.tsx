@@ -4,7 +4,6 @@ import type { Video } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { useAddVideoToPlaylist, usePlaylist, usePlaylists } from '@/api/playlists'
-import { Icon } from '@/components/ui/icon/Icon'
 import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
 import { EmptyState } from '@/features/feed/empty-state/EmptyState'
 import { usePlayerStore } from '@/stores/player-store'
@@ -12,6 +11,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { LIKES_SLUG, WATCH_LATER_SLUG } from '@/lib/constants'
 import { ApiError } from '@/lib/api'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import styles from './Home.module.css'
 
@@ -113,32 +113,23 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     () =>
       menu
         ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('feed.contextMenu.addToQueue'),
-              onClick: () => {
-                addToQueue(menu.video)
-                push(t('toast.addedToQueue'))
+            ...createVideoContextMenuItems(menu.video, t, [
+              {
+                type: 'addToQueue',
+                onSelect: (video) => {
+                  addToQueue(video)
+                  push(t('toast.addedToQueue'))
+                },
               },
-            },
-            {
-              icon: <Icon name="watch-later" aria-hidden />,
-              label: t('feed.contextMenu.watchLater'),
-              onClick: () => handleWatchLater(menu.video),
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('feed.contextMenu.saveToPlaylist'),
-              onClick: () => handleSaveToPlaylist(menu.video),
-            },
+              { type: 'watchLater', onSelect: handleWatchLater },
+              { type: 'saveToPlaylist', onSelect: handleSaveToPlaylist },
+            ]),
             ...(menu.canHide
               ? [
                   { separator: true as const },
-                  {
-                    icon: <Icon name="hide" aria-hidden />,
-                    label: t('feed.contextMenu.hideVideo'),
-                    onClick: () => handleHide(menu.video),
-                  },
+                  ...createVideoContextMenuItems(menu.video, t, [
+                    { type: 'hideVideo', onSelect: handleHide },
+                  ]),
                 ]
               : []),
           ]

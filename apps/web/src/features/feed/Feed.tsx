@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { useCategories } from '@/api/categories'
-import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { Icon } from '@/components/ui/icon/Icon'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { EmptyState } from './empty-state/EmptyState'
@@ -53,7 +53,9 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
 
   const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
   const activeCategory =
-    activeCategoryId == null ? null : categories.find((category) => category.id === activeCategoryId)
+    activeCategoryId == null
+      ? null
+      : categories.find((category) => category.id === activeCategoryId)
   const searchPlaceholder = activeCategory
     ? t('subscriptions.categorySearchPlaceholder', { name: activeCategory.name })
     : t('subscriptions.searchPlaceholder')
@@ -79,14 +81,14 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     setPage(1)
   }, [debouncedSearch])
 
-  const handlePlay = useCallback(
-    (video: Video) => play(video),
-    [play],
-  )
+  const handlePlay = useCallback((video: Video) => play(video), [play])
 
   const handleHide = useCallback(
     (video: Video) =>
-      hideVideo({ id: video.id, isHidden: true }, { onSuccess: () => push(t('toast.videoHidden')) }),
+      hideVideo(
+        { id: video.id, isHidden: true },
+        { onSuccess: () => push(t('toast.videoHidden')) },
+      ),
     [hideVideo, push, t],
   )
 
@@ -135,30 +137,21 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     () =>
       menu
         ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('feed.contextMenu.addToQueue'),
-              onClick: () => {
-                addToQueue(menu.video)
-                push(t('toast.addedToQueue'))
+            ...createVideoContextMenuItems(menu.video, t, [
+              {
+                type: 'addToQueue',
+                onSelect: (video) => {
+                  addToQueue(video)
+                  push(t('toast.addedToQueue'))
+                },
               },
-            },
-            {
-              icon: <Icon name="watch-later" aria-hidden />,
-              label: t('feed.contextMenu.watchLater'),
-              onClick: () => handleWatchLater(menu.video),
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('feed.contextMenu.saveToPlaylist'),
-              onClick: () => handleSaveToPlaylist(menu.video),
-            },
+              { type: 'watchLater', onSelect: handleWatchLater },
+              { type: 'saveToPlaylist', onSelect: handleSaveToPlaylist },
+            ]),
             { separator: true as const },
-            {
-              icon: <Icon name="hide" aria-hidden />,
-              label: t('feed.contextMenu.hideVideo'),
-              onClick: () => handleHide(menu.video),
-            },
+            ...createVideoContextMenuItems(menu.video, t, [
+              { type: 'hideVideo', onSelect: handleHide },
+            ]),
           ]
         : [],
     [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
@@ -225,13 +218,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         </>
       )}
 
-      {menu && (
-        <ContextMenu
-          anchor={menu.anchor}
-          items={menuItems}
-          onClose={() => setMenu(null)}
-        />
-      )}
+      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
 
       {saveToPlaylistVideo && (
         <PlaylistSelectorDialog

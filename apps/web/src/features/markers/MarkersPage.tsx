@@ -10,6 +10,7 @@ import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-naviga
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog.js'
@@ -92,36 +93,39 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     () =>
       menu
         ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('markersPage.contextMenu.addToQueue'),
-              onClick: () => {
-                addToQueue(menu.marker.video)
-                push(t('toast.addedToQueue'))
+            ...createVideoContextMenuItems(menu.marker.video, t, [
+              {
+                type: 'addToQueue',
+                label: t('markersPage.contextMenu.addToQueue'),
+                onSelect: (video) => {
+                  addToQueue(video)
+                  push(t('toast.addedToQueue'))
+                },
               },
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('markersPage.contextMenu.saveToPlaylist'),
-              onClick: () => setSaveToPlaylistVideo(menu.marker.video),
-            },
+              {
+                type: 'saveToPlaylist',
+                label: t('markersPage.contextMenu.saveToPlaylist'),
+                onSelect: setSaveToPlaylistVideo,
+              },
+            ]),
             { separator: true as const },
-            {
-              icon: <Icon name="delete" aria-hidden />,
-              label: t('markersPage.contextMenu.deleteMarker'),
-              onClick: () => {
-                deleteMarker(
-                  { videoId: menu.marker.videoId, markerId: menu.marker.id },
-                  {
-                    onSuccess: () => push(t('toast.markerDeleted')),
-                    onError: () => push(t('common.error'), 'error'),
-                  },
-                )
+            ...createVideoContextMenuItems(menu.marker.video, t, [
+              {
+                type: 'deleteMarker',
+                onSelect: () => {
+                  deleteMarker(
+                    { videoId: menu.marker.videoId, markerId: menu.marker.id },
+                    {
+                      onSuccess: () => push(t('toast.markerDeleted')),
+                      onError: () => push(t('common.error'), 'error'),
+                    },
+                  )
+                },
               },
-            },
+            ]),
           ]
         : [],
-    [menu, addToQueue, deleteMarker, push, t],
+    [menu, addToQueue, deleteMarker, push, t, setSaveToPlaylistVideo],
   )
 
   return (

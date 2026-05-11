@@ -1,0 +1,67 @@
+import type { TFunction } from 'i18next'
+import type { Video } from '@shared/schemas/video.schema'
+import { Icon, type IconName } from '@/components/ui/icon/Icon'
+import type { ContextMenuEntry } from './ContextMenu'
+
+type VideoContextMenuActionType =
+  | 'addToQueue'
+  | 'watchLater'
+  | 'saveToPlaylist'
+  | 'hideVideo'
+  | 'removeFromPlaylist'
+  | 'deleteMarker'
+
+interface VideoContextMenuAction {
+  type: VideoContextMenuActionType
+  onSelect: (video: Video) => void
+  label?: string
+}
+
+const VIDEO_ACTIONS: Record<
+  VideoContextMenuActionType,
+  {
+    icon: IconName
+    labelKey: string
+  }
+> = {
+  addToQueue: {
+    icon: 'queue-add',
+    labelKey: 'feed.contextMenu.addToQueue',
+  },
+  watchLater: {
+    icon: 'watch-later',
+    labelKey: 'feed.contextMenu.watchLater',
+  },
+  saveToPlaylist: {
+    icon: 'save-to-playlist',
+    labelKey: 'feed.contextMenu.saveToPlaylist',
+  },
+  hideVideo: {
+    icon: 'hide',
+    labelKey: 'feed.contextMenu.hideVideo',
+  },
+  removeFromPlaylist: {
+    icon: 'delete',
+    labelKey: 'playlistView.contextMenu.removeFromPlaylist',
+  },
+  deleteMarker: {
+    icon: 'delete',
+    labelKey: 'markersPage.contextMenu.deleteMarker',
+  },
+}
+
+export function createVideoContextMenuItems(
+  video: Video,
+  t: TFunction,
+  actions: VideoContextMenuAction[],
+): ContextMenuEntry[] {
+  return actions.map((action) => {
+    const definition = VIDEO_ACTIONS[action.type]
+
+    return {
+      icon: <Icon name={definition.icon} aria-hidden />,
+      label: action.label ?? t(definition.labelKey),
+      onClick: () => action.onSelect(video),
+    }
+  })
+}

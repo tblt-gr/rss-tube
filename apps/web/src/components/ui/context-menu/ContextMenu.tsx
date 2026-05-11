@@ -1,11 +1,16 @@
+import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef } from 'react'
 import styles from './ContextMenu.module.css'
 
+type ContextMenuItemRole = 'menuitem' | 'menuitemradio'
+
 export interface ContextMenuItem {
-  icon: React.ReactNode
+  icon?: ReactNode
   label: string
   onClick: () => void
   disabled?: boolean
+  role?: ContextMenuItemRole
+  checked?: boolean
 }
 
 export interface ContextMenuSeparator {
@@ -18,6 +23,9 @@ interface ContextMenuProps {
   anchor: HTMLElement
   items: ContextMenuEntry[]
   onClose: () => void
+  label?: string
+  align?: 'start' | 'end'
+  width?: number
 }
 
 function isSeparator(entry: ContextMenuEntry): entry is ContextMenuSeparator {
@@ -25,10 +33,21 @@ function isSeparator(entry: ContextMenuEntry): entry is ContextMenuSeparator {
 }
 
 function getMenuItems(menu: HTMLDivElement): HTMLButtonElement[] {
-  return Array.from(menu.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)'))
+  return Array.from(
+    menu.querySelectorAll<HTMLButtonElement>(
+      'button[role="menuitem"]:not(:disabled), button[role="menuitemradio"]:not(:disabled)',
+    ),
+  )
 }
 
-export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
+export function ContextMenu({
+  anchor,
+  items,
+  onClose,
+  label,
+  align = 'start',
+  width,
+}: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null)
 
   const handleClose = useCallback(() => {
@@ -43,6 +62,18 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [handleClose])
+
+  useEffect(() => {
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target
+      if (!(target instanceof Node)) return
+      if (menuRef.current?.contains(target) || anchor.contains(target)) return
+      handleClose()
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => document.removeEventListener('pointerdown', handlePointerDown)
+  }, [anchor, handleClose])
 
   useEffect(() => {
     const menu = menuRef.current
@@ -68,7 +99,8 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
       } else if (e.key === 'End') {
         nextIndex = menuItems.length - 1
       } else if (e.key === 'ArrowDown') {
-        nextIndex = currentIndex === -1 || currentIndex === menuItems.length - 1 ? 0 : currentIndex + 1
+        nextIndex =
+          currentIndex === -1 || currentIndex === menuItems.length - 1 ? 0 : currentIndex + 1
       } else {
         nextIndex = currentIndex <= 0 ? menuItems.length - 1 : currentIndex - 1
       }
@@ -87,7 +119,7 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
     const menuRect = menu.getBoundingClientRect()
 
     let top = rect.bottom + 4
-    let left = rect.left
+    let left = align === 'end' ? rect.right - menuRect.width : rect.left
 
     if (top + menuRect.height > window.innerHeight) {
       top = rect.top - menuRect.height - 4
@@ -98,12 +130,18 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
 
     menu.style.top = `${top}px`
     menu.style.left = `${left}px`
-  }, [anchor])
+  }, [anchor, align])
 
   return (
     <>
       <div className={styles.overlay} onClick={handleClose} />
-      <div ref={menuRef} className={styles.menu} role="menu">
+      <div
+        ref={menuRef}
+        className={styles.menu}
+        role="menu"
+        aria-label={label}
+        style={width ? { width } : undefined}
+      >
         {items.map((entry, i) =>
           isSeparator(entry) ? (
             <div key={i} className={styles.separator} />
@@ -111,15 +149,16 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
             <button
               key={i}
               className={styles.item}
-              role="menuitem"
+              role={entry.role ?? 'menuitem'}
+              aria-checked={entry.role === 'menuitemradio' ? entry.checked : undefined}
               disabled={entry.disabled}
               onClick={() => {
                 entry.onClick()
                 handleClose()
               }}
             >
-              {entry.icon}
-              {entry.label}
+              {entry.icon && <span className={styles.icon}>{entry.icon}</span>}
+              <span className={styles.label}>{entry.label}</span>
             </button>
           ),
         )}

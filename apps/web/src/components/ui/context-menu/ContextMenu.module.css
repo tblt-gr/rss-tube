@@ -20,7 +20,6 @@
 .item {
   display: flex;
   align-items: center;
-  gap: 12px;
   height: 36px;
   line-height: 36px;
   font-size: var(--font-size-base);
@@ -36,10 +35,22 @@
   background: var(--hover-color);
 }
 
-.item svg {
+.icon {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+
+.icon svg {
   width: 18px;
   height: 18px;
-  flex-shrink: 0;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .separator {
