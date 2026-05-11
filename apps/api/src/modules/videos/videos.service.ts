@@ -1,10 +1,10 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import type {
+  SavePositionDto,
+  Video,
   VideoListQuery,
   VideoListResponse,
-  Video,
-  SavePositionDto,
   VideoSuggestionsResponse,
 } from '@shared/schemas/video.schema'
 import { LIKES_SLUG } from '@shared/constants'
@@ -51,7 +51,6 @@ export class VideosService {
     return new Set(items.map((item) => item.videoId))
   }
 
-
   private mapRawRow(row: Omit<RawVideoRow, 'rank'>, likedVideoIds: Set<number>): Video {
     return videoToDto(
       {
@@ -75,7 +74,11 @@ export class VideosService {
         createdAt: row.created_at,
         channel:
           row.channel_youtube_id != null && row.channel_youtube_id !== ''
-            ? { name: row.channel_name, youtubeId: row.channel_youtube_id, avatarUrl: row.channel_avatar_url }
+            ? {
+                name: row.channel_name,
+                youtubeId: row.channel_youtube_id,
+                avatarUrl: row.channel_avatar_url,
+              }
             : null,
       },
       likedVideoIds.has(row.id),
@@ -94,6 +97,16 @@ export class VideosService {
   private async searchVideos(query: VideoListQuery): Promise<VideoListResponse> {
     const q = query.q!
     const tsQuery = this.buildPrefixTsQuery(q)
+    if (tsQuery === '') {
+      return {
+        videos: [],
+        total: 0,
+        page: query.page,
+        limit: query.limit,
+        totalPages: 0,
+      }
+    }
+
     const categoryId = query.categoryId ?? null
     const channelId = query.channelId ?? null
     const hideWatched = query.hideWatched ?? false
@@ -228,7 +241,10 @@ export class VideosService {
   async updatePosition(id: number, dto: SavePositionDto): Promise<void> {
     const isWatched = dto.duration != null && dto.position >= dto.duration - 10
 
-    const existing = await this.prisma.video.findUnique({ where: { id }, select: { watchedAt: true } })
+    const existing = await this.prisma.video.findUnique({
+      where: { id },
+      select: { watchedAt: true },
+    })
     if (!existing) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
 
     const watchedAt = isWatched ? (existing.watchedAt ?? new Date()) : undefined
