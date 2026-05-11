@@ -373,6 +373,7 @@
 }
 
 .videoMeta {
+  display: block;
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }

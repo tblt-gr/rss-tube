@@ -74,8 +74,6 @@
 
 .info {
   margin: 4px var(--spacing-xl) 6px 0;
-  display: flex;
-  align-items: center;
   min-width: 0;
 }
 
@@ -97,8 +95,8 @@
 }
 
 .meta {
+  display: block;
   font-size: var(--font-size-sm);
-  margin-left: 2px;
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

@@ -512,12 +512,13 @@ describe('PlaylistView — Playback', () => {
     expect(channelButton.parentElement?.closest('button')).toBeNull()
   })
 
-  it('shows channel, view count, and publication date separated with bullets', () => {
+  it('shows view count and publication date on the line after the channel', () => {
     renderWithProviders()
 
-    const meta = screen.getAllByText(/• videoCard\.viewCountK • relativeDate\./)[0]
+    const meta = screen.getAllByText(/videoCard\.viewCountK • relativeDate\./)[0]
 
     expect(meta.previousElementSibling).toHaveTextContent('Test Channel')
+    expect(meta.textContent?.startsWith('•')).toBe(false)
     expect(meta).toBeInTheDocument()
     expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
   })

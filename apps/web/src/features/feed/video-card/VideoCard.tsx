@@ -9,7 +9,7 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { highlightText } from '@/lib/highlight-text.js'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
-import { joinMetadata, METADATA_SEPARATOR } from '@/lib/metadata.js'
+import { joinMetadata } from '@/lib/metadata.js'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -156,7 +156,7 @@ export function VideoCard({
           onNavigate={navigateToChannel}
           stopPropagation
         />
-        <span className={styles.meta}>{` ${METADATA_SEPARATOR} ${videoMetadata}`}</span>
+        <span className={styles.meta}>{videoMetadata}</span>
       </div>
 
       {pendingChannel && (

@@ -33,7 +33,7 @@ import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLi
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { formatRelativeDate } from '@/lib/relative-date.js'
 import { formatViewCount } from '@/lib/format-view-count.js'
-import { joinMetadata, METADATA_SEPARATOR } from '@/lib/metadata.js'
+import { joinMetadata } from '@/lib/metadata.js'
 import styles from './PlaylistView.module.css'
 
 type SortOrder =
@@ -660,12 +660,12 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       className={styles.videoChannel}
                     />
                     <span className={styles.videoMeta}>
-                      {` ${METADATA_SEPARATOR} ${joinMetadata([
+                      {joinMetadata([
                         item.video.viewCount != null
                           ? formatViewCount(item.video.viewCount, t)
                           : null,
                         formatRelativeDate(item.video.publishedAt, t),
-                      ])}`}
+                      ])}
                     </span>
                   </div>
                   <div className={styles.videoActions}>

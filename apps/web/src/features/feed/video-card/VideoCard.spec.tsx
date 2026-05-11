@@ -145,12 +145,13 @@ describe('VideoCard', () => {
     expect(onPlay).not.toHaveBeenCalled()
   })
 
-  it('shows channel, view count, and publication date separated with bullets', () => {
+  it('shows view count and publication date on the line after the channel', () => {
     render(<VideoCard video={video} onPlay={vi.fn()} />)
 
-    const meta = screen.getByText(/• videoCard\.viewCountK • relativeDate\./)
+    const meta = screen.getByText(/videoCard\.viewCountK • relativeDate\./)
 
     expect(meta.previousElementSibling).toHaveTextContent('Test Channel')
+    expect(meta.textContent?.trimStart().startsWith('•')).toBe(false)
     expect(meta).toBeInTheDocument()
     expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
   })
