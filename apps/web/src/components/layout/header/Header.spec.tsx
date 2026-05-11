@@ -16,7 +16,10 @@ vi.mock('@/hooks/use-refresh', () => ({
 
 function renderHeader(route = '/') {
   return render(
-    <MemoryRouter initialEntries={[route]}>
+    <MemoryRouter
+      initialEntries={[route]}
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
       <Routes>
         <Route path="*" element={<Header onMenuToggle={vi.fn()} />} />
       </Routes>
@@ -37,7 +40,7 @@ describe('Header', () => {
     const onMenuToggle = vi.fn()
 
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Header onMenuToggle={onMenuToggle} />
       </MemoryRouter>,
     )

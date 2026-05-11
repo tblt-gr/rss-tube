@@ -14,18 +14,30 @@ export const ChannelFilterDumpSchema = z.object({
   expressions: z.array(z.string().min(1).max(200)),
 })
 
-export const ChannelDumpSchema = z.object({
-  rssUrl: z.string().url(),
-  name: z.string().min(1).max(255),
-  youtubeId: z.string().optional().default(''),
-  avatarUrl: z.string().url().nullable(),
-  categoryName: z.string().nullable(),
-  muted: z.boolean(),
-  filterShorts: z.boolean().optional().default(false),
-  filterLive: z.boolean().optional().default(false),
-  lastFetchedAt: z.string().datetime().nullable(),
-  filters: z.array(ChannelFilterDumpSchema).optional().default([]),
-})
+export const ChannelDumpSchema = z
+  .object({
+    rssUrl: z.string().url(),
+    name: z.string().min(1).max(255),
+    youtubeId: z.string().optional().default(''),
+    avatarUrl: z.string().url().nullable(),
+    categoryName: z.string().nullable(),
+    muted: z.boolean(),
+    filterShorts: z.boolean().optional().default(false),
+    filterLive: z.boolean().optional().default(false),
+    lastFetchedAt: z.string().datetime().nullable(),
+    filters: z.array(ChannelFilterDumpSchema).optional().default([]),
+  })
+  .superRefine((channel, ctx) => {
+    const youtubeId =
+      channel.youtubeId.trim() || new URL(channel.rssUrl).searchParams.get('channel_id')
+    if (!youtubeId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['rssUrl'],
+        message: 'Channel dump must include youtubeId or an RSS channel_id',
+      })
+    }
+  })
 
 export const GlobalFilterDumpSchema = z.object({
   field: FilterFieldSchema,

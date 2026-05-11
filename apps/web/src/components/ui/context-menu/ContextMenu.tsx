@@ -25,7 +25,9 @@ function isSeparator(entry: ContextMenuEntry): entry is ContextMenuSeparator {
 }
 
 function getMenuItems(menu: HTMLDivElement): HTMLButtonElement[] {
-  return Array.from(menu.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)'))
+  return Array.from(
+    menu.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)'),
+  )
 }
 
 export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
@@ -68,7 +70,8 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
       } else if (e.key === 'End') {
         nextIndex = menuItems.length - 1
       } else if (e.key === 'ArrowDown') {
-        nextIndex = currentIndex === -1 || currentIndex === menuItems.length - 1 ? 0 : currentIndex + 1
+        nextIndex =
+          currentIndex === -1 || currentIndex === menuItems.length - 1 ? 0 : currentIndex + 1
       } else {
         nextIndex = currentIndex <= 0 ? menuItems.length - 1 : currentIndex - 1
       }
@@ -106,7 +109,7 @@ export function ContextMenu({ anchor, items, onClose }: ContextMenuProps) {
       <div ref={menuRef} className={styles.menu} role="menu">
         {items.map((entry, i) =>
           isSeparator(entry) ? (
-            <div key={i} className={styles.separator} />
+            <div key={i} className={styles.separator} role="separator" />
           ) : (
             <button
               key={i}
