@@ -33,7 +33,7 @@
   width: 100%;
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-md);
   padding: 9px;
   font-size: 15px;
   color: var(--text-primary);
@@ -62,7 +62,7 @@
   border: none;
   cursor: pointer;
   font-size: var(--font-size-base);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-md);
   background: transparent;
 }
 
