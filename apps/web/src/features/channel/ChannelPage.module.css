@@ -73,22 +73,27 @@
 }
 
 .iconButton {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: none;
+  color: var(--text-primary);
+  background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--text-secondary);
-  padding: var(--spacing-xs);
-  border-radius: 4px;
-  text-decoration: none;
+  transition: background var(--transition-hover);
 }
 
 .iconButton:hover {
-  color: var(--text-primary);
+  background: var(--hover-color);
 }
 
+.iconButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 @media (max-width: 900px) {
   .containerWithMenu {
