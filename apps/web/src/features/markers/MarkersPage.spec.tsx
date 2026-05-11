@@ -128,7 +128,7 @@ function renderWithProviders() {
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <MarkersPage sidebarOpen={true} />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -147,7 +147,10 @@ describe('MarkersPage', () => {
     mockCurrentVideo = null
     mockIsPlaying = false
     mockSearchQuery = ''
-    mockMarkersData = [makeMarker(1, 10, 60, 'My note'), makeMarker(2, 20, 120)]
+    mockMarkersData = [
+      makeMarker(1, 10, 60, 'My note'),
+      makeMarker(2, 20, 120),
+    ]
   })
 
   it('renders list of markers with video data', () => {
@@ -268,7 +271,7 @@ describe('MarkersPage', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     const { rerender } = render(
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
           <MarkersPage sidebarOpen={true} />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -285,7 +288,7 @@ describe('MarkersPage', () => {
     mockCurrentVideo = { id: 10 }
     rerender(
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter>
           <MarkersPage sidebarOpen={true} />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -368,7 +371,10 @@ describe('MarkersPage', () => {
   })
 
   it('empty search query shows all markers', () => {
-    mockMarkersData = [makeMarker(1, 10, 60, 'intro scene'), makeMarker(2, 20, 120, 'outro scene')]
+    mockMarkersData = [
+      makeMarker(1, 10, 60, 'intro scene'),
+      makeMarker(2, 20, 120, 'outro scene'),
+    ]
     mockSearchQuery = ''
     renderWithProviders()
 
@@ -377,7 +383,10 @@ describe('MarkersPage', () => {
   })
 
   it('markers with no note are hidden when search query is active', () => {
-    mockMarkersData = [makeMarker(1, 10, 60, 'intro scene'), makeMarker(2, 20, 120)]
+    mockMarkersData = [
+      makeMarker(1, 10, 60, 'intro scene'),
+      makeMarker(2, 20, 120),
+    ]
     mockSearchQuery = 'i'
     renderWithProviders()
 
