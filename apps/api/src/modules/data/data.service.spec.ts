@@ -476,6 +476,7 @@ describe('DataService', () => {
           {
             name: 'Channel A',
             rssUrl: 'https://youtube.com/feeds/a',
+            youtubeId: 'UCchannelA',
             avatarUrl: null,
             categoryName: 'Tech',
             muted: false,
@@ -512,6 +513,7 @@ describe('DataService', () => {
           {
             name: 'Channel A',
             rssUrl: 'https://youtube.com/feeds/a',
+            youtubeId: 'UCchannelA',
             avatarUrl: null,
             categoryName: null,
             muted: false,
@@ -644,6 +646,7 @@ describe('DataService', () => {
           {
             name: 'No Category',
             rssUrl: 'https://youtube.com/feeds/x',
+            youtubeId: 'UCnoCategory',
             avatarUrl: null,
             categoryName: null,
             muted: false,
@@ -668,6 +671,33 @@ describe('DataService', () => {
       expect(prisma.channel.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ categoryId: null }),
       })
+    })
+
+    it('should reject imported channels without a YouTube id or RSS channel id', async () => {
+      const dump = makeDump({
+        channels: [
+          {
+            name: 'Invalid Channel',
+            rssUrl: 'https://youtube.com/feeds/missing-channel-id',
+            avatarUrl: null,
+            categoryName: null,
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
+            filters: [],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+
+      await expect(service.importAll(dump)).rejects.toThrow('Invalid channel URL')
+      expect(prisma.channel.create).not.toHaveBeenCalled()
     })
 
     it('should create videos with channelId null and build youtubeId map', async () => {

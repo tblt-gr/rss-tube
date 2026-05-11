@@ -187,6 +187,9 @@ export class DataService {
           categoryId = resolved
         }
         const youtubeId = ch.youtubeId || new URL(ch.rssUrl).searchParams.get('channel_id')
+        if (!youtubeId) {
+          throw new BadRequestException('Invalid channel URL')
+        }
         const created = await tx.channel.create({
           data: {
             name: ch.name,
@@ -329,5 +332,4 @@ export class DataService {
       await this.settingsService.update(dump.settings)
     }
   }
-
 }
