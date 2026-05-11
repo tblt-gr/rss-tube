@@ -66,6 +66,23 @@ export function useUpdateChannel() {
   })
 }
 
+export function useRefreshChannelMetadata() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api.post<Channel>(`/channels/${id}/refresh-metadata`),
+    onSuccess: (channel, id) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.detail(id) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
+      if (channel.youtubeChannelId !== null) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.channels.byYoutubeId(channel.youtubeChannelId),
+        })
+      }
+    },
+  })
+}
+
 export function useDeleteChannel() {
   const queryClient = useQueryClient()
   return useMutation({

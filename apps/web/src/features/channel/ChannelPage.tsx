@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
-import { useChannelByYoutubeId, useUpdateChannel } from '@/api/channels'
+import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
@@ -63,6 +63,8 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const push = useToastStore((s) => s.push)
 
   const { mutate: updateChannel } = useUpdateChannel()
+  const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =
+    useRefreshChannelMetadata()
   const { mutate: hideVideo } = useHideVideo()
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
@@ -70,7 +72,9 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
   const { data: channel } = useChannelByYoutubeId(youtubeChannelId)
-  useSetSearchPlaceholder(channel?.name ? t('channelPage.searchPlaceholder', { name: channel.name }) : undefined)
+  useSetSearchPlaceholder(
+    channel?.name ? t('channelPage.searchPlaceholder', { name: channel.name }) : undefined,
+  )
   const { data, isLoading, error } = useFeedVideos(
     {
       page,
@@ -103,11 +107,22 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     )
   }, [channel, updateChannel, push, t])
 
+  const handleRefreshMetadata = useCallback(() => {
+    if (!channel) return
+    refreshChannelMetadata(channel.id, {
+      onSuccess: () => push(t('channelPage.refreshMetadataSuccess')),
+      onError: () => push(t('channelPage.refreshMetadataError'), 'error'),
+    })
+  }, [channel, refreshChannelMetadata, push, t])
+
   const handlePlay = useCallback((video: Video) => play(video), [play])
 
   const handleHide = useCallback(
     (video: Video) =>
-      hideVideo({ id: video.id, isHidden: true }, { onSuccess: () => push(t('toast.videoHidden')) }),
+      hideVideo(
+        { id: video.id, isHidden: true },
+        { onSuccess: () => push(t('toast.videoHidden')) },
+      ),
     [hideVideo, push, t],
   )
 
@@ -190,9 +205,19 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       channel
         ? [
             {
-              icon: <Icon name={channel.muted ? 'notifications' : 'notifications-off'} aria-hidden />,
+              icon: (
+                <Icon name={channel.muted ? 'notifications' : 'notifications-off'} aria-hidden />
+              ),
               label: channel.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton'),
               onClick: handleToggleMute,
+            },
+            {
+              icon: <Icon name="refresh" spinning={isRefreshingMetadata} aria-hidden />,
+              label: isRefreshingMetadata
+                ? t('channelPage.refreshMetadataLoading')
+                : t('channelPage.refreshMetadataButton'),
+              onClick: handleRefreshMetadata,
+              disabled: isRefreshingMetadata,
             },
             {
               icon: <Icon name="tune" aria-hidden />,
@@ -212,7 +237,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             },
           ]
         : [],
-    [channel, handleToggleMute, t],
+    [channel, handleToggleMute, handleRefreshMetadata, isRefreshingMetadata, t],
   )
 
   if (!youtubeChannelId) return null
@@ -286,9 +311,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         </>
       )}
 
-      {menu && (
-        <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />
-      )}
+      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
 
       {channelMenuAnchor && (
         <ContextMenu

@@ -417,6 +417,22 @@
     "likesName": "Liked Videos"
   },
   "channelPage": {
+    "loadError": "Unable to load channel.",
+    "videoCount_one": "{{count}} video",
+    "videoCount_other": "{{count}} videos",
+    "avatarAlt": "{{name}} avatar",
+    "emptyState": "No videos for this channel.",
+    "openOnYoutube": "Open on YouTube",
+    "actions": "Channel actions",
+    "muteButton": "Mute",
+    "unmuteButton": "Unmute",
+    "refreshMetadataButton": "Refresh information",
+    "refreshMetadataLoading": "Refreshing...",
+    "refreshMetadataSuccess": "Channel information updated",
+    "refreshMetadataError": "Unable to refresh channel information",
+    "filtersButton": "Filters",
+    "editButton": "Edit",
+    "deleteButton": "Delete",
     "searchPlaceholder": "Search in {{name}}"
   },
   "themeToggle": {

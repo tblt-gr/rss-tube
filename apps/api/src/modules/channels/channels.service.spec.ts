@@ -539,6 +539,78 @@ describe('ChannelsService', () => {
     })
   })
 
+  describe('refreshMetadata', () => {
+    it('should refresh channel name and avatar without importing videos', async () => {
+      const existing = makeChannel({
+        name: 'Old Name',
+        avatarUrl: 'https://old.example/avatar.jpg',
+      })
+      const updated = makeChannel({
+        name: 'Fresh Name',
+        avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
+      })
+
+      prisma.channel.findUnique.mockResolvedValue(existing)
+      rss.fetchChannelVideos.mockResolvedValue([makeRssEntry({ authorName: 'Fresh Name' })])
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UC123',
+        avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
+      })
+      prisma.channel.update.mockResolvedValue(updated)
+
+      const result = await service.refreshMetadata(1)
+
+      expect(rss.fetchChannelVideos).toHaveBeenCalledWith(
+        'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
+      )
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledWith(
+        'https://www.youtube.com/channel/UC123',
+      )
+      expect(prisma.channel.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: {
+          name: 'Fresh Name',
+          avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
+          lastFetchedAt: expect.any(Date),
+        },
+      })
+      expect(prisma.video.createMany).not.toHaveBeenCalled()
+      expect(result.name).toBe('Fresh Name')
+      expect(result.avatarUrl).toBe('https://yt3.ggpht.com/fresh.jpg')
+    })
+
+    it('should preserve existing metadata when the source does not return replacements', async () => {
+      const existing = makeChannel({
+        name: 'Existing Name',
+        avatarUrl: 'https://old.example/avatar.jpg',
+      })
+
+      prisma.channel.findUnique.mockResolvedValue(existing)
+      rss.fetchChannelVideos.mockResolvedValue([])
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl: null })
+      prisma.channel.update.mockResolvedValue(existing)
+
+      await service.refreshMetadata(1)
+
+      expect(prisma.channel.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: {
+          name: 'Existing Name',
+          avatarUrl: 'https://old.example/avatar.jpg',
+          lastFetchedAt: expect.any(Date),
+        },
+      })
+    })
+
+    it('should throw NotFoundException when refreshing an unknown channel', async () => {
+      prisma.channel.findUnique.mockResolvedValue(null)
+
+      await expect(service.refreshMetadata(999)).rejects.toThrow(NotFoundException)
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
+      expect(prisma.channel.update).not.toHaveBeenCalled()
+    })
+  })
+
   describe('remove', () => {
     it('should soft-delete videos and delete channel in a transaction', async () => {
       const channel = makeChannel()
