@@ -515,9 +515,10 @@ describe('PlaylistView — Playback', () => {
   it('shows channel, view count, and publication date separated with bullets', () => {
     renderWithProviders()
 
-    expect(
-      screen.getAllByText(/Test Channel\s+•\s+videoCard\.viewCountK\s+•\s+relativeDate\./)[0],
-    ).toBeInTheDocument()
+    const meta = screen.getAllByText(/• videoCard\.viewCountK • relativeDate\./)[0]
+
+    expect(meta.previousElementSibling).toHaveTextContent('Test Channel')
+    expect(meta).toBeInTheDocument()
     expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
   })
 })

@@ -17,6 +17,7 @@ import { ApiError } from '@/lib/api'
 import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count.js'
+import { joinMetadata } from '@/lib/metadata.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed.js'
 import { VideoDescription } from './video-description/VideoDescription'
@@ -477,8 +478,10 @@ export function Player() {
             </div>
           </div>
           <div className={styles.videoMeta}>
-            {currentVideo.viewCount != null && `${formatViewCount(currentVideo.viewCount, t)} · `}
-            {formatRelativeDate(currentVideo.publishedAt, t)}
+            {joinMetadata([
+              currentVideo.viewCount != null ? formatViewCount(currentVideo.viewCount, t) : null,
+              formatRelativeDate(currentVideo.publishedAt, t),
+            ])}
           </div>
           {isMobilePlayer ? (
             <CollapsibleSection title={t('player.description')} defaultExpanded={false}>

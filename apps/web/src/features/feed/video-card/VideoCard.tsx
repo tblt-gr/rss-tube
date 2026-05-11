@@ -9,6 +9,7 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { highlightText } from '@/lib/highlight-text.js'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { joinMetadata, METADATA_SEPARATOR } from '@/lib/metadata.js'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -48,6 +49,10 @@ export function VideoCard({
   const titleButtonLabel = isCurrentVideo
     ? thumbnailButtonLabel
     : t('videoCard.playTitle', { title: video.title })
+  const videoMetadata = joinMetadata([
+    video.viewCount != null ? formatViewCount(video.viewCount, t) : null,
+    formatRelativeDate(video.publishedAt, t),
+  ])
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
@@ -149,10 +154,7 @@ export function VideoCard({
           onNavigate={navigateToChannel}
           stopPropagation
         />
-        <span className={styles.meta}>
-          {video.viewCount != null && `${formatViewCount(video.viewCount, t)} · `}
-          {formatRelativeDate(video.publishedAt, t)}
-        </span>
+        <span className={styles.meta}>{` ${METADATA_SEPARATOR} ${videoMetadata}`}</span>
       </div>
 
       {pendingChannel && (

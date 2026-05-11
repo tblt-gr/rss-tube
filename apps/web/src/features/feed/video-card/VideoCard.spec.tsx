@@ -69,7 +69,7 @@ const video: Video = {
   thumbnailUrl: 'https://example.com/thumb.jpg',
   publishedAt: '2024-01-01T00:00:00.000Z',
   duration: null,
-  viewCount: null,
+  viewCount: 1500,
   isHidden: false,
   isShort: false,
   isLive: false,
@@ -143,6 +143,16 @@ describe('VideoCard', () => {
 
     expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
     expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('shows channel, view count, and publication date separated with bullets', () => {
+    render(<VideoCard video={video} onPlay={vi.fn()} />)
+
+    const meta = screen.getByText(/• videoCard\.viewCountK • relativeDate\./)
+
+    expect(meta.previousElementSibling).toHaveTextContent('Test Channel')
+    expect(meta).toBeInTheDocument()
+    expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
   })
 
   it('uses an action-oriented label for the active feed video thumbnail', () => {
