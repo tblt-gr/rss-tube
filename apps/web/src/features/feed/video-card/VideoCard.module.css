@@ -12,7 +12,7 @@
   position: relative;
   width: 100%;
   padding: 56.25% 0 0 0;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
   overflow: hidden;
   background: var(--bg-secondary);
   border: none;

@@ -26,7 +26,7 @@
 .avatar {
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   object-fit: cover;
   background: var(--bg-secondary);
   flex-shrink: 0;
@@ -35,7 +35,7 @@
 .avatarInitial {
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   object-fit: cover;
   background: var(--bg-secondary);
   flex-shrink: 0;

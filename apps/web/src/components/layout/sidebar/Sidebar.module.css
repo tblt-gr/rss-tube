@@ -102,7 +102,7 @@
 .channelAvatar {
   width: var(--icons-size);
   height: var(--icons-size);
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   background: var(--bg-tertiary);
   flex-shrink: 0;
   margin-right: 10px;

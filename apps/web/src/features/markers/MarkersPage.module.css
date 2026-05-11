@@ -123,7 +123,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   color: var(--text-primary);
   visibility: hidden;
   background: transparent;

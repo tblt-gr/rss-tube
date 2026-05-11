@@ -71,7 +71,7 @@
 .channelAvatar {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   overflow: hidden;
   flex-shrink: 0;
   display: flex;

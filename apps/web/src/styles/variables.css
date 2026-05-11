@@ -44,6 +44,7 @@
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
   --border-radius-xl: 16px;
+  --border-radius-round: 50%;
 
   /* Transitions */
   --transition-fast: 150ms ease;

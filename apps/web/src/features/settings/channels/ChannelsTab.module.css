@@ -63,7 +63,7 @@
 .avatar {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
@@ -102,7 +102,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   transition: background var(--transition-hover);
 }
 
