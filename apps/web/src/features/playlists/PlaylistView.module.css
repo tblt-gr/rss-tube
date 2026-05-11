@@ -170,6 +170,9 @@
 }
 
 .videoList {
+  --playlist-item-thumbnail-width: 200px;
+  --playlist-item-thumbnail-height: 113px;
+
   display: flex;
   flex-direction: column;
 }
@@ -177,7 +180,7 @@
 .videoItem {
   position: relative;
   display: grid;
-  grid-template-columns: 36px 120px auto 50px;
+  grid-template-columns: 36px var(--playlist-item-thumbnail-width) auto 50px;
   align-items: center;
   padding: var(--spacing-sm) 0;
   border-radius: var(--border-radius-lg);
@@ -203,7 +206,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--text-primary-colored-color);
+  background: var(--bg-tertiary);
   pointer-events: none;
 }
 
@@ -281,8 +284,8 @@
 
 .videoThumbnailButton {
   display: block;
-  width: 120px;
-  height: 68px;
+  width: var(--playlist-item-thumbnail-width);
+  height: var(--playlist-item-thumbnail-height);
   background: none;
   border: none;
   padding: 0;
@@ -299,9 +302,9 @@
 .videoThumbnailWrapper {
   position: relative;
   display: block;
-  width: 120px;
-  height: 68px;
-  border-radius: var(--border-radius-sm);
+  width: var(--playlist-item-thumbnail-width);
+  height: var(--playlist-item-thumbnail-height);
+  border-radius: var(--border-radius-md);
   overflow: hidden;
   background: var(--bg-secondary);
 }
@@ -311,6 +314,7 @@
   height: 100%;
   object-fit: cover;
   background: var(--bg-secondary);
+  border-radius: var(--border-radius-md);
 }
 
 .progressBar {
@@ -332,6 +336,7 @@
 
 .videoInfo {
   min-width: 0;
+  height: 100%;
 }
 
 .videoTitleButton {
@@ -413,7 +418,7 @@
 
 @media (max-width: 545px) {
   .videoItem {
-    grid-template-columns: 120px auto 50px;
+    grid-template-columns: var(--playlist-item-thumbnail-width) auto 50px;
   }
 
   .videoIndex {
