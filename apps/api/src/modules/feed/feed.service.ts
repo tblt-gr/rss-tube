@@ -4,7 +4,10 @@ import pLimit from 'p-limit'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
-import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '../../config/defaults.js'
+import {
+  DEFAULT_FEED_PERIOD_DAYS,
+  DEFAULT_REFRESH_INTERVAL_MINUTES,
+} from '../../config/defaults.js'
 import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
 import { YOUTUBE_CHANNEL_FEED_URL } from '../../lib/youtube-utils.js'
 
@@ -25,17 +28,13 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit() {
     const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
-    const intervalMinutes =
-      settings?.refreshIntervalMinutes ?? DEFAULT_REFRESH_INTERVAL_MINUTES
+    const intervalMinutes = settings?.refreshIntervalMinutes ?? DEFAULT_REFRESH_INTERVAL_MINUTES
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
     try {
       this.scheduler.deleteInterval('rss-refresh')
     } catch {}
-    const interval = setInterval(
-      () => void this.refreshAll(),
-      intervalMinutes * 60 * 1000,
-    )
+    const interval = setInterval(() => void this.refreshAll(), intervalMinutes * 60 * 1000)
     this.scheduler.addInterval('rss-refresh', interval)
 
     void this.refreshAll()
@@ -77,13 +76,16 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
         channels.map((channel) =>
           limit(async () => {
             if (!force && this.isRecentlyFetched(channel.lastFetchedAt, now)) {
-              this.logger.debug(
-                `Skipping "${channel.name}": fetched less than 30 min ago`,
-              )
+              this.logger.debug(`Skipping "${channel.name}": fetched less than 30 min ago`)
               return 0
             }
 
-            const count = await this.refreshChannel(channel, periodDate, globalFilters, hideNoDescription)
+            const count = await this.refreshChannel(
+              channel,
+              periodDate,
+              globalFilters,
+              hideNoDescription,
+            )
 
             await this.prisma.channel.update({
               where: { id: channel.id },
@@ -125,12 +127,8 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
   updateSchedule(intervalMinutes: number): void {
     try {
       this.scheduler.deleteInterval('rss-refresh')
-    } catch {
-    }
-    const interval = setInterval(
-      () => void this.refreshAll(),
-      intervalMinutes * 60 * 1000,
-    )
+    } catch {}
+    const interval = setInterval(() => void this.refreshAll(), intervalMinutes * 60 * 1000)
     this.scheduler.addInterval('rss-refresh', interval)
     this.logger.log(`RSS refresh interval updated to ${intervalMinutes} minutes`)
   }
@@ -151,6 +149,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       id: number
       name: string
       youtubeId: string | null
+      avatarUrl?: string | null
       filters: { field: string; mode: string; expressions: string[] }[]
     },
     periodDate: Date,
@@ -159,14 +158,20 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
   ): Promise<number> {
     if (!channel.youtubeId) return 0
 
-    const entries = await this.rss.fetchChannelVideos(`${YOUTUBE_CHANNEL_FEED_URL}${channel.youtubeId}`)
+    const entries = await this.rss.fetchChannelVideos(
+      `${YOUTUBE_CHANNEL_FEED_URL}${channel.youtubeId}`,
+    )
 
     const periodFiltered = entries.filter((e) => e.publishedAt >= periodDate)
     if (periodFiltered.length === 0) return 0
 
     const afterChannelFilters = applyChannelFilters(
       periodFiltered,
-      channel.filters as { field: 'TITLE' | 'DESCRIPTION'; mode: 'WHITELIST' | 'BLACKLIST'; expressions: string[] }[],
+      channel.filters as {
+        field: 'TITLE' | 'DESCRIPTION'
+        mode: 'WHITELIST' | 'BLACKLIST'
+        expressions: string[]
+      }[],
     )
 
     if (afterChannelFilters.length === 0) return 0
@@ -195,6 +200,8 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
         youtubeId: e.youtubeId,
         channelId: channel.id,
         channelName: channel.name,
+        channelYoutubeId: channel.youtubeId,
+        channelAvatarUrl: channel.avatarUrl ?? null,
         title: e.title,
         description: e.description,
         thumbnailUrl: e.thumbnailUrl,
@@ -210,9 +217,15 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
           this.prisma.video.update({
             where: { youtubeId: e.youtubeId },
             data: {
+              channelId: channel.id,
+              channelName: channel.name,
+              channelYoutubeId: channel.youtubeId,
+              channelAvatarUrl: channel.avatarUrl ?? null,
               title: e.title,
               description: e.description,
-              ...(e.viewCount != null && { viewCount: e.viewCount }),
+              thumbnailUrl: e.thumbnailUrl,
+              publishedAt: e.publishedAt,
+              viewCount: e.viewCount,
             },
           }),
         ),

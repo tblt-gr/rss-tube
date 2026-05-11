@@ -95,10 +95,13 @@ export class ChannelsService {
           youtubeId: e.youtubeId,
           channelId: channel.id,
           channelName: channel.name,
+          channelYoutubeId: youtubeId,
+          channelAvatarUrl: avatarUrl,
           title: e.title,
           description: e.description,
           thumbnailUrl: e.thumbnailUrl,
           publishedAt: e.publishedAt,
+          viewCount: e.viewCount,
         })),
         skipDuplicates: true,
       })
@@ -108,7 +111,17 @@ export class ChannelsService {
           existingEntries.map((e) =>
             this.prisma.video.update({
               where: { youtubeId: e.youtubeId },
-              data: { title: e.title, description: e.description },
+              data: {
+                channelId: channel.id,
+                channelName: channel.name,
+                channelYoutubeId: youtubeId,
+                channelAvatarUrl: avatarUrl,
+                title: e.title,
+                description: e.description,
+                thumbnailUrl: e.thumbnailUrl,
+                publishedAt: e.publishedAt,
+                viewCount: e.viewCount,
+              },
             }),
           ),
         )

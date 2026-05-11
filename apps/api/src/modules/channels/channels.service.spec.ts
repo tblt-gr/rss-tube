@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
 import { ChannelsService } from './channels.service.js'
 
@@ -80,6 +80,8 @@ function makeRssEntry(
     thumbnailUrl: string
     publishedAt: Date
     authorName: string
+    channelYoutubeId: string
+    viewCount: number | null
   }> = {},
 ) {
   return {
@@ -89,6 +91,8 @@ function makeRssEntry(
     thumbnailUrl: 'https://i3.ytimg.com/vi/abc12345678/mqdefault.jpg',
     publishedAt: new Date(),
     authorName: 'Test Channel',
+    channelYoutubeId: 'UC123',
+    viewCount: 12345,
     ...overrides,
   }
 }
@@ -144,7 +148,15 @@ describe('ChannelsService', () => {
         }),
       })
       expect(prisma.video.createMany).toHaveBeenCalledWith({
-        data: [expect.objectContaining({ youtubeId: entry.youtubeId, channelId: channel.id })],
+        data: [
+          expect.objectContaining({
+            youtubeId: entry.youtubeId,
+            channelId: channel.id,
+            channelYoutubeId: 'UC123',
+            channelAvatarUrl: null,
+            viewCount: 12345,
+          }),
+        ],
         skipDuplicates: true,
       })
       expect(result.id).toBe(1)
@@ -356,9 +368,65 @@ describe('ChannelsService', () => {
       })
       expect(prisma.video.update).toHaveBeenCalledWith({
         where: { youtubeId: 'existingvid1' },
-        data: { title: existingEntry.title, description: existingEntry.description },
+        data: expect.objectContaining({
+          channelId: channel.id,
+          channelName: channel.name,
+          channelYoutubeId: 'UC123',
+          title: existingEntry.title,
+          description: existingEntry.description,
+          thumbnailUrl: existingEntry.thumbnailUrl,
+          publishedAt: existingEntry.publishedAt,
+          viewCount: existingEntry.viewCount,
+        }),
       })
       expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+    })
+
+    it('should attach channel fields and view count to videos that already exist', async () => {
+      const dto = { input: 'UC123' }
+      const existingEntry = makeRssEntry({
+        youtubeId: 'existingvid1',
+        title: 'Updated title',
+        description: 'Updated description',
+        thumbnailUrl: 'https://i3.ytimg.com/vi/existingvid1/mqdefault.jpg',
+        publishedAt: new Date(),
+        viewCount: 67890,
+      })
+      const channel = makeChannel({
+        id: 7,
+        name: 'Resolved Channel',
+        avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+      })
+
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UC123',
+        avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+      })
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([existingEntry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([{ youtubeId: 'existingvid1' }])
+      prisma.video.createMany.mockResolvedValue({ count: 0 })
+      prisma.video.update.mockReturnValue({})
+      prisma.$transaction.mockResolvedValue([{}])
+
+      await service.create(dto)
+
+      expect(prisma.video.update).toHaveBeenCalledWith({
+        where: { youtubeId: 'existingvid1' },
+        data: {
+          channelId: 7,
+          channelName: 'Resolved Channel',
+          channelYoutubeId: 'UC123',
+          channelAvatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+          title: 'Updated title',
+          description: 'Updated description',
+          thumbnailUrl: 'https://i3.ytimg.com/vi/existingvid1/mqdefault.jpg',
+          publishedAt: existingEntry.publishedAt,
+          viewCount: 67890,
+        },
+      })
     })
 
     it('should re-enable a previously muted channel', async () => {
