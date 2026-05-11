@@ -45,7 +45,7 @@
 }
 
 .card {
-  flex: 0 0 min(240px, 72vw);
+  flex: 0 0 min(280px, 72vw);
 }
 
 .navButton {

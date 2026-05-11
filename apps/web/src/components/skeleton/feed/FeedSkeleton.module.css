@@ -1,6 +1,6 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-xl);
 }
@@ -20,7 +20,7 @@
   width: 100%;
   padding-top: 56.25%;
   position: relative;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
   overflow: hidden;
 }
 
