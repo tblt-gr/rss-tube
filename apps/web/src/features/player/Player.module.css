@@ -69,7 +69,10 @@
   z-index: 50;
   display: flex;
   justify-content: center;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
 
 /* Main column: video + metadata below */
@@ -79,13 +82,11 @@
   padding: var(--spacing-xl) 23px 0 23px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow-y: visible;
   position: relative;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
 }
 
-.container[data-state='fullscreen'] .videoSection:hover {
+.container[data-state='fullscreen']:hover {
   scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
