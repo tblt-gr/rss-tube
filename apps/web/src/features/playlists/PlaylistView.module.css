@@ -31,7 +31,7 @@
 .thumbnail {
   width: 100%;
   min-height: 178px;
-  border-radius: var(--border-radius-xl);
+  border-radius: var(--border-radius-lg);
   object-fit: cover;
   background: var(--bg-secondary);
 }
@@ -371,15 +371,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.videoMenuButton {
-  visibility: hidden;
-}
-
-.videoItem:hover .videoMenuButton,
-.videoItem:focus-within .videoMenuButton {
-  visibility: visible;
 }
 
 .emptyMessage {
