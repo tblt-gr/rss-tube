@@ -20,6 +20,10 @@
   border-bottom: none;
 }
 
+.item:hover {
+  background: var(--hover-color);
+}
+
 .markerButton {
   display: flex;
   align-items: center;
@@ -31,10 +35,6 @@
   line-height: 18px;
   text-align: left;
   transition: background var(--transition-hover);
-}
-
-.markerButton:hover {
-  background: var(--hover-color);
 }
 
 .timecode {
