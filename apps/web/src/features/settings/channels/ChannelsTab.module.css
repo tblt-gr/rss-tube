@@ -46,14 +46,9 @@
   align-items: center;
   gap: var(--spacing-md);
   height: 40px;
-  padding: 0;
   border-radius: var(--border-radius-md);
   transition: background var(--transition-hover);
-  padding-left: var(--spacing-sm);
-}
-
-.row:hover {
-  background: var(--hover-color);
+  padding: 0 0 0 var(--spacing-sm);
 }
 
 .muted {
@@ -90,27 +85,4 @@
   display: flex;
   gap: var(--spacing-xs);
   align-items: center;
-}
-
-.actionButton {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text-secondary);
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius-round);
-  transition: background var(--transition-hover);
-}
-
-.actionButton:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-}
-
-.deleteButton:hover {
-  color: var(--accent-red);
 }

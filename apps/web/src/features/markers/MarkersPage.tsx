@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
-import { useMarkersWithVideos, useDeleteMarker } from '@/api/markers'
+import { useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
@@ -12,8 +12,9 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
-import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog.js'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
+import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import styles from './MarkersPage.module.css'
 
 interface MenuState {
@@ -44,7 +45,8 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const push = useToastStore((s) => s.push)
-  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } =
+    useChannelNavigateWithSubscribeCheck()
   const { mutate: deleteMarker } = useDeleteMarker()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
@@ -158,7 +160,9 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                   ) : (
                     <span className={styles.thumbnail} />
                   )}
-                  {currentVideoId === marker.video.id && <NowPlayingOverlay isPlaying={isPlaying} />}
+                  {currentVideoId === marker.video.id && (
+                    <NowPlayingOverlay isPlaying={isPlaying} />
+                  )}
                 </span>
               </button>
 
@@ -189,22 +193,17 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                 </div>
               </div>
 
-              <button
-                type="button"
-                className={styles.menuButton}
-                aria-label={t('markersPage.videoOptionsAriaLabel', { title: marker.video.title })}
+              <IconButton
+                label={t('markersPage.videoOptionsAriaLabel', { title: marker.video.title })}
                 onClick={(e) => handleContextMenu(marker, e.currentTarget)}
-              >
-                <Icon name="more-vert" aria-hidden />
-              </button>
+                icon="more-vert"
+              />
             </li>
           ))}
         </ul>
       )}
 
-      {menu && (
-        <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />
-      )}
+      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
 
       {saveToPlaylistVideo && (
         <PlaylistSelectorDialog

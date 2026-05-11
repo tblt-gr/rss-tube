@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback } from 'react'
-import { Icon } from '@/components/ui/icon/Icon'
+import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import styles from './SearchBar.module.css'
 
 interface SearchBarProps {
@@ -12,7 +12,15 @@ interface SearchBarProps {
   onSearch?: (query: string) => void
 }
 
-export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLabel, submitAriaLabel, onSearch }: SearchBarProps) {
+export function SearchBar({
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+  clearAriaLabel,
+  submitAriaLabel,
+  onSearch,
+}: SearchBarProps) {
   const handleSearch = useCallback(
     (e: FormEvent) => {
       e.preventDefault()
@@ -37,7 +45,7 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLa
   )
 
   return (
-     <form className={styles.wrapper} role="search" onSubmit={handleSearch}>
+    <form className={styles.wrapper} role="search" onSubmit={handleSearch}>
       <input
         type="search"
         className={styles.input}
@@ -47,22 +55,19 @@ export function SearchBar({ value, onChange, placeholder, ariaLabel, clearAriaLa
         aria-label={ariaLabel}
       />
       {value && (
-        <button
-          type="button"
+        <IconButton
           className={styles.clearButton}
-          aria-label={clearAriaLabel}
+          label={clearAriaLabel}
           onClick={() => onChange('')}
-        >
-          <Icon name="close" aria-hidden />
-        </button>
+          icon="close"
+        />
       )}
-       <button
-          className={styles.searchButton}
-          type="submit"
-          aria-label={submitAriaLabel}
-        >
-          <Icon name="search" aria-hidden />
-        </button>
+      <IconButton
+        className={styles.searchButton}
+        type="submit"
+        label={submitAriaLabel}
+        icon="search"
+      />
     </form>
   )
 }

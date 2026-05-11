@@ -72,7 +72,7 @@
   margin-left: auto;
 }
 
-.iconButton {
+.iconLink {
   width: 40px;
   height: 40px;
   border-radius: var(--border-radius-round);
@@ -80,19 +80,11 @@
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
   transition: background var(--transition-hover);
 }
 
-.iconButton:hover {
+.iconLink:hover {
   background: var(--hover-color);
-}
-
-.iconButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 @media (max-width: 900px) {

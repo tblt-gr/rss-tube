@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { formatRelativeDate } from '@/lib/relative-date'
-import { formatViewCount } from '@/lib/format-view-count'
-import { Icon } from '@/components/ui/icon/Icon'
-import { usePlayerStore } from '@/stores/player-store'
-import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
-import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
-import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
-import { highlightText } from '@/lib/highlight-text'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { formatRelativeDate } from '@/lib/relative-date.js'
+import { formatViewCount } from '@/lib/format-view-count.js'
+import { usePlayerStore } from '@/stores/player-store.js'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check.js'
+import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay.js'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
+import { highlightText } from '@/lib/highlight-text.js'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
+import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -82,39 +82,36 @@ export function VideoCard({
         </button>
 
         {onHide && (
-          <button
+          <IconButton
             className={`${styles.hoverButton} ${styles.hideButton}`}
-            type="button"
-            title={t('videoCard.hideTitle')}
-            aria-label={t('videoCard.hideTitle')}
+            variant="ghost"
+            size="sm"
+            icon="hide"
+            label={t('videoCard.hideTitle')}
             onClick={() => onHide(video)}
-          >
-            <Icon name="hide" aria-hidden />
-          </button>
+          />
         )}
 
         {onWatchLater && (
-          <button
+          <IconButton
             className={`${styles.hoverButton} ${styles.watchLaterButton}`}
-            type="button"
-            title={t('videoCard.watchLaterTitle')}
-            aria-label={t('videoCard.watchLaterTitle')}
+            variant="ghost"
+            size="sm"
+            icon="watch-later"
+            label={t('videoCard.watchLaterTitle')}
             onClick={() => onWatchLater(video)}
-          >
-            <Icon name="watch-later" aria-hidden />
-          </button>
+          />
         )}
 
         {onAddToQueue && (
-          <button
+          <IconButton
             className={`${styles.hoverButton} ${styles.addToQueueButton}`}
-            type="button"
-            title={t('videoCard.addToQueueTitle')}
-            aria-label={t('videoCard.addToQueueTitle')}
+            variant="ghost"
+            size="sm"
+            icon="queue-add"
+            label={t('videoCard.addToQueueTitle')}
             onClick={() => onAddToQueue(video)}
-          >
-            <Icon name="queue-add" aria-hidden />
-          </button>
+          />
         )}
       </div>
 
@@ -132,17 +129,16 @@ export function VideoCard({
       </button>
 
       {onContextMenu && (
-        <button
+        <IconButton
           className={styles.dotButton}
-          type="button"
-          aria-label={t('videoCard.moreOptions')}
+          icon="more-vert"
+          size="sm"
+          label={t('videoCard.moreOptions')}
           onClick={(e) => {
             e.stopPropagation()
             onContextMenu(video, e.currentTarget)
           }}
-        >
-          <Icon name="more-vert" aria-hidden />
-        </button>
+        />
       )}
 
       <div className={styles.info}>

@@ -7,8 +7,9 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { Skeleton } from '@/components/skeleton/Skeleton'
-import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
+import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import styles from './SuggestionsPanel.module.css'
 
 interface SuggestionsPanelProps {
@@ -131,18 +132,16 @@ export function SuggestionsPanel({
                 />
               </div>
 
-              <button
-                className={styles.menuButton}
-                aria-label={t('player.queueItemOptions', { title: video.title })}
+              <IconButton
+                label={t('player.queueItemOptions', { title: video.title })}
                 aria-haspopup="menu"
                 aria-expanded={menu?.video.id === video.id}
                 onClick={(e) => {
                   e.stopPropagation()
                   setMenu({ video, anchor: e.currentTarget })
                 }}
-              >
-                <Icon name="more-vert" aria-hidden />
-              </button>
+                icon="more-vert"
+              />
             </li>
           ))}
         </ul>

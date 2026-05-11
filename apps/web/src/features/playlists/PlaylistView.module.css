@@ -374,23 +374,12 @@
 }
 
 .videoMenuButton {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius-round);
-  color: var(--text-primary);
   visibility: hidden;
 }
 
 .videoItem:hover .videoMenuButton,
 .videoItem:focus-within .videoMenuButton {
   visibility: visible;
-}
-
-.videoMenuButton:hover {
-  background: var(--hover-color);
 }
 
 .emptyMessage {

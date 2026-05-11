@@ -118,14 +118,6 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: var(--border-radius-round);
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 1;
@@ -156,12 +148,6 @@
   position: absolute;
   top: 8px;
   left: 8px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -177,12 +163,6 @@
   position: absolute;
   top: calc(var(--spacing-xl) + 8px);
   left: calc(23px + 8px);
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -212,10 +192,6 @@
   right: 0;
   width: 32px;
   height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -276,11 +252,6 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--border-radius-round);
-  transition: background var(--transition-hover);
-}
-
-.controlButton:hover {
-  background: var(--hover-color);
 }
 
 /* =========================================================
@@ -357,20 +328,11 @@
   justify-content: center;
   border-radius: var(--border-radius-round);
   background: var(--bg-elevated);
-  transition: background var(--transition-hover);
-}
-
-.iconButton:hover {
-  background: var(--hover-color);
 }
 
 .iconButton:disabled {
   opacity: 0.45;
   cursor: default;
-}
-
-.iconButton:disabled:hover {
-  background: var(--bg-elevated);
 }
 
 .iconButton.iconButtonActive {

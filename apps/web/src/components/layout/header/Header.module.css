@@ -35,29 +35,6 @@
   margin-right: var(--spacing-xl);
 }
 
-.iconButton {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--border-radius-round);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: background var(--transition-hover);
-}
-
-.iconButton:hover {
-  background: var(--hover-color);
-}
-
-.iconButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .searchContainer {
   display: flex;
   width: 45.75%;

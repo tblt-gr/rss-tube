@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
-import { usePlayerStore, PLAYER_STATE } from '@/stores/player-store'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
 import { SearchBar } from '@/components/ui/search-bar/SearchBar'
-import { Icon } from '../../ui/icon/Icon'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import styles from './Header.module.css'
 
 const noop = () => {}
@@ -51,13 +51,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
       />
       <header className={styles.header}>
         <div className={styles.leftGroup}>
-          <button
-            className={styles.iconButton}
-            aria-label={t('header.menuButton')}
-            onClick={onMenuToggle}
-          >
-            <Icon name="menu" aria-hidden />
-          </button>
+          <IconButton icon="menu" label={t('header.menuButton')} onClick={onMenuToggle} />
 
           <a
             className={styles.logo}
@@ -68,15 +62,12 @@ export function Header({ onMenuToggle }: HeaderProps) {
             <img src="/icons/RssTube-logo.png" alt="YouTube" />
           </a>
 
-          <button
-            className={styles.iconButton}
-            title={t('header.refreshButton')}
-            aria-label={t('header.refreshButton')}
+          <IconButton
+            icon="refresh"
+            label={t('header.refreshButton')}
             onClick={trigger}
-            disabled={isRefreshing}
-          >
-            <Icon name="refresh" spinning={isRefreshing} aria-hidden />
-          </button>
+            spinning={isRefreshing}
+          />
         </div>
 
         {!hideSearchBar && (
@@ -94,17 +85,14 @@ export function Header({ onMenuToggle }: HeaderProps) {
         )}
 
         <div className={styles.rightGroup}>
-          <button
-            className={styles.iconButton}
-            title={t('header.settingsButton')}
-            aria-label={t('header.settingsButton')}
+          <IconButton
+            icon="settings"
+            label={t('header.settingsButton')}
             onClick={() => {
               if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
               navigate('/settings/channels')
             }}
-          >
-            <Icon name="settings" aria-hidden />
-          </button>
+          />
         </div>
       </header>
 

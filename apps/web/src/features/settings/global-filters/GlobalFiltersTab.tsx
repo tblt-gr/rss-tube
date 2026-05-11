@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
-import { useGlobalFilters, useDeleteGlobalFilter } from '@/api/global-filters'
+import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
-import { Icon } from '@/components/ui/icon/Icon'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { GlobalFilterForm } from './GlobalFilterForm'
 import styles from './GlobalFiltersTab.module.css'
 
@@ -59,22 +59,17 @@ export function GlobalFiltersTab() {
                   <div className={styles.filterRowHeader}>
                     <span className={styles.filterMeta}>{fieldLabel(filter.field)}</span>
                     <div className={styles.filterActions}>
-                      <button
-                        type="button"
-                        className={styles.filterActionButton}
+                      <IconButton
+                        icon="edit"
+                        label={t('globalFiltersTab.editFilter')}
                         onClick={() => setEditingFilter(filter)}
-                        aria-label={t('globalFiltersTab.editFilter')}
-                      >
-                        <Icon name="edit" aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.filterActionButton} ${styles.deleteFilterButton}`}
+                      />
+                      <IconButton
+                        icon="delete"
+                        label={t('globalFiltersTab.deleteFilter')}
+                        variant="danger"
                         onClick={() => handleDelete(filter)}
-                        aria-label={t('globalFiltersTab.deleteFilter')}
-                      >
-                        <Icon name="delete" aria-hidden />
-                      </button>
+                      />
                     </div>
                   </div>
                   <div className={styles.expressionList}>
@@ -99,7 +94,6 @@ export function GlobalFiltersTab() {
           />
         </div>
       )}
-
     </div>
   )
 }

@@ -51,10 +51,6 @@
   padding-left: var(--spacing-sm);
 }
 
-.row:hover {
-  background: var(--hover-color);
-}
-
 .dragHandle {
   cursor: grab;
   color: var(--text-secondary);
@@ -98,27 +94,4 @@
   display: flex;
   gap: var(--spacing-xs);
   align-items: center;
-}
-
-.actionButton {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--text-secondary);
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius-round);
-  transition: background var(--transition-hover);
-}
-
-.actionButton:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-}
-
-.deleteButton:hover {
-  color: var(--accent-red);
 }

@@ -52,13 +52,6 @@
   position: absolute;
   top: 36%;
   z-index: 1;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: var(--border-radius-round);
-  background: rgba(0, 0, 0, 0.85);
-  color: var(--text-primary);
-  cursor: pointer;
 }
 
 .navButton:disabled {

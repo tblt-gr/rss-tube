@@ -5,7 +5,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { VideoCard } from '@/features/feed/video-card/VideoCard'
-import { Icon } from '@/components/ui/icon/Icon'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import styles from './CarouselSection.module.css'
 
 const CARD_WIDTH = 240
@@ -78,15 +78,15 @@ export function CarouselSection({
       {isLoading && <FeedSkeleton />}
       {!isLoading && (
         <div className={styles.carouselShell}>
-          <button
-            type="button"
+          <IconButton
             className={`${styles.navButton} ${styles.navButtonLeft}`}
-            aria-label={t('home.previous')}
+            label={t('home.previous')}
             disabled={!canGoPrevious}
+            variant="ghost"
+            size="lg"
+            icon="chevron-left"
             onClick={() => setIndex((prev) => Math.max(0, prev - 1))}
-          >
-            <Icon name="chevron-left" aria-hidden />
-          </button>
+          />
           <div className={styles.viewport} ref={viewportRef}>
             <div
               className={styles.track}
@@ -107,15 +107,15 @@ export function CarouselSection({
               ))}
             </div>
           </div>
-          <button
-            type="button"
+          <IconButton
             className={`${styles.navButton} ${styles.navButtonRight}`}
-            aria-label={t('home.next')}
+            label={t('home.next')}
             disabled={!canGoNext}
+            variant="ghost"
+            size="lg"
+            icon="chevron-right"
             onClick={() => setIndex((prev) => Math.min(maxIndex, prev + 1))}
-          >
-            <Icon name="chevron-right" aria-hidden />
-          </button>
+          />
         </div>
       )}
     </section>

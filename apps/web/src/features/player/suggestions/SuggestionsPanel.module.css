@@ -46,7 +46,7 @@
 .thumbnailPlaceholder {
   width: 160px;
   height: 90px;
-  background: var(--background-third-color);
+  background: var(--bg-tertiary);
   border-radius: 4px;
 }
 
@@ -73,28 +73,6 @@
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-}
-
-.menuButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--text-secondary);
-  background: transparent;
-  padding: 4px;
-  border-radius: var(--border-radius-sm);
-  opacity: 0;
-  transition: opacity var(--transition-hover);
-}
-
-.item:hover .menuButton,
-.item:focus-within .menuButton {
-  opacity: 1;
-}
-
-.menuButton:hover {
-  color: var(--text-primary);
 }
 
 .progressBar {
