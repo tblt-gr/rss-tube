@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--spacing-lg);
   margin-bottom: 12px;
 }
 
@@ -39,7 +39,7 @@
 
 .track {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-lg);
   transition: transform 220ms ease;
   will-change: transform;
 }
