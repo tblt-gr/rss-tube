@@ -76,6 +76,7 @@ export function SuggestionsPanel({
                 menuButtonLabel={t('player.queueItemOptions', { title: video.title })}
                 onMenuClick={(item, anchor) => menu.open(anchor, item)}
                 onNavigateToChannel={navigateToChannel}
+                surfacePlayable
                 compact
                 thumbnailAriaHidden
                 thumbnailTabIndex={-1}

@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store.js'
@@ -51,9 +52,17 @@ export function VideoCard({
         seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
       )
     : video.title
+  const handleSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement
+    if (target.closest('button, a, [data-video-surface-exempt="true"]')) return
+    handlePlay()
+  }
 
   return (
-    <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
+    <div
+      className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}
+      onClick={handleSurfaceClick}
+    >
       <div className={styles.thumbnailArea}>
         <button
           className={styles.thumbnailWrapper}

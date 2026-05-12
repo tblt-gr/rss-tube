@@ -544,6 +544,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     })}
                     onMenuClick={handleContextMenu}
                     onNavigateToChannel={navigateToChannel}
+                    surfacePlayable
                     titleContent={
                       debouncedPlaylistSearch
                         ? highlightText(item.video.title, debouncedPlaylistSearch).map((seg, i) =>

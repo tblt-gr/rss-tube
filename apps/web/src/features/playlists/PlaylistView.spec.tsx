@@ -40,6 +40,14 @@ vi.mock('@/stores/player-store', () => ({
     }),
 }))
 
+vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
+  useChannelNavigateWithSubscribeCheck: () => ({
+    navigateToChannel: vi.fn(),
+    pendingChannel: null,
+    clearPendingChannel: vi.fn(),
+  }),
+}))
+
 const mockResetThumbnail = vi.fn()
 const mockRemoveVideo = vi.fn()
 const mockMoveVideo = vi.fn()
@@ -514,6 +522,31 @@ describe('PlaylistView — Playback', () => {
     expect(mockTogglePlayback).toHaveBeenCalledTimes(1)
     expect(mockSetQueue).not.toHaveBeenCalled()
     expect(mockPlay).not.toHaveBeenCalled()
+  })
+
+  it('clicking the metadata line plays the playlist video', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const sortedVideos = [...mockPlaylist.videos]
+      .sort((a, b) => b.position - a.position)
+      .map((item) => item.video)
+
+    await user.click(screen.getAllByText(/videoCard\.viewCountK • relativeDate\./)[1])
+
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
+  })
+
+  it('clicking the channel does not play the playlist video', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    await user.click(screen.getAllByRole('button', { name: 'Test Channel' })[0])
+
+    expect(mockSetQueue).not.toHaveBeenCalled()
+    expect(mockPlay).not.toHaveBeenCalled()
+    expect(mockTogglePlayback).not.toHaveBeenCalled()
   })
 
   it('does not nest the channel button inside the row play button', () => {

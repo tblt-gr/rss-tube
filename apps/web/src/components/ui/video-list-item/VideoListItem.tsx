@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
@@ -22,6 +22,7 @@ interface VideoListItemProps {
   thumbnailAriaHidden?: boolean
   thumbnailTabIndex?: number
   menuExpanded?: boolean
+  surfacePlayable?: boolean
 }
 
 export function VideoListItem({
@@ -41,14 +42,26 @@ export function VideoListItem({
   thumbnailAriaHidden,
   thumbnailTabIndex,
   menuExpanded,
+  surfacePlayable = false,
 }: VideoListItemProps) {
   const { t } = useTranslation()
-  const className = [styles.item, compact ? styles.compact : '', leading ? styles.withLeading : '']
+  const className = [
+    styles.item,
+    compact ? styles.compact : '',
+    leading ? styles.withLeading : '',
+    surfacePlayable ? styles.surfacePlayable : '',
+  ]
     .filter(Boolean)
     .join(' ')
+  const handleSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!surfacePlayable) return
+    const target = event.target as HTMLElement
+    if (target.closest('button, a, [data-video-surface-exempt="true"]')) return
+    onPlay(video)
+  }
 
   return (
-    <div className={className}>
+    <div className={className} onClick={handleSurfaceClick}>
       {leading}
       {video.thumbnailUrl ? (
         <button

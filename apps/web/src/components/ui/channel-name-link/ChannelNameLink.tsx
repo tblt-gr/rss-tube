@@ -27,6 +27,7 @@ export function ChannelNameLink({
         type="button"
         className={combinedClassName}
         aria-label={ariaLabel}
+        data-video-surface-exempt="true"
         onClick={(e) => {
           if (stopPropagation) {
             e.stopPropagation()
@@ -45,6 +46,7 @@ export function ChannelNameLink({
         href={channelYoutubeUrl}
         target="_blank"
         rel="noopener noreferrer"
+        data-video-surface-exempt="true"
         onClick={(e) => {
           if (stopPropagation) {
             e.stopPropagation()
@@ -55,5 +57,9 @@ export function ChannelNameLink({
       </a>
     )
   }
-  return <span className={combinedClassName}>{channelName}</span>
+  return (
+    <span className={combinedClassName} data-video-surface-exempt="true">
+      {channelName}
+    </span>
+  )
 }

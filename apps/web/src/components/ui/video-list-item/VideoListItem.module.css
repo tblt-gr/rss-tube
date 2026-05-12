@@ -20,6 +20,10 @@
   grid-template-columns: 36px 160px minmax(0, 1fr) 40px;
 }
 
+.surfacePlayable {
+  cursor: pointer;
+}
+
 .thumbnailButton {
   position: relative;
   display: block;
