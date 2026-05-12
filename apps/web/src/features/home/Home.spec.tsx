@@ -151,14 +151,14 @@ describe('Home', () => {
     expect(seeAllLinks[2]).toHaveAttribute('href', '/playlists/like')
   })
 
-  it('requests latest feed videos by creation date and orders playlist videos by added date', () => {
+  it('requests latest feed videos with the same default sort as feed and orders playlist videos by added date', () => {
     render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Home />
       </MemoryRouter>,
     )
 
-    expect(mockUseFeedVideos).toHaveBeenCalledWith({ page: 1, limit: 10, sort: 'createdAt' })
+    expect(mockUseFeedVideos).toHaveBeenCalledWith({ page: 1, limit: 10 })
     expect(mockUsePlaylist).toHaveBeenCalledWith('wl', { limit: 10, sort: 'addedAt' })
     expect(mockUsePlaylist).toHaveBeenCalledWith('like', { limit: 10, sort: 'addedAt' })
     const watchLaterSection = screen.getByRole('region', { name: 'home.watchLater' })
@@ -260,11 +260,14 @@ describe('Home', () => {
   })
 
   it('hides empty sections', () => {
-    mockUsePlaylist.mockImplementation((slug) => ({
-      data: makePlaylist(slug as string, []),
-      isLoading: false,
-      error: null,
-    } as unknown as ReturnType<typeof usePlaylist>))
+    mockUsePlaylist.mockImplementation(
+      (slug) =>
+        ({
+          data: makePlaylist(slug as string, []),
+          isLoading: false,
+          error: null,
+        }) as unknown as ReturnType<typeof usePlaylist>,
+    )
 
     render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -283,11 +286,14 @@ describe('Home', () => {
       isLoading: false,
       error: null,
     } as unknown as ReturnType<typeof useFeedVideos>)
-    mockUsePlaylist.mockImplementation((slug) => ({
-      data: makePlaylist(slug as string, []),
-      isLoading: false,
-      error: null,
-    } as unknown as ReturnType<typeof usePlaylist>))
+    mockUsePlaylist.mockImplementation(
+      (slug) =>
+        ({
+          data: makePlaylist(slug as string, []),
+          isLoading: false,
+          error: null,
+        }) as unknown as ReturnType<typeof usePlaylist>,
+    )
 
     render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -302,11 +308,14 @@ describe('Home', () => {
   })
 
   it('does not show empty state when some sections have videos', () => {
-    mockUsePlaylist.mockImplementation((slug) => ({
-      data: makePlaylist(slug as string, []),
-      isLoading: false,
-      error: null,
-    } as unknown as ReturnType<typeof usePlaylist>))
+    mockUsePlaylist.mockImplementation(
+      (slug) =>
+        ({
+          data: makePlaylist(slug as string, []),
+          isLoading: false,
+          error: null,
+        }) as unknown as ReturnType<typeof usePlaylist>,
+    )
 
     render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
