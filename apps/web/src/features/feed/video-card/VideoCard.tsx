@@ -1,15 +1,15 @@
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { formatRelativeDate } from '@/lib/relative-date.js'
-import { formatViewCount } from '@/lib/format-view-count.js'
 import { usePlayerStore } from '@/stores/player-store.js'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check.js'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay.js'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
 import { highlightText } from '@/lib/highlight-text.js'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
-import { joinMetadata } from '@/lib/metadata.js'
+import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
+import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -49,42 +49,32 @@ export function VideoCard({
   const titleButtonLabel = isCurrentVideo
     ? thumbnailButtonLabel
     : t('videoCard.playTitle', { title: video.title })
-  const videoMetadata = joinMetadata([
-    video.viewCount != null ? formatViewCount(video.viewCount, t) : null,
-    formatRelativeDate(video.publishedAt, t),
-  ])
+  const titleContent = highlightQuery
+    ? highlightText(video.title, highlightQuery).map((seg, i) =>
+        seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
+      )
+    : video.title
+  const handleSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (isVideoSurfaceExempt(event.target)) return
+    handlePlay()
+  }
 
   return (
-    <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
+    <div
+      className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}
+      onClick={handleSurfaceClick}
+    >
       <div className={styles.thumbnailArea}>
-        <button
-          className={styles.thumbnailWrapper}
-          type="button"
+        <VideoThumbnail
+          thumbnailUrl={video.thumbnailUrl}
+          title={video.title}
           onClick={handlePlay}
-          aria-label={thumbnailButtonLabel}
-        >
-          {video.thumbnailUrl && (
-            <img className={styles.thumbnail} src={video.thumbnailUrl} alt="" loading="lazy" />
-          )}
-
-          {isCurrentVideo && <NowPlayingOverlay isPlaying={storeIsPlaying} />}
-
-          {video.duration != null && video.savedPosition != null && video.savedPosition > 0 && (
-            <div
-              className={styles.progressBar}
-              role="progressbar"
-              aria-valuenow={video.savedPosition}
-              aria-valuemin={0}
-              aria-valuemax={video.duration}
-              aria-label={t('videoCard.watchProgress')}
-            >
-              <div
-                className={styles.progressFill}
-                style={{ width: `${Math.min(100, (video.savedPosition / video.duration) * 100)}%` }}
-              />
-            </div>
-          )}
-        </button>
+          buttonLabel={thumbnailButtonLabel}
+          overlay={isCurrentVideo ? <NowPlayingOverlay isPlaying={storeIsPlaying} /> : null}
+          duration={video.duration}
+          savedPosition={video.savedPosition}
+          variant="feed"
+        />
 
         {onHide && (
           <IconButton
@@ -121,18 +111,19 @@ export function VideoCard({
       </div>
 
       <div className={styles.titleRow}>
-        <button
-          className={styles.title}
-          type="button"
-          onClick={handlePlay}
-          aria-label={titleButtonLabel}
-        >
-          {highlightQuery
-            ? highlightText(video.title, highlightQuery).map((seg, i) =>
-                seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
-              )
-            : video.title}
-        </button>
+        <VideoTextContent
+          video={video}
+          onPlay={handlePlay}
+          playButtonLabel={titleButtonLabel}
+          onNavigateToChannel={navigateToChannel}
+          titleContent={titleContent}
+          className={styles.info}
+          titleButtonClassName={styles.titleButton}
+          titleClassName={styles.title}
+          channelClassName={styles.channel}
+          metaClassName={styles.meta}
+          stopPropagation
+        />
 
         {onContextMenu && (
           <IconButton
@@ -146,17 +137,6 @@ export function VideoCard({
             }}
           />
         )}
-      </div>
-
-      <div className={styles.info}>
-        <ChannelNameLink
-          channelName={video.channelName}
-          channelYoutubeId={video.channelYoutubeId}
-          channelYoutubeUrl={video.channelYoutubeUrl}
-          onNavigate={navigateToChannel}
-          stopPropagation
-        />
-        <span className={styles.meta}>{videoMetadata}</span>
       </div>
 
       {pendingChannel && (

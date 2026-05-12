@@ -1,11 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { QueuePanel } from './QueuePanel'
 import { usePlayerStore } from '@/stores/player-store'
 import type { Video } from '@shared/schemas/video.schema'
+
+vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
+  useChannelNavigateWithSubscribeCheck: () => ({
+    navigateToChannel: vi.fn(),
+    pendingChannel: null,
+    clearPendingChannel: vi.fn(),
+  }),
+}))
 
 const makeVideo = (id: number): Video => ({
   id,
@@ -108,8 +116,63 @@ describe('QueuePanel', () => {
       ? S
       : never)
     renderPanel()
-    await user.click(screen.getAllByRole('button', { name: /player\.playQueueVideo/ })[1])
+    await user.click(screen.getByText('Video 2'))
     expect(mockPlay).toHaveBeenCalledWith(v2)
+  })
+
+  it('does not call play when clicking the channel in the queue item', async () => {
+    const user = userEvent.setup()
+    const mockPlay = vi.fn()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    usePlayerStore.setState({ play: mockPlay } as unknown as typeof usePlayerStore extends {
+      setState: (s: infer S) => void
+    }
+      ? S
+      : never)
+    renderPanel()
+
+    await user.click(screen.getAllByText('Channel')[0])
+
+    expect(mockPlay).not.toHaveBeenCalled()
+  })
+
+  it('renders watch progress in the queue thumbnail', () => {
+    usePlayerStore.setState({
+      queue: [
+        {
+          ...v1,
+          duration: 200,
+          savedPosition: 50,
+        },
+        v2,
+      ],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+
+    renderPanel()
+
+    expect(screen.getByRole('progressbar', { name: 'videoCard.watchProgress' })).toBeInTheDocument()
+  })
+
+  it('shows the now playing overlay for the active queue item', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      isPlaying: true,
+      playerState: 'mini',
+    })
+
+    renderPanel()
+
+    expect(screen.getByText('player.nowPlaying')).toBeInTheDocument()
   })
 
   it('renders a three-dot menu button for each item', () => {

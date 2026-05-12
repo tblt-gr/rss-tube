@@ -1,16 +1,23 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { SuggestionsPanel } from './SuggestionsPanel'
 import type { Video } from '@shared/schemas/video.schema'
+import { useVideoSuggestions } from '@/api/videos'
 
 vi.mock('@/api/videos', () => ({
   useVideoSuggestions: vi.fn(),
 }))
 
-import { useVideoSuggestions } from '@/api/videos'
+vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
+  useChannelNavigateWithSubscribeCheck: () => ({
+    navigateToChannel: vi.fn(),
+    pendingChannel: null,
+    clearPendingChannel: vi.fn(),
+  }),
+}))
 
 const mockUseVideoSuggestions = vi.mocked(useVideoSuggestions)
 
@@ -152,6 +159,66 @@ describe('SuggestionsPanel', () => {
     expect(screen.getByText('feed.contextMenu.addToQueue')).toBeInTheDocument()
     expect(screen.getByText('feed.contextMenu.watchLater')).toBeInTheDocument()
     expect(screen.getByText('feed.contextMenu.saveToPlaylist')).toBeInTheDocument()
+  })
+
+  it('shows view count and publication date on the line after the channel', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [
+          {
+            ...v1,
+            viewCount: 1500,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+          },
+        ],
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+
+    const meta = screen.getByText(/videoCard\.viewCountK • relativeDate\./)
+
+    expect(meta.previousElementSibling).toHaveTextContent('Channel 1')
+    expect(meta.textContent?.trimStart().startsWith('•')).toBe(false)
+  })
+
+  it('calls onPlayVideo when clicking the metadata line', async () => {
+    const user = userEvent.setup()
+    const mockPlay = vi.fn()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [
+          {
+            ...v1,
+            viewCount: 1500,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+          },
+        ],
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel({ onPlayVideo: mockPlay })
+    await user.click(screen.getByText(/videoCard\.viewCountK • relativeDate\./))
+
+    expect(mockPlay).toHaveBeenCalledWith(expect.objectContaining({ id: v1.id }))
+  })
+
+  it('does not call onPlayVideo when clicking the channel', async () => {
+    const user = userEvent.setup()
+    const mockPlay = vi.fn()
+
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel({ onPlayVideo: mockPlay })
+    await user.click(screen.getByText('Channel 1'))
+
+    expect(mockPlay).not.toHaveBeenCalled()
   })
 
   it('does not render hide video in context menu', async () => {

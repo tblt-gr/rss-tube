@@ -1,0 +1,42 @@
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 50px;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.withLeading {
+  grid-template-columns: 36px 200px minmax(0, 1fr) 50px;
+}
+
+.compact {
+  grid-template-columns: 160px minmax(0, 1fr) 40px;
+  gap: 8px;
+}
+
+.compact.withLeading {
+  grid-template-columns: 36px 160px minmax(0, 1fr) 40px;
+}
+
+.surfacePlayable {
+  cursor: pointer;
+}
+
+.details {
+  min-width: 0;
+}
+
+.title {
+  line-height: 16px;
+}
+
+.compact .title {
+  font-size: 13px;
+}
+
+.menuButton {
+  align-self: center;
+  justify-self: end;
+}

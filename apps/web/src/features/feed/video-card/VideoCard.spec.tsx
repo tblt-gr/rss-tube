@@ -145,6 +145,30 @@ describe('VideoCard', () => {
     expect(onPlay).not.toHaveBeenCalled()
   })
 
+  it('starts playback when clicking the metadata line in the feed card', async () => {
+    const user = userEvent.setup()
+    const onPlay = vi.fn()
+
+    render(<VideoCard video={video} onPlay={onPlay} />)
+
+    await user.click(screen.getByText(/videoCard\.viewCountK • relativeDate\./))
+
+    expect(onPlay).toHaveBeenCalledWith(video)
+    expect(mockTogglePlayback).not.toHaveBeenCalled()
+  })
+
+  it('does not start playback when clicking the channel in the feed card', async () => {
+    const user = userEvent.setup()
+    const onPlay = vi.fn()
+
+    render(<VideoCard video={video} onPlay={onPlay} />)
+
+    await user.click(screen.getByText('Test Channel'))
+
+    expect(onPlay).not.toHaveBeenCalled()
+    expect(mockTogglePlayback).not.toHaveBeenCalled()
+  })
+
   it('shows view count and publication date on the line after the channel', () => {
     render(<VideoCard video={video} onPlay={vi.fn()} />)
 

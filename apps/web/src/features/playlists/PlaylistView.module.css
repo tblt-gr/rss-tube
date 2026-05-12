@@ -69,7 +69,8 @@
   margin-top: var(--spacing-lg);
 }
 
-.actionButton, .sortButton {
+.actionButton,
+.sortButton {
   background: var(--bg-elevated);
   padding: 5px 12px;
   font-size: 15px;
@@ -144,12 +145,8 @@
 
 .videoItem {
   position: relative;
-  display: grid;
-  grid-template-columns: 36px var(--playlist-item-thumbnail-width) auto 50px;
-  align-items: center;
   padding: var(--spacing-sm) 0;
   border-radius: var(--border-radius-lg);
-  gap: var(--spacing-sm);
 }
 
 .videoItemDraggable {
@@ -245,108 +242,6 @@
 .dragHandle svg {
   width: 20px;
   height: 20px;
-}
-
-.videoThumbnailButton {
-  display: block;
-  width: var(--playlist-item-thumbnail-width);
-  height: var(--playlist-item-thumbnail-height);
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.videoIndex {
-  text-align: center;
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-}
-
-.videoThumbnailWrapper {
-  position: relative;
-  display: block;
-  width: var(--playlist-item-thumbnail-width);
-  height: var(--playlist-item-thumbnail-height);
-  border-radius: var(--border-radius-md);
-  overflow: hidden;
-  background: var(--bg-secondary);
-}
-
-.videoThumbnail {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: var(--bg-secondary);
-  border-radius: var(--border-radius-md);
-}
-
-.progressBar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.2);
-  overflow: hidden;
-  z-index: 2;
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--accent-red);
-  transition: width 0.3s ease;
-}
-
-.videoInfo {
-  min-width: 0;
-  height: 100%;
-}
-
-.videoTitleButton {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.videoTitle {
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  line-height: 16px;
-  color: var(--text-primary);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.videoTitle mark {
-  background-color: rgba(51, 140, 255, 0.3);
-  color: inherit;
-  border-radius: 2px;
-}
-
-.videoChannel {
-  margin-top: var(--spacing-xs);
-}
-
-.videoMeta {
-  display: block;
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-}
-
-.videoActions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .emptyMessage {
