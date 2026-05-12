@@ -39,16 +39,28 @@ export function PlayerSidePanel({
 }: PlayerSidePanelProps) {
   return (
     <>
-      <QueuePanel onWatchLater={onWatchLater} onSaveToPlaylist={onSaveToPlaylist} defaultExpanded={!isMobile} />
-      <ChaptersPanel chapters={chapters} onChapterClick={onChapterClick} defaultExpanded={!isMobile} />
-      <MarkersPanel markers={markers} onMarkerClick={onMarkerClick} onDeleteMarker={onDeleteMarker} defaultExpanded={!isMobile} />
+      <QueuePanel
+        onWatchLater={onWatchLater}
+        onSaveToPlaylist={onSaveToPlaylist}
+        defaultExpanded={!isMobile}
+      />
+      <ChaptersPanel
+        chapters={chapters}
+        onChapterClick={onChapterClick}
+        defaultExpanded={!isMobile}
+      />
+      <MarkersPanel
+        markers={markers}
+        onMarkerClick={onMarkerClick}
+        onDeleteMarker={onDeleteMarker}
+        defaultExpanded={!isMobile}
+      />
       <SuggestionsPanel
         videoId={currentVideoId}
         onPlayVideo={onPlayVideo}
         onAddToQueue={onAddToQueue}
         onWatchLater={onWatchLater}
         onSaveToPlaylist={onSaveToPlaylist}
-        defaultExpanded={!isMobile}
       />
     </>
   )
