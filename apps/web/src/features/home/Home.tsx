@@ -43,7 +43,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     playlistSelectorDialog,
   } = useVideoActions()
 
-  const latestVideosQuery = useFeedVideos({ page: 1, limit: SECTION_LIMIT, sort: 'createdAt' })
+  const latestVideosQuery = useFeedVideos({ page: 1, limit: SECTION_LIMIT })
   const watchLaterQuery = usePlaylist(WATCH_LATER_SLUG, {
     limit: SECTION_LIMIT,
     sort: 'addedAt',
@@ -71,18 +71,15 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     [menu],
   )
 
-  const menuItems = useMemo<ContextMenuEntry[]>(
-    () => {
-      const menuState = menu.data
+  const menuItems = useMemo<ContextMenuEntry[]>(() => {
+    const menuState = menu.data
 
-      if (!menuState) return []
+    if (!menuState) return []
 
-      return createStandardVideoMenuItems(menuState.video, {
-        onHide: menuState.canHide ? handleHide : undefined,
-      })
-    },
-    [menu.data, createStandardVideoMenuItems, handleHide],
-  )
+    return createStandardVideoMenuItems(menuState.video, {
+      onHide: menuState.canHide ? handleHide : undefined,
+    })
+  }, [menu.data, createStandardVideoMenuItems, handleHide])
 
   const activeMenuVideoId = menu.data?.video.id ?? null
 
