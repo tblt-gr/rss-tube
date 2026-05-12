@@ -216,6 +216,14 @@ describe('MarkersPage', () => {
     expect(screen.getByTestId('now-playing-overlay')).toBeInTheDocument()
   })
 
+  it('shows watch progress bar on marker thumbnail when saved position is available', () => {
+    mockMarkersData[0].video.duration = 400
+    mockMarkersData[0].video.savedPosition = 100
+    renderWithProviders()
+
+    expect(screen.getByRole('progressbar', { name: 'videoCard.watchProgress' })).toBeInTheDocument()
+  })
+
   it('opens playlist selector dialog when save to playlist is clicked', async () => {
     const user = userEvent.setup()
     renderWithProviders()

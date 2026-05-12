@@ -196,6 +196,8 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                       <NowPlayingOverlay isPlaying={isPlaying} />
                     ) : null
                   }
+                  duration={marker.video.duration}
+                  savedPosition={marker.video.savedPosition}
                   alt={marker.video.title}
                 />
                 <div className={styles.videoInfo}>
