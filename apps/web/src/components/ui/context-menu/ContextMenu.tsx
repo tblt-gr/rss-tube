@@ -3,14 +3,18 @@ import { useCallback, useEffect, useRef } from 'react'
 import styles from './ContextMenu.module.css'
 
 type ContextMenuItemRole = 'menuitem' | 'menuitemradio'
+type ContextMenuPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
 
 export interface ContextMenuItem {
+  id?: string
   icon?: ReactNode
   label: string
   onClick: () => void
   disabled?: boolean
   role?: ContextMenuItemRole
   checked?: boolean
+  tone?: 'default' | 'danger'
+  closeOnSelect?: boolean
 }
 
 export interface ContextMenuSeparator {
@@ -24,7 +28,8 @@ interface ContextMenuProps {
   items: ContextMenuEntry[]
   onClose: () => void
   label?: string
-  align?: 'start' | 'end'
+  placement?: ContextMenuPlacement
+  offset?: number
   width?: number
 }
 
@@ -45,7 +50,8 @@ export function ContextMenu({
   items,
   onClose,
   label,
-  align = 'start',
+  placement = 'bottom-start',
+  offset = 4,
   width,
 }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null)
@@ -118,19 +124,28 @@ export function ContextMenu({
     const rect = anchor.getBoundingClientRect()
     const menuRect = menu.getBoundingClientRect()
 
-    let top = rect.bottom + 4
-    let left = align === 'end' ? rect.right - menuRect.width : rect.left
+    const isTopPlacement = placement.startsWith('top')
+    const isEndPlacement = placement.endsWith('end')
 
-    if (top + menuRect.height > window.innerHeight) {
-      top = rect.top - menuRect.height - 4
+    let top = isTopPlacement ? rect.top - menuRect.height - offset : rect.bottom + offset
+    let left = isEndPlacement ? rect.right - menuRect.width : rect.left
+
+    if (!isTopPlacement && top + menuRect.height > window.innerHeight) {
+      top = rect.top - menuRect.height - offset
+    }
+    if (isTopPlacement && top < 0) {
+      top = rect.bottom + offset
     }
     if (left + menuRect.width > window.innerWidth) {
       left = window.innerWidth - menuRect.width - 8
     }
+    if (left < 8) {
+      left = 8
+    }
 
     menu.style.top = `${top}px`
     menu.style.left = `${left}px`
-  }, [anchor, align])
+  }, [anchor, offset, placement])
 
   return (
     <>
@@ -148,13 +163,18 @@ export function ContextMenu({
           ) : (
             <button
               key={i}
-              className={styles.item}
+              className={[
+                styles.item,
+                entry.tone === 'danger' ? styles.itemDanger : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               role={entry.role ?? 'menuitem'}
               aria-checked={entry.role === 'menuitemradio' ? entry.checked : undefined}
               disabled={entry.disabled}
               onClick={() => {
                 entry.onClick()
-                handleClose()
+                if (entry.closeOnSelect !== false) handleClose()
               }}
             >
               {entry.icon && <span className={styles.icon}>{entry.icon}</span>}

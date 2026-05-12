@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
@@ -8,6 +8,7 @@ import { CarouselSection } from '@/components/ui/carousel-section/CarouselSectio
 import { EmptyState } from '@/features/feed/empty-state/EmptyState'
 import { useToastStore } from '@/stores/toast-store'
 import { LIKES_SLUG, WATCH_LATER_SLUG } from '@/lib/constants'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './Home.module.css'
@@ -27,13 +28,12 @@ function getRecentPlaylistVideos(playlist: PlaylistWithVideos | undefined): Vide
 
 interface MenuState {
   video: Video
-  anchor: HTMLElement
   canHide: boolean
 }
 
 export function Home({ sidebarOpen = true }: HomeProps) {
   const { t } = useTranslation()
-  const [menu, setMenu] = useState<MenuState | null>(null)
+  const menu = useContextMenuState<MenuState>()
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
   const {
@@ -67,19 +67,24 @@ export function Home({ sidebarOpen = true }: HomeProps) {
 
   const makeContextMenuHandler = useCallback(
     (canHide: boolean) => (video: Video, anchor: HTMLElement) =>
-      setMenu({ video, anchor, canHide }),
-    [],
+      menu.open(anchor, { video, canHide }),
+    [menu],
   )
 
   const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? createStandardVideoMenuItems(menu.video, {
-            onHide: menu.canHide ? handleHide : undefined,
-          })
-        : [],
-    [menu, createStandardVideoMenuItems, handleHide],
+    () => {
+      const menuState = menu.data
+
+      if (!menuState) return []
+
+      return createStandardVideoMenuItems(menuState.video, {
+        onHide: menuState.canHide ? handleHide : undefined,
+      })
+    },
+    [menu.data, createStandardVideoMenuItems, handleHide],
   )
+
+  const activeMenuVideoId = menu.data?.video.id ?? null
 
   const latestVideos = latestVideosQuery.data?.videos ?? []
   const allLoaded =
@@ -106,7 +111,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(true)}
-          activeVideoId={menu?.video.id}
+          activeVideoId={activeMenuVideoId}
         />
       )}
       {(!allLoaded || watchLaterQuery.isError || watchLaterVideos.length > 0) && (
@@ -119,7 +124,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(false)}
-          activeVideoId={menu?.video.id}
+          activeVideoId={activeMenuVideoId}
         />
       )}
       {(!allLoaded || likesQuery.isError || likedVideos.length > 0) && (
@@ -132,11 +137,18 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(false)}
-          activeVideoId={menu?.video.id}
+          activeVideoId={activeMenuVideoId}
         />
       )}
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
+        />
+      )}
 
       {playlistSelectorDialog}
     </main>

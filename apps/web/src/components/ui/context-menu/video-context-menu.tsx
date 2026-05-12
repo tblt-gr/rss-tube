@@ -15,6 +15,7 @@ export interface VideoContextMenuAction {
   type: VideoContextMenuActionType
   onSelect: (video: Video) => void
   label?: string
+  tone?: 'default' | 'danger'
 }
 
 const VIDEO_ACTIONS: Record<
@@ -61,6 +62,7 @@ export function createVideoContextMenuItems(
     return {
       icon: <Icon name={definition.icon} aria-hidden />,
       label: action.label ?? t(definition.labelKey),
+      tone: action.tone,
       onClick: () => action.onSelect(video),
     }
   })

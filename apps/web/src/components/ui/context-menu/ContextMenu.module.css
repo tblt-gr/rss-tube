@@ -35,6 +35,14 @@
   background: var(--hover-color);
 }
 
+.itemDanger {
+  color: var(--accent-red);
+}
+
+.itemDanger:hover {
+  background: rgba(255, 0, 0, 0.12);
+}
+
 .icon {
   display: inline-flex;
   align-items: center;

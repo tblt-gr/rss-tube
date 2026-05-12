@@ -10,6 +10,7 @@ import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
@@ -24,11 +25,6 @@ import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './ChannelPage.module.css'
 
 const DEFAULT_LIMIT = 30 as const
-
-interface MenuState {
-  video: Video
-  anchor: HTMLElement
-}
 
 interface ChannelPageProps {
   sidebarOpen?: boolean
@@ -50,7 +46,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   useEffect(() => {
     setPage(1)
   }, [debouncedSearch])
-  const [menu, setMenu] = useState<MenuState | null>(null)
+  const menu = useContextMenuState<Video>()
   const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
@@ -128,16 +124,21 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   )
 
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor })
-  }, [])
+    menu.open(anchor, video)
+  }, [menu])
 
   const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? createStandardVideoMenuItems(menu.video, { onHide: handleHide })
-        : [],
-    [menu, createStandardVideoMenuItems, handleHide],
+    () => {
+      const video = menu.data
+
+      if (!video) return []
+
+      return createStandardVideoMenuItems(video, { onHide: handleHide })
+    },
+    [menu.data, createStandardVideoMenuItems, handleHide],
   )
+
+  const activeMenuVideoId = menu.data?.id ?? null
 
   const channelMenuItems = useMemo<ContextMenuEntry[]>(
     () =>
@@ -236,7 +237,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         <>
           <FeedGrid
             videos={data.videos}
-            activeVideoId={menu?.video.id ?? null}
+            activeVideoId={activeMenuVideoId}
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}
@@ -248,7 +249,14 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         </>
       )}
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
+        />
+      )}
 
       {channelMenuAnchor && (
         <ContextMenu

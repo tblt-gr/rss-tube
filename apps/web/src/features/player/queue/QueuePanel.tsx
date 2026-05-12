@@ -5,6 +5,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
@@ -28,7 +29,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
 
-  const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
+  const menu = useContextMenuState<Video>()
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
   const [justDroppedIndex, setJustDroppedIndex] = useState<number | null>(null)
@@ -58,10 +59,13 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   }, [pendingFocusVideoId, queue])
 
   const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? [
-            ...createVideoContextMenuItems(menu.video, t, [
+    () => {
+      const video = menu.data
+
+      if (!video) return []
+
+      return [
+            ...createVideoContextMenuItems(video, t, [
               { type: 'watchLater', onSelect: onWatchLater },
               { type: 'saveToPlaylist', onSelect: onSaveToPlaylist },
             ]),
@@ -69,15 +73,18 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
             {
               icon: <Icon name="delete" aria-hidden />,
               label: t('player.removeFromQueue'),
+              tone: 'danger',
               onClick: () => {
-                removeFromQueue(menu.video.id)
+                removeFromQueue(video.id)
                 push(t('toast.removedFromQueue'))
               },
             },
           ]
-        : [],
-    [menu, onWatchLater, onSaveToPlaylist, removeFromQueue, push, t],
+    },
+    [menu.data, onWatchLater, onSaveToPlaylist, removeFromQueue, push, t],
   )
+
+  const activeMenuVideoId = menu.data?.id ?? null
 
   if (queue.length <= 1) return null
 
@@ -217,10 +224,10 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                 <IconButton
                   label={t('player.queueItemOptions', { title: video.title })}
                   aria-haspopup="menu"
-                  aria-expanded={menu?.video.id === video.id}
+                  aria-expanded={activeMenuVideoId === video.id}
                   onClick={(e) => {
                     e.stopPropagation()
-                    setMenu({ video, anchor: e.currentTarget })
+                    menu.open(e.currentTarget, video)
                   }}
                   icon="more-vert"
                 />
@@ -230,7 +237,14 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
         </ul>
       </CollapsibleSection>
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
+        />
+      )}
 
       {showSaveDialog && (
         <QueuePlaylistSelectorDialog queue={queue} onClose={() => setShowSaveDialog(false)} />

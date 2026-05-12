@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { TFunction } from 'i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { createVideoContextMenuItems } from './video-context-menu'
 
@@ -30,7 +31,7 @@ describe('createVideoContextMenuItems', () => {
     const onAddToQueue = vi.fn()
     const onWatchLater = vi.fn()
     const onSaveToPlaylist = vi.fn()
-    const t = (key: string) => key
+    const t = ((key: string) => key) as TFunction
 
     const items = createVideoContextMenuItems(video, t, [
       { type: 'addToQueue', onSelect: onAddToQueue },

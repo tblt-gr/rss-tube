@@ -7,6 +7,7 @@ import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { EmptyState } from './empty-state/EmptyState'
@@ -18,11 +19,6 @@ import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30 as const
-
-interface MenuState {
-  video: Video
-  anchor: HTMLElement
-}
 
 interface FeedProps {
   sidebarOpen?: boolean
@@ -36,7 +32,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   const debouncedSearch = useDebounce(searchQuery, 300)
-  const [menu, setMenu] = useState<MenuState | null>(null)
+  const menu = useContextMenuState<Video>()
   const play = usePlayerStore((s) => s.play)
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
@@ -92,16 +88,21 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   )
 
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor })
-  }, [])
+    menu.open(anchor, video)
+  }, [menu])
 
   const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? createStandardVideoMenuItems(menu.video, { onHide: handleHide })
-        : [],
-    [menu, createStandardVideoMenuItems, handleHide],
+    () => {
+      const video = menu.data
+
+      if (!video) return []
+
+      return createStandardVideoMenuItems(video, { onHide: handleHide })
+    },
+    [menu.data, createStandardVideoMenuItems, handleHide],
   )
+
+  const activeMenuVideoId = menu.data?.id ?? null
 
   const handleCategoryChange = useCallback(
     (id: number | null) => {
@@ -152,7 +153,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         <>
           <FeedGrid
             videos={data.videos}
-            activeVideoId={menu?.video.id ?? null}
+            activeVideoId={activeMenuVideoId}
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}
@@ -164,7 +165,14 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         </>
       )}
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
+        />
+      )}
 
       {playlistSelectorDialog}
     </div>
