@@ -258,7 +258,8 @@
   },
   "deleteChannelDialog": {
     "title": "Supprimer la chaîne",
-    "confirm": "Voulez-vous vraiment supprimer {{name}} ? Les vidéos seront retirées du feed mais resteront dans les playlists."
+    "confirm": "Voulez-vous vraiment supprimer {{name}} ?",
+    "keepVideosInFeed": "Garder les vidéos dans le feed après le désabonnement"
   },
   "categoriesTab": {
     "title": "Catégories",

@@ -5,7 +5,12 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common'
-import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
+import type {
+  Channel,
+  CreateChannelDto,
+  DeleteChannelDto,
+  UpdateChannelDto,
+} from '@shared/schemas/channel.schema'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
@@ -228,15 +233,52 @@ export class ChannelsService {
     return this.toDto(updated)
   }
 
-  async remove(id: number): Promise<void> {
-    await this.findOne(id)
-    await this.prisma.$transaction([
-      this.prisma.video.updateMany({
-        where: { channelId: id },
-        data: { isHidden: true, channelId: null },
-      }),
-      this.prisma.channel.delete({ where: { id } }),
-    ])
+  async remove(id: number, options: DeleteChannelDto = { keepVideosInFeed: false }): Promise<void> {
+    const channel = await this.findOne(id)
+    const videoWhere = channel.youtubeChannelId
+      ? {
+          OR: [{ channelId: id }, { channelId: null, channelYoutubeId: channel.youtubeChannelId }],
+        }
+      : { channelId: id }
+    const videos = await this.prisma.video.findMany({
+      where: videoWhere,
+      select: {
+        id: true,
+        playlistItems: { select: { id: true }, take: 1 },
+        markers: { select: { id: true }, take: 1 },
+      },
+    })
+
+    const keepIds = options.keepVideosInFeed
+      ? videos.map((video) => video.id)
+      : videos
+          .filter((video) => video.playlistItems.length > 0 || video.markers.length > 0)
+          .map((video) => video.id)
+    const deleteIds = options.keepVideosInFeed
+      ? []
+      : videos
+          .filter((video) => video.playlistItems.length === 0 && video.markers.length === 0)
+          .map((video) => video.id)
+
+    const operations = []
+    if (deleteIds.length > 0) {
+      operations.push(
+        this.prisma.video.deleteMany({
+          where: { id: { in: deleteIds } },
+        }),
+      )
+    }
+    if (keepIds.length > 0) {
+      operations.push(
+        this.prisma.video.updateMany({
+          where: { id: { in: keepIds } },
+          data: { isHidden: options.keepVideosInFeed ? false : true, channelId: null },
+        }),
+      )
+    }
+    operations.push(this.prisma.channel.delete({ where: { id } }))
+
+    await this.prisma.$transaction(operations)
   }
 
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {

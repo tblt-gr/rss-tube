@@ -249,7 +249,8 @@
   },
   "deleteChannelDialog": {
     "title": "Delete channel",
-    "confirm": "Are you sure you want to delete {{name}}? Videos will be removed from the feed but will remain in playlists."
+    "confirm": "Are you sure you want to delete {{name}}?",
+    "keepVideosInFeed": "Keep videos visible in the feed after unsubscribing"
   },
   "categoriesTab": {
     "title": "Categories",

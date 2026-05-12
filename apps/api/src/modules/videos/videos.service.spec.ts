@@ -141,6 +141,31 @@ describe('VideosService', () => {
       expect(result.videos[0].isLiked).toBe(false)
       expect(prisma.playlistItem.findMany).not.toHaveBeenCalled()
     })
+
+    it('should include visible videos detached from unsubscribed channels in the feed', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+      prisma.video.findMany.mockResolvedValue([
+        makeVideo({
+          channelId: null,
+          channel: null,
+          channelYoutubeId: 'UCdetached',
+          channelName: 'Detached Channel',
+        }),
+      ])
+      prisma.video.count.mockResolvedValue(1)
+
+      const result = await service.findAll({ page: 1, limit: 30 })
+
+      expect(result.total).toBe(1)
+      expect(result.videos[0].channelId).toBeNull()
+      expect(prisma.video.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            OR: [{ channelId: null }, { channel: { muted: false } }],
+          }),
+        }),
+      )
+    })
   })
 
   describe('updatePosition', () => {

@@ -85,9 +85,11 @@ describe('channel query invalidation', () => {
       wrapper: createWrapper(queryClient),
     })
 
-    result.current.mutate(42)
+    result.current.mutate({ id: 42, keepVideosInFeed: true })
 
-    await waitFor(() => expect(mocks.delete).toHaveBeenCalledWith('/channels/42'))
+    await waitFor(() =>
+      expect(mocks.delete).toHaveBeenCalledWith('/channels/42', { keepVideosInFeed: true }),
+    )
 
     expect(removeQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.byYoutubeIdAll() })
   })

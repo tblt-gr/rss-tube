@@ -15,6 +15,7 @@ function createMockPrisma() {
     video: {
       findMany: vi.fn(),
       createMany: vi.fn(),
+      deleteMany: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
     },
@@ -714,21 +715,77 @@ describe('ChannelsService', () => {
   })
 
   describe('remove', () => {
-    it('should soft-delete videos and delete channel in a transaction', async () => {
+    it('should keep videos visible in the feed when requested during unsubscribe', async () => {
       const channel = makeChannel()
       prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.video.findMany.mockResolvedValue([
+        { id: 10, playlistItems: [], markers: [] },
+        { id: 11, playlistItems: [{ id: 1 }], markers: [] },
+      ])
       prisma.video.updateMany.mockReturnValue({ count: 2 })
       prisma.channel.delete.mockReturnValue(channel)
       prisma.$transaction.mockResolvedValue([{ count: 2 }, channel])
 
-      await expect(service.remove(1)).resolves.toBeUndefined()
+      await expect(service.remove(1, { keepVideosInFeed: true })).resolves.toBeUndefined()
 
       expect(prisma.video.updateMany).toHaveBeenCalledWith({
-        where: { channelId: 1 },
+        where: { id: { in: [10, 11] } },
+        data: { isHidden: false, channelId: null },
+      })
+      expect(prisma.video.deleteMany).not.toHaveBeenCalled()
+      expect(prisma.channel.delete).toHaveBeenCalledWith({ where: { id: 1 } })
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+    })
+
+    it('should delete only unsubscribed feed videos without playlists or markers', async () => {
+      const channel = makeChannel()
+      prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.video.findMany.mockResolvedValue([
+        { id: 10, playlistItems: [], markers: [] },
+        { id: 11, playlistItems: [{ id: 1 }], markers: [] },
+        { id: 12, playlistItems: [], markers: [{ id: 2 }] },
+      ])
+      prisma.video.deleteMany.mockReturnValue({ count: 1 })
+      prisma.video.updateMany.mockReturnValue({ count: 2 })
+      prisma.channel.delete.mockReturnValue(channel)
+      prisma.$transaction.mockResolvedValue([{ count: 1 }, { count: 2 }, channel])
+
+      await expect(service.remove(1, { keepVideosInFeed: false })).resolves.toBeUndefined()
+
+      expect(prisma.video.deleteMany).toHaveBeenCalledWith({
+        where: { id: { in: [10] } },
+      })
+      expect(prisma.video.updateMany).toHaveBeenCalledWith({
+        where: { id: { in: [11, 12] } },
         data: { isHidden: true, channelId: null },
       })
       expect(prisma.channel.delete).toHaveBeenCalledWith({ where: { id: 1 } })
       expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+    })
+
+    it('should delete matching detached feed videos when removing a resubscribed channel', async () => {
+      const channel = makeChannel({ youtubeId: 'UColdChannel' })
+      prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.video.findMany.mockResolvedValue([{ id: 20, playlistItems: [], markers: [] }])
+      prisma.video.deleteMany.mockReturnValue({ count: 1 })
+      prisma.channel.delete.mockReturnValue(channel)
+      prisma.$transaction.mockResolvedValue([{ count: 1 }, channel])
+
+      await expect(service.remove(1, { keepVideosInFeed: false })).resolves.toBeUndefined()
+
+      expect(prisma.video.findMany).toHaveBeenCalledWith({
+        where: {
+          OR: [{ channelId: 1 }, { channelId: null, channelYoutubeId: 'UColdChannel' }],
+        },
+        select: {
+          id: true,
+          playlistItems: { select: { id: true }, take: 1 },
+          markers: { select: { id: true }, take: 1 },
+        },
+      })
+      expect(prisma.video.deleteMany).toHaveBeenCalledWith({
+        where: { id: { in: [20] } },
+      })
     })
 
     it('should throw NotFoundException when channel does not exist', async () => {

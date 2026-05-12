@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useDeleteChannel } from '@/api/channels'
@@ -16,6 +16,7 @@ export function DeleteChannelDialog({ channel, onClose }: DeleteChannelDialogPro
   const push = useToastStore((s) => s.push)
   const { mutate, isPending } = useDeleteChannel()
   const dialogRef = useFocusTrap()
+  const [keepVideosInFeed, setKeepVideosInFeed] = useState(false)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -26,12 +27,15 @@ export function DeleteChannelDialog({ channel, onClose }: DeleteChannelDialogPro
   }, [onClose])
 
   const handleConfirm = () => {
-    mutate(channel.id, {
-      onSuccess: () => {
-        push(t('toast.channelDeleted', { name: channel.name }))
-        onClose()
+    mutate(
+      { id: channel.id, keepVideosInFeed },
+      {
+        onSuccess: () => {
+          push(t('toast.channelDeleted', { name: channel.name }))
+          onClose()
+        },
       },
-    })
+    )
   }
 
   return (
@@ -45,9 +49,16 @@ export function DeleteChannelDialog({ channel, onClose }: DeleteChannelDialogPro
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.title}>{t('deleteChannelDialog.title')}</div>
-        <p className={styles.text}>
-          {t('deleteChannelDialog.confirm', { name: channel.name })}
-        </p>
+        <p className={styles.text}>{t('deleteChannelDialog.confirm', { name: channel.name })}</p>
+        <label className={styles.checkboxLabel} htmlFor="delete-channel-keep-videos">
+          <input
+            id="delete-channel-keep-videos"
+            type="checkbox"
+            checked={keepVideosInFeed}
+            onChange={(e) => setKeepVideosInFeed(e.target.checked)}
+          />
+          {t('deleteChannelDialog.keepVideosInFeed')}
+        </label>
         <div className={styles.actions}>
           <button type="button" className={styles.cancelButton} onClick={onClose}>
             {t('common.cancel')}

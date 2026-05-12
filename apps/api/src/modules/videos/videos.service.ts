@@ -176,11 +176,11 @@ export class VideosService {
     if (query.q) return this.searchVideos(query)
     const where: Prisma.VideoWhereInput = {
       isHidden: false,
-      channel: { muted: false },
+      OR: [{ channelId: null }, { channel: { muted: false } }],
     }
 
     if (query.categoryId) {
-      where.channel = { ...(where.channel as object), categoryId: query.categoryId }
+      where.channel = { categoryId: query.categoryId, muted: false }
     }
 
     if (query.channelId) {
