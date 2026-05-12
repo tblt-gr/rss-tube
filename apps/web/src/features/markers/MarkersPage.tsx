@@ -1,26 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Video } from '@shared/schemas/video.schema'
 import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
 import { useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
-import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog.js'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import styles from './MarkersPage.module.css'
-
-interface MenuState {
-  marker: MarkerWithVideo
-  anchor: HTMLElement
-}
 
 interface MarkersPageProps {
   sidebarOpen?: boolean
@@ -50,9 +46,9 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { mutate: deleteMarker } = useDeleteMarker()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
-  const [menu, setMenu] = useState<MenuState | null>(null)
-  const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const menu = useContextMenuState<MarkerWithVideo>()
   const [pendingSeek, setPendingSeek] = useState<{ videoId: number; position: number } | null>(null)
+  const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
 
   useEffect(() => {
     if (!pendingSeek) return
@@ -85,43 +81,50 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   )
 
   const handleContextMenu = useCallback((marker: MarkerWithVideo, anchor: HTMLElement) => {
-    setMenu({ marker, anchor })
-  }, [])
+    menu.open(anchor, marker)
+  }, [menu])
 
   const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('markersPage.contextMenu.addToQueue'),
-              onClick: () => {
-                addToQueue(menu.marker.video)
-                push(t('toast.addedToQueue'))
+    () => {
+      const marker = menu.data
+
+      if (!marker) return []
+
+      return [
+            ...createVideoContextMenuItems(marker.video, t, [
+              {
+                type: 'addToQueue',
+                label: t('markersPage.contextMenu.addToQueue'),
+                onSelect: (video) => {
+                  addToQueue(video)
+                  push(t('toast.addedToQueue'))
+                },
               },
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('markersPage.contextMenu.saveToPlaylist'),
-              onClick: () => setSaveToPlaylistVideo(menu.marker.video),
-            },
+              {
+                type: 'saveToPlaylist',
+                label: t('markersPage.contextMenu.saveToPlaylist'),
+                onSelect: openPlaylistSelector,
+              },
+            ]),
             { separator: true as const },
-            {
-              icon: <Icon name="delete" aria-hidden />,
-              label: t('markersPage.contextMenu.deleteMarker'),
-              onClick: () => {
-                deleteMarker(
-                  { videoId: menu.marker.videoId, markerId: menu.marker.id },
-                  {
-                    onSuccess: () => push(t('toast.markerDeleted')),
-                    onError: () => push(t('common.error'), 'error'),
-                  },
-                )
+            ...createVideoContextMenuItems(marker.video, t, [
+              {
+                type: 'deleteMarker',
+                tone: 'danger',
+                onSelect: () => {
+                  deleteMarker(
+                    { videoId: marker.videoId, markerId: marker.id },
+                    {
+                      onSuccess: () => push(t('toast.markerDeleted')),
+                      onError: () => push(t('common.error'), 'error'),
+                    },
+                  )
+                },
               },
-            },
+            ]),
           ]
-        : [],
-    [menu, addToQueue, deleteMarker, push, t],
+    },
+    [menu.data, addToQueue, deleteMarker, push, t, openPlaylistSelector],
   )
 
   return (
@@ -203,16 +206,16 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         </ul>
       )}
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
-
-      {saveToPlaylistVideo && (
-        <PlaylistSelectorDialog
-          videoId={saveToPlaylistVideo.id}
-          videoTitle={saveToPlaylistVideo.title}
-          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
-          onClose={() => setSaveToPlaylistVideo(null)}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
         />
       )}
+
+      {playlistSelectorDialog}
 
       {pendingChannel && (
         <SubscribeConfirmDialog

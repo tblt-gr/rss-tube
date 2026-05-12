@@ -1,18 +1,16 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
-import { useAddVideoToPlaylist, usePlaylist, usePlaylists } from '@/api/playlists'
-import { Icon } from '@/components/ui/icon/Icon'
+import { usePlaylist } from '@/api/playlists'
 import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
 import { EmptyState } from '@/features/feed/empty-state/EmptyState'
-import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { LIKES_SLUG, WATCH_LATER_SLUG } from '@/lib/constants'
-import { ApiError } from '@/lib/api'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
+import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './Home.module.css'
 
 const SECTION_LIMIT = 10
@@ -30,19 +28,20 @@ function getRecentPlaylistVideos(playlist: PlaylistWithVideos | undefined): Vide
 
 interface MenuState {
   video: Video
-  anchor: HTMLElement
   canHide: boolean
 }
 
 export function Home({ sidebarOpen = true }: HomeProps) {
   const { t } = useTranslation()
-  const [menu, setMenu] = useState<MenuState | null>(null)
-  const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const menu = useContextMenuState<MenuState>()
   const push = useToastStore((s) => s.push)
-  const addToQueue = usePlayerStore((s) => s.addToQueue)
   const { mutate: hideVideo } = useHideVideo()
-  const { data: playlists = [] } = usePlaylists()
-  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+  const {
+    handleAddToQueue,
+    handleWatchLater,
+    createStandardVideoMenuItems,
+    playlistSelectorDialog,
+  } = useVideoActions()
 
   const latestVideosQuery = useFeedVideos({ page: 1, limit: SECTION_LIMIT, sort: 'createdAt' })
   const watchLaterQuery = usePlaylist(WATCH_LATER_SLUG, {
@@ -66,85 +65,26 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     [hideVideo, push, t],
   )
 
-  const handleWatchLater = useCallback(
-    (video: Video) => {
-      const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
-      if (!watchLater) {
-        push(t('common.error'), 'error')
-        return
-      }
-      addVideoToPlaylist(
-        { playlistSlug: watchLater.slug, videoId: video.id },
-        {
-          onSuccess: () =>
-            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
-          onError: (error: Error) => {
-            if (error instanceof ApiError && error.status === 409) {
-              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
-            } else {
-              push(t('common.error'), 'error')
-            }
-          },
-        },
-      )
-    },
-    [playlists, addVideoToPlaylist, push, t],
-  )
-
-  const handleAddToQueue = useCallback(
-    (video: Video) => {
-      addToQueue(video)
-      push(t('toast.addedToQueue'))
-    },
-    [addToQueue, push, t],
-  )
-
-  const handleSaveToPlaylist = useCallback((video: Video) => {
-    setSaveToPlaylistVideo(video)
-  }, [])
-
   const makeContextMenuHandler = useCallback(
     (canHide: boolean) => (video: Video, anchor: HTMLElement) =>
-      setMenu({ video, anchor, canHide }),
-    [],
+      menu.open(anchor, { video, canHide }),
+    [menu],
   )
 
   const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('feed.contextMenu.addToQueue'),
-              onClick: () => {
-                addToQueue(menu.video)
-                push(t('toast.addedToQueue'))
-              },
-            },
-            {
-              icon: <Icon name="watch-later" aria-hidden />,
-              label: t('feed.contextMenu.watchLater'),
-              onClick: () => handleWatchLater(menu.video),
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('feed.contextMenu.saveToPlaylist'),
-              onClick: () => handleSaveToPlaylist(menu.video),
-            },
-            ...(menu.canHide
-              ? [
-                  { separator: true as const },
-                  {
-                    icon: <Icon name="hide" aria-hidden />,
-                    label: t('feed.contextMenu.hideVideo'),
-                    onClick: () => handleHide(menu.video),
-                  },
-                ]
-              : []),
-          ]
-        : [],
-    [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
+    () => {
+      const menuState = menu.data
+
+      if (!menuState) return []
+
+      return createStandardVideoMenuItems(menuState.video, {
+        onHide: menuState.canHide ? handleHide : undefined,
+      })
+    },
+    [menu.data, createStandardVideoMenuItems, handleHide],
   )
+
+  const activeMenuVideoId = menu.data?.video.id ?? null
 
   const latestVideos = latestVideosQuery.data?.videos ?? []
   const allLoaded =
@@ -171,7 +111,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(true)}
-          activeVideoId={menu?.video.id}
+          activeVideoId={activeMenuVideoId}
         />
       )}
       {(!allLoaded || watchLaterQuery.isError || watchLaterVideos.length > 0) && (
@@ -184,7 +124,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(false)}
-          activeVideoId={menu?.video.id}
+          activeVideoId={activeMenuVideoId}
         />
       )}
       {(!allLoaded || likesQuery.isError || likedVideos.length > 0) && (
@@ -197,20 +137,20 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onWatchLater={handleWatchLater}
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(false)}
-          activeVideoId={menu?.video.id}
+          activeVideoId={activeMenuVideoId}
         />
       )}
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
-
-      {saveToPlaylistVideo && (
-        <PlaylistSelectorDialog
-          videoId={saveToPlaylistVideo.id}
-          videoTitle={saveToPlaylistVideo.title}
-          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
-          onClose={() => setSaveToPlaylistVideo(null)}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
         />
       )}
+
+      {playlistSelectorDialog}
     </main>
   )
 }

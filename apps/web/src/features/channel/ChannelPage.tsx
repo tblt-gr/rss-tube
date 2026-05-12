@@ -5,32 +5,26 @@ import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
-import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
-import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
 import { Pagination } from '@/features/feed/pagination/Pagination'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
-import { ApiError } from '@/lib/api'
 import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/settings/channels/dialogs/ChannelFiltersDialog'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
+import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './ChannelPage.module.css'
 
 const DEFAULT_LIMIT = 30 as const
-
-interface MenuState {
-  video: Video
-  anchor: HTMLElement
-}
 
 interface ChannelPageProps {
   sidebarOpen?: boolean
@@ -52,23 +46,25 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   useEffect(() => {
     setPage(1)
   }, [debouncedSearch])
-  const [menu, setMenu] = useState<MenuState | null>(null)
-  const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
+  const menu = useContextMenuState<Video>()
   const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   const play = usePlayerStore((s) => s.play)
-  const addToQueue = usePlayerStore((s) => s.addToQueue)
   const push = useToastStore((s) => s.push)
+  const {
+    handleAddToQueue,
+    handleWatchLater,
+    createStandardVideoMenuItems,
+    playlistSelectorDialog,
+  } = useVideoActions()
 
   const { mutate: updateChannel } = useUpdateChannel()
   const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =
     useRefreshChannelMetadata()
   const { mutate: hideVideo } = useHideVideo()
-  const { data: playlists = [] } = usePlaylists()
-  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const { data: settings } = useSettings()
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
@@ -127,79 +123,22 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     [hideVideo, push, t],
   )
 
-  const handleWatchLater = useCallback(
-    (video: Video) => {
-      const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
-      if (!watchLater) {
-        push(t('common.error'), 'error')
-        return
-      }
-      addVideoToPlaylist(
-        { playlistSlug: watchLater.slug, videoId: video.id },
-        {
-          onSuccess: () =>
-            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
-          onError: (error: Error) => {
-            if (error instanceof ApiError && error.status === 409) {
-              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
-            } else {
-              push(t('common.error'), 'error')
-            }
-          },
-        },
-      )
-    },
-    [playlists, addVideoToPlaylist, push, t],
-  )
-
-  const handleAddToQueue = useCallback(
-    (video: Video) => {
-      addToQueue(video)
-      push(t('toast.addedToQueue'))
-    },
-    [addToQueue, push, t],
-  )
-
-  const handleSaveToPlaylist = useCallback((video: Video) => {
-    setSaveToPlaylistVideo(video)
-  }, [])
-
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor })
-  }, [])
+    menu.open(anchor, video)
+  }, [menu])
 
   const menuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      menu
-        ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('feed.contextMenu.addToQueue'),
-              onClick: () => {
-                addToQueue(menu.video)
-                push(t('toast.addedToQueue'))
-              },
-            },
-            {
-              icon: <Icon name="watch-later" aria-hidden />,
-              label: t('feed.contextMenu.watchLater'),
-              onClick: () => handleWatchLater(menu.video),
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('feed.contextMenu.saveToPlaylist'),
-              onClick: () => handleSaveToPlaylist(menu.video),
-            },
-            { separator: true as const },
-            {
-              icon: <Icon name="hide" aria-hidden />,
-              label: t('feed.contextMenu.hideVideo'),
-              onClick: () => handleHide(menu.video),
-            },
-          ]
-        : [],
-    [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
+    () => {
+      const video = menu.data
+
+      if (!video) return []
+
+      return createStandardVideoMenuItems(video, { onHide: handleHide })
+    },
+    [menu.data, createStandardVideoMenuItems, handleHide],
   )
+
+  const activeMenuVideoId = menu.data?.id ?? null
 
   const channelMenuItems = useMemo<ContextMenuEntry[]>(
     () =>
@@ -298,7 +237,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         <>
           <FeedGrid
             videos={data.videos}
-            activeVideoId={menu?.video.id ?? null}
+            activeVideoId={activeMenuVideoId}
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}
@@ -310,7 +249,14 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         </>
       )}
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
+        />
+      )}
 
       {channelMenuAnchor && (
         <ContextMenu
@@ -320,14 +266,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         />
       )}
 
-      {saveToPlaylistVideo && (
-        <PlaylistSelectorDialog
-          videoId={saveToPlaylistVideo.id}
-          videoTitle={saveToPlaylistVideo.title}
-          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
-          onClose={() => setSaveToPlaylistVideo(null)}
-        />
-      )}
+      {playlistSelectorDialog}
 
       {editingChannel && (
         <EditChannelDialog channel={editingChannel} onClose={() => setEditingChannel(null)} />

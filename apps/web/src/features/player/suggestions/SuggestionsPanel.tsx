@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useVideoSuggestions } from '@/api/videos'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
-import { Icon } from '@/components/ui/icon/Icon'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
@@ -31,28 +31,18 @@ export function SuggestionsPanel({
 }: SuggestionsPanelProps) {
   const { t } = useTranslation()
   const { data, isLoading } = useVideoSuggestions(videoId)
-  const [menu, setMenu] = useState<{ video: Video; anchor: HTMLElement } | null>(null)
+  const menu = useContextMenuState<Video>()
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
+  const menuVideo = menu.data
+  const activeMenuVideoId = menuVideo?.id ?? null
 
-  const menuItems: ContextMenuEntry[] = menu
-    ? [
-        {
-          icon: <Icon name="queue-add" aria-hidden />,
-          label: t('feed.contextMenu.addToQueue'),
-          onClick: () => onAddToQueue(menu.video),
-        },
-        {
-          icon: <Icon name="watch-later" aria-hidden />,
-          label: t('feed.contextMenu.watchLater'),
-          onClick: () => onWatchLater(menu.video),
-        },
-        {
-          icon: <Icon name="save-to-playlist" aria-hidden />,
-          label: t('feed.contextMenu.saveToPlaylist'),
-          onClick: () => onSaveToPlaylist(menu.video),
-        },
-      ]
+  const menuItems: ContextMenuEntry[] = menuVideo
+    ? createVideoContextMenuItems(menuVideo, t, [
+        { type: 'addToQueue', onSelect: onAddToQueue },
+        { type: 'watchLater', onSelect: onWatchLater },
+        { type: 'saveToPlaylist', onSelect: onSaveToPlaylist },
+      ])
     : []
 
   if (isLoading) {
@@ -135,10 +125,10 @@ export function SuggestionsPanel({
               <IconButton
                 label={t('player.queueItemOptions', { title: video.title })}
                 aria-haspopup="menu"
-                aria-expanded={menu?.video.id === video.id}
+                aria-expanded={activeMenuVideoId === video.id}
                 onClick={(e) => {
                   e.stopPropagation()
-                  setMenu({ video, anchor: e.currentTarget })
+                  menu.open(e.currentTarget, video)
                 }}
                 icon="more-vert"
               />
@@ -147,7 +137,14 @@ export function SuggestionsPanel({
         </ul>
       </CollapsibleSection>
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
+        />
+      )}
 
       {pendingChannel && (
         <SubscribeConfirmDialog

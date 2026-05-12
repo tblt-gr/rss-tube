@@ -15,25 +15,26 @@ import {
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
-import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
-import { useClickOutside } from '@/hooks/use-click-outside'
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { formatRelativeDate } from '@/lib/relative-date.js'
 import { formatViewCount } from '@/lib/format-view-count.js'
 import { joinMetadata } from '@/lib/metadata.js'
+import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import styles from './PlaylistView.module.css'
 
 type SortOrder =
@@ -42,11 +43,6 @@ type SortOrder =
   | 'dateAddedOldest'
   | 'publishedNewest'
   | 'publishedOldest'
-
-interface MenuState {
-  video: Video
-  anchor: HTMLElement
-}
 
 interface PlaylistViewProps {
   sidebarOpen?: boolean
@@ -71,14 +67,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const push = useToastStore((s) => s.push)
-  const [menu, setMenu] = useState<MenuState | null>(null)
+  const menu = useContextMenuState<Video>()
   const [showAddExternal, setShowAddExternal] = useState(false)
-  const [showMenu, setShowMenu] = useState(false)
-  const [showSortMenu, setShowSortMenu] = useState(false)
+  const [playlistMenuAnchor, setPlaylistMenuAnchor] = useState<HTMLElement | null>(null)
+  const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
   const [sortOrder, setSortOrder] = useState<SortOrder>('position')
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
-  const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
   const [justDroppedIndex, setJustDroppedIndex] = useState<number | null>(null)
   const [dropIndicator, setDropIndicator] = useState<{
@@ -89,8 +84,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
-  const menuWrapperRef = useRef<HTMLDivElement>(null)
-  const sortMenuWrapperRef = useRef<HTMLDivElement>(null)
+  const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
 
   const isWatchLater = playlist?.type === 'WATCH_LATER'
   const isLikes = playlist?.type === 'LIKES'
@@ -101,9 +95,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   )
 
   const canDrag = sortOrder === 'position' && !debouncedPlaylistSearch.trim()
-
-  useClickOutside(menuWrapperRef, showMenu, () => setShowMenu(false))
-  useClickOutside(sortMenuWrapperRef, showSortMenu, () => setShowSortMenu(false))
 
   useEffect(() => {
     if (pendingFocusVideoId == null) return
@@ -116,18 +107,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     push(t('playlistView.loadError'), 'error')
   }, [error, push, t])
 
-  useEffect(() => {
-    if (!showSortMenu) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowSortMenu(false)
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [showSortMenu])
-
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    setMenu({ video, anchor })
-  }, [])
+    menu.open(anchor, video)
+  }, [menu])
 
   const sortedVideos = useMemo(() => {
     if (!playlist) return []
@@ -218,32 +200,40 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   )
 
   const menuItems: ContextMenuEntry[] = useMemo(
-    () =>
-      menu
-        ? [
-            {
-              icon: <Icon name="queue-add" aria-hidden />,
-              label: t('playlistView.contextMenu.addToQueue'),
-              onClick: () => {
-                addToQueue(menu.video)
-                push(t('toast.addedToQueue'))
+    () => {
+      const video = menu.data
+
+      if (!video) return []
+
+      return [
+            ...createVideoContextMenuItems(video, t, [
+              {
+                type: 'addToQueue',
+                label: t('playlistView.contextMenu.addToQueue'),
+                onSelect: (video) => {
+                  addToQueue(video)
+                  push(t('toast.addedToQueue'))
+                },
               },
-            },
-            {
-              icon: <Icon name="save-to-playlist" aria-hidden />,
-              label: t('playlistView.contextMenu.saveToPlaylist'),
-              onClick: () => setSaveToPlaylistVideo(menu.video),
-            },
+              {
+                type: 'saveToPlaylist',
+                label: t('playlistView.contextMenu.saveToPlaylist'),
+                onSelect: openPlaylistSelector,
+              },
+            ]),
             ...(slug !== undefined
               ? [
                   { separator: true as const },
-                  {
-                    icon: <Icon name="delete" aria-hidden />,
-                    label: t('playlistView.contextMenu.removeFromPlaylist', {
-                      name: displayName,
-                    }),
-                    onClick: () => handleRemove(menu.video),
-                  },
+                  ...createVideoContextMenuItems(video, t, [
+                    {
+                      type: 'removeFromPlaylist',
+                      label: t('playlistView.contextMenu.removeFromPlaylist', {
+                        name: displayName,
+                      }),
+                      tone: 'danger',
+                      onSelect: handleRemove,
+                    },
+                  ]),
                   ...(playlist && playlist.videos.length > 1
                     ? [
                         { separator: true as const },
@@ -252,7 +242,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToFirst'),
                           onClick: () =>
                             moveVideo(
-                              { playlistSlug: slug, videoId: menu.video.id, direction: 'last' },
+                              { playlistSlug: slug, videoId: video.id, direction: 'last' },
                               {
                                 onSuccess: () => push(t('toast.movedToFirst')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -264,7 +254,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           label: t('playlistView.contextMenu.moveToLast'),
                           onClick: () =>
                             moveVideo(
-                              { playlistSlug: slug, videoId: menu.video.id, direction: 'first' },
+                              { playlistSlug: slug, videoId: video.id, direction: 'first' },
                               {
                                 onSuccess: () => push(t('toast.movedToLast')),
                                 onError: () => push(t('common.error'), 'error'),
@@ -278,7 +268,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     label: t('playlistView.contextMenu.setAsThumbnail'),
                     onClick: () =>
                       setThumbnail(
-                        { playlistSlug: slug, videoId: menu.video.id },
+                        { playlistSlug: slug, videoId: video.id },
                         {
                           onSuccess: () => push(t('toast.thumbnailSet')),
                           onError: () => push(t('common.error'), 'error'),
@@ -288,9 +278,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 ]
               : []),
           ]
-        : [],
+    },
     [
-      menu,
+      menu.data,
       slug,
       playlist,
       moveVideo,
@@ -299,13 +289,71 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       handleRemove,
       push,
       t,
-      setSaveToPlaylistVideo,
+      openPlaylistSelector,
       addToQueue,
     ],
   )
 
-  const firstThumbnail = playlist?.thumbnailUrl ?? sortedVideos[0]?.video.thumbnailUrl
+  const playlistMenuItems: ContextMenuEntry[] = useMemo(
+    () =>
+      playlist
+        ? [
+            ...(playlist.thumbnailUrl
+              ? [
+                  {
+                    icon: <Icon name="image" aria-hidden />,
+                    label: t('playlistView.resetThumbnail'),
+                    onClick: () =>
+                      resetThumbnail(
+                        { playlistSlug: slug! },
+                        {
+                          onSuccess: () => push(t('toast.thumbnailReset')),
+                          onError: () => push(t('common.error'), 'error'),
+                        },
+                      ),
+                  },
+                ]
+              : []),
+            {
+              icon: <Icon name="add" aria-hidden />,
+              label: t('playlistView.addVideoMenuItem'),
+              onClick: () => setShowAddExternal(true),
+            },
+            ...(!isProtected
+              ? [
+                  {
+                    icon: <Icon name="delete" aria-hidden />,
+                    label: t('playlistView.deletePlaylistMenuItem'),
+                    tone: 'danger' as const,
+                    onClick: () => setShowDelete(true),
+                  },
+                ]
+              : []),
+          ]
+        : [],
+    [isProtected, playlist, push, resetThumbnail, slug, t],
+  )
 
+  const sortMenuItems: ContextMenuEntry[] = useMemo(
+    () =>
+      (
+        [
+          'position',
+          'dateAddedNewest',
+          'dateAddedOldest',
+          'publishedNewest',
+          'publishedOldest',
+        ] as const
+      ).map((option) => ({
+        label: t(`playlistView.sort.${option}`),
+        role: 'menuitemradio' as const,
+        checked: sortOrder === option,
+        onClick: () => setSortOrder(option),
+      })),
+    [sortOrder, t],
+  )
+
+  const firstThumbnail = playlist?.thumbnailUrl ?? sortedVideos[0]?.video.thumbnailUrl
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       {(isLoading || error) && <PlaylistViewSkeleton />}
@@ -362,63 +410,18 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 }}
                 icon="shuffle"
               />
-              <div className={styles.menuWrapper} ref={menuWrapperRef}>
-                <IconButton
-                  className={styles.iconButton}
-                  label={t('playlistView.optionsAriaLabel')}
-                  onClick={() => setShowMenu((prev) => !prev)}
-                  aria-expanded={showMenu}
-                  aria-haspopup="menu"
-                  icon="more-horiz"
-                />
-                {showMenu && (
-                  <div className={styles.contextMenu} role="menu">
-                    {playlist.thumbnailUrl && (
-                      <button
-                        className={styles.contextMenuItem}
-                        role="menuitem"
-                        onClick={() => {
-                          setShowMenu(false)
-                          resetThumbnail(
-                            { playlistSlug: slug! },
-                            {
-                              onSuccess: () => push(t('toast.thumbnailReset')),
-                              onError: () => push(t('common.error'), 'error'),
-                            },
-                          )
-                        }}
-                      >
-                        <Icon name="image" aria-hidden />
-                        {t('playlistView.resetThumbnail')}
-                      </button>
-                    )}
-                    <button
-                      className={styles.contextMenuItem}
-                      role="menuitem"
-                      onClick={() => {
-                        setShowMenu(false)
-                        setShowAddExternal(true)
-                      }}
-                    >
-                      <Icon name="add" aria-hidden />
-                      {t('playlistView.addVideoMenuItem')}
-                    </button>
-                    {!isProtected && (
-                      <button
-                        className={styles.contextMenuItem}
-                        role="menuitem"
-                        onClick={() => {
-                          setShowMenu(false)
-                          setShowDelete(true)
-                        }}
-                      >
-                        <Icon name="delete" aria-hidden />
-                        {t('playlistView.deletePlaylistMenuItem')}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
+              <IconButton
+                className={styles.iconButton}
+                label={t('playlistView.optionsAriaLabel')}
+                onClick={(e) => {
+                  const anchor = e.currentTarget
+                  setSortMenuAnchor(null)
+                  setPlaylistMenuAnchor((current) => (current === anchor ? null : anchor))
+                }}
+                aria-expanded={playlistMenuAnchor !== null}
+                aria-haspopup="menu"
+                icon="more-horiz"
+              />
               {!isProtected && (
                 <IconButton
                   className={styles.iconButton}
@@ -432,47 +435,19 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
           <div className={styles.content}>
             <div className={styles.sortBar}>
-              <div className={styles.menuWrapper} ref={sortMenuWrapperRef}>
-                <button
-                  className={styles.sortButton}
-                  onClick={() => setShowSortMenu((prev) => !prev)}
-                  aria-expanded={showSortMenu}
-                  aria-haspopup="menu"
-                >
-                  {t('playlistView.sortAriaLabel')}
-                  <Icon name="chevron-down" aria-hidden />
-                </button>
-                {showSortMenu && (
-                  <div
-                    className={styles.contextMenu}
-                    role="menu"
-                    aria-label={t('playlistView.sortAriaLabel')}
-                  >
-                    {(
-                      [
-                        'position',
-                        'dateAddedNewest',
-                        'dateAddedOldest',
-                        'publishedNewest',
-                        'publishedOldest',
-                      ] as const
-                    ).map((option) => (
-                      <button
-                        key={option}
-                        className={styles.contextMenuItem}
-                        role="menuitemradio"
-                        aria-checked={sortOrder === option}
-                        onClick={() => {
-                          setSortOrder(option)
-                          setShowSortMenu(false)
-                        }}
-                      >
-                        {t(`playlistView.sort.${option}`)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <button
+                className={styles.sortButton}
+                onClick={(e) => {
+                  const anchor = e.currentTarget
+                  setPlaylistMenuAnchor(null)
+                  setSortMenuAnchor((current) => (current === anchor ? null : anchor))
+                }}
+                aria-expanded={sortMenuAnchor !== null}
+                aria-haspopup="menu"
+              >
+                {t('playlistView.sortAriaLabel')}
+                <Icon name="chevron-down" aria-hidden />
+              </button>
             </div>
             {playlist.videos.length === 0 && (
               <div className={styles.emptyMessage}>{t('playlistView.emptyPlaylist')}</div>
@@ -687,7 +662,33 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         </div>
       )}
 
-      {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
+      {menu.anchor && (
+        <ContextMenu
+          anchor={menu.anchor}
+          items={menuItems}
+          placement="bottom-end"
+          onClose={menu.close}
+        />
+      )}
+
+      {playlistMenuAnchor && (
+        <ContextMenu
+          anchor={playlistMenuAnchor}
+          items={playlistMenuItems}
+          label={t('playlistView.optionsAriaLabel')}
+          placement="bottom-end"
+          onClose={() => setPlaylistMenuAnchor(null)}
+        />
+      )}
+
+      {sortMenuAnchor && (
+        <ContextMenu
+          anchor={sortMenuAnchor}
+          items={sortMenuItems}
+          label={t('playlistView.sortAriaLabel')}
+          onClose={() => setSortMenuAnchor(null)}
+        />
+      )}
 
       {showAddExternal && slug && playlist && (
         <AddExternalVideoDialog
@@ -697,14 +698,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         />
       )}
 
-      {saveToPlaylistVideo && (
-        <PlaylistSelectorDialog
-          videoId={saveToPlaylistVideo.id}
-          videoTitle={saveToPlaylistVideo.title}
-          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
-          onClose={() => setSaveToPlaylistVideo(null)}
-        />
-      )}
+      {playlistSelectorDialog}
 
       {showRename && playlist && (
         <PlaylistDialog
