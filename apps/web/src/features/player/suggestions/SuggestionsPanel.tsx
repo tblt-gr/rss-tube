@@ -8,8 +8,7 @@ import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
-import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem.js'
 import styles from './SuggestionsPanel.module.css'
 
 interface SuggestionsPanelProps {
@@ -69,68 +68,18 @@ export function SuggestionsPanel({
         <ul role="list" className={styles.list}>
           {data.videos.map((video) => (
             <li key={video.id} className={styles.item}>
-              {video.thumbnailUrl ? (
-                <button
-                  className={styles.thumbnailButton}
-                  onClick={() => onPlayVideo(video)}
-                  aria-hidden="true"
-                  tabIndex={-1}
-                >
-                  <img
-                    className={styles.thumbnail}
-                    src={video.thumbnailUrl}
-                    alt=""
-                    loading="lazy"
-                  />
-                  {video.savedPosition != null &&
-                    video.savedPosition > 0 &&
-                    video.duration != null && (
-                      <div
-                        className={styles.progressBar}
-                        role="progressbar"
-                        aria-valuenow={video.savedPosition}
-                        aria-valuemin={0}
-                        aria-valuemax={video.duration}
-                        aria-label={t('videoCard.watchProgress')}
-                      >
-                        <div
-                          className={styles.progressFill}
-                          style={{
-                            width: `${Math.min(100, (video.savedPosition / video.duration) * 100)}%`,
-                          }}
-                        />
-                      </div>
-                    )}
-                </button>
-              ) : (
-                <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
-              )}
-
-              <div className={styles.videoInfo}>
-                <button
-                  className={styles.playButton}
-                  onClick={() => onPlayVideo(video)}
-                  aria-label={t('player.playQueueVideo', { title: video.title })}
-                >
-                  <span className={styles.videoTitle}>{video.title}</span>
-                </button>
-                <ChannelNameLink
-                  channelName={video.channelName}
-                  channelYoutubeId={video.channelYoutubeId}
-                  channelYoutubeUrl={video.channelYoutubeUrl}
-                  onNavigate={navigateToChannel}
-                />
-              </div>
-
-              <IconButton
-                label={t('player.queueItemOptions', { title: video.title })}
-                aria-haspopup="menu"
-                aria-expanded={activeMenuVideoId === video.id}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  menu.open(e.currentTarget, video)
-                }}
-                icon="more-vert"
+              <VideoListItem
+                video={video}
+                onPlay={onPlayVideo}
+                playButtonLabel={t('player.playQueueVideo', { title: video.title })}
+                titleButtonLabel={t('player.playQueueVideo', { title: video.title })}
+                menuButtonLabel={t('player.queueItemOptions', { title: video.title })}
+                onMenuClick={(item, anchor) => menu.open(anchor, item)}
+                onNavigateToChannel={navigateToChannel}
+                compact
+                thumbnailAriaHidden
+                thumbnailTabIndex={-1}
+                menuExpanded={activeMenuVideoId === video.id}
               />
             </li>
           ))}

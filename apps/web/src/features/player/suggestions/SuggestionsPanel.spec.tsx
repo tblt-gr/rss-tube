@@ -154,6 +154,28 @@ describe('SuggestionsPanel', () => {
     expect(screen.getByText('feed.contextMenu.saveToPlaylist')).toBeInTheDocument()
   })
 
+  it('shows view count and publication date on the line after the channel', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [
+          {
+            ...v1,
+            viewCount: 1500,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+          },
+        ],
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+
+    const meta = screen.getByText(/videoCard\.viewCountK • relativeDate\./)
+
+    expect(meta.previousElementSibling).toHaveTextContent('Channel 1')
+    expect(meta.textContent?.trimStart().startsWith('•')).toBe(false)
+  })
+
   it('does not render hide video in context menu', async () => {
     const user = userEvent.setup()
 

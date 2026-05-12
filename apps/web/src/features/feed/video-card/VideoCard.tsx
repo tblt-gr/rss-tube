@@ -1,15 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { formatRelativeDate } from '@/lib/relative-date.js'
-import { formatViewCount } from '@/lib/format-view-count.js'
 import { usePlayerStore } from '@/stores/player-store.js'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check.js'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay.js'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
 import { highlightText } from '@/lib/highlight-text.js'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
-import { joinMetadata } from '@/lib/metadata.js'
+import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -49,10 +46,11 @@ export function VideoCard({
   const titleButtonLabel = isCurrentVideo
     ? thumbnailButtonLabel
     : t('videoCard.playTitle', { title: video.title })
-  const videoMetadata = joinMetadata([
-    video.viewCount != null ? formatViewCount(video.viewCount, t) : null,
-    formatRelativeDate(video.publishedAt, t),
-  ])
+  const titleContent = highlightQuery
+    ? highlightText(video.title, highlightQuery).map((seg, i) =>
+        seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
+      )
+    : video.title
 
   return (
     <div className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}>
@@ -121,18 +119,19 @@ export function VideoCard({
       </div>
 
       <div className={styles.titleRow}>
-        <button
-          className={styles.title}
-          type="button"
-          onClick={handlePlay}
-          aria-label={titleButtonLabel}
-        >
-          {highlightQuery
-            ? highlightText(video.title, highlightQuery).map((seg, i) =>
-                seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
-              )
-            : video.title}
-        </button>
+        <VideoTextContent
+          video={video}
+          onPlay={handlePlay}
+          playButtonLabel={titleButtonLabel}
+          onNavigateToChannel={navigateToChannel}
+          titleContent={titleContent}
+          className={styles.info}
+          titleButtonClassName={styles.titleButton}
+          titleClassName={styles.title}
+          channelClassName={styles.channel}
+          metaClassName={styles.meta}
+          stopPropagation
+        />
 
         {onContextMenu && (
           <IconButton
@@ -146,17 +145,6 @@ export function VideoCard({
             }}
           />
         )}
-      </div>
-
-      <div className={styles.info}>
-        <ChannelNameLink
-          channelName={video.channelName}
-          channelYoutubeId={video.channelYoutubeId}
-          channelYoutubeUrl={video.channelYoutubeUrl}
-          onNavigate={navigateToChannel}
-          stopPropagation
-        />
-        <span className={styles.meta}>{videoMetadata}</span>
       </div>
 
       {pendingChannel && (

@@ -29,12 +29,9 @@ import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
-import { formatRelativeDate } from '@/lib/relative-date.js'
-import { formatViewCount } from '@/lib/format-view-count.js'
-import { joinMetadata } from '@/lib/metadata.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
+import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem.js'
 import styles from './PlaylistView.module.css'
 
 type SortOrder =
@@ -107,9 +104,12 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     push(t('playlistView.loadError'), 'error')
   }, [error, push, t])
 
-  const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    menu.open(anchor, video)
-  }, [menu])
+  const handleContextMenu = useCallback(
+    (video: Video, anchor: HTMLElement) => {
+      menu.open(anchor, video)
+    },
+    [menu],
+  )
 
   const sortedVideos = useMemo(() => {
     if (!playlist) return []
@@ -199,100 +199,97 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [slug, removeVideo, push, t, displayName],
   )
 
-  const menuItems: ContextMenuEntry[] = useMemo(
-    () => {
-      const video = menu.data
+  const menuItems: ContextMenuEntry[] = useMemo(() => {
+    const video = menu.data
 
-      if (!video) return []
+    if (!video) return []
 
-      return [
+    return [
+      ...createVideoContextMenuItems(video, t, [
+        {
+          type: 'addToQueue',
+          label: t('playlistView.contextMenu.addToQueue'),
+          onSelect: (video) => {
+            addToQueue(video)
+            push(t('toast.addedToQueue'))
+          },
+        },
+        {
+          type: 'saveToPlaylist',
+          label: t('playlistView.contextMenu.saveToPlaylist'),
+          onSelect: openPlaylistSelector,
+        },
+      ]),
+      ...(slug !== undefined
+        ? [
+            { separator: true as const },
             ...createVideoContextMenuItems(video, t, [
               {
-                type: 'addToQueue',
-                label: t('playlistView.contextMenu.addToQueue'),
-                onSelect: (video) => {
-                  addToQueue(video)
-                  push(t('toast.addedToQueue'))
-                },
-              },
-              {
-                type: 'saveToPlaylist',
-                label: t('playlistView.contextMenu.saveToPlaylist'),
-                onSelect: openPlaylistSelector,
+                type: 'removeFromPlaylist',
+                label: t('playlistView.contextMenu.removeFromPlaylist', {
+                  name: displayName,
+                }),
+                tone: 'danger',
+                onSelect: handleRemove,
               },
             ]),
-            ...(slug !== undefined
+            ...(playlist && playlist.videos.length > 1
               ? [
                   { separator: true as const },
-                  ...createVideoContextMenuItems(video, t, [
-                    {
-                      type: 'removeFromPlaylist',
-                      label: t('playlistView.contextMenu.removeFromPlaylist', {
-                        name: displayName,
-                      }),
-                      tone: 'danger',
-                      onSelect: handleRemove,
-                    },
-                  ]),
-                  ...(playlist && playlist.videos.length > 1
-                    ? [
-                        { separator: true as const },
-                        {
-                          icon: <Icon name="move-first" aria-hidden />,
-                          label: t('playlistView.contextMenu.moveToFirst'),
-                          onClick: () =>
-                            moveVideo(
-                              { playlistSlug: slug, videoId: video.id, direction: 'last' },
-                              {
-                                onSuccess: () => push(t('toast.movedToFirst')),
-                                onError: () => push(t('common.error'), 'error'),
-                              },
-                            ),
-                        },
-                        {
-                          icon: <Icon name="move-last" aria-hidden />,
-                          label: t('playlistView.contextMenu.moveToLast'),
-                          onClick: () =>
-                            moveVideo(
-                              { playlistSlug: slug, videoId: video.id, direction: 'first' },
-                              {
-                                onSuccess: () => push(t('toast.movedToLast')),
-                                onError: () => push(t('common.error'), 'error'),
-                              },
-                            ),
-                        },
-                      ]
-                    : []),
                   {
-                    icon: <Icon name="image" aria-hidden />,
-                    label: t('playlistView.contextMenu.setAsThumbnail'),
+                    icon: <Icon name="move-first" aria-hidden />,
+                    label: t('playlistView.contextMenu.moveToFirst'),
                     onClick: () =>
-                      setThumbnail(
-                        { playlistSlug: slug, videoId: video.id },
+                      moveVideo(
+                        { playlistSlug: slug, videoId: video.id, direction: 'last' },
                         {
-                          onSuccess: () => push(t('toast.thumbnailSet')),
+                          onSuccess: () => push(t('toast.movedToFirst')),
+                          onError: () => push(t('common.error'), 'error'),
+                        },
+                      ),
+                  },
+                  {
+                    icon: <Icon name="move-last" aria-hidden />,
+                    label: t('playlistView.contextMenu.moveToLast'),
+                    onClick: () =>
+                      moveVideo(
+                        { playlistSlug: slug, videoId: video.id, direction: 'first' },
+                        {
+                          onSuccess: () => push(t('toast.movedToLast')),
                           onError: () => push(t('common.error'), 'error'),
                         },
                       ),
                   },
                 ]
               : []),
+            {
+              icon: <Icon name="image" aria-hidden />,
+              label: t('playlistView.contextMenu.setAsThumbnail'),
+              onClick: () =>
+                setThumbnail(
+                  { playlistSlug: slug, videoId: video.id },
+                  {
+                    onSuccess: () => push(t('toast.thumbnailSet')),
+                    onError: () => push(t('common.error'), 'error'),
+                  },
+                ),
+            },
           ]
-    },
-    [
-      menu.data,
-      slug,
-      playlist,
-      moveVideo,
-      setThumbnail,
-      removeVideo,
-      handleRemove,
-      push,
-      t,
-      openPlaylistSelector,
-      addToQueue,
-    ],
-  )
+        : []),
+    ]
+  }, [
+    menu.data,
+    slug,
+    playlist,
+    moveVideo,
+    setThumbnail,
+    removeVideo,
+    handleRemove,
+    push,
+    t,
+    openPlaylistSelector,
+    addToQueue,
+  ])
 
   const playlistMenuItems: ContextMenuEntry[] = useMemo(
     () =>
@@ -538,123 +535,65 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       : undefined
                   }
                 >
-                  <div className={styles.positionCell}>
-                    <span className={styles.positionNumber} aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    {canDrag && (
-                      <button
-                        ref={(node) => {
-                          handleRefs.current[item.video.id] = node
-                        }}
-                        type="button"
-                        className={styles.dragHandle}
-                        aria-label={t('playlistView.reorderVideo', {
-                          title: item.video.title,
-                          current: index + 1,
-                          total: filteredVideos.length,
-                        })}
-                        title={t('playlistView.reorderVideoHint')}
-                        onClick={(e) => e.stopPropagation()}
-                        onKeyDown={(e) => {
-                          if (e.key === 'ArrowUp' && index > 0) {
-                            e.preventDefault()
-                            handleReorder(index, index - 1)
-                          }
-                          if (e.key === 'ArrowDown' && index < filteredVideos.length - 1) {
-                            e.preventDefault()
-                            handleReorder(index, index + 1)
-                          }
-                        }}
-                      >
-                        <Icon name="drag-handle" aria-hidden />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    className={styles.videoThumbnailButton}
-                    onClick={() => handlePlay(item.video)}
-                    aria-label={getPlayButtonLabel(item.video)}
-                  >
-                    <span className={styles.videoThumbnailWrapper}>
-                      {item.video.thumbnailUrl ? (
-                        <img
-                          className={styles.videoThumbnail}
-                          src={item.video.thumbnailUrl}
-                          alt={item.video.title}
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className={styles.videoThumbnail} />
-                      )}
-                      {currentVideoId === item.video.id && (
-                        <NowPlayingOverlay isPlaying={storeIsPlaying} />
-                      )}
-                      {item.video.savedPosition != null &&
-                        item.video.savedPosition > 0 &&
-                        item.video.duration != null && (
-                          <div
-                            className={styles.progressBar}
-                            role="progressbar"
-                            aria-valuenow={item.video.savedPosition}
-                            aria-valuemin={0}
-                            aria-valuemax={item.video.duration}
-                            aria-label={t('videoCard.watchProgress')}
+                  <VideoListItem
+                    video={item.video}
+                    onPlay={handlePlay}
+                    playButtonLabel={getPlayButtonLabel(item.video)}
+                    menuButtonLabel={t('playlistView.videoOptionsAriaLabel', {
+                      title: item.video.title,
+                    })}
+                    onMenuClick={handleContextMenu}
+                    onNavigateToChannel={navigateToChannel}
+                    titleContent={
+                      debouncedPlaylistSearch
+                        ? highlightText(item.video.title, debouncedPlaylistSearch).map((seg, i) =>
+                            seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
+                          )
+                        : item.video.title
+                    }
+                    leading={
+                      <div className={styles.positionCell}>
+                        <span className={styles.positionNumber} aria-hidden={canDrag}>
+                          {index + 1}
+                        </span>
+                        {canDrag && (
+                          <button
+                            ref={(node) => {
+                              handleRefs.current[item.video.id] = node
+                            }}
+                            type="button"
+                            className={styles.dragHandle}
+                            aria-label={t('playlistView.reorderVideo', {
+                              title: item.video.title,
+                              current: index + 1,
+                              total: filteredVideos.length,
+                            })}
+                            title={t('playlistView.reorderVideoHint')}
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => {
+                              if (e.key === 'ArrowUp' && index > 0) {
+                                e.preventDefault()
+                                handleReorder(index, index - 1)
+                              }
+                              if (e.key === 'ArrowDown' && index < filteredVideos.length - 1) {
+                                e.preventDefault()
+                                handleReorder(index, index + 1)
+                              }
+                            }}
                           >
-                            <div
-                              className={styles.progressFill}
-                              style={{
-                                width: `${Math.min(100, (item.video.savedPosition / item.video.duration) * 100)}%`,
-                              }}
-                            />
-                          </div>
+                            <Icon name="drag-handle" aria-hidden />
+                          </button>
                         )}
-                    </span>
-                  </button>
-                  <div className={styles.videoInfo}>
-                    <button
-                      type="button"
-                      className={styles.videoTitleButton}
-                      onClick={() => handlePlay(item.video)}
-                    >
-                      <span className={styles.videoTitle}>
-                        {debouncedPlaylistSearch
-                          ? highlightText(item.video.title, debouncedPlaylistSearch).map(
-                              (seg, i) =>
-                                seg.highlight ? <mark key={i}>{seg.text}</mark> : seg.text,
-                            )
-                          : item.video.title}
-                      </span>
-                    </button>
-                    <ChannelNameLink
-                      channelName={item.video.channelName}
-                      channelYoutubeId={item.video.channelYoutubeId}
-                      channelYoutubeUrl={item.video.channelYoutubeUrl}
-                      onNavigate={navigateToChannel}
-                      stopPropagation
-                      className={styles.videoChannel}
-                    />
-                    <span className={styles.videoMeta}>
-                      {joinMetadata([
-                        item.video.viewCount != null
-                          ? formatViewCount(item.video.viewCount, t)
-                          : null,
-                        formatRelativeDate(item.video.publishedAt, t),
-                      ])}
-                    </span>
-                  </div>
-                  <div className={styles.videoActions}>
-                    <IconButton
-                      className={styles.videoMenuButton}
-                      label={t('playlistView.videoOptionsAriaLabel', {
-                        title: item.video.title,
-                      })}
-                      onClick={(e) => {
-                        handleContextMenu(item.video, e.currentTarget)
-                      }}
-                      icon="more-vert"
-                    />
-                  </div>
+                      </div>
+                    }
+                    overlay={
+                      currentVideoId === item.video.id ? (
+                        <NowPlayingOverlay isPlaying={storeIsPlaying} />
+                      ) : null
+                    }
+                    stopPropagation
+                    thumbnailAlt={item.video.title}
+                  />
                 </div>
               ))}
             </div>
