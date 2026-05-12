@@ -298,7 +298,7 @@ export function Player() {
       aria-label={t('player.regionLabel')}
       tabIndex={-1}
     >
-      <div className={styles.videoSection}>
+      <div className={`${styles.videoSection}${!isPlaying ? ` ${styles.controlsVisible}` : ''}`}>
         <div className={styles.videoWrapper}>
           <YouTubeEmbed
             videoId={currentVideo.youtubeId}

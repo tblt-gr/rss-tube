@@ -19,4 +19,11 @@ describe('Player fullscreen layout CSS', () => {
     expect(videoSectionRule).toContain('overflow-y: visible;')
     expect(videoSectionRule).not.toContain('overflow-y: auto;')
   })
+
+  it('shows overlay controls without hover when playback is paused', () => {
+    expect(css).toContain('.controlsVisible .expandButton,')
+    expect(css).toContain('.controlsVisible .minimizeButton,')
+    expect(css).toContain('.controlsVisible .closeButton')
+    expect(css).toContain('opacity: 1;')
+  })
 })

@@ -222,6 +222,12 @@
   opacity: 1;
 }
 
+.controlsVisible .expandButton,
+.controlsVisible .minimizeButton,
+.controlsVisible .closeButton {
+  opacity: 1;
+}
+
 /* =========================================================
    Mini controls bar
    ========================================================= */
