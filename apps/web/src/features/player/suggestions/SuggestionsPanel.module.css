@@ -29,6 +29,8 @@
   padding: 0;
   background: transparent;
   cursor: pointer;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
 }
 
 .thumbnail {
