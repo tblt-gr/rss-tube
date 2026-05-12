@@ -32,6 +32,11 @@ export const UpdateChannelSchema = z.object({
   filterLive: z.boolean().optional(),
 })
 
+export const DeleteChannelSchema = z.object({
+  keepVideosInFeed: z.boolean().optional().default(false),
+})
+
 export type Channel = z.infer<typeof ChannelSchema>
 export type CreateChannelDto = z.infer<typeof CreateChannelSchema>
 export type UpdateChannelDto = z.infer<typeof UpdateChannelSchema>
+export type DeleteChannelDto = z.infer<typeof DeleteChannelSchema>

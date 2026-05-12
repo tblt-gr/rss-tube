@@ -14,11 +14,13 @@ import {
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
-  CreateChannelSchema,
-  UpdateChannelSchema,
   type Channel,
   type CreateChannelDto,
+  CreateChannelSchema,
+  type DeleteChannelDto,
+  DeleteChannelSchema,
   type UpdateChannelDto,
+  UpdateChannelSchema,
 } from '@shared/schemas/channel.schema'
 import { ChannelsService } from './channels.service.js'
 
@@ -64,7 +66,10 @@ export class ChannelsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.channelsService.remove(id)
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(new ZodValidationPipe(DeleteChannelSchema)) body: DeleteChannelDto,
+  ): Promise<void> {
+    return this.channelsService.remove(id, body)
   }
 }

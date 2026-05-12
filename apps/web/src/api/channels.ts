@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Channel, CreateChannelDto, UpdateChannelDto } from '@shared/schemas/channel.schema'
+import type {
+  Channel,
+  CreateChannelDto,
+  DeleteChannelDto,
+  UpdateChannelDto,
+} from '@shared/schemas/channel.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
@@ -87,8 +92,9 @@ export function useRefreshChannelMetadata() {
 export function useDeleteChannel() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (id: number) => api.delete<void>(`/channels/${id}`),
-    onSuccess: (_data, id) => {
+    mutationFn: ({ id, ...dto }: DeleteChannelDto & { id: number }) =>
+      api.delete<void>(`/channels/${id}`, dto),
+    onSuccess: (_data, { id }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
       queryClient.removeQueries({ queryKey: queryKeys.channels.detail(id) })
       queryClient.removeQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
