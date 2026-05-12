@@ -11,6 +11,13 @@ function getRule(selector: string) {
 }
 
 describe('Player fullscreen layout CSS', () => {
+  it('caps mini player width to the available viewport width minus side margins', () => {
+    const miniRule = getRule(".container[data-state='mini']")
+
+    expect(miniRule).toContain('right: 12px;')
+    expect(miniRule).toContain('width: min(var(--player-mini-width), calc(100vw - 24px));')
+  })
+
   it('puts fullscreen vertical scrolling on the player container instead of the video section', () => {
     const containerRule = getRule(".container[data-state='fullscreen']")
     const videoSectionRule = getRule(".container[data-state='fullscreen'] .videoSection")

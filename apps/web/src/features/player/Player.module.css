@@ -5,7 +5,7 @@
   position: fixed;
   bottom: 0;
   right: 12px;
-  width: var(--player-mini-width);
+  width: min(var(--player-mini-width), calc(100vw - 24px));
   height: var(--player-mini-height);
   background: var(--bg-secondary);
   border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
