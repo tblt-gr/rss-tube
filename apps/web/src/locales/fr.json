@@ -92,8 +92,7 @@
     "like": "J'aime",
     "unlike": "Je n'aime plus",
     "description": "Description",
-    "goToChannel": "Voir la chaîne {{name}}",
-    "suggestions": "Suggestions"
+    "goToChannel": "Voir la chaîne {{name}}"
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",

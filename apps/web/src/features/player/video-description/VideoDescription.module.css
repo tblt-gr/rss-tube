@@ -9,6 +9,10 @@
   word-break: break-word;
 }
 
+.header {
+  margin-bottom: var(--spacing-sm);
+}
+
 .link {
   color: var(--accent-blue);
   text-decoration: none;

@@ -11,6 +11,13 @@ function getRule(selector: string) {
 }
 
 describe('Player fullscreen layout CSS', () => {
+  it('caps mini player width to the available viewport width minus side margins', () => {
+    const miniRule = getRule(".container[data-state='mini']")
+
+    expect(miniRule).toContain('right: 12px;')
+    expect(miniRule).toContain('width: min(var(--player-mini-width), calc(100vw - 24px));')
+  })
+
   it('puts fullscreen vertical scrolling on the player container instead of the video section', () => {
     const containerRule = getRule(".container[data-state='fullscreen']")
     const videoSectionRule = getRule(".container[data-state='fullscreen'] .videoSection")
@@ -18,5 +25,12 @@ describe('Player fullscreen layout CSS', () => {
     expect(containerRule).toContain('overflow-y: auto;')
     expect(videoSectionRule).toContain('overflow-y: visible;')
     expect(videoSectionRule).not.toContain('overflow-y: auto;')
+  })
+
+  it('shows overlay controls without hover when playback is paused', () => {
+    expect(css).toContain('.controlsVisible .expandButton,')
+    expect(css).toContain('.controlsVisible .minimizeButton,')
+    expect(css).toContain('.controlsVisible .closeButton')
+    expect(css).toContain('opacity: 1;')
   })
 })

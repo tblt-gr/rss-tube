@@ -5,7 +5,6 @@ import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-naviga
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
-import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
 import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem.js'
@@ -17,7 +16,6 @@ interface SuggestionsPanelProps {
   onAddToQueue: (video: Video) => void
   onWatchLater: (video: Video) => void
   onSaveToPlaylist: (video: Video) => void
-  defaultExpanded?: boolean
 }
 
 export function SuggestionsPanel({
@@ -26,7 +24,6 @@ export function SuggestionsPanel({
   onAddToQueue,
   onWatchLater,
   onSaveToPlaylist,
-  defaultExpanded,
 }: SuggestionsPanelProps) {
   const { t } = useTranslation()
   const { data, isLoading } = useVideoSuggestions(videoId)
@@ -46,7 +43,7 @@ export function SuggestionsPanel({
 
   if (isLoading) {
     return (
-      <CollapsibleSection title={t('player.suggestions')} defaultExpanded={defaultExpanded}>
+      <div>
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className={styles.skeletonItem} aria-hidden="true">
             <Skeleton width={160} height={90} />
@@ -56,7 +53,7 @@ export function SuggestionsPanel({
             </div>
           </div>
         ))}
-      </CollapsibleSection>
+      </div>
     )
   }
 
@@ -64,7 +61,7 @@ export function SuggestionsPanel({
 
   return (
     <>
-      <CollapsibleSection title={t('player.suggestions')} defaultExpanded={defaultExpanded}>
+      <div>
         <ul role="list" className={styles.list}>
           {data.videos.map((video) => (
             <li key={video.id} className={styles.item}>
@@ -85,7 +82,7 @@ export function SuggestionsPanel({
             </li>
           ))}
         </ul>
-      </CollapsibleSection>
+      </div>
 
       {menu.anchor && (
         <ContextMenu

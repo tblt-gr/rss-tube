@@ -1,19 +1,22 @@
+import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 import { parseTokens } from '@/lib/description-parser'
 import styles from './VideoDescription.module.css'
 
 interface VideoDescriptionProps {
   description: string | null
+  header?: ReactNode
   onTimecodeClick: (seconds: number) => void
 }
 
-export function VideoDescription({ description, onTimecodeClick }: VideoDescriptionProps) {
+export function VideoDescription({ description, header, onTimecodeClick }: VideoDescriptionProps) {
   const tokens = useMemo(() => (description ? parseTokens(description) : []), [description])
 
-  if (!description) return null
+  if (!description && !header) return null
 
   return (
     <div className={styles.container}>
+      {header ? <div className={styles.header}>{header}</div> : null}
       {tokens.map((token, index) => {
         if (token.type === 'url' || token.type === 'hashtag') {
           return (

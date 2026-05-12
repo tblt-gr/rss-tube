@@ -5,7 +5,7 @@
   position: fixed;
   bottom: 0;
   right: 12px;
-  width: var(--player-mini-width);
+  width: min(var(--player-mini-width), calc(100vw - 24px));
   height: var(--player-mini-height);
   background: var(--bg-secondary);
   border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
@@ -80,7 +80,7 @@
   flex: 1;
   max-width: min(125vh, calc(100% - var(--player-queue-width)));
   min-width: min(640px, calc(100% - var(--player-queue-width)));
-  padding: var(--spacing-xl) 23px 0 23px;
+  padding: var(--spacing-xl) var(--border-radius-xl) 0 var(--border-radius-xl);
   display: flex;
   flex-direction: column;
   overflow-y: visible;
@@ -222,6 +222,12 @@
   opacity: 1;
 }
 
+.controlsVisible .expandButton,
+.controlsVisible .minimizeButton,
+.controlsVisible .closeButton {
+  opacity: 1;
+}
+
 /* =========================================================
    Mini controls bar
    ========================================================= */
@@ -312,10 +318,10 @@
   color: var(--text-primary);
 }
 
-.videoMeta {
+.descriptionMeta {
   font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  margin-bottom: var(--spacing-md);
+  color: var(--text-primary);
+  font-weight: 700;
 }
 
 .channelActions {

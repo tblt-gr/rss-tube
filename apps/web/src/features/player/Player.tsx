@@ -225,6 +225,12 @@ export function Player() {
     () => extractChapters(currentVideo?.description ?? ''),
     [currentVideo?.description],
   )
+  const videoMeta = currentVideo
+    ? joinMetadata([
+        currentVideo.viewCount != null ? formatViewCount(currentVideo.viewCount, t) : null,
+        formatRelativeDate(currentVideo.publishedAt, t),
+      ])
+    : null
 
   useEffect(() => {
     setVideoError(false)
@@ -292,7 +298,7 @@ export function Player() {
       aria-label={t('player.regionLabel')}
       tabIndex={-1}
     >
-      <div className={styles.videoSection}>
+      <div className={`${styles.videoSection}${!isPlaying ? ` ${styles.controlsVisible}` : ''}`}>
         <div className={styles.videoWrapper}>
           <YouTubeEmbed
             videoId={currentVideo.youtubeId}
@@ -427,21 +433,19 @@ export function Player() {
               />
             </div>
           </div>
-          <div className={styles.videoMeta}>
-            {joinMetadata([
-              currentVideo.viewCount != null ? formatViewCount(currentVideo.viewCount, t) : null,
-              formatRelativeDate(currentVideo.publishedAt, t),
-            ])}
-          </div>
           {isMobilePlayer ? (
             <CollapsibleSection title={t('player.description')} defaultExpanded={false}>
               <VideoDescription
+                header={
+                  videoMeta ? <div className={styles.descriptionMeta}>{videoMeta}</div> : null
+                }
                 description={currentVideo.description}
                 onTimecodeClick={handleTimecodeClick}
               />
             </CollapsibleSection>
           ) : (
             <VideoDescription
+              header={videoMeta ? <div className={styles.descriptionMeta}>{videoMeta}</div> : null}
               description={currentVideo.description}
               onTimecodeClick={handleTimecodeClick}
             />

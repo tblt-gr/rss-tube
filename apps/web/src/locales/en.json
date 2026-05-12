@@ -90,8 +90,7 @@
     "videoError": "Unable to load this video.",
     "openOnYoutube": "Open on YouTube",
     "like": "Like",
-    "unlike": "Unlike",
-    "suggestions": "Suggestions"
+    "unlike": "Unlike"
   },
   "addMarkerDialog": {
     "ariaLabel": "Add marker",
