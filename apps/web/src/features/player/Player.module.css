@@ -80,7 +80,7 @@
   flex: 1;
   max-width: min(125vh, calc(100% - var(--player-queue-width)));
   min-width: min(640px, calc(100% - var(--player-queue-width)));
-  padding: var(--spacing-xl) 23px 0 23px;
+  padding: var(--spacing-xl) var(--border-radius-xl) 0 var(--border-radius-xl);
   display: flex;
   flex-direction: column;
   overflow-y: visible;
