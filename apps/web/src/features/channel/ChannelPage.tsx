@@ -5,25 +5,22 @@ import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
-import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
-import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
 import { Pagination } from '@/features/feed/pagination/Pagination'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
-import { ApiError } from '@/lib/api'
 import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/settings/channels/dialogs/ChannelFiltersDialog'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
+import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './ChannelPage.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -54,22 +51,24 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     setPage(1)
   }, [debouncedSearch])
   const [menu, setMenu] = useState<MenuState | null>(null)
-  const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   const play = usePlayerStore((s) => s.play)
-  const addToQueue = usePlayerStore((s) => s.addToQueue)
   const push = useToastStore((s) => s.push)
+  const {
+    handleAddToQueue,
+    handleWatchLater,
+    createStandardVideoMenuItems,
+    playlistSelectorDialog,
+  } = useVideoActions()
 
   const { mutate: updateChannel } = useUpdateChannel()
   const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =
     useRefreshChannelMetadata()
   const { mutate: hideVideo } = useHideVideo()
-  const { data: playlists = [] } = usePlaylists()
-  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const { data: settings } = useSettings()
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
@@ -128,43 +127,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     [hideVideo, push, t],
   )
 
-  const handleWatchLater = useCallback(
-    (video: Video) => {
-      const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
-      if (!watchLater) {
-        push(t('common.error'), 'error')
-        return
-      }
-      addVideoToPlaylist(
-        { playlistSlug: watchLater.slug, videoId: video.id },
-        {
-          onSuccess: () =>
-            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
-          onError: (error: Error) => {
-            if (error instanceof ApiError && error.status === 409) {
-              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
-            } else {
-              push(t('common.error'), 'error')
-            }
-          },
-        },
-      )
-    },
-    [playlists, addVideoToPlaylist, push, t],
-  )
-
-  const handleAddToQueue = useCallback(
-    (video: Video) => {
-      addToQueue(video)
-      push(t('toast.addedToQueue'))
-    },
-    [addToQueue, push, t],
-  )
-
-  const handleSaveToPlaylist = useCallback((video: Video) => {
-    setSaveToPlaylistVideo(video)
-  }, [])
-
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
     setMenu({ video, anchor })
   }, [])
@@ -172,25 +134,9 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
       menu
-        ? [
-            ...createVideoContextMenuItems(menu.video, t, [
-              {
-                type: 'addToQueue',
-                onSelect: (video) => {
-                  addToQueue(video)
-                  push(t('toast.addedToQueue'))
-                },
-              },
-              { type: 'watchLater', onSelect: handleWatchLater },
-              { type: 'saveToPlaylist', onSelect: handleSaveToPlaylist },
-            ]),
-            { separator: true as const },
-            ...createVideoContextMenuItems(menu.video, t, [
-              { type: 'hideVideo', onSelect: handleHide },
-            ]),
-          ]
+        ? createStandardVideoMenuItems(menu.video, { onHide: handleHide })
         : [],
-    [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
+    [menu, createStandardVideoMenuItems, handleHide],
   )
 
   const channelMenuItems = useMemo<ContextMenuEntry[]>(
@@ -312,14 +258,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         />
       )}
 
-      {saveToPlaylistVideo && (
-        <PlaylistSelectorDialog
-          videoId={saveToPlaylistVideo.id}
-          videoTitle={saveToPlaylistVideo.title}
-          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
-          onClose={() => setSaveToPlaylistVideo(null)}
-        />
-      )}
+      {playlistSelectorDialog}
 
       {editingChannel && (
         <EditChannelDialog channel={editingChannel} onClose={() => setEditingChannel(null)} />

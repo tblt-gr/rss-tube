@@ -3,7 +3,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import { Icon, type IconName } from '@/components/ui/icon/Icon'
 import type { ContextMenuEntry } from './ContextMenu'
 
-type VideoContextMenuActionType =
+export type VideoContextMenuActionType =
   | 'addToQueue'
   | 'watchLater'
   | 'saveToPlaylist'
@@ -11,7 +11,7 @@ type VideoContextMenuActionType =
   | 'removeFromPlaylist'
   | 'deleteMarker'
 
-interface VideoContextMenuAction {
+export interface VideoContextMenuAction {
   type: VideoContextMenuActionType
   onSelect: (video: Video) => void
   label?: string

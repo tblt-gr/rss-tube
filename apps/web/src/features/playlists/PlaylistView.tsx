@@ -20,7 +20,6 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
-import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
@@ -34,6 +33,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { formatRelativeDate } from '@/lib/relative-date.js'
 import { formatViewCount } from '@/lib/format-view-count.js'
 import { joinMetadata } from '@/lib/metadata.js'
+import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import styles from './PlaylistView.module.css'
 
 type SortOrder =
@@ -78,7 +78,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [sortOrder, setSortOrder] = useState<SortOrder>('position')
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
-  const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
   const [justDroppedIndex, setJustDroppedIndex] = useState<number | null>(null)
   const [dropIndicator, setDropIndicator] = useState<{
@@ -89,6 +88,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
+  const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
 
   const isWatchLater = playlist?.type === 'WATCH_LATER'
   const isLikes = playlist?.type === 'LIKES'
@@ -219,7 +219,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               {
                 type: 'saveToPlaylist',
                 label: t('playlistView.contextMenu.saveToPlaylist'),
-                onSelect: setSaveToPlaylistVideo,
+                onSelect: openPlaylistSelector,
               },
             ]),
             ...(slug !== undefined
@@ -289,7 +289,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       handleRemove,
       push,
       t,
-      setSaveToPlaylistVideo,
+      openPlaylistSelector,
       addToQueue,
     ],
   )
@@ -690,14 +690,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         />
       )}
 
-      {saveToPlaylistVideo && (
-        <PlaylistSelectorDialog
-          videoId={saveToPlaylistVideo.id}
-          videoTitle={saveToPlaylistVideo.title}
-          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
-          onClose={() => setSaveToPlaylistVideo(null)}
-        />
-      )}
+      {playlistSelectorDialog}
 
       {showRename && playlist && (
         <PlaylistDialog

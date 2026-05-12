@@ -3,21 +3,18 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { useCategories } from '@/api/categories'
-import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
-import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
-import { ApiError } from '@/lib/api'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
+import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './Feed.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -40,15 +37,17 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const resetSearch = useSearchStore((s) => s.reset)
   const debouncedSearch = useDebounce(searchQuery, 300)
   const [menu, setMenu] = useState<MenuState | null>(null)
-  const [saveToPlaylistVideo, setSaveToPlaylistVideo] = useState<Video | null>(null)
   const play = usePlayerStore((s) => s.play)
-  const addToQueue = usePlayerStore((s) => s.addToQueue)
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
-  const { data: playlists = [] } = usePlaylists()
-  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const { data: settings } = useSettings()
   const { data: categories = [] } = useCategories()
+  const {
+    handleAddToQueue,
+    handleWatchLater,
+    createStandardVideoMenuItems,
+    playlistSelectorDialog,
+  } = useVideoActions()
   const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
 
   const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
@@ -92,43 +91,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     [hideVideo, push, t],
   )
 
-  const handleWatchLater = useCallback(
-    (video: Video) => {
-      const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
-      if (!watchLater) {
-        push(t('common.error'), 'error')
-        return
-      }
-      addVideoToPlaylist(
-        { playlistSlug: watchLater.slug, videoId: video.id },
-        {
-          onSuccess: () =>
-            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
-          onError: (error: Error) => {
-            if (error instanceof ApiError && error.status === 409) {
-              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
-            } else {
-              push(t('common.error'), 'error')
-            }
-          },
-        },
-      )
-    },
-    [playlists, addVideoToPlaylist, push, t],
-  )
-
-  const handleAddToQueue = useCallback(
-    (video: Video) => {
-      addToQueue(video)
-      push(t('toast.addedToQueue'))
-    },
-    [addToQueue, push, t],
-  )
-
-  const handleSaveToPlaylist = useCallback((video: Video) => {
-    setSaveToPlaylistVideo(video)
-  }, [])
-
   const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
     setMenu({ video, anchor })
   }, [])
@@ -136,25 +98,9 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const menuItems = useMemo<ContextMenuEntry[]>(
     () =>
       menu
-        ? [
-            ...createVideoContextMenuItems(menu.video, t, [
-              {
-                type: 'addToQueue',
-                onSelect: (video) => {
-                  addToQueue(video)
-                  push(t('toast.addedToQueue'))
-                },
-              },
-              { type: 'watchLater', onSelect: handleWatchLater },
-              { type: 'saveToPlaylist', onSelect: handleSaveToPlaylist },
-            ]),
-            { separator: true as const },
-            ...createVideoContextMenuItems(menu.video, t, [
-              { type: 'hideVideo', onSelect: handleHide },
-            ]),
-          ]
+        ? createStandardVideoMenuItems(menu.video, { onHide: handleHide })
         : [],
-    [menu, addToQueue, handleWatchLater, handleSaveToPlaylist, handleHide, t],
+    [menu, createStandardVideoMenuItems, handleHide],
   )
 
   const handleCategoryChange = useCallback(
@@ -220,14 +166,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
 
       {menu && <ContextMenu anchor={menu.anchor} items={menuItems} onClose={() => setMenu(null)} />}
 
-      {saveToPlaylistVideo && (
-        <PlaylistSelectorDialog
-          videoId={saveToPlaylistVideo.id}
-          videoTitle={saveToPlaylistVideo.title}
-          videoThumbnailUrl={saveToPlaylistVideo.thumbnailUrl ?? undefined}
-          onClose={() => setSaveToPlaylistVideo(null)}
-        />
-      )}
+      {playlistSelectorDialog}
     </div>
   )
 }

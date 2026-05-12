@@ -9,10 +9,8 @@ import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
 import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
-import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
 import { useDeleteMarker, useMarkers } from '@/api/markers'
 import { useToastStore } from '@/stores/toast-store'
-import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { ApiError } from '@/lib/api'
 import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
@@ -26,6 +24,7 @@ import { PlayerSidePanel } from './PlayerSidePanel'
 import { AddMarkerDialog } from './markers/AddMarkerDialog'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './Player.module.css'
 
 export function Player() {
@@ -171,33 +170,16 @@ export function Player() {
   const { data: settings } = useSettings()
   const playbackRate = settings?.defaultPlaybackSpeed ?? 1
 
-  const { data: playlists = [] } = usePlaylists()
-  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
-  const [showPlaylistSelector, setShowPlaylistSelector] = useState(false)
-  const [queueSaveVideo, setQueueSaveVideo] = useState<Video | null>(null)
+  const {
+    handleWatchLater: handleVideoWatchLater,
+    handleSaveToPlaylist,
+    playlistSelectorDialog,
+  } = useVideoActions()
 
   const handleWatchLater = useCallback(() => {
     if (!currentVideo) return
-    const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
-    if (!watchLater) {
-      push(t('common.error'), 'error')
-      return
-    }
-    addVideoToPlaylist(
-      { playlistSlug: watchLater.slug, videoId: currentVideo.id },
-      {
-        onSuccess: () =>
-          push(t('toast.addedToWatchLater'), 'success', currentVideo.thumbnailUrl ?? undefined),
-        onError: (error: Error) => {
-          if (error instanceof ApiError && error.status === 409) {
-            push(t('toast.alreadyInWatchLater'), 'success', currentVideo.thumbnailUrl ?? undefined)
-          } else {
-            push(t('common.error'), 'error')
-          }
-        },
-      },
-    )
-  }, [currentVideo, playlists, addVideoToPlaylist, push, t])
+    handleVideoWatchLater(currentVideo)
+  }, [currentVideo, handleVideoWatchLater])
 
   const handleLike = useCallback(() => {
     if (!currentVideo) return
@@ -226,38 +208,6 @@ export function Player() {
       })
     }
   }, [currentVideo, patchCurrentVideo, likeVideo, unlikeVideo, push, t])
-
-  const handleQueueWatchLater = useCallback(
-    (video: Video) => {
-      const watchLater = playlists.find((p) => p.type === 'WATCH_LATER')
-      if (!watchLater) {
-        push(t('common.error'), 'error')
-        return
-      }
-      addVideoToPlaylist(
-        { playlistSlug: watchLater.slug, videoId: video.id },
-        {
-          onSuccess: () =>
-            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
-          onError: (error: Error) => {
-            if (error instanceof ApiError && error.status === 409) {
-              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
-            } else {
-              push(t('common.error'), 'error')
-            }
-          },
-        },
-      )
-    },
-    [playlists, addVideoToPlaylist, push, t],
-  )
-
-  const handleQueueSaveToPlaylist = useCallback(
-    (video: Video) => {
-      setQueueSaveVideo(video)
-    },
-    [setQueueSaveVideo],
-  )
 
   const handleTimecodeClick = useCallback((seconds: number) => {
     usePlayerStore.getState().seekTo(seconds)
@@ -472,7 +422,7 @@ export function Player() {
                 variant="transparent"
                 className={styles.iconButton}
                 label={t('player.saveToPlaylist')}
-                onClick={() => setShowPlaylistSelector(true)}
+                onClick={() => handleSaveToPlaylist(currentVideo)}
                 icon="save-to-playlist"
               />
             </div>
@@ -525,8 +475,8 @@ export function Player() {
           onDeleteMarker={handleDeleteMarker}
           onPlayVideo={handleSuggestionPlay}
           onAddToQueue={handleSuggestionAddToQueue}
-          onWatchLater={handleQueueWatchLater}
-          onSaveToPlaylist={handleQueueSaveToPlaylist}
+          onWatchLater={handleVideoWatchLater}
+          onSaveToPlaylist={handleSaveToPlaylist}
           isMobile={isMobilePlayer}
         />
       </div>
@@ -535,23 +485,7 @@ export function Player() {
         <AddMarkerDialog videoId={currentVideo.id} onClose={() => setShowAddMarker(false)} />
       )}
 
-      {showPlaylistSelector && currentVideo && (
-        <PlaylistSelectorDialog
-          videoId={currentVideo.id}
-          videoTitle={currentVideo.title}
-          videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
-          onClose={() => setShowPlaylistSelector(false)}
-        />
-      )}
-
-      {queueSaveVideo && (
-        <PlaylistSelectorDialog
-          videoId={queueSaveVideo.id}
-          videoTitle={queueSaveVideo.title}
-          videoThumbnailUrl={queueSaveVideo.thumbnailUrl ?? undefined}
-          onClose={() => setQueueSaveVideo(null)}
-        />
-      )}
+      {playlistSelectorDialog}
 
       {pendingChannel && (
         <SubscribeConfirmDialog
