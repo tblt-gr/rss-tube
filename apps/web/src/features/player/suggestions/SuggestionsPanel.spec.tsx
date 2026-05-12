@@ -64,7 +64,6 @@ function renderPanel(props?: {
           onAddToQueue={props?.onAddToQueue ?? vi.fn()}
           onWatchLater={props?.onWatchLater ?? vi.fn()}
           onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
-          defaultExpanded
         />
       </QueryClientProvider>
     </MemoryRouter>,
