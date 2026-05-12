@@ -36,7 +36,6 @@ describe('channel query invalidation', () => {
     mocks.post.mockResolvedValue({
       id: 42,
       name: 'New Channel',
-      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCnew',
       avatarUrl: null,
       categoryId: null,
       muted: false,
@@ -56,12 +55,12 @@ describe('channel query invalidation', () => {
     })
 
     result.current.mutate({
-      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCnew',
+      input: 'UCnew',
     })
 
     await waitFor(() =>
       expect(mocks.post).toHaveBeenCalledWith('/channels', {
-        rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCnew',
+        input: 'UCnew',
       }),
     )
 
@@ -97,7 +96,6 @@ describe('channel query invalidation', () => {
     mocks.post.mockResolvedValue({
       id: 42,
       name: 'Fresh Channel',
-      rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCfresh',
       avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
       categoryId: null,
       muted: false,

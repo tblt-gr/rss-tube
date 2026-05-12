@@ -26,7 +26,7 @@ export class ChannelsService {
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
-    const youtubeId = await this.resolveYoutubeId(dto.rssUrl)
+    const youtubeId = await this.resolveYoutubeId(dto.input)
     if (!youtubeId) {
       throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
     }
@@ -121,25 +121,42 @@ export class ChannelsService {
     return this.toDto(channel)
   }
 
-  private async resolveYoutubeId(url: string): Promise<string | null> {
-    const parsed = new URL(url)
-    const rssChannelId = parsed.searchParams.get('channel_id')
-    if (rssChannelId) {
-      return rssChannelId
+  private async resolveYoutubeId(input: string): Promise<string | null> {
+    const trimmed = input.trim()
+
+    if (/^UC[\w-]+$/.test(trimmed)) {
+      return trimmed
     }
 
-    const channelMatch = parsed.pathname.match(/^\/channel\/(UC[\w-]+)\/?$/)
-    if (channelMatch) {
-      return channelMatch[1]
+    if (/^@[\w.-]+$/.test(trimmed)) {
+      const channelMeta = await this.youtubeMetadata.resolveChannelMeta(
+        `https://www.youtube.com/${trimmed}`,
+      )
+      return channelMeta.channelId
     }
 
-    if (parsed.hostname === 'youtube.com' || parsed.hostname === 'www.youtube.com') {
-      const handleMatch = parsed.pathname.match(/^\/@[\w.-]+\/?$/)
-      if (handleMatch) {
-        parsed.hostname = 'www.youtube.com'
-        const channelMeta = await this.youtubeMetadata.resolveChannelMeta(parsed.href)
-        return channelMeta.channelId
+    try {
+      const parsed = new URL(trimmed)
+      const rssChannelId = parsed.searchParams.get('channel_id')
+      if (rssChannelId && /^UC[\w-]+$/.test(rssChannelId)) {
+        return rssChannelId
       }
+
+      const channelMatch = parsed.pathname.match(/^\/channel\/(UC[\w-]+)\/?$/)
+      if (channelMatch) {
+        return channelMatch[1]
+      }
+
+      if (parsed.hostname === 'youtube.com' || parsed.hostname === 'www.youtube.com') {
+        const handleMatch = parsed.pathname.match(/^\/@[\w.-]+\/?$/)
+        if (handleMatch) {
+          parsed.hostname = 'www.youtube.com'
+          const channelMeta = await this.youtubeMetadata.resolveChannelMeta(parsed.href)
+          return channelMeta.channelId
+        }
+      }
+    } catch {
+      return null
     }
 
     return null
@@ -234,7 +251,6 @@ export class ChannelsService {
     return {
       id: channel.id,
       name: channel.name,
-      rssUrl: toRssUrl(channel.youtubeId),
       avatarUrl: channel.avatarUrl,
       categoryId: channel.categoryId,
       muted: channel.muted,

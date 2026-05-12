@@ -14,18 +14,18 @@ export const ChannelFilterDumpSchema = z.object({
   expressions: z.array(z.string().min(1).max(200)),
 })
 
-export const ChannelDumpSchema = z.object({
-  rssUrl: z.string().url(),
-  name: z.string().min(1).max(255),
-  youtubeId: z.string().optional().default(''),
-  avatarUrl: z.string().url().nullable(),
-  categoryName: z.string().nullable(),
-  muted: z.boolean(),
-  filterShorts: z.boolean().optional().default(false),
-  filterLive: z.boolean().optional().default(false),
-  lastFetchedAt: z.string().datetime().nullable(),
-  filters: z.array(ChannelFilterDumpSchema).optional().default([]),
-})
+export const ChannelDumpSchema = z
+  .object({
+    name: z.string().min(1).max(255),
+    youtubeId: z.string().trim().min(1).max(50),
+    avatarUrl: z.string().url().nullable(),
+    categoryName: z.string().nullable(),
+    muted: z.boolean(),
+    filterShorts: z.boolean().optional().default(false),
+    filterLive: z.boolean().optional().default(false),
+    lastFetchedAt: z.string().datetime().nullable(),
+    filters: z.array(ChannelFilterDumpSchema).optional().default([]),
+  })
 
 export const GlobalFilterDumpSchema = z.object({
   field: FilterFieldSchema,
@@ -47,7 +47,7 @@ export const PlaylistDumpSchema = z.object({
 
 export const VideoDumpSchema = z.object({
   youtubeId: z.string(),
-  channelRssUrl: z.string().url().nullable(),
+  channelYoutubeId: z.string().trim().min(1).max(50).nullable(),
   channelName: z.string(),
   channelAvatarUrl: z.string().url().nullable(),
   channelYoutubeUrl: z.string().url().nullable().optional(),

@@ -47,7 +47,6 @@ function makeChannel(
   overrides: Partial<{
     id: number
     name: string
-    rssUrl: string
     youtubeId: string | null
     avatarUrl: string | null
     categoryId: number | null
@@ -61,7 +60,6 @@ function makeChannel(
   return {
     id: 1,
     name: 'Test Channel',
-    rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
     youtubeId: 'UC123',
     avatarUrl: null,
     categoryId: null,
@@ -119,7 +117,7 @@ describe('ChannelsService', () => {
 
   describe('create', () => {
     it('should create a new channel subscription (happy path)', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const entry = makeRssEntry()
       const channel = makeChannel()
 
@@ -132,7 +130,9 @@ describe('ChannelsService', () => {
 
       const result = await service.create(dto)
 
-      expect(rss.fetchChannelVideos).toHaveBeenCalledWith(dto.rssUrl)
+      expect(rss.fetchChannelVideos).toHaveBeenCalledWith(
+        'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
+      )
       expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledWith(
         'https://www.youtube.com/channel/UC123',
       )
@@ -153,7 +153,7 @@ describe('ChannelsService', () => {
     })
 
     it('should apply global filters when importing videos for a new subscription', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const sponsoredEntry = makeRssEntry({
         youtubeId: 'sponsored1',
         title: 'Sponsored video',
@@ -183,7 +183,7 @@ describe('ChannelsService', () => {
     })
 
     it('should apply hideNoDescriptionGlobal when importing videos for a new subscription', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const withoutDescription = makeRssEntry({ youtubeId: 'emptydesc01', description: '' })
       const withDescription = makeRssEntry({
         youtubeId: 'withdesc001',
@@ -212,7 +212,7 @@ describe('ChannelsService', () => {
     })
 
     it('should resolve a YouTube handle URL before creating the channel', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/@RickAstleyYT' }
+      const dto = { input: 'https://www.youtube.com/@RickAstleyYT' }
       const entry = makeRssEntry()
       const channel = makeChannel({ youtubeId: 'UCresolved123' })
 
@@ -248,7 +248,34 @@ describe('ChannelsService', () => {
     })
 
     it('should normalize a non-www YouTube handle URL before resolving metadata', async () => {
-      const dto = { rssUrl: 'https://youtube.com/@RickAstleyYT' }
+      const dto = { input: 'https://youtube.com/@RickAstleyYT' }
+      const entry = makeRssEntry()
+      const channel = makeChannel({ youtubeId: 'UCresolved123' })
+
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UCresolved123',
+        avatarUrl: null,
+      })
+      prisma.channel.findUnique.mockResolvedValue(null)
+      rss.fetchChannelVideos.mockResolvedValue([entry])
+      prisma.channel.create.mockResolvedValue(channel)
+      settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      await service.create(dto)
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenNthCalledWith(
+        1,
+        'https://www.youtube.com/@RickAstleyYT',
+      )
+      expect(rss.fetchChannelVideos).toHaveBeenCalledWith(
+        'https://www.youtube.com/feeds/videos.xml?channel_id=UCresolved123',
+      )
+    })
+
+    it('should resolve a raw YouTube handle before creating the channel', async () => {
+      const dto = { input: '@RickAstleyYT' }
       const entry = makeRssEntry()
       const channel = makeChannel({ youtubeId: 'UCresolved123' })
 
@@ -275,7 +302,7 @@ describe('ChannelsService', () => {
     })
 
     it('should throw BadRequestException when a YouTube handle URL cannot be resolved', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/@missing-channel' }
+      const dto = { input: 'https://www.youtube.com/@missing-channel' }
 
       youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: null, avatarUrl: null })
 
@@ -285,7 +312,7 @@ describe('ChannelsService', () => {
     })
 
     it('should store the resolved channel avatar when creating a channel', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const entry = makeRssEntry()
       const avatarUrl = 'https://yt3.ggpht.com/avatar.jpg'
       const channel = makeChannel({ avatarUrl })
@@ -307,7 +334,7 @@ describe('ChannelsService', () => {
     })
 
     it('should call $transaction for entries that already exist as videos', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const newEntry = makeRssEntry({ youtubeId: 'newvideo1234' })
       const existingEntry = makeRssEntry({ youtubeId: 'existingvid1' })
       const channel = makeChannel()
@@ -335,7 +362,7 @@ describe('ChannelsService', () => {
     })
 
     it('should re-enable a previously muted channel', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const entry = makeRssEntry()
       const mutedChannel = makeChannel({ muted: true })
       const reenabledChannel = makeChannel({ muted: false })
@@ -358,7 +385,7 @@ describe('ChannelsService', () => {
     })
 
     it('should preserve an existing avatar when re-enabling and metadata has none', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const entry = makeRssEntry()
       const existingAvatarUrl = 'https://yt3.ggpht.com/existing.jpg'
       const mutedChannel = makeChannel({ muted: true, avatarUrl: existingAvatarUrl })
@@ -382,7 +409,7 @@ describe('ChannelsService', () => {
     })
 
     it('should skip video import when RSS feed returns no entries', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const channel = makeChannel({ name: 'Unknown Channel' })
 
       prisma.channel.findUnique.mockResolvedValue(null)
@@ -401,7 +428,7 @@ describe('ChannelsService', () => {
     })
 
     it('should skip video import when all entries are older than feedPeriodDays', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const oldEntry = makeRssEntry({ publishedAt: new Date('2020-01-01') })
       const channel = makeChannel()
 
@@ -418,7 +445,7 @@ describe('ChannelsService', () => {
 
     it('should forward categoryId when creating a new channel', async () => {
       const dto = {
-        rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123',
+        input: 'UC123',
         categoryId: 5,
       }
       const entry = makeRssEntry()
@@ -439,8 +466,8 @@ describe('ChannelsService', () => {
       expect(result.categoryId).toBe(5)
     })
 
-    it('should throw BadRequestException when rssUrl has no channel_id param', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml' }
+    it('should throw BadRequestException when the input does not contain a resolvable channel id', async () => {
+      const dto = { input: 'https://www.youtube.com/feeds/videos.xml' }
 
       await expect(service.create(dto)).rejects.toThrow(BadRequestException)
       expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
@@ -448,7 +475,7 @@ describe('ChannelsService', () => {
     })
 
     it('should throw ConflictException on an already-active channel', async () => {
-      const dto = { rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UC123' }
+      const dto = { input: 'UC123' }
       const activeChannel = makeChannel({ muted: false })
 
       prisma.channel.findUnique.mockResolvedValue(activeChannel)

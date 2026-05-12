@@ -54,9 +54,8 @@ export function AddExternalVideoDialog({
           setInput('')
 
           if (subscribeChecked && data.video.channelYoutubeId) {
-            const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${data.video.channelYoutubeId}`
             createChannel(
-              { rssUrl },
+              { input: data.video.channelYoutubeId },
               {
                 onSuccess: (channel) => {
                   push(t('addExternalVideoDialog.subscribeSuccess', { channelName: channel.name }))

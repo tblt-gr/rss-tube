@@ -48,7 +48,6 @@ function makeChannel(overrides: Partial<Channel> = {}): Channel {
   return {
     id: 42,
     name: 'Old Channel',
-    rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCfresh',
     avatarUrl: 'https://old.example/avatar.jpg',
     categoryId: null,
     muted: false,
