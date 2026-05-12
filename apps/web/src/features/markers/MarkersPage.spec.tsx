@@ -51,6 +51,7 @@ const mockDeleteMarker = vi.fn()
 const mockResetSearch = vi.fn()
 const mockSetSearchPlaceholder = vi.fn()
 let mockSearchQuery = ''
+let mockMarkersLoading = false
 
 vi.mock('@/stores/search-store', () => ({
   useSearchStore: (
@@ -68,7 +69,7 @@ vi.mock('@/stores/search-store', () => ({
 }))
 
 vi.mock('@/api/markers', () => ({
-  useMarkersWithVideos: () => ({ data: mockMarkersData }),
+  useMarkersWithVideos: () => ({ data: mockMarkersData, isLoading: mockMarkersLoading }),
   useDeleteMarker: () => ({ mutate: mockDeleteMarker }),
 }))
 
@@ -147,7 +148,16 @@ describe('MarkersPage', () => {
     mockCurrentVideo = null
     mockIsPlaying = false
     mockSearchQuery = ''
+    mockMarkersLoading = false
     mockMarkersData = [makeMarker(1, 10, 60, 'My note'), makeMarker(2, 20, 120)]
+  })
+
+  it('shows playlist-style skeleton while markers are loading', () => {
+    mockMarkersLoading = true
+    mockMarkersData = []
+    renderWithProviders()
+
+    expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(6)
   })
 
   it('renders list of markers with video data', () => {

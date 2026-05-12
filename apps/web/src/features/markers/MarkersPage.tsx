@@ -25,6 +25,7 @@ import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
 import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
+import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
 import styles from './MarkersPage.module.css'
 
 interface MarkersPageProps {
@@ -43,7 +44,7 @@ function formatPosition(seconds: number): string {
 export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { t } = useTranslation()
   useSetSearchPlaceholder(t('markersPage.searchPlaceholder'))
-  const { data: markers = [] } = useMarkersWithVideos()
+  const { data: markers = [], isLoading } = useMarkersWithVideos()
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const seekTo = usePlayerStore((s) => s.seekTo)
@@ -97,7 +98,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   )
 
   const handleMarkerSurfaceClick = useCallback(
-    (event: MouseEvent<HTMLDivElement>, marker: MarkerWithVideo) => {
+    (event: MouseEvent<HTMLElement>, marker: MarkerWithVideo) => {
       if (isVideoSurfaceExempt(event.target)) return
       handleMarkerClick(marker)
     },
@@ -105,7 +106,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   )
 
   const handleMarkerSurfaceKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>, marker: MarkerWithVideo) => {
+    (event: KeyboardEvent<HTMLElement>, marker: MarkerWithVideo) => {
       if (event.key !== 'Enter' && event.key !== ' ') return
       if (isVideoSurfaceExempt(event.target)) return
       event.preventDefault()
@@ -156,12 +157,15 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
-      {markers.length === 0 && (
-        <div className={styles.emptyState}>
-          <Icon name="marker" aria-hidden />
-          <span>{t('markersPage.emptyState')}</span>
-        </div>
-      )}
+      {markers.length === 0 &&
+        (isLoading ? (
+          <PlaylistViewSkeleton withSidePanel={false} />
+        ) : (
+          <div className={styles.emptyState}>
+            <Icon name="marker" aria-hidden />
+            <span>{t('markersPage.emptyState')}</span>
+          </div>
+        ))}
 
       {markers.length > 0 && filteredMarkers.length === 0 && (
         <div className={styles.emptyState}>

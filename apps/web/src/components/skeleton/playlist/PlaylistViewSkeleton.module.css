@@ -28,10 +28,14 @@
 
 .videoItem {
   display: grid;
-  grid-template-columns: 36px 120px auto;
+  grid-template-columns: 36px 200px auto;
   align-items: center;
   padding: var(--spacing-sm) 0;
   gap: var(--spacing-sm);
+}
+
+.videoThumbnail {
+  display: block;
 }
 
 .videoInfo {
