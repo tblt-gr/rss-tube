@@ -15,6 +15,9 @@ import { CollapsibleSection } from '@/components/ui/collapsible-section/Collapsi
 import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils.js'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
+import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay.js'
+import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
 import styles from './QueuePanel.module.css'
 
 interface QueuePanelProps {
@@ -40,17 +43,27 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   const [pendingFocusVideoId, setPendingFocusVideoId] = useState<number | null>(null)
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
 
-  const { queue, currentPosition, play, removeFromQueue, clearQueue, reorderQueueItem } =
-    usePlayerStore(
-      useShallow((s) => ({
-        queue: s.queue,
-        currentPosition: s.currentPosition,
-        play: s.play,
-        removeFromQueue: s.removeFromQueue,
-        clearQueue: s.clearQueue,
-        reorderQueueItem: s.reorderQueueItem,
-      })),
-    )
+  const {
+    queue,
+    currentPosition,
+    currentVideoId,
+    isPlaying,
+    play,
+    removeFromQueue,
+    clearQueue,
+    reorderQueueItem,
+  } = usePlayerStore(
+    useShallow((s) => ({
+      queue: s.queue,
+      currentPosition: s.currentPosition,
+      currentVideoId: s.currentVideo?.id ?? null,
+      isPlaying: s.isPlaying,
+      play: s.play,
+      removeFromQueue: s.removeFromQueue,
+      clearQueue: s.clearQueue,
+      reorderQueueItem: s.reorderQueueItem,
+    })),
+  )
 
   useEffect(() => {
     if (pendingFocusVideoId == null) return
@@ -58,31 +71,28 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
     setPendingFocusVideoId(null)
   }, [pendingFocusVideoId, queue])
 
-  const menuItems = useMemo<ContextMenuEntry[]>(
-    () => {
-      const video = menu.data
+  const menuItems = useMemo<ContextMenuEntry[]>(() => {
+    const video = menu.data
 
-      if (!video) return []
+    if (!video) return []
 
-      return [
-            ...createVideoContextMenuItems(video, t, [
-              { type: 'watchLater', onSelect: onWatchLater },
-              { type: 'saveToPlaylist', onSelect: onSaveToPlaylist },
-            ]),
-            { separator: true as const },
-            {
-              icon: <Icon name="delete" aria-hidden />,
-              label: t('player.removeFromQueue'),
-              tone: 'danger',
-              onClick: () => {
-                removeFromQueue(video.id)
-                push(t('toast.removedFromQueue'))
-              },
-            },
-          ]
-    },
-    [menu.data, onWatchLater, onSaveToPlaylist, removeFromQueue, push, t],
-  )
+    return [
+      ...createVideoContextMenuItems(video, t, [
+        { type: 'watchLater', onSelect: onWatchLater },
+        { type: 'saveToPlaylist', onSelect: onSaveToPlaylist },
+      ]),
+      { separator: true as const },
+      {
+        icon: <Icon name="delete" aria-hidden />,
+        label: t('player.removeFromQueue'),
+        tone: 'danger',
+        onClick: () => {
+          removeFromQueue(video.id)
+          push(t('toast.removedFromQueue'))
+        },
+      },
+    ]
+  }, [menu.data, onWatchLater, onSaveToPlaylist, removeFromQueue, push, t])
 
   const activeMenuVideoId = menu.data?.id ?? null
 
@@ -108,6 +118,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
         <ul role="list" className={styles.list}>
           {queue.map((video, index) => {
             const isActive = index === currentPosition
+            const isCurrentVideo = currentVideoId === video.id
             const moveQueueItem = (targetIndex: number) => {
               reorderQueueItem(index, targetIndex)
               setPendingFocusVideoId(video.id)
@@ -162,6 +173,10 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                   setDraggingIndex(null)
                   setDropIndicator(null)
                 }}
+                onClick={(e) => {
+                  if (isVideoSurfaceExempt(e.target)) return
+                  play(video)
+                }}
               >
                 <span className={styles.position}>
                   <span className={styles.positionNumber} aria-hidden="true">
@@ -194,16 +209,23 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                   </button>
                 </span>
 
-                {video.thumbnailUrl ? (
-                  <img
-                    className={styles.thumbnail}
-                    src={video.thumbnailUrl}
-                    alt=""
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
-                )}
+                <VideoThumbnail
+                  thumbnailUrl={video.thumbnailUrl}
+                  title={video.title}
+                  onClick={() => play(video)}
+                  buttonLabel={t('player.playQueueVideo', { title: video.title })}
+                  overlay={
+                    isCurrentVideo ? (
+                      <NowPlayingOverlay
+                        isPlaying={isPlaying}
+                        className={styles.nowPlayingOverlay}
+                      />
+                    ) : null
+                  }
+                  duration={video.duration}
+                  savedPosition={video.savedPosition}
+                  variant="queue"
+                />
 
                 <div className={styles.videoInfo}>
                   <button

@@ -8,6 +8,8 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { highlightText } from '@/lib/highlight-text.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
+import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
 import styles from './VideoCard.module.css'
 
 interface VideoCardProps {
@@ -53,8 +55,7 @@ export function VideoCard({
       )
     : video.title
   const handleSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement
-    if (target.closest('button, a, [data-video-surface-exempt="true"]')) return
+    if (isVideoSurfaceExempt(event.target)) return
     handlePlay()
   }
 
@@ -64,34 +65,16 @@ export function VideoCard({
       onClick={handleSurfaceClick}
     >
       <div className={styles.thumbnailArea}>
-        <button
-          className={styles.thumbnailWrapper}
-          type="button"
+        <VideoThumbnail
+          thumbnailUrl={video.thumbnailUrl}
+          title={video.title}
           onClick={handlePlay}
-          aria-label={thumbnailButtonLabel}
-        >
-          {video.thumbnailUrl && (
-            <img className={styles.thumbnail} src={video.thumbnailUrl} alt="" loading="lazy" />
-          )}
-
-          {isCurrentVideo && <NowPlayingOverlay isPlaying={storeIsPlaying} />}
-
-          {video.duration != null && video.savedPosition != null && video.savedPosition > 0 && (
-            <div
-              className={styles.progressBar}
-              role="progressbar"
-              aria-valuenow={video.savedPosition}
-              aria-valuemin={0}
-              aria-valuemax={video.duration}
-              aria-label={t('videoCard.watchProgress')}
-            >
-              <div
-                className={styles.progressFill}
-                style={{ width: `${Math.min(100, (video.savedPosition / video.duration) * 100)}%` }}
-              />
-            </div>
-          )}
-        </button>
+          buttonLabel={thumbnailButtonLabel}
+          overlay={isCurrentVideo ? <NowPlayingOverlay isPlaying={storeIsPlaying} /> : null}
+          duration={video.duration}
+          savedPosition={video.savedPosition}
+          variant="feed"
+        />
 
         {onHide && (
           <IconButton

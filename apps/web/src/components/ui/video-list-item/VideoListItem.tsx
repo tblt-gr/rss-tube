@@ -1,8 +1,9 @@
 import type { MouseEvent, ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
+import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
 import styles from './VideoListItem.module.css'
 
 interface VideoListItemProps {
@@ -44,7 +45,6 @@ export function VideoListItem({
   menuExpanded,
   surfacePlayable = false,
 }: VideoListItemProps) {
-  const { t } = useTranslation()
   const className = [
     styles.item,
     compact ? styles.compact : '',
@@ -55,53 +55,26 @@ export function VideoListItem({
     .join(' ')
   const handleSurfaceClick = (event: MouseEvent<HTMLDivElement>) => {
     if (!surfacePlayable) return
-    const target = event.target as HTMLElement
-    if (target.closest('button, a, [data-video-surface-exempt="true"]')) return
+    if (isVideoSurfaceExempt(event.target)) return
     onPlay(video)
   }
 
   return (
     <div className={className} onClick={handleSurfaceClick}>
       {leading}
-      {video.thumbnailUrl ? (
-        <button
-          className={styles.thumbnailButton}
-          type="button"
-          onClick={() => onPlay(video)}
-          aria-label={thumbnailAriaHidden ? undefined : playButtonLabel}
-          aria-hidden={thumbnailAriaHidden}
-          tabIndex={thumbnailTabIndex}
-        >
-          <span className={styles.thumbnailWrapper}>
-            <img
-              className={styles.thumbnail}
-              src={video.thumbnailUrl}
-              alt={thumbnailAlt}
-              loading="lazy"
-            />
-            {overlay}
-            {video.savedPosition != null && video.savedPosition > 0 && video.duration != null && (
-              <div
-                className={styles.progressBar}
-                role="progressbar"
-                aria-valuenow={video.savedPosition}
-                aria-valuemin={0}
-                aria-valuemax={video.duration}
-                aria-label={t('videoCard.watchProgress')}
-              >
-                <div
-                  className={styles.progressFill}
-                  style={{
-                    width: `${Math.min(100, (video.savedPosition / video.duration) * 100)}%`,
-                  }}
-                />
-              </div>
-            )}
-          </span>
-        </button>
-      ) : (
-        <div className={styles.thumbnailPlaceholder} aria-hidden="true" />
-      )}
+      <VideoThumbnail
+        thumbnailUrl={video.thumbnailUrl}
+        title={video.title}
+        onClick={() => onPlay(video)}
+        buttonLabel={playButtonLabel}
+        overlay={overlay}
+        duration={video.duration}
+        savedPosition={video.savedPosition}
+        alt={thumbnailAlt}
+        ariaHidden={thumbnailAriaHidden}
+        tabIndex={thumbnailTabIndex}
+        variant={compact ? 'compact' : 'default'}
+      />
       <VideoTextContent
         video={video}
         onPlay={onPlay}

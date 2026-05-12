@@ -8,26 +8,6 @@
   width: 100%;
 }
 
-.thumbnailWrapper {
-  position: relative;
-  width: 100%;
-  padding: 56.25% 0 0 0;
-  border-radius: var(--border-radius-lg);
-  overflow: hidden;
-  background: var(--bg-secondary);
-  border: none;
-  cursor: pointer;
-  display: block;
-}
-
-.thumbnail {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .hoverButton {
   position: absolute;
   opacity: 0;
@@ -90,21 +70,4 @@
 
 .channel {
   margin-top: 4px;
-}
-
-.progressBar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.2);
-  overflow: hidden;
-  z-index: 2;
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--accent-red);
-  transition: width 0.3s ease;
 }

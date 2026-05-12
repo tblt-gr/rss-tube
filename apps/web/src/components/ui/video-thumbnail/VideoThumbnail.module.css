@@ -1,0 +1,78 @@
+.button {
+  position: relative;
+  display: block;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.wrapper {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-secondary);
+}
+
+.feed {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.feed .wrapper {
+  border-radius: var(--border-radius-lg);
+}
+
+.default {
+  width: 200px;
+  height: 113px;
+}
+
+.compact {
+  width: 160px;
+  height: 90px;
+}
+
+.queue {
+  width: 100px;
+  height: 56px;
+}
+
+.default .wrapper,
+.compact .wrapper,
+.queue .wrapper {
+  border-radius: var(--border-radius-md);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--bg-secondary);
+  display: block;
+}
+
+.placeholder {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-tertiary);
+}
+
+.progressBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  z-index: 2;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent-red);
+  transition: width 0.3s ease;
+}
