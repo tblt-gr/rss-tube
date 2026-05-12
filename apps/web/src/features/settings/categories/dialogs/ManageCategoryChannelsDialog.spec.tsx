@@ -40,7 +40,6 @@ const channels: Channel[] = [
   {
     id: 1,
     name: 'Alpha Channel',
-    rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCalpha',
     avatarUrl: 'https://example.com/alpha.jpg',
     categoryId: 10,
     muted: false,
@@ -53,7 +52,6 @@ const channels: Channel[] = [
   {
     id: 2,
     name: 'Beta Channel',
-    rssUrl: 'https://www.youtube.com/feeds/videos.xml?channel_id=UCbeta',
     avatarUrl: null,
     categoryId: null,
     muted: false,

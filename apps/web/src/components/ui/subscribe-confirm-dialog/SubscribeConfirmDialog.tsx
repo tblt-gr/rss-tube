@@ -7,8 +7,6 @@ import { useToastStore } from '@/stores/toast-store'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import styles from './SubscribeConfirmDialog.module.css'
 
-const YOUTUBE_RSS_PREFIX = 'https://www.youtube.com/feeds/videos.xml?channel_id='
-
 interface SubscribeConfirmDialogProps {
   channelName: string
   channelYoutubeId: string
@@ -36,7 +34,7 @@ export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose 
 
   const handleConfirm = () => {
     mutate(
-      { rssUrl: `${YOUTUBE_RSS_PREFIX}${channelYoutubeId}` },
+      { input: channelYoutubeId },
       {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))

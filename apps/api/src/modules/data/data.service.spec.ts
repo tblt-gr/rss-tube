@@ -252,7 +252,7 @@ describe('DataService', () => {
         {
           id: 10,
           name: 'Channel A',
-          rssUrl: 'https://youtube.com/feeds/a',
+          youtubeId: 'UCchannelA',
           avatarUrl: null,
           categoryId: 1,
           muted: false,
@@ -264,7 +264,7 @@ describe('DataService', () => {
         {
           id: 11,
           name: 'Channel B',
-          rssUrl: 'https://youtube.com/feeds/b',
+          youtubeId: 'UCchannelB',
           avatarUrl: null,
           categoryId: null,
           muted: true,
@@ -475,7 +475,7 @@ describe('DataService', () => {
         channels: [
           {
             name: 'Channel A',
-            rssUrl: 'https://youtube.com/feeds/a',
+            youtubeId: 'UCchannelA',
             avatarUrl: null,
             categoryName: 'Tech',
             muted: false,
@@ -511,7 +511,7 @@ describe('DataService', () => {
         channels: [
           {
             name: 'Channel A',
-            rssUrl: 'https://youtube.com/feeds/a',
+            youtubeId: 'UCchannelA',
             avatarUrl: null,
             categoryName: null,
             muted: false,
@@ -617,7 +617,7 @@ describe('DataService', () => {
         channels: [
           {
             name: 'Orphan Channel',
-            rssUrl: 'https://youtube.com/feeds/orphan',
+            youtubeId: 'UCorphan',
             avatarUrl: null,
             categoryName: 'NonExistent',
             muted: false,
@@ -643,7 +643,7 @@ describe('DataService', () => {
         channels: [
           {
             name: 'No Category',
-            rssUrl: 'https://youtube.com/feeds/x',
+            youtubeId: 'UCnoCategory',
             avatarUrl: null,
             categoryName: null,
             muted: false,
@@ -670,12 +670,39 @@ describe('DataService', () => {
       })
     })
 
+    it('should reject imported channels without a YouTube id', async () => {
+      const dump = makeDump({
+        channels: [
+          {
+            name: 'Invalid Channel',
+            youtubeId: '   ',
+            avatarUrl: null,
+            categoryName: null,
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
+            filters: [],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+
+      await expect(service.importAll(dump)).rejects.toThrow('Invalid YouTube channel id')
+      expect(prisma.channel.create).not.toHaveBeenCalled()
+    })
+
     it('should create videos with channelId null and build youtubeId map', async () => {
       const dump = makeDump({
         videos: [
           {
             youtubeId: 'vid1',
-            channelRssUrl: null,
+            channelYoutubeId: null,
             channelName: 'Test Channel',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,
@@ -719,7 +746,7 @@ describe('DataService', () => {
         videos: [
           {
             youtubeId: 'vid1',
-            channelRssUrl: null,
+            channelYoutubeId: null,
             channelName: 'Test Channel',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,
@@ -777,7 +804,7 @@ describe('DataService', () => {
         videos: [
           {
             youtubeId: 'vid1',
-            channelRssUrl: null,
+            channelYoutubeId: null,
             channelName: 'Test',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,
@@ -826,7 +853,7 @@ describe('DataService', () => {
         videos: [
           {
             youtubeId: 'liked1',
-            channelRssUrl: null,
+            channelYoutubeId: null,
             channelName: 'Test',
             channelAvatarUrl: null,
             channelYoutubeUrl: null,

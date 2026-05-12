@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FeedService } from './feed.service.js'
 import { RssService, RssVideoEntry } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
@@ -62,6 +62,7 @@ function makeChannel(overrides: Partial<Record<string, unknown>> = {}) {
     id: 1,
     name: 'Channel A',
     youtubeId: 'UC_test',
+    avatarUrl: 'https://yt3.ggpht.com/channel-a.jpg',
     muted: false,
     lastFetchedAt: null,
     filters: [],
@@ -104,6 +105,17 @@ describe('FeedService', () => {
 
     expect(result.newVideos).toBe(1)
     expect(prisma.video.createMany).toHaveBeenCalledOnce()
+    expect(prisma.video.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          channelId: 1,
+          channelName: 'Channel A',
+          channelYoutubeId: 'UC_test',
+          channelAvatarUrl: 'https://yt3.ggpht.com/channel-a.jpg',
+        }),
+      ],
+      skipDuplicates: true,
+    })
     expect(events.emitRefreshProgress).toHaveBeenCalledWith(1, 1)
     expect(events.emitRefreshComplete).toHaveBeenCalledWith(1)
   })

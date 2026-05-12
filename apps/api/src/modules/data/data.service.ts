@@ -3,7 +3,6 @@ import type { AppDump } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
-import { toRssUrl } from '../../lib/youtube-utils.js'
 
 @Injectable()
 export class DataService {
@@ -38,7 +37,7 @@ export class DataService {
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-    const channelRssUrlMap = new Map(channels.map((ch) => [ch.id, toRssUrl(ch.youtubeId)]))
+    const channelYoutubeIdMap = new Map(channels.map((ch) => [ch.id, ch.youtubeId]))
 
     return {
       version: '1',
@@ -50,7 +49,6 @@ export class DataService {
         muted: c.muted,
       })),
       channels: channels.map((ch) => ({
-        rssUrl: toRssUrl(ch.youtubeId),
         name: ch.name,
         youtubeId: ch.youtubeId ?? '',
         avatarUrl: ch.avatarUrl,
@@ -81,7 +79,8 @@ export class DataService {
       })),
       videos: videos.map((v) => ({
         youtubeId: v.youtubeId,
-        channelRssUrl: v.channelId !== null ? (channelRssUrlMap.get(v.channelId) ?? null) : null,
+        channelYoutubeId:
+          v.channelId !== null ? (channelYoutubeIdMap.get(v.channelId) ?? null) : null,
         channelName: v.channelName,
         channelAvatarUrl: v.channelAvatarUrl,
         title: v.title,
@@ -176,7 +175,7 @@ export class DataService {
         categoryNameToId.set(cat.name, created.id)
       }
 
-      const channelRssUrlToId = new Map<string, number>()
+      const channelYoutubeIdToId = new Map<string, number>()
       for (const ch of dump.channels) {
         let categoryId: number | null = null
         if (ch.categoryName !== null) {
@@ -186,7 +185,10 @@ export class DataService {
           }
           categoryId = resolved
         }
-        const youtubeId = ch.youtubeId || new URL(ch.rssUrl).searchParams.get('channel_id')
+        const youtubeId = ch.youtubeId.trim()
+        if (!youtubeId) {
+          throw new BadRequestException('Invalid YouTube channel id')
+        }
         const created = await tx.channel.create({
           data: {
             name: ch.name,
@@ -199,10 +201,7 @@ export class DataService {
             lastFetchedAt: ch.lastFetchedAt ? new Date(ch.lastFetchedAt) : null,
           },
         })
-        channelRssUrlToId.set(ch.rssUrl, created.id)
-        if (youtubeId) {
-          channelRssUrlToId.set(toRssUrl(youtubeId), created.id)
-        }
+        channelYoutubeIdToId.set(youtubeId, created.id)
 
         for (const filter of ch.filters) {
           await tx.channelFilter.create({
@@ -239,7 +238,7 @@ export class DataService {
       const youtubeIdToVideoId = new Map<string, number>()
       for (const v of dump.videos ?? []) {
         const channelId =
-          v.channelRssUrl !== null ? (channelRssUrlToId.get(v.channelRssUrl) ?? null) : null
+          v.channelYoutubeId !== null ? (channelYoutubeIdToId.get(v.channelYoutubeId) ?? null) : null
         const created = await tx.video.create({
           data: {
             youtubeId: v.youtubeId,
@@ -329,5 +328,4 @@ export class DataService {
       await this.settingsService.update(dump.settings)
     }
   }
-
 }

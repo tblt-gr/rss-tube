@@ -4,30 +4,8 @@ import { useCreateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { extractErrorCode } from '@/lib/extract-error-code'
+import { normalizeYoutubeChannelInput } from '@/lib/youtube'
 import styles from './AddChannelDialog.module.css'
-
-const YOUTUBE_RSS_PREFIX = 'https://www.youtube.com/feeds/videos.xml?channel_id='
-
-function toRssUrl(input: string): string {
-  const trimmed = input.trim()
-
-  if (trimmed.startsWith('https://www.youtube.com/feeds/videos.xml')) {
-    return trimmed
-  }
-
-  const channelMatch = trimmed.match(
-    /youtube\.com\/channel\/(UC[\w-]+)/,
-  )
-  if (channelMatch) {
-    return `${YOUTUBE_RSS_PREFIX}${channelMatch[1]}`
-  }
-
-  if (trimmed.startsWith('UC') && /^UC[\w-]+$/.test(trimmed)) {
-    return `${YOUTUBE_RSS_PREFIX}${trimmed}`
-  }
-
-  return trimmed
-}
 
 interface AddChannelDialogProps {
   onClose: () => void
@@ -52,9 +30,15 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMessage(null)
-    const rssUrl = toRssUrl(input)
+
+    const normalizedInput = normalizeYoutubeChannelInput(input)
+    if (!normalizedInput) {
+      setErrorMessage(t('errors.INVALID_CHANNEL_URL'))
+      return
+    }
+
     mutate(
-      { rssUrl },
+      { input: normalizedInput },
       {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))
