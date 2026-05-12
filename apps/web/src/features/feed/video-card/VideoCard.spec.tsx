@@ -190,4 +190,34 @@ describe('VideoCard', () => {
       screen.getAllByRole('button', { name: 'Mettre en pause Test Video' })[0],
     ).toBeInTheDocument()
   })
+
+  it('does not start playback when clicking hover action buttons', async () => {
+    const user = userEvent.setup()
+    const onPlay = vi.fn()
+    const onHide = vi.fn()
+    const onWatchLater = vi.fn()
+    const onAddToQueue = vi.fn()
+
+    render(
+      <VideoCard
+        video={video}
+        onPlay={onPlay}
+        onHide={onHide}
+        onWatchLater={onWatchLater}
+        onAddToQueue={onAddToQueue}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'videoCard.hideTitle' }))
+    expect(onHide).toHaveBeenCalledWith(video)
+    expect(onPlay).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'videoCard.watchLaterTitle' }))
+    expect(onWatchLater).toHaveBeenCalledWith(video)
+    expect(onPlay).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'videoCard.addToQueueTitle' }))
+    expect(onAddToQueue).toHaveBeenCalledWith(video)
+    expect(onPlay).not.toHaveBeenCalled()
+  })
 })

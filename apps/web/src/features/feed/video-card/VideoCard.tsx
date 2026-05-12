@@ -83,7 +83,10 @@ export function VideoCard({
             size="sm"
             icon="hide"
             label={t('videoCard.hideTitle')}
-            onClick={() => onHide(video)}
+            onClick={(e) => {
+              e.stopPropagation()
+              onHide(video)
+            }}
           />
         )}
 
@@ -94,7 +97,10 @@ export function VideoCard({
             size="sm"
             icon="watch-later"
             label={t('videoCard.watchLaterTitle')}
-            onClick={() => onWatchLater(video)}
+            onClick={(e) => {
+              e.stopPropagation()
+              onWatchLater(video)
+            }}
           />
         )}
 
@@ -105,7 +111,10 @@ export function VideoCard({
             size="sm"
             icon="queue-add"
             label={t('videoCard.addToQueueTitle')}
-            onClick={() => onAddToQueue(video)}
+            onClick={(e) => {
+              e.stopPropagation()
+              onAddToQueue(video)
+            }}
           />
         )}
       </div>
