@@ -170,10 +170,7 @@ describe('MarkersPage', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const buttons = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
-    })
-    await user.click(buttons[1])
+    await user.click(screen.getByText('My note').closest('li') as HTMLElement)
 
     expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
   })
@@ -183,13 +180,22 @@ describe('MarkersPage', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const buttons = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
-    })
-    await user.click(buttons[1])
+    await user.click(screen.getByText('My note'))
 
     expect(mockSeekTo).toHaveBeenCalledWith(60)
     expect(mockPlay).not.toHaveBeenCalled()
+  })
+
+  it('clicking the channel link does not play the marker video', async () => {
+    mockMarkersData[0].video.channelYoutubeId = 'channel-10'
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    await user.click(screen.getAllByRole('button', { name: 'Test Channel' })[0])
+
+    expect(mockNavigateToChannel).toHaveBeenCalledWith('channel-10', 'Test Channel')
+    expect(mockPlay).not.toHaveBeenCalled()
+    expect(mockSeekTo).not.toHaveBeenCalled()
   })
 
   it('shows now playing overlay for active video', () => {
