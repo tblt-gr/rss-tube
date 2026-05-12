@@ -312,10 +312,10 @@
   color: var(--text-primary);
 }
 
-.videoMeta {
+.descriptionMeta {
   font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  margin-bottom: var(--spacing-md);
+  color: var(--text-primary);
+  font-weight: 700;
 }
 
 .channelActions {
