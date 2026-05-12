@@ -5,7 +5,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
-import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
@@ -17,6 +17,7 @@ import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSel
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
 import { Pagination } from '@/features/feed/pagination/Pagination'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { ApiError } from '@/lib/api'
 import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
@@ -267,24 +268,22 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         {channel && (
           <div className={styles.headerActions}>
             <a
-              className={styles.iconButton}
+              className={styles.iconLink}
               href={`https://www.youtube.com/channel/${youtubeChannelId}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t('channelPage.openOnYoutube')}
+              title={t('channelPage.openOnYoutube')}
             >
               <Icon name="external-link" aria-hidden />
             </a>
-            <button
-              type="button"
-              className={styles.iconButton}
-              aria-label={t('channelPage.actions')}
+            <IconButton
+              icon="more-vert"
+              label={t('channelPage.actions')}
               aria-haspopup="true"
               aria-expanded={channelMenuAnchor !== null}
               onClick={(e) => setChannelMenuAnchor(e.currentTarget)}
-            >
-              <Icon name="more-vert" aria-hidden />
-            </button>
+            />
           </div>
         )}
       </div>

@@ -26,7 +26,7 @@
 .avatar {
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   object-fit: cover;
   background: var(--bg-secondary);
   flex-shrink: 0;
@@ -35,7 +35,7 @@
 .avatarInitial {
   width: 56px;
   height: 56px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   object-fit: cover;
   background: var(--bg-secondary);
   flex-shrink: 0;
@@ -72,23 +72,20 @@
   margin-left: auto;
 }
 
-.iconButton {
+.iconLink {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text-secondary);
-  padding: var(--spacing-xs);
-  border-radius: 4px;
-  text-decoration: none;
-}
-
-.iconButton:hover {
   color: var(--text-primary);
+  transition: background var(--transition-hover);
 }
 
+.iconLink:hover {
+  background: var(--hover-color);
+}
 
 @media (max-width: 900px) {
   .containerWithMenu {

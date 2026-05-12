@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--spacing-lg);
   margin-bottom: 12px;
 }
 
@@ -39,26 +39,19 @@
 
 .track {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-lg);
   transition: transform 220ms ease;
   will-change: transform;
 }
 
 .card {
-  flex: 0 0 min(240px, 72vw);
+  flex: 0 0 min(280px, 72vw);
 }
 
 .navButton {
   position: absolute;
   top: 36%;
   z-index: 1;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.85);
-  color: var(--text-primary);
-  cursor: pointer;
 }
 
 .navButton:disabled {

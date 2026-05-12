@@ -16,7 +16,7 @@
   );
   background-size: 800px 100%;
   animation: shimmer 1.5s infinite linear;
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-lg);
 }
 
 @media (prefers-reduced-motion: reduce) {

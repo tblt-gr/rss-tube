@@ -62,7 +62,7 @@
   color: var(--text-secondary);
   cursor: pointer;
   padding: 4px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   transition: color var(--transition-fast);
 }
 

@@ -1,0 +1,87 @@
+.iconButton {
+  border-radius: var(--border-radius-round);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-hover);
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.sm {
+  width: 32px;
+  height: 32px;
+}
+
+.sm svg {
+  width: 20px;
+  height: 20px;
+}
+
+.md {
+  width: 40px;
+  height: 40px;
+}
+
+.md svg {
+  width: 24px;
+  height: 24px;
+}
+
+.lg {
+  width: 48px;
+  height: 48px;
+}
+
+.lg svg {
+  width: 32px;
+  height: 32px;
+}
+
+.ghost {
+  background-color: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.ghost svg {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.ghost-md-icon svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.primary {
+  color: var(--text-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--hover-color);
+}
+
+.danger {
+  color: var(--accent-red);
+}
+
+.danger:hover:not(:disabled) {
+  background: rgba(255, 0, 0, 0.1);
+}
+
+.transparent {
+  background-color: rgba(0, 0, 0, 0.3);
+  color: var(--text-primary);
+}
+
+.iconButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

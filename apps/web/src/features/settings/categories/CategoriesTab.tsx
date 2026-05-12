@@ -4,6 +4,7 @@ import type { Category } from '@shared/schemas/category.schema'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { Icon } from '@/components/ui/icon/Icon'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { CreateCategoryDialog } from './dialogs/CreateCategoryDialog'
 import { RenameCategoryDialog } from './dialogs/RenameCategoryDialog'
 import { DeleteCategoryDialog } from './dialogs/DeleteCategoryDialog'
@@ -169,58 +170,41 @@ export function CategoriesTab() {
                 {t('categoriesTab.channelCount', { count: category.channelCount })}
               </span>
               <span className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.actionButton}
+                <IconButton
+                  icon="chevron-up"
+                  label={t('categoriesTab.moveUpButton', { name: category.name })}
                   onClick={() => handleMove(category.id, -1)}
                   disabled={index === 0}
-                  aria-label={t('categoriesTab.moveUpButton', { name: category.name })}
-                >
-                  <Icon name="chevron-up" aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionButton}
+                />
+                <IconButton
+                  icon="chevron-down"
+                  label={t('categoriesTab.moveDownButton', { name: category.name })}
                   onClick={() => handleMove(category.id, 1)}
                   disabled={index === sorted.length - 1}
-                  aria-label={t('categoriesTab.moveDownButton', { name: category.name })}
-                >
-                  <Icon name="chevron-down" aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionButton}
-                  onClick={() => handleToggleMute(category)}
-                  aria-label={
+                />
+                <IconButton
+                  icon={category.muted ? 'notifications-off' : 'notifications'}
+                  label={
                     category.muted ? t('categoriesTab.unmuteButton') : t('categoriesTab.muteButton')
                   }
-                >
-                  <Icon name={category.muted ? 'notifications-off' : 'notifications'} aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionButton}
+                  onClick={() => handleToggleMute(category)}
+                />
+                <IconButton
+                  icon="tune"
+                  label={t('categoriesTab.manageChannelsButton')}
                   onClick={() => openDialog('manageChannels', category)}
-                  aria-label={t('categoriesTab.manageChannelsButton')}
-                >
-                  <Icon name="tune" aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className={styles.actionButton}
+                />
+                <IconButton
+                  icon="edit"
+                  label={t('categoriesTab.renameButton')}
                   onClick={() => openDialog('rename', category)}
-                  aria-label={t('categoriesTab.renameButton')}
-                >
-                  <Icon name="edit" aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.actionButton} ${styles.deleteButton}`}
+                />
+                <IconButton
+                  icon="delete"
+                  label={t('categoriesTab.deleteButton')}
+                  variant="danger"
                   onClick={() => openDialog('delete', category)}
-                  aria-label={t('categoriesTab.deleteButton')}
-                >
-                  <Icon name="delete" aria-hidden />
-                </button>
+                />
               </span>
             </li>
           ))}

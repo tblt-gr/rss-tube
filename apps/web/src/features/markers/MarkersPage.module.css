@@ -117,30 +117,6 @@
   width: 100%;
 }
 
-.menuButton {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  color: var(--text-primary);
-  visibility: hidden;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.videoItem:hover .menuButton,
-.videoItem:focus-within .menuButton {
-  visibility: visible;
-}
-
-.menuButton:hover {
-  background: var(--hover-color);
-}
-
 .emptyState {
   display: flex;
   flex-direction: column;

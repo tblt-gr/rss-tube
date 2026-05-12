@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+
+const css = readFileSync('src/features/player/Player.module.css', 'utf-8')
+
+function getRule(selector: string) {
+  const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = css.match(new RegExp(`${escapedSelector}\\s*\\{(?<body>[^}]*)\\}`))
+
+  return match?.groups?.body ?? ''
+}
+
+describe('Player fullscreen layout CSS', () => {
+  it('puts fullscreen vertical scrolling on the player container instead of the video section', () => {
+    const containerRule = getRule(".container[data-state='fullscreen']")
+    const videoSectionRule = getRule(".container[data-state='fullscreen'] .videoSection")
+
+    expect(containerRule).toContain('overflow-y: auto;')
+    expect(videoSectionRule).toContain('overflow-y: visible;')
+    expect(videoSectionRule).not.toContain('overflow-y: auto;')
+  })
+})

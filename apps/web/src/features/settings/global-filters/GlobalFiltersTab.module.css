@@ -76,29 +76,6 @@
   gap: var(--spacing-xs);
 }
 
-.filterActionButton {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: background var(--transition-hover);
-}
-
-.filterActionButton:hover {
-  background: var(--hover-color);
-  color: var(--text-primary);
-}
-
-.deleteFilterButton:hover {
-  color: var(--accent-red);
-}
-
 .expressionList {
   display: flex;
   flex-wrap: wrap;

@@ -16,7 +16,7 @@
 
 .chipBar {
   display: flex;
-  gap: 12px;
+  gap: var(--spacing-sm);
   margin: var(--spacing-sm) 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -33,7 +33,7 @@
   background: var(--bg-elevated);
   height: 32px;
   line-height: 32px;
-  border-radius: 8px;
+  border-radius: var(--border-radius-md);
   font-size: 14px;
   padding: 0 12px;
   white-space: nowrap;

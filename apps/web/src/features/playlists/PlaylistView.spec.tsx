@@ -1,6 +1,6 @@
-import { render, screen, act } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { PlaylistView } from './PlaylistView'
@@ -70,6 +70,7 @@ const makeVideo = (
     thumbnailUrl: `https://i3.ytimg.com/vi/vid${id}2345678/mqdefault.jpg`,
     publishedAt,
     duration: null,
+    viewCount: id * 1000,
     isHidden: false,
     isShort: false,
     isLive: false,
@@ -95,7 +96,11 @@ const mockPlaylist = {
   ],
 }
 
-let mockUsePlaylistReturn: { data: typeof mockPlaylist | undefined; isLoading: boolean; error: Error | null } = {
+let mockUsePlaylistReturn: {
+  data: typeof mockPlaylist | undefined
+  isLoading: boolean
+  error: Error | null
+} = {
   data: mockPlaylist,
   isLoading: false,
   error: null,
@@ -116,7 +121,10 @@ function renderWithProviders() {
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/playlists/test-playlist']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter
+        initialEntries={['/playlists/test-playlist']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <Routes>
           <Route path="/playlists/:slug" element={<PlaylistView />} />
         </Routes>
@@ -215,6 +223,18 @@ describe('PlaylistView — Sort', () => {
     expect(screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
   })
 
+  it('renders the sort chevron after the label', () => {
+    renderWithProviders()
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    const icon = sortButton.querySelector('svg')
+    const path = sortButton.querySelector('path')
+
+    expect(sortButton.textContent).toBe('playlistView.sortAriaLabel')
+    expect(icon).toBe(sortButton.lastElementChild)
+    expect(path).toHaveAttribute('d', 'M12,15.7L5.6,9.4l0.7-0.7l5.6,5.6l5.6-5.6l0.7,0.7L12,15.7z')
+  })
+
   it('opens sort menu when sort button is clicked', async () => {
     const user = userEvent.setup()
     renderWithProviders()
@@ -252,9 +272,13 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
+    await user.click(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
+    )
 
-    expect(screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' }),
+    ).not.toBeInTheDocument()
   })
 
   it('sorts videos by date added (newest first)', async () => {
@@ -263,9 +287,13 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
+    await user.click(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
+    )
 
-    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    const titles = screen
+      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
+      .map((el) => el.textContent)
     expect(titles[0]).toBe('Beta Video')
     expect(titles[1]).toBe('Gamma Video')
     expect(titles[2]).toBe('Alpha Video')
@@ -277,9 +305,13 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }))
+    await user.click(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }),
+    )
 
-    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    const titles = screen
+      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
+      .map((el) => el.textContent)
     expect(titles[0]).toBe('Alpha Video')
     expect(titles[1]).toBe('Gamma Video')
     expect(titles[2]).toBe('Beta Video')
@@ -291,9 +323,13 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }))
+    await user.click(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }),
+    )
 
-    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    const titles = screen
+      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
+      .map((el) => el.textContent)
     expect(titles[0]).toBe('Alpha Video')
     expect(titles[1]).toBe('Gamma Video')
     expect(titles[2]).toBe('Beta Video')
@@ -305,9 +341,13 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }))
+    await user.click(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }),
+    )
 
-    const titles = screen.getAllByText(/Alpha Video|Beta Video|Gamma Video/).map((el) => el.textContent)
+    const titles = screen
+      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
+      .map((el) => el.textContent)
     expect(titles[0]).toBe('Beta Video')
     expect(titles[1]).toBe('Gamma Video')
     expect(titles[2]).toBe('Alpha Video')
@@ -321,7 +361,9 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }))
+    await user.click(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
+    )
 
     expect(mockPlaylist.videos.map((v) => v.position)).toEqual(originalPositions)
   })
@@ -337,7 +379,9 @@ describe('PlaylistView — Sort', () => {
 
     await user.click(document.body)
 
-    expect(screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' }),
+    ).not.toBeInTheDocument()
   })
 })
 
@@ -478,5 +522,16 @@ describe('PlaylistView — Playback', () => {
     const channelButton = screen.getAllByRole('button', { name: 'Test Channel' })[0]
 
     expect(channelButton.parentElement?.closest('button')).toBeNull()
+  })
+
+  it('shows view count and publication date on the line after the channel', () => {
+    renderWithProviders()
+
+    const meta = screen.getAllByText(/videoCard\.viewCountK • relativeDate\./)[0]
+
+    expect(meta.previousElementSibling).toHaveTextContent('Test Channel')
+    expect(meta.textContent?.startsWith('•')).toBe(false)
+    expect(meta).toBeInTheDocument()
+    expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
   })
 })

@@ -1,7 +1,6 @@
 .channelName {
   font-size: 12px;
   color: var(--text-secondary);
-  margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

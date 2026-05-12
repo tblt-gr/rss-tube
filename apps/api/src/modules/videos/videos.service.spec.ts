@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConflictException, NotFoundException } from '@nestjs/common'
 import { VideosService } from './videos.service.js'
 
@@ -147,14 +147,19 @@ describe('VideosService', () => {
     it('should throw NotFoundException when video does not exist', async () => {
       prisma.video.findUnique.mockResolvedValue(null)
 
-      await expect(service.updatePosition(999, { position: 100 })).rejects.toThrow(NotFoundException)
+      await expect(service.updatePosition(999, { position: 100 })).rejects.toThrow(
+        NotFoundException,
+      )
       expect(prisma.$transaction).not.toHaveBeenCalled()
     })
 
     it('should throw NotFoundException on FK constraint error (P2003)', async () => {
       prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
       const fkError = Object.assign(new Error('FK constraint'), { code: 'P2003' })
-      Object.setPrototypeOf(fkError, (await import('@prisma/client')).Prisma.PrismaClientKnownRequestError.prototype)
+      Object.setPrototypeOf(
+        fkError,
+        (await import('@prisma/client')).Prisma.PrismaClientKnownRequestError.prototype,
+      )
       prisma.$transaction.mockRejectedValue(fkError)
 
       await expect(service.updatePosition(1, { position: 100 })).rejects.toThrow(NotFoundException)
@@ -409,6 +414,19 @@ describe('VideosService', () => {
       expect(result.videos).toHaveLength(0)
       expect(result.total).toBe(0)
       expect(result.totalPages).toBe(0)
+    })
+
+    it('should return empty results when search query contains only punctuation', async () => {
+      const result = await service.findAll({ page: 2, limit: 30, q: '!!!' })
+
+      expect(result).toEqual({
+        videos: [],
+        total: 0,
+        page: 2,
+        limit: 30,
+        totalPages: 0,
+      })
+      expect(prisma.$queryRaw).not.toHaveBeenCalled()
     })
 
     it('should mark search results as liked when video is in likes playlist', async () => {

@@ -14,7 +14,7 @@
   --accent-red: #ff0000;
   --hover-color: #383838;
   --overlay-dark: rgba(0, 0, 0, 0.8);
-  --overlay-button: rgba(0, 0, 0, 0.85);
+  --overlay-button: rgba(0, 0, 0, 0.45);
   --scrollbar-color: #717171;
 
   /* Layout dimensions */
@@ -44,6 +44,7 @@
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
   --border-radius-xl: 16px;
+  --border-radius-round: 50%;
 
   /* Transitions */
   --transition-fast: 150ms ease;

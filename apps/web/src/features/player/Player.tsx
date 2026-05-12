@@ -8,17 +8,18 @@ import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
-import { useUpdateVideoPosition, useLikeVideo, useUnlikeVideo } from '@/api/videos'
-import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
-import { useMarkers, useDeleteMarker } from '@/api/markers'
+import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
+import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
+import { useDeleteMarker, useMarkers } from '@/api/markers'
 import { useToastStore } from '@/stores/toast-store'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { ApiError } from '@/lib/api'
 import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
-import { formatViewCount } from '@/lib/format-view-count'
-import { Icon } from '@/components/ui/icon/Icon'
-import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed'
+import { formatViewCount } from '@/lib/format-view-count.js'
+import { joinMetadata } from '@/lib/metadata.js'
+import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed.js'
 import { VideoDescription } from './video-description/VideoDescription'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
@@ -70,7 +71,8 @@ export function Player() {
   )
 
   const isMobilePlayer = useMediaQuery('(max-width: 1015px)')
-  const { navigateToChannel, pendingChannel, clearPendingChannel } = useChannelNavigateWithSubscribeCheck()
+  const { navigateToChannel, pendingChannel, clearPendingChannel } =
+    useChannelNavigateWithSubscribeCheck()
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
@@ -160,7 +162,10 @@ export function Player() {
     close()
   }, [close])
 
-  const handleFullscreen = useCallback(() => setPlayerState(PLAYER_STATE.FULLSCREEN), [setPlayerState])
+  const handleFullscreen = useCallback(
+    () => setPlayerState(PLAYER_STATE.FULLSCREEN),
+    [setPlayerState],
+  )
   const handleMinimize = useCallback(() => minimize(), [minimize])
 
   const { data: settings } = useSettings()
@@ -200,7 +205,8 @@ export function Player() {
     patchCurrentVideo({ isLiked: !wasLiked })
     if (wasLiked) {
       unlikeVideo(currentVideo.id, {
-        onSuccess: () => push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onSuccess: () =>
+          push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined),
         onError: () => {
           patchCurrentVideo({ isLiked: wasLiked })
           push(t('common.error'), 'error')
@@ -310,7 +316,12 @@ export function Player() {
       }
       if (e.key === 'i' && !e.defaultPrevented) {
         const tag = (e.target as HTMLElement).tagName
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !(e.target as HTMLElement).isContentEditable) {
+        if (
+          tag !== 'INPUT' &&
+          tag !== 'TEXTAREA' &&
+          tag !== 'SELECT' &&
+          !(e.target as HTMLElement).isContentEditable
+        ) {
           if (playerState === PLAYER_STATE.FULLSCREEN) handleMinimize()
           else if (playerState === PLAYER_STATE.MINI) handleFullscreen()
         }
@@ -333,22 +344,22 @@ export function Player() {
     >
       <div className={styles.videoSection}>
         <div className={styles.videoWrapper}>
-            <YouTubeEmbed
-              videoId={currentVideo.youtubeId}
-              playbackRate={playbackRate}
-              onEnd={playNext}
-              onStateChange={handleStateChange}
-              onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
-                setTogglePlayback(togglePlayPause)
-                setSeekTo(seekTo)
-                setGetCurrentTime(getCurrentTime)
-                setGetDuration(getDuration)
-              }}
-              onMaxRetriesReached={() => {
-                if (currentPosition < queue.length - 1) playNext()
-                else setVideoError(true)
-              }}
-            />
+          <YouTubeEmbed
+            videoId={currentVideo.youtubeId}
+            playbackRate={playbackRate}
+            onEnd={playNext}
+            onStateChange={handleStateChange}
+            onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
+              setTogglePlayback(togglePlayPause)
+              setSeekTo(seekTo)
+              setGetCurrentTime(getCurrentTime)
+              setGetDuration(getDuration)
+            }}
+            onMaxRetriesReached={() => {
+              if (currentPosition < queue.length - 1) playNext()
+              else setVideoError(true)
+            }}
+          />
           {videoError && (
             <div className={styles.videoErrorOverlay} role="alert">
               <p>{t('player.videoError')}</p>
@@ -363,50 +374,63 @@ export function Player() {
             </div>
           )}
           {currentPosition > 0 && (
-            <button
+            <IconButton
+              variant="transparent"
+              size="lg"
               className={styles.prevButton}
               onClick={playPrev}
-              aria-label={t('player.prevVideo')}
-            >
-              <Icon name="skip-prev" aria-hidden />
-            </button>
+              label={t('player.prevVideo')}
+              icon="skip-prev"
+            />
           )}
           {currentPosition < queue.length - 1 && (
-            <button
+            <IconButton
+              variant="transparent"
+              size="lg"
               className={styles.nextButton}
               onClick={playNext}
-              aria-label={t('player.nextVideo')}
-            >
-              <Icon name="skip-next" aria-hidden />
-            </button>
+              label={t('player.nextVideo')}
+              icon="skip-next"
+            />
           )}
         </div>
 
-        <button
+        <IconButton
+          variant="transparent"
+          size="md"
           className={styles.expandButton}
           onClick={handleFullscreen}
-          aria-label={t('player.fullscreen')}
-        >
-          <Icon name="fullscreen" aria-hidden />
-        </button>
+          label={t('player.fullscreen')}
+          icon="fullscreen"
+        />
 
-        <button
+        <IconButton
+          variant="transparent"
+          size="md"
           className={styles.minimizeButton}
           onClick={handleMinimize}
-          aria-label={t('player.minimize')}
-        >
-          <Icon name="minimize" width={48} height={48} aria-hidden />
-        </button>
+          label={t('player.minimize')}
+          icon="minimize"
+        />
 
-        <button className={styles.closeButton} onClick={handleClose} aria-label={t('player.close')}>
-          <Icon name="close" aria-hidden />
-        </button>
+        <IconButton
+          variant="transparent"
+          size="md"
+          className={styles.closeButton}
+          onClick={handleClose}
+          label={t('player.close')}
+          icon="close"
+        />
 
         <div className={styles.videoInfo}>
           <div className={styles.videoTitle}>{currentVideo.title}</div>
           <div className={styles.channelRow}>
             <div className={styles.channelInfo}>
-              <ChannelAvatar name={currentVideo.channelName} avatarUrl={currentVideo.channelAvatarUrl} className={styles.channelAvatar} />
+              <ChannelAvatar
+                name={currentVideo.channelName}
+                avatarUrl={currentVideo.channelAvatarUrl}
+                className={styles.channelAvatar}
+              />
               <ChannelNameLink
                 channelName={currentVideo.channelName}
                 channelYoutubeId={currentVideo.channelYoutubeId}
@@ -417,52 +441,60 @@ export function Player() {
               />
             </div>
             <div className={styles.channelActions}>
-              <button
+              <IconButton
+                variant="transparent"
                 className={styles.iconButton}
-                aria-label={t('player.addMarker')}
+                label={t('player.addMarker')}
                 onClick={() => {
                   if (usePlayerStore.getState().isPlaying) {
                     usePlayerStore.getState().togglePlayback()
                   }
                   setShowAddMarker(true)
                 }}
-              >
-                <Icon name="marker" aria-hidden />
-              </button>
-              <button
+                icon="marker"
+              />
+              <IconButton
+                variant="transparent"
                 className={`${styles.iconButton}${currentVideo.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
-                aria-label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
+                label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
                 onClick={handleLike}
                 disabled={isLikePending || isUnlikePending}
-              >
-                <Icon name={currentVideo.isLiked ? 'like-filled' : 'like'} aria-hidden />
-              </button>
-              <button
+                icon={currentVideo.isLiked ? 'like-filled' : 'like'}
+              />
+              <IconButton
+                variant="transparent"
                 className={styles.iconButton}
-                aria-label={t('videoCard.watchLaterTitle')}
+                label={t('videoCard.watchLaterTitle')}
                 onClick={handleWatchLater}
-              >
-                <Icon name="watch-later" aria-hidden />
-              </button>
-              <button
+                icon="watch-later"
+              />
+              <IconButton
+                variant="transparent"
                 className={styles.iconButton}
-                aria-label={t('player.saveToPlaylist')}
+                label={t('player.saveToPlaylist')}
                 onClick={() => setShowPlaylistSelector(true)}
-              >
-                <Icon name="save-to-playlist" aria-hidden />
-              </button>
+                icon="save-to-playlist"
+              />
             </div>
           </div>
           <div className={styles.videoMeta}>
-            {currentVideo.viewCount != null && `${formatViewCount(currentVideo.viewCount, t)} · `}
-            {formatRelativeDate(currentVideo.publishedAt, t)}
+            {joinMetadata([
+              currentVideo.viewCount != null ? formatViewCount(currentVideo.viewCount, t) : null,
+              formatRelativeDate(currentVideo.publishedAt, t),
+            ])}
           </div>
           {isMobilePlayer ? (
             <CollapsibleSection title={t('player.description')} defaultExpanded={false}>
-              <VideoDescription description={currentVideo.description} onTimecodeClick={handleTimecodeClick} />
+              <VideoDescription
+                description={currentVideo.description}
+                onTimecodeClick={handleTimecodeClick}
+              />
             </CollapsibleSection>
           ) : (
-            <VideoDescription description={currentVideo.description} onTimecodeClick={handleTimecodeClick} />
+            <VideoDescription
+              description={currentVideo.description}
+              onTimecodeClick={handleTimecodeClick}
+            />
           )}
         </div>
       </div>
@@ -474,13 +506,13 @@ export function Player() {
             {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
           </span>
         )}
-        <button
+        <IconButton
+          variant="transparent"
           className={styles.controlButton}
           onClick={handleClose}
-          aria-label={t('player.close')}
-        >
-          <Icon name="close" aria-hidden />
-        </button>
+          label={t('player.close')}
+          icon="close"
+        />
       </div>
 
       <div className={styles.sideColumn}>

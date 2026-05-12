@@ -65,10 +65,14 @@
   width: 100%;
   height: calc(100% - var(--header-height));
   background: var(--bg-primary);
+  border-radius: var(--border-radius-lg);
   z-index: 50;
   display: flex;
   justify-content: center;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
 
 /* Main column: video + metadata below */
@@ -78,13 +82,11 @@
   padding: var(--spacing-xl) 23px 0 23px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow-y: visible;
   position: relative;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
 }
 
-.container[data-state='fullscreen'] .videoSection:hover {
+.container[data-state='fullscreen']:hover {
   scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
@@ -94,6 +96,10 @@
   aspect-ratio: 16 / 9;
   flex-shrink: 0;
   position: relative;
+}
+
+.container[data-state='fullscreen'] iframe {
+  border-radius: var(--border-radius-lg);
 }
 
 /* Mini controls bar hidden in fullscreen mode */
@@ -118,14 +124,6 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 50%;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 1;
@@ -156,12 +154,6 @@
   position: absolute;
   top: 8px;
   left: 8px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -177,12 +169,6 @@
   position: absolute;
   top: calc(var(--spacing-xl) + 8px);
   left: calc(23px + 8px);
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -212,10 +198,6 @@
   right: 0;
   width: 32px;
   height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -275,12 +257,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  transition: background var(--transition-hover);
-}
-
-.controlButton:hover {
-  background: var(--hover-color);
+  border-radius: var(--border-radius-round);
 }
 
 /* =========================================================
@@ -308,7 +285,7 @@
 .channelAvatar {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -355,22 +332,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   background: var(--bg-elevated);
-  transition: background var(--transition-hover);
-}
-
-.iconButton:hover {
-  background: var(--hover-color);
 }
 
 .iconButton:disabled {
   opacity: 0.45;
   cursor: default;
-}
-
-.iconButton:disabled:hover {
-  background: var(--bg-elevated);
 }
 
 .iconButton.iconButtonActive {

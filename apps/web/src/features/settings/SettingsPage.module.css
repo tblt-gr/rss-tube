@@ -32,17 +32,15 @@
   border-bottom: 2px solid transparent;
   transition: background var(--transition-hover);
   white-space: nowrap;
-  border-top-left-radius: var(--border-radius-md);
-  border-top-right-radius: var(--border-radius-md);
 }
 
 .tab:hover {
-  background: var(--hover-color);
+  border-bottom-color: var(--hover-color);
 }
 
 .tabActive {
   color: var(--text-primary);
-  border-bottom-color: var(--accent-blue);
+  border-bottom-color: var(--text-primary);
 }
 
 .tabContent {}

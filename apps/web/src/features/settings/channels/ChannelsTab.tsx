@@ -4,7 +4,7 @@ import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannels, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
-import { Icon } from '@/components/ui/icon/Icon'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { EditChannelDialog } from './dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
@@ -20,9 +20,8 @@ export function ChannelsTab() {
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersChannelId, setFiltersChannelId] = useState<number | null>(null)
-  const filtersChannel = filtersChannelId !== null
-    ? (channels.find((c) => c.id === filtersChannelId) ?? null)
-    : null
+  const filtersChannel =
+    filtersChannelId !== null ? (channels.find((c) => c.id === filtersChannelId) ?? null) : null
 
   const handleToggleMute = (channel: Channel) => {
     const nextMuted = !channel.muted
@@ -58,54 +57,46 @@ export function ChannelsTab() {
       ) : channels.length === 0 ? (
         <p className={styles.emptyState}>{t('channelsTab.emptyState')}</p>
       ) : (
-      <ul className={styles.list} role="list">
-        {channels.map((channel) => (
-          <li key={channel.id} className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}>
-            <ChannelAvatar name={channel.name} avatarUrl={channel.avatarUrl} className={styles.avatar} />
-            <span className={styles.name}>
-              {channel.name}
-            </span>
-            <span className={styles.actions}>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => handleToggleMute(channel)}
-                aria-label={
-                  channel.muted
-                    ? t('channelsTab.unmuteButton')
-                    : t('channelsTab.muteButton')
-                }
-              >
-                <Icon name={channel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => setFiltersChannelId(channel.id)}
-                aria-label={t('channelsTab.filtersButton')}
-              >
-                <Icon name="tune" aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={styles.actionButton}
-                onClick={() => setEditingChannel(channel)}
-                aria-label={t('channelsTab.editButton')}
-              >
-                <Icon name="edit" aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={`${styles.actionButton} ${styles.deleteButton}`}
-                onClick={() => setDeletingChannel(channel)}
-                aria-label={t('channelsTab.deleteButton')}
-              >
-                <Icon name="delete" aria-hidden />
-              </button>
-            </span>
-          </li>
-        ))}
-      </ul>
+        <ul className={styles.list} role="list">
+          {channels.map((channel) => (
+            <li
+              key={channel.id}
+              className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}
+            >
+              <ChannelAvatar
+                name={channel.name}
+                avatarUrl={channel.avatarUrl}
+                className={styles.avatar}
+              />
+              <span className={styles.name}>{channel.name}</span>
+              <span className={styles.actions}>
+                <IconButton
+                  icon={channel.muted ? 'notifications-off' : 'notifications'}
+                  label={
+                    channel.muted ? t('channelsTab.unmuteButton') : t('channelsTab.muteButton')
+                  }
+                  onClick={() => handleToggleMute(channel)}
+                />
+                <IconButton
+                  icon="tune"
+                  label={t('channelsTab.filtersButton')}
+                  onClick={() => setFiltersChannelId(channel.id)}
+                />
+                <IconButton
+                  icon="edit"
+                  label={t('channelsTab.editButton')}
+                  onClick={() => setEditingChannel(channel)}
+                />
+                <IconButton
+                  icon="delete"
+                  label={t('channelsTab.deleteButton')}
+                  variant="danger"
+                  onClick={() => setDeletingChannel(channel)}
+                />
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
 
       {addingChannel && <AddChannelDialog onClose={() => setAddingChannel(false)} />}
@@ -116,10 +107,7 @@ export function ChannelsTab() {
         <EditChannelDialog channel={editingChannel} onClose={() => setEditingChannel(null)} />
       )}
       {deletingChannel && (
-        <DeleteChannelDialog
-          channel={deletingChannel}
-          onClose={() => setDeletingChannel(null)}
-        />
+        <DeleteChannelDialog channel={deletingChannel} onClose={() => setDeletingChannel(null)} />
       )}
     </div>
   )
