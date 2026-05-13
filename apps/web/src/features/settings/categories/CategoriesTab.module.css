@@ -41,15 +41,18 @@
   padding: 0;
 }
 
+.list[data-suppress-reorder-transition='true'] .row {
+  transition: none;
+}
+
 .row {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
   height: 44px;
-  padding: 0;
   border-radius: var(--border-radius-md);
-  padding-left: var(--spacing-sm);
+  padding: 0 0 0 var(--spacing-sm);
   transition: transform 0.15s ease;
 }
 

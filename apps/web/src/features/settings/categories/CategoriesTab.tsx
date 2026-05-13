@@ -37,6 +37,7 @@ export function CategoriesTab() {
     index: number
     position: 'before' | 'after'
   } | null>(null)
+  const [suppressReorderTransition, setSuppressReorderTransition] = useState(false)
   const [previewMove, setPreviewMove] = useState<{
     fromIndex: number
     toIndex: number
@@ -44,6 +45,7 @@ export function CategoriesTab() {
   const draggedIdRef = useRef<number | null>(null)
   const keyboardPreviewTimeoutRef = useRef<number | null>(null)
   const dragCleanupTimeoutRef = useRef<number | null>(null)
+  const reorderTransitionTimeoutRef = useRef<number | null>(null)
   const dropTargetRef = useRef<{
     sourceId: number
     toIndex: number
@@ -72,6 +74,9 @@ export function CategoriesTab() {
       }
       if (dragCleanupTimeoutRef.current != null) {
         window.clearTimeout(dragCleanupTimeoutRef.current)
+      }
+      if (reorderTransitionTimeoutRef.current != null) {
+        window.clearTimeout(reorderTransitionTimeoutRef.current)
       }
       cleanupDragPreviewImage()
     },
@@ -104,6 +109,10 @@ export function CategoriesTab() {
     }
     setPreviewMove({ fromIndex: index, toIndex: newIndex })
     keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
+      if (reorderTransitionTimeoutRef.current != null) {
+        window.clearTimeout(reorderTransitionTimeoutRef.current)
+      }
+      setSuppressReorderTransition(true)
       const reordered = [...sorted]
       const [moved] = reordered.splice(index, 1)
       reordered.splice(newIndex, 0, moved)
@@ -113,6 +122,10 @@ export function CategoriesTab() {
       )
       setPreviewMove(null)
       keyboardPreviewTimeoutRef.current = null
+      reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+        setSuppressReorderTransition(false)
+        reorderTransitionTimeoutRef.current = null
+      }, 0)
     }, REORDER_PREVIEW_DELAY_MS)
   }
 
@@ -168,6 +181,10 @@ export function CategoriesTab() {
     if (dragCommittedRef.current) return false
     const pendingDrop = dropTargetRef.current
     if (!pendingDrop) return false
+    if (reorderTransitionTimeoutRef.current != null) {
+      window.clearTimeout(reorderTransitionTimeoutRef.current)
+    }
+    setSuppressReorderTransition(true)
     const reordered = [...sorted]
     const sourceIndex = reordered.findIndex((c) => c.id === pendingDrop.sourceId)
     const [moved] = reordered.splice(sourceIndex, 1)
@@ -182,6 +199,10 @@ export function CategoriesTab() {
     setPreviewMove(null)
     draggedIdRef.current = null
     dropTargetRef.current = null
+    reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+      setSuppressReorderTransition(false)
+      reorderTransitionTimeoutRef.current = null
+    }, 0)
     return true
   }
 
@@ -207,6 +228,10 @@ export function CategoriesTab() {
     }
 
     const reordered = [...sorted]
+    if (reorderTransitionTimeoutRef.current != null) {
+      window.clearTimeout(reorderTransitionTimeoutRef.current)
+    }
+    setSuppressReorderTransition(true)
     const sourceIndex = reordered.findIndex((c) => c.id === sourceId)
     const targetIndex = reordered.findIndex((c) => c.id === targetId)
     const nextIndex = getDropIndex(
@@ -228,6 +253,10 @@ export function CategoriesTab() {
     setPreviewMove(null)
     draggedIdRef.current = null
     dropTargetRef.current = null
+    reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+      setSuppressReorderTransition(false)
+      reorderTransitionTimeoutRef.current = null
+    }, 0)
   }
 
   const handleDragEnd = () => {
@@ -263,7 +292,11 @@ export function CategoriesTab() {
       {sorted.length === 0 ? (
         <p className={styles.emptyState}>{t('categoriesTab.emptyState')}</p>
       ) : (
-        <ul className={styles.list} role="list">
+        <ul
+          className={styles.list}
+          role="list"
+          data-suppress-reorder-transition={suppressReorderTransition ? 'true' : undefined}
+        >
           {sorted.map((category, index) => (
             <li
               key={category.id}

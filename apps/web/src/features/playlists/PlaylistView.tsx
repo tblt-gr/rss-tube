@@ -80,11 +80,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
-  const [justDroppedIndex, setJustDroppedIndex] = useState<number | null>(null)
+  const [draggingVideoId, setDraggingVideoId] = useState<number | null>(null)
+  const [justDroppedVideoId, setJustDroppedVideoId] = useState<number | null>(null)
   const [dropIndicator, setDropIndicator] = useState<{
     index: number
     position: 'before' | 'after'
   } | null>(null)
+  const [suppressReorderTransition, setSuppressReorderTransition] = useState(false)
   const [previewMove, setPreviewMove] = useState<{
     fromIndex: number
     toIndex: number
@@ -93,6 +95,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const keyboardPreviewTimeoutRef = useRef<number | null>(null)
   const dragCleanupTimeoutRef = useRef<number | null>(null)
+  const reorderTransitionTimeoutRef = useRef<number | null>(null)
   const dropTargetRef = useRef<{
     sourceIndex: number
     toIndex: number
@@ -125,6 +128,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       }
       if (dragCleanupTimeoutRef.current != null) {
         window.clearTimeout(dragCleanupTimeoutRef.current)
+      }
+      if (reorderTransitionTimeoutRef.current != null) {
+        window.clearTimeout(reorderTransitionTimeoutRef.current)
       }
       cleanupDragPreviewImage()
     },
@@ -205,6 +211,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const handleReorder = useCallback(
     (fromIndex: number, toIndex: number) => {
       if (!slug) return
+      if (reorderTransitionTimeoutRef.current != null) {
+        window.clearTimeout(reorderTransitionTimeoutRef.current)
+      }
+      setSuppressReorderTransition(true)
       const items = [...filteredVideos]
       const [moved] = items.splice(fromIndex, 1)
       items.splice(toIndex, 0, moved)
@@ -214,6 +224,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         { onError: () => push(t('common.error'), 'error') },
       )
       setPendingFocusVideoId(focusVideoId)
+      reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+        setSuppressReorderTransition(false)
+        reorderTransitionTimeoutRef.current = null
+      }, 0)
     },
     [slug, filteredVideos, reorderVideos, push, t],
   )
@@ -226,6 +240,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     dragCommittedRef.current = true
     dropTargetRef.current = null
     setDraggingIndex(null)
+    setDraggingVideoId(null)
     setDropIndicator(null)
     setPreviewMove(null)
     return true
@@ -499,17 +514,21 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 {t('search.noResults')}
               </div>
             )}
-            <div className={styles.videoList}>
+            <div
+              className={styles.videoList}
+              data-dragging={draggingVideoId != null ? 'true' : undefined}
+              data-suppress-reorder-transition={suppressReorderTransition ? 'true' : undefined}
+            >
               {filteredVideos.map((item, index) => (
                 <div
                   key={item.id}
                   data-reorder-item="true"
-                  data-drag-origin={draggingIndex === index ? 'true' : undefined}
+                  data-drag-origin={draggingVideoId === item.video.id ? 'true' : undefined}
                   className={[
                     styles.videoItem,
                     canDrag ? styles.videoItemDraggable : '',
-                    draggingIndex === index ? styles.videoItemDragging : '',
-                    justDroppedIndex === index ? styles.videoItemDropped : '',
+                    draggingVideoId === item.video.id ? styles.videoItemDragging : '',
+                    justDroppedVideoId === item.video.id ? styles.videoItemDropped : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -582,6 +601,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                           handleReorder(sourceIndex, toIndex)
                           dragCommittedRef.current = true
                           setDraggingIndex(null)
+                          setDraggingVideoId(null)
                           setDropIndicator(null)
                           setPreviewMove(null)
                           dropTargetRef.current = null
@@ -635,6 +655,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                               }
                               dropTargetRef.current = null
                               dragCommittedRef.current = false
+                              setJustDroppedVideoId(null)
                               if (e.dataTransfer) {
                                 e.dataTransfer.effectAllowed = 'move'
                                 e.dataTransfer.setData('text/plain', String(index))
@@ -647,18 +668,20 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                                 )
                               }
                               setDraggingIndex(index)
+                              setDraggingVideoId(item.video.id)
                             }}
                             onDragEnd={(e) => {
                               e.stopPropagation()
                               cleanupDragPreviewImage()
                               commitPendingDrop()
                               dragCleanupTimeoutRef.current = window.setTimeout(() => {
-                                setJustDroppedIndex(index)
+                                setJustDroppedVideoId(item.video.id)
                                 setDraggingIndex(null)
+                                setDraggingVideoId(null)
                                 setDropIndicator(null)
                                 setPreviewMove(null)
                                 dropTargetRef.current = null
-                                setTimeout(() => setJustDroppedIndex(null), 300)
+                                setTimeout(() => setJustDroppedVideoId(null), 300)
                                 dragCleanupTimeoutRef.current = null
                               }, 0)
                             }}

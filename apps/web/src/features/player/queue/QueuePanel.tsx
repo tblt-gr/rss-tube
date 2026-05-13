@@ -43,11 +43,13 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   const menu = useContextMenuState<Video>()
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
-  const [justDroppedIndex, setJustDroppedIndex] = useState<number | null>(null)
+  const [draggingVideoId, setDraggingVideoId] = useState<number | null>(null)
+  const [justDroppedVideoId, setJustDroppedVideoId] = useState<number | null>(null)
   const [dropIndicator, setDropIndicator] = useState<{
     index: number
     position: 'before' | 'after'
   } | null>(null)
+  const [suppressReorderTransition, setSuppressReorderTransition] = useState(false)
   const [previewMove, setPreviewMove] = useState<{
     fromIndex: number
     toIndex: number
@@ -56,6 +58,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const keyboardPreviewTimeoutRef = useRef<number | null>(null)
   const dragCleanupTimeoutRef = useRef<number | null>(null)
+  const reorderTransitionTimeoutRef = useRef<number | null>(null)
   const dropTargetRef = useRef<{
     sourceIndex: number
     toIndex: number
@@ -98,6 +101,9 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
       if (dragCleanupTimeoutRef.current != null) {
         window.clearTimeout(dragCleanupTimeoutRef.current)
       }
+      if (reorderTransitionTimeoutRef.current != null) {
+        window.clearTimeout(reorderTransitionTimeoutRef.current)
+      }
       cleanupDragPreviewImage()
     },
     [],
@@ -130,12 +136,21 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
     if (dragCommittedRef.current) return false
     const pendingDrop = dropTargetRef.current
     if (!pendingDrop) return false
+    if (reorderTransitionTimeoutRef.current != null) {
+      window.clearTimeout(reorderTransitionTimeoutRef.current)
+    }
+    setSuppressReorderTransition(true)
     reorderQueueItem(pendingDrop.sourceIndex, pendingDrop.toIndex)
     dragCommittedRef.current = true
     dropTargetRef.current = null
     setDraggingIndex(null)
+    setDraggingVideoId(null)
     setDropIndicator(null)
     setPreviewMove(null)
+    reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+      setSuppressReorderTransition(false)
+      reorderTransitionTimeoutRef.current = null
+    }, 0)
     return true
   }
 
@@ -160,7 +175,12 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
           </button>
         </div>
 
-        <ul role="list" className={styles.list}>
+        <ul
+          role="list"
+          className={styles.list}
+          data-dragging={draggingVideoId != null ? 'true' : undefined}
+          data-suppress-reorder-transition={suppressReorderTransition ? 'true' : undefined}
+        >
           {queue.map((video, index) => {
             const isActive = index === currentPosition
             const isCurrentVideo = currentVideoId === video.id
@@ -180,8 +200,8 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
               <li
                 key={video.id}
                 data-reorder-item="true"
-                data-drag-origin={draggingIndex === index ? 'true' : undefined}
-                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingIndex === index ? ` ${styles.itemDragging}` : ''}${justDroppedIndex === index ? ` ${styles.itemDropped}` : ''}`}
+                data-drag-origin={draggingVideoId === video.id ? 'true' : undefined}
+                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingVideoId === video.id ? ` ${styles.itemDragging}` : ''}${justDroppedVideoId === video.id ? ` ${styles.itemDropped}` : ''}`}
                 aria-current={isActive ? 'true' : undefined}
                 data-drop-position={
                   dropIndicator?.index === index ? dropIndicator.position : undefined
@@ -233,6 +253,10 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                     window.clearTimeout(dragCleanupTimeoutRef.current)
                     dragCleanupTimeoutRef.current = null
                   }
+                  if (reorderTransitionTimeoutRef.current != null) {
+                    window.clearTimeout(reorderTransitionTimeoutRef.current)
+                  }
+                  setSuppressReorderTransition(true)
                   const toIndex = getDropIndex(
                     sourceIndex,
                     index,
@@ -246,9 +270,14 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                   reorderQueueItem(sourceIndex, toIndex)
                   dragCommittedRef.current = true
                   setDraggingIndex(null)
+                  setDraggingVideoId(null)
                   setDropIndicator(null)
                   setPreviewMove(null)
                   dropTargetRef.current = null
+                  reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+                    setSuppressReorderTransition(false)
+                    reorderTransitionTimeoutRef.current = null
+                  }, 0)
                 }}
                 onClick={(e) => {
                   if (isVideoSurfaceExempt(e.target)) return
@@ -281,24 +310,27 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                       }
                       dropTargetRef.current = null
                       dragCommittedRef.current = false
+                      setJustDroppedVideoId(null)
                       if (e.dataTransfer) {
                         e.dataTransfer.effectAllowed = 'move'
                         e.dataTransfer.setData('text/plain', String(index))
                         setDragPreviewImage(e.currentTarget, e.dataTransfer, e.clientX, e.clientY)
                       }
                       setDraggingIndex(index)
+                      setDraggingVideoId(video.id)
                     }}
                     onDragEnd={(e) => {
                       e.stopPropagation()
                       cleanupDragPreviewImage()
                       commitPendingDrop()
                       dragCleanupTimeoutRef.current = window.setTimeout(() => {
-                        setJustDroppedIndex(index)
+                        setJustDroppedVideoId(video.id)
                         setDraggingIndex(null)
+                        setDraggingVideoId(null)
                         setDropIndicator(null)
                         setPreviewMove(null)
                         dropTargetRef.current = null
-                        setTimeout(() => setJustDroppedIndex(null), 300)
+                        setTimeout(() => setJustDroppedVideoId(null), 300)
                         dragCleanupTimeoutRef.current = null
                       }, 0)
                     }}

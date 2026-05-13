@@ -40,6 +40,10 @@
   scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
+.list[data-suppress-reorder-transition='true'] .item {
+  transition: none;
+}
+
 .item {
   position: relative;
   display: grid;
@@ -144,6 +148,19 @@
 .item:hover .dragHandle,
 .item:focus-within .dragHandle {
   opacity: 1;
+}
+
+.list[data-dragging='true'] .positionNumber,
+.list[data-dragging='true'] .dragHandle {
+  transition: none;
+}
+
+.list[data-dragging='true'] .item:not([data-drag-origin='true']) .positionNumber {
+  opacity: 1;
+}
+
+.list[data-dragging='true'] .item:not([data-drag-origin='true']) .dragHandle {
+  opacity: 0;
 }
 
 .item.itemDropped .positionNumber {
