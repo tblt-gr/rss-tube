@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Category } from '@shared/schemas/category.schema'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'
+import { useChannels } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import { Icon } from '@/components/ui/icon/Icon'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import {
@@ -26,6 +28,7 @@ export function CategoriesTab() {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const { data: categories = [], isLoading } = useCategories()
+  const { data: channels = [] } = useChannels()
   const { mutate: reorder } = useReorderCategories()
   const { mutate: setMute } = useSetCategoryMute()
 
@@ -56,6 +59,15 @@ export function CategoriesTab() {
     () => [...categories].sort((a, b) => a.position - b.position),
     [categories],
   )
+
+  const channelsByCategoryId = useMemo(() => {
+    const grouped = new Map<number, typeof channels>()
+    channels.forEach((channel) => {
+      if (channel.categoryId === null) return
+      grouped.set(channel.categoryId, [...(grouped.get(channel.categoryId) ?? []), channel])
+    })
+    return grouped
+  }, [channels])
 
   const openDialog = (dialog: ActiveDialog, category?: Category) => {
     setSelectedCategory(category ?? null)
@@ -297,83 +309,99 @@ export function CategoriesTab() {
           role="list"
           data-suppress-reorder-transition={suppressReorderTransition ? 'true' : undefined}
         >
-          {sorted.map((category, index) => (
-            <li
-              key={category.id}
-              data-reorder-item="true"
-              data-drag-origin={draggingId === category.id ? 'true' : undefined}
-              data-drop-position={
-                dropIndicator?.index === index ? dropIndicator.position : undefined
-              }
-              data-preview-shift={
-                previewMove
-                  ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ??
-                    undefined)
-                  : undefined
-              }
-              className={[
-                styles.row,
-                category.muted ? styles.mutedRow : '',
-                draggingId === category.id ? styles.dragging : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              onDragOver={(e) => handleDragOver(e, category.id)}
-              onDrop={(e) => handleDrop(e, category.id)}
-            >
-              <button
-                type="button"
-                className={styles.dragHandle}
-                aria-label={t('categoriesTab.dragHandleAriaLabel', { name: category.name })}
-                draggable
-                onDragStart={(e) => handleDragStart(e, category.id)}
-                onDragEnd={handleDragEnd}
+          {sorted.map((category, index) => {
+            const categoryChannels = channelsByCategoryId.get(category.id) ?? []
+            const visibleChannels = categoryChannels.slice(0, 10)
+
+            return (
+              <li
+                key={category.id}
+                data-reorder-item="true"
+                data-drag-origin={draggingId === category.id ? 'true' : undefined}
+                data-drop-position={
+                  dropIndicator?.index === index ? dropIndicator.position : undefined
+                }
+                data-preview-shift={
+                  previewMove
+                    ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ??
+                      undefined)
+                    : undefined
+                }
+                className={[
+                  styles.row,
+                  category.muted ? styles.mutedRow : '',
+                  draggingId === category.id ? styles.dragging : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onDragOver={(e) => handleDragOver(e, category.id)}
+                onDrop={(e) => handleDrop(e, category.id)}
               >
-                <Icon name="drag-handle" aria-hidden />
-              </button>
-              <span className={styles.name}>{category.name}</span>
-              <span className={styles.channelCount}>
-                {t('categoriesTab.channelCount', { count: category.channelCount })}
-              </span>
-              <span className={styles.actions}>
-                <IconButton
-                  icon="chevron-up"
-                  label={t('categoriesTab.moveUpButton', { name: category.name })}
-                  onClick={() => handleMove(category.id, -1)}
-                  disabled={index === 0}
-                />
-                <IconButton
-                  icon="chevron-down"
-                  label={t('categoriesTab.moveDownButton', { name: category.name })}
-                  onClick={() => handleMove(category.id, 1)}
-                  disabled={index === sorted.length - 1}
-                />
-                <IconButton
-                  icon={category.muted ? 'notifications-off' : 'notifications'}
-                  label={
-                    category.muted ? t('categoriesTab.unmuteButton') : t('categoriesTab.muteButton')
-                  }
-                  onClick={() => handleToggleMute(category)}
-                />
-                <IconButton
-                  icon="tune"
-                  label={t('categoriesTab.manageChannelsButton')}
-                  onClick={() => openDialog('manageChannels', category)}
-                />
-                <IconButton
-                  icon="edit"
-                  label={t('categoriesTab.renameButton')}
-                  onClick={() => openDialog('rename', category)}
-                />
-                <IconButton
-                  icon="delete"
-                  label={t('categoriesTab.deleteButton')}
-                  variant="danger"
-                  onClick={() => openDialog('delete', category)}
-                />
-              </span>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  className={styles.dragHandle}
+                  aria-label={t('categoriesTab.dragHandleAriaLabel', { name: category.name })}
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, category.id)}
+                  onDragEnd={handleDragEnd}
+                >
+                  <Icon name="drag-handle" aria-hidden />
+                </button>
+                <span className={styles.name}>{category.name}</span>
+                <span className={styles.channelAvatars}>
+                  {visibleChannels.map((channel) => (
+                    <ChannelAvatar
+                      key={channel.id}
+                      name={channel.name}
+                      avatarUrl={channel.avatarUrl}
+                      alt={channel.name}
+                      className={styles.channelAvatar}
+                    />
+                  ))}
+                  <span className={styles.channelCountAvatar}>{category.channelCount}</span>
+                </span>
+                <span className={styles.actions}>
+                  <IconButton
+                    icon="chevron-up"
+                    label={t('categoriesTab.moveUpButton', { name: category.name })}
+                    onClick={() => handleMove(category.id, -1)}
+                    disabled={index === 0}
+                  />
+                  <IconButton
+                    icon="chevron-down"
+                    label={t('categoriesTab.moveDownButton', { name: category.name })}
+                    onClick={() => handleMove(category.id, 1)}
+                    disabled={index === sorted.length - 1}
+                  />
+                  <IconButton
+                    icon={category.muted ? 'notifications-off' : 'notifications'}
+                    label={
+                      category.muted
+                        ? t('categoriesTab.unmuteButton')
+                        : t('categoriesTab.muteButton')
+                    }
+                    onClick={() => handleToggleMute(category)}
+                  />
+                  <IconButton
+                    icon="tune"
+                    label={t('categoriesTab.manageChannelsButton')}
+                    onClick={() => openDialog('manageChannels', category)}
+                  />
+                  <IconButton
+                    icon="edit"
+                    label={t('categoriesTab.renameButton')}
+                    onClick={() => openDialog('rename', category)}
+                  />
+                  <IconButton
+                    icon="delete"
+                    label={t('categoriesTab.deleteButton')}
+                    variant="danger"
+                    onClick={() => openDialog('delete', category)}
+                  />
+                </span>
+              </li>
+            )
+          })}
         </ul>
       )}
 

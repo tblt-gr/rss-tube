@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CategoriesTab } from './CategoriesTab'
 
@@ -8,10 +8,23 @@ const mockReorder = vi.fn()
 const mockSetMute = vi.fn()
 
 const mockCategories = [
-  { id: 1, name: 'Alpha', position: 0, channelCount: 3, muted: false },
+  { id: 1, name: 'Alpha', position: 0, channelCount: 11, muted: false },
   { id: 2, name: 'Beta', position: 1, channelCount: 2, muted: false },
   { id: 3, name: 'Gamma', position: 2, channelCount: 1, muted: false },
 ]
+
+const mockChannels = Array.from({ length: 12 }, (_, index) => ({
+  id: index + 1,
+  name: `Channel ${index + 1}`,
+  avatarUrl: `https://example.com/channel-${index + 1}.jpg`,
+  categoryId: index < 11 ? 1 : 2,
+  muted: false,
+  filterShorts: false,
+  filterLive: false,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  youtubeChannelId: `UC${index + 1}`,
+}))
 
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
@@ -22,6 +35,10 @@ vi.mock('@/api/categories', () => ({
   useCategories: () => ({ data: mockCategories, isLoading: false }),
   useReorderCategories: () => ({ mutate: mockReorder }),
   useSetCategoryMute: () => ({ mutate: mockSetMute }),
+}))
+
+vi.mock('@/api/channels', () => ({
+  useChannels: () => ({ data: mockChannels }),
 }))
 
 vi.mock('./dialogs/CreateCategoryDialog', () => ({
@@ -75,6 +92,23 @@ describe('CategoriesTab', () => {
 
     expect(rows[0]).toHaveAttribute('data-preview-shift', 'down')
     expect(rows[1]).toHaveAttribute('data-preview-shift', 'down')
+  })
+
+  it('shows the first ten category channel avatars followed by the total channel count', () => {
+    renderTab()
+    const rows = screen.getAllByRole('listitem')
+    const alphaRow = within(rows[0])
+
+    for (let index = 1; index <= 10; index += 1) {
+      expect(alphaRow.getByRole('img', { name: `Channel ${index}` })).toHaveAttribute(
+        'src',
+        `https://example.com/channel-${index}.jpg`,
+      )
+    }
+
+    expect(alphaRow.queryByRole('img', { name: 'Channel 11' })).not.toBeInTheDocument()
+    expect(alphaRow.getByText('11')).toBeInTheDocument()
+    expect(alphaRow.queryByText('categoriesTab.channelCount')).not.toBeInTheDocument()
   })
 
   it('uses the full row as drag preview image', () => {
