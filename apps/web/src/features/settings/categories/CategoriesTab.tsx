@@ -46,7 +46,6 @@ export function CategoriesTab() {
   const dragCleanupTimeoutRef = useRef<number | null>(null)
   const dropTargetRef = useRef<{
     sourceId: number
-    targetIndex: number
     toIndex: number
   } | null>(null)
   const dragCommittedRef = useRef(false)
@@ -128,7 +127,7 @@ export function CategoriesTab() {
     setDraggingId(id)
     e.dataTransfer.effectAllowed = 'move'
     e.dataTransfer.setData('text/plain', String(id))
-    setDragPreviewImage(e.currentTarget, e.dataTransfer, e.clientX, e.clientY)
+    setDragPreviewImage(e.currentTarget as HTMLElement, e.dataTransfer, e.clientX, e.clientY)
   }
 
   const handleDragOver = (e: React.DragEvent, id: number) => {
@@ -161,7 +160,6 @@ export function CategoriesTab() {
     })
     dropTargetRef.current = {
       sourceId,
-      targetIndex,
       toIndex: nextIndex,
     }
   }
@@ -210,19 +208,12 @@ export function CategoriesTab() {
 
     const reordered = [...sorted]
     const sourceIndex = reordered.findIndex((c) => c.id === sourceId)
-    const targetIndex = pendingDrop?.targetIndex ?? reordered.findIndex((c) => c.id === targetId)
-    const nextIndex =
-      pendingDrop?.toIndex ??
-      getDropIndex(
-        sourceIndex,
-        targetIndex,
-        shouldDropAfter(
-          sourceIndex,
-          targetIndex,
-          e.currentTarget.getBoundingClientRect(),
-          e.clientY,
-        ),
-      )
+    const targetIndex = reordered.findIndex((c) => c.id === targetId)
+    const nextIndex = getDropIndex(
+      sourceIndex,
+      targetIndex,
+      shouldDropAfter(sourceIndex, targetIndex, e.currentTarget.getBoundingClientRect(), e.clientY),
+    )
     const [moved] = reordered.splice(sourceIndex, 1)
     reordered.splice(nextIndex, 0, moved)
 

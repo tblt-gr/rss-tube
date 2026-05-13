@@ -58,7 +58,6 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   const dragCleanupTimeoutRef = useRef<number | null>(null)
   const dropTargetRef = useRef<{
     sourceIndex: number
-    targetIndex: number
     toIndex: number
   } | null>(null)
   const dragCommittedRef = useRef(false)
@@ -212,7 +211,6 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                   const nextIndex = getDropIndex(draggingIndex, index, placeAfter)
                   dropTargetRef.current = {
                     sourceIndex: draggingIndex,
-                    targetIndex: index,
                     toIndex: nextIndex,
                   }
                   setDropIndicator({ index, position: placeAfter ? 'after' : 'before' })
@@ -235,18 +233,16 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                     window.clearTimeout(dragCleanupTimeoutRef.current)
                     dragCleanupTimeoutRef.current = null
                   }
-                  const toIndex =
-                    pendingDrop?.toIndex ??
-                    getDropIndex(
+                  const toIndex = getDropIndex(
+                    sourceIndex,
+                    index,
+                    shouldDropAfter(
                       sourceIndex,
                       index,
-                      shouldDropAfter(
-                        sourceIndex,
-                        index,
-                        e.currentTarget.getBoundingClientRect(),
-                        e.clientY,
-                      ),
-                    )
+                      e.currentTarget.getBoundingClientRect(),
+                      e.clientY,
+                    ),
+                  )
                   reorderQueueItem(sourceIndex, toIndex)
                   dragCommittedRef.current = true
                   setDraggingIndex(null)
