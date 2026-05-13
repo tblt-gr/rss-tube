@@ -13,6 +13,7 @@ import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueueP
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import {
+  cleanupDragPreviewImage,
   getDragSourceNumber,
   getDropIndex,
   getPreviewShift,
@@ -98,6 +99,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
       if (dragCleanupTimeoutRef.current != null) {
         window.clearTimeout(dragCleanupTimeoutRef.current)
       }
+      cleanupDragPreviewImage()
     },
     [],
   )
@@ -179,6 +181,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
               <li
                 key={video.id}
                 data-reorder-item="true"
+                data-drag-origin={draggingIndex === index ? 'true' : undefined}
                 className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingIndex === index ? ` ${styles.itemDragging}` : ''}${justDroppedIndex === index ? ` ${styles.itemDropped}` : ''}`}
                 aria-current={isActive ? 'true' : undefined}
                 data-drop-position={
@@ -285,6 +288,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                     }}
                     onDragEnd={(e) => {
                       e.stopPropagation()
+                      cleanupDragPreviewImage()
                       commitPendingDrop()
                       dragCleanupTimeoutRef.current = window.setTimeout(() => {
                         setJustDroppedIndex(index)

@@ -29,6 +29,7 @@ import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import {
+  cleanupDragPreviewImage,
   getDragSourceNumber,
   getDropIndex,
   getPreviewShift,
@@ -126,6 +127,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       if (dragCleanupTimeoutRef.current != null) {
         window.clearTimeout(dragCleanupTimeoutRef.current)
       }
+      cleanupDragPreviewImage()
     },
     [],
   )
@@ -503,6 +505,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 <div
                   key={item.id}
                   data-reorder-item="true"
+                  data-drag-origin={draggingIndex === index ? 'true' : undefined}
                   className={[
                     styles.videoItem,
                     canDrag ? styles.videoItemDraggable : '',
@@ -643,6 +646,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                             }}
                             onDragEnd={(e) => {
                               e.stopPropagation()
+                              cleanupDragPreviewImage()
                               commitPendingDrop()
                               dragCleanupTimeoutRef.current = window.setTimeout(() => {
                                 setJustDroppedIndex(index)

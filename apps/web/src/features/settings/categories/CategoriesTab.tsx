@@ -6,6 +6,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { Icon } from '@/components/ui/icon/Icon'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import {
+  cleanupDragPreviewImage,
   getDragSourceNumber,
   getDropIndex,
   getPreviewShift,
@@ -73,6 +74,7 @@ export function CategoriesTab() {
       if (dragCleanupTimeoutRef.current != null) {
         window.clearTimeout(dragCleanupTimeoutRef.current)
       }
+      cleanupDragPreviewImage()
     },
     [],
   )
@@ -232,6 +234,7 @@ export function CategoriesTab() {
   }
 
   const handleDragEnd = () => {
+    cleanupDragPreviewImage()
     commitPendingDrop()
     dragCleanupTimeoutRef.current = window.setTimeout(() => {
       setDraggingId(null)
@@ -268,6 +271,7 @@ export function CategoriesTab() {
             <li
               key={category.id}
               data-reorder-item="true"
+              data-drag-origin={draggingId === category.id ? 'true' : undefined}
               data-drop-position={
                 dropIndicator?.index === index ? dropIndicator.position : undefined
               }

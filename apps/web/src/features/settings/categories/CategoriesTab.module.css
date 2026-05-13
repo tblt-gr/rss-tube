@@ -67,8 +67,14 @@
   padding: 0;
 }
 
-.dragging {
-  opacity: 0.4;
+.dragging,
+.row[data-drag-origin='true'] {
+  background: transparent;
+}
+
+.dragging > *,
+.row[data-drag-origin='true'] > * {
+  opacity: 0;
 }
 
 .row[data-preview-shift='up'] {

@@ -65,8 +65,14 @@
   background: var(--hover-color);
 }
 
-.itemDragging {
-  opacity: 0.45;
+.itemDragging,
+.item[data-drag-origin='true'] {
+  background: transparent;
+}
+
+.itemDragging > *,
+.item[data-drag-origin='true'] > * {
+  opacity: 0;
 }
 
 .item[data-preview-shift='up'] {

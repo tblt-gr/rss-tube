@@ -387,7 +387,10 @@ describe('QueuePanel', () => {
 
     expect(dataTransfer.effectAllowed).toBe('move')
     expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', '0')
-    expect(dataTransfer.setDragImage).toHaveBeenCalledWith(screen.getAllByRole('listitem')[0], 0, 0)
+    const preview = dataTransfer.setDragImage.mock.calls[0]?.[0] as HTMLElement
+
+    expect(preview).not.toBe(screen.getAllByRole('listitem')[0])
+    expect(dataTransfer.setDragImage).toHaveBeenCalledWith(preview, 0, 0)
   })
 
   it('reorders queue items from the keyboard drag handle', async () => {

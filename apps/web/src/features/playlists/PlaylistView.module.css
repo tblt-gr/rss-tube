@@ -154,8 +154,14 @@
 .videoItemDraggable {
 }
 
-.videoItemDragging {
-  opacity: 0.45;
+.videoItemDragging,
+.videoItem[data-drag-origin='true'] {
+  background: transparent;
+}
+
+.videoItemDragging > *,
+.videoItem[data-drag-origin='true'] > * {
+  opacity: 0;
 }
 
 .videoItem[data-preview-shift='up'] {

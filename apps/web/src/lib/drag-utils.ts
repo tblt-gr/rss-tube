@@ -1,4 +1,5 @@
 export const REORDER_PREVIEW_DELAY_MS = 120
+let dragPreviewElement: HTMLElement | null = null
 
 export function getDropIndex(fromIndex: number, targetIndex: number, placeAfter: boolean) {
   if (fromIndex < targetIndex) return placeAfter ? targetIndex : targetIndex - 1
@@ -41,8 +42,25 @@ export function setDragPreviewImage(
   if (!dataTransfer) return
   const item = handle.closest<HTMLElement>('[data-reorder-item="true"]')
   if (!item) return
+  cleanupDragPreviewImage()
   const rect = item.getBoundingClientRect()
   const offsetX = rect.width > 0 ? clientX - rect.left : 0
   const offsetY = rect.height > 0 ? clientY - rect.top : 0
-  dataTransfer.setDragImage(item, offsetX, offsetY)
+  const preview = item.cloneNode(true) as HTMLElement
+  preview.setAttribute('aria-hidden', 'true')
+  preview.style.position = 'fixed'
+  preview.style.top = '-10000px'
+  preview.style.left = '-10000px'
+  preview.style.width = `${rect.width}px`
+  preview.style.height = `${rect.height}px`
+  preview.style.pointerEvents = 'none'
+  preview.style.margin = '0'
+  document.body.append(preview)
+  dragPreviewElement = preview
+  dataTransfer.setDragImage(preview, offsetX, offsetY)
+}
+
+export function cleanupDragPreviewImage() {
+  dragPreviewElement?.remove()
+  dragPreviewElement = null
 }

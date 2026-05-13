@@ -89,7 +89,10 @@ describe('CategoriesTab', () => {
 
     fireEvent.dragStart(handle, { dataTransfer })
 
-    expect(dataTransfer.setDragImage).toHaveBeenCalledWith(rows[0], 0, 0)
+    const preview = dataTransfer.setDragImage.mock.calls[0]?.[0] as HTMLElement
+
+    expect(preview).not.toBe(rows[0])
+    expect(dataTransfer.setDragImage).toHaveBeenCalledWith(preview, 0, 0)
   })
 
   it('delays category reorder briefly to show keyboard preview', () => {
