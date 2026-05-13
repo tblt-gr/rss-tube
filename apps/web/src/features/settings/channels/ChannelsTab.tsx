@@ -5,6 +5,8 @@ import { useChannels, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { useChannelNavigate } from '@/hooks/use-channel-navigate'
 import { EditChannelDialog } from './dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
@@ -16,6 +18,7 @@ export function ChannelsTab() {
   const push = useToastStore((s) => s.push)
   const { data: channels = [], isLoading } = useChannels()
   const { mutate: updateChannel } = useUpdateChannel()
+  const navigateToChannel = useChannelNavigate()
   const [addingChannel, setAddingChannel] = useState(false)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
@@ -68,7 +71,13 @@ export function ChannelsTab() {
                 avatarUrl={channel.avatarUrl}
                 className={styles.avatar}
               />
-              <span className={styles.name}>{channel.name}</span>
+              <ChannelNameLink
+                channelName={channel.name}
+                channelYoutubeId={channel.youtubeChannelId}
+                channelYoutubeUrl={null}
+                onNavigate={navigateToChannel}
+                className={styles.name}
+              />
               <span className={styles.actions}>
                 <IconButton
                   icon={channel.muted ? 'notifications-off' : 'notifications'}

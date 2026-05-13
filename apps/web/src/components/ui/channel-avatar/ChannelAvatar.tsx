@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './ChannelAvatar.module.css'
 
 interface Props {
@@ -10,12 +10,14 @@ interface Props {
 
 export function ChannelAvatar({ name, avatarUrl, className, alt }: Props) {
   const [imgFailed, setImgFailed] = useState(false)
-  useEffect(() => { setImgFailed(false) }, [avatarUrl])
+  useEffect(() => {
+    setImgFailed(false)
+  }, [avatarUrl])
   const initial = name.charAt(0).toUpperCase()
   const showImg = !imgFailed && !!avatarUrl?.startsWith('https://')
 
   return (
-    <div className={className} aria-hidden="true">
+    <div className={className} aria-hidden={alt === undefined ? 'true' : undefined}>
       {showImg ? (
         <img
           src={avatarUrl!}

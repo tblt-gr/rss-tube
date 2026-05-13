@@ -42,10 +42,10 @@
 
 .row {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
+  grid-template-columns: 44px 1fr auto;
   align-items: center;
   gap: var(--spacing-md);
-  height: 40px;
+  height: 56px;
   border-radius: var(--border-radius-md);
   transition: background var(--transition-hover);
   padding: 0 0 0 var(--spacing-sm);
@@ -56,8 +56,8 @@
 }
 
 .avatar {
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--border-radius-round);
   overflow: hidden;
   flex-shrink: 0;
@@ -66,12 +66,20 @@
   justify-content: center;
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-xl);
   font-weight: 500;
 }
 
 .name {
-  font-size: var(--font-size-base);
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+  font-family: inherit;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -80,6 +88,13 @@
   gap: var(--spacing-sm);
 }
 
+button.name {
+  cursor: pointer;
+}
+
+button.name:hover {
+  color: var(--text-secondary);
+}
 
 .actions {
   display: flex;
