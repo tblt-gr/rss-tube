@@ -21,6 +21,12 @@ describe('PlaylistViewSkeleton', () => {
     expect(items).toHaveLength(6)
   })
 
+  it('renders a sort button skeleton', () => {
+    const { container } = render(<PlaylistViewSkeleton />)
+    const sortButton = container.querySelector('[data-testid="playlist-skeleton-sort-button"]')
+    expect(sortButton).not.toBeNull()
+  })
+
   it('renders the specified number of video list item skeletons', () => {
     const { container } = render(<PlaylistViewSkeleton videoCount={3} />)
     const items = container.querySelectorAll('[data-testid="playlist-skeleton-video-item"]')

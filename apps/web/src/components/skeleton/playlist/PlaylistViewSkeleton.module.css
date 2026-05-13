@@ -26,6 +26,11 @@
   min-width: 0;
 }
 
+.sortBar {
+  display: flex;
+  margin-bottom: var(--spacing-sm);
+}
+
 .videoItem {
   display: grid;
   grid-template-columns: 36px 200px auto;
