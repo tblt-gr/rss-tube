@@ -183,7 +183,6 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--bg-tertiary);
   pointer-events: none;
 }
 

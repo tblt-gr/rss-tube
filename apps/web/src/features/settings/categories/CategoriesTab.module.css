@@ -92,7 +92,6 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--accent-blue);
   pointer-events: none;
 }
 
