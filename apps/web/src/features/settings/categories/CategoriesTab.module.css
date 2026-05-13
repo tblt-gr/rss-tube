@@ -1,6 +1,8 @@
 .container {
   background: var(--bg-primary);
   padding-top: var(--spacing-lg);
+
+  --_avatar-size: 38px;
 }
 
 .header {
@@ -128,8 +130,8 @@
 }
 
 .channelAvatar {
-  width: 28px;
-  height: 28px;
+  width: var(--_avatar-size);
+  height: var(--_avatar-size);
   margin-left: -6px;
   border: 2px solid var(--bg-primary);
   border-radius: var(--border-radius-round);
@@ -149,8 +151,8 @@
 }
 
 .channelCountAvatar {
-  width: 28px;
-  height: 28px;
+  width: var(--_avatar-size);
+  height: var(--_avatar-size);
   margin-left: -6px;
   border: 2px solid var(--bg-primary);
   border-radius: var(--border-radius-round);
