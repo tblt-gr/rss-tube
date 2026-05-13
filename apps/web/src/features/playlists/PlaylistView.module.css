@@ -38,16 +38,46 @@
 }
 
 .thumbnailButton {
+  position: relative;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
   display: block;
   width: 100%;
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
 }
 
-.thumbnailButton:hover .thumbnail {
-  opacity: 0.8;
+.thumbnailButton:focus-visible {
+  outline-offset: 3px;
+}
+
+.thumbnailOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  border-radius: var(--border-radius-lg);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.thumbnailOverlay svg {
+  width: 24px;
+  height: 24px;
+}
+
+.thumbnailButton:hover .thumbnailOverlay,
+.thumbnailButton:focus-visible .thumbnailOverlay {
+  opacity: 1;
 }
 
 .playlistTitle {

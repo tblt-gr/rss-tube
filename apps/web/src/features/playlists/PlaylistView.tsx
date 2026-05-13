@@ -420,7 +420,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           <div className={styles.sidePanel}>
             {firstThumbnail ? (
               <button
+                type="button"
                 className={styles.thumbnailButton}
+                aria-label={t('playlistView.playAllAriaLabel')}
                 onClick={() => {
                   if (sortedVideos.length === 0) return
                   const videos = sortedVideos.map((item) => item.video)
@@ -433,6 +435,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   src={firstThumbnail}
                   alt={t('playlistView.thumbnailAlt', { name: displayName })}
                 />
+                <span className={styles.thumbnailOverlay} aria-hidden="true">
+                  <Icon name="play" aria-hidden />
+                  <span>{t('playlistView.playAllText')}</span>
+                </span>
               </button>
             ) : (
               <div className={styles.thumbnail} />
