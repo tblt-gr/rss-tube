@@ -5,19 +5,19 @@
 }
 
 .container {
-  margin-left: 8%;
-  margin-right: 8%;
+  margin-left: var(--container-margin);
+  margin-right: var(--container-margin);
 }
 
 .containerWithMenu {
-  margin-left: calc(8% + var(--sidebar-width));
-  margin-right: 8%;
+  margin-left: calc(var(--container-margin) + var(--sidebar-width));
+  margin-right: var(--container-margin);
 }
 
 @media (max-width: 900px) {
   .containerWithMenu,
   .container {
-    margin-left: 8%;
-    margin-right: 8%;
+    margin-left: var(--container-margin);
+    margin-right: var(--container-margin);
   }
 }

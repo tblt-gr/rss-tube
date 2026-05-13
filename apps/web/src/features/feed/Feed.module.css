@@ -1,15 +1,15 @@
 .container {
   position: relative;
-  margin-left: 8%;
-  margin-right: 8%;
+  margin-left: var(--container-margin);
+  margin-right: var(--container-margin);
   padding-top: calc(var(--header-height) + var(--spacing-xl));
   padding-bottom: var(--spacing-xl);
 }
 
 .containerWithMenu {
   position: relative;
-  margin-left: calc(8% + var(--sidebar-width));
-  margin-right: 8%;
+  margin-left: calc(var(--container-margin) + var(--sidebar-width));
+  margin-right: var(--container-margin);
   padding-top: calc(var(--header-height) + var(--spacing-xl));
   padding-bottom: var(--spacing-xl);
 }
@@ -60,7 +60,7 @@
 
 @media (max-width: 900px) {
   .containerWithMenu {
-    margin-left: 8%;
+    margin-left: var(--container-margin);
   }
 }
 

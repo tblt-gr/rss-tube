@@ -20,6 +20,7 @@
   /* Layout dimensions */
   --header-height: 56px;
   --sidebar-width: 240px;
+  --container-margin: 30px;
   --icons-size: 24px;
   --icons-size-sm: 18px;
   --icons-size-lg: 100px;
