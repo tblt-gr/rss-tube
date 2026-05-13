@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { usePageTitle } from '@/hooks/use-page-title'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
@@ -46,6 +47,7 @@ function AppLayout() {
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
   const location = useLocation()
+  usePageTitle()
 
   useEffect(() => {
     if (playerState === PLAYER_STATE.FULLSCREEN) {

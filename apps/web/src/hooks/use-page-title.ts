@@ -1,0 +1,35 @@
+import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLocation, useMatch } from 'react-router-dom'
+import { useChannelByYoutubeId } from '@/api/channels'
+import { usePlaylist } from '@/api/playlists'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+
+const APP_TITLE = 'RssTube'
+
+export function usePageTitle() {
+  const { t } = useTranslation()
+  const location = useLocation()
+  const channelMatch = useMatch('/channel/:id')
+  const playlistMatch = useMatch('/playlists/:slug')
+  const channelYoutubeId = channelMatch?.params.id ?? null
+  const playlistSlug = playlistMatch?.params.slug ?? null
+  const { data: channel } = useChannelByYoutubeId(channelYoutubeId)
+  const { data: playlist } = usePlaylist(playlistSlug)
+
+  const title = useMemo(() => {
+    if (channelMatch) return channel?.name ?? t('pageTitle.channel')
+    if (playlistMatch) {
+      return playlist ? getPlaylistDisplayName(playlist, t) : t('pageTitle.playlist')
+    }
+    if (location.pathname === '/') return t('pageTitle.home')
+    if (location.pathname === '/subscriptions') return t('pageTitle.feed')
+    if (location.pathname.startsWith('/settings')) return t('pageTitle.settings')
+    if (location.pathname === '/markers') return t('pageTitle.markers')
+    return APP_TITLE
+  }, [channelMatch, channel?.name, location.pathname, playlist, playlistMatch, t])
+
+  useEffect(() => {
+    document.title = `${title} - ${APP_TITLE}`
+  }, [title])
+}

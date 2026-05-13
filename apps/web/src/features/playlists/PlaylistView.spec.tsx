@@ -661,7 +661,9 @@ describe('PlaylistView — Playback', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const playAllButton = screen.getByRole('button', { name: 'playlistView.playAllAriaLabel' })
+    const [, playAllButton] = screen.getAllByRole('button', {
+      name: 'playlistView.playAllAriaLabel',
+    })
     await user.click(playAllButton)
 
     const sortedVideos = [...mockPlaylist.videos]

@@ -32,6 +32,14 @@
     "channelsLoadError": "Unable to load subscriptions.",
     "playlistsLoadError": "Unable to load playlists."
   },
+  "pageTitle": {
+    "home": "Home",
+    "feed": "Feed",
+    "channel": "Channel",
+    "playlist": "Playlist",
+    "settings": "Settings",
+    "markers": "Markers"
+  },
   "feed": {
     "loadError": "Unable to load feed.",
     "chipAll": "All",
