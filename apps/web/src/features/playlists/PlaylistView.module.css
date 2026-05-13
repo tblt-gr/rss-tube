@@ -148,18 +148,22 @@
   position: relative;
   padding: var(--spacing-sm) 0;
   border-radius: var(--border-radius-lg);
+  transition: transform 0.15s ease;
 }
 
 .videoItemDraggable {
-  cursor: grab;
-}
-
-.videoItemDraggable:active {
-  cursor: grabbing;
 }
 
 .videoItemDragging {
   opacity: 0.45;
+}
+
+.videoItem[data-preview-shift='up'] {
+  transform: translateY(calc(-1 * (113px + 16px)));
+}
+
+.videoItem[data-preview-shift='down'] {
+  transform: translateY(calc(113px + 16px));
 }
 
 .videoItem[data-drop-position='before']::before,

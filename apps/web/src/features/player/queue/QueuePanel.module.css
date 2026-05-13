@@ -48,12 +48,9 @@
   padding: 8px 0;
   align-items: center;
   overflow: hidden;
-  cursor: grab;
-  transition: background var(--transition-hover);
-}
-
-.item:active {
-  cursor: grabbing;
+  transition:
+    background var(--transition-hover),
+    transform 0.15s ease;
 }
 
 .item:hover {
@@ -70,6 +67,14 @@
 
 .itemDragging {
   opacity: 0.45;
+}
+
+.item[data-preview-shift='up'] {
+  transform: translateY(calc(-1 * (56px + 16px)));
+}
+
+.item[data-preview-shift='down'] {
+  transform: translateY(calc(56px + 16px));
 }
 
 .item[data-drop-position='before']::before,

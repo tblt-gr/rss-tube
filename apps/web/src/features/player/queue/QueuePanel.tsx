@@ -12,7 +12,14 @@ import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-
 import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueuePlaylistSelectorDialog'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
-import { getDropIndex, shouldDropAfter } from '@/lib/drag-utils.js'
+import {
+  getDragSourceNumber,
+  getDropIndex,
+  getPreviewShift,
+  REORDER_PREVIEW_DELAY_MS,
+  setDragPreviewImage,
+  shouldDropAfter,
+} from '@/lib/drag-utils.js'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
@@ -40,8 +47,20 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
     index: number
     position: 'before' | 'after'
   } | null>(null)
+  const [previewMove, setPreviewMove] = useState<{
+    fromIndex: number
+    toIndex: number
+  } | null>(null)
   const [pendingFocusVideoId, setPendingFocusVideoId] = useState<number | null>(null)
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
+  const keyboardPreviewTimeoutRef = useRef<number | null>(null)
+  const dragCleanupTimeoutRef = useRef<number | null>(null)
+  const dropTargetRef = useRef<{
+    sourceIndex: number
+    targetIndex: number
+    toIndex: number
+  } | null>(null)
+  const dragCommittedRef = useRef(false)
 
   const {
     queue,
@@ -71,6 +90,18 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
     setPendingFocusVideoId(null)
   }, [pendingFocusVideoId, queue])
 
+  useEffect(
+    () => () => {
+      if (keyboardPreviewTimeoutRef.current != null) {
+        window.clearTimeout(keyboardPreviewTimeoutRef.current)
+      }
+      if (dragCleanupTimeoutRef.current != null) {
+        window.clearTimeout(dragCleanupTimeoutRef.current)
+      }
+    },
+    [],
+  )
+
   const menuItems = useMemo<ContextMenuEntry[]>(() => {
     const video = menu.data
 
@@ -93,6 +124,19 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
       },
     ]
   }, [menu.data, onWatchLater, onSaveToPlaylist, removeFromQueue, push, t])
+
+  const commitPendingDrop = () => {
+    if (dragCommittedRef.current) return false
+    const pendingDrop = dropTargetRef.current
+    if (!pendingDrop) return false
+    reorderQueueItem(pendingDrop.sourceIndex, pendingDrop.toIndex)
+    dragCommittedRef.current = true
+    dropTargetRef.current = null
+    setDraggingIndex(null)
+    setDropIndicator(null)
+    setPreviewMove(null)
+    return true
+  }
 
   const activeMenuVideoId = menu.data?.id ?? null
 
@@ -120,31 +164,32 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
             const isActive = index === currentPosition
             const isCurrentVideo = currentVideoId === video.id
             const moveQueueItem = (targetIndex: number) => {
-              reorderQueueItem(index, targetIndex)
-              setPendingFocusVideoId(video.id)
+              if (keyboardPreviewTimeoutRef.current != null) {
+                window.clearTimeout(keyboardPreviewTimeoutRef.current)
+              }
+              setPreviewMove({ fromIndex: index, toIndex: targetIndex })
+              keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
+                reorderQueueItem(index, targetIndex)
+                setPendingFocusVideoId(video.id)
+                setPreviewMove(null)
+                keyboardPreviewTimeoutRef.current = null
+              }, REORDER_PREVIEW_DELAY_MS)
             }
             return (
               <li
                 key={video.id}
+                data-reorder-item="true"
                 className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingIndex === index ? ` ${styles.itemDragging}` : ''}${justDroppedIndex === index ? ` ${styles.itemDropped}` : ''}`}
                 aria-current={isActive ? 'true' : undefined}
                 data-drop-position={
                   dropIndicator?.index === index ? dropIndicator.position : undefined
                 }
-                draggable
-                onDragStart={(e) => {
-                  if (e.dataTransfer) {
-                    e.dataTransfer.effectAllowed = 'move'
-                    e.dataTransfer.setData('text/plain', String(index))
-                  }
-                  setDraggingIndex(index)
-                }}
-                onDragEnd={() => {
-                  setJustDroppedIndex(index)
-                  setDraggingIndex(null)
-                  setDropIndicator(null)
-                  setTimeout(() => setJustDroppedIndex(null), 300)
-                }}
+                data-preview-shift={
+                  previewMove
+                    ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ??
+                      undefined)
+                    : undefined
+                }
                 onDragOver={(e) => {
                   e.preventDefault()
                   if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
@@ -155,23 +200,50 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                     e.currentTarget.getBoundingClientRect(),
                     e.clientY,
                   )
+                  const nextIndex = getDropIndex(draggingIndex, index, placeAfter)
+                  dropTargetRef.current = {
+                    sourceIndex: draggingIndex,
+                    targetIndex: index,
+                    toIndex: nextIndex,
+                  }
                   setDropIndicator({ index, position: placeAfter ? 'after' : 'before' })
-                }}
-                onDragLeave={() => {
-                  setDropIndicator((current) => (current?.index === index ? null : current))
+                  setPreviewMove({ fromIndex: draggingIndex, toIndex: nextIndex })
                 }}
                 onDrop={(e) => {
                   e.preventDefault()
-                  if (draggingIndex == null) return
-                  const placeAfter = shouldDropAfter(
-                    draggingIndex,
-                    index,
-                    e.currentTarget.getBoundingClientRect(),
-                    e.clientY,
-                  )
-                  reorderQueueItem(draggingIndex, getDropIndex(draggingIndex, index, placeAfter))
+                  const sourceIndex = getDragSourceNumber(e.dataTransfer, draggingIndex)
+                  if (sourceIndex == null) return
+                  const pendingDrop =
+                    dropTargetRef.current?.sourceIndex === sourceIndex
+                      ? dropTargetRef.current
+                      : null
+                  if (pendingDrop) {
+                    commitPendingDrop()
+                    return
+                  }
+                  if (!pendingDrop && sourceIndex === index) return
+                  if (dragCleanupTimeoutRef.current != null) {
+                    window.clearTimeout(dragCleanupTimeoutRef.current)
+                    dragCleanupTimeoutRef.current = null
+                  }
+                  const toIndex =
+                    pendingDrop?.toIndex ??
+                    getDropIndex(
+                      sourceIndex,
+                      index,
+                      shouldDropAfter(
+                        sourceIndex,
+                        index,
+                        e.currentTarget.getBoundingClientRect(),
+                        e.clientY,
+                      ),
+                    )
+                  reorderQueueItem(sourceIndex, toIndex)
+                  dragCommittedRef.current = true
                   setDraggingIndex(null)
                   setDropIndicator(null)
+                  setPreviewMove(null)
+                  dropTargetRef.current = null
                 }}
                 onClick={(e) => {
                   if (isVideoSurfaceExempt(e.target)) return
@@ -194,6 +266,36 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                       total: queue.length,
                     })}
                     title={t('player.reorderQueueItemHint')}
+                    draggable
+                    onClick={(e) => e.stopPropagation()}
+                    onDragStart={(e) => {
+                      e.stopPropagation()
+                      if (dragCleanupTimeoutRef.current != null) {
+                        window.clearTimeout(dragCleanupTimeoutRef.current)
+                        dragCleanupTimeoutRef.current = null
+                      }
+                      dropTargetRef.current = null
+                      dragCommittedRef.current = false
+                      if (e.dataTransfer) {
+                        e.dataTransfer.effectAllowed = 'move'
+                        e.dataTransfer.setData('text/plain', String(index))
+                        setDragPreviewImage(e.currentTarget, e.dataTransfer, e.clientX, e.clientY)
+                      }
+                      setDraggingIndex(index)
+                    }}
+                    onDragEnd={(e) => {
+                      e.stopPropagation()
+                      commitPendingDrop()
+                      dragCleanupTimeoutRef.current = window.setTimeout(() => {
+                        setJustDroppedIndex(index)
+                        setDraggingIndex(null)
+                        setDropIndicator(null)
+                        setPreviewMove(null)
+                        dropTargetRef.current = null
+                        setTimeout(() => setJustDroppedIndex(null), 300)
+                        dragCleanupTimeoutRef.current = null
+                      }, 0)
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'ArrowUp' && index > 0) {
                         e.preventDefault()

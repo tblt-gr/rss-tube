@@ -1,10 +1,18 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Category } from '@shared/schemas/category.schema'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { Icon } from '@/components/ui/icon/Icon'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import {
+  getDragSourceNumber,
+  getDropIndex,
+  getPreviewShift,
+  REORDER_PREVIEW_DELAY_MS,
+  setDragPreviewImage,
+  shouldDropAfter,
+} from '@/lib/drag-utils'
 import { CreateCategoryDialog } from './dialogs/CreateCategoryDialog'
 import { RenameCategoryDialog } from './dialogs/RenameCategoryDialog'
 import { DeleteCategoryDialog } from './dialogs/DeleteCategoryDialog'
@@ -24,8 +32,23 @@ export function CategoriesTab() {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
 
   const [draggingId, setDraggingId] = useState<number | null>(null)
-  const [dragOverId, setDragOverId] = useState<number | null>(null)
+  const [dropIndicator, setDropIndicator] = useState<{
+    index: number
+    position: 'before' | 'after'
+  } | null>(null)
+  const [previewMove, setPreviewMove] = useState<{
+    fromIndex: number
+    toIndex: number
+  } | null>(null)
   const draggedIdRef = useRef<number | null>(null)
+  const keyboardPreviewTimeoutRef = useRef<number | null>(null)
+  const dragCleanupTimeoutRef = useRef<number | null>(null)
+  const dropTargetRef = useRef<{
+    sourceId: number
+    targetIndex: number
+    toIndex: number
+  } | null>(null)
+  const dragCommittedRef = useRef(false)
 
   const sorted = useMemo(
     () => [...categories].sort((a, b) => a.position - b.position),
@@ -41,6 +64,18 @@ export function CategoriesTab() {
     setActiveDialog(null)
     setSelectedCategory(null)
   }
+
+  useEffect(
+    () => () => {
+      if (keyboardPreviewTimeoutRef.current != null) {
+        window.clearTimeout(keyboardPreviewTimeoutRef.current)
+      }
+      if (dragCleanupTimeoutRef.current != null) {
+        window.clearTimeout(dragCleanupTimeoutRef.current)
+      }
+    },
+    [],
+  )
 
   const handleToggleMute = (category: Category) => {
     const nextMuted = !category.muted
@@ -63,61 +98,149 @@ export function CategoriesTab() {
     const index = sorted.findIndex((c) => c.id === id)
     const newIndex = index + direction
     if (newIndex < 0 || newIndex >= sorted.length) return
-    const reordered = [...sorted]
-    const [moved] = reordered.splice(index, 1)
-    reordered.splice(newIndex, 0, moved)
-    reorder(
-      { orderedIds: reordered.map((c) => c.id) },
-      { onError: () => push(t('common.error'), 'error') },
-    )
+    if (keyboardPreviewTimeoutRef.current != null) {
+      window.clearTimeout(keyboardPreviewTimeoutRef.current)
+    }
+    setPreviewMove({ fromIndex: index, toIndex: newIndex })
+    keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
+      const reordered = [...sorted]
+      const [moved] = reordered.splice(index, 1)
+      reordered.splice(newIndex, 0, moved)
+      reorder(
+        { orderedIds: reordered.map((c) => c.id) },
+        { onError: () => push(t('common.error'), 'error') },
+      )
+      setPreviewMove(null)
+      keyboardPreviewTimeoutRef.current = null
+    }, REORDER_PREVIEW_DELAY_MS)
   }
 
   const handleDragStart = (e: React.DragEvent, id: number) => {
+    if (dragCleanupTimeoutRef.current != null) {
+      window.clearTimeout(dragCleanupTimeoutRef.current)
+      dragCleanupTimeoutRef.current = null
+    }
     draggedIdRef.current = id
+    dropTargetRef.current = null
+    dragCommittedRef.current = false
     setDraggingId(id)
     e.dataTransfer.effectAllowed = 'move'
+    e.dataTransfer.setData('text/plain', String(id))
+    setDragPreviewImage(e.currentTarget, e.dataTransfer, e.clientX, e.clientY)
   }
 
   const handleDragOver = (e: React.DragEvent, id: number) => {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
-    setDragOverId(id)
+    const sourceId = draggedIdRef.current
+    if (sourceId == null || sourceId === id) return
+    const sourceIndex = sorted.findIndex((category) => category.id === sourceId)
+    const targetIndex = sorted.findIndex((category) => category.id === id)
+    const placeAfter = shouldDropAfter(
+      sourceIndex,
+      targetIndex,
+      e.currentTarget.getBoundingClientRect(),
+      e.clientY,
+    )
+    const nextIndex = getDropIndex(sourceIndex, targetIndex, placeAfter)
+    setDropIndicator({
+      index: targetIndex,
+      position: placeAfter ? 'after' : 'before',
+    })
+    setPreviewMove({
+      fromIndex: sourceIndex,
+      toIndex: nextIndex,
+    })
+    dropTargetRef.current = {
+      sourceId,
+      targetIndex,
+      toIndex: nextIndex,
+    }
   }
 
-  const handleDragLeave = () => {
-    setDragOverId(null)
+  const commitPendingDrop = () => {
+    if (dragCommittedRef.current) return false
+    const pendingDrop = dropTargetRef.current
+    if (!pendingDrop) return false
+    const reordered = [...sorted]
+    const sourceIndex = reordered.findIndex((c) => c.id === pendingDrop.sourceId)
+    const [moved] = reordered.splice(sourceIndex, 1)
+    reordered.splice(pendingDrop.toIndex, 0, moved)
+    reorder(
+      { orderedIds: reordered.map((c) => c.id) },
+      { onError: () => push(t('common.error'), 'error') },
+    )
+    dragCommittedRef.current = true
+    setDraggingId(null)
+    setDropIndicator(null)
+    setPreviewMove(null)
+    draggedIdRef.current = null
+    dropTargetRef.current = null
+    return true
   }
 
   const handleDrop = (e: React.DragEvent, targetId: number) => {
     e.preventDefault()
-    const sourceId = draggedIdRef.current
-    if (sourceId === null || sourceId === targetId) {
+    if (dragCleanupTimeoutRef.current != null) {
+      window.clearTimeout(dragCleanupTimeoutRef.current)
+      dragCleanupTimeoutRef.current = null
+    }
+    const sourceId = getDragSourceNumber(e.dataTransfer, draggedIdRef.current)
+    const pendingDrop = dropTargetRef.current?.sourceId === sourceId ? dropTargetRef.current : null
+    if (pendingDrop) {
+      commitPendingDrop()
+      return
+    }
+    if (sourceId === null || (!pendingDrop && sourceId === targetId)) {
       setDraggingId(null)
-      setDragOverId(null)
+      setDropIndicator(null)
+      setPreviewMove(null)
       draggedIdRef.current = null
+      dropTargetRef.current = null
       return
     }
 
     const reordered = [...sorted]
     const sourceIndex = reordered.findIndex((c) => c.id === sourceId)
-    const targetIndex = reordered.findIndex((c) => c.id === targetId)
+    const targetIndex = pendingDrop?.targetIndex ?? reordered.findIndex((c) => c.id === targetId)
+    const nextIndex =
+      pendingDrop?.toIndex ??
+      getDropIndex(
+        sourceIndex,
+        targetIndex,
+        shouldDropAfter(
+          sourceIndex,
+          targetIndex,
+          e.currentTarget.getBoundingClientRect(),
+          e.clientY,
+        ),
+      )
     const [moved] = reordered.splice(sourceIndex, 1)
-    reordered.splice(targetIndex, 0, moved)
+    reordered.splice(nextIndex, 0, moved)
 
     reorder(
       { orderedIds: reordered.map((c) => c.id) },
       { onError: () => push(t('common.error'), 'error') },
     )
 
+    dragCommittedRef.current = true
     setDraggingId(null)
-    setDragOverId(null)
+    setDropIndicator(null)
+    setPreviewMove(null)
     draggedIdRef.current = null
+    dropTargetRef.current = null
   }
 
   const handleDragEnd = () => {
-    setDraggingId(null)
-    setDragOverId(null)
-    draggedIdRef.current = null
+    commitPendingDrop()
+    dragCleanupTimeoutRef.current = window.setTimeout(() => {
+      setDraggingId(null)
+      setDropIndicator(null)
+      setPreviewMove(null)
+      draggedIdRef.current = null
+      dropTargetRef.current = null
+      dragCleanupTimeoutRef.current = null
+    }, 0)
   }
 
   if (isLoading) {
@@ -144,27 +267,36 @@ export function CategoriesTab() {
           {sorted.map((category, index) => (
             <li
               key={category.id}
-              draggable
+              data-reorder-item="true"
+              data-drop-position={
+                dropIndicator?.index === index ? dropIndicator.position : undefined
+              }
+              data-preview-shift={
+                previewMove
+                  ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ??
+                    undefined)
+                  : undefined
+              }
               className={[
                 styles.row,
                 category.muted ? styles.mutedRow : '',
                 draggingId === category.id ? styles.dragging : '',
-                dragOverId === category.id ? styles.dragOver : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
-              onDragStart={(e) => handleDragStart(e, category.id)}
               onDragOver={(e) => handleDragOver(e, category.id)}
-              onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, category.id)}
-              onDragEnd={handleDragEnd}
             >
-              <span
+              <button
+                type="button"
                 className={styles.dragHandle}
                 aria-label={t('categoriesTab.dragHandleAriaLabel', { name: category.name })}
+                draggable
+                onDragStart={(e) => handleDragStart(e, category.id)}
+                onDragEnd={handleDragEnd}
               >
                 <Icon name="drag-handle" aria-hidden />
-              </span>
+              </button>
               <span className={styles.name}>{category.name}</span>
               <span className={styles.channelCount}>
                 {t('categoriesTab.channelCount', { count: category.channelCount })}

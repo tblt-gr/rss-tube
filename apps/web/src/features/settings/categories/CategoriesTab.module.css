@@ -42,6 +42,7 @@
 }
 
 .row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
@@ -49,23 +50,52 @@
   padding: 0;
   border-radius: var(--border-radius-md);
   padding-left: var(--spacing-sm);
+  transition: transform 0.15s ease;
 }
 
 .dragHandle {
+  appearance: none;
+  background: transparent;
+  border: 0;
   cursor: grab;
   color: var(--text-secondary);
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-shrink: 0;
   user-select: none;
+  padding: 0;
 }
 
 .dragging {
   opacity: 0.4;
 }
 
-.dragOver {
-  border-top: 2px solid var(--accent-blue);
+.row[data-preview-shift='up'] {
+  transform: translateY(-44px);
+}
+
+.row[data-preview-shift='down'] {
+  transform: translateY(44px);
+}
+
+.row[data-drop-position='before']::before,
+.row[data-drop-position='after']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent-blue);
+  pointer-events: none;
+}
+
+.row[data-drop-position='before']::before {
+  top: 0;
+}
+
+.row[data-drop-position='after']::after {
+  bottom: 0;
 }
 
 .name {
