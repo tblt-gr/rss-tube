@@ -135,7 +135,13 @@ export function CategoriesTab() {
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
     const sourceId = draggedIdRef.current
-    if (sourceId == null || sourceId === id) return
+    if (sourceId == null) return
+    if (sourceId === id) {
+      dropTargetRef.current = null
+      setDropIndicator(null)
+      setPreviewMove(null)
+      return
+    }
     const sourceIndex = sorted.findIndex((category) => category.id === sourceId)
     const targetIndex = sorted.findIndex((category) => category.id === id)
     const placeAfter = shouldDropAfter(

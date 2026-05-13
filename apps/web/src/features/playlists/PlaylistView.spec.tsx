@@ -521,6 +521,34 @@ describe('PlaylistView — Reorder preview', () => {
     )
   })
 
+  it('cancels the pending reorder when dragging back over the source item before drop', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1] as HTMLElement)
+    fireEvent.dragOver(items[0] as HTMLElement)
+    fireEvent.drop(items[0] as HTMLElement)
+
+    expect(mockReorderVideos).not.toHaveBeenCalled()
+  })
+
+  it('cancels the pending reorder when dragging back over the source item before dragend', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1] as HTMLElement)
+    fireEvent.dragOver(items[0] as HTMLElement)
+    fireEvent.dragEnd(handles[0])
+
+    expect(mockReorderVideos).not.toHaveBeenCalled()
+  })
+
   it('commits the last hovered target from dragend when no drop event is handled', () => {
     renderWithProviders()
 

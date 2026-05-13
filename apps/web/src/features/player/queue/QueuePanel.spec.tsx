@@ -315,6 +315,44 @@ describe('QueuePanel', () => {
     expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 1, 3])
   })
 
+  it('cancels the pending reorder when dragging back over the source item before drop', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.dragOver(items[0])
+    fireEvent.drop(items[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([1, 2, 3])
+  })
+
+  it('cancels the pending reorder when dragging back over the source item before dragend', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.dragOver(items[0])
+    fireEvent.dragEnd(handles[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([1, 2, 3])
+  })
+
   it('commits the last hovered target from dragend when no drop event is handled', () => {
     usePlayerStore.setState({
       queue: [v1, v2, v3],

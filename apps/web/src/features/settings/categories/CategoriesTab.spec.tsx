@@ -155,6 +155,44 @@ describe('CategoriesTab', () => {
     expect(mockReorder).toHaveBeenCalledWith({ orderedIds: [2, 1, 3] }, expect.any(Object))
   })
 
+  it('cancels the pending reorder when dragging back over the source row before drop', () => {
+    renderTab()
+    const rows = screen.getAllByRole('listitem')
+    const handles = screen.getAllByRole('button', { name: 'categoriesTab.dragHandleAriaLabel' })
+    const dataTransfer = {
+      effectAllowed: '',
+      dropEffect: '',
+      setData: vi.fn(),
+      setDragImage: vi.fn(),
+    }
+
+    fireEvent.dragStart(handles[0], { dataTransfer })
+    fireEvent.dragOver(rows[1], { clientY: 0, dataTransfer })
+    fireEvent.dragOver(rows[0], { clientY: 0, dataTransfer })
+    fireEvent.drop(rows[0], { clientY: 0, dataTransfer })
+
+    expect(mockReorder).not.toHaveBeenCalled()
+  })
+
+  it('cancels the pending reorder when dragging back over the source row before dragend', () => {
+    renderTab()
+    const rows = screen.getAllByRole('listitem')
+    const handles = screen.getAllByRole('button', { name: 'categoriesTab.dragHandleAriaLabel' })
+    const dataTransfer = {
+      effectAllowed: '',
+      dropEffect: '',
+      setData: vi.fn(),
+      setDragImage: vi.fn(),
+    }
+
+    fireEvent.dragStart(handles[0], { dataTransfer })
+    fireEvent.dragOver(rows[1], { clientY: 0, dataTransfer })
+    fireEvent.dragOver(rows[0], { clientY: 0, dataTransfer })
+    fireEvent.dragEnd(handles[0])
+
+    expect(mockReorder).not.toHaveBeenCalled()
+  })
+
   it('commits the last hovered row from dragend when no drop event is handled', () => {
     renderTab()
     const rows = screen.getAllByRole('listitem')

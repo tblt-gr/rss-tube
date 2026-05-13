@@ -196,7 +196,13 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
                 onDragOver={(e) => {
                   e.preventDefault()
                   if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
-                  if (draggingIndex == null || draggingIndex === index) return
+                  if (draggingIndex == null) return
+                  if (draggingIndex === index) {
+                    dropTargetRef.current = null
+                    setDropIndicator(null)
+                    setPreviewMove(null)
+                    return
+                  }
                   const placeAfter = shouldDropAfter(
                     draggingIndex,
                     index,
