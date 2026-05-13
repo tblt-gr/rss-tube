@@ -8,6 +8,7 @@ import styles from './VideoListItem.module.css'
 
 interface VideoListItemProps {
   video: Video
+  className?: string
   onPlay: (video: Video) => void
   playButtonLabel: string
   titleButtonLabel?: string
@@ -28,6 +29,7 @@ interface VideoListItemProps {
 
 export function VideoListItem({
   video,
+  className,
   onPlay,
   playButtonLabel,
   titleButtonLabel,
@@ -45,11 +47,12 @@ export function VideoListItem({
   menuExpanded,
   surfacePlayable = false,
 }: VideoListItemProps) {
-  const className = [
+  const itemClassName = [
     styles.item,
     compact ? styles.compact : '',
     leading ? styles.withLeading : '',
     surfacePlayable ? styles.surfacePlayable : '',
+    className ?? '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -60,7 +63,7 @@ export function VideoListItem({
   }
 
   return (
-    <div className={className} onClick={handleSurfaceClick}>
+    <div className={itemClassName} onClick={handleSurfaceClick}>
       {leading}
       <VideoThumbnail
         thumbnailUrl={video.thumbnailUrl}

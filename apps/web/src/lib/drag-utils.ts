@@ -38,6 +38,7 @@ export function setDragPreviewImage(
   dataTransfer: Pick<DataTransfer, 'setDragImage'> | null,
   clientX = 0,
   clientY = 0,
+  previewClassName?: string,
 ) {
   if (!dataTransfer) return
   const item = handle.closest<HTMLElement>('[data-reorder-item="true"]')
@@ -48,6 +49,7 @@ export function setDragPreviewImage(
   const offsetY = rect.height > 0 ? clientY - rect.top : 0
   const preview = item.cloneNode(true) as HTMLElement
   preview.setAttribute('aria-hidden', 'true')
+  if (previewClassName) preview.classList.add(previewClassName)
   preview.style.position = 'fixed'
   preview.style.top = '-10000px'
   preview.style.left = '-10000px'

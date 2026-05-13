@@ -594,6 +594,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   }
                 >
                   <VideoListItem
+                    className={styles.videoItemContent}
                     video={item.video}
                     onPlay={handlePlay}
                     playButtonLabel={getPlayButtonLabel(item.video)}
@@ -646,6 +647,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                                   e.dataTransfer,
                                   e.clientX,
                                   e.clientY,
+                                  styles.dragPreview,
                                 )
                               }
                               setDraggingIndex(index)

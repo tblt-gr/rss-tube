@@ -146,9 +146,13 @@
 
 .videoItem {
   position: relative;
-  padding: var(--spacing-sm) 0;
   border-radius: var(--border-radius-lg);
   transition: transform 0.15s ease;
+}
+
+.videoItemContent {
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-sm) 0;
 }
 
 .videoItemDraggable {
@@ -191,7 +195,11 @@
   bottom: 0;
 }
 
-.videoItem:hover {
+.videoItem:hover .videoItemContent {
+  background: var(--bg-elevated);
+}
+
+.dragPreview .videoItemContent {
   background: var(--bg-elevated);
 }
 

@@ -63,6 +63,36 @@ describe('setDragPreviewImage', () => {
     expect(dataTransfer.setDragImage).toHaveBeenCalledWith(preview, 24, 27)
   })
 
+  it('applies an optional class to the detached drag preview element', () => {
+    const item = document.createElement('div')
+    item.setAttribute('data-reorder-item', 'true')
+    const handle = document.createElement('button')
+    item.append(handle)
+    document.body.append(item)
+
+    vi.spyOn(item, 'getBoundingClientRect').mockReturnValue({
+      left: 10,
+      top: 20,
+      width: 120,
+      height: 40,
+      right: 130,
+      bottom: 60,
+      x: 10,
+      y: 20,
+      toJSON: () => ({}),
+    })
+
+    const dataTransfer = {
+      setDragImage: vi.fn(),
+    }
+
+    setDragPreviewImage(handle, dataTransfer, 34, 47, 'dragPreview')
+
+    const preview = dataTransfer.setDragImage.mock.calls[0]?.[0] as HTMLElement
+
+    expect(preview.classList.contains('dragPreview')).toBe(true)
+  })
+
   it('cleans up the detached drag preview element', () => {
     const item = document.createElement('div')
     item.setAttribute('data-reorder-item', 'true')

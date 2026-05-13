@@ -567,6 +567,15 @@ describe('PlaylistView — Reorder preview', () => {
       expect.any(Object),
     )
   })
+
+  it('applies the hover surface class on the inner playlist item content', () => {
+    renderWithProviders()
+
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+    const content = items[0]?.firstElementChild
+
+    expect(content?.className).toContain('videoItemContent')
+  })
 })
 
 describe('PlaylistView — Error handling', () => {
