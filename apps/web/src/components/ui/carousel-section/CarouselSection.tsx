@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
@@ -8,9 +8,8 @@ import { VideoCard } from '@/features/feed/video-card/VideoCard'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import styles from './CarouselSection.module.css'
 
-const CARD_WIDTH = 240
-const CARD_GAP = 8
-const CARD_STEP = CARD_WIDTH + CARD_GAP
+const CARD_MIN_WIDTH = 280
+const CARD_GAP = 16
 
 interface CarouselSectionProps {
   sectionId: string
@@ -40,6 +39,7 @@ export function CarouselSection({
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
   const [maxIndex, setMaxIndex] = useState(0)
+  const [cardWidth, setCardWidth] = useState(CARD_MIN_WIDTH)
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const play = usePlayerStore((s) => s.play)
   const canGoPrevious = index > 0
@@ -48,11 +48,22 @@ export function CarouselSection({
   const updateMaxIndex = useCallback(() => {
     const viewportWidth = viewportRef.current?.clientWidth ?? 0
     const visibleCards =
-      viewportWidth > 0 ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / CARD_STEP)) : 1
+      viewportWidth > 0
+        ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP)))
+        : 1
+    const nextCardWidth =
+      visibleCards > 0
+        ? (viewportWidth - CARD_GAP * (visibleCards - 1)) / visibleCards
+        : CARD_MIN_WIDTH
     const nextMaxIndex = Math.max(0, videos.length - visibleCards)
+    setCardWidth(Math.max(CARD_MIN_WIDTH, nextCardWidth || CARD_MIN_WIDTH))
     setMaxIndex(nextMaxIndex)
     setIndex((prev) => Math.min(prev, nextMaxIndex))
   }, [videos.length])
+
+  const trackStyle: CSSProperties = {
+    transform: `translateX(-${index * (cardWidth + CARD_GAP)}px)`,
+  }
 
   useEffect(() => {
     updateMaxIndex()
@@ -88,12 +99,9 @@ export function CarouselSection({
             onClick={() => setIndex((prev) => Math.max(0, prev - 1))}
           />
           <div className={styles.viewport} ref={viewportRef}>
-            <div
-              className={styles.track}
-              style={{ transform: `translateX(calc(${index} * -1 * (min(240px, 72vw) + 8px)))` }}
-            >
+            <div className={styles.track} style={trackStyle}>
               {videos.map((video) => (
-                <div className={styles.card} key={video.id}>
+                <div className={styles.card} key={video.id} style={{ flexBasis: `${cardWidth}px` }}>
                   <VideoCard
                     video={video}
                     onPlay={play}

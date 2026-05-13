@@ -19,14 +19,18 @@
 }
 
 .seeAll {
-  color: var(--accent-blue);
-  font-size: 14px;
-  line-height: 32px;
-  text-decoration: none;
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-xs) var(--spacing-md);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
 }
 
 .seeAll:hover {
-  text-decoration: underline;
+  background: var(--hover-color);
 }
 
 .carouselShell {
@@ -45,7 +49,7 @@
 }
 
 .card {
-  flex: 0 0 min(280px, 72vw);
+  flex: 0 0 280px;
 }
 
 .navButton {

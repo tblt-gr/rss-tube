@@ -211,6 +211,8 @@ describe('Home', () => {
     const latestSection = screen.getByRole('region', { name: 'home.latestVideos' })
     const nextButton = within(latestSection).getByRole('button', { name: 'home.next' })
     await user.click(nextButton)
+    expect(nextButton).not.toBeDisabled()
+    await user.click(nextButton)
 
     expect(nextButton).toBeDisabled()
     clientWidthSpy.mockRestore()
