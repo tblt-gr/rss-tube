@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -390,6 +390,191 @@ describe('PlaylistView — Sort', () => {
     expect(
       screen.queryByRole('menu', { name: 'playlistView.sortAriaLabel' }),
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('PlaylistView — Reorder preview', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockPlay.mockReset()
+    mockAddToQueue.mockReset()
+    mockSetQueue.mockReset()
+    mockTogglePlayback.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
+    mockReorderVideos.mockReset()
+    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+  })
+
+  it('shifts impacted items while dragging toward an upper position', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[2])
+    fireEvent.dragOver(items[0] as HTMLElement)
+
+    expect(items[0]).toHaveAttribute('data-preview-shift', 'down')
+    expect(items[1]).toHaveAttribute('data-preview-shift', 'down')
+  })
+
+  it('delays keyboard reorder briefly to show preview', async () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    fireEvent.keyDown(handles[0], { key: 'ArrowDown' })
+
+    const items = screen
+      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
+      .map(
+        (title) => title.closest('div[data-preview-shift]') ?? title.closest('[draggable="true"]'),
+      )
+
+    expect(items[1]).toHaveAttribute('data-preview-shift', 'up')
+    expect(mockReorderVideos).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 140))
+    })
+
+    expect(mockReorderVideos).toHaveBeenCalledWith(
+      {
+        playlistSlug: 'test-playlist',
+        videoIds: [100, 300, 200],
+      },
+      expect.any(Object),
+    )
+  })
+
+  it('drops immediately after the hovered next playlist item', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1] as HTMLElement)
+    fireEvent.drop(items[1] as HTMLElement)
+
+    expect(mockReorderVideos).toHaveBeenCalledWith(
+      {
+        playlistSlug: 'test-playlist',
+        videoIds: [100, 300, 200],
+      },
+      expect.any(Object),
+    )
+  })
+
+  it('still drops on the full target item when drag cleanup has run', () => {
+    vi.useFakeTimers()
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+    const dragData = new Map<string, string>()
+    const dataTransfer = {
+      effectAllowed: '',
+      dropEffect: '',
+      setData: vi.fn((type: string, value: string) => dragData.set(type, value)),
+      getData: vi.fn((type: string) => dragData.get(type) ?? ''),
+      setDragImage: vi.fn(),
+    }
+
+    try {
+      fireEvent.dragStart(handles[0], { dataTransfer })
+      fireEvent.dragOver(items[1] as HTMLElement, { dataTransfer })
+      fireEvent.dragEnd(handles[0])
+      act(() => {
+        vi.runOnlyPendingTimers()
+      })
+      fireEvent.drop(items[1] as HTMLElement, { dataTransfer })
+
+      expect(mockReorderVideos).toHaveBeenCalledWith(
+        {
+          playlistSlug: 'test-playlist',
+          videoIds: [100, 300, 200],
+        },
+        expect.any(Object),
+      )
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('commits the last hovered target when the drop lands back on the dragged item', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1] as HTMLElement)
+    fireEvent.drop(items[0] as HTMLElement)
+
+    expect(mockReorderVideos).toHaveBeenCalledWith(
+      {
+        playlistSlug: 'test-playlist',
+        videoIds: [100, 300, 200],
+      },
+      expect.any(Object),
+    )
+  })
+
+  it('cancels the pending reorder when dragging back over the source item before drop', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1] as HTMLElement)
+    fireEvent.dragOver(items[0] as HTMLElement)
+    fireEvent.drop(items[0] as HTMLElement)
+
+    expect(mockReorderVideos).not.toHaveBeenCalled()
+  })
+
+  it('cancels the pending reorder when dragging back over the source item before dragend', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1] as HTMLElement)
+    fireEvent.dragOver(items[0] as HTMLElement)
+    fireEvent.dragEnd(handles[0])
+
+    expect(mockReorderVideos).not.toHaveBeenCalled()
+  })
+
+  it('commits the last hovered target from dragend when no drop event is handled', () => {
+    renderWithProviders()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1] as HTMLElement)
+    fireEvent.dragEnd(handles[0])
+
+    expect(mockReorderVideos).toHaveBeenCalledWith(
+      {
+        playlistSlug: 'test-playlist',
+        videoIds: [100, 300, 200],
+      },
+      expect.any(Object),
+    )
+  })
+
+  it('applies the hover surface class on the inner playlist item content', () => {
+    renderWithProviders()
+
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+    const content = items[0]?.firstElementChild
+
+    expect(content?.className).toContain('videoItemContent')
   })
 })
 

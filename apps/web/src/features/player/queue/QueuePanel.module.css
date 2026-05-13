@@ -40,6 +40,10 @@
   scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
+.list[data-suppress-reorder-transition='true'] .item {
+  transition: none;
+}
+
 .item {
   position: relative;
   display: grid;
@@ -48,12 +52,9 @@
   padding: 8px 0;
   align-items: center;
   overflow: hidden;
-  cursor: grab;
-  transition: background var(--transition-hover);
-}
-
-.item:active {
-  cursor: grabbing;
+  transition:
+    background var(--transition-hover),
+    transform 0.15s ease;
 }
 
 .item:hover {
@@ -68,8 +69,22 @@
   background: var(--hover-color);
 }
 
-.itemDragging {
-  opacity: 0.45;
+.itemDragging,
+.item[data-drag-origin='true'] {
+  background: transparent;
+}
+
+.itemDragging > *,
+.item[data-drag-origin='true'] > * {
+  opacity: 0;
+}
+
+.item[data-preview-shift='up'] {
+  transform: translateY(calc(-1 * (56px + 16px)));
+}
+
+.item[data-preview-shift='down'] {
+  transform: translateY(calc(56px + 16px));
 }
 
 .item[data-drop-position='before']::before,
@@ -79,7 +94,6 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--bg-tertiary);
   pointer-events: none;
 }
 
@@ -134,6 +148,19 @@
 .item:hover .dragHandle,
 .item:focus-within .dragHandle {
   opacity: 1;
+}
+
+.list[data-dragging='true'] .positionNumber,
+.list[data-dragging='true'] .dragHandle {
+  transition: none;
+}
+
+.list[data-dragging='true'] .item:not([data-drag-origin='true']) .positionNumber {
+  opacity: 1;
+}
+
+.list[data-dragging='true'] .item:not([data-drag-origin='true']) .dragHandle {
+  opacity: 0;
 }
 
 .item.itemDropped .positionNumber {

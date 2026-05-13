@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
@@ -225,6 +225,152 @@ describe('QueuePanel', () => {
     expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 3, 1])
   })
 
+  it('reorders a queue item immediately after the hovered next item', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.drop(items[1])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 1, 3])
+  })
+
+  it('still reorders when dragend fires before drop', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.dragEnd(handles[0])
+    fireEvent.drop(items[1])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 1, 3])
+  })
+
+  it('still reorders when drag cleanup has run before drop', () => {
+    vi.useFakeTimers()
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+    const dragData = new Map<string, string>()
+    const dataTransfer = {
+      effectAllowed: '',
+      dropEffect: '',
+      setData: vi.fn((type: string, value: string) => dragData.set(type, value)),
+      getData: vi.fn((type: string) => dragData.get(type) ?? ''),
+      setDragImage: vi.fn(),
+    }
+
+    try {
+      fireEvent.dragStart(handles[0], { dataTransfer })
+      fireEvent.dragOver(items[1], { dataTransfer })
+      fireEvent.dragEnd(handles[0])
+      act(() => {
+        vi.runOnlyPendingTimers()
+      })
+      fireEvent.drop(items[1], { dataTransfer })
+
+      expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 1, 3])
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('commits the last hovered target when the drop lands back on the dragged item', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.drop(items[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 1, 3])
+  })
+
+  it('cancels the pending reorder when dragging back over the source item before drop', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.dragOver(items[0])
+    fireEvent.drop(items[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([1, 2, 3])
+  })
+
+  it('cancels the pending reorder when dragging back over the source item before dragend', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.dragOver(items[0])
+    fireEvent.dragEnd(handles[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([1, 2, 3])
+  })
+
+  it('commits the last hovered target from dragend when no drop event is handled', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[1])
+    fireEvent.dragEnd(handles[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([2, 1, 3])
+  })
+
   it('shows the drop position while dragging over an item', () => {
     usePlayerStore.setState({
       queue: [v1, v2, v3],
@@ -242,6 +388,24 @@ describe('QueuePanel', () => {
     expect(items[2]).toHaveAttribute('data-drop-position', 'after')
   })
 
+  it('shifts impacted queue items while dragging over a lower position', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(handles[0])
+    fireEvent.dragOver(items[2])
+
+    expect(items[1]).toHaveAttribute('data-preview-shift', 'up')
+    expect(items[2]).toHaveAttribute('data-preview-shift', 'up')
+  })
+
   it('writes drag data when starting mouse reordering', () => {
     usePlayerStore.setState({
       queue: [v1, v2],
@@ -254,16 +418,21 @@ describe('QueuePanel', () => {
     const dataTransfer = {
       effectAllowed: '',
       setData: vi.fn(),
+      setDragImage: vi.fn(),
     }
 
     fireEvent.dragStart(handle, { dataTransfer })
 
     expect(dataTransfer.effectAllowed).toBe('move')
     expect(dataTransfer.setData).toHaveBeenCalledWith('text/plain', '0')
+    const preview = dataTransfer.setDragImage.mock.calls[0]?.[0] as HTMLElement
+
+    expect(preview).not.toBe(screen.getAllByRole('listitem')[0])
+    expect(dataTransfer.setDragImage).toHaveBeenCalledWith(preview, 0, 0)
   })
 
   it('reorders queue items from the keyboard drag handle', async () => {
-    const user = userEvent.setup()
+    vi.useFakeTimers()
     usePlayerStore.setState({
       queue: [v1, v2, v3],
       currentPosition: 0,
@@ -274,11 +443,21 @@ describe('QueuePanel', () => {
     const handles = screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })
 
     handles[2].focus()
-    await user.keyboard('{ArrowUp}')
-    await user.keyboard('{ArrowUp}')
+    act(() => {
+      fireEvent.keyDown(handles[2], { key: 'ArrowUp' })
+      vi.advanceTimersByTime(140)
+    })
+    act(() => {
+      fireEvent.keyDown(handles[2], { key: 'ArrowUp' })
+      vi.advanceTimersByTime(140)
+    })
 
     expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([3, 1, 2])
     expect(screen.getAllByRole('button', { name: /player\.reorderQueueItem/ })[0]).toHaveFocus()
+    act(() => {
+      vi.runOnlyPendingTimers()
+    })
+    vi.useRealTimers()
   })
 
   it('exposes position and keyboard instructions on reorder handles', () => {

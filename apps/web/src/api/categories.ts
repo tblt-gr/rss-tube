@@ -2,14 +2,29 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   Category,
   CreateCategoryDto,
-  UpdateCategoryDto,
   ReorderCategoriesDto,
-  SetCategoryMuteDto,
   SetCategoryChannelsDto,
+  SetCategoryMuteDto,
+  UpdateCategoryDto,
 } from '@shared/schemas/category.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
+
+function reorderCategories(
+  categories: Category[],
+  orderedIds: ReorderCategoriesDto['orderedIds'],
+): Category[] {
+  const categoryById = new Map(categories.map((category) => [category.id, category]))
+
+  return orderedIds
+    .map((id, index) => {
+      const category = categoryById.get(id)
+      if (!category) return null
+      return { ...category, position: index }
+    })
+    .filter((category): category is Category => category !== null)
+}
 
 export function useCategories() {
   return useQuery({
@@ -56,6 +71,21 @@ export function useReorderCategories() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (dto: ReorderCategoriesDto) => api.patch<void>('/categories/reorder', dto),
+    onMutate: async ({ orderedIds }) => {
+      const queryKey = queryKeys.categories.list()
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData<Category[]>(queryKey)
+      queryClient.setQueryData<Category[]>(queryKey, (old) => {
+        if (!old) return old
+        return reorderCategories(old, orderedIds)
+      })
+      return { previous, queryKey }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous)
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
     },

@@ -1,18 +1,45 @@
 import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
-  Playlist,
-  PlaylistWithVideos,
-  PlaylistDetailQuery,
   CreatePlaylistDto,
-  UpdatePlaylistDto,
-  PlaylistVideoResponse,
   MoveVideoInPlaylistDto,
+  Playlist,
+  PlaylistDetailQuery,
+  PlaylistVideoResponse,
+  PlaylistWithVideos,
   ReorderPlaylistDto,
+  UpdatePlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
+
+function reorderPlaylistItems(
+  playlist: PlaylistWithVideos,
+  videoIds: ReorderPlaylistDto['videoIds'],
+): PlaylistWithVideos {
+  const displayedVideoIds = [...videoIds].reverse()
+  const positionByVideoId = new Map(
+    displayedVideoIds.map((videoId, index) => [videoId, displayedVideoIds.length - index - 1]),
+  )
+  const nextVideos = [...playlist.videos].sort((a, b) => {
+    const aPosition = positionByVideoId.get(a.videoId)
+    const bPosition = positionByVideoId.get(b.videoId)
+
+    if (aPosition == null && bPosition == null) return 0
+    if (aPosition == null) return 1
+    if (bPosition == null) return -1
+    return bPosition - aPosition
+  })
+
+  return {
+    ...playlist,
+    videos: nextVideos.map((item) => ({
+      ...item,
+      position: positionByVideoId.get(item.videoId) ?? item.position,
+    })),
+  }
+}
 
 function playlistDetailQueryOptions(slug: string, params?: PlaylistDetailQuery) {
   return {
@@ -215,6 +242,21 @@ export function useReorderPlaylistVideos() {
       playlistSlug: string
       videoIds: ReorderPlaylistDto['videoIds']
     }) => api.patch(`/playlists/${playlistSlug}/videos/reorder`, { videoIds }),
+    onMutate: async ({ playlistSlug, videoIds }) => {
+      const queryKey = queryKeys.playlists.detail(playlistSlug)
+      await queryClient.cancelQueries({ queryKey })
+      const previous = queryClient.getQueryData<PlaylistWithVideos>(queryKey)
+      queryClient.setQueryData<PlaylistWithVideos>(queryKey, (old) => {
+        if (!old) return old
+        return reorderPlaylistItems(old, videoIds)
+      })
+      return { previous, queryKey }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(context.queryKey, context.previous)
+      }
+    },
     onSuccess: (_data, { playlistSlug }) => {
       invalidatePlaylistDetails(queryClient, playlistSlug)
     },
