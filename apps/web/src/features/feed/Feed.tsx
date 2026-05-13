@@ -10,6 +10,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
 import { Pagination } from './pagination/Pagination'
@@ -87,20 +88,20 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     [hideVideo, push, t],
   )
 
-  const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    menu.open(anchor, video)
-  }, [menu])
-
-  const menuItems = useMemo<ContextMenuEntry[]>(
-    () => {
-      const video = menu.data
-
-      if (!video) return []
-
-      return createStandardVideoMenuItems(video, { onHide: handleHide })
+  const handleContextMenu = useCallback(
+    (video: Video, anchor: HTMLElement) => {
+      menu.open(anchor, video)
     },
-    [menu.data, createStandardVideoMenuItems, handleHide],
+    [menu],
   )
+
+  const menuItems = useMemo<ContextMenuEntry[]>(() => {
+    const video = menu.data
+
+    if (!video) return []
+
+    return createStandardVideoMenuItems(video, { onHide: handleHide })
+  }, [menu.data, createStandardVideoMenuItems, handleHide])
 
   const activeMenuVideoId = menu.data?.id ?? null
 
@@ -113,9 +114,25 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     [onCategoryChange, resetSearch],
   )
 
+  const showCategorySkeleton = (isLoading || error) && sortedCategories.length > 0
+  const showCategoryBar = !showCategorySkeleton && sortedCategories.length > 0
+
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
-      {sortedCategories.length > 0 && (
+      {showCategorySkeleton && (
+        <div className={styles.chipBar} aria-hidden="true">
+          {Array.from({ length: Math.min(sortedCategories.length + 1, 5) }, (_, index) => (
+            <div key={index} data-testid="feed-category-skeleton">
+              <Skeleton
+                width={index === 0 ? 44 : 96}
+                height={32}
+                borderRadius="var(--border-radius-md)"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      {showCategoryBar && (
         <div className={styles.chipBar} role="toolbar" aria-label={t('categoriesTab.title')}>
           <button
             type="button"

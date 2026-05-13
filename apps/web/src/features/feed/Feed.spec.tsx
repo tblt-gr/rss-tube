@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Category } from '@shared/schemas/category.schema'
 import { Feed } from './Feed'
 import { useSearchStore } from '@/stores/search-store'
+import { useFeedVideos } from '@/api/feed'
 
 const mockPush = vi.fn()
 
@@ -36,12 +37,17 @@ vi.mock('@/api/feed', () => ({
   useHideVideo: () => ({ mutate: vi.fn() }),
 }))
 
-import { useFeedVideos } from '@/api/feed'
-
 const mockUseFeedVideos = vi.mocked(useFeedVideos)
 
-function renderFeed(props: { activeCategoryId?: number | null; onCategoryChange?: (id: number | null) => void } = {}) {
-  return render(<Feed activeCategoryId={props.activeCategoryId ?? null} onCategoryChange={props.onCategoryChange ?? vi.fn()} />)
+function renderFeed(
+  props: { activeCategoryId?: number | null; onCategoryChange?: (id: number | null) => void } = {},
+) {
+  return render(
+    <Feed
+      activeCategoryId={props.activeCategoryId ?? null}
+      onCategoryChange={props.onCategoryChange ?? vi.fn()}
+    />,
+  )
 }
 
 describe('Feed — error handling', () => {
@@ -52,6 +58,17 @@ describe('Feed — error handling', () => {
   })
 
   it('shows skeleton when loading', () => {
+    mockCategories = [
+      {
+        id: 1,
+        name: 'Music',
+        position: 0,
+        muted: false,
+        channelCount: 1,
+        videoCount: 2,
+        createdAt: '2024-01-01T00:00:00.000Z',
+      },
+    ]
     mockUseFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: true,
@@ -62,6 +79,24 @@ describe('Feed — error handling', () => {
     const { container } = renderFeed()
     const skeletonCards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
     expect(skeletonCards.length).toBeGreaterThan(0)
+    const categorySkeletons = container.querySelectorAll('[data-testid="feed-category-skeleton"]')
+    expect(categorySkeletons.length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'feed.chipAll' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Music (2)' })).not.toBeInTheDocument()
+  })
+
+  it('does not show category skeleton when there are no categories', () => {
+    mockUseFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useFeedVideos>)
+
+    const { container } = renderFeed()
+
+    const categorySkeletons = container.querySelectorAll('[data-testid="feed-category-skeleton"]')
+    expect(categorySkeletons).toHaveLength(0)
   })
 
   it('keeps showing skeleton when an error occurs (no inline error message)', () => {
