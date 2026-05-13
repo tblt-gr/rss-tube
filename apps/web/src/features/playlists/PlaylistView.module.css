@@ -34,6 +34,7 @@
   border-radius: var(--border-radius-lg);
   object-fit: cover;
   background: var(--bg-secondary);
+  -webkit-user-drag: none;
 }
 
 .thumbnailButton {

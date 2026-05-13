@@ -52,6 +52,7 @@
   object-fit: cover;
   background: var(--bg-secondary);
   display: block;
+  -webkit-user-drag: none;
 }
 
 .placeholder {

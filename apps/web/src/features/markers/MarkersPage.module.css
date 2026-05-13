@@ -22,62 +22,43 @@
 
 .videoItem {
   display: grid;
-  grid-template-columns: 120px 1fr 50px;
+  grid-template-columns: minmax(0, 1fr) 50px;
   align-items: center;
   padding: var(--spacing-sm);
   border-radius: var(--border-radius-lg);
   gap: var(--spacing-sm);
+  cursor: pointer;
 }
 
 .videoItem:hover {
   background: var(--bg-elevated);
 }
 
-.videoButton {
-  grid-column: 1;
-  display: flex;
-  align-items: center;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+.videoItem:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 4px;
 }
 
-.thumbnailWrapper {
-  position: relative;
-  width: 120px;
-  height: 68px;
-  border-radius: var(--border-radius-sm);
-  overflow: hidden;
-  background: var(--bg-secondary);
-  flex-shrink: 0;
-}
-
-.thumbnail {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.videoSurface {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--spacing-sm);
+  min-width: 0;
 }
 
 .videoInfo {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--spacing-xs);
 }
 
 .markerRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-family: inherit;
   text-align: left;
   min-width: 0;
-  width: 100%;
 }
 
 .timecode {
@@ -96,25 +77,26 @@
   white-space: nowrap;
 }
 
-.subInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.textContent {
+  gap: 0;
+}
+
+.videoTitleButton {
+  margin-top: 0;
 }
 
 .videoTitle {
   font-size: 12px;
-  color: var(--text-primary);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-family: inherit;
-  text-align: left;
-  width: 100%;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.videoMeta {
+  display: none;
+}
+
+.menuButton {
+  justify-self: end;
 }
 
 .emptyState {
@@ -130,5 +112,20 @@
 @media (max-width: 900px) {
   .container {
     margin-left: 8%;
+  }
+
+  .videoSurface {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .videoItem {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    align-items: start;
+  }
+
+  .videoSurface {
+    grid-template-columns: 1fr;
   }
 }

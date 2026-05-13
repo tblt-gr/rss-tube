@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { PlaylistViewSkeleton } from './PlaylistViewSkeleton'
 
 describe('PlaylistViewSkeleton', () => {
@@ -25,6 +25,15 @@ describe('PlaylistViewSkeleton', () => {
     const { container } = render(<PlaylistViewSkeleton videoCount={3} />)
     const items = container.querySelectorAll('[data-testid="playlist-skeleton-video-item"]')
     expect(items).toHaveLength(3)
+  })
+
+  it('uses the same thumbnail size as playlist list items', () => {
+    const { container } = render(<PlaylistViewSkeleton videoCount={1} />)
+    const thumbnail = container.querySelector(
+      '[data-testid="playlist-skeleton-video-thumbnail"] > div',
+    )
+
+    expect(thumbnail).toHaveStyle({ width: '200px', height: '113px' })
   })
 
   it('is hidden from accessibility tree', () => {

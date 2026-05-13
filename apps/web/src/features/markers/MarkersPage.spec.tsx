@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
+import type { Video } from '@shared/schemas/video.schema'
 import { MarkersPage } from './MarkersPage'
 
 const mockPush = vi.fn()
@@ -51,6 +52,7 @@ const mockDeleteMarker = vi.fn()
 const mockResetSearch = vi.fn()
 const mockSetSearchPlaceholder = vi.fn()
 let mockSearchQuery = ''
+let mockMarkersLoading = false
 
 vi.mock('@/stores/search-store', () => ({
   useSearchStore: (
@@ -68,7 +70,7 @@ vi.mock('@/stores/search-store', () => ({
 }))
 
 vi.mock('@/api/markers', () => ({
-  useMarkersWithVideos: () => ({ data: mockMarkersData }),
+  useMarkersWithVideos: () => ({ data: mockMarkersData, isLoading: mockMarkersLoading }),
   useDeleteMarker: () => ({ mutate: mockDeleteMarker }),
 }))
 
@@ -88,7 +90,7 @@ vi.mock('@/features/playlists/dialogs/PlaylistSelectorDialog', () => ({
   ),
 }))
 
-const makeVideo = (id: number, title: string, channelYoutubeId: string | null = null) => ({
+const makeVideo = (id: number, title: string, channelYoutubeId: string | null = null): Video => ({
   id,
   youtubeId: `vid${id}2345678`,
   channelId: 1,
@@ -147,7 +149,16 @@ describe('MarkersPage', () => {
     mockCurrentVideo = null
     mockIsPlaying = false
     mockSearchQuery = ''
+    mockMarkersLoading = false
     mockMarkersData = [makeMarker(1, 10, 60, 'My note'), makeMarker(2, 20, 120)]
+  })
+
+  it('shows playlist-style skeleton while markers are loading', () => {
+    mockMarkersLoading = true
+    mockMarkersData = []
+    renderWithProviders()
+
+    expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(6)
   })
 
   it('renders list of markers with video data', () => {
@@ -170,10 +181,7 @@ describe('MarkersPage', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const buttons = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
-    })
-    await user.click(buttons[1])
+    await user.click(screen.getByText('My note').closest('li') as HTMLElement)
 
     expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
   })
@@ -183,13 +191,22 @@ describe('MarkersPage', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const buttons = screen.getAllByRole('button', {
-      name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
-    })
-    await user.click(buttons[1])
+    await user.click(screen.getByText('My note'))
 
     expect(mockSeekTo).toHaveBeenCalledWith(60)
     expect(mockPlay).not.toHaveBeenCalled()
+  })
+
+  it('clicking the channel link does not play the marker video', async () => {
+    mockMarkersData[0].video.channelYoutubeId = 'channel-10'
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    await user.click(screen.getAllByRole('button', { name: 'Test Channel' })[0])
+
+    expect(mockNavigateToChannel).toHaveBeenCalledWith('channel-10', 'Test Channel')
+    expect(mockPlay).not.toHaveBeenCalled()
+    expect(mockSeekTo).not.toHaveBeenCalled()
   })
 
   it('shows now playing overlay for active video', () => {
@@ -198,6 +215,14 @@ describe('MarkersPage', () => {
     renderWithProviders()
 
     expect(screen.getByTestId('now-playing-overlay')).toBeInTheDocument()
+  })
+
+  it('shows watch progress bar on marker thumbnail when saved position is available', () => {
+    mockMarkersData[0].video.duration = 400
+    mockMarkersData[0].video.savedPosition = 100
+    renderWithProviders()
+
+    expect(screen.getByRole('progressbar', { name: 'videoCard.watchProgress' })).toBeInTheDocument()
   })
 
   it('opens playlist selector dialog when save to playlist is clicked', async () => {

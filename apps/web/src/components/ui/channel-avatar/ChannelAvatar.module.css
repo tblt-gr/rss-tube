@@ -3,4 +3,5 @@
   height: 100%;
   object-fit: cover;
   border-radius: var(--border-radius-round);
+  -webkit-user-drag: none;
 }
