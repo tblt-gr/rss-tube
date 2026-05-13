@@ -74,6 +74,6 @@
 
 .progressFill {
   height: 100%;
-  background: var(--accent-red);
+  background: linear-gradient(90deg, var(--accent-red) 80%, #ff2791);
   transition: width 0.3s ease;
 }
