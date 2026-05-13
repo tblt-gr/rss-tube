@@ -8,7 +8,6 @@
   z-index: 2;
   overflow-y: scroll;
   overflow-x: hidden;
-  padding: var(--spacing-md) 13px;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
   user-select: none;
@@ -27,21 +26,11 @@
 }
 
 .separator {
-  margin: 12px 0;
   border-top: 1px solid var(--border-color);
 }
 
-.sectionTitle {
-  font-size: var(--font-size-lg);
-  font-weight: 400;
-  color: var(--text-primary);
-  height: 22px;
-  line-height: 22px;
-  padding: 0 24px 0 26px;
-  margin-bottom: var(--spacing-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.section {
+  padding: var(--spacing-md) 10px var(--spacing-md) var(--spacing-md);
 }
 
 .listItem {

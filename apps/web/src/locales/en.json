@@ -27,8 +27,6 @@
     "homeLink": "Home",
     "subscriptionsLink": "Subscriptions",
     "markersLink": "Markers",
-    "librarySectionTitle": "Library",
-    "subscriptionsSectionTitle": "Subscriptions",
     "addPlaylist": "Add playlist",
     "addChannel": "Add channel",
     "channelsLoadError": "Unable to load subscriptions.",

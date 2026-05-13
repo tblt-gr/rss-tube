@@ -136,169 +136,176 @@ export function Sidebar({
       className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}${isOverlay ? ` ${styles.overlay}` : ''}`}
       aria-label={t('sidebar.navAriaLabel')}
     >
-      <button
-        type="button"
-        className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
-        onClick={() => navigateMiniPlayer('/')}
-      >
-        <span className={styles.iconLeft}>
-          <Icon name="home" aria-hidden />
-        </span>
-        <span className={styles.itemName}>{t('sidebar.homeLink')}</span>
-      </button>
-
-      <button
-        type="button"
-        className={`${styles.listItem}${isSubscriptions ? ` ${styles.listItemActive}` : ''}`}
-        onClick={() => navigateMiniPlayer('/subscriptions')}
-      >
-        <span className={styles.iconLeft}>
-          <Icon name="subscriptions" aria-hidden />
-        </span>
-        <span className={styles.itemName}>{t('sidebar.subscriptionsLink')}</span>
-      </button>
-
-      <button
-        type="button"
-        className={`${styles.listItem}${isMarkers ? ` ${styles.listItemActive}` : ''}`}
-        onClick={() => navigateMiniPlayer('/markers')}
-      >
-        <span className={styles.iconLeft}>
-          <Icon name="marker" aria-hidden />
-        </span>
-        <span className={styles.itemName}>{t('sidebar.markersLink')}</span>
-      </button>
+      <div className={styles.section}>
+        <button
+          type="button"
+          className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
+          onClick={() => navigateMiniPlayer('/')}
+        >
+          <span className={styles.iconLeft}>
+            <Icon name="home" aria-hidden />
+          </span>
+          <span className={styles.itemName}>{t('sidebar.homeLink')}</span>
+        </button>
+      </div>
 
       <div className={styles.separator} />
 
-      <div className={styles.sectionTitle}>{t('sidebar.librarySectionTitle')}</div>
-      <div
-        className={!showAllPlaylists ? styles.collapsibleClosed : undefined}
-        style={
-          !showAllPlaylists
-            ? { maxHeight: INITIAL_VISIBLE_PLAYLISTS * LIST_ITEM_HEIGHT }
-            : undefined
-        }
-      >
-        {(isLoadingPlaylists || playlistsError) && (
-          <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />
+      <div className={styles.section}>
+        <button
+          type="button"
+          className={`${styles.listItem}${isSubscriptions ? ` ${styles.listItemActive}` : ''}`}
+          onClick={() => navigateMiniPlayer('/subscriptions')}
+        >
+          <span className={styles.iconLeft}>
+            <Icon name="subscriptions" aria-hidden />
+          </span>
+          <span className={styles.itemName}>{t('sidebar.subscriptionsLink')}</span>
+        </button>
+
+        <div
+          className={!showAllChannels ? styles.collapsibleClosed : undefined}
+          style={
+            !showAllChannels
+              ? { maxHeight: INITIAL_VISIBLE_CHANNELS * LIST_ITEM_HEIGHT }
+              : undefined
+          }
+        >
+          {(isLoadingChannels || channelsError) && (
+            <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />
+          )}
+          {!channelsError &&
+            visibleChannels.map((channel: Channel) => {
+              const isMuted =
+                channel.muted ||
+                (channel.categoryId !== null && mutedCategoryIds.has(channel.categoryId))
+              return (
+                <button
+                  key={channel.id}
+                  type="button"
+                  className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
+                  onClick={() => {
+                    if (channel.youtubeChannelId != null)
+                      navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
+                  }}
+                >
+                  <ChannelAvatar
+                    name={channel.name}
+                    avatarUrl={channel.avatarUrl}
+                    className={styles.channelAvatar}
+                  />
+                  <span className={styles.itemName}>{channel.name}</span>
+                </button>
+              )
+            })}
+        </div>
+        {hasMoreChannels && (
+          <button
+            type="button"
+            className={styles.listItem}
+            onClick={() => setShowAllChannels((prev) => !prev)}
+          >
+            <span className={styles.iconLeft}>
+              <Icon name={showAllChannels ? 'chevron-up' : 'chevron-down'} aria-hidden />
+            </span>
+            <span className={styles.itemName}>
+              {showAllChannels ? t('common.showLess') : t('common.showMore')}
+            </span>
+          </button>
         )}
-        {!playlistsError &&
-          visiblePlaylists.map((playlist) => {
-            const isActive = location.pathname === `/playlists/${playlist.slug}`
-            return (
-              <button
-                key={playlist.slug}
-                type="button"
-                className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
-                onFocus={() => void prefetchPlaylist(playlist.slug)}
-                onPointerEnter={() => void prefetchPlaylist(playlist.slug)}
-                onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
-              >
-                <span className={styles.iconLeft}>
-                  <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
-                </span>
-                <span className={styles.itemName}>{getPlaylistDisplayName(playlist, t)}</span>
-              </button>
-            )
-          })}
-      </div>
-      {hasMorePlaylists && (
+
         <button
           type="button"
           className={styles.listItem}
-          onClick={() => setShowAllPlaylists((prev) => !prev)}
+          onClick={() => {
+            onAddChannel()
+            if (isOverlay) onClose?.()
+          }}
         >
-          <span className={styles.iconLeft}>
-            <Icon name={showAllPlaylists ? 'chevron-up' : 'chevron-down'} aria-hidden />
+          <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
+            <Icon name="add-circle" aria-hidden />
           </span>
-          <span className={styles.itemName}>
-            {showAllPlaylists ? t('common.showLess') : t('common.showMore')}
+          <span className={`${styles.itemName} ${styles.secondaryText}`}>
+            {t('sidebar.addChannel')}
           </span>
         </button>
-      )}
-      <button
-        type="button"
-        className={styles.listItem}
-        onClick={() => {
-          onAddPlaylist()
-          if (isOverlay) onClose?.()
-        }}
-      >
-        <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
-          <Icon name="add-circle" aria-hidden />
-        </span>
-        <span className={`${styles.itemName} ${styles.secondaryText}`}>
-          {t('sidebar.addPlaylist')}
-        </span>
-      </button>
+      </div>
 
       <div className={styles.separator} />
 
-      <div className={styles.sectionTitle}>{t('sidebar.subscriptionsSectionTitle')}</div>
-      <div
-        className={!showAllChannels ? styles.collapsibleClosed : undefined}
-        style={
-          !showAllChannels ? { maxHeight: INITIAL_VISIBLE_CHANNELS * LIST_ITEM_HEIGHT } : undefined
-        }
-      >
-        {(isLoadingChannels || channelsError) && (
-          <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />
+      <div className={styles.section}>
+        <button
+          type="button"
+          className={`${styles.listItem}${isMarkers ? ` ${styles.listItemActive}` : ''}`}
+          onClick={() => navigateMiniPlayer('/markers')}
+        >
+          <span className={styles.iconLeft}>
+            <Icon name="marker" aria-hidden />
+          </span>
+          <span className={styles.itemName}>{t('sidebar.markersLink')}</span>
+        </button>
+
+        <div
+          className={!showAllPlaylists ? styles.collapsibleClosed : undefined}
+          style={
+            !showAllPlaylists
+              ? { maxHeight: INITIAL_VISIBLE_PLAYLISTS * LIST_ITEM_HEIGHT }
+              : undefined
+          }
+        >
+          {(isLoadingPlaylists || playlistsError) && (
+            <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />
+          )}
+          {!playlistsError &&
+            visiblePlaylists.map((playlist) => {
+              const isActive = location.pathname === `/playlists/${playlist.slug}`
+              return (
+                <button
+                  key={playlist.slug}
+                  type="button"
+                  className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
+                  onFocus={() => void prefetchPlaylist(playlist.slug)}
+                  onPointerEnter={() => void prefetchPlaylist(playlist.slug)}
+                  onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
+                >
+                  <span className={styles.iconLeft}>
+                    <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
+                  </span>
+                  <span className={styles.itemName}>{getPlaylistDisplayName(playlist, t)}</span>
+                </button>
+              )
+            })}
+        </div>
+        {hasMorePlaylists && (
+          <button
+            type="button"
+            className={styles.listItem}
+            onClick={() => setShowAllPlaylists((prev) => !prev)}
+          >
+            <span className={styles.iconLeft}>
+              <Icon name={showAllPlaylists ? 'chevron-up' : 'chevron-down'} aria-hidden />
+            </span>
+            <span className={styles.itemName}>
+              {showAllPlaylists ? t('common.showLess') : t('common.showMore')}
+            </span>
+          </button>
         )}
-        {!channelsError &&
-          visibleChannels.map((channel: Channel) => {
-            const isMuted =
-              channel.muted ||
-              (channel.categoryId !== null && mutedCategoryIds.has(channel.categoryId))
-            return (
-              <button
-                key={channel.id}
-                type="button"
-                className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
-                onClick={() => {
-                  if (channel.youtubeChannelId != null)
-                    navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
-                }}
-              >
-                <ChannelAvatar
-                  name={channel.name}
-                  avatarUrl={channel.avatarUrl}
-                  className={styles.channelAvatar}
-                />
-                <span className={styles.itemName}>{channel.name}</span>
-              </button>
-            )
-          })}
-      </div>
-      {hasMoreChannels && (
         <button
           type="button"
           className={styles.listItem}
-          onClick={() => setShowAllChannels((prev) => !prev)}
+          onClick={() => {
+            onAddPlaylist()
+            if (isOverlay) onClose?.()
+          }}
         >
-          <span className={styles.iconLeft}>
-            <Icon name={showAllChannels ? 'chevron-up' : 'chevron-down'} aria-hidden />
+          <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
+            <Icon name="add-circle" aria-hidden />
           </span>
-          <span className={styles.itemName}>
-            {showAllChannels ? t('common.showLess') : t('common.showMore')}
+          <span className={`${styles.itemName} ${styles.secondaryText}`}>
+            {t('sidebar.addPlaylist')}
           </span>
         </button>
-      )}
-      <button
-        type="button"
-        className={styles.listItem}
-        onClick={() => {
-          onAddChannel()
-          if (isOverlay) onClose?.()
-        }}
-      >
-        <span className={`${styles.iconLeft} ${styles.iconLeftSecondary}`}>
-          <Icon name="add-circle" aria-hidden />
-        </span>
-        <span className={`${styles.itemName} ${styles.secondaryText}`}>
-          {t('sidebar.addChannel')}
-        </span>
-      </button>
+      </div>
 
       <div className={styles.separator} />
     </nav>
