@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
+import type { Video } from '@shared/schemas/video.schema'
 import { MarkersPage } from './MarkersPage'
 
 const mockPush = vi.fn()
@@ -89,7 +90,7 @@ vi.mock('@/features/playlists/dialogs/PlaylistSelectorDialog', () => ({
   ),
 }))
 
-const makeVideo = (id: number, title: string, channelYoutubeId: string | null = null) => ({
+const makeVideo = (id: number, title: string, channelYoutubeId: string | null = null): Video => ({
   id,
   youtubeId: `vid${id}2345678`,
   channelId: 1,
