@@ -107,7 +107,8 @@ describe('CategoriesTab', () => {
     }
 
     expect(alphaRow.queryByRole('img', { name: 'Channel 11' })).not.toBeInTheDocument()
-    expect(alphaRow.getByText('11')).toBeInTheDocument()
+    expect(alphaRow.getByText('+1')).toBeInTheDocument()
+    expect(alphaRow.getByText('(11)')).toBeInTheDocument()
     expect(alphaRow.queryByText('categoriesTab.channelCount')).not.toBeInTheDocument()
   })
 

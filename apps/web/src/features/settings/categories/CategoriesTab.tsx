@@ -27,6 +27,7 @@ import styles from './CategoriesTab.module.css'
 type ActiveDialog = 'create' | 'rename' | 'delete' | 'manageChannels' | null
 
 export function CategoriesTab() {
+  const maxChannelCount = 10
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const { data: categories = [], isLoading } = useCategories()
@@ -350,7 +351,7 @@ export function CategoriesTab() {
         >
           {sorted.map((category, index) => {
             const categoryChannels = channelsByCategoryId.get(category.id) ?? []
-            const visibleChannels = categoryChannels.slice(0, 10)
+            const visibleChannels = categoryChannels.slice(0, maxChannelCount)
 
             return (
               <li
@@ -396,7 +397,12 @@ export function CategoriesTab() {
                 >
                   <Icon name="drag-handle" aria-hidden />
                 </button>
-                <span className={styles.name}>{category.name}</span>
+                <span className={styles.name}>
+                  <span className={styles.nameText}>{category.name}</span>
+                  {category.channelCount > 0 && (
+                    <span className={styles.channelCountLabel}>({category.channelCount})</span>
+                  )}
+                </span>
                 <span className={styles.channelAvatars}>
                   {visibleChannels.map((channel) => (
                     <ChannelAvatar
@@ -407,7 +413,11 @@ export function CategoriesTab() {
                       className={styles.channelAvatar}
                     />
                   ))}
-                  <span className={styles.channelCountAvatar}>{category.channelCount}</span>
+                  {category.channelCount > maxChannelCount && (
+                    <span className={styles.channelCountAvatar}>
+                      +{category.channelCount - maxChannelCount}
+                    </span>
+                  )}
                 </span>
                 <span className={styles.actions}>
                   <IconButton
