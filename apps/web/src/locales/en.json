@@ -14,7 +14,9 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "error": "An error occurred",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "collapse": "Collapse",
+    "expand": "Expand"
   },
   "header": {
     "menuButton": "Menu",

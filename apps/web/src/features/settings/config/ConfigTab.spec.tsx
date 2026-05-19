@@ -45,6 +45,7 @@ function renderConfigTab() {
   )
 }
 
+
 describe('ConfigTab', () => {
   beforeEach(() => {
     mockMutate.mockClear()

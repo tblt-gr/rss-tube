@@ -1,50 +1,45 @@
-import { useId, useState, type ReactNode } from 'react'
+import { type ReactNode, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { IconButton } from '@/components/ui/icon-button/IconButton.tsx'
 import styles from './CollapsibleSection.module.css'
 
 interface CollapsibleSectionProps {
   title: string
-  titleMeta?: string
   children: ReactNode
   defaultExpanded?: boolean
+  headerClassName?: string
   bodyClassName?: string
 }
 
 export function CollapsibleSection({
   title,
-  titleMeta,
   children,
   defaultExpanded = true,
+  headerClassName,
   bodyClassName,
 }: CollapsibleSectionProps) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(defaultExpanded)
   const bodyId = useId()
   const bodyClass = bodyClassName ?? styles.body
 
   return (
     <div className={styles.container}>
-      <button
-        className={styles.header}
-        aria-expanded={expanded}
-        aria-controls={bodyId}
-        onClick={() => setExpanded((prev) => !prev)}
+      <div
+        className={`${styles.header}${!expanded ? ` ${styles.headerCollapsed}` : ''}${headerClassName ? ` ${headerClassName}` : ''}`}
+        data-expanded={expanded}
       >
         <span className={styles.title}>{title}</span>
-        {titleMeta && <span className={styles.titleMeta}>{titleMeta}</span>}
-        <span
+        <IconButton
           className={`${styles.chevron}${expanded ? ` ${styles.expanded}` : ''}`}
-          aria-hidden="true"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M6 9l6 6 6-6"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-      </button>
+          aria-expanded={expanded}
+          aria-controls={bodyId}
+          onClick={() => setExpanded((prev) => !prev)}
+          icon={'chevron-down'}
+          size="md"
+          label={expanded ? t('common.collapse') : t('common.expand')}
+        ></IconButton>
+      </div>
       <div id={bodyId} role="region" aria-label={title} className={bodyClass} hidden={!expanded}>
         {children}
       </div>

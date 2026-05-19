@@ -7,15 +7,33 @@ interface VideoDescriptionProps {
   description: string | null
   header?: ReactNode
   onTimecodeClick: (seconds: number) => void
+  className?: string
 }
 
-export function VideoDescription({ description, header, onTimecodeClick }: VideoDescriptionProps) {
-  const tokens = useMemo(() => (description ? parseTokens(description) : []), [description])
+export function VideoDescription({
+  description,
+  header,
+  onTimecodeClick,
+  className,
+}: VideoDescriptionProps) {
+  function decodeHtml(value: string): string {
+    const textarea = document.createElement('textarea')
+    textarea.innerHTML = value
+    return textarea.value
+  }
+
+  const tokens = useMemo(() => {
+    if (!description) {
+      return []
+    }
+
+    return parseTokens(decodeHtml(description).replace(/\r/g, '\n'))
+  }, [description])
 
   if (!description && !header) return null
 
   return (
-    <div className={styles.container}>
+    <div className={[styles.container, className].filter(Boolean).join(' ')}>
       {header ? <div className={styles.header}>{header}</div> : null}
       {tokens.map((token, index) => {
         if (token.type === 'url' || token.type === 'hashtag') {

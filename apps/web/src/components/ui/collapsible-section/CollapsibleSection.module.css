@@ -1,21 +1,19 @@
 .container {
   width: 100%;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  margin-bottom: var(--spacing-lg);
 }
 
 .header {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 13px 16px;
-  cursor: pointer;
+  padding: var(--spacing-md) var(--spacing-lg);
   width: 100%;
-  background: transparent;
-  text-align: left;
-  transition: background var(--transition-hover);
-}
-
-.header:hover {
-  background: var(--hover-color);
+  background: var(--bg-secondary);
+  border-top-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-top-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .title {
@@ -24,21 +22,17 @@
   color: var(--text-primary);
 }
 
-.titleMeta {
-  font-size: 13px;
-  color: var(--text-secondary);
+.headerCollapsed {
+  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .chevron {
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-  transition: transform 0.3s ease;
-  flex-shrink: 0;
   margin-left: auto;
+}
+
+.chevron:hover {
+  color: var(--text-primary);
 }
 
 .chevron.expanded {
@@ -47,9 +41,11 @@
 
 .body {
   max-height: 460px;
-  overflow-y: auto;
+  overflow: hidden;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .body:hover {

@@ -240,7 +240,7 @@ describe('PlaylistView — Sort', () => {
 
     expect(sortButton.textContent).toBe('playlistView.sortAriaLabel')
     expect(icon).toBe(sortButton.lastElementChild)
-    expect(path).toHaveAttribute('d', 'M12,15.7L5.6,9.4l0.7-0.7l5.6,5.6l5.6-5.6l0.7,0.7L12,15.7z')
+    expect(path).toHaveAttribute('d', 'M18.707 8.793a1 1 0 00-1.414 0L12 14.086 6.707 8.793a1 1 0 10-1.414 1.414L12 16.914l6.707-6.707a1 1 0 000-1.414Z')
   })
 
   it('opens sort menu when sort button is clicked', async () => {

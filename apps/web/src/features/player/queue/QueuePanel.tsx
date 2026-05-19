@@ -162,17 +162,22 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
     <>
       <CollapsibleSection
         title={t('player.queue')}
-        titleMeta={t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
         defaultExpanded={defaultExpanded}
+        headerClassName={styles.sectionHeader}
       >
         <div className={styles.actions}>
-          <button className={styles.ghostButton} onClick={() => setShowSaveDialog(true)}>
-            <Icon name="save-to-playlist" aria-hidden />
-            {t('player.saveQueue')}
-          </button>
-          <button className={styles.ghostButton} onClick={clearQueue}>
-            {t('player.clearQueue')}
-          </button>
+          <span className={styles.queueMeta}>
+            {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+          </span>
+          <div className={styles.actionsButtons}>
+            <button className={styles.ghostButton} onClick={() => setShowSaveDialog(true)}>
+              <Icon name="save-to-playlist" aria-hidden />
+              {t('player.saveQueue')}
+            </button>
+            <button className={styles.ghostButton} onClick={clearQueue}>
+              {t('player.clearQueue')}
+            </button>
+          </div>
         </div>
 
         <ul

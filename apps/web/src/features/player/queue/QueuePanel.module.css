@@ -1,16 +1,34 @@
+.sectionHeader[data-expanded='true'] {
+  padding-bottom: 0;
+}
+
 .actions {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  gap: var(--spacing-xs);
+}
+
+.actionsButtons {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 0 8px;
+  padding: 0 var(--spacing-sm) var(--spacing-sm) var(--spacing-sm);
+  gap: var(--spacing-xs);
+}
+
+.queueMeta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 0 var(--spacing-lg);
 }
 
 .ghostButton {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 8px;
-  border-radius: var(--border-radius-sm);
+  padding: 6px var(--spacing-sm);
+  border-radius: var(--border-radius-xl);
   font-size: 13px;
   color: var(--text-primary);
   transition: background var(--transition-hover);
