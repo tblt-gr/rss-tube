@@ -192,7 +192,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       setQueue(videos, displayName)
       play(video)
     },
-    [currentVideoId, togglePlayback, sortedVideos, setQueue, play],
+    [currentVideoId, togglePlayback, sortedVideos, setQueue, play, displayName],
   )
 
   const getPlayButtonLabel = useCallback(

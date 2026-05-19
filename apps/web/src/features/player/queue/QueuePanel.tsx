@@ -163,7 +163,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   return (
     <>
       <CollapsibleSection
-        title={queueSourceName ?? t('player.queue')}
+        title={queueSourceName || t('player.queue')}
         defaultExpanded={defaultExpanded}
         headerClassName={styles.sectionHeader}
       >
