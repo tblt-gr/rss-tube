@@ -30,7 +30,7 @@
 .input {
   width: 100%;
   padding: 9px;
-  background: #121212;
+  background: var(--bg-secondary);
   border: 1px solid var(--bg-tertiary);
   border-radius: var(--border-radius-sm);
   color: var(--text-primary);
