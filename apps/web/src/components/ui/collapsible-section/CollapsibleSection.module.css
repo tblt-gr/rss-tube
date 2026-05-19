@@ -1,21 +1,31 @@
 .container {
   width: 100%;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+  margin-bottom: var(--spacing-lg);
 }
 
 .header {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 13px 16px;
+  padding: var(--spacing-md) var(--spacing-lg);
   cursor: pointer;
   width: 100%;
-  background: transparent;
+  background: var(--bg-secondary);
   text-align: left;
   transition: background var(--transition-hover);
+  border-top-left-radius: var(--border-radius-lg);
+  border-top-right-radius: var(--border-radius-lg);
 }
 
 .header:hover {
   background: var(--hover-color);
+}
+
+.header[aria-expanded="false"] {
+  border-bottom-left-radius: var(--border-radius-lg);
+  border-bottom-right-radius: var(--border-radius-lg);
 }
 
 .title {
@@ -50,6 +60,8 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+  border-bottom-left-radius: var(--border-radius-lg);
+  border-bottom-right-radius: var(--border-radius-lg);
 }
 
 .body:hover {
