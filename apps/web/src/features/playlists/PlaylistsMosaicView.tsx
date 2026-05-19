@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylists, usePrefetchPlaylist } from '@/api/playlists'
 import { PlaylistMosaicCard } from '@/components/ui/playlist-mosaic-card/PlaylistMosaicCard'
@@ -6,7 +6,12 @@ import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name.js'
+import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { Icon } from '@/components/ui/icon/Icon'
+import { PlaylistsMosaicViewSkeleton } from '@/components/skeleton/playlist/PlaylistsMosaicViewSkeleton'
 import styles from './PlaylistsMosaicView.module.css'
+
+type SortOrder = 'default' | 'az' | 'recentlyAdded'
 
 interface PlaylistsMosaicViewProps {
   sidebarOpen?: boolean
@@ -18,19 +23,62 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   const prefetchPlaylist = usePrefetchPlaylist()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 200)
+  const [sortOrder, setSortOrder] = useState<SortOrder>('default')
+  const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
 
   useSetSearchPlaceholder(t('playlistsMosaicView.searchPlaceholder'))
 
+  const sortedPlaylists = useMemo(() => {
+    const items = [...playlists]
+    switch (sortOrder) {
+      case 'az':
+        return items.sort((a, b) =>
+          getPlaylistDisplayName(a, t).localeCompare(getPlaylistDisplayName(b, t)),
+        )
+      case 'recentlyAdded':
+        return items.sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )
+      default:
+        return items
+    }
+  }, [playlists, sortOrder, t])
+
   const filteredPlaylists = useMemo(() => {
-    if (!debouncedSearch.trim()) return playlists
+    if (!debouncedSearch.trim()) return sortedPlaylists
     const q = debouncedSearch.toLowerCase()
-    return playlists.filter((p) => getPlaylistDisplayName(p, t).toLowerCase().includes(q))
-  }, [playlists, debouncedSearch, t])
+    return sortedPlaylists.filter((p) => getPlaylistDisplayName(p, t).toLowerCase().includes(q))
+  }, [sortedPlaylists, debouncedSearch, t])
+
+  const sortMenuItems: ContextMenuEntry[] = useMemo(
+    () =>
+      (['default', 'az', 'recentlyAdded'] as const).map((option) => ({
+        label: t(`playlistsMosaicView.sort.${option}`),
+        role: 'menuitemradio' as const,
+        checked: sortOrder === option,
+        onClick: () => setSortOrder(option),
+      })),
+    [sortOrder, t],
+  )
 
   return (
     <main className={sidebarOpen ? styles.container : styles.containerNoMenu}>
-      <h1 className={styles.title}>{t('playlistsMosaicView.title')}</h1>
-      {isLoading && <p className={styles.message}>{t('playlistsMosaicView.loading')}</p>}
+      <div className={styles.header}>
+        <h1 className={styles.title}>{t('playlistsMosaicView.title')}</h1>
+        <button
+          className={styles.sortButton}
+          onClick={(e) => {
+            const anchor = e.currentTarget
+            setSortMenuAnchor((current) => (current === anchor ? null : anchor))
+          }}
+          aria-expanded={sortMenuAnchor !== null}
+          aria-haspopup="menu"
+        >
+          {t('playlistsMosaicView.sortAriaLabel')}
+          <Icon name="chevron-down" aria-hidden />
+        </button>
+      </div>
+      {isLoading && <PlaylistsMosaicViewSkeleton />}
       {error && <p className={styles.message}>{t('playlistsMosaicView.error')}</p>}
       {!isLoading && !error && playlists.length === 0 && (
         <p className={styles.message}>{t('playlistsMosaicView.emptyState')}</p>
@@ -50,6 +98,14 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
             />
           ))}
         </div>
+      )}
+      {sortMenuAnchor && (
+        <ContextMenu
+          anchor={sortMenuAnchor}
+          items={sortMenuItems}
+          label={t('playlistsMosaicView.sortAriaLabel')}
+          onClose={() => setSortMenuAnchor(null)}
+        />
       )}
     </main>
   )
