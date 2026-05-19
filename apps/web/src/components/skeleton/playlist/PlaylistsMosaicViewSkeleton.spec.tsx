@@ -21,6 +21,12 @@ describe('PlaylistsMosaicViewSkeleton', () => {
     expect(thumbnail).not.toBeNull()
   })
 
+  it('renders the correct number of thumbnails when count is specified', () => {
+    const { container } = render(<PlaylistsMosaicViewSkeleton count={4} />)
+    const thumbnails = container.querySelectorAll('[data-testid="playlist-mosaic-skeleton-thumbnail"]')
+    expect(thumbnails).toHaveLength(4)
+  })
+
   it('renders a header with title and sort button placeholders', () => {
     const { container } = render(<PlaylistsMosaicViewSkeleton />)
     const header = container.querySelector('[data-testid="playlist-mosaic-skeleton-header"]')
