@@ -10,11 +10,17 @@ interface Chapter {
 
 interface ChaptersPanelProps {
   chapters: Chapter[]
+  activeChapterSeconds?: number | null
   onChapterClick: (seconds: number) => void
   defaultExpanded?: boolean
 }
 
-export function ChaptersPanel({ chapters, onChapterClick, defaultExpanded }: ChaptersPanelProps) {
+export function ChaptersPanel({
+  chapters,
+  activeChapterSeconds,
+  onChapterClick,
+  defaultExpanded,
+}: ChaptersPanelProps) {
   const { t } = useTranslation()
 
   if (chapters.length === 0) return null
@@ -22,18 +28,23 @@ export function ChaptersPanel({ chapters, onChapterClick, defaultExpanded }: Cha
   return (
     <CollapsibleSection title={t('player.chapters')} defaultExpanded={defaultExpanded}>
       <ul role="list" className={styles.list}>
-        {chapters.map((chapter) => (
-          <li key={chapter.seconds} className={styles.item}>
-            <button
-              className={styles.chapterButton}
-              onClick={() => onChapterClick(chapter.seconds)}
-              aria-label={t('player.chapterAt', { time: formatSeconds(chapter.seconds) })}
-            >
-              <span className={styles.timecode}>{formatSeconds(chapter.seconds)}</span>
-              <span className={styles.label}>{chapter.label}</span>
-            </button>
-          </li>
-        ))}
+        {chapters.map((chapter) => {
+          const isActive = chapter.seconds === activeChapterSeconds
+
+          return (
+            <li key={chapter.seconds} className={styles.item}>
+              <button
+                className={`${styles.chapterButton}${isActive ? ` ${styles.active}` : ''}`}
+                onClick={() => onChapterClick(chapter.seconds)}
+                aria-label={t('player.chapterAt', { time: formatSeconds(chapter.seconds) })}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                <span className={styles.timecode}>{formatSeconds(chapter.seconds)}</span>
+                <span className={styles.label}>{chapter.label}</span>
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </CollapsibleSection>
   )

@@ -77,6 +77,10 @@ export function Player() {
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
   const [videoError, setVideoError] = useState(false)
+  const [currentPlayback, setCurrentPlayback] = useState<{
+    videoId: number
+    seconds: number
+  } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const confirmDialogRef = useFocusTrap(showCloseConfirm)
 
@@ -131,6 +135,23 @@ export function Player() {
     }, 5000)
     return () => clearInterval(interval)
   }, [isPlaying, currentVideo?.id, savePosition, updateVideoPosition])
+
+  useEffect(() => {
+    if (!currentVideo) {
+      setCurrentPlayback(null)
+      return
+    }
+
+    const videoId = currentVideo.id
+    const updatePlaybackSeconds = () => {
+      const pos = usePlayerStore.getState().getCurrentTime()
+      setCurrentPlayback({ videoId, seconds: Math.max(0, Math.floor(pos)) })
+    }
+
+    updatePlaybackSeconds()
+    const interval = setInterval(updatePlaybackSeconds, 500)
+    return () => clearInterval(interval)
+  }, [currentVideo?.id])
 
   const markersQuery = useMarkers(currentVideo?.id ?? null)
   const deleteMarkerMutation = useDeleteMarker()
@@ -226,6 +247,17 @@ export function Player() {
     () => extractChapters(currentVideo?.description ?? ''),
     [currentVideo?.description],
   )
+  const activeChapterSeconds = useMemo(() => {
+    if (!currentVideo || currentPlayback?.videoId !== currentVideo.id) return null
+
+    let activeSeconds: number | null = null
+    for (const chapter of chapters) {
+      if (chapter.seconds <= currentPlayback.seconds) {
+        activeSeconds = chapter.seconds
+      }
+    }
+    return activeSeconds
+  }, [chapters, currentPlayback, currentVideo])
   const videoMeta = currentVideo
     ? joinMetadata([
         currentVideo.viewCount != null ? formatViewCount(currentVideo.viewCount, t) : null,
@@ -475,6 +507,7 @@ export function Player() {
         <PlayerSidePanel
           currentVideoId={currentVideo.id}
           chapters={chapters}
+          activeChapterSeconds={activeChapterSeconds}
           markers={markersQuery.data ?? []}
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}

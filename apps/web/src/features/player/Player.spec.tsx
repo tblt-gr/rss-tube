@@ -1,7 +1,7 @@
-import { render } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { Player } from './Player'
@@ -42,8 +42,12 @@ vi.mock('@/stores/toast-store', () => ({
   useToastStore: () => vi.fn(),
 }))
 
+const mockState = vi.hoisted(() => ({
+  chapters: [] as Array<{ seconds: number; label: string }>,
+}))
+
 vi.mock('@/lib/description-parser', () => ({
-  extractChapters: () => [],
+  extractChapters: () => mockState.chapters,
 }))
 
 vi.mock('@/lib/relative-date', () => ({
@@ -87,7 +91,11 @@ vi.mock('@/components/ui/collapsible-section/CollapsibleSection', () => ({
 }))
 
 vi.mock('./PlayerSidePanel', () => ({
-  PlayerSidePanel: () => <div>side-panel</div>,
+  PlayerSidePanel: ({ activeChapterSeconds }: { activeChapterSeconds: number | null }) => (
+    <div data-testid="side-panel" data-active-chapter={activeChapterSeconds ?? ''}>
+      side-panel
+    </div>
+  ),
 }))
 
 vi.mock('./markers/AddMarkerDialog', () => ({
@@ -148,6 +156,7 @@ function renderPlayer() {
 describe('Player', () => {
   beforeEach(() => {
     const video = makeVideo(1)
+    mockState.chapters = []
 
     usePlayerStore.setState({
       currentVideo: video,
@@ -157,6 +166,12 @@ describe('Player', () => {
       isPlaying: true,
       isMinimizing: false,
     })
+    usePlayerStore.getState().setGetCurrentTime(null)
+    usePlayerStore.getState().setGetDuration(null)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('shows persistent overlay controls when playback is paused', () => {
@@ -173,5 +188,23 @@ describe('Player', () => {
     const videoSection = container.getElementsByClassName(styles.videoSection)[0]
 
     expect(videoSection).not.toHaveClass(styles.controlsVisible)
+  })
+
+  it('passes the latest reached chapter to the side panel', () => {
+    vi.useFakeTimers()
+    mockState.chapters = [
+      { seconds: 0, label: 'Intro' },
+      { seconds: 80, label: 'Main topic' },
+      { seconds: 140, label: 'Wrap up' },
+    ]
+    usePlayerStore.getState().setGetCurrentTime(() => 95)
+
+    renderPlayer()
+
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+
+    expect(screen.getByTestId('side-panel')).toHaveAttribute('data-active-chapter', '80')
   })
 })

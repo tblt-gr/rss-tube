@@ -13,6 +13,7 @@ interface Chapter {
 interface PlayerSidePanelProps {
   currentVideoId: number
   chapters: Chapter[]
+  activeChapterSeconds: number | null
   markers: Marker[]
   onChapterClick: (seconds: number) => void
   onMarkerClick: (seconds: number) => void
@@ -27,6 +28,7 @@ interface PlayerSidePanelProps {
 export function PlayerSidePanel({
   currentVideoId,
   chapters,
+  activeChapterSeconds,
   markers,
   onChapterClick,
   onMarkerClick,
@@ -46,6 +48,7 @@ export function PlayerSidePanel({
       />
       <ChaptersPanel
         chapters={chapters}
+        activeChapterSeconds={activeChapterSeconds}
         onChapterClick={onChapterClick}
         defaultExpanded={!isMobile}
       />
