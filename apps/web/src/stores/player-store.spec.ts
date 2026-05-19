@@ -259,3 +259,78 @@ describe('usePlayerStore — reorderQueueItem', () => {
     expect(currentVideo?.id).toBe(3)
   })
 })
+
+describe('usePlayerStore — queueSourceName', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      currentVideo: null,
+      playerState: 'hidden',
+      queue: [],
+      currentPosition: 0,
+      queueSourceName: null,
+    })
+  })
+
+  it('setQueue with source name sets queueSourceName', () => {
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2], 'My Playlist')
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBe('My Playlist')
+  })
+
+  it('setQueue without source name clears queueSourceName', () => {
+    usePlayerStore.setState({ queueSourceName: 'My Playlist' })
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2])
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBeNull()
+  })
+
+  it('addToQueue clears queueSourceName', () => {
+    usePlayerStore.setState({ queue: [v1], currentVideo: v1, playerState: 'mini', queueSourceName: 'My Playlist' })
+    act(() => {
+      usePlayerStore.getState().addToQueue(v2)
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBeNull()
+  })
+
+  it('removeFromQueue clears queueSourceName', () => {
+    usePlayerStore.setState({ queue: [v1, v2], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+    act(() => {
+      usePlayerStore.getState().removeFromQueue(v2.id)
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBeNull()
+  })
+
+  it('clearQueue clears queueSourceName', () => {
+    usePlayerStore.setState({ queue: [v1, v2], queueSourceName: 'My Playlist' })
+    act(() => {
+      usePlayerStore.getState().clearQueue()
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBeNull()
+  })
+
+  it('play with video not in queue clears queueSourceName', () => {
+    usePlayerStore.setState({ queue: [v1], currentVideo: v1, playerState: 'mini', queueSourceName: 'My Playlist' })
+    act(() => {
+      usePlayerStore.getState().play(v2)
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBeNull()
+  })
+
+  it('play with video already in queue preserves queueSourceName', () => {
+    usePlayerStore.setState({ queue: [v1, v2], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+    act(() => {
+      usePlayerStore.getState().play(v2)
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBe('My Playlist')
+  })
+
+  it('reorderQueueItem preserves queueSourceName', () => {
+    usePlayerStore.setState({ queue: [v1, v2, v3], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+    act(() => {
+      usePlayerStore.getState().reorderQueueItem(0, 2)
+    })
+    expect(usePlayerStore.getState().queueSourceName).toBe('My Playlist')
+  })
+})
