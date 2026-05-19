@@ -28,7 +28,7 @@
 
 .title {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--font-size-3xl);
   font-weight: 600;
   color: var(--text-primary);
 }
