@@ -20,7 +20,9 @@
     "menuButton": "Menu",
     "refreshButton": "Rafraîchir",
     "settingsButton": "Paramètres",
-    "refreshError": "Impossible de lancer le rafraîchissement"
+    "refreshError": "Impossible de lancer le rafraîchissement",
+    "searchButton": "Rechercher",
+    "backButton": "Retour"
   },
   "sidebar": {
     "navAriaLabel": "Menu lateral",

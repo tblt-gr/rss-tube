@@ -10,6 +10,7 @@ interface SearchBarProps {
   clearAriaLabel: string
   submitAriaLabel: string
   onSearch?: (query: string) => void
+  autoFocus?: boolean
 }
 
 export function SearchBar({
@@ -20,6 +21,7 @@ export function SearchBar({
   clearAriaLabel,
   submitAriaLabel,
   onSearch,
+  autoFocus,
 }: SearchBarProps) {
   const handleSearch = useCallback(
     (e: FormEvent) => {
@@ -53,6 +55,7 @@ export function SearchBar({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
+        autoFocus={autoFocus}
       />
       {value && (
         <IconButton

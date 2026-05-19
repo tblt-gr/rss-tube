@@ -20,7 +20,9 @@
     "menuButton": "Menu",
     "refreshButton": "Refresh",
     "settingsButton": "Settings",
-    "refreshError": "Unable to start refresh"
+    "refreshError": "Unable to start refresh",
+    "searchButton": "Search",
+    "backButton": "Back"
   },
   "sidebar": {
     "navAriaLabel": "Sidebar menu",

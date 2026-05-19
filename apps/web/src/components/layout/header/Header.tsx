@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
@@ -28,6 +28,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
 
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
+
   const hideSearchBar =
     location.pathname === '/' ||
     location.pathname === '/settings' ||
@@ -41,7 +43,16 @@ export function Header({ onMenuToggle }: HeaderProps) {
     return () => clearTimeout(timer)
   }, [error, clearError])
 
+  useEffect(() => {
+    if (hideSearchBar) setMobileSearchOpen(false)
+  }, [hideSearchBar])
+
   const progressPercent = progress.total > 0 ? (progress.current / progress.total) * 100 : 0
+
+  function closeMobileSearch() {
+    setMobileSearchOpen(false)
+    setSearchQuery('')
+  }
 
   return (
     <>
@@ -49,51 +60,88 @@ export function Header({ onMenuToggle }: HeaderProps) {
         className={`${styles.progressBar}${isRefreshing ? ` ${styles.visible}` : ''}`}
         style={{ width: `${progressPercent}%` }}
       />
-      <header className={styles.header}>
-        <div className={styles.leftGroup}>
-          <IconButton icon="menu" label={t('header.menuButton')} onClick={onMenuToggle} />
-
-          <a
-            className={styles.logo}
-            href="https://www.youtube.com"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img src="/icons/RssTube-logo.png" alt="YouTube" />
-          </a>
-
-          <IconButton
-            icon="refresh"
-            label={t('header.refreshButton')}
-            onClick={trigger}
-            spinning={isRefreshing}
-          />
-        </div>
-
-        {!hideSearchBar && (
-          <div className={styles.searchContainer}>
-            <SearchBar
-              value={searchQuery}
-              onChange={setSearchQuery}
-              placeholder={searchPlaceholder ?? t('search.placeholder')}
-              ariaLabel={searchPlaceholder ?? t('search.ariaLabel')}
-              clearAriaLabel={t('search.clearAriaLabel')}
-              submitAriaLabel={t('search.submitAriaLabel')}
-              onSearch={isMarkersPage ? noop : undefined}
+      <header
+        className={styles.header}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && mobileSearchOpen) closeMobileSearch()
+        }}
+      >
+        {mobileSearchOpen ? (
+          <div className={styles.mobileSearchOverlay}>
+            <IconButton
+              icon="chevron-left"
+              label={t('header.backButton')}
+              onClick={closeMobileSearch}
             />
+            <div className={styles.mobileSearchOverlaySearch}>
+              <SearchBar
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder={searchPlaceholder ?? t('search.placeholder')}
+                ariaLabel={searchPlaceholder ?? t('search.ariaLabel')}
+                clearAriaLabel={t('search.clearAriaLabel')}
+                submitAriaLabel={t('search.submitAriaLabel')}
+                onSearch={isMarkersPage ? noop : undefined}
+                autoFocus
+              />
+            </div>
           </div>
-        )}
+        ) : (
+          <>
+            <div className={styles.leftGroup}>
+              <IconButton icon="menu" label={t('header.menuButton')} onClick={onMenuToggle} />
 
-        <div className={styles.rightGroup}>
-          <IconButton
-            icon="settings"
-            label={t('header.settingsButton')}
-            onClick={() => {
-              if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
-              navigate('/settings/channels')
-            }}
-          />
-        </div>
+              <a
+                className={styles.logo}
+                href="https://www.youtube.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img src="/icons/RssTube-logo.png" alt="YouTube" />
+              </a>
+
+              <IconButton
+                icon="refresh"
+                label={t('header.refreshButton')}
+                onClick={trigger}
+                spinning={isRefreshing}
+              />
+            </div>
+
+            {!hideSearchBar && (
+              <div className={styles.searchContainer}>
+                <SearchBar
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder={searchPlaceholder ?? t('search.placeholder')}
+                  ariaLabel={searchPlaceholder ?? t('search.ariaLabel')}
+                  clearAriaLabel={t('search.clearAriaLabel')}
+                  submitAriaLabel={t('search.submitAriaLabel')}
+                  onSearch={isMarkersPage ? noop : undefined}
+                />
+              </div>
+            )}
+
+            <div className={styles.rightGroup}>
+              {!hideSearchBar && (
+                <IconButton
+                  icon="search"
+                  label={t('header.searchButton')}
+                  className={styles.mobileSearchIcon}
+                  onClick={() => setMobileSearchOpen(true)}
+                />
+              )}
+              <IconButton
+                icon="settings"
+                label={t('header.settingsButton')}
+                onClick={() => {
+                  if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
+                  navigate('/settings/channels')
+                }}
+              />
+            </div>
+          </>
+        )}
       </header>
 
       {error && (
