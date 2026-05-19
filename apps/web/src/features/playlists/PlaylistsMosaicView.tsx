@@ -8,6 +8,8 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name.js'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { CreatePlaylistDialog } from './dialogs/CreatePlaylistDialog'
 import { PlaylistsMosaicViewSkeleton } from '@/components/skeleton/playlist/PlaylistsMosaicViewSkeleton'
 import styles from './PlaylistsMosaicView.module.css'
 
@@ -25,6 +27,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   const debouncedSearch = useDebounce(searchQuery, 200)
   const [sortOrder, setSortOrder] = useState<SortOrder>('default')
   const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
+  const [showCreate, setShowCreate] = useState(false)
 
   useSetSearchPlaceholder(t('playlistsMosaicView.searchPlaceholder'))
 
@@ -65,6 +68,13 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
     <main className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       <div className={styles.header}>
         <h1 className={styles.title}>{t('playlistsMosaicView.title')}</h1>
+        <IconButton
+          icon="add-circle"
+          label={t('playlistsMosaicView.addPlaylist')}
+          onClick={() => setShowCreate(true)}
+        />
+      </div>
+      <div className={styles.toolbar}>
         <button
           className={styles.sortButton}
           onClick={(e) => {
@@ -107,6 +117,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
           onClose={() => setSortMenuAnchor(null)}
         />
       )}
+      {showCreate && <CreatePlaylistDialog onClose={() => setShowCreate(false)} />}
     </main>
   )
 }

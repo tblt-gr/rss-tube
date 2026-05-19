@@ -14,11 +14,38 @@
   padding-bottom: var(--spacing-xl);
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-sm);
+}
+
+.toolbar {
+  display: flex;
+  margin-bottom: var(--spacing-xl);
+}
+
 .title {
-  margin: 0 0 var(--spacing-xl);
+  margin: 0;
   font-size: 24px;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.sortButton {
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
+  font-size: 15px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.sortButton:hover {
+  background: var(--hover-color);
 }
 
 .grid {

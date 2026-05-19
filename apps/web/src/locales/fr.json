@@ -486,7 +486,14 @@
     "loading": "Chargement...",
     "error": "Impossible de charger les playlists.",
     "emptyState": "Aucune playlist pour l'instant.",
-    "searchPlaceholder": "Rechercher dans les playlists"
+    "searchPlaceholder": "Rechercher dans les playlists",
+    "addPlaylist": "Nouvelle playlist",
+    "sortAriaLabel": "Trier",
+    "sort": {
+      "default": "Par défaut",
+      "az": "A-Z",
+      "recentlyAdded": "Récemment ajoutées"
+    }
   },
   "playlistMosaicCard": {
     "thumbnailAlt": "Miniature de {{name}}",
