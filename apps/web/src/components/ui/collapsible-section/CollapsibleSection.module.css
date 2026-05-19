@@ -10,22 +10,10 @@
   align-items: center;
   gap: 8px;
   padding: var(--spacing-md) var(--spacing-lg);
-  cursor: pointer;
   width: 100%;
   background: var(--bg-secondary);
-  text-align: left;
-  transition: background var(--transition-hover);
   border-top-left-radius: calc(var(--border-radius-lg) - 1px);
   border-top-right-radius: calc(var(--border-radius-lg) - 1px);
-}
-
-.header:hover {
-  background: var(--hover-color);
-}
-
-.header[aria-expanded="false"] {
-  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
-  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .title {
@@ -39,16 +27,17 @@
   color: var(--text-secondary);
 }
 
+.headerCollapsed {
+  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
+}
+
 .chevron {
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-  transition: transform 0.3s ease;
-  flex-shrink: 0;
   margin-left: auto;
+}
+
+.chevron:hover {
+  color: var(--text-primary);
 }
 
 .chevron.expanded {
