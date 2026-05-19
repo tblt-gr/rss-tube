@@ -165,7 +165,7 @@ export const usePlayerStore = create<PlayerStore>()(
         _togglePlayback = null
         _getCurrentTime = null
         _getDuration = null
-        set({ currentVideo: null, playerState: PLAYER_STATE.HIDDEN, queue: [], currentPosition: 0 })
+        set({ currentVideo: null, playerState: PLAYER_STATE.HIDDEN, queue: [], currentPosition: 0, queueSourceName: null })
       },
 
       savePosition: (seconds) => {
