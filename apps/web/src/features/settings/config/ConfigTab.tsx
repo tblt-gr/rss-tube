@@ -5,7 +5,6 @@ import { exportAll, exportSettings, useImportAll, useImportSettings, useResetAll
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
-import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
 import styles from './ConfigTab.module.css'
@@ -249,11 +248,8 @@ export function ConfigTab() {
 
   return (
     <div className={styles.container}>
-      <CollapsibleSection
-        title={t('configTab.sectionFeed')}
-        bodyClassName={styles.collapsibleBody}
-        defaultExpanded={false}
-      >
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t('configTab.sectionFeed')}</h2>
         <form className={styles.form} onSubmit={handleFeedSubmit} noValidate>
           <div className={styles.fields}>
             <div className={styles.field}>
@@ -355,13 +351,10 @@ export function ConfigTab() {
             </button>
           </div>
         </form>
-      </CollapsibleSection>
+      </section>
 
-      <CollapsibleSection
-        title={t('configTab.sectionInterface')}
-        bodyClassName={styles.collapsibleBody}
-        defaultExpanded={false}
-      >
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t('configTab.sectionInterface')}</h2>
         <div className={styles.fields}>
           <div className={styles.themeField}>
             <label className={styles.label}>{t('themeToggle.label')}</label>
@@ -437,13 +430,10 @@ export function ConfigTab() {
             </button>
           </div>
         </form>
-      </CollapsibleSection>
+      </section>
 
-      <CollapsibleSection
-        title={t('configTab.sectionData')}
-        bodyClassName={styles.collapsibleBody}
-        defaultExpanded={false}
-      >
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t('configTab.sectionData')}</h2>
         <div className={styles.dataGrid}>
           <button
             type="button"
@@ -499,13 +489,10 @@ export function ConfigTab() {
           className={styles.hiddenInput}
           onChange={handleImportAllFile}
         />
-      </CollapsibleSection>
+      </section>
 
-      <CollapsibleSection
-        title={t('configTab.sectionDangerZone')}
-        bodyClassName={styles.collapsibleBody}
-        defaultExpanded={false}
-      >
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t('configTab.sectionDangerZone')}</h2>
         <div className={styles.dangerZone}>
           {!showResetConfirm ? (
             <button
@@ -551,7 +538,7 @@ export function ConfigTab() {
             </div>
           )}
         </div>
-      </CollapsibleSection>
+      </section>
     </div>
   )
 }

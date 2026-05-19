@@ -5,10 +5,20 @@
   flex-direction: column;
 }
 
-.collapsibleBody {
-  max-height: none;
-  overflow: visible;
-  padding: 8px 16px 24px 16px;
+.section {
+  padding-top: var(--spacing-xl);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.section:last-child {
+  border-bottom: none;
+}
+
+.sectionTitle {
+  font-size: var(--font-size-3xl);
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  letter-spacing: 0.05em;
 }
 
 .dataGrid {
@@ -47,13 +57,13 @@
 .languageField {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-xl);
 }
 
 .themeField {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .select {
@@ -80,15 +90,14 @@
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--spacing-xl);
   width: 100%;
-  margin-bottom: 28px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .label {
@@ -96,7 +105,7 @@
   color: var(--text-secondary);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .speedValue {
@@ -107,7 +116,7 @@
 .inputRow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--spacing-sm);
 }
 
 .input {
@@ -146,8 +155,6 @@
   display: flex;
   justify-content: flex-end;
   padding: var(--spacing-sm) 0;
-  border-top: 1px solid var(--border-color);
-  margin-top: var(--spacing-xl);
 }
 
 .submitButton {
@@ -186,6 +193,7 @@
 
 .dangerButton {
   height: 40px;
+  max-width: fit-content;
   padding: 0 20px;
   border: 1px solid var(--accent-red);
   border-radius: var(--border-radius-sm);
@@ -209,18 +217,18 @@
 .dangerWarning {
   font-size: var(--font-size-sm);
   color: var(--accent-red);
-  margin: 0 0 12px 0;
+  margin: 0 0 var(--spacing-md) 0;
 }
 
 .confirmRow {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .confirmActions {
   display: flex;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .cancelButton {
