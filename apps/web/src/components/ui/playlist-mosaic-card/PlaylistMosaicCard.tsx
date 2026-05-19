@@ -47,6 +47,10 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
           ) : (
             <span className={styles.placeholder} />
           )}
+          <span className={styles.playOverlay} aria-hidden="true">
+            <Icon name="play" aria-hidden />
+            <span>{t('playlistView.playAllText')}</span>
+          </span>
           <span className={styles.countOverlay} aria-hidden="true">
             <Icon name="playlist" aria-hidden />
             <span>{t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}</span>

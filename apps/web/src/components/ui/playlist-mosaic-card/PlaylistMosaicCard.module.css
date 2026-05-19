@@ -76,6 +76,33 @@
   white-space: nowrap;
 }
 
+.playOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  border-radius: var(--border-radius-lg);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.playOverlay svg {
+  width: 24px;
+  height: 24px;
+}
+
+.thumbnailButton:hover .playOverlay,
+.thumbnailButton:focus-visible .playOverlay {
+  opacity: 1;
+}
+
 .countOverlay {
   position: absolute;
   bottom: 6px;
