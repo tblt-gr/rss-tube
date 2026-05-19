@@ -74,6 +74,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
     removeFromQueue,
     clearQueue,
     reorderQueueItem,
+    queueSourceName,
   } = usePlayerStore(
     useShallow((s) => ({
       queue: s.queue,
@@ -84,6 +85,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
       removeFromQueue: s.removeFromQueue,
       clearQueue: s.clearQueue,
       reorderQueueItem: s.reorderQueueItem,
+      queueSourceName: s.queueSourceName,
     })),
   )
 
@@ -161,7 +163,7 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
   return (
     <>
       <CollapsibleSection
-        title={t('player.queue')}
+        title={queueSourceName ?? t('player.queue')}
         defaultExpanded={defaultExpanded}
         headerClassName={styles.sectionHeader}
       >
