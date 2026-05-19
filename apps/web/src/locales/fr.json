@@ -485,7 +485,8 @@
     "title": "Playlists",
     "loading": "Chargement...",
     "error": "Impossible de charger les playlists.",
-    "emptyState": "Aucune playlist pour l'instant."
+    "emptyState": "Aucune playlist pour l'instant.",
+    "searchPlaceholder": "Rechercher dans les playlists"
   },
   "playlistMosaicCard": {
     "thumbnailAlt": "Miniature de {{name}}",
