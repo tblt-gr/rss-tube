@@ -1,9 +1,26 @@
+.sectionHeader[data-expanded='true'] {
+  padding-bottom: 0;
+}
+
 .actions {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  gap: var(--spacing-xs);
+}
+
+.actionsButtons {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--bg-secondary);
-  padding: 0 var(--spacing-md);
+  padding: 0 var(--spacing-sm) var(--spacing-sm) var(--spacing-sm);
+  gap: var(--spacing-xs);
+}
+
+.queueMeta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 0 var(--spacing-lg);
 }
 
 .ghostButton {

@@ -5,17 +5,17 @@ import styles from './CollapsibleSection.module.css'
 
 interface CollapsibleSectionProps {
   title: string
-  titleMeta?: string
   children: ReactNode
   defaultExpanded?: boolean
+  headerClassName?: string
   bodyClassName?: string
 }
 
 export function CollapsibleSection({
   title,
-  titleMeta,
   children,
   defaultExpanded = true,
+  headerClassName,
   bodyClassName,
 }: CollapsibleSectionProps) {
   const { t } = useTranslation()
@@ -25,9 +25,11 @@ export function CollapsibleSection({
 
   return (
     <div className={styles.container}>
-      <div className={`${styles.header}${!expanded ? ` ${styles.headerCollapsed}` : ''}`}>
+      <div
+        className={`${styles.header}${!expanded ? ` ${styles.headerCollapsed}` : ''}${headerClassName ? ` ${headerClassName}` : ''}`}
+        data-expanded={expanded}
+      >
         <span className={styles.title}>{title}</span>
-        {titleMeta && <span className={styles.titleMeta}>{titleMeta}</span>}
         <IconButton
           className={`${styles.chevron}${expanded ? ` ${styles.expanded}` : ''}`}
           aria-expanded={expanded}
