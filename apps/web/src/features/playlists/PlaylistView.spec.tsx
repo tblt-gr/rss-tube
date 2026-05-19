@@ -669,7 +669,7 @@ describe('PlaylistView — Playback', () => {
     const sortedVideos = [...mockPlaylist.videos]
       .sort((a, b) => b.position - a.position)
       .map((item) => item.video)
-    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos, 'Test Playlist')
     expect(mockPlay).toHaveBeenCalledWith(sortedVideos[0])
   })
 
@@ -685,7 +685,7 @@ describe('PlaylistView — Playback', () => {
     })
     await user.click(playButtons[1])
 
-    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos, 'Test Playlist')
     expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
   })
 
@@ -721,7 +721,7 @@ describe('PlaylistView — Playback', () => {
 
     await user.click(screen.getAllByText(/videoCard\.viewCountK • relativeDate\./)[1])
 
-    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos)
+    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos, 'Test Playlist')
     expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
   })
 
