@@ -16,7 +16,19 @@ export function VideoDescription({
   onTimecodeClick,
   className,
 }: VideoDescriptionProps) {
-  const tokens = useMemo(() => (description ? parseTokens(description) : []), [description])
+  function decodeHtml(value: string): string {
+    const textarea = document.createElement('textarea')
+    textarea.innerHTML = value
+    return textarea.value
+  }
+
+  const tokens = useMemo(() => {
+    if (!description) {
+      return []
+    }
+
+    return parseTokens(decodeHtml(description).replace(/\r/g, '\n'))
+  }, [description])
 
   if (!description && !header) return null
 
