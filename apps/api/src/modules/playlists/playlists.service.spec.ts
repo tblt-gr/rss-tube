@@ -176,6 +176,7 @@ describe('PlaylistsService', () => {
           createdAt: new Date('2024-01-01'),
           updatedAt: new Date('2024-01-01'),
           _count: { items: 3 },
+          items: [],
         },
         {
           id: 2,
@@ -185,7 +186,8 @@ describe('PlaylistsService', () => {
           thumbnailUrl: null,
           createdAt: new Date('2024-02-01'),
           updatedAt: new Date('2024-02-01'),
-          _count: { items: 0 },
+          _count: { items: 1 },
+          items: [{ video: { thumbnailUrl: 'https://example.com/fallback.jpg' } }],
         },
       ])
 
@@ -195,9 +197,9 @@ describe('PlaylistsService', () => {
       expect(result[0].videoCount).toBe(3)
       expect(result[0].slug).toBe('playlist-a')
       expect(result[0].thumbnailUrl).toBe('https://example.com/thumb.jpg')
-      expect(result[1].videoCount).toBe(0)
+      expect(result[1].videoCount).toBe(1)
       expect(result[1].slug).toBe('playlist-b')
-      expect(result[1].thumbnailUrl).toBeNull()
+      expect(result[1].thumbnailUrl).toBe('https://example.com/fallback.jpg')
     })
   })
 
