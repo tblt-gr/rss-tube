@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -113,15 +113,15 @@ describe('Header', () => {
     renderHeader('/subscriptions')
 
     await user.click(screen.getByRole('button', { name: /header.searchButton/i }))
-    const inputs = screen.getAllByRole('searchbox')
-    await user.type(inputs[inputs.length - 1], 'hello')
+    const overlay = screen.getByRole('button', { name: /header.backButton/i }).closest('div')!
+    await user.type(within(overlay).getByRole('searchbox'), 'hello')
     await user.click(screen.getByRole('button', { name: /header.backButton/i }))
 
     expect(screen.queryByRole('button', { name: /header.backButton/i })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /header.searchButton/i }))
-    const reopenedInputs = screen.getAllByRole('searchbox')
-    expect(reopenedInputs[reopenedInputs.length - 1]).toHaveValue('')
+    const reopenedOverlay = screen.getByRole('button', { name: /header.backButton/i }).closest('div')!
+    expect(within(reopenedOverlay).getByRole('searchbox')).toHaveValue('')
   })
 
   it('closes mobile search overlay on Escape key', async () => {

@@ -66,7 +66,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
           if (e.key === 'Escape' && mobileSearchOpen) closeMobileSearch()
         }}
       >
-        {mobileSearchOpen && !hideSearchBar ? (
+        {mobileSearchOpen ? (
           <div className={styles.mobileSearchOverlay}>
             <IconButton
               icon="chevron-left"
