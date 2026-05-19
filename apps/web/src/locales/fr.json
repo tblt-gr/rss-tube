@@ -230,7 +230,10 @@
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
-    "filtersButton": "Filtres"
+    "filtersButton": "Filtres",
+    "actionsMenuLabel": "Actions pour {{name}}",
+    "filterPreviewBlacklistAction": "bloque",
+    "filterPreviewWhitelistAction": "garde"
   },
   "channelFiltersDialog": {
     "title": "Filtres de {{name}}",

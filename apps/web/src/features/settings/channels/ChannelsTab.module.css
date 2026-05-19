@@ -42,7 +42,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 220px) auto;
   align-items: center;
   gap: var(--spacing-md);
   height: 56px;
@@ -96,8 +96,41 @@ button.name:hover {
   color: var(--text-secondary);
 }
 
+.filterPreview {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.filterChip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  line-height: 24px;
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  padding: 0 var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.filterExpression {
+  font-weight: 700;
+}
+
+.filterOverflow {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 24px;
+}
+
 .actions {
   display: flex;
-  gap: var(--spacing-xs);
   align-items: center;
+  justify-content: flex-end;
 }

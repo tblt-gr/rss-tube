@@ -1,17 +1,50 @@
-import { useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
+import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannels, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { useChannelNavigate } from '@/hooks/use-channel-navigate'
+import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { Icon } from '@/components/ui/icon/Icon'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { EditChannelDialog } from './dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './ChannelsTab.module.css'
+
+function ChannelFiltersPreview({ filters = [] }: { filters?: ChannelFilter[] }) {
+  const { t } = useTranslation()
+  if (filters.length === 0) return <span className={styles.filterPreview} />
+
+  const visibleFilters = filters.slice(0, 2)
+  const hasMore = filters.length > visibleFilters.length
+  const fieldLabel = (field: ChannelFilter['field']) =>
+    field === 'TITLE'
+      ? t('channelFiltersDialog.fieldTitle')
+      : t('channelFiltersDialog.fieldDescription')
+  const actionLabel = (mode: ChannelFilter['mode']) =>
+    mode === 'BLACKLIST'
+      ? t('channelsTab.filterPreviewBlacklistAction')
+      : t('channelsTab.filterPreviewWhitelistAction')
+
+  return (
+    <span className={styles.filterPreview}>
+      {visibleFilters.map((filter) => (
+        <span key={filter.id} className={styles.filterChip}>
+          <span>{fieldLabel(filter.field)}</span>
+          <span>{actionLabel(filter.mode)}</span>
+          <strong className={styles.filterExpression}>{filter.expressions[0] ?? ''}</strong>
+        </span>
+      ))}
+      {hasMore && <span className={styles.filterOverflow}>...</span>}
+    </span>
+  )
+}
 
 export function ChannelsTab() {
   const { t } = useTranslation()
@@ -23,24 +56,61 @@ export function ChannelsTab() {
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersChannelId, setFiltersChannelId] = useState<number | null>(null)
+  const actionsMenu = useContextMenuState<Channel>()
+  const actionsChannel = actionsMenu.data
   const filtersChannel =
     filtersChannelId !== null ? (channels.find((c) => c.id === filtersChannelId) ?? null) : null
 
-  const handleToggleMute = (channel: Channel) => {
-    const nextMuted = !channel.muted
-    updateChannel(
-      { id: channel.id, muted: nextMuted },
-      {
-        onSuccess: (data) => {
-          push(
-            nextMuted
-              ? t('toast.channelMuted', { name: data.name })
-              : t('toast.channelUnmuted', { name: data.name }),
-          )
+  const handleToggleMute = useCallback(
+    (channel: Channel) => {
+      const nextMuted = !channel.muted
+      updateChannel(
+        { id: channel.id, muted: nextMuted },
+        {
+          onSuccess: (data) => {
+            push(
+              nextMuted
+                ? t('toast.channelMuted', { name: data.name })
+                : t('toast.channelUnmuted', { name: data.name }),
+            )
+          },
         },
+      )
+    },
+    [push, t, updateChannel],
+  )
+
+  const actionMenuItems = useMemo<ContextMenuEntry[]>(() => {
+    if (!actionsChannel) return []
+
+    return [
+      {
+        icon: <Icon name="tune" aria-hidden />,
+        label: t('channelsTab.filtersButton'),
+        onClick: () => setFiltersChannelId(actionsChannel.id),
       },
-    )
-  }
+      {
+        icon: <Icon name="edit" aria-hidden />,
+        label: t('channelsTab.editButton'),
+        onClick: () => setEditingChannel(actionsChannel),
+      },
+      {
+        icon: (
+          <Icon name={actionsChannel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
+        ),
+        label: actionsChannel.muted
+          ? t('channelsTab.unmuteButton')
+          : t('channelsTab.muteButton'),
+        onClick: () => handleToggleMute(actionsChannel),
+      },
+      {
+        icon: <Icon name="delete" aria-hidden />,
+        label: t('channelsTab.deleteButton'),
+        tone: 'danger',
+        onClick: () => setDeletingChannel(actionsChannel),
+      },
+    ]
+  }, [actionsChannel, handleToggleMute, t])
 
   return (
     <div className={styles.container}>
@@ -78,29 +148,14 @@ export function ChannelsTab() {
                 onNavigate={navigateToChannel}
                 className={styles.name}
               />
+              <ChannelFiltersPreview filters={channel.filterPreviews} />
               <span className={styles.actions}>
                 <IconButton
-                  icon={channel.muted ? 'notifications-off' : 'notifications'}
-                  label={
-                    channel.muted ? t('channelsTab.unmuteButton') : t('channelsTab.muteButton')
-                  }
-                  onClick={() => handleToggleMute(channel)}
-                />
-                <IconButton
-                  icon="tune"
-                  label={t('channelsTab.filtersButton')}
-                  onClick={() => setFiltersChannelId(channel.id)}
-                />
-                <IconButton
-                  icon="edit"
-                  label={t('channelsTab.editButton')}
-                  onClick={() => setEditingChannel(channel)}
-                />
-                <IconButton
-                  icon="delete"
-                  label={t('channelsTab.deleteButton')}
-                  variant="danger"
-                  onClick={() => setDeletingChannel(channel)}
+                  icon="more-vert"
+                  label={t('common.moreOptions')}
+                  aria-haspopup="menu"
+                  aria-expanded={actionsChannel?.id === channel.id}
+                  onClick={(e) => actionsMenu.open(e.currentTarget, channel)}
                 />
               </span>
             </li>
@@ -117,6 +172,15 @@ export function ChannelsTab() {
       )}
       {deletingChannel && (
         <DeleteChannelDialog channel={deletingChannel} onClose={() => setDeletingChannel(null)} />
+      )}
+      {actionsMenu.anchor && actionsChannel && (
+        <ContextMenu
+          anchor={actionsMenu.anchor}
+          items={actionMenuItems}
+          onClose={actionsMenu.close}
+          label={t('channelsTab.actionsMenuLabel', { name: actionsChannel.name })}
+          placement="bottom-end"
+        />
       )}
     </div>
   )

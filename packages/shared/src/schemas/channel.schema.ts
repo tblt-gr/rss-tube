@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ChannelFilterSchema } from './channel-filter.schema.js'
 
 export const ChannelSchema = z.object({
   id: z.number().int().positive(),
@@ -8,6 +9,7 @@ export const ChannelSchema = z.object({
   muted: z.boolean(),
   filterShorts: z.boolean(),
   filterLive: z.boolean(),
+  filterPreviews: z.array(ChannelFilterSchema).optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   youtubeChannelId: z.string().nullable(),

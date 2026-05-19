@@ -221,7 +221,10 @@
     "editButton": "Edit",
     "deleteButton": "Delete",
     "mutedBadge": "Muted",
-    "filtersButton": "Filters"
+    "filtersButton": "Filters",
+    "actionsMenuLabel": "{{name}} actions",
+    "filterPreviewBlacklistAction": "blocks",
+    "filterPreviewWhitelistAction": "keeps"
   },
   "channelFiltersDialog": {
     "title": "{{name}} filters",
