@@ -189,7 +189,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         return
       }
       const videos = sortedVideos.map((item) => item.video)
-      setQueue(videos)
+      setQueue(videos, displayName)
       play(video)
     },
     [currentVideoId, togglePlayback, sortedVideos, setQueue, play],
@@ -426,7 +426,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 onClick={() => {
                   if (sortedVideos.length === 0) return
                   const videos = sortedVideos.map((item) => item.video)
-                  setQueue(videos)
+                  setQueue(videos, displayName)
                   play(videos[0])
                 }}
               >
@@ -453,7 +453,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 onClick={() => {
                   if (sortedVideos.length === 0) return
                   const videos = sortedVideos.map((item) => item.video)
-                  setQueue(videos)
+                  setQueue(videos, displayName)
                   play(videos[0])
                 }}
                 aria-label={t('playlistView.playAllAriaLabel')}
@@ -468,7 +468,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   if (sortedVideos.length === 0) return
                   const shuffled = [...sortedVideos].sort(() => Math.random() - 0.5)
                   const videos = shuffled.map((item) => item.video)
-                  setQueue(videos)
+                  setQueue(videos, displayName)
                   play(videos[0])
                 }}
                 icon="shuffle"
