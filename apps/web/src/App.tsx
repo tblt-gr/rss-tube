@@ -13,6 +13,7 @@ import { Feed } from '@/features/feed/Feed'
 import { Home } from '@/features/home/Home'
 import { CreatePlaylistDialog } from '@/features/playlists/dialogs/CreatePlaylistDialog'
 import { PlaylistView } from '@/features/playlists/PlaylistView'
+import { PlaylistsMosaicView } from '@/features/playlists/PlaylistsMosaicView'
 import { CategoriesTab } from '@/features/settings/categories/CategoriesTab'
 import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 import { ConfigTab } from '@/features/settings/config/ConfigTab'
@@ -116,6 +117,7 @@ function AppLayout() {
             />
           }
         />
+        <Route path="/playlists" element={<PlaylistsMosaicView sidebarOpen={sidebarOpen} />} />
         <Route path="/playlists/:slug" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
         <Route path="/markers" element={<MarkersPage sidebarOpen={sidebarOpen} />} />
         <Route path="/channel/:id" element={<ChannelPage sidebarOpen={sidebarOpen} />} />

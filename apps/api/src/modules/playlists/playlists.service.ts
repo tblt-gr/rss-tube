@@ -7,25 +7,24 @@ import {
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common'
-import { Prisma } from '@prisma/client'
+import { PlaylistType, Prisma } from '@prisma/client'
 import type {
-  Playlist,
-  PlaylistWithVideos,
-  PlaylistDetailQuery,
   CreatePlaylistDto,
-  UpdatePlaylistDto,
+  Playlist,
+  PlaylistDetailQuery,
   PlaylistVideoResponse,
+  PlaylistWithVideos,
+  UpdatePlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import {
+  LIKES_NAME,
+  LIKES_SLUG,
+  RESERVED_SLUGS,
   WATCH_LATER_NAME,
   WATCH_LATER_SLUG,
-  LIKES_SLUG,
-  LIKES_NAME,
-  RESERVED_SLUGS,
 } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { generateSlug } from '@shared/slug'
-import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
@@ -87,14 +86,21 @@ export class PlaylistsService implements OnModuleInit {
   async findAll(): Promise<Playlist[]> {
     const playlists = await this.prisma.playlist.findMany({
       orderBy: { createdAt: 'asc' },
-      include: { _count: { select: { items: true } } },
+      include: {
+        _count: { select: { items: true } },
+        items: {
+          orderBy: { position: 'desc' },
+          take: 1,
+          select: { video: { select: { thumbnailUrl: true } } },
+        },
+      },
     })
     return playlists.map((p) => ({
       id: p.id,
       name: p.name,
       slug: p.slug,
       type: p.type,
-      thumbnailUrl: p.thumbnailUrl ?? null,
+      thumbnailUrl: p.thumbnailUrl ?? p.items[0]?.video.thumbnailUrl ?? null,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
       videoCount: p._count.items,

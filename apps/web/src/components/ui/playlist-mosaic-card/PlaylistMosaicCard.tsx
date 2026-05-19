@@ -1,0 +1,75 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import type { Playlist } from '@shared/schemas/playlist.schema'
+import { playlistDetailQueryOptions } from '@/api/playlists'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { formatRelativeDate } from '@/lib/relative-date'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
+import { Icon } from '@/components/ui/icon/Icon'
+import styles from './PlaylistMosaicCard.module.css'
+
+interface PlaylistMosaicCardProps {
+  playlist: Playlist
+  onPrefetch: (slug: string) => void
+}
+
+export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardProps) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const play = usePlayerStore((s) => s.play)
+  const setQueue = usePlayerStore((s) => s.setQueue)
+  const setPlayerState = usePlayerStore((s) => s.setPlayerState)
+  const displayName = getPlaylistDisplayName(playlist, t)
+
+  async function handlePlay() {
+    const data = await queryClient.fetchQuery(playlistDetailQueryOptions(playlist.slug))
+    if (!data.videos.length) return
+    const videos = [...data.videos].sort((a, b) => b.position - a.position).map((item) => item.video)
+    setQueue(videos)
+    play(videos[0])
+    setPlayerState(PLAYER_STATE.FULLSCREEN)
+  }
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.stackWrapper} onPointerEnter={() => onPrefetch(playlist.slug)}>
+        <div className={styles.stackLayer} />
+        <div className={styles.stackLayer} />
+        <button
+          type="button"
+          className={styles.thumbnailButton}
+          onClick={handlePlay}
+          aria-label={t('playlistMosaicCard.playAriaLabel', { name: displayName })}
+        >
+          {playlist.thumbnailUrl ? (
+            <img className={styles.thumbnail} src={playlist.thumbnailUrl} alt="" loading="lazy" />
+          ) : (
+            <span className={styles.placeholder} />
+          )}
+          <span className={styles.playOverlay} aria-hidden="true">
+            <Icon name="play" aria-hidden />
+            <span>{t('playlistView.playAllText')}</span>
+          </span>
+          <span className={styles.countOverlay} aria-hidden="true">
+            <Icon name="playlist" aria-hidden />
+            <span>{t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}</span>
+          </span>
+        </button>
+      </div>
+      <div className={styles.cardBody}>
+        <p className={styles.title}>{displayName}</p>
+        {playlist.updatedAt && (
+          <p className={styles.updatedAt}>
+            {t('playlistMosaicCard.updatedAt', {
+              date: formatRelativeDate(playlist.updatedAt, t),
+            })}
+          </p>
+        )}
+        <Link to={`/playlists/${playlist.slug}`} className={styles.viewLink}>
+          {t('playlistMosaicCard.viewPlaylist')}
+        </Link>
+      </div>
+    </div>
+  )
+}

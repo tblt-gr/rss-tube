@@ -41,7 +41,7 @@ function reorderPlaylistItems(
   }
 }
 
-function playlistDetailQueryOptions(slug: string, params?: PlaylistDetailQuery) {
+export function playlistDetailQueryOptions(slug: string, params?: PlaylistDetailQuery) {
   return {
     queryKey: queryKeys.playlists.detail(slug, params),
     queryFn: () =>
