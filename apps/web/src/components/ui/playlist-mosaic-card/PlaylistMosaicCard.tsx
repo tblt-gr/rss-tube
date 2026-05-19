@@ -25,7 +25,7 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
   async function handlePlay() {
     const data = await queryClient.fetchQuery(playlistDetailQueryOptions(playlist.slug))
     if (!data.videos.length) return
-    const videos = data.videos.map((item) => item.video)
+    const videos = [...data.videos].sort((a, b) => b.position - a.position).map((item) => item.video)
     setQueue(videos)
     play(videos[0])
     setPlayerState(PLAYER_STATE.FULLSCREEN)

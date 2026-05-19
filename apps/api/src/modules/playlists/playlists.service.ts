@@ -89,7 +89,7 @@ export class PlaylistsService implements OnModuleInit {
       include: {
         _count: { select: { items: true } },
         items: {
-          orderBy: { position: 'asc' },
+          orderBy: { position: 'desc' },
           take: 1,
           select: { video: { select: { thumbnailUrl: true } } },
         },
