@@ -21,6 +21,7 @@ interface PlayerStore {
   playerState: PlayerState
   isMinimizing: boolean
   queue: Video[]
+  queueSourceName: string | null
   currentPosition: number
   isPlaying: boolean
   play: (video: Video) => void
@@ -28,7 +29,7 @@ interface PlayerStore {
   minimize: () => void
   completeMinimize: () => void
   addToQueue: (video: Video) => void
-  setQueue: (videos: Video[]) => void
+  setQueue: (videos: Video[], sourceName?: string | null) => void
   reorderQueueItem: (fromIndex: number, toIndex: number) => void
   playNext: () => void
   playPrev: () => void
@@ -55,6 +56,7 @@ export const usePlayerStore = create<PlayerStore>()(
       playerState: 'hidden',
       isMinimizing: false,
       queue: [],
+      queueSourceName: null,
       currentPosition: 0,
       isPlaying: false,
 
@@ -65,7 +67,7 @@ export const usePlayerStore = create<PlayerStore>()(
         if (idx >= 0) {
           set({ currentVideo: video, playerState: newState, currentPosition: idx })
         } else {
-          set({ currentVideo: video, playerState: newState, queue: [video], currentPosition: 0 })
+          set({ currentVideo: video, playerState: newState, queue: [video], currentPosition: 0, queueSourceName: null })
         }
       },
 
@@ -85,13 +87,14 @@ export const usePlayerStore = create<PlayerStore>()(
             currentVideo: video,
             playerState: PLAYER_STATE.MINI,
             currentPosition: newQueue.length - 1,
+            queueSourceName: null,
           })
         } else {
-          set({ queue: newQueue })
+          set({ queue: newQueue, queueSourceName: null })
         }
       },
 
-      setQueue: (videos) => set({ queue: videos }),
+      setQueue: (videos, sourceName) => set({ queue: videos, queueSourceName: sourceName ?? null }),
 
       reorderQueueItem: (fromIndex, toIndex) => {
         const { queue, currentVideo, currentPosition } = get()
@@ -143,18 +146,18 @@ export const usePlayerStore = create<PlayerStore>()(
           } else {
             // The item that shifted into removedIdx becomes the new current
             const newPos = Math.min(removedIdx, newQueue.length - 1)
-            set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos] })
+            set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos], queueSourceName: null })
           }
         } else if (removedIdx < currentPosition) {
           const newPos = currentPosition - 1
-          set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos] })
+          set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos], queueSourceName: null })
         } else {
-          set({ queue: newQueue })
+          set({ queue: newQueue, queueSourceName: null })
         }
       },
 
       clearQueue: () => {
-        set({ queue: [], currentPosition: 0 })
+        set({ queue: [], currentPosition: 0, queueSourceName: null })
       },
 
       close: () => {
@@ -162,7 +165,7 @@ export const usePlayerStore = create<PlayerStore>()(
         _togglePlayback = null
         _getCurrentTime = null
         _getDuration = null
-        set({ currentVideo: null, playerState: PLAYER_STATE.HIDDEN, queue: [], currentPosition: 0 })
+        set({ currentVideo: null, playerState: PLAYER_STATE.HIDDEN, queue: [], currentPosition: 0, queueSourceName: null })
       },
 
       savePosition: (seconds) => {
