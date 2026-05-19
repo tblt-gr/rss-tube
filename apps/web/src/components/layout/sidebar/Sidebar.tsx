@@ -130,6 +130,7 @@ export function Sidebar({
   const isHome = location.pathname === '/'
   const isSubscriptions = location.pathname === '/subscriptions'
   const isMarkers = location.pathname === '/markers'
+  const isPlaylists = location.pathname === '/playlists'
 
   return (
     <nav
@@ -243,6 +244,17 @@ export function Sidebar({
             <Icon name="marker" aria-hidden />
           </span>
           <span className={styles.itemName}>{t('sidebar.markersLink')}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`${styles.listItem}${isPlaylists ? ` ${styles.listItemActive}` : ''}`}
+          onClick={() => navigateMiniPlayer('/playlists')}
+        >
+          <span className={styles.iconLeft}>
+            <Icon name="playlist" aria-hidden />
+          </span>
+          <span className={styles.itemName}>{t('sidebar.playlistsLink')}</span>
         </button>
 
         <div
