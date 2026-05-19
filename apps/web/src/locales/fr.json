@@ -281,8 +281,6 @@
     "renameButton": "Renommer",
     "deleteButton": "Supprimer",
     "dragHandleAriaLabel": "Déplacer {{name}}",
-    "moveUpButton": "Monter {{name}}",
-    "moveDownButton": "Descendre {{name}}",
     "actionsMenuLabel": "Actions pour {{name}}"
   },
   "createCategoryDialog": {

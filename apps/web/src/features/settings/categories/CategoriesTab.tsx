@@ -383,6 +383,16 @@ export function CategoriesTab() {
                   draggable
                   onDragStart={(e) => handleDragStart(e, category.id)}
                   onDragEnd={handleDragEnd}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowUp') {
+                      e.preventDefault()
+                      handleMove(category.id, -1)
+                    }
+                    if (e.key === 'ArrowDown') {
+                      e.preventDefault()
+                      handleMove(category.id, 1)
+                    }
+                  }}
                 >
                   <Icon name="drag-handle" aria-hidden />
                 </button>
@@ -400,18 +410,6 @@ export function CategoriesTab() {
                   <span className={styles.channelCountAvatar}>{category.channelCount}</span>
                 </span>
                 <span className={styles.actions}>
-                  <IconButton
-                    icon="chevron-up"
-                    label={t('categoriesTab.moveUpButton', { name: category.name })}
-                    onClick={() => handleMove(category.id, -1)}
-                    disabled={index === 0}
-                  />
-                  <IconButton
-                    icon="chevron-down"
-                    label={t('categoriesTab.moveDownButton', { name: category.name })}
-                    onClick={() => handleMove(category.id, 1)}
-                    disabled={index === sorted.length - 1}
-                  />
                   <IconButton
                     icon="more-vert"
                     label={t('common.moreOptions')}

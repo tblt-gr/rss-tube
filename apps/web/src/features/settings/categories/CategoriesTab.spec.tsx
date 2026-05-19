@@ -133,7 +133,8 @@ describe('CategoriesTab', () => {
     vi.useFakeTimers()
     renderTab()
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'categoriesTab.moveDownButton' })[0])
+    const handles = screen.getAllByRole('button', { name: 'categoriesTab.dragHandleAriaLabel' })
+    fireEvent.keyDown(handles[0], { key: 'ArrowDown' })
 
     const rows = screen.getAllByRole('listitem')
     expect(rows[1]).toHaveAttribute('data-preview-shift', 'up')
@@ -146,14 +147,10 @@ describe('CategoriesTab', () => {
     expect(mockReorder).toHaveBeenCalledWith({ orderedIds: [2, 1, 3] }, expect.any(Object))
   })
 
-  it('keeps reorder controls visible and moves category actions into a row menu', () => {
+  it('moves category actions into a row menu', () => {
     renderTab()
     const alphaRow = within(screen.getAllByRole('listitem')[0])
 
-    expect(alphaRow.getByRole('button', { name: 'categoriesTab.moveUpButton' })).toBeDisabled()
-    expect(
-      alphaRow.getByRole('button', { name: 'categoriesTab.moveDownButton' }),
-    ).not.toBeDisabled()
     expect(
       alphaRow.queryByRole('button', { name: 'categoriesTab.muteButton' }),
     ).not.toBeInTheDocument()
