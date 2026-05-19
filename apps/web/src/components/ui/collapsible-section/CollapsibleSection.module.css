@@ -15,8 +15,8 @@
   background: var(--bg-secondary);
   text-align: left;
   transition: background var(--transition-hover);
-  border-top-left-radius: var(--border-radius-lg);
-  border-top-right-radius: var(--border-radius-lg);
+  border-top-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-top-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .header:hover {
@@ -24,8 +24,8 @@
 }
 
 .header[aria-expanded="false"] {
-  border-bottom-left-radius: var(--border-radius-lg);
-  border-bottom-right-radius: var(--border-radius-lg);
+  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .title {
@@ -57,11 +57,12 @@
 
 .body {
   max-height: 460px;
+  overflow: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
-  border-bottom-left-radius: var(--border-radius-lg);
-  border-bottom-right-radius: var(--border-radius-lg);
+  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .body:hover {
