@@ -274,7 +274,8 @@
     "mutedBadge": "Muted",
     "dragHandleAriaLabel": "Move {{name}}",
     "moveUpButton": "Move {{name}} up",
-    "moveDownButton": "Move {{name}} down"
+    "moveDownButton": "Move {{name}} down",
+    "actionsMenuLabel": "Actions for {{name}}"
   },
   "createCategoryDialog": {
     "title": "Add category",
