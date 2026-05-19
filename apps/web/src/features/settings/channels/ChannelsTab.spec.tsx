@@ -9,21 +9,6 @@ import { ChannelsTab } from './ChannelsTab'
 
 const updateChannelMock = vi.fn()
 
-const channels: Channel[] = [
-  {
-    id: 1,
-    youtubeChannelId: 'alpha-id',
-    name: 'Alpha Channel',
-    avatarUrl: null,
-    categoryId: null,
-    muted: false,
-    filterShorts: false,
-    filterLive: false,
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  },
-]
-
 const channelFilters: ChannelFilter[] = [
   {
     id: 1,
@@ -54,12 +39,31 @@ const channelFilters: ChannelFilter[] = [
   },
 ]
 
+const useChannelFiltersMock = vi.fn(() => ({ data: channelFilters, isLoading: false }))
+
+const channels: Channel[] = [
+  {
+    id: 1,
+    youtubeChannelId: 'alpha-id',
+    name: 'Alpha Channel',
+    avatarUrl: null,
+    categoryId: null,
+    muted: false,
+    filterShorts: false,
+    filterLive: false,
+    filterPreviews: channelFilters,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+]
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, string>) => {
       if (params?.field && params?.expression) {
         return `${key}:${params.field}:${params.expression}`
       }
+      if (params?.field) return `${key}:${params.field}`
       if (params?.name) return `${key}:${params.name}`
       return key
     },
@@ -73,7 +77,7 @@ vi.mock('@/api/channels', () => ({
 }))
 
 vi.mock('@/api/channel-filters', () => ({
-  useChannelFilters: () => ({ data: channelFilters, isLoading: false }),
+  useChannelFilters: () => useChannelFiltersMock(),
   useDeleteChannelFilter: () => ({ mutate: vi.fn() }),
 }))
 
@@ -99,6 +103,7 @@ function renderWithClient(node: ReactNode) {
 describe('ChannelsTab', () => {
   beforeEach(() => {
     updateChannelMock.mockReset()
+    useChannelFiltersMock.mockClear()
   })
 
   it('shows the first two channel filters with field and mode details in the row', () => {
@@ -106,24 +111,23 @@ describe('ChannelsTab', () => {
 
     const row = screen.getByRole('listitem')
 
-    expect(
-      within(row).getByText(
-        'channelsTab.filterPreviewBlacklist:channelFiltersDialog.fieldTitle:ads',
-      ),
-    ).toBeInTheDocument()
-    expect(
-      within(row).getByText(
-        'channelsTab.filterPreviewWhitelist:channelFiltersDialog.fieldDescription:tutorial',
-      ),
-    ).toBeInTheDocument()
-    const firstFilter = within(row).getByText(
-      'channelsTab.filterPreviewBlacklist:channelFiltersDialog.fieldTitle:ads',
-    )
+    expect(within(row).getByText('channelFiltersDialog.fieldTitle')).toBeInTheDocument()
+    expect(within(row).getByText('channelsTab.filterPreviewBlacklistAction')).toBeInTheDocument()
+    expect(within(row).getByText('ads')).toBeInTheDocument()
+    expect(within(row).getByText('channelFiltersDialog.fieldDescription')).toBeInTheDocument()
+    expect(within(row).getByText('channelsTab.filterPreviewWhitelistAction')).toBeInTheDocument()
+    expect(within(row).getByText('tutorial')).toBeInTheDocument()
+    const firstFilter = within(row).getByText('ads').closest('span')
     const overflowMarker = within(row).getByText('...')
+    const blacklistAction = within(row).getByText('channelsTab.filterPreviewBlacklistAction')
+    const blacklistExpression = within(row).getByText('ads')
 
+    expect(blacklistAction.tagName).not.toBe('STRONG')
+    expect(blacklistExpression.tagName).toBe('STRONG')
     expect(overflowMarker).toBeInTheDocument()
-    expect(overflowMarker.className).not.toBe(firstFilter.className)
+    expect(overflowMarker.className).not.toBe(firstFilter?.className)
     expect(within(row).queryByText('sponsor')).not.toBeInTheDocument()
+    expect(useChannelFiltersMock).not.toHaveBeenCalled()
   })
 
   it('opens channel actions from a three-dot menu in the requested order', async () => {

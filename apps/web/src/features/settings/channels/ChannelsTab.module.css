@@ -105,7 +105,9 @@ button.name:hover {
 }
 
 .filterChip {
-  max-width: 96px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   height: 24px;
   line-height: 24px;
   border-radius: var(--border-radius-sm);
@@ -113,8 +115,11 @@ button.name:hover {
   color: var(--text-secondary);
   padding: 0 var(--spacing-sm);
   font-size: var(--font-size-sm);
-  overflow: hidden;
   white-space: nowrap;
+}
+
+.filterExpression {
+  font-weight: 700;
 }
 
 .filterOverflow {

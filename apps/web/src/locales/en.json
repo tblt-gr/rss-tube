@@ -223,8 +223,8 @@
     "mutedBadge": "Muted",
     "filtersButton": "Filters",
     "actionsMenuLabel": "{{name}} actions",
-    "filterPreviewBlacklist": "{{field}} blocks {{expression}}",
-    "filterPreviewWhitelist": "{{field}} keeps {{expression}}"
+    "filterPreviewBlacklistAction": "blocks",
+    "filterPreviewWhitelistAction": "keeps"
   },
   "channelFiltersDialog": {
     "title": "{{name}} filters",

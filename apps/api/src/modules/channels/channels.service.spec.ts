@@ -73,6 +73,29 @@ function makeChannel(
   }
 }
 
+function makeChannelFilter(
+  overrides: Partial<{
+    id: number
+    channelId: number
+    field: 'TITLE' | 'DESCRIPTION'
+    mode: 'WHITELIST' | 'BLACKLIST'
+    expressions: string[]
+    createdAt: Date
+    updatedAt: Date
+  }> = {},
+) {
+  return {
+    id: 1,
+    channelId: 1,
+    field: 'TITLE' as const,
+    mode: 'BLACKLIST' as const,
+    expressions: ['ads'],
+    createdAt: new Date('2024-01-01'),
+    updatedAt: new Date('2024-01-01'),
+    ...overrides,
+  }
+}
+
 function makeRssEntry(
   overrides: Partial<{
     youtubeId: string
@@ -562,10 +585,52 @@ describe('ChannelsService', () => {
 
       const result = await service.findAll()
 
-      expect(prisma.channel.findMany).toHaveBeenCalledWith({ orderBy: { name: 'asc' } })
+      expect(prisma.channel.findMany).toHaveBeenCalledWith({
+        orderBy: { name: 'asc' },
+        include: {
+          filters: {
+            orderBy: { createdAt: 'asc' },
+            take: 3,
+          },
+        },
+      })
       expect(result).toHaveLength(2)
       expect(result[0].name).toBe('Alpha')
       expect(result[1].name).toBe('Beta')
+    })
+
+    it('should embed up to three filters for channel row previews', async () => {
+      const channel = {
+        ...makeChannel({ id: 1, name: 'Alpha' }),
+        filters: [
+          makeChannelFilter({ id: 1, expressions: ['ads'] }),
+          makeChannelFilter({
+            id: 2,
+            field: 'DESCRIPTION',
+            mode: 'WHITELIST',
+            expressions: ['tutorial'],
+          }),
+          makeChannelFilter({ id: 3, expressions: ['sponsor'] }),
+        ],
+      }
+      prisma.channel.findMany.mockResolvedValue([channel])
+
+      const result = await service.findAll()
+
+      expect(result[0].filterPreviews).toEqual([
+        expect.objectContaining({
+          id: 1,
+          expressions: ['ads'],
+          createdAt: '2024-01-01T00:00:00.000Z',
+        }),
+        expect.objectContaining({
+          id: 2,
+          field: 'DESCRIPTION',
+          mode: 'WHITELIST',
+          expressions: ['tutorial'],
+        }),
+        expect.objectContaining({ id: 3, expressions: ['sponsor'] }),
+      ])
     })
 
     it('should return empty array when no channels exist', async () => {

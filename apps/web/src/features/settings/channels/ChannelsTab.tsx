@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannels, useUpdateChannel } from '@/api/channels'
-import { useChannelFilters } from '@/api/channel-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
@@ -18,10 +17,9 @@ import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './ChannelsTab.module.css'
 
-function ChannelFiltersPreview({ channelId }: { channelId: number }) {
+function ChannelFiltersPreview({ filters = [] }: { filters?: ChannelFilter[] }) {
   const { t } = useTranslation()
-  const { data: filters = [], isLoading } = useChannelFilters(channelId)
-  if (isLoading || filters.length === 0) return <span className={styles.filterPreview} />
+  if (filters.length === 0) return <span className={styles.filterPreview} />
 
   const visibleFilters = filters.slice(0, 2)
   const hasMore = filters.length > visibleFilters.length
@@ -29,22 +27,18 @@ function ChannelFiltersPreview({ channelId }: { channelId: number }) {
     field === 'TITLE'
       ? t('channelFiltersDialog.fieldTitle')
       : t('channelFiltersDialog.fieldDescription')
-  const filterLabel = (filter: ChannelFilter) =>
-    t(
-      filter.mode === 'BLACKLIST'
-        ? 'channelsTab.filterPreviewBlacklist'
-        : 'channelsTab.filterPreviewWhitelist',
-      {
-        field: fieldLabel(filter.field),
-        expression: filter.expressions[0] ?? '',
-      },
-    )
+  const actionLabel = (mode: ChannelFilter['mode']) =>
+    mode === 'BLACKLIST'
+      ? t('channelsTab.filterPreviewBlacklistAction')
+      : t('channelsTab.filterPreviewWhitelistAction')
 
   return (
     <span className={styles.filterPreview}>
       {visibleFilters.map((filter) => (
         <span key={filter.id} className={styles.filterChip}>
-          {filterLabel(filter)}
+          <span>{fieldLabel(filter.field)}</span>
+          <span>{actionLabel(filter.mode)}</span>
+          <strong className={styles.filterExpression}>{filter.expressions[0] ?? ''}</strong>
         </span>
       ))}
       {hasMore && <span className={styles.filterOverflow}>...</span>}
@@ -154,7 +148,7 @@ export function ChannelsTab() {
                 onNavigate={navigateToChannel}
                 className={styles.name}
               />
-              <ChannelFiltersPreview channelId={channel.id} />
+              <ChannelFiltersPreview filters={channel.filterPreviews} />
               <span className={styles.actions}>
                 <IconButton
                   icon="more-vert"

@@ -183,6 +183,12 @@ export class ChannelsService {
   async findAll(): Promise<Channel[]> {
     const channels = await this.prisma.channel.findMany({
       orderBy: { name: 'asc' },
+      include: {
+        filters: {
+          orderBy: { createdAt: 'asc' },
+          take: 3,
+        },
+      },
     })
     return channels.map((c) => this.toDto(c))
   }
@@ -300,6 +306,15 @@ export class ChannelsService {
     muted: boolean
     filterShorts: boolean
     filterLive: boolean
+    filters?: {
+      id: number
+      channelId: number
+      field: 'TITLE' | 'DESCRIPTION'
+      mode: 'WHITELIST' | 'BLACKLIST'
+      expressions: string[]
+      createdAt: Date
+      updatedAt: Date
+    }[]
     createdAt: Date
     updatedAt: Date
   }): Channel {
@@ -311,6 +326,15 @@ export class ChannelsService {
       muted: channel.muted,
       filterShorts: channel.filterShorts,
       filterLive: channel.filterLive,
+      filterPreviews: channel.filters?.map((filter) => ({
+        id: filter.id,
+        channelId: filter.channelId,
+        field: filter.field,
+        mode: filter.mode,
+        expressions: filter.expressions,
+        createdAt: filter.createdAt.toISOString(),
+        updatedAt: filter.updatedAt.toISOString(),
+      })),
       createdAt: channel.createdAt.toISOString(),
       updatedAt: channel.updatedAt.toISOString(),
       youtubeChannelId: channel.youtubeId,

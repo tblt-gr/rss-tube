@@ -232,8 +232,8 @@
     "deleteButton": "Supprimer",
     "filtersButton": "Filtres",
     "actionsMenuLabel": "Actions pour {{name}}",
-    "filterPreviewBlacklist": "{{field}} bloque {{expression}}",
-    "filterPreviewWhitelist": "{{field}} garde {{expression}}"
+    "filterPreviewBlacklistAction": "bloque",
+    "filterPreviewWhitelistAction": "garde"
   },
   "channelFiltersDialog": {
     "title": "Filtres de {{name}}",
