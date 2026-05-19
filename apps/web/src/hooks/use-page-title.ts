@@ -4,6 +4,7 @@ import { useLocation, useMatch } from 'react-router-dom'
 import { useChannelByYoutubeId } from '@/api/channels'
 import { usePlaylist } from '@/api/playlists'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 
 const APP_TITLE = 'RssTube'
 
@@ -16,8 +17,11 @@ export function usePageTitle() {
   const playlistSlug = playlistMatch?.params.slug ?? null
   const { data: channel } = useChannelByYoutubeId(channelYoutubeId)
   const { data: playlist } = usePlaylist(playlistSlug)
+  const currentVideoTitle = usePlayerStore((s) => s.currentVideo?.title)
+  const playerState = usePlayerStore((s) => s.playerState)
 
   const title = useMemo(() => {
+    if (playerState === PLAYER_STATE.FULLSCREEN && currentVideoTitle) return currentVideoTitle
     if (channelMatch) return channel?.name ?? t('pageTitle.channel')
     if (playlistMatch) {
       return playlist ? getPlaylistDisplayName(playlist, t) : t('pageTitle.playlist')
@@ -27,7 +31,16 @@ export function usePageTitle() {
     if (location.pathname.startsWith('/settings')) return t('pageTitle.settings')
     if (location.pathname === '/markers') return t('pageTitle.markers')
     return APP_TITLE
-  }, [channelMatch, channel?.name, location.pathname, playlist, playlistMatch, t])
+  }, [
+    channelMatch,
+    channel?.name,
+    currentVideoTitle,
+    location.pathname,
+    playerState,
+    playlist,
+    playlistMatch,
+    t,
+  ])
 
   useEffect(() => {
     document.title = `${title} - ${APP_TITLE}`

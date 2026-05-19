@@ -1,9 +1,11 @@
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Video } from '@shared/schemas/video.schema'
 import { usePageTitle } from './use-page-title'
 import { useChannelByYoutubeId } from '@/api/channels'
 import { usePlaylist } from '@/api/playlists'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 
 vi.mock('@/api/channels', () => ({
   useChannelByYoutubeId: vi.fn(),
@@ -15,6 +17,7 @@ vi.mock('@/api/playlists', () => ({
 
 const mockUseChannelByYoutubeId = vi.mocked(useChannelByYoutubeId)
 const mockUsePlaylist = vi.mocked(usePlaylist)
+const fullscreenVideo = { title: 'Fullscreen Video' } as Video
 
 function PageTitleProbe() {
   usePageTitle()
@@ -37,6 +40,14 @@ function renderRoute(initialEntry: string) {
 describe('usePageTitle', () => {
   beforeEach(() => {
     document.title = 'RSS Tube'
+    usePlayerStore.setState({
+      currentVideo: null,
+      playerState: PLAYER_STATE.HIDDEN,
+      queue: [],
+      currentPosition: 0,
+      isPlaying: false,
+      isMinimizing: false,
+    })
     mockUseChannelByYoutubeId.mockReturnValue({ data: undefined } as unknown as ReturnType<
       typeof useChannelByYoutubeId
     >)
@@ -68,5 +79,41 @@ describe('usePageTitle', () => {
     renderRoute('/playlists/my-playlist')
 
     expect(document.title).toBe('My Playlist - RssTube')
+  })
+
+  it('uses the current video title while the player is fullscreen', () => {
+    usePlayerStore.setState({
+      currentVideo: fullscreenVideo,
+      playerState: PLAYER_STATE.FULLSCREEN,
+    })
+
+    renderRoute('/subscriptions')
+
+    expect(document.title).toBe('Fullscreen Video - RssTube')
+  })
+
+  it('returns to the route title when the player leaves fullscreen', () => {
+    usePlayerStore.setState({
+      currentVideo: fullscreenVideo,
+      playerState: PLAYER_STATE.FULLSCREEN,
+    })
+
+    const { rerender } = renderRoute('/subscriptions')
+
+    act(() => {
+      usePlayerStore.setState({ playerState: PLAYER_STATE.MINI })
+    })
+    rerender(
+      <MemoryRouter
+        initialEntries={['/subscriptions']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <Routes>
+          <Route path="*" element={<PageTitleProbe />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(document.title).toBe('pageTitle.feed - RssTube')
   })
 })
