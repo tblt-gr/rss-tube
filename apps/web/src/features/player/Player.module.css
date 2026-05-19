@@ -490,6 +490,6 @@
 
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
-    padding: 0 var(--spacing-xl) var(--spacing-xl) var(--spacing-xl);
+    padding:  0 var(--border-radius-xl) 0 var(--border-radius-xl);
   }
 }

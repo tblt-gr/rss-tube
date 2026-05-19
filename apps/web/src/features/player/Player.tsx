@@ -19,6 +19,7 @@ import { joinMetadata } from '@/lib/metadata.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed.js'
 import { VideoDescription } from './video-description/VideoDescription'
+import videoDescriptionStyles from './video-description/VideoDescription.module.css'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
 import { AddMarkerDialog } from './markers/AddMarkerDialog'
@@ -436,6 +437,7 @@ export function Player() {
           {isMobilePlayer ? (
             <CollapsibleSection title={t('player.description')} defaultExpanded={false}>
               <VideoDescription
+                className={videoDescriptionStyles.noTopRadius}
                 header={
                   videoMeta ? <div className={styles.descriptionMeta}>{videoMeta}</div> : null
                 }
