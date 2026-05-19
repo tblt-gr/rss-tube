@@ -35,6 +35,7 @@ export function Player() {
     playerState,
     queue,
     currentPosition,
+    queueSourceName,
     isPlaying,
     setPlayerState,
     minimize,
@@ -54,6 +55,7 @@ export function Player() {
       playerState: s.playerState,
       queue: s.queue,
       currentPosition: s.currentPosition,
+      queueSourceName: s.queueSourceName,
       isPlaying: s.isPlaying,
       setPlayerState: s.setPlayerState,
       minimize: s.minimize,
@@ -488,12 +490,16 @@ export function Player() {
       </div>
 
       <div className={styles.miniControls}>
-        <div className={styles.miniTitle}>{currentVideo.title}</div>
-        {queue.length > 1 && (
-          <span className={styles.queueInfo}>
-            {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
-          </span>
-        )}
+        <div className={styles.miniInfo}>
+          <div className={styles.miniTitle}>{currentVideo.title}</div>
+          {queue.length > 1 && (
+            <div className={styles.queueInfo}>
+              {queueSourceName || t('player.queue')}
+              {' · '}
+              {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+            </div>
+          )}
+        </div>
         <IconButton
           variant="transparent"
           className={styles.controlButton}

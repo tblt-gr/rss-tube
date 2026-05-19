@@ -239,8 +239,14 @@
   height: 76px;
 }
 
-.miniTitle {
+.miniInfo {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.miniTitle {
   font-size: var(--font-size-base);
   font-weight: 600;
   line-height: 20px;
@@ -253,6 +259,8 @@
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .controlButton {
