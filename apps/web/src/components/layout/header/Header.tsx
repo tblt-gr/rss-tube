@@ -60,7 +60,12 @@ export function Header({ onMenuToggle }: HeaderProps) {
         className={`${styles.progressBar}${isRefreshing ? ` ${styles.visible}` : ''}`}
         style={{ width: `${progressPercent}%` }}
       />
-      <header className={styles.header}>
+      <header
+        className={styles.header}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && mobileSearchOpen) closeMobileSearch()
+        }}
+      >
         {mobileSearchOpen && !hideSearchBar ? (
           <div className={styles.mobileSearchOverlay}>
             <IconButton
@@ -68,12 +73,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
               label={t('header.backButton')}
               onClick={closeMobileSearch}
             />
-            <div
-              className={styles.mobileSearchOverlaySearch}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') closeMobileSearch()
-              }}
-            >
+            <div className={styles.mobileSearchOverlaySearch}>
               <SearchBar
                 value={searchQuery}
                 onChange={setSearchQuery}

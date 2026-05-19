@@ -118,6 +118,10 @@ describe('Header', () => {
     await user.click(screen.getByRole('button', { name: /header.backButton/i }))
 
     expect(screen.queryByRole('button', { name: /header.backButton/i })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /header.searchButton/i }))
+    const reopenedInputs = screen.getAllByRole('searchbox')
+    expect(reopenedInputs[reopenedInputs.length - 1]).toHaveValue('')
   })
 
   it('closes mobile search overlay on Escape key', async () => {
