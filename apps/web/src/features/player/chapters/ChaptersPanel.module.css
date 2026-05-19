@@ -17,6 +17,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
+  border-left: 3px solid transparent;
   padding: 6px 12px;
   font-size: 14px;
   line-height: 18px;
@@ -26,6 +27,16 @@
 
 .chapterButton:hover {
   background: var(--hover-color);
+}
+
+.chapterButton.active {
+  background: var(--bg-tertiary);
+  border-left-color: var(--accent-blue);
+}
+
+.chapterButton.active .timecode,
+.chapterButton.active .label {
+  font-weight: 700;
 }
 
 .timecode {
