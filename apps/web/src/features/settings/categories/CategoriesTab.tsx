@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Category } from '@shared/schemas/category.schema'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'
@@ -7,6 +7,8 @@ import { useToastStore } from '@/stores/toast-store'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import { Icon } from '@/components/ui/icon/Icon'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import {
   cleanupDragPreviewImage,
   getDragSourceNumber,
@@ -34,6 +36,8 @@ export function CategoriesTab() {
 
   const [activeDialog, setActiveDialog] = useState<ActiveDialog>(null)
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
+  const actionsMenu = useContextMenuState<Category>()
+  const actionsCategory = actionsMenu.data
 
   const [draggingId, setDraggingId] = useState<number | null>(null)
   const [dropIndicator, setDropIndicator] = useState<{
@@ -69,15 +73,15 @@ export function CategoriesTab() {
     return grouped
   }, [channels])
 
-  const openDialog = (dialog: ActiveDialog, category?: Category) => {
+  const openDialog = useCallback((dialog: ActiveDialog, category?: Category) => {
     setSelectedCategory(category ?? null)
     setActiveDialog(dialog)
-  }
+  }, [])
 
-  const closeDialog = () => {
+  const closeDialog = useCallback(() => {
     setActiveDialog(null)
     setSelectedCategory(null)
-  }
+  }, [])
 
   useEffect(
     () => () => {
@@ -95,22 +99,57 @@ export function CategoriesTab() {
     [],
   )
 
-  const handleToggleMute = (category: Category) => {
-    const nextMuted = !category.muted
-    setMute(
-      { id: category.id, muted: nextMuted },
-      {
-        onSuccess: (data) => {
-          push(
-            nextMuted
-              ? t('toast.categoryMuted', { name: data.name })
-              : t('toast.categoryUnmuted', { name: data.name }),
-          )
+  const handleToggleMute = useCallback(
+    (category: Category) => {
+      const nextMuted = !category.muted
+      setMute(
+        { id: category.id, muted: nextMuted },
+        {
+          onSuccess: (data) => {
+            push(
+              nextMuted
+                ? t('toast.categoryMuted', { name: data.name })
+                : t('toast.categoryUnmuted', { name: data.name }),
+            )
+          },
+          onError: () => push(t('common.error'), 'error'),
         },
-        onError: () => push(t('common.error'), 'error'),
+      )
+    },
+    [push, setMute, t],
+  )
+
+  const actionMenuItems = useMemo<ContextMenuEntry[]>(() => {
+    if (!actionsCategory) return []
+
+    return [
+      {
+        icon: (
+          <Icon name={actionsCategory.muted ? 'notifications-off' : 'notifications'} aria-hidden />
+        ),
+        label: actionsCategory.muted
+          ? t('categoriesTab.unmuteButton')
+          : t('categoriesTab.muteButton'),
+        onClick: () => handleToggleMute(actionsCategory),
       },
-    )
-  }
+      {
+        icon: <Icon name="tune" aria-hidden />,
+        label: t('categoriesTab.manageChannelsButton'),
+        onClick: () => openDialog('manageChannels', actionsCategory),
+      },
+      {
+        icon: <Icon name="edit" aria-hidden />,
+        label: t('categoriesTab.renameButton'),
+        onClick: () => openDialog('rename', actionsCategory),
+      },
+      {
+        icon: <Icon name="delete" aria-hidden />,
+        label: t('categoriesTab.deleteButton'),
+        tone: 'danger',
+        onClick: () => openDialog('delete', actionsCategory),
+      },
+    ]
+  }, [actionsCategory, handleToggleMute, openDialog, t])
 
   const handleMove = (id: number, direction: -1 | 1) => {
     const index = sorted.findIndex((c) => c.id === id)
@@ -374,29 +413,11 @@ export function CategoriesTab() {
                     disabled={index === sorted.length - 1}
                   />
                   <IconButton
-                    icon={category.muted ? 'notifications-off' : 'notifications'}
-                    label={
-                      category.muted
-                        ? t('categoriesTab.unmuteButton')
-                        : t('categoriesTab.muteButton')
-                    }
-                    onClick={() => handleToggleMute(category)}
-                  />
-                  <IconButton
-                    icon="tune"
-                    label={t('categoriesTab.manageChannelsButton')}
-                    onClick={() => openDialog('manageChannels', category)}
-                  />
-                  <IconButton
-                    icon="edit"
-                    label={t('categoriesTab.renameButton')}
-                    onClick={() => openDialog('rename', category)}
-                  />
-                  <IconButton
-                    icon="delete"
-                    label={t('categoriesTab.deleteButton')}
-                    variant="danger"
-                    onClick={() => openDialog('delete', category)}
+                    icon="more-vert"
+                    label={t('common.moreOptions')}
+                    aria-haspopup="menu"
+                    aria-expanded={actionsCategory?.id === category.id}
+                    onClick={(e) => actionsMenu.open(e.currentTarget, category)}
                   />
                 </span>
               </li>
@@ -414,6 +435,15 @@ export function CategoriesTab() {
       )}
       {activeDialog === 'manageChannels' && selectedCategory && (
         <ManageCategoryChannelsDialog category={selectedCategory} onClose={closeDialog} />
+      )}
+      {actionsMenu.anchor && actionsCategory && (
+        <ContextMenu
+          anchor={actionsMenu.anchor}
+          items={actionMenuItems}
+          onClose={actionsMenu.close}
+          label={t('categoriesTab.actionsMenuLabel', { name: actionsCategory.name })}
+          placement="bottom-end"
+        />
       )}
     </div>
   )

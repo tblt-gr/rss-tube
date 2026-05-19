@@ -146,6 +146,39 @@ describe('CategoriesTab', () => {
     expect(mockReorder).toHaveBeenCalledWith({ orderedIds: [2, 1, 3] }, expect.any(Object))
   })
 
+  it('keeps reorder controls visible and moves category actions into a row menu', () => {
+    renderTab()
+    const alphaRow = within(screen.getAllByRole('listitem')[0])
+
+    expect(alphaRow.getByRole('button', { name: 'categoriesTab.moveUpButton' })).toBeDisabled()
+    expect(
+      alphaRow.getByRole('button', { name: 'categoriesTab.moveDownButton' }),
+    ).not.toBeDisabled()
+    expect(
+      alphaRow.queryByRole('button', { name: 'categoriesTab.muteButton' }),
+    ).not.toBeInTheDocument()
+    expect(
+      alphaRow.queryByRole('button', { name: 'categoriesTab.manageChannelsButton' }),
+    ).not.toBeInTheDocument()
+    expect(
+      alphaRow.queryByRole('button', { name: 'categoriesTab.renameButton' }),
+    ).not.toBeInTheDocument()
+    expect(
+      alphaRow.queryByRole('button', { name: 'categoriesTab.deleteButton' }),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(alphaRow.getByRole('button', { name: 'common.moreOptions' }))
+
+    const menu = within(screen.getByRole('menu', { name: 'categoriesTab.actionsMenuLabel' }))
+
+    expect(menu.getByRole('menuitem', { name: 'categoriesTab.muteButton' })).toBeInTheDocument()
+    expect(
+      menu.getByRole('menuitem', { name: 'categoriesTab.manageChannelsButton' }),
+    ).toBeInTheDocument()
+    expect(menu.getByRole('menuitem', { name: 'categoriesTab.renameButton' })).toBeInTheDocument()
+    expect(menu.getByRole('menuitem', { name: 'categoriesTab.deleteButton' })).toBeInTheDocument()
+  })
+
   it('still drops on the full target row when drag cleanup has run', () => {
     vi.useFakeTimers()
     renderTab()
