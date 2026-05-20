@@ -1,5 +1,11 @@
 import { useCallback } from 'react'
-import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type {
   CreatePlaylistDto,
   MoveVideoInPlaylistDto,
@@ -65,9 +71,7 @@ type PlaylistPaginatedParams = {
   systemTypes?: Array<'WATCH_LATER' | 'LIKES'>
 }
 
-function buildPaginatedParams(
-  params: Record<string, unknown> & { page: number },
-): string {
+function buildPaginatedParams(params: Record<string, unknown> & { page: number }): string {
   const entries = Object.entries(params).filter(
     ([_, value]) =>
       value !== undefined &&
@@ -76,7 +80,10 @@ function buildPaginatedParams(
       (!Array.isArray(value) || value.length > 0),
   )
   return new URLSearchParams(
-    entries.map(([key, value]) => [key, Array.isArray(value) ? (value as unknown[]).join(',') : String(value)]),
+    entries.map(([key, value]) => [
+      key,
+      Array.isArray(value) ? (value as unknown[]).join(',') : String(value),
+    ]),
   ).toString()
 }
 
@@ -223,9 +230,11 @@ export function useRemoveVideoFromPlaylist() {
     mutationFn: ({ playlistSlug, videoId }: { playlistSlug: string; videoId: number }) =>
       api.delete<void>(`/playlists/${playlistSlug}/videos/${videoId}`),
     onMutate: async ({ playlistSlug, videoId }) => {
-      const prefix = queryKeys.playlists.detailPrefix(playlistSlug)
+      const prefix = queryKeys.playlists.infinite(playlistSlug)
       await queryClient.cancelQueries({ queryKey: prefix })
-      const snapshot = queryClient.getQueriesData<InfiniteData<PlaylistDetailResponse>>({ queryKey: prefix })
+      const snapshot = queryClient.getQueriesData<InfiniteData<PlaylistDetailResponse>>({
+        queryKey: prefix,
+      })
       queryClient.setQueriesData<InfiniteData<PlaylistDetailResponse>>(
         { queryKey: prefix },
         (old) => {
