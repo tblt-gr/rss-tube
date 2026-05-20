@@ -5,7 +5,7 @@ interface FeedSkeletonProps {
   count?: number
 }
 
-export function FeedSkeleton({ count = 10 }: FeedSkeletonProps) {
+export function FeedSkeleton({ count = 12 }: FeedSkeletonProps) {
   return (
     <div aria-hidden="true" className={styles.grid}>
       {Array.from({ length: count }, (_, i) => (
