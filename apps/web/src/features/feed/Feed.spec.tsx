@@ -1,11 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Category } from '@shared/schemas/category.schema'
+import type { Video } from '@shared/schemas/video.schema'
 import { Feed } from './Feed'
 import { useSearchStore } from '@/stores/search-store'
-import { useFeedVideos } from '@/api/feed'
+import { useInfiniteFeedVideos } from '@/api/feed'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 
 const mockPush = vi.fn()
+const mockSentinelRef = { current: null }
 
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
@@ -27,17 +30,52 @@ vi.mock('@/api/settings', () => ({
 }))
 
 let mockCategories: Category[] = []
+let mockCategoriesLoading = false
 
 vi.mock('@/api/categories', () => ({
-  useCategories: () => ({ data: mockCategories }),
+  useCategories: () => ({ data: mockCategories, isLoading: mockCategoriesLoading }),
 }))
 
 vi.mock('@/api/feed', () => ({
-  useFeedVideos: vi.fn(),
+  useInfiniteFeedVideos: vi.fn(),
   useHideVideo: () => ({ mutate: vi.fn() }),
 }))
 
-const mockUseFeedVideos = vi.mocked(useFeedVideos)
+vi.mock('@/hooks/use-infinite-scroll', () => ({
+  useInfiniteScroll: vi.fn(() => mockSentinelRef),
+}))
+
+vi.mock('./feed-grid/FeedGrid', () => ({
+  FeedGrid: ({ videos }: { videos: Video[] }) => (
+    <div data-testid="feed-grid">{videos.map((video) => video.title).join(',')}</div>
+  ),
+}))
+
+const mockUseInfiniteFeedVideos = vi.mocked(useInfiniteFeedVideos)
+const mockUseInfiniteScroll = vi.mocked(useInfiniteScroll)
+
+const mockVideo: Video = {
+  id: 1,
+  youtubeId: 'abc12345678',
+  channelId: 1,
+  channelName: 'Test Channel',
+  channelYoutubeUrl: null,
+  channelYoutubeId: 'UCtest',
+  channelAvatarUrl: null,
+  title: 'Test Video',
+  description: null,
+  thumbnailUrl: null,
+  publishedAt: '2024-01-01T00:00:00.000Z',
+  duration: null,
+  viewCount: null,
+  isHidden: false,
+  isShort: false,
+  isLive: false,
+  watchedAt: null,
+  savedPosition: null,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  isLiked: false,
+}
 
 function renderFeed(
   props: { activeCategoryId?: number | null; onCategoryChange?: (id: number | null) => void } = {},
@@ -54,6 +92,7 @@ describe('Feed — error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockCategories = []
+    mockCategoriesLoading = false
     useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
   })
 
@@ -69,12 +108,12 @@ describe('Feed — error handling', () => {
         createdAt: '2024-01-01T00:00:00.000Z',
       },
     ]
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: true,
       isError: false,
       error: null,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     const { container } = renderFeed()
     const skeletonCards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
@@ -85,27 +124,42 @@ describe('Feed — error handling', () => {
     expect(screen.queryByRole('button', { name: 'Music (2)' })).not.toBeInTheDocument()
   })
 
-  it('does not show category skeleton when there are no categories', () => {
-    mockUseFeedVideos.mockReturnValue({
+  it('shows category skeleton even when there are no categories', () => {
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: true,
       isError: false,
       error: null,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     const { container } = renderFeed()
 
     const categorySkeletons = container.querySelectorAll('[data-testid="feed-category-skeleton"]')
-    expect(categorySkeletons).toHaveLength(0)
+    expect(categorySkeletons.length).toBeGreaterThan(0)
+  })
+
+  it('shows category skeleton while categories are loading', () => {
+    mockCategoriesLoading = true
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    const { container } = renderFeed()
+
+    const categorySkeletons = container.querySelectorAll('[data-testid="feed-category-skeleton"]')
+    expect(categorySkeletons.length).toBeGreaterThan(0)
   })
 
   it('keeps showing skeleton when an error occurs (no inline error message)', () => {
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     const { container } = renderFeed()
 
@@ -114,12 +168,12 @@ describe('Feed — error handling', () => {
   })
 
   it('does not render inline error message when fetch fails', () => {
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     renderFeed()
 
@@ -128,12 +182,12 @@ describe('Feed — error handling', () => {
   })
 
   it('pushes a toast with the error message when fetch fails', () => {
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     renderFeed()
 
@@ -141,12 +195,12 @@ describe('Feed — error handling', () => {
   })
 
   it('pushes a toast on background refetch error (data already present)', () => {
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: true,
       error: new Error('Network error'),
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     renderFeed()
 
@@ -154,12 +208,12 @@ describe('Feed — error handling', () => {
   })
 
   it('does not push a toast when there is no error', () => {
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: false,
       error: null,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     renderFeed()
 
@@ -168,12 +222,12 @@ describe('Feed — error handling', () => {
 
   it('pushes the toast at least once when error is present', () => {
     const error = new Error('Network error')
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: false,
       isError: true,
       error,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     renderFeed()
 
@@ -181,25 +235,43 @@ describe('Feed — error handling', () => {
   })
 
   it('renders feed content when data is available and no error', () => {
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: false,
       error: null,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     const { container } = renderFeed()
     const skeletonCards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
     expect(skeletonCards).toHaveLength(0)
   })
 
+  it('uses infinite loading instead of pagination buttons', () => {
+    const fetchNextPage = vi.fn()
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: { videos: [mockVideo], page: 1, totalPages: 3, total: 90, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      fetchNextPage,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderFeed()
+
+    expect(screen.queryByRole('button', { name: 'pagination.next' })).not.toBeInTheDocument()
+    expect(mockUseInfiniteScroll).toHaveBeenCalledWith(fetchNextPage, true, false)
+  })
+
   it('sets feed search placeholder when all categories are selected', async () => {
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: false,
       error: null,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     renderFeed({ activeCategoryId: null })
 
@@ -220,12 +292,12 @@ describe('Feed — error handling', () => {
         createdAt: '2024-01-01T00:00:00.000Z',
       },
     ]
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       isError: false,
       error: null,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
 
     renderFeed({ activeCategoryId: 1 })
 

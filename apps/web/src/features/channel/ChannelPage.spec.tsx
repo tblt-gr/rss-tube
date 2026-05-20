@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { ChannelPage } from './ChannelPage'
 import { useChannelByYoutubeId, useRefreshChannelMetadata } from '@/api/channels'
-import { useFeedVideos } from '@/api/feed'
+import { useInfiniteFeedVideos } from '@/api/feed'
 
 const mockPush = vi.fn()
 const mockRefreshMetadata = vi.fn()
@@ -27,7 +27,7 @@ vi.mock('@/api/channels', () => ({
 }))
 
 vi.mock('@/api/feed', () => ({
-  useFeedVideos: vi.fn(),
+  useInfiniteFeedVideos: vi.fn(),
   useHideVideo: () => ({ mutate: vi.fn() }),
 }))
 
@@ -42,7 +42,7 @@ vi.mock('@/api/settings', () => ({
 
 const mockUseChannelByYoutubeId = vi.mocked(useChannelByYoutubeId)
 const mockUseRefreshChannelMetadata = vi.mocked(useRefreshChannelMetadata)
-const mockUseFeedVideos = vi.mocked(useFeedVideos)
+const mockUseInfiniteFeedVideos = vi.mocked(useInfiniteFeedVideos)
 
 function makeChannel(overrides: Partial<Channel> = {}): Channel {
   return {
@@ -80,11 +80,11 @@ describe('ChannelPage', () => {
     mockUseChannelByYoutubeId.mockReturnValue({
       data: makeChannel(),
     } as unknown as ReturnType<typeof useChannelByYoutubeId>)
-    mockUseFeedVideos.mockReturnValue({
+    mockUseInfiniteFeedVideos.mockReturnValue({
       data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
       error: null,
-    } as unknown as ReturnType<typeof useFeedVideos>)
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
     mockUseRefreshChannelMetadata.mockReturnValue({
       mutate: mockRefreshMetadata,
       isPending: false,
@@ -109,6 +109,24 @@ describe('ChannelPage', () => {
 
     options.onError(new Error('refresh failed'))
     expect(mockPush).toHaveBeenCalledWith('channelPage.refreshMetadataError', 'error')
+  })
+
+  it('renders a complete channel header skeleton while the channel is loading', () => {
+    mockUseChannelByYoutubeId.mockReturnValue({
+      data: undefined,
+    } as unknown as ReturnType<typeof useChannelByYoutubeId>)
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderChannelPage()
+
+    expect(screen.getByTestId('channel-header-skeleton-avatar')).toBeInTheDocument()
+    expect(screen.getByTestId('channel-header-skeleton-title')).toBeInTheDocument()
+    expect(screen.getByTestId('channel-header-skeleton-count')).toBeInTheDocument()
+    expect(screen.getAllByTestId('channel-header-skeleton-action')).toHaveLength(2)
   })
 
   it('disables the refresh menu item while metadata is refreshing', async () => {

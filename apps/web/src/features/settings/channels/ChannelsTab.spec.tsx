@@ -71,9 +71,13 @@ vi.mock('react-i18next', () => ({
 }))
 
 vi.mock('@/api/channels', () => ({
-  useChannels: () => ({ data: channels, isLoading: false }),
+  useChannelsPaginated: () => ({ channels, isLoading: false }),
   useDeleteChannel: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdateChannel: () => ({ mutate: updateChannelMock }),
+}))
+
+vi.mock('@/hooks/use-infinite-scroll', () => ({
+  useInfiniteScroll: () => ({ current: null }),
 }))
 
 vi.mock('@/api/channel-filters', () => ({

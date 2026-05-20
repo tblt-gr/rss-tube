@@ -7,10 +7,13 @@ import {
 } from '@nestjs/common'
 import type {
   Channel,
+  ChannelListQuery,
+  ChannelListResponse,
   CreateChannelDto,
   DeleteChannelDto,
   UpdateChannelDto,
 } from '@shared/schemas/channel.schema'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
@@ -180,7 +183,32 @@ export class ChannelsService {
     return null
   }
 
-  async findAll(): Promise<Channel[]> {
+  async findAll(
+    query: ChannelListQuery = { limit: DEFAULT_PAGE_LIMIT },
+  ): Promise<Channel[] | ChannelListResponse> {
+    if (query.page !== undefined) {
+      const [channels, total] = await Promise.all([
+        this.prisma.channel.findMany({
+          skip: (query.page - 1) * query.limit,
+          take: query.limit,
+          orderBy: { name: 'asc' },
+          include: {
+            filters: {
+              orderBy: { createdAt: 'asc' },
+              take: 3,
+            },
+          },
+        }),
+        this.prisma.channel.count(),
+      ])
+      return {
+        channels: channels.map((c) => this.toDto(c)),
+        page: query.page,
+        totalPages: Math.ceil(total / query.limit),
+        total,
+      }
+    }
+
     const channels = await this.prisma.channel.findMany({
       orderBy: { name: 'asc' },
       include: {

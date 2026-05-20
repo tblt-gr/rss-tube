@@ -1,11 +1,12 @@
 import { Skeleton } from '../Skeleton'
 import styles from './FeedSkeleton.module.css'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 
 interface FeedSkeletonProps {
   count?: number
 }
 
-export function FeedSkeleton({ count = 10 }: FeedSkeletonProps) {
+export function FeedSkeleton({ count = DEFAULT_PAGE_LIMIT }: FeedSkeletonProps) {
   return (
     <div aria-hidden="true" className={styles.grid}>
       {Array.from({ length: count }, (_, i) => (

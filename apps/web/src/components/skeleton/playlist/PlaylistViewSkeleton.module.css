@@ -1,6 +1,6 @@
 .layout {
   display: flex;
-  gap: 48px;
+  gap: var(--spacing-xl);
 }
 
 .sidePanel {

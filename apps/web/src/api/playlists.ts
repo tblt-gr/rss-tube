@@ -1,45 +1,28 @@
 import { useCallback } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type {
   CreatePlaylistDto,
   MoveVideoInPlaylistDto,
   Playlist,
   PlaylistDetailQuery,
+  PlaylistDetailResponse,
+  PlaylistListResponse,
+  PlaylistVideoIdsResponse,
   PlaylistVideoResponse,
   PlaylistWithVideos,
   ReorderPlaylistDto,
   UpdatePlaylistDto,
 } from '@shared/schemas/playlist.schema'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
-
-function reorderPlaylistItems(
-  playlist: PlaylistWithVideos,
-  videoIds: ReorderPlaylistDto['videoIds'],
-): PlaylistWithVideos {
-  const displayedVideoIds = [...videoIds].reverse()
-  const positionByVideoId = new Map(
-    displayedVideoIds.map((videoId, index) => [videoId, displayedVideoIds.length - index - 1]),
-  )
-  const nextVideos = [...playlist.videos].sort((a, b) => {
-    const aPosition = positionByVideoId.get(a.videoId)
-    const bPosition = positionByVideoId.get(b.videoId)
-
-    if (aPosition == null && bPosition == null) return 0
-    if (aPosition == null) return 1
-    if (bPosition == null) return -1
-    return bPosition - aPosition
-  })
-
-  return {
-    ...playlist,
-    videos: nextVideos.map((item) => ({
-      ...item,
-      position: positionByVideoId.get(item.videoId) ?? item.position,
-    })),
-  }
-}
 
 export function playlistDetailQueryOptions(slug: string, params?: PlaylistDetailQuery) {
   return {
@@ -51,7 +34,8 @@ export function playlistDetailQueryOptions(slug: string, params?: PlaylistDetail
 }
 
 function invalidatePlaylistList(queryClient: ReturnType<typeof useQueryClient>) {
-  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.list() })
+  queryClient.invalidateQueries({ queryKey: queryKeys.playlists.list() })
+  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.paginated() })
 }
 
 function invalidatePlaylistDetails(
@@ -80,11 +64,100 @@ export function usePlaylists() {
   })
 }
 
+type PlaylistPaginatedParams = {
+  limit?: number
+  q?: string
+  sort?: 'default' | 'az' | 'recentlyAdded'
+  systemTypes?: Array<'WATCH_LATER' | 'LIKES'>
+}
+
+function buildPaginatedParams(params: Record<string, unknown> & { page: number }): string {
+  const entries = Object.entries(params).filter(
+    ([_, value]) =>
+      value !== undefined &&
+      value !== '' &&
+      value !== 'default' &&
+      (!Array.isArray(value) || value.length > 0),
+  )
+  return new URLSearchParams(
+    entries.map(([key, value]) => [
+      key,
+      Array.isArray(value) ? (value as unknown[]).join(',') : String(value),
+    ]),
+  ).toString()
+}
+
+export function usePlaylistsPaginated(params: PlaylistPaginatedParams = {}) {
+  const limit = params.limit ?? DEFAULT_PAGE_LIMIT
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.playlists.paginated(params),
+    queryFn: ({ pageParam }) =>
+      api.get<PlaylistListResponse>(
+        `/playlists?${buildPaginatedParams({ page: pageParam, limit, ...params })}`,
+      ),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    staleTime: QUERY_STALE_TIMES.stableResource,
+  })
+
+  return {
+    ...query,
+    playlists: query.data?.pages.flatMap((page) => page.playlists) ?? [],
+  }
+}
+
 function buildPlaylistSearchParams(params?: PlaylistDetailQuery): string {
   if (!params) return ''
   const entries = Object.entries(params).filter(([_, v]) => v !== undefined)
   const query = new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
   return query ? `?${query}` : ''
+}
+
+type InfinitePlaylistParams = {
+  sort?: PlaylistDetailQuery['sort']
+  q?: string
+  limit?: number
+}
+
+export function useInfinitePlaylist(slug: string | null, params: InfinitePlaylistParams) {
+  const limit = params.limit ?? DEFAULT_PAGE_LIMIT
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.playlists.infinite(slug!, params),
+    queryFn: ({ pageParam }) =>
+      api.get<PlaylistDetailResponse>(
+        `/playlists/${slug}?${buildPaginatedParams({ ...params, page: pageParam, limit })}`,
+      ),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    staleTime: QUERY_STALE_TIMES.stableResource,
+    enabled: slug !== null,
+  })
+
+  const firstPage = query.data?.pages[0]
+  return {
+    ...query,
+    videos: query.data?.pages.flatMap((page) => page.videos) ?? [],
+    playlist: firstPage
+      ? {
+          slug: firstPage.slug,
+          name: firstPage.name,
+          type: firstPage.type,
+          thumbnailUrl: firstPage.thumbnailUrl,
+          videoCount: firstPage.videoCount,
+        }
+      : undefined,
+  }
+}
+
+export function usePlaylistVideoIds(slug: string | null) {
+  return useQuery({
+    queryKey: slug !== null ? queryKeys.playlists.videoIds(slug) : ['playlists', null, 'video-ids'],
+    queryFn: () => api.get<PlaylistVideoIdsResponse>(`/playlists/${slug}/video-ids`),
+    enabled: false,
+    staleTime: 0,
+  })
 }
 
 export function usePlaylist(slug: string | null, params?: PlaylistDetailQuery) {
@@ -157,19 +230,33 @@ export function useRemoveVideoFromPlaylist() {
     mutationFn: ({ playlistSlug, videoId }: { playlistSlug: string; videoId: number }) =>
       api.delete<void>(`/playlists/${playlistSlug}/videos/${videoId}`),
     onMutate: async ({ playlistSlug, videoId }) => {
-      const queryKey = queryKeys.playlists.detail(playlistSlug)
-      await queryClient.cancelQueries({ queryKey })
-      const previous = queryClient.getQueryData<PlaylistWithVideos>(queryKey)
-      queryClient.setQueryData<PlaylistWithVideos>(queryKey, (old) => {
-        if (!old) return old
-        const videos = old.videos.filter((item) => item.videoId !== videoId)
-        return { ...old, videos, videoCount: videos.length }
+      const prefix = queryKeys.playlists.infinite(playlistSlug)
+      await queryClient.cancelQueries({ queryKey: prefix })
+      const snapshot = queryClient.getQueriesData<InfiniteData<PlaylistDetailResponse>>({
+        queryKey: prefix,
       })
-      return { previous, queryKey }
+      queryClient.setQueriesData<InfiniteData<PlaylistDetailResponse>>(
+        { queryKey: prefix },
+        (old) => {
+          if (!old) return old
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              videos: page.videos.filter((item) => item.videoId !== videoId),
+              total: page.total - 1,
+              videoCount: page.videoCount - 1,
+            })),
+          }
+        },
+      )
+      return { snapshot, prefix }
     },
     onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(context.queryKey, context.previous)
+      if (context?.snapshot) {
+        for (const [key, data] of context.snapshot) {
+          queryClient.setQueryData(key, data)
+        }
       }
     },
     onSuccess: (_data, { playlistSlug, videoId }) => {
@@ -242,21 +329,6 @@ export function useReorderPlaylistVideos() {
       playlistSlug: string
       videoIds: ReorderPlaylistDto['videoIds']
     }) => api.patch(`/playlists/${playlistSlug}/videos/reorder`, { videoIds }),
-    onMutate: async ({ playlistSlug, videoIds }) => {
-      const queryKey = queryKeys.playlists.detail(playlistSlug)
-      await queryClient.cancelQueries({ queryKey })
-      const previous = queryClient.getQueryData<PlaylistWithVideos>(queryKey)
-      queryClient.setQueryData<PlaylistWithVideos>(queryKey, (old) => {
-        if (!old) return old
-        return reorderPlaylistItems(old, videoIds)
-      })
-      return { previous, queryKey }
-    },
-    onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(context.queryKey, context.previous)
-      }
-    },
     onSuccess: (_data, { playlistSlug }) => {
       invalidatePlaylistDetails(queryClient, playlistSlug)
     },

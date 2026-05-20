@@ -12,11 +12,15 @@ import type {
   CreatePlaylistDto,
   Playlist,
   PlaylistDetailQuery,
+  PlaylistDetailResponse,
+  PlaylistListQuery,
+  PlaylistListResponse,
   PlaylistVideoResponse,
   PlaylistWithVideos,
   UpdatePlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import {
+  DEFAULT_PAGE_LIMIT,
   LIKES_NAME,
   LIKES_SLUG,
   RESERVED_SLUGS,
@@ -83,37 +87,111 @@ export class PlaylistsService implements OnModuleInit {
     return this.toDto({ ...playlist, items: [] })
   }
 
-  async findAll(): Promise<Playlist[]> {
-    const playlists = await this.prisma.playlist.findMany({
-      orderBy: { createdAt: 'asc' },
-      include: {
-        _count: { select: { items: true } },
-        items: {
-          orderBy: { position: 'desc' },
-          take: 1,
-          select: { video: { select: { thumbnailUrl: true } } },
+  async findAll(): Promise<Playlist[]>
+  async findAll(query: PlaylistListQuery): Promise<PlaylistListResponse>
+  async findAll(query?: PlaylistListQuery): Promise<Playlist[] | PlaylistListResponse> {
+    if (!query || query.page === undefined) {
+      const playlists = await this.prisma.playlist.findMany({
+        orderBy: { createdAt: 'asc' },
+        include: {
+          _count: { select: { items: true } },
+          items: {
+            orderBy: { position: 'desc' },
+            take: 1,
+            select: { video: { select: { thumbnailUrl: true } } },
+          },
         },
-      },
-    })
-    return playlists.map((p) => ({
-      id: p.id,
-      name: p.name,
-      slug: p.slug,
-      type: p.type,
-      thumbnailUrl: p.thumbnailUrl ?? p.items[0]?.video.thumbnailUrl ?? null,
-      createdAt: p.createdAt.toISOString(),
-      updatedAt: p.updatedAt.toISOString(),
-      videoCount: p._count.items,
-    }))
+      })
+      return playlists.map((p) => this.toListDto(p))
+    }
+
+    const searchClauses: Prisma.PlaylistWhereInput[] = []
+    if (query.q) searchClauses.push({ name: { contains: query.q, mode: 'insensitive' } })
+    if (query.systemTypes && query.systemTypes.length > 0) {
+      searchClauses.push({ type: { in: query.systemTypes } })
+    }
+    const where: Prisma.PlaylistWhereInput | undefined =
+      searchClauses.length === 0
+        ? undefined
+        : searchClauses.length === 1
+          ? searchClauses[0]
+          : { OR: searchClauses }
+    const orderBy =
+      query.sort === 'az'
+        ? { name: 'asc' as const }
+        : query.sort === 'recentlyAdded'
+          ? { createdAt: 'desc' as const }
+          : { createdAt: 'asc' as const }
+
+    const [playlists, total] = await Promise.all([
+      this.prisma.playlist.findMany({
+        where,
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+        orderBy,
+        include: {
+          _count: { select: { items: true } },
+          items: {
+            orderBy: { position: 'desc' },
+            take: 1,
+            select: { video: { select: { thumbnailUrl: true } } },
+          },
+        },
+      }),
+      this.prisma.playlist.count({ where }),
+    ])
+    return {
+      playlists: playlists.map((p) => this.toListDto(p)),
+      page: query.page,
+      totalPages: Math.ceil(total / query.limit),
+      total,
+    }
   }
 
-  async findOne(slug: string, query: PlaylistDetailQuery = {}): Promise<PlaylistWithVideos> {
+  private toListDto(playlist: {
+    id: number
+    name: string
+    slug: string
+    type: PlaylistType
+    thumbnailUrl: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: { items: number }
+    items: { video: { thumbnailUrl: string | null } }[]
+  }): Playlist {
+    return {
+      id: playlist.id,
+      name: playlist.name,
+      slug: playlist.slug,
+      type: playlist.type,
+      thumbnailUrl: playlist.thumbnailUrl ?? playlist.items[0]?.video.thumbnailUrl ?? null,
+      createdAt: playlist.createdAt.toISOString(),
+      updatedAt: playlist.updatedAt.toISOString(),
+      videoCount: playlist._count.items,
+    }
+  }
+
+  async findOne(
+    slug: string,
+    query?: PlaylistDetailQuery,
+  ): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
+    if (query?.page !== undefined) {
+      return this.findOnePaginated(slug, query as PlaylistDetailQuery & { page: number })
+    }
+    if (query?.limit !== undefined || query?.sort !== undefined || query?.q !== undefined) {
+      return this.findOnePaginated(slug, { ...query, page: 1 } as PlaylistDetailQuery & {
+        page: number
+      })
+    }
+    return this.findOneFull(slug)
+  }
+
+  private async findOneFull(slug: string): Promise<PlaylistWithVideos> {
     const playlist = await this.prisma.playlist.findUnique({
       where: { slug },
       include: {
         items: {
-          orderBy: query.sort === 'addedAt' ? { addedAt: 'desc' } : { position: 'asc' },
-          take: query.limit,
+          orderBy: { position: 'asc' },
           include: {
             video: {
               include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
@@ -130,6 +208,99 @@ export class PlaylistsService implements OnModuleInit {
         ? new Set(playlist.items.map((item) => item.videoId))
         : new Set<number>()
     return this.toDetailDto(playlist, likedVideoIds)
+  }
+
+  private async findOnePaginated(
+    slug: string,
+    query: PlaylistDetailQuery & { page: number },
+  ): Promise<PlaylistDetailResponse> {
+    const playlist = await this.prisma.playlist.findUnique({
+      where: { slug },
+      include: { _count: { select: { items: true } } },
+    })
+    if (!playlist) {
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
+    }
+
+    const limit = query.limit ?? DEFAULT_PAGE_LIMIT
+    const page = query.page
+
+    const where: Prisma.PlaylistItemWhereInput = {
+      playlistId: playlist.id,
+      ...(query.q
+        ? {
+            OR: [
+              { video: { title: { contains: query.q, mode: 'insensitive' } } },
+              { video: { description: { contains: query.q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    }
+
+    const orderBy: Prisma.PlaylistItemOrderByWithRelationInput =
+      query.sort === 'dateAddedNewest'
+        ? { addedAt: 'desc' }
+        : query.sort === 'dateAddedOldest'
+          ? { addedAt: 'asc' }
+          : query.sort === 'publishedNewest'
+            ? { video: { publishedAt: 'desc' } }
+            : query.sort === 'publishedOldest'
+              ? { video: { publishedAt: 'asc' } }
+              : query.sort === 'position'
+                ? { position: 'desc' }
+                : { position: 'desc' }
+
+    const [items, total] = await Promise.all([
+      this.prisma.playlistItem.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy,
+        include: {
+          video: {
+            include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+          },
+        },
+      }),
+      this.prisma.playlistItem.count({ where }),
+    ])
+
+    const likedVideoIds =
+      playlist.type === PlaylistType.LIKES
+        ? new Set(items.map((item) => item.videoId))
+        : new Set<number>()
+
+    return {
+      slug: playlist.slug,
+      name: playlist.name,
+      type: playlist.type,
+      thumbnailUrl: playlist.thumbnailUrl,
+      videoCount: playlist._count.items,
+      videos: items.map((item) => ({
+        id: item.id,
+        playlistId: item.playlistId,
+        videoId: item.videoId,
+        position: item.position,
+        addedAt: item.addedAt.toISOString(),
+        video: videoToDto(item.video, likedVideoIds.has(item.videoId)),
+      })),
+      page,
+      totalPages: Math.ceil(total / limit),
+      total,
+    }
+  }
+
+  async findVideoIds(slug: string): Promise<number[]> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
+    if (!playlist) {
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
+    }
+    const items = await this.prisma.playlistItem.findMany({
+      where: { playlistId: playlist.id },
+      orderBy: { position: 'desc' },
+      select: { videoId: true },
+    })
+    return items.map((item) => item.videoId)
   }
 
   async update(slug: string, dto: UpdatePlaylistDto): Promise<Playlist> {

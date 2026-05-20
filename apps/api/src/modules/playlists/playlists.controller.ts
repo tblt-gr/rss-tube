@@ -23,9 +23,13 @@ import {
   MoveVideoInPlaylistSchema,
   SetPlaylistThumbnailSchema,
   PlaylistDetailQuerySchema,
+  PlaylistListQuerySchema,
   type Playlist,
+  type PlaylistListQuery,
+  type PlaylistListResponse,
   type PlaylistWithVideos,
   type PlaylistDetailQuery,
+  type PlaylistDetailResponse,
   type CreatePlaylistDto,
   type UpdatePlaylistDto,
   type AddVideoToPlaylistDto,
@@ -51,8 +55,10 @@ export class PlaylistsController {
   }
 
   @Get()
-  async findAll(): Promise<Playlist[]> {
-    return this.playlistsService.findAll()
+  async findAll(
+    @Query(new ZodValidationPipe(PlaylistListQuerySchema)) query: PlaylistListQuery,
+  ): Promise<Playlist[] | PlaylistListResponse> {
+    return this.playlistsService.findAll(query)
   }
 
   @Get('containing-video/:videoId')
@@ -62,11 +68,17 @@ export class PlaylistsController {
     return this.playlistsService.findPlaylistsContainingVideo(videoId)
   }
 
+  @Get(':slug/video-ids')
+  async findVideoIds(@Param('slug', ParseSlugPipe) slug: string): Promise<{ ids: number[] }> {
+    const ids = await this.playlistsService.findVideoIds(slug)
+    return { ids }
+  }
+
   @Get(':slug')
   async findOne(
     @Param('slug', ParseSlugPipe) slug: string,
     @Query(new ZodValidationPipe(PlaylistDetailQuerySchema)) query: PlaylistDetailQuery,
-  ): Promise<PlaylistWithVideos> {
+  ): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
     return this.playlistsService.findOne(slug, query)
   }
 

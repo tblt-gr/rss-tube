@@ -15,10 +15,10 @@ describe('PlaylistViewSkeleton', () => {
     expect(thumbnail).not.toBeNull()
   })
 
-  it('renders the default number of video list item skeletons (6)', () => {
+  it('renders the default number of video list item skeletons (15)', () => {
     const { container } = render(<PlaylistViewSkeleton />)
     const items = container.querySelectorAll('[data-testid="playlist-skeleton-video-item"]')
-    expect(items).toHaveLength(6)
+    expect(items).toHaveLength(15)
   })
 
   it('renders a sort button skeleton', () => {

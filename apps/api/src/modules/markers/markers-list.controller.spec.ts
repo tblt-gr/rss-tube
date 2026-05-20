@@ -6,6 +6,7 @@ vi.mock('@nestjs/common', async (importOriginal) => {
     ...actual,
     Controller: () => () => undefined,
     Get: () => () => undefined,
+    Query: () => () => undefined,
     UseGuards: () => () => undefined,
   }
 })
@@ -75,19 +76,25 @@ describe('MarkersListController', () => {
   })
 
   it('returns the result from markersService.findAllMarkersWithVideos', async () => {
-    markersService.findAllMarkersWithVideos.mockResolvedValue(MOCK_MARKERS)
+    const response = { markers: MOCK_MARKERS, page: 1, totalPages: 1, total: 2 }
+    markersService.findAllMarkersWithVideos.mockResolvedValue(response)
 
-    const result = await controller.getMarkers()
+    const result = await controller.getMarkers({ page: 1, limit: 30 })
 
-    expect(markersService.findAllMarkersWithVideos).toHaveBeenCalledOnce()
-    expect(result).toEqual(MOCK_MARKERS)
+    expect(markersService.findAllMarkersWithVideos).toHaveBeenCalledWith({ page: 1, limit: 30 })
+    expect(result).toEqual(response)
   })
 
   it('delegates to markersService.findAllMarkersWithVideos', async () => {
-    markersService.findAllMarkersWithVideos.mockResolvedValue([])
+    markersService.findAllMarkersWithVideos.mockResolvedValue({
+      markers: [],
+      page: 1,
+      totalPages: 0,
+      total: 0,
+    })
 
-    await controller.getMarkers()
+    await controller.getMarkers({ page: 1, limit: 30 })
 
-    expect(markersService.findAllMarkersWithVideos).toHaveBeenCalledOnce()
+    expect(markersService.findAllMarkersWithVideos).toHaveBeenCalledWith({ page: 1, limit: 30 })
   })
 })

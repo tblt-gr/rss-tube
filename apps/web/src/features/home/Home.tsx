@@ -46,9 +46,9 @@ export function Home({ sidebarOpen = true }: HomeProps) {
   const latestVideosQuery = useFeedVideos({ page: 1, limit: SECTION_LIMIT })
   const watchLaterQuery = usePlaylist(WATCH_LATER_SLUG, {
     limit: SECTION_LIMIT,
-    sort: 'addedAt',
+    sort: 'dateAddedNewest',
   })
-  const likesQuery = usePlaylist(LIKES_SLUG, { limit: SECTION_LIMIT, sort: 'addedAt' })
+  const likesQuery = usePlaylist(LIKES_SLUG, { limit: SECTION_LIMIT, sort: 'dateAddedNewest' })
 
   const watchLaterVideos = useMemo(
     () => getRecentPlaylistVideos(watchLaterQuery.data),

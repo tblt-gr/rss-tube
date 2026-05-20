@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
-import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
+import { CarouselSkeleton } from '@/components/skeleton/carousel/CarouselSkeleton'
 import { VideoCard } from '@/features/feed/video-card/VideoCard'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import styles from './CarouselSection.module.css'
@@ -86,7 +86,7 @@ export function CarouselSection({
         </Link>
       </div>
 
-      {isLoading && <FeedSkeleton />}
+      {isLoading && <CarouselSkeleton />}
       {!isLoading && (
         <div className={styles.carouselShell}>
           <IconButton

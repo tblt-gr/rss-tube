@@ -70,8 +70,17 @@ vi.mock('@/stores/search-store', () => ({
 }))
 
 vi.mock('@/api/markers', () => ({
-  useMarkersWithVideos: () => ({ data: mockMarkersData, isLoading: mockMarkersLoading }),
+  useMarkersWithVideos: ({ q }: { q?: string } = {}) => ({
+    markers: q
+      ? mockMarkersData.filter((marker) => marker.note?.toLowerCase().includes(q.toLowerCase()))
+      : mockMarkersData,
+    isLoading: mockMarkersLoading,
+  }),
   useDeleteMarker: () => ({ mutate: mockDeleteMarker }),
+}))
+
+vi.mock('@/hooks/use-debounce', () => ({
+  useDebounce: (value: string) => value,
 }))
 
 vi.mock('@/features/player/now-playing-overlay/NowPlayingOverlay', () => ({
@@ -158,7 +167,7 @@ describe('MarkersPage', () => {
     mockMarkersData = []
     renderWithProviders()
 
-    expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(6)
+    expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(15)
   })
 
   it('renders list of markers with video data', () => {

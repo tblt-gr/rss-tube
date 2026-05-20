@@ -1,5 +1,6 @@
 import { Skeleton } from '../Skeleton'
 import styles from './PlaylistViewSkeleton.module.css'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 
 interface PlaylistViewSkeletonProps {
   videoCount?: number
@@ -7,7 +8,7 @@ interface PlaylistViewSkeletonProps {
 }
 
 export function PlaylistViewSkeleton({
-  videoCount = 6,
+  videoCount = DEFAULT_PAGE_LIMIT,
   withSidePanel = true,
 }: PlaylistViewSkeletonProps) {
   return (
@@ -25,14 +26,16 @@ export function PlaylistViewSkeleton({
       )}
 
       <div className={styles.content}>
-        <div className={styles.sortBar}>
-          <div data-testid="playlist-skeleton-sort-button">
-            <Skeleton width={72} height={32} borderRadius="var(--border-radius-md)" />
+        {withSidePanel && (
+          <div className={styles.sortBar}>
+            <div data-testid="playlist-skeleton-sort-button">
+              <Skeleton width={72} height={32} borderRadius="var(--border-radius-md)" />
+            </div>
           </div>
-        </div>
+        )}
         {Array.from({ length: videoCount }, (_, i) => (
           <div key={i} className={styles.videoItem} data-testid="playlist-skeleton-video-item">
-            <Skeleton width={24} height={14} />
+            <Skeleton width={14} height={14} />
             <div data-testid="playlist-skeleton-video-thumbnail">
               <Skeleton
                 width={200}

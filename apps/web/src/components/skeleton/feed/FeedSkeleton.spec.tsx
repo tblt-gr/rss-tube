@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react'
-import { describe, it, expect } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { FeedSkeleton } from './FeedSkeleton'
 
 describe('FeedSkeleton', () => {
-  it('renders the default number of skeleton cards (10)', () => {
+  it('renders the default number of skeleton cards (15)', () => {
     const { container } = render(<FeedSkeleton />)
     const cards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
-    expect(cards).toHaveLength(10)
+    expect(cards).toHaveLength(15)
   })
 
   it('renders the specified number of skeleton cards', () => {

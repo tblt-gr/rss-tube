@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DEFAULT_PAGE_LIMIT } from '../constants.js'
 import { ChannelFilterSchema } from './channel-filter.schema.js'
 
 export const ChannelSchema = z.object({
@@ -13,6 +14,18 @@ export const ChannelSchema = z.object({
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   youtubeChannelId: z.string().nullable(),
+})
+
+export const ChannelListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_LIMIT),
+})
+
+export const ChannelListResponseSchema = z.object({
+  channels: z.array(ChannelSchema),
+  page: z.number().int().positive(),
+  totalPages: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
 })
 
 export const CreateChannelSchema = z.object({
@@ -39,6 +52,8 @@ export const DeleteChannelSchema = z.object({
 })
 
 export type Channel = z.infer<typeof ChannelSchema>
+export type ChannelListQuery = z.infer<typeof ChannelListQuerySchema>
+export type ChannelListResponse = z.infer<typeof ChannelListResponseSchema>
 export type CreateChannelDto = z.infer<typeof CreateChannelSchema>
 export type UpdateChannelDto = z.infer<typeof UpdateChannelSchema>
 export type DeleteChannelDto = z.infer<typeof DeleteChannelSchema>

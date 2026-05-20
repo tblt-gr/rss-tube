@@ -1,7 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import type { Marker, MarkerWithVideo, CreateMarkerDto } from '@shared/schemas/marker.schema'
+import { Prisma } from '@prisma/client'
+import type {
+  CreateMarkerDto,
+  Marker,
+  MarkerListQuery,
+  MarkerListResponse,
+} from '@shared/schemas/marker.schema'
 import { ErrorCode } from '@shared/errors'
-import { LIKES_SLUG } from '@shared/constants'
+import { DEFAULT_PAGE_LIMIT, LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 
@@ -9,12 +15,21 @@ import { videoToDto } from '../videos/video.mapper.js'
 export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAllMarkersWithVideos(): Promise<MarkerWithVideo[]> {
-    const [markers, likesPlaylist] = await Promise.all([
+  async findAllMarkersWithVideos(
+    query: MarkerListQuery = { page: 1, limit: DEFAULT_PAGE_LIMIT },
+  ): Promise<MarkerListResponse> {
+    const where: Prisma.MarkerWhereInput | undefined = query.q
+      ? { note: { contains: query.q, mode: 'insensitive' } }
+      : undefined
+    const [markers, total, likesPlaylist] = await Promise.all([
       this.prisma.marker.findMany({
+        where,
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
         orderBy: { createdAt: 'desc' },
         include: { video: { include: { channel: true } } },
       }),
+      this.prisma.marker.count({ where }),
       this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
     ])
 
@@ -30,22 +45,34 @@ export class MarkersService {
         : [],
     )
 
-    return markers.map((m) => ({
-      ...this.markerToDto(m),
-      video: videoToDto(
-        {
-          ...m.video,
-          channel: m.video.channel
-            ? { name: m.video.channel.name, youtubeId: m.video.channel.youtubeId, avatarUrl: m.video.channel.avatarUrl }
-            : null,
-        },
-        likedVideoIds.has(m.video.id),
-      ),
-    }))
+    return {
+      markers: markers.map((m) => ({
+        ...this.markerToDto(m),
+        video: videoToDto(
+          {
+            ...m.video,
+            channel: m.video.channel
+              ? {
+                  name: m.video.channel.name,
+                  youtubeId: m.video.channel.youtubeId,
+                  avatarUrl: m.video.channel.avatarUrl,
+                }
+              : null,
+          },
+          likedVideoIds.has(m.video.id),
+        ),
+      })),
+      page: query.page,
+      totalPages: Math.ceil(total / query.limit),
+      total,
+    }
   }
 
   async findMarkers(videoId: number): Promise<Marker[]> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
+    const video = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      select: { id: true },
+    })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
@@ -57,7 +84,10 @@ export class MarkersService {
   }
 
   async createMarker(videoId: number, dto: CreateMarkerDto): Promise<Marker> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
+    const video = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      select: { id: true },
+    })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }

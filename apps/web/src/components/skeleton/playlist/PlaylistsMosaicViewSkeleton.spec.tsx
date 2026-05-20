@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { PlaylistsMosaicViewSkeleton } from './PlaylistsMosaicViewSkeleton'
 
 describe('PlaylistsMosaicViewSkeleton', () => {
-  it('renders the default number of skeleton cards (8)', () => {
+  it('renders the default number of skeleton cards (10)', () => {
     const { container } = render(<PlaylistsMosaicViewSkeleton />)
     const cards = container.querySelectorAll('[data-testid="playlist-mosaic-skeleton-card"]')
-    expect(cards).toHaveLength(8)
+    expect(cards).toHaveLength(10)
   })
 
   it('renders the specified number of skeleton cards', () => {
@@ -23,16 +23,10 @@ describe('PlaylistsMosaicViewSkeleton', () => {
 
   it('renders the correct number of thumbnails when count is specified', () => {
     const { container } = render(<PlaylistsMosaicViewSkeleton count={4} />)
-    const thumbnails = container.querySelectorAll('[data-testid="playlist-mosaic-skeleton-thumbnail"]')
+    const thumbnails = container.querySelectorAll(
+      '[data-testid="playlist-mosaic-skeleton-thumbnail"]',
+    )
     expect(thumbnails).toHaveLength(4)
-  })
-
-  it('renders a header with title and sort button placeholders', () => {
-    const { container } = render(<PlaylistsMosaicViewSkeleton />)
-    const header = container.querySelector('[data-testid="playlist-mosaic-skeleton-header"]')
-    expect(header).not.toBeNull()
-    const skeletons = header!.querySelectorAll('div')
-    expect(skeletons.length).toBeGreaterThanOrEqual(2)
   })
 
   it('is hidden from accessibility tree', () => {

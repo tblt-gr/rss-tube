@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
-import { useFeedVideos, useHideVideo } from '@/api/feed'
+import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
@@ -13,18 +13,18 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
-import { Pagination } from '@/features/feed/pagination/Pagination'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/settings/channels/dialogs/ChannelFiltersDialog'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import styles from './ChannelPage.module.css'
-
-const DEFAULT_LIMIT = 30 as const
 
 interface ChannelPageProps {
   sidebarOpen?: boolean
@@ -35,17 +35,8 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const params = useParams<{ id: string }>()
   const youtubeChannelId = params.id ?? null
 
-  const [page, setPage] = useState(1)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 300)
-
-  useEffect(() => {
-    setPage(1)
-  }, [youtubeChannelId])
-
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch])
   const menu = useContextMenuState<Video>()
   const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
@@ -66,21 +57,30 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     useRefreshChannelMetadata()
   const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
-  const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
+  const limit = settings?.videosPerPage ?? DEFAULT_PAGE_LIMIT
 
-  const { data: channel } = useChannelByYoutubeId(youtubeChannelId)
+  const { data: channel, error: channelError } = useChannelByYoutubeId(youtubeChannelId)
+  const showChannelHeaderSkeleton = channel === undefined && !channelError
   useSetSearchPlaceholder(
     channel?.name ? t('channelPage.searchPlaceholder', { name: channel.name }) : undefined,
   )
-  const { data, isLoading, error } = useFeedVideos(
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage = false,
+    isFetchingNextPage = false,
+  } = useInfiniteFeedVideos(
     {
-      page,
+      page: 1,
       limit,
       channelId: channel?.id,
       q: debouncedSearch || undefined,
     },
     { enabled: channel !== undefined },
   )
+  const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
   useEffect(() => {
     if (!error) return
@@ -123,20 +123,20 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     [hideVideo, push, t],
   )
 
-  const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    menu.open(anchor, video)
-  }, [menu])
-
-  const menuItems = useMemo<ContextMenuEntry[]>(
-    () => {
-      const video = menu.data
-
-      if (!video) return []
-
-      return createStandardVideoMenuItems(video, { onHide: handleHide })
+  const handleContextMenu = useCallback(
+    (video: Video, anchor: HTMLElement) => {
+      menu.open(anchor, video)
     },
-    [menu.data, createStandardVideoMenuItems, handleHide],
+    [menu],
   )
+
+  const menuItems = useMemo<ContextMenuEntry[]>(() => {
+    const video = menu.data
+
+    if (!video) return []
+
+    return createStandardVideoMenuItems(video, { onHide: handleHide })
+  }, [menu.data, createStandardVideoMenuItems, handleHide])
 
   const activeMenuVideoId = menu.data?.id ?? null
 
@@ -187,43 +187,69 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       <div className={styles.header}>
-        {avatarUrl ? (
-          <img
-            className={styles.avatar}
-            src={avatarUrl}
-            alt={t('channelPage.avatarAlt', { name: channel?.name ?? '' })}
-          />
+        {showChannelHeaderSkeleton ? (
+          <>
+            <div data-testid="channel-header-skeleton-avatar">
+              <Skeleton width={56} height={56} borderRadius="var(--border-radius-round)" />
+            </div>
+            <div className={styles.headerTextSkeleton}>
+              <div data-testid="channel-header-skeleton-title">
+                <Skeleton width={220} height={22} />
+              </div>
+              <div data-testid="channel-header-skeleton-count">
+                <Skeleton width={90} height={14} />
+              </div>
+            </div>
+            <div className={styles.headerActions}>
+              <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
+                <Skeleton width={40} height={40} borderRadius="var(--border-radius-round)" />
+              </div>
+              <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
+                <Skeleton width={40} height={40} borderRadius="var(--border-radius-round)" />
+              </div>
+            </div>
+          </>
         ) : (
-          <div className={styles.avatarInitial} aria-hidden="true">
-            {channel?.name?.charAt(0).toUpperCase() ?? ''}
-          </div>
-        )}
-        <div>
-          <div className={styles.channelName}>{channel?.name ?? ''}</div>
-          <div className={styles.videoCount}>
-            {t('channelPage.videoCount', { count: data?.total ?? 0 })}
-          </div>
-        </div>
-        {channel && (
-          <div className={styles.headerActions}>
-            <a
-              className={styles.iconLink}
-              href={`https://www.youtube.com/channel/${youtubeChannelId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('channelPage.openOnYoutube')}
-              title={t('channelPage.openOnYoutube')}
-            >
-              <Icon name="external-link" aria-hidden />
-            </a>
-            <IconButton
-              icon="more-vert"
-              label={t('channelPage.actions')}
-              aria-haspopup="true"
-              aria-expanded={channelMenuAnchor !== null}
-              onClick={(e) => setChannelMenuAnchor(e.currentTarget)}
-            />
-          </div>
+          <>
+            {avatarUrl ? (
+              <img
+                className={styles.avatar}
+                src={avatarUrl}
+                alt={t('channelPage.avatarAlt', { name: channel?.name ?? '' })}
+              />
+            ) : (
+              <div className={styles.avatarInitial} aria-hidden="true">
+                {channel?.name?.charAt(0).toUpperCase() ?? ''}
+              </div>
+            )}
+            <div>
+              <div className={styles.channelName}>{channel?.name ?? ''}</div>
+              <div className={styles.videoCount}>
+                {t('channelPage.videoCount', { count: data?.total ?? 0 })}
+              </div>
+            </div>
+            {channel && (
+              <div className={styles.headerActions}>
+                <a
+                  className={styles.iconLink}
+                  href={`https://www.youtube.com/channel/${youtubeChannelId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t('channelPage.openOnYoutube')}
+                  title={t('channelPage.openOnYoutube')}
+                >
+                  <Icon name="external-link" aria-hidden />
+                </a>
+                <IconButton
+                  icon="more-vert"
+                  label={t('channelPage.actions')}
+                  aria-haspopup="true"
+                  aria-expanded={channelMenuAnchor !== null}
+                  onClick={(e) => setChannelMenuAnchor(e.currentTarget)}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -245,7 +271,12 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             onContextMenu={handleContextMenu}
             highlightQuery={debouncedSearch || undefined}
           />
-          <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
+          <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+          {isFetchingNextPage && (
+            <p className={styles.loadingMore} aria-live="polite">
+              {t('common.loading')}
+            </p>
+          )}
         </>
       )}
 

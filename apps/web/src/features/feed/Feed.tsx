@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { useFeedVideos, useHideVideo } from '@/api/feed'
+import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useCategories } from '@/api/categories'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
@@ -13,13 +13,12 @@ import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
-import { Pagination } from './pagination/Pagination'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import styles from './Feed.module.css'
-
-const DEFAULT_LIMIT = 30 as const
 
 interface FeedProps {
   sidebarOpen?: boolean
@@ -29,7 +28,6 @@ interface FeedProps {
 
 export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
-  const [page, setPage] = useState(1)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   const debouncedSearch = useDebounce(searchQuery, 300)
@@ -45,7 +43,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     createStandardVideoMenuItems,
     playlistSelectorDialog,
   } = useVideoActions()
-  const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
+  const limit = settings?.videosPerPage ?? DEFAULT_PAGE_LIMIT
 
   const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
   const activeCategory =
@@ -57,25 +55,25 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     : t('subscriptions.searchPlaceholder')
   useSetSearchPlaceholder(searchPlaceholder)
 
-  const { data, isLoading, error } = useFeedVideos({
-    page,
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage = false,
+    isFetchingNextPage = false,
+  } = useInfiniteFeedVideos({
+    page: 1,
     limit,
     categoryId: activeCategoryId ?? undefined,
     q: debouncedSearch || undefined,
   })
+  const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
   useEffect(() => {
     if (!error) return
     push(t('feed.loadError'), 'error')
   }, [error, push, t])
-
-  useEffect(() => {
-    setPage(1)
-  }, [activeCategoryId])
-
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch])
 
   const handlePlay = useCallback((video: Video) => play(video), [play])
 
@@ -109,19 +107,18 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     (id: number | null) => {
       onCategoryChange(id)
       resetSearch()
-      setPage(1)
     },
     [onCategoryChange, resetSearch],
   )
 
-  const showCategorySkeleton = (isLoading || error) && sortedCategories.length > 0
+  const showCategorySkeleton = isLoading || error
   const showCategoryBar = !showCategorySkeleton && sortedCategories.length > 0
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       {showCategorySkeleton && (
         <div className={styles.chipBar} aria-hidden="true">
-          {Array.from({ length: Math.min(sortedCategories.length + 1, 5) }, (_, index) => (
+          {Array.from({ length: 5 }, (_, index) => (
             <div key={index} data-testid="feed-category-skeleton">
               <Skeleton
                 width={index === 0 ? 44 : 96}
@@ -178,7 +175,12 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
             onContextMenu={handleContextMenu}
             highlightQuery={debouncedSearch || undefined}
           />
-          <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
+          <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+          {isFetchingNextPage && (
+            <p className={styles.loadingMore} aria-live="polite">
+              {t('common.loading')}
+            </p>
+          )}
         </>
       )}
 

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -53,6 +53,7 @@ const mockRemoveVideo = vi.fn()
 const mockMoveVideo = vi.fn()
 const mockSetThumbnail = vi.fn()
 const mockReorderVideos = vi.fn()
+const mockVideoIdsRefetch = vi.fn()
 
 const makeVideo = (
   id: number,
@@ -89,38 +90,69 @@ const makeVideo = (
   },
 })
 
-const mockPlaylist = {
-  id: 1,
+const mockPlaylistMeta = {
   slug: 'test-playlist',
   name: 'Test Playlist',
-  thumbnailUrl: 'https://example.com/cover.jpg',
+  type: 'DEFAULT' as const,
+  thumbnailUrl: 'https://example.com/cover.jpg' as string | null,
   videoCount: 3,
-  createdAt: '2024-01-01T00:00:00.000Z',
-  updatedAt: '2024-01-01T00:00:00.000Z',
-  videos: [
-    makeVideo(1, 'Alpha Video', '2024-01-01T00:00:00.000Z', '2024-03-01T00:00:00.000Z', 0),
-    makeVideo(2, 'Beta Video', '2024-03-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z', 1),
-    makeVideo(3, 'Gamma Video', '2024-02-01T00:00:00.000Z', '2024-02-01T00:00:00.000Z', 2),
-  ],
 }
 
-let mockUsePlaylistReturn: {
-  data: typeof mockPlaylist | undefined
+const mockVideos = [
+  makeVideo(3, 'Gamma Video', '2024-02-01T00:00:00.000Z', '2024-02-01T00:00:00.000Z', 2),
+  makeVideo(2, 'Beta Video', '2024-03-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z', 1),
+  makeVideo(1, 'Alpha Video', '2024-01-01T00:00:00.000Z', '2024-03-01T00:00:00.000Z', 0),
+]
+const mockFullVideos = [...mockVideos, makeVideo(4, 'Delta Video', '2024-04-01T00:00:00.000Z', '2024-04-01T00:00:00.000Z', 3)]
+
+let capturedInfinitePlaylistSort: string | undefined = undefined
+let mockUseInfinitePlaylistReturn: {
+  videos: typeof mockVideos
+  playlist: typeof mockPlaylistMeta | undefined
   isLoading: boolean
   error: Error | null
+  hasNextPage: boolean
+  fetchNextPage: () => void
+  isFetchingNextPage: boolean
 } = {
-  data: mockPlaylist,
+  videos: mockVideos,
+  playlist: mockPlaylistMeta,
   isLoading: false,
   error: null,
+  hasNextPage: false,
+  fetchNextPage: vi.fn(),
+  isFetchingNextPage: false,
 }
 
+let mockVideoIdsFetching = false
+
+const mockFetchQuery = vi.fn()
+
+vi.mock('@tanstack/react-query', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-query')>()
+  return {
+    ...actual,
+    useQueryClient: () => ({ fetchQuery: mockFetchQuery }),
+  }
+})
+
 vi.mock('@/api/playlists', () => ({
-  usePlaylist: () => mockUsePlaylistReturn,
+  useInfinitePlaylist: (_slug: string, params: { sort?: string }) => {
+    capturedInfinitePlaylistSort = params.sort
+    return mockUseInfinitePlaylistReturn
+  },
+  usePlaylistVideoIds: () => ({
+    data: { ids: [300, 200, 100] },
+    isFetching: mockVideoIdsFetching,
+    refetch: mockVideoIdsRefetch,
+  }),
+  usePlaylist: () => ({ data: undefined }),
   useRemoveVideoFromPlaylist: () => ({ mutate: mockRemoveVideo }),
   useMoveVideoInPlaylist: () => ({ mutate: mockMoveVideo }),
   useSetPlaylistThumbnail: () => ({ mutate: mockSetThumbnail }),
   useResetPlaylistThumbnail: () => ({ mutate: mockResetThumbnail }),
   useReorderPlaylistVideos: () => ({ mutate: mockReorderVideos }),
+  playlistDetailQueryOptions: (slug: string) => ({ queryKey: ['playlists', slug] }),
 }))
 
 function renderWithProviders() {
@@ -152,7 +184,17 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockIsPlaying = false
     mockResetThumbnail.mockReset()
     mockReorderVideos.mockReset()
-    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+    mockVideoIdsFetching = false
+    mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
+    mockUseInfinitePlaylistReturn = {
+      videos: mockVideos,
+      playlist: mockPlaylistMeta,
+      isLoading: false,
+      error: null,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }
   })
 
   it('shows "Reset thumbnail" menu item when thumbnailUrl is set', async () => {
@@ -167,8 +209,10 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
 
   it('does not show "Reset thumbnail" menu item when thumbnailUrl is null', async () => {
     const user = userEvent.setup()
-    const originalThumbnailUrl = mockPlaylist.thumbnailUrl
-    mockPlaylist.thumbnailUrl = null as unknown as string
+    mockUseInfinitePlaylistReturn = {
+      ...mockUseInfinitePlaylistReturn,
+      playlist: { ...mockPlaylistMeta, thumbnailUrl: null },
+    }
 
     renderWithProviders()
 
@@ -176,8 +220,6 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     await user.click(optionsButton)
 
     expect(screen.queryByText('playlistView.resetThumbnail')).not.toBeInTheDocument()
-
-    mockPlaylist.thumbnailUrl = originalThumbnailUrl
   })
 
   it('calls resetThumbnail and closes menu on click', async () => {
@@ -223,7 +265,18 @@ describe('PlaylistView — Sort', () => {
     mockTogglePlayback.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
-    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+    mockVideoIdsFetching = false
+    mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
+    capturedInfinitePlaylistSort = undefined
+    mockUseInfinitePlaylistReturn = {
+      videos: mockVideos,
+      playlist: mockPlaylistMeta,
+      isLoading: false,
+      error: null,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }
   })
 
   it('renders a sort button', () => {
@@ -240,7 +293,10 @@ describe('PlaylistView — Sort', () => {
 
     expect(sortButton.textContent).toBe('playlistView.sortAriaLabel')
     expect(icon).toBe(sortButton.lastElementChild)
-    expect(path).toHaveAttribute('d', 'M18.707 8.793a1 1 0 00-1.414 0L12 14.086 6.707 8.793a1 1 0 10-1.414 1.414L12 16.914l6.707-6.707a1 1 0 000-1.414Z')
+    expect(path).toHaveAttribute(
+      'd',
+      'M18.707 8.793a1 1 0 00-1.414 0L12 14.086 6.707 8.793a1 1 0 10-1.414 1.414L12 16.914l6.707-6.707a1 1 0 000-1.414Z',
+    )
   })
 
   it('opens sort menu when sort button is clicked', async () => {
@@ -253,13 +309,16 @@ describe('PlaylistView — Sort', () => {
     expect(screen.getByRole('menu', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
   })
 
-  it('displays all 4 sort options', async () => {
+  it('displays all 5 sort options', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
 
+    expect(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.position' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
     ).toBeInTheDocument()
@@ -272,6 +331,24 @@ describe('PlaylistView — Sort', () => {
     expect(
       screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }),
     ).toBeInTheDocument()
+  })
+
+  it('passes selected sort option to useInfinitePlaylist', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }),
+    )
+
+    expect(capturedInfinitePlaylistSort).toBe('publishedNewest')
+  })
+
+  it('default sort is dateAddedNewest', () => {
+    renderWithProviders()
+    expect(capturedInfinitePlaylistSort).toBe('dateAddedNewest')
   })
 
   it('closes sort menu when a sort option is selected', async () => {
@@ -281,7 +358,7 @@ describe('PlaylistView — Sort', () => {
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
     await user.click(
-      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }),
     )
 
     expect(
@@ -289,91 +366,17 @@ describe('PlaylistView — Sort', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('sorts videos by date added (newest first)', async () => {
+  it('shows drag handles only in position sort mode', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
-    await user.click(sortButton)
-    await user.click(
-      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
-    )
-
-    const titles = screen
-      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
-      .map((el) => el.textContent)
-    expect(titles[0]).toBe('Beta Video')
-    expect(titles[1]).toBe('Gamma Video')
-    expect(titles[2]).toBe('Alpha Video')
-  })
-
-  it('sorts videos by date added (oldest first)', async () => {
-    const user = userEvent.setup()
-    renderWithProviders()
+    expect(screen.queryAllByRole('button', { name: /playlistView\.reorderVideo/ })).toHaveLength(0)
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     await user.click(sortButton)
-    await user.click(
-      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedOldest' }),
-    )
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.position' }))
 
-    const titles = screen
-      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
-      .map((el) => el.textContent)
-    expect(titles[0]).toBe('Alpha Video')
-    expect(titles[1]).toBe('Gamma Video')
-    expect(titles[2]).toBe('Beta Video')
-  })
-
-  it('sorts videos by publication date (newest first)', async () => {
-    const user = userEvent.setup()
-    renderWithProviders()
-
-    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
-    await user.click(sortButton)
-    await user.click(
-      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedNewest' }),
-    )
-
-    const titles = screen
-      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
-      .map((el) => el.textContent)
-    expect(titles[0]).toBe('Alpha Video')
-    expect(titles[1]).toBe('Gamma Video')
-    expect(titles[2]).toBe('Beta Video')
-  })
-
-  it('sorts videos by publication date (oldest first)', async () => {
-    const user = userEvent.setup()
-    renderWithProviders()
-
-    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
-    await user.click(sortButton)
-    await user.click(
-      screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }),
-    )
-
-    const titles = screen
-      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
-      .map((el) => el.textContent)
-    expect(titles[0]).toBe('Beta Video')
-    expect(titles[1]).toBe('Gamma Video')
-    expect(titles[2]).toBe('Alpha Video')
-  })
-
-  it('does not modify the underlying playlist data when sorting', async () => {
-    const user = userEvent.setup()
-    renderWithProviders()
-
-    const originalPositions = mockPlaylist.videos.map((v) => v.position)
-
-    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
-    await user.click(sortButton)
-    await user.click(
-      screen.getByRole('menuitemradio', { name: 'playlistView.sort.dateAddedNewest' }),
-    )
-
-    expect(mockPlaylist.videos.map((v) => v.position)).toEqual(originalPositions)
+    expect(screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })).toHaveLength(3)
   })
 
   it('closes sort menu when clicking outside', async () => {
@@ -393,21 +396,58 @@ describe('PlaylistView — Sort', () => {
   })
 })
 
-describe('PlaylistView — Reorder preview', () => {
+describe('PlaylistView — Reorder', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockPlay.mockReset()
-    mockAddToQueue.mockReset()
     mockSetQueue.mockReset()
     mockTogglePlayback.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
     mockReorderVideos.mockReset()
-    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+    mockVideoIdsFetching = false
+    mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
+    mockUseInfinitePlaylistReturn = {
+      videos: mockVideos,
+      playlist: mockPlaylistMeta,
+      isLoading: false,
+      error: null,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }
   })
 
-  it('shifts impacted items while dragging toward an upper position', () => {
+  async function switchToPositionSort() {
+    const user = userEvent.setup()
+    const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
+    await user.click(sortButton)
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistView.sort.position' }))
+  }
+
+  it('shows drag handles in position sort mode', async () => {
     renderWithProviders()
+    await switchToPositionSort()
+
+    expect(screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })).toHaveLength(3)
+  })
+
+  it('blocks dragStart while videoIds fetch is in progress', async () => {
+    mockVideoIdsFetching = true
+    renderWithProviders()
+    await switchToPositionSort()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
+
+    fireEvent.dragStart(handles[0])
+
+    expect(items[0]).not.toHaveAttribute('data-drag-origin', 'true')
+  })
+
+  it('shifts impacted items while dragging toward an upper position', async () => {
+    renderWithProviders()
+    await switchToPositionSort()
 
     const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
     const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
@@ -419,36 +459,9 @@ describe('PlaylistView — Reorder preview', () => {
     expect(items[1]).toHaveAttribute('data-preview-shift', 'down')
   })
 
-  it('delays keyboard reorder briefly to show preview', async () => {
+  it('calls reorderVideos with correct videoIds after drop', async () => {
     renderWithProviders()
-
-    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
-    fireEvent.keyDown(handles[0], { key: 'ArrowDown' })
-
-    const items = screen
-      .getAllByText(/Alpha Video|Beta Video|Gamma Video/)
-      .map(
-        (title) => title.closest('div[data-preview-shift]') ?? title.closest('[draggable="true"]'),
-      )
-
-    expect(items[1]).toHaveAttribute('data-preview-shift', 'up')
-    expect(mockReorderVideos).not.toHaveBeenCalled()
-
-    await act(async () => {
-      await new Promise((resolve) => window.setTimeout(resolve, 140))
-    })
-
-    expect(mockReorderVideos).toHaveBeenCalledWith(
-      {
-        playlistSlug: 'test-playlist',
-        videoIds: [100, 300, 200],
-      },
-      expect.any(Object),
-    )
-  })
-
-  it('drops immediately after the hovered next playlist item', () => {
-    renderWithProviders()
+    await switchToPositionSort()
 
     const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
     const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
@@ -457,72 +470,36 @@ describe('PlaylistView — Reorder preview', () => {
     fireEvent.dragOver(items[1] as HTMLElement)
     fireEvent.drop(items[1] as HTMLElement)
 
-    expect(mockReorderVideos).toHaveBeenCalledWith(
-      {
-        playlistSlug: 'test-playlist',
-        videoIds: [100, 300, 200],
-      },
-      expect.any(Object),
-    )
-  })
-
-  it('still drops on the full target item when drag cleanup has run', () => {
-    vi.useFakeTimers()
-    renderWithProviders()
-
-    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
-    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
-    const dragData = new Map<string, string>()
-    const dataTransfer = {
-      effectAllowed: '',
-      dropEffect: '',
-      setData: vi.fn((type: string, value: string) => dragData.set(type, value)),
-      getData: vi.fn((type: string) => dragData.get(type) ?? ''),
-      setDragImage: vi.fn(),
-    }
-
-    try {
-      fireEvent.dragStart(handles[0], { dataTransfer })
-      fireEvent.dragOver(items[1] as HTMLElement, { dataTransfer })
-      fireEvent.dragEnd(handles[0])
-      act(() => {
-        vi.runOnlyPendingTimers()
-      })
-      fireEvent.drop(items[1] as HTMLElement, { dataTransfer })
-
+    await waitFor(() => {
       expect(mockReorderVideos).toHaveBeenCalledWith(
-        {
-          playlistSlug: 'test-playlist',
-          videoIds: [100, 300, 200],
-        },
+        { playlistSlug: 'test-playlist', videoIds: [100, 300, 200] },
         expect.any(Object),
       )
-    } finally {
-      vi.useRealTimers()
-    }
+    })
   })
 
-  it('commits the last hovered target when the drop lands back on the dragged item', () => {
+  it('calls reorderVideos after dragEnd when no drop event was handled', async () => {
     renderWithProviders()
+    await switchToPositionSort()
 
     const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
     const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
 
     fireEvent.dragStart(handles[0])
     fireEvent.dragOver(items[1] as HTMLElement)
-    fireEvent.drop(items[0] as HTMLElement)
+    fireEvent.dragEnd(handles[0])
 
-    expect(mockReorderVideos).toHaveBeenCalledWith(
-      {
-        playlistSlug: 'test-playlist',
-        videoIds: [100, 300, 200],
-      },
-      expect.any(Object),
-    )
+    await waitFor(() => {
+      expect(mockReorderVideos).toHaveBeenCalledWith(
+        { playlistSlug: 'test-playlist', videoIds: [100, 300, 200] },
+        expect.any(Object),
+      )
+    })
   })
 
-  it('cancels the pending reorder when dragging back over the source item before drop', () => {
+  it('cancels reorder when dragging back over the source before drop', async () => {
     renderWithProviders()
+    await switchToPositionSort()
 
     const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
     const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
@@ -532,44 +509,54 @@ describe('PlaylistView — Reorder preview', () => {
     fireEvent.dragOver(items[0] as HTMLElement)
     fireEvent.drop(items[0] as HTMLElement)
 
+    await act(async () => {
+      await Promise.resolve()
+    })
     expect(mockReorderVideos).not.toHaveBeenCalled()
   })
 
-  it('cancels the pending reorder when dragging back over the source item before dragend', () => {
+  it('delays keyboard reorder briefly to show preview', async () => {
     renderWithProviders()
+    await switchToPositionSort()
+
+    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
+    fireEvent.keyDown(handles[0], { key: 'ArrowDown' })
+
+    expect(mockReorderVideos).not.toHaveBeenCalled()
+
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 140))
+    })
+
+    await waitFor(() => {
+      expect(mockReorderVideos).toHaveBeenCalledWith(
+        { playlistSlug: 'test-playlist', videoIds: [100, 300, 200] },
+        expect.any(Object),
+      )
+    })
+  })
+
+  it('pushes error toast when videoIds refetch fails', async () => {
+    mockVideoIdsRefetch.mockResolvedValue({ data: undefined })
+    renderWithProviders()
+    await switchToPositionSort()
 
     const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
     const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
 
     fireEvent.dragStart(handles[0])
     fireEvent.dragOver(items[1] as HTMLElement)
-    fireEvent.dragOver(items[0] as HTMLElement)
-    fireEvent.dragEnd(handles[0])
+    fireEvent.drop(items[1] as HTMLElement)
 
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith('common.error', 'error')
+    })
     expect(mockReorderVideos).not.toHaveBeenCalled()
   })
 
-  it('commits the last hovered target from dragend when no drop event is handled', () => {
+  it('applies the hover surface class on the inner playlist item content', async () => {
     renderWithProviders()
-
-    const handles = screen.getAllByRole('button', { name: /playlistView\.reorderVideo/ })
-    const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
-
-    fireEvent.dragStart(handles[0])
-    fireEvent.dragOver(items[1] as HTMLElement)
-    fireEvent.dragEnd(handles[0])
-
-    expect(mockReorderVideos).toHaveBeenCalledWith(
-      {
-        playlistSlug: 'test-playlist',
-        videoIds: [100, 300, 200],
-      },
-      expect.any(Object),
-    )
-  })
-
-  it('applies the hover surface class on the inner playlist item content', () => {
-    renderWithProviders()
+    await switchToPositionSort()
 
     const items = Array.from(document.querySelectorAll('[data-reorder-item="true"]'))
     const content = items[0]?.firstElementChild
@@ -587,7 +574,16 @@ describe('PlaylistView — Error handling', () => {
     mockTogglePlayback.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
-    mockUsePlaylistReturn = { data: undefined, isLoading: false, error: new Error('fetch failed') }
+    mockVideoIdsFetching = false
+    mockUseInfinitePlaylistReturn = {
+      videos: [],
+      playlist: undefined,
+      isLoading: false,
+      error: new Error('fetch failed'),
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }
   })
 
   it('shows skeleton on error', () => {
@@ -612,7 +608,16 @@ describe('PlaylistView — Move video', () => {
     mockMoveVideo.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
-    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+    mockVideoIdsFetching = false
+    mockUseInfinitePlaylistReturn = {
+      videos: mockVideos,
+      playlist: mockPlaylistMeta,
+      isLoading: false,
+      error: null,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }
   })
 
   async function openContextMenuForFirstVideo() {
@@ -654,10 +659,23 @@ describe('PlaylistView — Playback', () => {
     mockTogglePlayback.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
-    mockUsePlaylistReturn = { data: mockPlaylist, isLoading: false, error: null }
+    mockVideoIdsFetching = false
+    mockFetchQuery.mockReset()
+    mockFetchQuery.mockResolvedValue({
+      videos: mockFullVideos,
+    })
+    mockUseInfinitePlaylistReturn = {
+      videos: mockVideos.slice(0, 2),
+      playlist: mockPlaylistMeta,
+      isLoading: false,
+      error: null,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }
   })
 
-  it('play all loads entire playlist as queue (descending) and plays first displayed video', async () => {
+  it('play all fetches full playlist and plays first video', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
@@ -666,31 +684,52 @@ describe('PlaylistView — Playback', () => {
     })
     await user.click(playAllButton)
 
-    const sortedVideos = [...mockPlaylist.videos]
-      .sort((a, b) => b.position - a.position)
-      .map((item) => item.video)
-    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos, 'Test Playlist')
-    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[0])
+    await waitFor(() => {
+      expect(mockSetQueue).toHaveBeenCalledWith(
+        mockFullVideos.map((item) => item.video),
+        'Test Playlist',
+      )
+      expect(mockPlay).toHaveBeenCalledWith(mockFullVideos[0].video)
+    })
   })
 
-  it('clicking a video loads entire playlist as queue and plays that video', async () => {
+  it('play all shows error toast on fetch failure', async () => {
+    mockFetchQuery.mockRejectedValue(new Error('network error'))
     const user = userEvent.setup()
     renderWithProviders()
 
-    const sortedVideos = [...mockPlaylist.videos]
-      .sort((a, b) => b.position - a.position)
-      .map((item) => item.video)
+    const [, playAllButton] = screen.getAllByRole('button', {
+      name: 'playlistView.playAllAriaLabel',
+    })
+    await user.click(playAllButton)
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith('common.error', 'error')
+    })
+    expect(mockSetQueue).not.toHaveBeenCalled()
+  })
+
+  it('clicking a video sets queue and plays that video', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
     const playButtons = screen.getAllByRole('button', {
       name: (name) => name.startsWith('playlistView.playVideoAriaLabel'),
     })
     await user.click(playButtons[1])
 
-    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos, 'Test Playlist')
-    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
+    expect(mockFetchQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: ['playlists', 'test-playlist'] }),
+    )
+    expect(mockSetQueue).toHaveBeenCalledWith(
+      mockFullVideos.map((item) => item.video),
+      'Test Playlist',
+    )
+    expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
   })
 
   it('shows the now playing overlay on the active video thumbnail', () => {
-    mockCurrentVideo = mockPlaylist.videos[1].video
+    mockCurrentVideo = mockVideos[1].video
     mockIsPlaying = true
 
     renderWithProviders()
@@ -700,7 +739,7 @@ describe('PlaylistView — Playback', () => {
 
   it('clicking the active video thumbnail toggles playback', async () => {
     const user = userEvent.setup()
-    mockCurrentVideo = mockPlaylist.videos[1].video
+    mockCurrentVideo = mockVideos[1].video
 
     renderWithProviders()
 
@@ -715,14 +754,13 @@ describe('PlaylistView — Playback', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    const sortedVideos = [...mockPlaylist.videos]
-      .sort((a, b) => b.position - a.position)
-      .map((item) => item.video)
-
     await user.click(screen.getAllByText(/videoCard\.viewCountK • relativeDate\./)[1])
 
-    expect(mockSetQueue).toHaveBeenCalledWith(sortedVideos, 'Test Playlist')
-    expect(mockPlay).toHaveBeenCalledWith(sortedVideos[1])
+    expect(mockSetQueue).toHaveBeenCalledWith(
+      mockFullVideos.map((item) => item.video),
+      'Test Playlist',
+    )
+    expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
   })
 
   it('clicking the channel does not play the playlist video', async () => {
