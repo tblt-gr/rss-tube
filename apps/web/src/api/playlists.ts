@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   CreatePlaylistDto,
   MoveVideoInPlaylistDto,
@@ -65,7 +65,9 @@ type PlaylistPaginatedParams = {
   systemTypes?: Array<'WATCH_LATER' | 'LIKES'>
 }
 
-function buildListSearchParams(params: PlaylistPaginatedParams & { page: number }) {
+function buildPaginatedParams(
+  params: Record<string, unknown> & { page: number },
+): string {
   const entries = Object.entries(params).filter(
     ([_, value]) =>
       value !== undefined &&
@@ -74,7 +76,7 @@ function buildListSearchParams(params: PlaylistPaginatedParams & { page: number 
       (!Array.isArray(value) || value.length > 0),
   )
   return new URLSearchParams(
-    entries.map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : String(value)]),
+    entries.map(([key, value]) => [key, Array.isArray(value) ? (value as unknown[]).join(',') : String(value)]),
   ).toString()
 }
 
@@ -84,7 +86,7 @@ export function usePlaylistsPaginated(params: PlaylistPaginatedParams = {}) {
     queryKey: queryKeys.playlists.paginated(params),
     queryFn: ({ pageParam }) =>
       api.get<PlaylistListResponse>(
-        `/playlists?${buildListSearchParams({ page: pageParam, limit, ...params })}`,
+        `/playlists?${buildPaginatedParams({ page: pageParam, limit, ...params })}`,
       ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
@@ -111,18 +113,13 @@ type InfinitePlaylistParams = {
   limit?: number
 }
 
-function buildInfinitePlaylistParams(params: InfinitePlaylistParams & { page: number }): string {
-  const entries = Object.entries(params).filter(([_, v]) => v !== undefined && v !== '')
-  return new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
-}
-
 export function useInfinitePlaylist(slug: string | null, params: InfinitePlaylistParams) {
   const limit = params.limit ?? DEFAULT_PAGE_LIMIT
   const query = useInfiniteQuery({
     queryKey: queryKeys.playlists.infinite(slug!, params),
     queryFn: ({ pageParam }) =>
       api.get<PlaylistDetailResponse>(
-        `/playlists/${slug}?${buildInfinitePlaylistParams({ ...params, page: pageParam, limit })}`,
+        `/playlists/${slug}?${buildPaginatedParams({ ...params, page: pageParam, limit })}`,
       ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
@@ -149,7 +146,7 @@ export function useInfinitePlaylist(slug: string | null, params: InfinitePlaylis
 
 export function usePlaylistVideoIds(slug: string | null) {
   return useQuery({
-    queryKey: queryKeys.playlists.videoIds(slug!),
+    queryKey: slug !== null ? queryKeys.playlists.videoIds(slug) : ['playlists', null, 'video-ids'],
     queryFn: () => api.get<PlaylistVideoIdsResponse>(`/playlists/${slug}/video-ids`),
     enabled: false,
     staleTime: 0,
@@ -225,6 +222,34 @@ export function useRemoveVideoFromPlaylist() {
   return useMutation({
     mutationFn: ({ playlistSlug, videoId }: { playlistSlug: string; videoId: number }) =>
       api.delete<void>(`/playlists/${playlistSlug}/videos/${videoId}`),
+    onMutate: async ({ playlistSlug, videoId }) => {
+      const prefix = queryKeys.playlists.detailPrefix(playlistSlug)
+      await queryClient.cancelQueries({ queryKey: prefix })
+      const snapshot = queryClient.getQueriesData<InfiniteData<PlaylistDetailResponse>>({ queryKey: prefix })
+      queryClient.setQueriesData<InfiniteData<PlaylistDetailResponse>>(
+        { queryKey: prefix },
+        (old) => {
+          if (!old) return old
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              videos: page.videos.filter((item) => item.videoId !== videoId),
+              total: page.total - 1,
+              videoCount: page.videoCount - 1,
+            })),
+          }
+        },
+      )
+      return { snapshot, prefix }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.snapshot) {
+        for (const [key, data] of context.snapshot) {
+          queryClient.setQueryData(key, data)
+        }
+      }
+    },
     onSuccess: (_data, { playlistSlug, videoId }) => {
       invalidatePlaylistList(queryClient)
       invalidatePlaylistDetails(queryClient, playlistSlug)

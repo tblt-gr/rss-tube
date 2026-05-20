@@ -6,7 +6,6 @@ import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
-import { getPlaylistDisplayName } from '@/lib/playlist-display-name.js'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
@@ -28,15 +27,10 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   const systemTypes = useMemo(() => {
     const query = debouncedSearch.trim().toLowerCase()
     if (!query) return undefined
-
-    return (
-      [
-        { type: 'WATCH_LATER' as const, name: '' },
-        { type: 'LIKES' as const, name: '' },
-      ]
-        .filter((playlist) => getPlaylistDisplayName(playlist, t).toLowerCase().includes(query))
-        .map((playlist) => playlist.type)
-    )
+    const types: Array<'WATCH_LATER' | 'LIKES'> = []
+    if (t('playlist.watchLaterName').toLowerCase().includes(query)) types.push('WATCH_LATER')
+    if (t('playlist.likesName').toLowerCase().includes(query)) types.push('LIKES')
+    return types.length > 0 ? types : undefined
   }, [debouncedSearch, t])
   const {
     playlists,

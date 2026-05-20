@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DEFAULT_PAGE_LIMIT } from '../constants.js'
 import { VideoSchema } from './video.schema'
 
 export const MarkerSchema = z.object({
@@ -13,7 +14,7 @@ export const MarkerWithVideoSchema = MarkerSchema.extend({ video: VideoSchema })
 
 export const MarkerListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(30),
+  limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_LIMIT),
   q: z.string().trim().min(1).max(200).optional(),
 })
 

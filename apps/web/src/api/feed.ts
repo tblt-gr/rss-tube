@@ -23,7 +23,7 @@ export function useInfiniteFeedVideos(params: VideoListQuery, options?: { enable
   const query = useInfiniteQuery({
     queryKey: queryKeys.videos.infiniteList(keyParams),
     queryFn: ({ pageParam }) =>
-      api.get<VideoListResponse>(`/videos?${buildSearchParams({ ...params, page: pageParam })}`),
+      api.get<VideoListResponse>(`/videos?${buildSearchParams({ ...keyParams, page: pageParam })}`),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,

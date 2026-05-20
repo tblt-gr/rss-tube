@@ -17,7 +17,7 @@ export function useInfiniteScroll(
 
       const checkVisibility = () => {
         const el = sentinelRef.current
-        if (!el) return
+        if (!el || isFetchingRef.current) return
         if (el.getBoundingClientRect().top <= window.innerHeight) fetchNextPage()
       }
 

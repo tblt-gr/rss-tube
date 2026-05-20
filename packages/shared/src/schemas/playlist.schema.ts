@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DEFAULT_PAGE_LIMIT } from '../constants.js'
 import { VideoSchema } from './video.schema.js'
 
 export const PlaylistTypeSchema = z.enum(['DEFAULT', 'WATCH_LATER', 'LIKES'])
@@ -33,7 +34,7 @@ export const PlaylistWithVideosSchema = PlaylistSchema.extend({
 
 export const PlaylistListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(30),
+  limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_LIMIT),
   q: z.string().trim().min(1).max(200).optional(),
   sort: z.enum(['default', 'az', 'recentlyAdded']).optional(),
   systemTypes: z
