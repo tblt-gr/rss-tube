@@ -13,6 +13,7 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
@@ -58,7 +59,8 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const { data: settings } = useSettings()
   const limit = settings?.videosPerPage ?? DEFAULT_PAGE_LIMIT
 
-  const { data: channel } = useChannelByYoutubeId(youtubeChannelId)
+  const { data: channel, error: channelError } = useChannelByYoutubeId(youtubeChannelId)
+  const showChannelHeaderSkeleton = channel === undefined && !channelError
   useSetSearchPlaceholder(
     channel?.name ? t('channelPage.searchPlaceholder', { name: channel.name }) : undefined,
   )
@@ -185,43 +187,69 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       <div className={styles.header}>
-        {avatarUrl ? (
-          <img
-            className={styles.avatar}
-            src={avatarUrl}
-            alt={t('channelPage.avatarAlt', { name: channel?.name ?? '' })}
-          />
+        {showChannelHeaderSkeleton ? (
+          <>
+            <div data-testid="channel-header-skeleton-avatar">
+              <Skeleton width={56} height={56} borderRadius="var(--border-radius-round)" />
+            </div>
+            <div className={styles.headerTextSkeleton}>
+              <div data-testid="channel-header-skeleton-title">
+                <Skeleton width={220} height={22} />
+              </div>
+              <div data-testid="channel-header-skeleton-count">
+                <Skeleton width={90} height={14} />
+              </div>
+            </div>
+            <div className={styles.headerActions}>
+              <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
+                <Skeleton width={40} height={40} borderRadius="var(--border-radius-round)" />
+              </div>
+              <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
+                <Skeleton width={40} height={40} borderRadius="var(--border-radius-round)" />
+              </div>
+            </div>
+          </>
         ) : (
-          <div className={styles.avatarInitial} aria-hidden="true">
-            {channel?.name?.charAt(0).toUpperCase() ?? ''}
-          </div>
-        )}
-        <div>
-          <div className={styles.channelName}>{channel?.name ?? ''}</div>
-          <div className={styles.videoCount}>
-            {t('channelPage.videoCount', { count: data?.total ?? 0 })}
-          </div>
-        </div>
-        {channel && (
-          <div className={styles.headerActions}>
-            <a
-              className={styles.iconLink}
-              href={`https://www.youtube.com/channel/${youtubeChannelId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('channelPage.openOnYoutube')}
-              title={t('channelPage.openOnYoutube')}
-            >
-              <Icon name="external-link" aria-hidden />
-            </a>
-            <IconButton
-              icon="more-vert"
-              label={t('channelPage.actions')}
-              aria-haspopup="true"
-              aria-expanded={channelMenuAnchor !== null}
-              onClick={(e) => setChannelMenuAnchor(e.currentTarget)}
-            />
-          </div>
+          <>
+            {avatarUrl ? (
+              <img
+                className={styles.avatar}
+                src={avatarUrl}
+                alt={t('channelPage.avatarAlt', { name: channel?.name ?? '' })}
+              />
+            ) : (
+              <div className={styles.avatarInitial} aria-hidden="true">
+                {channel?.name?.charAt(0).toUpperCase() ?? ''}
+              </div>
+            )}
+            <div>
+              <div className={styles.channelName}>{channel?.name ?? ''}</div>
+              <div className={styles.videoCount}>
+                {t('channelPage.videoCount', { count: data?.total ?? 0 })}
+              </div>
+            </div>
+            {channel && (
+              <div className={styles.headerActions}>
+                <a
+                  className={styles.iconLink}
+                  href={`https://www.youtube.com/channel/${youtubeChannelId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t('channelPage.openOnYoutube')}
+                  title={t('channelPage.openOnYoutube')}
+                >
+                  <Icon name="external-link" aria-hidden />
+                </a>
+                <IconButton
+                  icon="more-vert"
+                  label={t('channelPage.actions')}
+                  aria-haspopup="true"
+                  aria-expanded={channelMenuAnchor !== null}
+                  onClick={(e) => setChannelMenuAnchor(e.currentTarget)}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
 
