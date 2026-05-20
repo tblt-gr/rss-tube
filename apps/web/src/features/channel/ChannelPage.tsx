@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
-import { useFeedVideos, useHideVideo } from '@/api/feed'
+import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
@@ -70,7 +70,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
-  } = useFeedVideos(
+  } = useInfiniteFeedVideos(
     {
       page: 1,
       limit,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { useFeedVideos, useHideVideo } from '@/api/feed'
+import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useCategories } from '@/api/categories'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
@@ -63,7 +63,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
-  } = useFeedVideos({
+  } = useInfiniteFeedVideos({
     page: 1,
     limit,
     categoryId: activeCategoryId ?? undefined,

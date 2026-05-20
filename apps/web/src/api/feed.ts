@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
@@ -10,8 +10,17 @@ function buildSearchParams(params: VideoListQuery): string {
 }
 
 export function useFeedVideos(params: VideoListQuery, options?: { enabled?: boolean }) {
-  const query = useInfiniteQuery({
+  return useQuery({
     queryKey: queryKeys.videos.list(params),
+    queryFn: () => api.get<VideoListResponse>(`/videos?${buildSearchParams(params)}`),
+    staleTime: QUERY_STALE_TIMES.feed,
+    enabled: options?.enabled,
+  })
+}
+
+export function useInfiniteFeedVideos(params: VideoListQuery, options?: { enabled?: boolean }) {
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.videos.infiniteList(params),
     queryFn: ({ pageParam }) =>
       api.get<VideoListResponse>(
         `/videos?${buildSearchParams({ ...params, page: pageParam })}`,
