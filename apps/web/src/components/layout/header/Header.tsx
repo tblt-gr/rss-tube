@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
@@ -91,14 +91,9 @@ export function Header({ onMenuToggle }: HeaderProps) {
             <div className={styles.leftGroup}>
               <IconButton icon="menu" label={t('header.menuButton')} onClick={onMenuToggle} />
 
-              <a
-                className={styles.logo}
-                href="https://www.youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <img src="/icons/RssTube-logo.png" alt="YouTube" />
-              </a>
+              <Link className={styles.logo} to="/">
+                <img src="/icons/RssTube-logo.png" alt="RssTube Logo" />
+              </Link>
 
               <IconButton
                 icon="refresh"
