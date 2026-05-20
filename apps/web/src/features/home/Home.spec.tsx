@@ -159,8 +159,8 @@ describe('Home', () => {
     )
 
     expect(mockUseFeedVideos).toHaveBeenCalledWith({ page: 1, limit: 10 })
-    expect(mockUsePlaylist).toHaveBeenCalledWith('wl', { limit: 10, sort: 'addedAt' })
-    expect(mockUsePlaylist).toHaveBeenCalledWith('like', { limit: 10, sort: 'addedAt' })
+    expect(mockUsePlaylist).toHaveBeenCalledWith('wl', { limit: 10, sort: 'dateAddedNewest' })
+    expect(mockUsePlaylist).toHaveBeenCalledWith('like', { limit: 10, sort: 'dateAddedNewest' })
     const watchLaterSection = screen.getByRole('region', { name: 'home.watchLater' })
     const watchLaterTitles = within(watchLaterSection).getAllByText(/Watch later/)
     expect(watchLaterTitles[0]).toHaveTextContent('Watch later new')
