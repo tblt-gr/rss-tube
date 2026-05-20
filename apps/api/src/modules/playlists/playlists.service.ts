@@ -115,7 +115,7 @@ export class PlaylistsService implements OnModuleInit {
         ? undefined
         : searchClauses.length === 1
           ? searchClauses[0]
-          : { AND: searchClauses }
+          : { OR: searchClauses }
     const orderBy =
       query.sort === 'az'
         ? { name: 'asc' as const }
