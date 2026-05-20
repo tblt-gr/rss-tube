@@ -8,11 +8,22 @@ import type {
   MarkerListResponse,
 } from '@shared/schemas/marker.schema'
 
-export function useMarkersWithVideos() {
+type MarkerPaginatedParams = {
+  q?: string
+}
+
+function buildMarkerSearchParams(params: MarkerPaginatedParams & { page: number; limit: number }) {
+  const entries = Object.entries(params).filter(([_, value]) => value !== undefined && value !== '')
+  return new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString()
+}
+
+export function useMarkersWithVideos(params: MarkerPaginatedParams = {}) {
   const query = useInfiniteQuery({
-    queryKey: queryKeys.markers.paginated(),
+    queryKey: queryKeys.markers.paginated(params),
     queryFn: ({ pageParam }) =>
-      api.get<MarkerListResponse>(`/markers?page=${pageParam}&limit=30`),
+      api.get<MarkerListResponse>(
+        `/markers?${buildMarkerSearchParams({ page: pageParam, limit: 30, ...params })}`,
+      ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,

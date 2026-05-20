@@ -20,7 +20,10 @@ export const queryKeys = {
   playlists: {
     all: ['playlists'] as const,
     list: () => ['playlists', 'list'] as const,
-    paginated: () => ['playlists', 'paginated'] as const,
+    paginated: (params?: Record<string, unknown>) =>
+      params === undefined
+        ? (['playlists', 'paginated'] as const)
+        : (['playlists', 'paginated', params] as const),
     detailPrefix: (slug: string) => ['playlists', slug] as const,
     detail: (slug: string, params?: Record<string, unknown>) =>
       params === undefined
@@ -39,7 +42,10 @@ export const queryKeys = {
   markers: {
     all: ['markers'] as const,
     list: (videoId: number) => ['markers', videoId] as const,
-    paginated: () => ['markers', 'paginated'] as const,
+    paginated: (params?: Record<string, unknown>) =>
+      params === undefined
+        ? (['markers', 'paginated'] as const)
+        : (['markers', 'paginated', params] as const),
     withVideos: () => ['markers', 'with-videos'] as const,
   },
 }

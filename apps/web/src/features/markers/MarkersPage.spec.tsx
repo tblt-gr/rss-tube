@@ -70,8 +70,17 @@ vi.mock('@/stores/search-store', () => ({
 }))
 
 vi.mock('@/api/markers', () => ({
-  useMarkersWithVideos: () => ({ data: mockMarkersData, isLoading: mockMarkersLoading }),
+  useMarkersWithVideos: ({ q }: { q?: string } = {}) => ({
+    data: q
+      ? mockMarkersData.filter((marker) => marker.note?.toLowerCase().includes(q.toLowerCase()))
+      : mockMarkersData,
+    isLoading: mockMarkersLoading,
+  }),
   useDeleteMarker: () => ({ mutate: mockDeleteMarker }),
+}))
+
+vi.mock('@/hooks/use-debounce', () => ({
+  useDebounce: (value: string) => value,
 }))
 
 vi.mock('@/features/player/now-playing-overlay/NowPlayingOverlay', () => ({

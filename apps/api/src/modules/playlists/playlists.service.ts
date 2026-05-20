@@ -103,11 +103,22 @@ export class PlaylistsService implements OnModuleInit {
       return playlists.map((p) => this.toListDto(p))
     }
 
+    const where: Prisma.PlaylistWhereInput | undefined = query.q
+      ? { name: { contains: query.q, mode: 'insensitive' } }
+      : undefined
+    const orderBy =
+      query.sort === 'az'
+        ? { name: 'asc' as const }
+        : query.sort === 'recentlyAdded'
+          ? { createdAt: 'desc' as const }
+          : { createdAt: 'asc' as const }
+
     const [playlists, total] = await Promise.all([
       this.prisma.playlist.findMany({
+        where,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
-        orderBy: { createdAt: 'asc' },
+        orderBy,
         include: {
           _count: { select: { items: true } },
           items: {
@@ -117,7 +128,7 @@ export class PlaylistsService implements OnModuleInit {
           },
         },
       }),
-      this.prisma.playlist.count(),
+      this.prisma.playlist.count({ where }),
     ])
     return {
       playlists: playlists.map((p) => this.toListDto(p)),

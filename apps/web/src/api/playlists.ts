@@ -82,11 +82,27 @@ export function usePlaylists() {
   })
 }
 
-export function usePlaylistsPaginated(limit = 30) {
+type PlaylistPaginatedParams = {
+  limit?: number
+  q?: string
+  sort?: 'default' | 'az' | 'recentlyAdded'
+}
+
+function buildListSearchParams(params: PlaylistPaginatedParams & { page: number }) {
+  const entries = Object.entries(params).filter(
+    ([_, value]) => value !== undefined && value !== '' && value !== 'default',
+  )
+  return new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString()
+}
+
+export function usePlaylistsPaginated(params: PlaylistPaginatedParams = {}) {
+  const limit = params.limit ?? 30
   const query = useInfiniteQuery({
-    queryKey: queryKeys.playlists.paginated(),
+    queryKey: queryKeys.playlists.paginated(params),
     queryFn: ({ pageParam }) =>
-      api.get<PlaylistListResponse>(`/playlists?page=${pageParam}&limit=${limit}`),
+      api.get<PlaylistListResponse>(
+        `/playlists?${buildListSearchParams({ page: pageParam, limit, ...params })}`,
+      ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,

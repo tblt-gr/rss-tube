@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
 import type {
   CreateMarkerDto,
   Marker,
@@ -18,14 +19,18 @@ export class MarkersService {
   async findAllMarkersWithVideos(
     query: MarkerListQuery = { page: 1, limit: 30 },
   ): Promise<MarkerListResponse> {
+    const where: Prisma.MarkerWhereInput | undefined = query.q
+      ? { note: { contains: query.q, mode: 'insensitive' } }
+      : undefined
     const [markers, total, likesPlaylist] = await Promise.all([
       this.prisma.marker.findMany({
+        where,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         orderBy: { createdAt: 'desc' },
         include: { video: { include: { channel: true } } },
       }),
-      this.prisma.marker.count(),
+      this.prisma.marker.count({ where }),
       this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
     ])
 

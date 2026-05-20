@@ -263,6 +263,28 @@ describe('playlist query cache policy', () => {
     expect(result.current.playlists).toEqual([])
   })
 
+  it('passes paginated playlist search and sort parameters to the API', async () => {
+    mocks.get.mockResolvedValue({
+      playlists: [],
+      page: 1,
+      totalPages: 1,
+      total: 0,
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    renderHook(() => usePlaylistsPaginated({ q: 'later match', sort: 'az' }), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await waitFor(() =>
+      expect(mocks.get).toHaveBeenCalledWith(
+        '/playlists?page=1&limit=30&q=later+match&sort=az',
+      ),
+    )
+  })
+
   it('invalidates only playlist list, changed detail, and video membership after adding a video', async () => {
     mocks.post.mockResolvedValue({
       playlistItem: { videoId: 10 },

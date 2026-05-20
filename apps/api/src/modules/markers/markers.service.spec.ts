@@ -88,6 +88,18 @@ describe('MarkersService', () => {
         markers: [{ id: 2, videoId: 20, video: { title: 'Marked Video' } }],
       })
     })
+
+    it('should search paginated markers in the database', async () => {
+      prisma.marker.count.mockResolvedValue(0)
+      prisma.marker.findMany.mockResolvedValue([])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await service.findAllMarkersWithVideos({ page: 1, limit: 30, q: 'intro' })
+
+      const where = { note: { contains: 'intro', mode: 'insensitive' } }
+      expect(prisma.marker.count).toHaveBeenCalledWith({ where })
+      expect(prisma.marker.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }))
+    })
   })
 
   describe('findMarkers', () => {

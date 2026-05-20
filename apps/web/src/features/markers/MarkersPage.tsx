@@ -14,6 +14,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
+import { useDebounce } from '@/hooks/use-debounce'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
@@ -45,13 +46,15 @@ function formatPosition(seconds: number): string {
 export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { t } = useTranslation()
   useSetSearchPlaceholder(t('markersPage.searchPlaceholder'))
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const debouncedSearch = useDebounce(searchQuery, 200)
   const {
     data: markers = [],
     isLoading,
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
-  } = useMarkersWithVideos()
+  } = useMarkersWithVideos({ q: debouncedSearch.trim() || undefined })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
@@ -62,7 +65,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
   const { mutate: deleteMarker } = useDeleteMarker()
-  const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   const menu = useContextMenuState<MarkerWithVideo>()
   const [pendingSeek, setPendingSeek] = useState<{ videoId: number; position: number } | null>(null)
@@ -79,12 +81,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   useEffect(() => {
     return () => resetSearch()
   }, [resetSearch])
-
-  const filteredMarkers = useMemo(() => {
-    if (!searchQuery) return markers
-    const q = searchQuery.toLowerCase()
-    return markers.filter((m) => m.note && m.note.toLowerCase().includes(q))
-  }, [markers, searchQuery])
 
   const handleMarkerClick = useCallback(
     (marker: MarkerWithVideo) => {
@@ -171,20 +167,14 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         ) : (
           <div className={styles.emptyState}>
             <Icon name="marker" aria-hidden />
-            <span>{t('markersPage.emptyState')}</span>
+            <span>{debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')}</span>
           </div>
         ))}
 
-      {markers.length > 0 && filteredMarkers.length === 0 && (
-        <div className={styles.emptyState}>
-          <span>{t('markersPage.noResults')}</span>
-        </div>
-      )}
-
-      {filteredMarkers.length > 0 && (
+      {markers.length > 0 && (
         <>
           <ul className={styles.videoList} aria-label={t('markersPage.title')}>
-            {filteredMarkers.map((marker) => (
+            {markers.map((marker) => (
               <li
                 key={marker.id}
                 className={styles.videoItem}

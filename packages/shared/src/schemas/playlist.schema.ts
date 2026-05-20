@@ -34,6 +34,8 @@ export const PlaylistWithVideosSchema = PlaylistSchema.extend({
 export const PlaylistListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(30),
+  q: z.string().trim().min(1).max(200).optional(),
+  sort: z.enum(['default', 'az', 'recentlyAdded']).optional(),
 })
 
 export const PlaylistListResponseSchema = z.object({
