@@ -30,9 +30,10 @@ vi.mock('@/api/settings', () => ({
 }))
 
 let mockCategories: Category[] = []
+let mockCategoriesLoading = false
 
 vi.mock('@/api/categories', () => ({
-  useCategories: () => ({ data: mockCategories }),
+  useCategories: () => ({ data: mockCategories, isLoading: mockCategoriesLoading }),
 }))
 
 vi.mock('@/api/feed', () => ({
@@ -91,6 +92,7 @@ describe('Feed — error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockCategories = []
+    mockCategoriesLoading = false
     useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
   })
 
@@ -122,7 +124,7 @@ describe('Feed — error handling', () => {
     expect(screen.queryByRole('button', { name: 'Music (2)' })).not.toBeInTheDocument()
   })
 
-  it('does not show category skeleton when there are no categories', () => {
+  it('shows category skeleton even when there are no categories', () => {
     mockUseInfiniteFeedVideos.mockReturnValue({
       data: undefined,
       isLoading: true,
@@ -133,7 +135,22 @@ describe('Feed — error handling', () => {
     const { container } = renderFeed()
 
     const categorySkeletons = container.querySelectorAll('[data-testid="feed-category-skeleton"]')
-    expect(categorySkeletons).toHaveLength(0)
+    expect(categorySkeletons.length).toBeGreaterThan(0)
+  })
+
+  it('shows category skeleton while categories are loading', () => {
+    mockCategoriesLoading = true
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    const { container } = renderFeed()
+
+    const categorySkeletons = container.querySelectorAll('[data-testid="feed-category-skeleton"]')
+    expect(categorySkeletons.length).toBeGreaterThan(0)
   })
 
   it('keeps showing skeleton when an error occurs (no inline error message)', () => {

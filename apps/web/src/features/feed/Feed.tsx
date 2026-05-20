@@ -36,7 +36,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
-  const { data: categories = [] } = useCategories()
+  const { data: categories = [], isLoading: isCategoriesLoading } = useCategories()
   const {
     handleAddToQueue,
     handleWatchLater,
@@ -111,14 +111,16 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     [onCategoryChange, resetSearch],
   )
 
-  const showCategorySkeleton = (isLoading || error) && sortedCategories.length > 0
+  const showCategorySkeleton =
+    (isLoading || error || isCategoriesLoading) &&
+    (isCategoriesLoading || sortedCategories.length > 0)
   const showCategoryBar = !showCategorySkeleton && sortedCategories.length > 0
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
       {showCategorySkeleton && (
         <div className={styles.chipBar} aria-hidden="true">
-          {Array.from({ length: Math.min(sortedCategories.length + 1, 5) }, (_, index) => (
+          {Array.from({ length: 5 }, (_, index) => (
             <div key={index} data-testid="feed-category-skeleton">
               <Skeleton
                 width={index === 0 ? 44 : 96}
