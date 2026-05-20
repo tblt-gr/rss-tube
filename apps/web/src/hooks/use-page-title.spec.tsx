@@ -39,7 +39,7 @@ function renderRoute(initialEntry: string) {
 
 describe('usePageTitle', () => {
   beforeEach(() => {
-    document.title = 'RSS Tube'
+    document.title = 'RSSTube'
     usePlayerStore.setState({
       currentVideo: null,
       playerState: PLAYER_STATE.HIDDEN,
