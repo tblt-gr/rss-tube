@@ -6,9 +6,11 @@ export function useInfiniteScroll(
   isFetchingNextPage: boolean,
 ) {
   const sentinelRef = useRef<HTMLDivElement>(null)
+  const isFetchingRef = useRef(isFetchingNextPage)
+  isFetchingRef.current = isFetchingNextPage
 
   useEffect(() => {
-    if (!hasNextPage || isFetchingNextPage) return
+    if (!hasNextPage) return
 
     if (typeof IntersectionObserver === 'undefined') {
       let rafId: ReturnType<typeof requestAnimationFrame> | undefined
@@ -20,7 +22,7 @@ export function useInfiniteScroll(
       }
 
       const onEvent = () => {
-        if (rafId !== undefined) return
+        if (isFetchingRef.current || rafId !== undefined) return
         rafId = requestAnimationFrame(() => {
           rafId = undefined
           checkVisibility()
@@ -39,7 +41,7 @@ export function useInfiniteScroll(
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) fetchNextPage()
+        if (entries[0]?.isIntersecting && !isFetchingRef.current) fetchNextPage()
       },
       { threshold: 0.1 },
     )
@@ -47,7 +49,7 @@ export function useInfiniteScroll(
     if (el) observer.observe(el)
 
     return () => observer.disconnect()
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage])
+  }, [fetchNextPage, hasNextPage])
 
   return sentinelRef
 }
