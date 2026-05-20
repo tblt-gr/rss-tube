@@ -508,6 +508,20 @@
   }
 }
 
+@media (max-width: 432px) {
+  .container[data-state='mini'] {
+    height: calc((100vw - 32px) * 0.7525);
+  }
+
+  .container[data-state='mini'][data-mini-queue-open='true'] {
+    height: min(calc((100vw - 32px) * 1.435), calc(100vh - var(--header-height)));
+  }
+
+  .miniControls[data-mini-queue-open='true'] {
+    height: calc((100vw - 32px) * 0.6825 + 76px);
+  }
+}
+
 /* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */

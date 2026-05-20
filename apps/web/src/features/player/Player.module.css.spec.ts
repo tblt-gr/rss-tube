@@ -49,4 +49,9 @@ describe('Player fullscreen layout CSS', () => {
     expect(css).not.toContain('@keyframes miniQueueSlideIn')
     expect(miniQueuePanelRule).not.toContain('animation:')
   })
+
+  it('scales down the reduced player with viewport width on mobile screens', () => {
+    expect(css).toContain('@media (max-width: 432px)')
+    expect(css).toContain('height: calc((100vw - 32px) * 0.7525);')
+  })
 })
