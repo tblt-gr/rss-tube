@@ -7,6 +7,7 @@ export const queryKeys = {
   channels: {
     all: ['channels'] as const,
     list: () => ['channels', 'list'] as const,
+    paginated: () => ['channels', 'paginated'] as const,
     detail: (id: number) => ['channels', id] as const,
     byYoutubeIdAll: () => ['channels', 'by-youtube-id'] as const,
     byYoutubeId: (youtubeId: string) => ['channels', 'by-youtube-id', youtubeId] as const,
@@ -19,6 +20,7 @@ export const queryKeys = {
   playlists: {
     all: ['playlists'] as const,
     list: () => ['playlists', 'list'] as const,
+    paginated: () => ['playlists', 'paginated'] as const,
     detailPrefix: (slug: string) => ['playlists', slug] as const,
     detail: (slug: string, params?: Record<string, unknown>) =>
       params === undefined
@@ -37,6 +39,7 @@ export const queryKeys = {
   markers: {
     all: ['markers'] as const,
     list: (videoId: number) => ['markers', videoId] as const,
+    paginated: () => ['markers', 'paginated'] as const,
     withVideos: () => ['markers', 'with-videos'] as const,
   },
 }

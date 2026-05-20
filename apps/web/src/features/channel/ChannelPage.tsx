@@ -15,13 +15,13 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { Icon } from '@/components/ui/icon/Icon'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
-import { Pagination } from '@/features/feed/pagination/Pagination'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/settings/channels/dialogs/ChannelFiltersDialog'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import styles from './ChannelPage.module.css'
 
 const DEFAULT_LIMIT = 30 as const
@@ -35,17 +35,8 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const params = useParams<{ id: string }>()
   const youtubeChannelId = params.id ?? null
 
-  const [page, setPage] = useState(1)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 300)
-
-  useEffect(() => {
-    setPage(1)
-  }, [youtubeChannelId])
-
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch])
   const menu = useContextMenuState<Video>()
   const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
@@ -72,15 +63,23 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   useSetSearchPlaceholder(
     channel?.name ? t('channelPage.searchPlaceholder', { name: channel.name }) : undefined,
   )
-  const { data, isLoading, error } = useFeedVideos(
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage = false,
+    isFetchingNextPage = false,
+  } = useFeedVideos(
     {
-      page,
+      page: 1,
       limit,
       channelId: channel?.id,
       q: debouncedSearch || undefined,
     },
     { enabled: channel !== undefined },
   )
+  const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
   useEffect(() => {
     if (!error) return
@@ -245,7 +244,12 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             onContextMenu={handleContextMenu}
             highlightQuery={debouncedSearch || undefined}
           />
-          <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
+          <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+          {isFetchingNextPage && (
+            <p className={styles.loadingMore} aria-live="polite">
+              {t('common.loading')}
+            </p>
+          )}
         </>
       )}
 

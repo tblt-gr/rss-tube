@@ -1,5 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
-import type { Marker, MarkerWithVideo, CreateMarkerDto } from '@shared/schemas/marker.schema'
+import type {
+  CreateMarkerDto,
+  Marker,
+  MarkerListQuery,
+  MarkerListResponse,
+  MarkerWithVideo,
+} from '@shared/schemas/marker.schema'
 import { ErrorCode } from '@shared/errors'
 import { LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '../../database/prisma.service.js'
@@ -9,12 +15,17 @@ import { videoToDto } from '../videos/video.mapper.js'
 export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAllMarkersWithVideos(): Promise<MarkerWithVideo[]> {
-    const [markers, likesPlaylist] = await Promise.all([
+  async findAllMarkersWithVideos(
+    query: MarkerListQuery = { page: 1, limit: 30 },
+  ): Promise<MarkerListResponse> {
+    const [markers, total, likesPlaylist] = await Promise.all([
       this.prisma.marker.findMany({
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
         orderBy: { createdAt: 'desc' },
         include: { video: { include: { channel: true } } },
       }),
+      this.prisma.marker.count(),
       this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
     ])
 
@@ -30,18 +41,27 @@ export class MarkersService {
         : [],
     )
 
-    return markers.map((m) => ({
-      ...this.markerToDto(m),
-      video: videoToDto(
-        {
-          ...m.video,
-          channel: m.video.channel
-            ? { name: m.video.channel.name, youtubeId: m.video.channel.youtubeId, avatarUrl: m.video.channel.avatarUrl }
-            : null,
-        },
-        likedVideoIds.has(m.video.id),
-      ),
-    }))
+    return {
+      markers: markers.map((m) => ({
+        ...this.markerToDto(m),
+        video: videoToDto(
+          {
+            ...m.video,
+            channel: m.video.channel
+              ? {
+                  name: m.video.channel.name,
+                  youtubeId: m.video.channel.youtubeId,
+                  avatarUrl: m.video.channel.avatarUrl,
+                }
+              : null,
+          },
+          likedVideoIds.has(m.video.id),
+        ),
+      })),
+      page: query.page,
+      totalPages: Math.ceil(total / query.limit),
+      total,
+    }
   }
 
   async findMarkers(videoId: number): Promise<Marker[]> {

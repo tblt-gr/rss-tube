@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
@@ -13,8 +13,8 @@ import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
-import { Pagination } from './pagination/Pagination'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import styles from './Feed.module.css'
@@ -29,7 +29,6 @@ interface FeedProps {
 
 export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
   const { t } = useTranslation()
-  const [page, setPage] = useState(1)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   const debouncedSearch = useDebounce(searchQuery, 300)
@@ -57,25 +56,25 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     : t('subscriptions.searchPlaceholder')
   useSetSearchPlaceholder(searchPlaceholder)
 
-  const { data, isLoading, error } = useFeedVideos({
-    page,
+  const {
+    data,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage = false,
+    isFetchingNextPage = false,
+  } = useFeedVideos({
+    page: 1,
     limit,
     categoryId: activeCategoryId ?? undefined,
     q: debouncedSearch || undefined,
   })
+  const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
   useEffect(() => {
     if (!error) return
     push(t('feed.loadError'), 'error')
   }, [error, push, t])
-
-  useEffect(() => {
-    setPage(1)
-  }, [activeCategoryId])
-
-  useEffect(() => {
-    setPage(1)
-  }, [debouncedSearch])
 
   const handlePlay = useCallback((video: Video) => play(video), [play])
 
@@ -109,7 +108,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     (id: number | null) => {
       onCategoryChange(id)
       resetSearch()
-      setPage(1)
     },
     [onCategoryChange, resetSearch],
   )
@@ -178,7 +176,12 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
             onContextMenu={handleContextMenu}
             highlightQuery={debouncedSearch || undefined}
           />
-          <Pagination page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
+          <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+          {isFetchingNextPage && (
+            <p className={styles.loadingMore} aria-live="polite">
+              {t('common.loading')}
+            </p>
+          )}
         </>
       )}
 

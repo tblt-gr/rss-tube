@@ -8,6 +8,7 @@ import {
   useAddVideoToPlaylist,
   useDeletePlaylist,
   usePlaylists,
+  usePlaylistsPaginated,
   useRemoveVideoFromPlaylist,
   useReorderPlaylistVideos,
   useUpdatePlaylist,
@@ -240,6 +241,26 @@ describe('playlist query cache policy', () => {
     }) as { options: { staleTime?: number } } | undefined
 
     expect(playlistListQuery?.options.staleTime).toBe(QUERY_STALE_TIMES.stableResource)
+  })
+
+  it('loads paginated playlists through an infinite query', async () => {
+    mocks.get.mockResolvedValue({
+      playlists: [],
+      page: 1,
+      totalPages: 1,
+      total: 0,
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    const { result } = renderHook(() => usePlaylistsPaginated(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/playlists?page=1&limit=30'))
+
+    expect(result.current.playlists).toEqual([])
   })
 
   it('invalidates only playlist list, changed detail, and video membership after adding a video', async () => {

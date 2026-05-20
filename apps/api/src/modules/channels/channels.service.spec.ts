@@ -8,6 +8,7 @@ function createMockPrisma() {
       findUnique: vi.fn(),
       findFirst: vi.fn(),
       findMany: vi.fn(),
+      count: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
       delete: vi.fn(),
@@ -639,6 +640,24 @@ describe('ChannelsService', () => {
       const result = await service.findAll()
 
       expect(result).toEqual([])
+    })
+
+    it('should return a paginated response when page is provided', async () => {
+      prisma.channel.count.mockResolvedValue(35)
+      prisma.channel.findMany.mockResolvedValue([makeChannel({ id: 2, name: 'Beta' })])
+
+      const result = await service.findAll({ page: 2, limit: 30 })
+
+      expect(prisma.channel.count).toHaveBeenCalledOnce()
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 30, take: 30 }),
+      )
+      expect(result).toMatchObject({
+        page: 2,
+        total: 35,
+        totalPages: 2,
+        channels: [{ id: 2, name: 'Beta' }],
+      })
     })
   })
 

@@ -9,12 +9,16 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   type Channel,
+  ChannelListQuerySchema,
+  type ChannelListQuery,
+  type ChannelListResponse,
   type CreateChannelDto,
   CreateChannelSchema,
   type DeleteChannelDto,
@@ -37,8 +41,10 @@ export class ChannelsController {
   }
 
   @Get()
-  async findAll(): Promise<Channel[]> {
-    return this.channelsService.findAll()
+  async findAll(
+    @Query(new ZodValidationPipe(ChannelListQuerySchema)) query: ChannelListQuery,
+  ): Promise<Channel[] | ChannelListResponse> {
+    return this.channelsService.findAll(query)
   }
 
   @Get('by-youtube-id/:youtubeId')

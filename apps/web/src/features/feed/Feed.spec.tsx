@@ -1,11 +1,14 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Category } from '@shared/schemas/category.schema'
+import type { Video } from '@shared/schemas/video.schema'
 import { Feed } from './Feed'
 import { useSearchStore } from '@/stores/search-store'
 import { useFeedVideos } from '@/api/feed'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 
 const mockPush = vi.fn()
+const mockSentinelRef = { current: null }
 
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
@@ -37,7 +40,41 @@ vi.mock('@/api/feed', () => ({
   useHideVideo: () => ({ mutate: vi.fn() }),
 }))
 
+vi.mock('@/hooks/use-infinite-scroll', () => ({
+  useInfiniteScroll: vi.fn(() => mockSentinelRef),
+}))
+
+vi.mock('./feed-grid/FeedGrid', () => ({
+  FeedGrid: ({ videos }: { videos: Video[] }) => (
+    <div data-testid="feed-grid">{videos.map((video) => video.title).join(',')}</div>
+  ),
+}))
+
 const mockUseFeedVideos = vi.mocked(useFeedVideos)
+const mockUseInfiniteScroll = vi.mocked(useInfiniteScroll)
+
+const mockVideo: Video = {
+  id: 1,
+  youtubeId: 'abc12345678',
+  channelId: 1,
+  channelName: 'Test Channel',
+  channelYoutubeUrl: null,
+  channelYoutubeId: 'UCtest',
+  channelAvatarUrl: null,
+  title: 'Test Video',
+  description: null,
+  thumbnailUrl: null,
+  publishedAt: '2024-01-01T00:00:00.000Z',
+  duration: null,
+  viewCount: null,
+  isHidden: false,
+  isShort: false,
+  isLive: false,
+  watchedAt: null,
+  savedPosition: null,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  isLiked: false,
+}
 
 function renderFeed(
   props: { activeCategoryId?: number | null; onCategoryChange?: (id: number | null) => void } = {},
@@ -191,6 +228,24 @@ describe('Feed — error handling', () => {
     const { container } = renderFeed()
     const skeletonCards = container.querySelectorAll('[data-testid="feed-skeleton-card"]')
     expect(skeletonCards).toHaveLength(0)
+  })
+
+  it('uses infinite loading instead of pagination buttons', () => {
+    const fetchNextPage = vi.fn()
+    mockUseFeedVideos.mockReturnValue({
+      data: { videos: [mockVideo], page: 1, totalPages: 3, total: 90, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      fetchNextPage,
+    } as unknown as ReturnType<typeof useFeedVideos>)
+
+    renderFeed()
+
+    expect(screen.queryByRole('button', { name: 'pagination.next' })).not.toBeInTheDocument()
+    expect(mockUseInfiniteScroll).toHaveBeenCalledWith(fetchNextPage, true, false)
   })
 
   it('sets feed search placeholder when all categories are selected', async () => {

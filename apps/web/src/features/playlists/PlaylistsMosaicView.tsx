@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePlaylists, usePrefetchPlaylist } from '@/api/playlists'
+import { usePlaylistsPaginated, usePrefetchPlaylist } from '@/api/playlists'
 import { PlaylistMosaicCard } from '@/components/ui/playlist-mosaic-card/PlaylistMosaicCard'
 import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name.js'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -21,7 +22,15 @@ interface PlaylistsMosaicViewProps {
 
 export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewProps) {
   const { t } = useTranslation()
-  const { data: playlists = [], isLoading, error } = usePlaylists()
+  const {
+    playlists,
+    isLoading,
+    error,
+    fetchNextPage,
+    hasNextPage = false,
+    isFetchingNextPage = false,
+  } = usePlaylistsPaginated()
+  const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const prefetchPlaylist = usePrefetchPlaylist()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 200)
@@ -99,15 +108,23 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
         </p>
       )}
       {filteredPlaylists.length > 0 && (
-        <div className={styles.grid}>
-          {filteredPlaylists.map((playlist) => (
-            <PlaylistMosaicCard
-              key={playlist.slug}
-              playlist={playlist}
-              onPrefetch={prefetchPlaylist}
-            />
-          ))}
-        </div>
+        <>
+          <div className={styles.grid}>
+            {filteredPlaylists.map((playlist) => (
+              <PlaylistMosaicCard
+                key={playlist.slug}
+                playlist={playlist}
+                onPrefetch={prefetchPlaylist}
+              />
+            ))}
+          </div>
+          <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+          {isFetchingNextPage && (
+            <p className={styles.message} aria-live="polite">
+              {t('common.loading')}
+            </p>
+          )}
+        </>
       )}
       {sortMenuAnchor && (
         <ContextMenu

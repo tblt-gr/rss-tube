@@ -1,15 +1,28 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
-import type { Marker, MarkerWithVideo, CreateMarkerDto } from '@shared/schemas/marker.schema'
+import type {
+  CreateMarkerDto,
+  Marker,
+  MarkerListResponse,
+} from '@shared/schemas/marker.schema'
 
 export function useMarkersWithVideos() {
-  return useQuery({
-    queryKey: queryKeys.markers.withVideos(),
-    queryFn: () => api.get<MarkerWithVideo[]>('/markers'),
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.markers.paginated(),
+    queryFn: ({ pageParam }) =>
+      api.get<MarkerListResponse>(`/markers?page=${pageParam}&limit=30`),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     staleTime: QUERY_STALE_TIMES.markers,
   })
+
+  return {
+    ...query,
+    data: query.data?.pages.flatMap((page) => page.markers) ?? [],
+  }
 }
 
 export function useMarkers(videoId: number | null) {
@@ -28,7 +41,7 @@ export function useCreateMarker() {
       api.post<Marker>(`/videos/${videoId}/markers`, dto),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.markers.withVideos() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.paginated() })
     },
   })
 }
@@ -40,7 +53,7 @@ export function useDeleteMarker() {
       api.delete<void>(`/videos/${videoId}/markers/${markerId}`),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.markers.withVideos() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.paginated() })
     },
   })
 }

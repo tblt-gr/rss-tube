@@ -3,9 +3,15 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/lib/query-keys'
-import { useCreateChannel, useDeleteChannel, useRefreshChannelMetadata } from './channels'
+import {
+  useChannelsPaginated,
+  useCreateChannel,
+  useDeleteChannel,
+  useRefreshChannelMetadata,
+} from './channels'
 
 const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
   delete: vi.fn(),
   patch: vi.fn(),
   post: vi.fn(),
@@ -13,6 +19,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/api', () => ({
   api: {
+    get: mocks.get,
     delete: mocks.delete,
     patch: mocks.patch,
     post: mocks.post,
@@ -28,8 +35,34 @@ function createWrapper(queryClient: QueryClient) {
 describe('channel query invalidation', () => {
   beforeEach(() => {
     mocks.delete.mockReset()
+    mocks.get.mockReset()
     mocks.patch.mockReset()
     mocks.post.mockReset()
+  })
+
+  it('loads paginated channels through a distinct infinite query', async () => {
+    mocks.get.mockResolvedValue({
+      channels: [],
+      page: 1,
+      totalPages: 1,
+      total: 0,
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    const { result } = renderHook(() => useChannelsPaginated(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/channels?page=1&limit=30'))
+
+    const paginatedQuery = queryClient.getQueryCache().find({
+      queryKey: queryKeys.channels.paginated(),
+    })
+
+    expect(paginatedQuery).toBeDefined()
+    expect(result.current.channels).toEqual([])
   })
 
   it('invalidates feed and youtube id caches after creating a channel', async () => {

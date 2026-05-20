@@ -87,6 +87,17 @@
   background: var(--hover-color);
 }
 
+.sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.loadingMore {
+  margin: var(--spacing-lg) 0 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 @media (max-width: 900px) {
   .containerWithMenu {
     margin-left: var(--container-margin);

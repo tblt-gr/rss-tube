@@ -15,6 +15,18 @@ export const ChannelSchema = z.object({
   youtubeChannelId: z.string().nullable(),
 })
 
+export const ChannelListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+})
+
+export const ChannelListResponseSchema = z.object({
+  channels: z.array(ChannelSchema),
+  page: z.number().int().positive(),
+  totalPages: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+})
+
 export const CreateChannelSchema = z.object({
   input: z.string().trim().min(1).max(500),
   categoryId: z.number().int().positive().optional(),
@@ -39,6 +51,8 @@ export const DeleteChannelSchema = z.object({
 })
 
 export type Channel = z.infer<typeof ChannelSchema>
+export type ChannelListQuery = z.infer<typeof ChannelListQuerySchema>
+export type ChannelListResponse = z.infer<typeof ChannelListResponseSchema>
 export type CreateChannelDto = z.infer<typeof CreateChannelSchema>
 export type UpdateChannelDto = z.infer<typeof UpdateChannelSchema>
 export type DeleteChannelDto = z.infer<typeof DeleteChannelSchema>

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
-import { useChannels, useUpdateChannel } from '@/api/channels'
+import { useChannelsPaginated, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
@@ -11,6 +11,7 @@ import { useChannelNavigate } from '@/hooks/use-channel-navigate'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { EditChannelDialog } from './dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from './dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from './dialogs/ChannelFiltersDialog'
@@ -49,7 +50,14 @@ function ChannelFiltersPreview({ filters = [] }: { filters?: ChannelFilter[] }) 
 export function ChannelsTab() {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
-  const { data: channels = [], isLoading } = useChannels()
+  const {
+    channels,
+    isLoading,
+    fetchNextPage,
+    hasNextPage = false,
+    isFetchingNextPage = false,
+  } = useChannelsPaginated()
+  const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const { mutate: updateChannel } = useUpdateChannel()
   const navigateToChannel = useChannelNavigate()
   const [addingChannel, setAddingChannel] = useState(false)
@@ -130,37 +138,45 @@ export function ChannelsTab() {
       ) : channels.length === 0 ? (
         <p className={styles.emptyState}>{t('channelsTab.emptyState')}</p>
       ) : (
-        <ul className={styles.list} role="list">
-          {channels.map((channel) => (
-            <li
-              key={channel.id}
-              className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}
-            >
-              <ChannelAvatar
-                name={channel.name}
-                avatarUrl={channel.avatarUrl}
-                className={styles.avatar}
-              />
-              <ChannelNameLink
-                channelName={channel.name}
-                channelYoutubeId={channel.youtubeChannelId}
-                channelYoutubeUrl={null}
-                onNavigate={navigateToChannel}
-                className={styles.name}
-              />
-              <ChannelFiltersPreview filters={channel.filterPreviews} />
-              <span className={styles.actions}>
-                <IconButton
-                  icon="more-vert"
-                  label={t('common.moreOptions')}
-                  aria-haspopup="menu"
-                  aria-expanded={actionsChannel?.id === channel.id}
-                  onClick={(e) => actionsMenu.open(e.currentTarget, channel)}
+        <>
+          <ul className={styles.list} role="list">
+            {channels.map((channel) => (
+              <li
+                key={channel.id}
+                className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}
+              >
+                <ChannelAvatar
+                  name={channel.name}
+                  avatarUrl={channel.avatarUrl}
+                  className={styles.avatar}
                 />
-              </span>
-            </li>
-          ))}
-        </ul>
+                <ChannelNameLink
+                  channelName={channel.name}
+                  channelYoutubeId={channel.youtubeChannelId}
+                  channelYoutubeUrl={null}
+                  onNavigate={navigateToChannel}
+                  className={styles.name}
+                />
+                <ChannelFiltersPreview filters={channel.filterPreviews} />
+                <span className={styles.actions}>
+                  <IconButton
+                    icon="more-vert"
+                    label={t('common.moreOptions')}
+                    aria-haspopup="menu"
+                    aria-expanded={actionsChannel?.id === channel.id}
+                    onClick={(e) => actionsMenu.open(e.currentTarget, channel)}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+          {isFetchingNextPage && (
+            <p className={styles.loading} aria-live="polite">
+              {t('common.loading')}
+            </p>
+          )}
+        </>
       )}
 
       {addingChannel && <AddChannelDialog onClose={() => setAddingChannel(false)} />}

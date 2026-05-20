@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
@@ -10,12 +10,30 @@ function buildSearchParams(params: VideoListQuery): string {
 }
 
 export function useFeedVideos(params: VideoListQuery, options?: { enabled?: boolean }) {
-  return useQuery({
+  const query = useInfiniteQuery({
     queryKey: queryKeys.videos.list(params),
-    queryFn: () => api.get<VideoListResponse>(`/videos?${buildSearchParams(params)}`),
+    queryFn: ({ pageParam }) =>
+      api.get<VideoListResponse>(
+        `/videos?${buildSearchParams({ ...params, page: pageParam })}`,
+      ),
+    initialPageParam: params.page ?? 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     staleTime: QUERY_STALE_TIMES.feed,
     enabled: options?.enabled,
   })
+
+  const lastPage = query.data?.pages[query.data.pages.length - 1]
+
+  return {
+    ...query,
+    data: lastPage
+      ? {
+          ...lastPage,
+          videos: query.data?.pages.flatMap((page) => page.videos) ?? [],
+        }
+      : undefined,
+  }
 }
 
 export function useHideVideo() {

@@ -1,10 +1,11 @@
 import { useCallback } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   CreatePlaylistDto,
   MoveVideoInPlaylistDto,
   Playlist,
   PlaylistDetailQuery,
+  PlaylistListResponse,
   PlaylistVideoResponse,
   PlaylistWithVideos,
   ReorderPlaylistDto,
@@ -51,7 +52,8 @@ export function playlistDetailQueryOptions(slug: string, params?: PlaylistDetail
 }
 
 function invalidatePlaylistList(queryClient: ReturnType<typeof useQueryClient>) {
-  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.list() })
+  queryClient.invalidateQueries({ queryKey: queryKeys.playlists.list() })
+  return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.paginated() })
 }
 
 function invalidatePlaylistDetails(
@@ -78,6 +80,23 @@ export function usePlaylists() {
     queryFn: () => api.get<Playlist[]>('/playlists'),
     staleTime: QUERY_STALE_TIMES.stableResource,
   })
+}
+
+export function usePlaylistsPaginated(limit = 30) {
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.playlists.paginated(),
+    queryFn: ({ pageParam }) =>
+      api.get<PlaylistListResponse>(`/playlists?page=${pageParam}&limit=${limit}`),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    staleTime: QUERY_STALE_TIMES.stableResource,
+  })
+
+  return {
+    ...query,
+    playlists: query.data?.pages.flatMap((page) => page.playlists) ?? [],
+  }
 }
 
 function buildPlaylistSearchParams(params?: PlaylistDetailQuery): string {

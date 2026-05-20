@@ -14,6 +14,7 @@ function createMockPrisma() {
       findFirst: vi.fn(),
       findUnique: vi.fn(),
       findMany: vi.fn(),
+      count: vi.fn(),
       create: vi.fn(),
       upsert: vi.fn(),
       update: vi.fn(),
@@ -200,6 +201,36 @@ describe('PlaylistsService', () => {
       expect(result[1].videoCount).toBe(1)
       expect(result[1].slug).toBe('playlist-b')
       expect(result[1].thumbnailUrl).toBe('https://example.com/fallback.jpg')
+    })
+
+    it('should return a paginated playlist list', async () => {
+      prisma.playlist.count.mockResolvedValue(35)
+      prisma.playlist.findMany.mockResolvedValue([
+        {
+          id: 2,
+          name: 'Playlist B',
+          slug: 'playlist-b',
+          type: PlaylistType.DEFAULT,
+          thumbnailUrl: null,
+          createdAt: new Date('2024-02-01'),
+          updatedAt: new Date('2024-02-01'),
+          _count: { items: 1 },
+          items: [],
+        },
+      ])
+
+      const result = await service.findAll({ page: 2, limit: 30 })
+
+      expect(prisma.playlist.count).toHaveBeenCalledOnce()
+      expect(prisma.playlist.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 30, take: 30 }),
+      )
+      expect(result).toMatchObject({
+        page: 2,
+        total: 35,
+        totalPages: 2,
+        playlists: [{ slug: 'playlist-b' }],
+      })
     })
   })
 

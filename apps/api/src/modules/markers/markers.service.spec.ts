@@ -10,8 +10,15 @@ function createMockPrisma() {
     marker: {
       findMany: vi.fn(),
       findFirst: vi.fn(),
+      count: vi.fn(),
       create: vi.fn(),
       delete: vi.fn(),
+    },
+    playlist: {
+      findUnique: vi.fn(),
+    },
+    playlistItem: {
+      findMany: vi.fn(),
     },
   }
 }
@@ -34,6 +41,53 @@ describe('MarkersService', () => {
   beforeEach(() => {
     prisma = createMockPrisma()
     service = new MarkersService(prisma as never)
+  })
+
+  describe('findAllMarkersWithVideos', () => {
+    it('should return paginated markers with videos', async () => {
+      prisma.marker.count.mockResolvedValue(35)
+      prisma.marker.findMany.mockResolvedValue([
+        {
+          ...makeMarker({ id: 2, videoId: 20 }),
+          video: {
+            id: 20,
+            youtubeId: 'abc12345678',
+            channelId: 1,
+            channelName: 'Test Channel',
+            channelYoutubeUrl: null,
+            channelYoutubeId: 'UCtest',
+            channelAvatarUrl: null,
+            title: 'Marked Video',
+            description: null,
+            thumbnailUrl: null,
+            publishedAt: new Date('2024-01-01'),
+            duration: null,
+            viewCount: null,
+            isHidden: false,
+            isShort: false,
+            isLive: false,
+            watchedAt: null,
+            savedPosition: null,
+            createdAt: new Date('2024-01-01'),
+            channel: { name: 'Test Channel', youtubeId: 'UCtest', avatarUrl: null },
+          },
+        },
+      ])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      const result = await service.findAllMarkersWithVideos({ page: 2, limit: 30 })
+
+      expect(prisma.marker.count).toHaveBeenCalledOnce()
+      expect(prisma.marker.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 30, take: 30 }),
+      )
+      expect(result).toMatchObject({
+        page: 2,
+        total: 35,
+        totalPages: 2,
+        markers: [{ id: 2, videoId: 20, video: { title: 'Marked Video' } }],
+      })
+    })
   })
 
   describe('findMarkers', () => {

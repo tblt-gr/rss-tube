@@ -23,7 +23,10 @@ import {
   MoveVideoInPlaylistSchema,
   SetPlaylistThumbnailSchema,
   PlaylistDetailQuerySchema,
+  PlaylistListQuerySchema,
   type Playlist,
+  type PlaylistListQuery,
+  type PlaylistListResponse,
   type PlaylistWithVideos,
   type PlaylistDetailQuery,
   type CreatePlaylistDto,
@@ -51,8 +54,10 @@ export class PlaylistsController {
   }
 
   @Get()
-  async findAll(): Promise<Playlist[]> {
-    return this.playlistsService.findAll()
+  async findAll(
+    @Query(new ZodValidationPipe(PlaylistListQuerySchema)) query: PlaylistListQuery,
+  ): Promise<Playlist[] | PlaylistListResponse> {
+    return query.page === undefined ? this.playlistsService.findAll() : this.playlistsService.findAll(query)
   }
 
   @Get('containing-video/:videoId')

@@ -11,6 +11,18 @@ export const MarkerSchema = z.object({
 
 export const MarkerWithVideoSchema = MarkerSchema.extend({ video: VideoSchema })
 
+export const MarkerListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(30),
+})
+
+export const MarkerListResponseSchema = z.object({
+  markers: z.array(MarkerWithVideoSchema),
+  page: z.number().int().positive(),
+  totalPages: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+})
+
 export const CreateMarkerSchema = z.object({
   position: z.number().int().nonnegative().max(86400),
   note: z.string().max(500).optional(),
@@ -18,4 +30,6 @@ export const CreateMarkerSchema = z.object({
 
 export type Marker = z.infer<typeof MarkerSchema>
 export type MarkerWithVideo = z.infer<typeof MarkerWithVideoSchema>
+export type MarkerListQuery = z.infer<typeof MarkerListQuerySchema>
+export type MarkerListResponse = z.infer<typeof MarkerListResponseSchema>
 export type CreateMarkerDto = z.infer<typeof CreateMarkerSchema>
