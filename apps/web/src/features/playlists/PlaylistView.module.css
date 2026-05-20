@@ -316,6 +316,17 @@
   font-size: var(--font-size-base);
 }
 
+.sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.loadingMore {
+  margin: var(--spacing-lg) 0 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .loading,
 .error {
   text-align: center;

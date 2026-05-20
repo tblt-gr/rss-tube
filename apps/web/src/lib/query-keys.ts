@@ -30,6 +30,11 @@ export const queryKeys = {
       params === undefined
         ? (['playlists', slug] as const)
         : (['playlists', slug, params] as const),
+    infinite: (slug: string, params?: Record<string, unknown>) =>
+      params === undefined
+        ? (['playlists', slug, 'infinite'] as const)
+        : (['playlists', slug, 'infinite', params] as const),
+    videoIds: (slug: string) => ['playlists', slug, 'video-ids'] as const,
     items: (slug: string) => ['playlists', slug, 'items'] as const,
     containingVideoAll: () => ['playlists', 'containing-video'] as const,
     containingVideo: (videoId: number) => ['playlists', 'containing-video', videoId] as const,

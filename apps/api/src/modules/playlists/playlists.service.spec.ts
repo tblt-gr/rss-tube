@@ -24,6 +24,7 @@ function createMockPrisma() {
       findUnique: vi.fn(),
       findMany: vi.fn(),
       findFirst: vi.fn(),
+      count: vi.fn(),
       create: vi.fn(),
       delete: vi.fn(),
       update: vi.fn(),
@@ -340,31 +341,171 @@ describe('PlaylistsService', () => {
       expect(result.videos[0].video.isLiked).toBe(true)
     })
 
-    it('should return limited recent playlist videos by added date', async () => {
-      prisma.playlist.findUnique.mockResolvedValue({
-        ...makePlaylist(),
-        items: [],
+    it('should throw NotFoundException if playlist does not exist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await expect(service.findOne('nonexistent')).rejects.toThrow(NotFoundException)
+    })
+  })
+
+  describe('findOne (paginated)', () => {
+    function makePlaylistWithCount(overrides: Partial<Record<string, unknown>> = {}) {
+      return { ...makePlaylist(overrides), _count: { items: 5 } }
+    }
+
+    function makeItem(id: number, position: number, addedAt: Date, publishedAt: Date) {
+      return {
+        id,
+        playlistId: 1,
+        videoId: id * 10,
+        position,
+        addedAt,
+        video: makeVideo({ id: id * 10, publishedAt }),
+      }
+    }
+
+    beforeEach(() => {
+      prisma.playlistItem.findMany.mockResolvedValue([])
+      prisma.playlistItem.count.mockResolvedValue(0)
+    })
+
+    it('returns paginated response with page/totalPages/total', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+      prisma.playlistItem.findMany.mockResolvedValue([makeItem(1, 0, new Date(), new Date())])
+      prisma.playlistItem.count.mockResolvedValue(1)
+
+      const result = await service.findOne('my-playlist', { page: 1, limit: 30 })
+
+      expect(result).toMatchObject({
+        slug: 'my-playlist',
+        page: 1,
+        totalPages: 1,
+        total: 1,
+        videoCount: 5,
       })
+      expect((result as { videos: unknown[] }).videos).toHaveLength(1)
+    })
 
-      await service.findOne('my-playlist', { limit: 10, sort: 'addedAt' })
+    it('filters by q on title and description', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
 
-      expect(prisma.playlist.findUnique).toHaveBeenCalledWith(
+      await service.findOne('my-playlist', { page: 1, q: 'test' })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { slug: 'my-playlist' },
-          include: expect.objectContaining({
-            items: expect.objectContaining({
-              orderBy: { addedAt: 'desc' },
-              take: 10,
-            }),
+          where: expect.objectContaining({
+            OR: expect.arrayContaining([
+              { video: { title: { contains: 'test', mode: 'insensitive' } } },
+              { video: { description: { contains: 'test', mode: 'insensitive' } } },
+            ]),
           }),
         }),
       )
     })
 
-    it('should throw NotFoundException if playlist does not exist', async () => {
+    it('sorts by dateAddedNewest', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      await service.findOne('my-playlist', { page: 1, sort: 'dateAddedNewest' })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { addedAt: 'desc' } }),
+      )
+    })
+
+    it('sorts by dateAddedOldest', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      await service.findOne('my-playlist', { page: 1, sort: 'dateAddedOldest' })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { addedAt: 'asc' } }),
+      )
+    })
+
+    it('sorts by publishedNewest', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      await service.findOne('my-playlist', { page: 1, sort: 'publishedNewest' })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { video: { publishedAt: 'desc' } } }),
+      )
+    })
+
+    it('sorts by publishedOldest', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      await service.findOne('my-playlist', { page: 1, sort: 'publishedOldest' })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { video: { publishedAt: 'asc' } } }),
+      )
+    })
+
+    it('defaults to position desc sort', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      await service.findOne('my-playlist', { page: 1 })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { position: 'desc' } }),
+      )
+    })
+
+    it('applies skip/take for pagination', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      await service.findOne('my-playlist', { page: 2, limit: 10 })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 10, take: 10 }),
+      )
+    })
+
+    it('marks liked videos in Likes playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(
+        makePlaylistWithCount({ slug: 'like', type: PlaylistType.LIKES }),
+      )
+      prisma.playlistItem.findMany.mockResolvedValue([makeItem(1, 0, new Date(), new Date())])
+      prisma.playlistItem.count.mockResolvedValue(1)
+
+      const result = await service.findOne('like', { page: 1 })
+
+      expect((result as { videos: { video: { isLiked: boolean } }[] }).videos[0].video.isLiked).toBe(true)
+    })
+
+    it('throws NotFoundException when playlist does not exist', async () => {
       prisma.playlist.findUnique.mockResolvedValue(null)
 
-      await expect(service.findOne('nonexistent')).rejects.toThrow(NotFoundException)
+      await expect(service.findOne('nonexistent', { page: 1 })).rejects.toThrow(NotFoundException)
+    })
+  })
+
+  describe('findVideoIds', () => {
+    it('returns video IDs ordered by position desc', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
+      prisma.playlistItem.findMany.mockResolvedValue([
+        { videoId: 30 },
+        { videoId: 20 },
+        { videoId: 10 },
+      ])
+
+      const result = await service.findVideoIds('my-playlist')
+
+      expect(result).toEqual([30, 20, 10])
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: { position: 'desc' },
+          select: { videoId: true },
+        }),
+      )
+    })
+
+    it('throws NotFoundException when playlist does not exist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await expect(service.findVideoIds('nonexistent')).rejects.toThrow(NotFoundException)
     })
   })
 

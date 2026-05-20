@@ -3,14 +3,18 @@ import { highlightText } from '@/lib/highlight-text'
 import { useSearchStore } from '@/stores/search-store'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import type { Video } from '@shared/schemas/video.schema'
 import {
+  useInfinitePlaylist,
   useMoveVideoInPlaylist,
   usePlaylist,
+  usePlaylistVideoIds,
   useRemoveVideoFromPlaylist,
   useReorderPlaylistVideos,
   useResetPlaylistThumbnail,
   useSetPlaylistThumbnail,
+  playlistDetailQueryOptions,
 } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
@@ -23,6 +27,7 @@ import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name.js'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
@@ -57,9 +62,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
-  const { data: playlist, isLoading, error } = usePlaylist(slug ?? null)
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
@@ -76,7 +81,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [showAddExternal, setShowAddExternal] = useState(false)
   const [playlistMenuAnchor, setPlaylistMenuAnchor] = useState<HTMLElement | null>(null)
   const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
-  const [sortOrder, setSortOrder] = useState<SortOrder>('position')
+  const [sortOrder, setSortOrder] = useState<SortOrder>('dateAddedNewest')
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
@@ -92,6 +97,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     toIndex: number
   } | null>(null)
   const [pendingFocusVideoId, setPendingFocusVideoId] = useState<number | null>(null)
+  const [isFetchingAll, setIsFetchingAll] = useState(false)
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const keyboardPreviewTimeoutRef = useRef<number | null>(null)
   const dragCleanupTimeoutRef = useRef<number | null>(null)
@@ -104,6 +110,23 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
   const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
+
+  const {
+    videos,
+    playlist,
+    isLoading,
+    error,
+    hasNextPage = false,
+    fetchNextPage,
+    isFetchingNextPage = false,
+  } = useInfinitePlaylist(slug ?? null, {
+    sort: sortOrder,
+    q: debouncedPlaylistSearch.trim() || undefined,
+  })
+
+  const videoIdsQuery = usePlaylistVideoIds(slug ?? null)
+
+  const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
   const isWatchLater = playlist?.type === 'WATCH_LATER'
   const isLikes = playlist?.type === 'LIKES'
@@ -119,7 +142,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     if (pendingFocusVideoId == null) return
     handleRefs.current[pendingFocusVideoId]?.focus()
     setPendingFocusVideoId(null)
-  }, [pendingFocusVideoId, playlist])
+  }, [pendingFocusVideoId, videos])
 
   useEffect(
     () => () => {
@@ -149,50 +172,17 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [menu],
   )
 
-  const sortedVideos = useMemo(() => {
-    if (!playlist) return []
-    const videos = [...playlist.videos]
-    switch (sortOrder) {
-      case 'position':
-        return videos.sort((a, b) => b.position - a.position)
-      case 'dateAddedNewest':
-        return videos.sort((a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime())
-      case 'dateAddedOldest':
-        return videos.sort((a, b) => new Date(a.addedAt).getTime() - new Date(b.addedAt).getTime())
-      case 'publishedNewest':
-        return videos.sort(
-          (a, b) =>
-            new Date(b.video.publishedAt).getTime() - new Date(a.video.publishedAt).getTime(),
-        )
-      case 'publishedOldest':
-        return videos.sort(
-          (a, b) =>
-            new Date(a.video.publishedAt).getTime() - new Date(b.video.publishedAt).getTime(),
-        )
-    }
-  }, [playlist, sortOrder])
-
-  const filteredVideos = useMemo(() => {
-    if (!debouncedPlaylistSearch.trim()) return sortedVideos
-    const q = debouncedPlaylistSearch.toLowerCase()
-    return sortedVideos.filter(
-      (item) =>
-        item.video.title.toLowerCase().includes(q) ||
-        (item.video.description ?? '').toLowerCase().includes(q),
-    )
-  }, [sortedVideos, debouncedPlaylistSearch])
-
   const handlePlay = useCallback(
     (video: Video) => {
       if (currentVideoId === video.id) {
         togglePlayback()
         return
       }
-      const videos = sortedVideos.map((item) => item.video)
-      setQueue(videos, displayName)
+      const allVideos = videos.map((item) => item.video)
+      setQueue(allVideos, displayName)
       play(video)
     },
-    [currentVideoId, togglePlayback, sortedVideos, setQueue, play, displayName],
+    [currentVideoId, togglePlayback, videos, setQueue, play, displayName],
   )
 
   const getPlayButtonLabel = useCallback(
@@ -208,41 +198,81 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [currentVideoId, storeIsPlaying, t],
   )
 
+  const handlePlayAll = useCallback(async () => {
+    if (!slug || (playlist?.videoCount ?? 0) === 0) return
+    setIsFetchingAll(true)
+    try {
+      const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
+      const allVideos = full.videos.map((item) => item.video)
+      setQueue(allVideos, displayName)
+      play(allVideos[0])
+    } catch {
+      push(t('common.error'), 'error')
+    } finally {
+      setIsFetchingAll(false)
+    }
+  }, [slug, playlist, queryClient, setQueue, play, displayName, push, t])
+
+  const handleShuffle = useCallback(async () => {
+    if (!slug || (playlist?.videoCount ?? 0) === 0) return
+    setIsFetchingAll(true)
+    try {
+      const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
+      const shuffled = [...full.videos].sort(() => Math.random() - 0.5)
+      const allVideos = shuffled.map((item) => item.video)
+      setQueue(allVideos, displayName)
+      play(allVideos[0])
+    } catch {
+      push(t('common.error'), 'error')
+    } finally {
+      setIsFetchingAll(false)
+    }
+  }, [slug, playlist, queryClient, setQueue, play, displayName, push, t])
+
   const handleReorder = useCallback(
-    (fromIndex: number, toIndex: number) => {
+    async (fromIndex: number, toIndex: number) => {
       if (!slug) return
       if (reorderTransitionTimeoutRef.current != null) {
         window.clearTimeout(reorderTransitionTimeoutRef.current)
       }
       setSuppressReorderTransition(true)
-      const items = [...filteredVideos]
-      const [moved] = items.splice(fromIndex, 1)
-      items.splice(toIndex, 0, moved)
-      const focusVideoId = moved.video.id
+      const focusVideoId = videos[fromIndex]?.video.id
+
+      const { data: videoIdsData } = await videoIdsQuery.refetch()
+      if (!videoIdsData) {
+        push(t('common.error'), 'error')
+        return
+      }
+
+      const allIds = [...videoIdsData.ids]
+      const movedId = allIds[fromIndex]
+      allIds.splice(fromIndex, 1)
+      allIds.splice(toIndex, 0, movedId)
+
       reorderVideos(
-        { playlistSlug: slug, videoIds: items.map((item) => item.video.id).reverse() },
+        { playlistSlug: slug, videoIds: [...allIds].reverse() },
         { onError: () => push(t('common.error'), 'error') },
       )
-      setPendingFocusVideoId(focusVideoId)
+      if (focusVideoId !== undefined) setPendingFocusVideoId(focusVideoId)
       reorderTransitionTimeoutRef.current = window.setTimeout(() => {
         setSuppressReorderTransition(false)
         reorderTransitionTimeoutRef.current = null
       }, 0)
     },
-    [slug, filteredVideos, reorderVideos, push, t],
+    [slug, videos, videoIdsQuery, reorderVideos, push, t],
   )
 
   const commitPendingDrop = () => {
     if (dragCommittedRef.current) return false
     const pendingDrop = dropTargetRef.current
     if (!pendingDrop) return false
-    handleReorder(pendingDrop.sourceIndex, pendingDrop.toIndex)
     dragCommittedRef.current = true
     dropTargetRef.current = null
     setDraggingIndex(null)
     setDraggingVideoId(null)
     setDropIndicator(null)
     setPreviewMove(null)
+    void handleReorder(pendingDrop.sourceIndex, pendingDrop.toIndex)
     return true
   }
 
@@ -293,7 +323,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 onSelect: handleRemove,
               },
             ]),
-            ...(playlist && playlist.videos.length > 1
+            ...((playlist?.videoCount ?? 0) > 1
               ? [
                   { separator: true as const },
                   {
@@ -349,6 +379,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     t,
     openPlaylistSelector,
     addToQueue,
+    displayName,
   ])
 
   const playlistMenuItems: ContextMenuEntry[] = useMemo(
@@ -410,7 +441,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [sortOrder, t],
   )
 
-  const firstThumbnail = playlist?.thumbnailUrl ?? sortedVideos[0]?.video.thumbnailUrl
+  const firstThumbnail = playlist?.thumbnailUrl ?? videos[0]?.video.thumbnailUrl
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       {(isLoading || error) && <PlaylistViewSkeleton />}
@@ -423,12 +454,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 type="button"
                 className={styles.thumbnailButton}
                 aria-label={t('playlistView.playAllAriaLabel')}
-                onClick={() => {
-                  if (sortedVideos.length === 0) return
-                  const videos = sortedVideos.map((item) => item.video)
-                  setQueue(videos, displayName)
-                  play(videos[0])
-                }}
+                onClick={handlePlayAll}
+                disabled={isFetchingAll}
               >
                 <img
                   className={styles.thumbnail}
@@ -450,13 +477,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             <div className={styles.sidePanelActions}>
               <button
                 className={styles.actionButton}
-                onClick={() => {
-                  if (sortedVideos.length === 0) return
-                  const videos = sortedVideos.map((item) => item.video)
-                  setQueue(videos, displayName)
-                  play(videos[0])
-                }}
+                onClick={handlePlayAll}
                 aria-label={t('playlistView.playAllAriaLabel')}
+                disabled={isFetchingAll}
               >
                 <Icon name="play" aria-hidden />
                 {t('playlistView.playAllText')}
@@ -464,13 +487,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               <IconButton
                 className={styles.iconButton}
                 label={t('playlistView.shuffleAriaLabel')}
-                onClick={() => {
-                  if (sortedVideos.length === 0) return
-                  const shuffled = [...sortedVideos].sort(() => Math.random() - 0.5)
-                  const videos = shuffled.map((item) => item.video)
-                  setQueue(videos, displayName)
-                  play(videos[0])
-                }}
+                onClick={handleShuffle}
+                disabled={isFetchingAll}
                 icon="shuffle"
               />
               <IconButton
@@ -512,10 +530,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 <Icon name="chevron-down" aria-hidden />
               </button>
             </div>
-            {playlist.videos.length === 0 && (
+            {(playlist.videoCount ?? 0) === 0 && (
               <div className={styles.emptyMessage}>{t('playlistView.emptyPlaylist')}</div>
             )}
-            {filteredVideos.length === 0 && debouncedPlaylistSearch.trim() && (
+            {videos.length === 0 && debouncedPlaylistSearch.trim() && !isLoading && (
               <div className={styles.emptyMessage} aria-live="polite">
                 {t('search.noResults')}
               </div>
@@ -525,7 +543,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               data-dragging={draggingVideoId != null ? 'true' : undefined}
               data-suppress-reorder-transition={suppressReorderTransition ? 'true' : undefined}
             >
-              {filteredVideos.map((item, index) => (
+              {videos.map((item, index) => (
                 <div
                   key={item.id}
                   data-reorder-item="true"
@@ -604,13 +622,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                               e.clientY,
                             ),
                           )
-                          handleReorder(sourceIndex, toIndex)
                           dragCommittedRef.current = true
                           setDraggingIndex(null)
                           setDraggingVideoId(null)
                           setDropIndicator(null)
                           setPreviewMove(null)
                           dropTargetRef.current = null
+                          void handleReorder(sourceIndex, toIndex)
                         }
                       : undefined
                   }
@@ -648,12 +666,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                             aria-label={t('playlistView.reorderVideo', {
                               title: item.video.title,
                               current: index + 1,
-                              total: filteredVideos.length,
+                              total: videos.length,
                             })}
                             title={t('playlistView.reorderVideoHint')}
                             draggable
                             onClick={(e) => e.stopPropagation()}
                             onDragStart={(e) => {
+                              if (videoIdsQuery.isFetching) return
                               e.stopPropagation()
                               if (dragCleanupTimeoutRef.current != null) {
                                 window.clearTimeout(dragCleanupTimeoutRef.current)
@@ -699,19 +718,19 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                                 }
                                 setPreviewMove({ fromIndex: index, toIndex: index - 1 })
                                 keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
-                                  handleReorder(index, index - 1)
+                                  void handleReorder(index, index - 1)
                                   setPreviewMove(null)
                                   keyboardPreviewTimeoutRef.current = null
                                 }, REORDER_PREVIEW_DELAY_MS)
                               }
-                              if (e.key === 'ArrowDown' && index < filteredVideos.length - 1) {
+                              if (e.key === 'ArrowDown' && index < videos.length - 1) {
                                 e.preventDefault()
                                 if (keyboardPreviewTimeoutRef.current != null) {
                                   window.clearTimeout(keyboardPreviewTimeoutRef.current)
                                 }
                                 setPreviewMove({ fromIndex: index, toIndex: index + 1 })
                                 keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
-                                  handleReorder(index, index + 1)
+                                  void handleReorder(index, index + 1)
                                   setPreviewMove(null)
                                   keyboardPreviewTimeoutRef.current = null
                                 }, REORDER_PREVIEW_DELAY_MS)
@@ -734,6 +753,12 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 </div>
               ))}
             </div>
+            <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
+            {isFetchingNextPage && (
+              <p className={styles.loadingMore} aria-live="polite">
+                {t('playlistView.loading')}
+              </p>
+            )}
           </div>
         </div>
       )}

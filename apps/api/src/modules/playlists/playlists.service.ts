@@ -12,6 +12,7 @@ import type {
   CreatePlaylistDto,
   Playlist,
   PlaylistDetailQuery,
+  PlaylistDetailResponse,
   PlaylistListQuery,
   PlaylistListResponse,
   PlaylistVideoResponse,
@@ -169,13 +170,19 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  async findOne(slug: string, query: PlaylistDetailQuery = {}): Promise<PlaylistWithVideos> {
+  async findOne(slug: string, query?: PlaylistDetailQuery): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
+    if (query?.page !== undefined) {
+      return this.findOnePaginated(slug, query as PlaylistDetailQuery & { page: number })
+    }
+    return this.findOneFull(slug)
+  }
+
+  private async findOneFull(slug: string): Promise<PlaylistWithVideos> {
     const playlist = await this.prisma.playlist.findUnique({
       where: { slug },
       include: {
         items: {
-          orderBy: query.sort === 'addedAt' ? { addedAt: 'desc' } : { position: 'asc' },
-          take: query.limit,
+          orderBy: { position: 'asc' },
           include: {
             video: {
               include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
@@ -192,6 +199,94 @@ export class PlaylistsService implements OnModuleInit {
         ? new Set(playlist.items.map((item) => item.videoId))
         : new Set<number>()
     return this.toDetailDto(playlist, likedVideoIds)
+  }
+
+  private async findOnePaginated(slug: string, query: PlaylistDetailQuery & { page: number }): Promise<PlaylistDetailResponse> {
+    const playlist = await this.prisma.playlist.findUnique({
+      where: { slug },
+      include: { _count: { select: { items: true } } },
+    })
+    if (!playlist) {
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
+    }
+
+    const limit = query.limit ?? 30
+    const page = query.page
+
+    const where: Prisma.PlaylistItemWhereInput = {
+      playlistId: playlist.id,
+      ...(query.q
+        ? {
+            OR: [
+              { video: { title: { contains: query.q, mode: 'insensitive' } } },
+              { video: { description: { contains: query.q, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    }
+
+    const orderBy: Prisma.PlaylistItemOrderByWithRelationInput =
+      query.sort === 'dateAddedNewest'
+        ? { addedAt: 'desc' }
+        : query.sort === 'dateAddedOldest'
+          ? { addedAt: 'asc' }
+          : query.sort === 'publishedNewest'
+            ? { video: { publishedAt: 'desc' } }
+            : query.sort === 'publishedOldest'
+              ? { video: { publishedAt: 'asc' } }
+              : { position: 'desc' }
+
+    const [items, total] = await Promise.all([
+      this.prisma.playlistItem.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy,
+        include: {
+          video: {
+            include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+          },
+        },
+      }),
+      this.prisma.playlistItem.count({ where }),
+    ])
+
+    const likedVideoIds =
+      playlist.type === PlaylistType.LIKES
+        ? new Set(items.map((item) => item.videoId))
+        : new Set<number>()
+
+    return {
+      slug: playlist.slug,
+      name: playlist.name,
+      type: playlist.type,
+      thumbnailUrl: playlist.thumbnailUrl,
+      videoCount: playlist._count.items,
+      videos: items.map((item) => ({
+        id: item.id,
+        playlistId: item.playlistId,
+        videoId: item.videoId,
+        position: item.position,
+        addedAt: item.addedAt.toISOString(),
+        video: videoToDto(item.video, likedVideoIds.has(item.videoId)),
+      })),
+      page,
+      totalPages: Math.ceil(total / limit),
+      total,
+    }
+  }
+
+  async findVideoIds(slug: string): Promise<number[]> {
+    const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
+    if (!playlist) {
+      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
+    }
+    const items = await this.prisma.playlistItem.findMany({
+      where: { playlistId: playlist.id },
+      orderBy: { position: 'desc' },
+      select: { videoId: true },
+    })
+    return items.map((item) => item.videoId)
   }
 
   async update(slug: string, dto: UpdatePlaylistDto): Promise<Playlist> {

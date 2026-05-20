@@ -5,7 +5,9 @@ import type {
   MoveVideoInPlaylistDto,
   Playlist,
   PlaylistDetailQuery,
+  PlaylistDetailResponse,
   PlaylistListResponse,
+  PlaylistVideoIdsResponse,
   PlaylistVideoResponse,
   PlaylistWithVideos,
   ReorderPlaylistDto,
@@ -127,6 +129,57 @@ function buildPlaylistSearchParams(params?: PlaylistDetailQuery): string {
   const entries = Object.entries(params).filter(([_, v]) => v !== undefined)
   const query = new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
   return query ? `?${query}` : ''
+}
+
+type InfinitePlaylistParams = {
+  sort?: PlaylistDetailQuery['sort']
+  q?: string
+  limit?: number
+}
+
+function buildInfinitePlaylistParams(params: InfinitePlaylistParams & { page: number }): string {
+  const entries = Object.entries(params).filter(([_, v]) => v !== undefined && v !== '')
+  return new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
+}
+
+export function useInfinitePlaylist(slug: string | null, params: InfinitePlaylistParams) {
+  const limit = params.limit ?? 30
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.playlists.infinite(slug!, params),
+    queryFn: ({ pageParam }) =>
+      api.get<PlaylistDetailResponse>(
+        `/playlists/${slug}?${buildInfinitePlaylistParams({ ...params, page: pageParam, limit })}`,
+      ),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+    staleTime: QUERY_STALE_TIMES.stableResource,
+    enabled: slug !== null,
+  })
+
+  const firstPage = query.data?.pages[0]
+  return {
+    ...query,
+    videos: query.data?.pages.flatMap((page) => page.videos) ?? [],
+    playlist: firstPage
+      ? {
+          slug: firstPage.slug,
+          name: firstPage.name,
+          type: firstPage.type,
+          thumbnailUrl: firstPage.thumbnailUrl,
+          videoCount: firstPage.videoCount,
+        }
+      : undefined,
+  }
+}
+
+export function usePlaylistVideoIds(slug: string | null) {
+  return useQuery({
+    queryKey: queryKeys.playlists.videoIds(slug!),
+    queryFn: () => api.get<PlaylistVideoIdsResponse>(`/playlists/${slug}/video-ids`),
+    enabled: false,
+    staleTime: 0,
+  })
 }
 
 export function usePlaylist(slug: string | null, params?: PlaylistDetailQuery) {

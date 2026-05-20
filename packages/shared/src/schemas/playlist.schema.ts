@@ -52,8 +52,28 @@ export const PlaylistListResponseSchema = z.object({
 })
 
 export const PlaylistDetailQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
-  sort: z.enum(['position', 'addedAt']).optional(),
+  sort: z
+    .enum(['position', 'dateAddedNewest', 'dateAddedOldest', 'publishedNewest', 'publishedOldest'])
+    .optional(),
+  q: z.string().trim().min(1).max(200).optional(),
+})
+
+export const PlaylistDetailResponseSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  type: PlaylistTypeSchema,
+  thumbnailUrl: z.string().nullable(),
+  videoCount: z.number().int().nonnegative(),
+  videos: z.array(PlaylistItemSchema.extend({ video: VideoSchema })),
+  page: z.number().int().positive(),
+  totalPages: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+})
+
+export const PlaylistVideoIdsResponseSchema = z.object({
+  ids: z.array(z.number().int().positive()),
 })
 
 export const CreatePlaylistSchema = z.object({
@@ -94,6 +114,8 @@ export type PlaylistWithVideos = z.infer<typeof PlaylistWithVideosSchema>
 export type PlaylistListQuery = z.infer<typeof PlaylistListQuerySchema>
 export type PlaylistListResponse = z.infer<typeof PlaylistListResponseSchema>
 export type PlaylistDetailQuery = z.infer<typeof PlaylistDetailQuerySchema>
+export type PlaylistDetailResponse = z.infer<typeof PlaylistDetailResponseSchema>
+export type PlaylistVideoIdsResponse = z.infer<typeof PlaylistVideoIdsResponseSchema>
 export type CreatePlaylistDto = z.infer<typeof CreatePlaylistSchema>
 export type UpdatePlaylistDto = z.infer<typeof UpdatePlaylistSchema>
 export type AddVideoToPlaylistDto = z.infer<typeof AddVideoToPlaylistSchema>

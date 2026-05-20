@@ -29,6 +29,7 @@ import {
   type PlaylistListResponse,
   type PlaylistWithVideos,
   type PlaylistDetailQuery,
+  type PlaylistDetailResponse,
   type CreatePlaylistDto,
   type UpdatePlaylistDto,
   type AddVideoToPlaylistDto,
@@ -67,11 +68,17 @@ export class PlaylistsController {
     return this.playlistsService.findPlaylistsContainingVideo(videoId)
   }
 
+  @Get(':slug/video-ids')
+  async findVideoIds(@Param('slug', ParseSlugPipe) slug: string): Promise<{ ids: number[] }> {
+    const ids = await this.playlistsService.findVideoIds(slug)
+    return { ids }
+  }
+
   @Get(':slug')
   async findOne(
     @Param('slug', ParseSlugPipe) slug: string,
     @Query(new ZodValidationPipe(PlaylistDetailQuerySchema)) query: PlaylistDetailQuery,
-  ): Promise<PlaylistWithVideos> {
+  ): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
     return this.playlistsService.findOne(slug, query)
   }
 
