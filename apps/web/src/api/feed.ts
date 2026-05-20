@@ -19,7 +19,7 @@ export function useFeedVideos(params: VideoListQuery, options?: { enabled?: bool
 }
 
 export function useInfiniteFeedVideos(params: VideoListQuery, options?: { enabled?: boolean }) {
-  const { page: _, ...keyParams } = params
+  const { page: _page, ...keyParams } = params
   const query = useInfiniteQuery({
     queryKey: queryKeys.videos.infiniteList(keyParams),
     queryFn: ({ pageParam }) =>
