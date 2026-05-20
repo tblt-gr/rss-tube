@@ -84,6 +84,8 @@
     "addMarker": "Ajouter un marqueur",
     "deleteMarker": "Supprimer le marqueur",
     "queue": "File d'attente",
+    "showQueue": "Afficher la file d'attente",
+    "hideQueue": "Masquer la file d'attente",
     "queueEmpty": "La file d'attente est vide",
     "queueCount_one": "{{count}} vidéo",
     "queueCount_other": "{{count}} vidéos",

@@ -45,6 +45,7 @@ const v3 = makeVideo(3)
 function renderPanel(props?: {
   onWatchLater?: (v: Video) => void
   onSaveToPlaylist?: (v: Video) => void
+  bodyOnly?: boolean
 }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
@@ -53,6 +54,7 @@ function renderPanel(props?: {
         <QueuePanel
           onWatchLater={props?.onWatchLater ?? vi.fn()}
           onSaveToPlaylist={props?.onSaveToPlaylist ?? vi.fn()}
+          bodyOnly={props?.bodyOnly}
         />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -85,6 +87,23 @@ describe('QueuePanel', () => {
     expect(screen.getByText('Video 1')).toBeInTheDocument()
     expect(screen.getByText('Video 2')).toBeInTheDocument()
     expect(screen.getByText('Video 3')).toBeInTheDocument()
+  })
+
+  it('renders only the queue list body when bodyOnly is enabled', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel({ bodyOnly: true })
+
+    expect(screen.getByRole('list')).toBeInTheDocument()
+    expect(screen.getByText('Video 1')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'player.queue' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'common.collapse' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.clearQueue/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.saveQueue/ })).not.toBeInTheDocument()
   })
 
   it('marks the active item with aria-current', () => {

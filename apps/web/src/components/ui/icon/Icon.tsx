@@ -66,7 +66,7 @@ const PATHS: Record<IconName, string> = {
   home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z',
   subscriptions: 'M10,18v-6l5,3L10,18z M17,3H7v1h10V3z M20,6H4v1h16V6z M22,9H2v12h20V9z',
   playlist: 'M4 6h16v2H4V6Zm0 4h16v2H4v-2Zm0 4h10v2H4v-2Z',
-  'chevron-up': 'M12,8.3L5.6,14.6l0.7,0.7L12,9.7l5.6,5.6l0.7-0.7L12,8.3z',
+  'chevron-up': 'M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z',
   'chevron-down':
     'M18.707 8.793a1 1 0 00-1.414 0L12 14.086 6.707 8.793a1 1 0 10-1.414 1.414L12 16.914l6.707-6.707a1 1 0 000-1.414Z',
   'chevron-left': 'M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59Z',

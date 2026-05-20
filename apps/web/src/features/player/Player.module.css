@@ -3,17 +3,21 @@
    ========================================================= */
 .container[data-state='mini'] {
   position: fixed;
-  bottom: 0;
-  right: 12px;
-  width: min(var(--player-mini-width), calc(100vw - 24px));
+  bottom: var(--spacing-lg);
+  right: var(--container-margin);
+  width: min(var(--player-mini-width), calc(100vw - 32px));
   height: var(--player-mini-height);
   background: var(--bg-secondary);
-  border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+  border-radius: var(--border-radius-lg);
   box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.16);
   z-index: 51;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.container[data-state='mini'][data-mini-queue-open='true'] {
+  height: min(var(--player-mini-extended-height), calc(100vh - var(--header-height)));
 }
 
 @keyframes popIn {
@@ -232,11 +236,24 @@
    ========================================================= */
 .miniControls {
   display: flex;
-  align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  gap: var(--spacing-sm);
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
   background: var(--bg-secondary);
   height: 76px;
+}
+
+.miniControls[data-mini-queue-open='true'] {
+  height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - 76px));
+}
+
+.miniControlsHeader {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-md) var(--spacing-lg);
+  gap: var(--spacing-sm);
+  height: 76px;
+  flex: 0 0 76px;
 }
 
 .miniInfo {
@@ -249,6 +266,7 @@
 .miniTitle {
   font-size: var(--font-size-base);
   font-weight: 600;
+  margin-bottom: var(--spacing-xs);
   line-height: 20px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -270,6 +288,20 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--border-radius-round);
+}
+
+.miniQueuePanel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  border-top: 1px solid var(--bg-tertiary);
+  background: var(--bg-secondary);
+}
+
+.miniQueuePanel:hover {
+  scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
 /* =========================================================
@@ -498,6 +530,6 @@
 
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
-    padding:  0 var(--border-radius-xl) 0 var(--border-radius-xl);
+    padding: 0 var(--border-radius-xl) 0 var(--border-radius-xl);
   }
 }

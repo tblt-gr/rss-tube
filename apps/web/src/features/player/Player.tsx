@@ -22,6 +22,7 @@ import { VideoDescription } from './video-description/VideoDescription'
 import videoDescriptionStyles from './video-description/VideoDescription.module.css'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
+import { QueuePanel } from './queue/QueuePanel'
 import { AddMarkerDialog } from './markers/AddMarkerDialog'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
@@ -78,6 +79,8 @@ export function Player() {
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
+  const [showMiniQueue, setShowMiniQueue] = useState(false)
+  const [isMiniQueueTransitioning, setIsMiniQueueTransitioning] = useState(false)
   const [videoError, setVideoError] = useState(false)
   const [currentPlayback, setCurrentPlayback] = useState<{
     videoId: number
@@ -322,13 +325,23 @@ export function Player() {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [playerState, showCloseConfirm, handleClose, handleMinimize])
 
+  useEffect(() => {
+    if (playerState !== PLAYER_STATE.MINI || queue.length <= 1) {
+      setShowMiniQueue(false)
+      setIsMiniQueueTransitioning(false)
+    }
+  }, [playerState, queue.length])
+
   if (!currentVideo || playerState === PLAYER_STATE.HIDDEN) return null
+
+  const hasMiniQueue = playerState === PLAYER_STATE.MINI && queue.length > 1
 
   return (
     <div
       ref={containerRef}
       className={`${styles.container}${isEntering ? ` ${styles.entering}` : ''}`}
       data-state={playerState}
+      data-mini-queue-open={showMiniQueue ? 'true' : undefined}
       role="region"
       aria-label={t('player.regionLabel')}
       tabIndex={-1}
@@ -489,24 +502,51 @@ export function Player() {
         </div>
       </div>
 
-      <div className={styles.miniControls}>
-        <div className={styles.miniInfo}>
-          <div className={styles.miniTitle}>{currentVideo.title}</div>
-          {queue.length > 1 && (
-            <div className={styles.queueInfo}>
-              {queueSourceName || t('player.queue')}
-              {' · '}
-              {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
-            </div>
+      <div
+        className={styles.miniControls}
+        data-mini-queue-open={showMiniQueue ? 'true' : undefined}
+        data-mini-queue-transition={isMiniQueueTransitioning ? 'true' : undefined}
+        onTransitionEnd={(event) => {
+          if (event.propertyName === 'height') {
+            setIsMiniQueueTransitioning(false)
+          }
+        }}
+      >
+        <div className={styles.miniControlsHeader}>
+          <div className={styles.miniInfo}>
+            <div className={styles.miniTitle}>{currentVideo.title}</div>
+            {queue.length > 1 && (
+              <div className={styles.queueInfo}>
+                {queueSourceName || t('player.queue')}
+                {' · '}
+                {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+              </div>
+            )}
+          </div>
+          {hasMiniQueue && (
+            <IconButton
+              variant="transparent"
+              className={styles.controlButton}
+              onClick={() => {
+                setIsMiniQueueTransitioning(true)
+                setShowMiniQueue((isOpen) => !isOpen)
+              }}
+              label={showMiniQueue ? t('player.hideQueue') : t('player.showQueue')}
+              aria-expanded={showMiniQueue}
+              icon={showMiniQueue ? 'chevron-down' : 'chevron-up'}
+            />
           )}
         </div>
-        <IconButton
-          variant="transparent"
-          className={styles.controlButton}
-          onClick={handleClose}
-          label={t('player.close')}
-          icon="close"
-        />
+
+        {hasMiniQueue && showMiniQueue && (
+          <div className={styles.miniQueuePanel}>
+            <QueuePanel
+              onWatchLater={handleVideoWatchLater}
+              onSaveToPlaylist={handleSaveToPlaylist}
+              bodyOnly
+            />
+          </div>
+        )}
       </div>
 
       <div className={styles.sideColumn}>

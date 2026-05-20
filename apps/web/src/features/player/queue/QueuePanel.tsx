@@ -32,9 +32,15 @@ interface QueuePanelProps {
   onWatchLater: (video: Video) => void
   onSaveToPlaylist: (video: Video) => void
   defaultExpanded?: boolean
+  bodyOnly?: boolean
 }
 
-export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: QueuePanelProps) {
+export function QueuePanel({
+  onWatchLater,
+  onSaveToPlaylist,
+  defaultExpanded,
+  bodyOnly,
+}: QueuePanelProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
@@ -160,251 +166,251 @@ export function QueuePanel({ onWatchLater, onSaveToPlaylist, defaultExpanded }: 
 
   if (queue.length <= 1) return null
 
-  return (
-    <>
-      <CollapsibleSection
-        title={queueSourceName || t('player.queue')}
-        defaultExpanded={defaultExpanded}
-        headerClassName={styles.sectionHeader}
-      >
-        <div className={styles.actions}>
-          <span className={styles.queueMeta}>
-            {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
-          </span>
-          <div className={styles.actionsButtons}>
-            <button className={styles.ghostButton} onClick={() => setShowSaveDialog(true)}>
-              <Icon name="save-to-playlist" aria-hidden />
-              {t('player.saveQueue')}
-            </button>
-            <button className={styles.ghostButton} onClick={clearQueue}>
-              {t('player.clearQueue')}
-            </button>
-          </div>
-        </div>
-
-        <ul
-          role="list"
-          className={styles.list}
-          data-dragging={draggingVideoId != null ? 'true' : undefined}
-          data-suppress-reorder-transition={suppressReorderTransition ? 'true' : undefined}
-        >
-          {queue.map((video, index) => {
-            const isActive = index === currentPosition
-            const isCurrentVideo = currentVideoId === video.id
-            const moveQueueItem = (targetIndex: number) => {
-              if (keyboardPreviewTimeoutRef.current != null) {
-                window.clearTimeout(keyboardPreviewTimeoutRef.current)
-              }
-              setPreviewMove({ fromIndex: index, toIndex: targetIndex })
-              keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
-                reorderQueueItem(index, targetIndex)
-                setPendingFocusVideoId(video.id)
-                setPreviewMove(null)
-                keyboardPreviewTimeoutRef.current = null
-              }, REORDER_PREVIEW_DELAY_MS)
+  const queueList = (
+    <ul
+      role="list"
+      className={`${styles.list}${bodyOnly ? ` ${styles.listBodyOnly}` : ''}`}
+      data-dragging={draggingVideoId != null ? 'true' : undefined}
+      data-suppress-reorder-transition={suppressReorderTransition ? 'true' : undefined}
+    >
+      {queue.map((video, index) => {
+        const isActive = index === currentPosition
+        const isCurrentVideo = currentVideoId === video.id
+        const moveQueueItem = (targetIndex: number) => {
+          if (keyboardPreviewTimeoutRef.current != null) {
+            window.clearTimeout(keyboardPreviewTimeoutRef.current)
+          }
+          setPreviewMove({ fromIndex: index, toIndex: targetIndex })
+          keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
+            reorderQueueItem(index, targetIndex)
+            setPendingFocusVideoId(video.id)
+            setPreviewMove(null)
+            keyboardPreviewTimeoutRef.current = null
+          }, REORDER_PREVIEW_DELAY_MS)
+        }
+        return (
+          <li
+            key={video.id}
+            data-reorder-item="true"
+            data-drag-origin={draggingVideoId === video.id ? 'true' : undefined}
+            className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingVideoId === video.id ? ` ${styles.itemDragging}` : ''}${justDroppedVideoId === video.id ? ` ${styles.itemDropped}` : ''}`}
+            aria-current={isActive ? 'true' : undefined}
+            data-drop-position={dropIndicator?.index === index ? dropIndicator.position : undefined}
+            data-preview-shift={
+              previewMove
+                ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ?? undefined)
+                : undefined
             }
-            return (
-              <li
-                key={video.id}
-                data-reorder-item="true"
-                data-drag-origin={draggingVideoId === video.id ? 'true' : undefined}
-                className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingVideoId === video.id ? ` ${styles.itemDragging}` : ''}${justDroppedVideoId === video.id ? ` ${styles.itemDropped}` : ''}`}
-                aria-current={isActive ? 'true' : undefined}
-                data-drop-position={
-                  dropIndicator?.index === index ? dropIndicator.position : undefined
-                }
-                data-preview-shift={
-                  previewMove
-                    ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ??
-                      undefined)
-                    : undefined
-                }
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
-                  if (draggingIndex == null) return
-                  if (draggingIndex === index) {
-                    dropTargetRef.current = null
-                    setDropIndicator(null)
-                    setPreviewMove(null)
-                    return
-                  }
-                  const placeAfter = shouldDropAfter(
-                    draggingIndex,
-                    index,
-                    e.currentTarget.getBoundingClientRect(),
-                    e.clientY,
-                  )
-                  const nextIndex = getDropIndex(draggingIndex, index, placeAfter)
-                  dropTargetRef.current = {
-                    sourceIndex: draggingIndex,
-                    toIndex: nextIndex,
-                  }
-                  setDropIndicator({ index, position: placeAfter ? 'after' : 'before' })
-                  setPreviewMove({ fromIndex: draggingIndex, toIndex: nextIndex })
+            onDragOver={(e) => {
+              e.preventDefault()
+              if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+              if (draggingIndex == null) return
+              if (draggingIndex === index) {
+                dropTargetRef.current = null
+                setDropIndicator(null)
+                setPreviewMove(null)
+                return
+              }
+              const placeAfter = shouldDropAfter(
+                draggingIndex,
+                index,
+                e.currentTarget.getBoundingClientRect(),
+                e.clientY,
+              )
+              const nextIndex = getDropIndex(draggingIndex, index, placeAfter)
+              dropTargetRef.current = {
+                sourceIndex: draggingIndex,
+                toIndex: nextIndex,
+              }
+              setDropIndicator({ index, position: placeAfter ? 'after' : 'before' })
+              setPreviewMove({ fromIndex: draggingIndex, toIndex: nextIndex })
+            }}
+            onDrop={(e) => {
+              e.preventDefault()
+              const sourceIndex = getDragSourceNumber(e.dataTransfer, draggingIndex)
+              if (sourceIndex == null) return
+              const pendingDrop =
+                dropTargetRef.current?.sourceIndex === sourceIndex ? dropTargetRef.current : null
+              if (pendingDrop) {
+                commitPendingDrop()
+                return
+              }
+              if (!pendingDrop && sourceIndex === index) return
+              if (dragCleanupTimeoutRef.current != null) {
+                window.clearTimeout(dragCleanupTimeoutRef.current)
+                dragCleanupTimeoutRef.current = null
+              }
+              if (reorderTransitionTimeoutRef.current != null) {
+                window.clearTimeout(reorderTransitionTimeoutRef.current)
+              }
+              setSuppressReorderTransition(true)
+              const toIndex = getDropIndex(
+                sourceIndex,
+                index,
+                shouldDropAfter(
+                  sourceIndex,
+                  index,
+                  e.currentTarget.getBoundingClientRect(),
+                  e.clientY,
+                ),
+              )
+              reorderQueueItem(sourceIndex, toIndex)
+              dragCommittedRef.current = true
+              setDraggingIndex(null)
+              setDraggingVideoId(null)
+              setDropIndicator(null)
+              setPreviewMove(null)
+              dropTargetRef.current = null
+              reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+                setSuppressReorderTransition(false)
+                reorderTransitionTimeoutRef.current = null
+              }, 0)
+            }}
+            onClick={(e) => {
+              if (isVideoSurfaceExempt(e.target)) return
+              play(video)
+            }}
+          >
+            <span className={styles.position}>
+              <span className={styles.positionNumber} aria-hidden="true">
+                {index + 1}
+              </span>
+              <button
+                ref={(node) => {
+                  handleRefs.current[video.id] = node
                 }}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  const sourceIndex = getDragSourceNumber(e.dataTransfer, draggingIndex)
-                  if (sourceIndex == null) return
-                  const pendingDrop =
-                    dropTargetRef.current?.sourceIndex === sourceIndex
-                      ? dropTargetRef.current
-                      : null
-                  if (pendingDrop) {
-                    commitPendingDrop()
-                    return
-                  }
-                  if (!pendingDrop && sourceIndex === index) return
+                type="button"
+                className={styles.dragHandle}
+                aria-label={t('player.reorderQueueItem', {
+                  title: video.title,
+                  current: index + 1,
+                  total: queue.length,
+                })}
+                title={t('player.reorderQueueItemHint')}
+                draggable
+                onClick={(e) => e.stopPropagation()}
+                onDragStart={(e) => {
+                  e.stopPropagation()
                   if (dragCleanupTimeoutRef.current != null) {
                     window.clearTimeout(dragCleanupTimeoutRef.current)
                     dragCleanupTimeoutRef.current = null
                   }
-                  if (reorderTransitionTimeoutRef.current != null) {
-                    window.clearTimeout(reorderTransitionTimeoutRef.current)
-                  }
-                  setSuppressReorderTransition(true)
-                  const toIndex = getDropIndex(
-                    sourceIndex,
-                    index,
-                    shouldDropAfter(
-                      sourceIndex,
-                      index,
-                      e.currentTarget.getBoundingClientRect(),
-                      e.clientY,
-                    ),
-                  )
-                  reorderQueueItem(sourceIndex, toIndex)
-                  dragCommittedRef.current = true
-                  setDraggingIndex(null)
-                  setDraggingVideoId(null)
-                  setDropIndicator(null)
-                  setPreviewMove(null)
                   dropTargetRef.current = null
-                  reorderTransitionTimeoutRef.current = window.setTimeout(() => {
-                    setSuppressReorderTransition(false)
-                    reorderTransitionTimeoutRef.current = null
+                  dragCommittedRef.current = false
+                  setJustDroppedVideoId(null)
+                  if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move'
+                    e.dataTransfer.setData('text/plain', String(index))
+                    setDragPreviewImage(e.currentTarget, e.dataTransfer, e.clientX, e.clientY)
+                  }
+                  setDraggingIndex(index)
+                  setDraggingVideoId(video.id)
+                }}
+                onDragEnd={(e) => {
+                  e.stopPropagation()
+                  cleanupDragPreviewImage()
+                  commitPendingDrop()
+                  dragCleanupTimeoutRef.current = window.setTimeout(() => {
+                    setJustDroppedVideoId(video.id)
+                    setDraggingIndex(null)
+                    setDraggingVideoId(null)
+                    setDropIndicator(null)
+                    setPreviewMove(null)
+                    dropTargetRef.current = null
+                    setTimeout(() => setJustDroppedVideoId(null), 300)
+                    dragCleanupTimeoutRef.current = null
                   }, 0)
                 }}
-                onClick={(e) => {
-                  if (isVideoSurfaceExempt(e.target)) return
-                  play(video)
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowUp' && index > 0) {
+                    e.preventDefault()
+                    moveQueueItem(index - 1)
+                  }
+                  if (e.key === 'ArrowDown' && index < queue.length - 1) {
+                    e.preventDefault()
+                    moveQueueItem(index + 1)
+                  }
                 }}
               >
-                <span className={styles.position}>
-                  <span className={styles.positionNumber} aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <button
-                    ref={(node) => {
-                      handleRefs.current[video.id] = node
-                    }}
-                    type="button"
-                    className={styles.dragHandle}
-                    aria-label={t('player.reorderQueueItem', {
-                      title: video.title,
-                      current: index + 1,
-                      total: queue.length,
-                    })}
-                    title={t('player.reorderQueueItemHint')}
-                    draggable
-                    onClick={(e) => e.stopPropagation()}
-                    onDragStart={(e) => {
-                      e.stopPropagation()
-                      if (dragCleanupTimeoutRef.current != null) {
-                        window.clearTimeout(dragCleanupTimeoutRef.current)
-                        dragCleanupTimeoutRef.current = null
-                      }
-                      dropTargetRef.current = null
-                      dragCommittedRef.current = false
-                      setJustDroppedVideoId(null)
-                      if (e.dataTransfer) {
-                        e.dataTransfer.effectAllowed = 'move'
-                        e.dataTransfer.setData('text/plain', String(index))
-                        setDragPreviewImage(e.currentTarget, e.dataTransfer, e.clientX, e.clientY)
-                      }
-                      setDraggingIndex(index)
-                      setDraggingVideoId(video.id)
-                    }}
-                    onDragEnd={(e) => {
-                      e.stopPropagation()
-                      cleanupDragPreviewImage()
-                      commitPendingDrop()
-                      dragCleanupTimeoutRef.current = window.setTimeout(() => {
-                        setJustDroppedVideoId(video.id)
-                        setDraggingIndex(null)
-                        setDraggingVideoId(null)
-                        setDropIndicator(null)
-                        setPreviewMove(null)
-                        dropTargetRef.current = null
-                        setTimeout(() => setJustDroppedVideoId(null), 300)
-                        dragCleanupTimeoutRef.current = null
-                      }, 0)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'ArrowUp' && index > 0) {
-                        e.preventDefault()
-                        moveQueueItem(index - 1)
-                      }
-                      if (e.key === 'ArrowDown' && index < queue.length - 1) {
-                        e.preventDefault()
-                        moveQueueItem(index + 1)
-                      }
-                    }}
-                  >
-                    <Icon name="drag-handle" aria-hidden />
-                  </button>
-                </span>
+                <Icon name="drag-handle" aria-hidden />
+              </button>
+            </span>
 
-                <VideoThumbnail
-                  thumbnailUrl={video.thumbnailUrl}
-                  title={video.title}
-                  onClick={() => play(video)}
-                  buttonLabel={t('player.playQueueVideo', { title: video.title })}
-                  overlay={
-                    isCurrentVideo ? (
-                      <NowPlayingOverlay
-                        isPlaying={isPlaying}
-                        className={styles.nowPlayingOverlay}
-                      />
-                    ) : null
-                  }
-                  duration={video.duration}
-                  savedPosition={video.savedPosition}
-                  variant="queue"
-                />
+            <VideoThumbnail
+              thumbnailUrl={video.thumbnailUrl}
+              title={video.title}
+              onClick={() => play(video)}
+              buttonLabel={t('player.playQueueVideo', { title: video.title })}
+              overlay={
+                isCurrentVideo ? (
+                  <NowPlayingOverlay isPlaying={isPlaying} className={styles.nowPlayingOverlay} />
+                ) : null
+              }
+              duration={video.duration}
+              savedPosition={video.savedPosition}
+              variant="queue"
+            />
 
-                <div className={styles.videoInfo}>
-                  <button
-                    className={styles.playButton}
-                    onClick={() => play(video)}
-                    aria-label={t('player.playQueueVideo', { title: video.title })}
-                  >
-                    <span className={styles.videoTitle}>{video.title}</span>
-                  </button>
-                  <ChannelNameLink
-                    channelName={video.channelName}
-                    channelYoutubeId={video.channelYoutubeId}
-                    channelYoutubeUrl={video.channelYoutubeUrl}
-                    onNavigate={navigateToChannel}
-                  />
-                </div>
+            <div className={styles.videoInfo}>
+              <button
+                className={styles.playButton}
+                onClick={() => play(video)}
+                aria-label={t('player.playQueueVideo', { title: video.title })}
+              >
+                <span className={styles.videoTitle}>{video.title}</span>
+              </button>
+              <ChannelNameLink
+                channelName={video.channelName}
+                channelYoutubeId={video.channelYoutubeId}
+                channelYoutubeUrl={video.channelYoutubeUrl}
+                onNavigate={navigateToChannel}
+              />
+            </div>
 
-                <IconButton
-                  label={t('player.queueItemOptions', { title: video.title })}
-                  aria-haspopup="menu"
-                  aria-expanded={activeMenuVideoId === video.id}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    menu.open(e.currentTarget, video)
-                  }}
-                  icon="more-vert"
-                />
-              </li>
-            )
-          })}
-        </ul>
-      </CollapsibleSection>
+            <IconButton
+              label={t('player.queueItemOptions', { title: video.title })}
+              aria-haspopup="menu"
+              aria-expanded={activeMenuVideoId === video.id}
+              onClick={(e) => {
+                e.stopPropagation()
+                menu.open(e.currentTarget, video)
+              }}
+              icon="more-vert"
+            />
+          </li>
+        )
+      })}
+    </ul>
+  )
+
+  return (
+    <>
+      {bodyOnly ? (
+        queueList
+      ) : (
+        <CollapsibleSection
+          title={queueSourceName || t('player.queue')}
+          defaultExpanded={defaultExpanded}
+          headerClassName={styles.sectionHeader}
+        >
+          <div className={styles.actions}>
+            <span className={styles.queueMeta}>
+              {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+            </span>
+            <div className={styles.actionsButtons}>
+              <button className={styles.ghostButton} onClick={() => setShowSaveDialog(true)}>
+                <Icon name="save-to-playlist" aria-hidden />
+                {t('player.saveQueue')}
+              </button>
+              <button className={styles.ghostButton} onClick={clearQueue}>
+                {t('player.clearQueue')}
+              </button>
+            </div>
+          </div>
+
+          {queueList}
+        </CollapsibleSection>
+      )}
 
       {menu.anchor && (
         <ContextMenu
