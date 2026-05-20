@@ -33,7 +33,7 @@ export function PlaylistViewSkeleton({
         </div>
         {Array.from({ length: videoCount }, (_, i) => (
           <div key={i} className={styles.videoItem} data-testid="playlist-skeleton-video-item">
-            <Skeleton width={24} height={14} />
+            <Skeleton width={14} height={14} />
             <div data-testid="playlist-skeleton-video-thumbnail">
               <Skeleton
                 width={200}
