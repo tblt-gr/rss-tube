@@ -47,7 +47,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { t } = useTranslation()
   useSetSearchPlaceholder(t('markersPage.searchPlaceholder'))
   const searchQuery = useSearchStore((s) => s.searchQuery)
-  const debouncedSearch = useDebounce(searchQuery, 200)
+  const debouncedSearch = useDebounce(searchQuery, 300)
   const {
     data: markers = [],
     isLoading,

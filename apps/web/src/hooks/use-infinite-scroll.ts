@@ -11,19 +11,30 @@ export function useInfiniteScroll(
     if (!hasNextPage || isFetchingNextPage) return
 
     if (typeof IntersectionObserver === 'undefined') {
+      let rafId: ReturnType<typeof requestAnimationFrame> | undefined
+
       const checkVisibility = () => {
         const el = sentinelRef.current
         if (!el) return
         if (el.getBoundingClientRect().top <= window.innerHeight) fetchNextPage()
       }
 
-      window.addEventListener('scroll', checkVisibility, { passive: true })
-      window.addEventListener('resize', checkVisibility)
+      const onEvent = () => {
+        if (rafId !== undefined) return
+        rafId = requestAnimationFrame(() => {
+          rafId = undefined
+          checkVisibility()
+        })
+      }
+
+      window.addEventListener('scroll', onEvent, { passive: true })
+      window.addEventListener('resize', onEvent, { passive: true })
       checkVisibility()
 
       return () => {
-        window.removeEventListener('scroll', checkVisibility)
-        window.removeEventListener('resize', checkVisibility)
+        window.removeEventListener('scroll', onEvent)
+        window.removeEventListener('resize', onEvent)
+        if (rafId !== undefined) cancelAnimationFrame(rafId)
       }
     }
 

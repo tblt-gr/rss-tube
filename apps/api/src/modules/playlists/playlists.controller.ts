@@ -57,7 +57,7 @@ export class PlaylistsController {
   async findAll(
     @Query(new ZodValidationPipe(PlaylistListQuerySchema)) query: PlaylistListQuery,
   ): Promise<Playlist[] | PlaylistListResponse> {
-    return query.page === undefined ? this.playlistsService.findAll() : this.playlistsService.findAll(query)
+    return this.playlistsService.findAll(query)
   }
 
   @Get('containing-video/:videoId')

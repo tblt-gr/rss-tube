@@ -46,6 +46,5 @@ export const queryKeys = {
       params === undefined
         ? (['markers', 'paginated'] as const)
         : (['markers', 'paginated', params] as const),
-    withVideos: () => ['markers', 'with-videos'] as const,
   },
 }
