@@ -6,15 +6,14 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { Video } from '@shared/schemas/video.schema'
 import {
+  playlistDetailQueryOptions,
   useInfinitePlaylist,
   useMoveVideoInPlaylist,
-  usePlaylist,
   usePlaylistVideoIds,
   useRemoveVideoFromPlaylist,
   useReorderPlaylistVideos,
   useResetPlaylistThumbnail,
   useSetPlaylistThumbnail,
-  playlistDetailQueryOptions,
 } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
