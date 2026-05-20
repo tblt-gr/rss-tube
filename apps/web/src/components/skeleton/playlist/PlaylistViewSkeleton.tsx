@@ -1,5 +1,6 @@
 import { Skeleton } from '../Skeleton'
 import styles from './PlaylistViewSkeleton.module.css'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 
 interface PlaylistViewSkeletonProps {
   videoCount?: number
@@ -7,7 +8,7 @@ interface PlaylistViewSkeletonProps {
 }
 
 export function PlaylistViewSkeleton({
-  videoCount = 6,
+  videoCount = DEFAULT_PAGE_LIMIT,
   withSidePanel = true,
 }: PlaylistViewSkeletonProps) {
   return (
