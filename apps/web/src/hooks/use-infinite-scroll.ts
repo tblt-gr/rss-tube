@@ -10,6 +10,23 @@ export function useInfiniteScroll(
   useEffect(() => {
     if (!hasNextPage || isFetchingNextPage) return
 
+    if (typeof IntersectionObserver === 'undefined') {
+      const checkVisibility = () => {
+        const el = sentinelRef.current
+        if (!el) return
+        if (el.getBoundingClientRect().top <= window.innerHeight) fetchNextPage()
+      }
+
+      window.addEventListener('scroll', checkVisibility, { passive: true })
+      window.addEventListener('resize', checkVisibility)
+      checkVisibility()
+
+      return () => {
+        window.removeEventListener('scroll', checkVisibility)
+        window.removeEventListener('resize', checkVisibility)
+      }
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) fetchNextPage()
