@@ -443,6 +443,16 @@ describe('PlaylistsService', () => {
       )
     })
 
+    it('sorts by position desc', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      await service.findOne('my-playlist', { page: 1, sort: 'position' })
+
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { position: 'desc' } }),
+      )
+    })
+
     it('defaults to position desc sort', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
 
@@ -460,6 +470,21 @@ describe('PlaylistsService', () => {
 
       expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ skip: 10, take: 10 }),
+      )
+    })
+
+    it('treats limit-only requests as paginated queries', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+
+      const result = await service.findOne('my-playlist', { limit: 10 })
+
+      expect(result).toMatchObject({
+        page: 1,
+        totalPages: 0,
+        total: 0,
+      })
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 0, take: 10 }),
       )
     })
 

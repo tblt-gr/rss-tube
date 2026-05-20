@@ -172,16 +172,22 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   )
 
   const handlePlay = useCallback(
-    (video: Video) => {
+    async (video: Video) => {
+      if (!slug) return
       if (currentVideoId === video.id) {
         togglePlayback()
         return
       }
-      const allVideos = videos.map((item) => item.video)
-      setQueue(allVideos, displayName)
-      play(video)
+      try {
+        const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
+        const allVideos = full.videos.map((item) => item.video)
+        setQueue(allVideos, displayName)
+        play(video)
+      } catch {
+        push(t('common.error'), 'error')
+      }
     },
-    [currentVideoId, togglePlayback, videos, setQueue, play, displayName],
+    [currentVideoId, togglePlayback, queryClient, slug, setQueue, play, displayName, push, t],
   )
 
   const getPlayButtonLabel = useCallback(

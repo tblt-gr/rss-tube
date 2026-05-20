@@ -178,6 +178,11 @@ export class PlaylistsService implements OnModuleInit {
     if (query?.page !== undefined) {
       return this.findOnePaginated(slug, query as PlaylistDetailQuery & { page: number })
     }
+    if (query?.limit !== undefined || query?.sort !== undefined || query?.q !== undefined) {
+      return this.findOnePaginated(slug, { ...query, page: 1 } as PlaylistDetailQuery & {
+        page: number
+      })
+    }
     return this.findOneFull(slug)
   }
 
@@ -242,7 +247,7 @@ export class PlaylistsService implements OnModuleInit {
             : query.sort === 'publishedOldest'
               ? { video: { publishedAt: 'asc' } }
               : query.sort === 'position'
-                ? { position: 'asc' }
+                ? { position: 'desc' }
                 : { position: 'desc' }
 
     const [items, total] = await Promise.all([

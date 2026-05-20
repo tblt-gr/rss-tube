@@ -103,6 +103,7 @@ const mockVideos = [
   makeVideo(2, 'Beta Video', '2024-03-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z', 1),
   makeVideo(1, 'Alpha Video', '2024-01-01T00:00:00.000Z', '2024-03-01T00:00:00.000Z', 0),
 ]
+const mockFullVideos = [...mockVideos, makeVideo(4, 'Delta Video', '2024-04-01T00:00:00.000Z', '2024-04-01T00:00:00.000Z', 3)]
 
 let capturedInfinitePlaylistSort: string | undefined = undefined
 let mockUseInfinitePlaylistReturn: {
@@ -661,10 +662,10 @@ describe('PlaylistView — Playback', () => {
     mockVideoIdsFetching = false
     mockFetchQuery.mockReset()
     mockFetchQuery.mockResolvedValue({
-      videos: mockVideos,
+      videos: mockFullVideos,
     })
     mockUseInfinitePlaylistReturn = {
-      videos: mockVideos,
+      videos: mockVideos.slice(0, 2),
       playlist: mockPlaylistMeta,
       isLoading: false,
       error: null,
@@ -685,10 +686,10 @@ describe('PlaylistView — Playback', () => {
 
     await waitFor(() => {
       expect(mockSetQueue).toHaveBeenCalledWith(
-        mockVideos.map((item) => item.video),
+        mockFullVideos.map((item) => item.video),
         'Test Playlist',
       )
-      expect(mockPlay).toHaveBeenCalledWith(mockVideos[0].video)
+      expect(mockPlay).toHaveBeenCalledWith(mockFullVideos[0].video)
     })
   })
 
@@ -717,8 +718,11 @@ describe('PlaylistView — Playback', () => {
     })
     await user.click(playButtons[1])
 
+    expect(mockFetchQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ queryKey: ['playlists', 'test-playlist'] }),
+    )
     expect(mockSetQueue).toHaveBeenCalledWith(
-      mockVideos.map((item) => item.video),
+      mockFullVideos.map((item) => item.video),
       'Test Playlist',
     )
     expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
@@ -753,7 +757,7 @@ describe('PlaylistView — Playback', () => {
     await user.click(screen.getAllByText(/videoCard\.viewCountK • relativeDate\./)[1])
 
     expect(mockSetQueue).toHaveBeenCalledWith(
-      mockVideos.map((item) => item.video),
+      mockFullVideos.map((item) => item.video),
       'Test Playlist',
     )
     expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
