@@ -29,7 +29,6 @@ export function useInfiniteScroll(
 
       window.addEventListener('scroll', onEvent, { passive: true })
       window.addEventListener('resize', onEvent, { passive: true })
-      checkVisibility()
 
       return () => {
         window.removeEventListener('scroll', onEvent)

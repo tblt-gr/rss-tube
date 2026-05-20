@@ -2,11 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
-import type {
-  CreateMarkerDto,
-  Marker,
-  MarkerListResponse,
-} from '@shared/schemas/marker.schema'
+import type { CreateMarkerDto, Marker, MarkerListResponse } from '@shared/schemas/marker.schema'
 
 type MarkerPaginatedParams = {
   q?: string
@@ -32,7 +28,7 @@ export function useMarkersWithVideos(params: MarkerPaginatedParams = {}) {
 
   return {
     ...query,
-    data: query.data?.pages.flatMap((page) => page.markers) ?? [],
+    markers: query.data?.pages.flatMap((page) => page.markers) ?? [],
   }
 }
 

@@ -49,7 +49,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 300)
   const {
-    data: markers = [],
+    markers = [],
     isLoading,
     fetchNextPage,
     hasNextPage = false,
@@ -167,7 +167,9 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         ) : (
           <div className={styles.emptyState}>
             <Icon name="marker" aria-hidden />
-            <span>{debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')}</span>
+            <span>
+              {debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')}
+            </span>
           </div>
         ))}
 

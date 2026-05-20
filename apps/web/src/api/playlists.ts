@@ -97,7 +97,9 @@ function buildListSearchParams(params: PlaylistPaginatedParams & { page: number 
       value !== 'default' &&
       (!Array.isArray(value) || value.length > 0),
   )
-  return new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString()
+  return new URLSearchParams(
+    entries.map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : String(value)]),
+  ).toString()
 }
 
 export function usePlaylistsPaginated(params: PlaylistPaginatedParams = {}) {

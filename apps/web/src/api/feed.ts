@@ -19,13 +19,12 @@ export function useFeedVideos(params: VideoListQuery, options?: { enabled?: bool
 }
 
 export function useInfiniteFeedVideos(params: VideoListQuery, options?: { enabled?: boolean }) {
+  const { page: _page, ...keyParams } = params
   const query = useInfiniteQuery({
-    queryKey: queryKeys.videos.infiniteList(params),
+    queryKey: queryKeys.videos.infiniteList(keyParams),
     queryFn: ({ pageParam }) =>
-      api.get<VideoListResponse>(
-        `/videos?${buildSearchParams({ ...params, page: pageParam })}`,
-      ),
-    initialPageParam: params.page ?? 1,
+      api.get<VideoListResponse>(`/videos?${buildSearchParams({ ...params, page: pageParam })}`),
+    initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     staleTime: QUERY_STALE_TIMES.feed,

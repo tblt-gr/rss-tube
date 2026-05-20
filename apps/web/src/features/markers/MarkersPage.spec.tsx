@@ -71,7 +71,7 @@ vi.mock('@/stores/search-store', () => ({
 
 vi.mock('@/api/markers', () => ({
   useMarkersWithVideos: ({ q }: { q?: string } = {}) => ({
-    data: q
+    markers: q
       ? mockMarkersData.filter((marker) => marker.note?.toLowerCase().includes(q.toLowerCase()))
       : mockMarkersData,
     isLoading: mockMarkersLoading,
