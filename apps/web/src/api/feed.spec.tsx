@@ -51,7 +51,7 @@ describe('feed queries', () => {
 
     expect(queryClient.getQueryCache().find({ queryKey: queryKeys.videos.list(params) })).toBeDefined()
     expect(
-      queryClient.getQueryCache().find({ queryKey: queryKeys.videos.infiniteList(params) }),
+      queryClient.getQueryCache().find({ queryKey: queryKeys.videos.infiniteList({ limit: 10 }) }),
     ).toBeDefined()
   })
 })

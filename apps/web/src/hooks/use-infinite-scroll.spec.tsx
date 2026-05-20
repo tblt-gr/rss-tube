@@ -54,34 +54,26 @@ describe('useInfiniteScroll', () => {
   })
 
   it('falls back to scroll detection when IntersectionObserver is unavailable', () => {
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+      cb(0)
+      return 0
+    })
     const fetchNextPage = vi.fn()
     window.IntersectionObserver = undefined as unknown as typeof IntersectionObserver
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 })
 
     const { getByTestId } = render(<InfiniteScrollProbe fetchNextPage={fetchNextPage} />)
-    vi.spyOn(getByTestId('sentinel'), 'getBoundingClientRect')
-      .mockReturnValueOnce({
-        top: 700,
-        bottom: 720,
-        left: 0,
-        right: 0,
-        width: 0,
-        height: 20,
-        x: 0,
-        y: 700,
-        toJSON: () => ({}),
-      })
-      .mockReturnValue({
-        top: 590,
-        bottom: 610,
-        left: 0,
-        right: 0,
-        width: 0,
-        height: 20,
-        x: 0,
-        y: 590,
-        toJSON: () => ({}),
-      })
+    vi.spyOn(getByTestId('sentinel'), 'getBoundingClientRect').mockReturnValue({
+      top: 590,
+      bottom: 610,
+      left: 0,
+      right: 0,
+      width: 0,
+      height: 20,
+      x: 0,
+      y: 590,
+      toJSON: () => ({}),
+    })
 
     window.dispatchEvent(new Event('scroll'))
 

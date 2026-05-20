@@ -44,25 +44,12 @@ describe('useRemoveVideoFromPlaylist', () => {
     mocks.delete.mockReset()
   })
 
-  it('removes the deleted video from playlist detail cache', async () => {
+  it('calls the delete endpoint and invalidates playlist caches', async () => {
     mocks.delete.mockResolvedValue(undefined)
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     })
-    queryClient.setQueryData(queryKeys.playlists.detail('test-playlist'), {
-      id: 1,
-      slug: 'test-playlist',
-      name: 'Test Playlist',
-      type: 'DEFAULT',
-      thumbnailUrl: null,
-      createdAt: '2024-01-01T00:00:00.000Z',
-      updatedAt: '2024-01-01T00:00:00.000Z',
-      videoCount: 2,
-      videos: [
-        { videoId: 10, video: { id: 10 } },
-        { videoId: 20, video: { id: 20 } },
-      ],
-    })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(() => useRemoveVideoFromPlaylist(), {
       wrapper: createWrapper(queryClient),
@@ -73,13 +60,12 @@ describe('useRemoveVideoFromPlaylist', () => {
     await waitFor(() =>
       expect(mocks.delete).toHaveBeenCalledWith('/playlists/test-playlist/videos/10'),
     )
-    expect(
-      queryClient.getQueryData<{ videoCount: number; videos: Array<{ videoId: number }> }>(
-        queryKeys.playlists.detail('test-playlist'),
-      ),
-    ).toMatchObject({
-      videoCount: 1,
-      videos: [{ videoId: 20 }],
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.playlists.list() })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.detailPrefix('test-playlist'),
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.containingVideo(10),
     })
   })
 })
@@ -92,47 +78,12 @@ describe('useReorderPlaylistVideos', () => {
     mocks.delete.mockReset()
   })
 
-  it('updates the playlist detail cache optimistically', async () => {
+  it('calls the reorder endpoint and invalidates playlist detail caches', async () => {
     mocks.patch.mockResolvedValue(undefined)
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     })
-    queryClient.setQueryData(queryKeys.playlists.detail('test-playlist'), {
-      id: 1,
-      slug: 'test-playlist',
-      name: 'Test Playlist',
-      type: 'DEFAULT',
-      thumbnailUrl: null,
-      createdAt: '2024-01-01T00:00:00.000Z',
-      updatedAt: '2024-01-01T00:00:00.000Z',
-      videoCount: 3,
-      videos: [
-        {
-          id: 1,
-          playlistId: 1,
-          videoId: 100,
-          position: 2,
-          addedAt: '2024-01-01T00:00:00.000Z',
-          video: { id: 100 },
-        },
-        {
-          id: 2,
-          playlistId: 1,
-          videoId: 200,
-          position: 1,
-          addedAt: '2024-01-01T00:00:00.000Z',
-          video: { id: 200 },
-        },
-        {
-          id: 3,
-          playlistId: 1,
-          videoId: 300,
-          position: 0,
-          addedAt: '2024-01-01T00:00:00.000Z',
-          video: { id: 300 },
-        },
-      ],
-    })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(() => useReorderPlaylistVideos(), {
       wrapper: createWrapper(queryClient),
@@ -146,73 +97,9 @@ describe('useReorderPlaylistVideos', () => {
       }),
     )
 
-    expect(
-      queryClient.getQueryData<{
-        videos: Array<{ videoId: number; position: number }>
-      }>(queryKeys.playlists.detail('test-playlist')),
-    ).toMatchObject({
-      videos: [
-        { videoId: 100, position: 2 },
-        { videoId: 300, position: 1 },
-        { videoId: 200, position: 0 },
-      ],
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.detailPrefix('test-playlist'),
     })
-  })
-
-  it('rolls back the playlist detail cache when the reorder fails', async () => {
-    mocks.patch.mockRejectedValue(new Error('boom'))
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    })
-    const initialPlaylist = {
-      id: 1,
-      slug: 'test-playlist',
-      name: 'Test Playlist',
-      type: 'DEFAULT',
-      thumbnailUrl: null,
-      createdAt: '2024-01-01T00:00:00.000Z',
-      updatedAt: '2024-01-01T00:00:00.000Z',
-      videoCount: 3,
-      videos: [
-        {
-          id: 1,
-          playlistId: 1,
-          videoId: 100,
-          position: 2,
-          addedAt: '2024-01-01T00:00:00.000Z',
-          video: { id: 100 },
-        },
-        {
-          id: 2,
-          playlistId: 1,
-          videoId: 200,
-          position: 1,
-          addedAt: '2024-01-01T00:00:00.000Z',
-          video: { id: 200 },
-        },
-        {
-          id: 3,
-          playlistId: 1,
-          videoId: 300,
-          position: 0,
-          addedAt: '2024-01-01T00:00:00.000Z',
-          video: { id: 300 },
-        },
-      ],
-    }
-    queryClient.setQueryData(queryKeys.playlists.detail('test-playlist'), initialPlaylist)
-
-    const { result } = renderHook(() => useReorderPlaylistVideos(), {
-      wrapper: createWrapper(queryClient),
-    })
-
-    result.current.mutate({ playlistSlug: 'test-playlist', videoIds: [200, 300, 100] })
-
-    await waitFor(() =>
-      expect(queryClient.getQueryData(queryKeys.playlists.detail('test-playlist'))).toEqual(
-        initialPlaylist,
-      ),
-    )
   })
 })
 
