@@ -17,9 +17,8 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import styles from './Feed.module.css'
-
-const DEFAULT_LIMIT = 30 as const
 
 interface FeedProps {
   sidebarOpen?: boolean
@@ -44,7 +43,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     createStandardVideoMenuItems,
     playlistSelectorDialog,
   } = useVideoActions()
-  const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
+  const limit = settings?.videosPerPage ?? DEFAULT_PAGE_LIMIT
 
   const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
   const activeCategory =

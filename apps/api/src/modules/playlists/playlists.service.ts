@@ -20,6 +20,7 @@ import type {
   UpdatePlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import {
+  DEFAULT_PAGE_LIMIT,
   LIKES_NAME,
   LIKES_SLUG,
   RESERVED_SLUGS,
@@ -170,7 +171,10 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  async findOne(slug: string, query?: PlaylistDetailQuery): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
+  async findOne(
+    slug: string,
+    query?: PlaylistDetailQuery,
+  ): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
     if (query?.page !== undefined) {
       return this.findOnePaginated(slug, query as PlaylistDetailQuery & { page: number })
     }
@@ -201,7 +205,10 @@ export class PlaylistsService implements OnModuleInit {
     return this.toDetailDto(playlist, likedVideoIds)
   }
 
-  private async findOnePaginated(slug: string, query: PlaylistDetailQuery & { page: number }): Promise<PlaylistDetailResponse> {
+  private async findOnePaginated(
+    slug: string,
+    query: PlaylistDetailQuery & { page: number },
+  ): Promise<PlaylistDetailResponse> {
     const playlist = await this.prisma.playlist.findUnique({
       where: { slug },
       include: { _count: { select: { items: true } } },
@@ -210,7 +217,7 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
 
-    const limit = query.limit ?? 30
+    const limit = query.limit ?? DEFAULT_PAGE_LIMIT
     const page = query.page
 
     const where: Prisma.PlaylistItemWhereInput = {

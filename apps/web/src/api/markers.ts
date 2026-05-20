@@ -3,6 +3,7 @@ import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import type { CreateMarkerDto, Marker, MarkerListResponse } from '@shared/schemas/marker.schema'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 
 type MarkerPaginatedParams = {
   q?: string
@@ -18,7 +19,7 @@ export function useMarkersWithVideos(params: MarkerPaginatedParams = {}) {
     queryKey: queryKeys.markers.paginated(params),
     queryFn: ({ pageParam }) =>
       api.get<MarkerListResponse>(
-        `/markers?${buildMarkerSearchParams({ page: pageParam, limit: 30, ...params })}`,
+        `/markers?${buildMarkerSearchParams({ page: pageParam, limit: DEFAULT_PAGE_LIMIT, ...params })}`,
       ),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>

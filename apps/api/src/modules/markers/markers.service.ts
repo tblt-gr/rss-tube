@@ -5,10 +5,9 @@ import type {
   Marker,
   MarkerListQuery,
   MarkerListResponse,
-  MarkerWithVideo,
 } from '@shared/schemas/marker.schema'
 import { ErrorCode } from '@shared/errors'
-import { LIKES_SLUG } from '@shared/constants'
+import { DEFAULT_PAGE_LIMIT, LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 
@@ -17,7 +16,7 @@ export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAllMarkersWithVideos(
-    query: MarkerListQuery = { page: 1, limit: 30 },
+    query: MarkerListQuery = { page: 1, limit: DEFAULT_PAGE_LIMIT },
   ): Promise<MarkerListResponse> {
     const where: Prisma.MarkerWhereInput | undefined = query.q
       ? { note: { contains: query.q, mode: 'insensitive' } }
@@ -70,7 +69,10 @@ export class MarkersService {
   }
 
   async findMarkers(videoId: number): Promise<Marker[]> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
+    const video = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      select: { id: true },
+    })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
@@ -82,7 +84,10 @@ export class MarkersService {
   }
 
   async createMarker(videoId: number, dto: CreateMarkerDto): Promise<Marker> {
-    const video = await this.prisma.video.findUnique({ where: { id: videoId }, select: { id: true } })
+    const video = await this.prisma.video.findUnique({
+      where: { id: videoId },
+      select: { id: true },
+    })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }

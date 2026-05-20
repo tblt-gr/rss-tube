@@ -22,9 +22,8 @@ import { ChannelFiltersDialog } from '@/features/settings/channels/dialogs/Chann
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import styles from './ChannelPage.module.css'
-
-const DEFAULT_LIMIT = 30 as const
 
 interface ChannelPageProps {
   sidebarOpen?: boolean
@@ -57,7 +56,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     useRefreshChannelMetadata()
   const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
-  const limit = settings?.videosPerPage ?? DEFAULT_LIMIT
+  const limit = settings?.videosPerPage ?? DEFAULT_PAGE_LIMIT
 
   const { data: channel } = useChannelByYoutubeId(youtubeChannelId)
   useSetSearchPlaceholder(
@@ -122,20 +121,20 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     [hideVideo, push, t],
   )
 
-  const handleContextMenu = useCallback((video: Video, anchor: HTMLElement) => {
-    menu.open(anchor, video)
-  }, [menu])
-
-  const menuItems = useMemo<ContextMenuEntry[]>(
-    () => {
-      const video = menu.data
-
-      if (!video) return []
-
-      return createStandardVideoMenuItems(video, { onHide: handleHide })
+  const handleContextMenu = useCallback(
+    (video: Video, anchor: HTMLElement) => {
+      menu.open(anchor, video)
     },
-    [menu.data, createStandardVideoMenuItems, handleHide],
+    [menu],
   )
+
+  const menuItems = useMemo<ContextMenuEntry[]>(() => {
+    const video = menu.data
+
+    if (!video) return []
+
+    return createStandardVideoMenuItems(video, { onHide: handleHide })
+  }, [menu.data, createStandardVideoMenuItems, handleHide])
 
   const activeMenuVideoId = menu.data?.id ?? null
 

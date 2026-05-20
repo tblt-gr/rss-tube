@@ -6,6 +6,7 @@ import type {
   DeleteChannelDto,
   UpdateChannelDto,
 } from '@shared/schemas/channel.schema'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
@@ -18,7 +19,7 @@ export function useChannels() {
   })
 }
 
-export function useChannelsPaginated(limit = 30) {
+export function useChannelsPaginated(limit = DEFAULT_PAGE_LIMIT) {
   const query = useInfiniteQuery({
     queryKey: queryKeys.channels.paginated(),
     queryFn: ({ pageParam }) =>

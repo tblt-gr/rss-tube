@@ -1,3 +1,5 @@
+export const DEFAULT_PAGE_LIMIT = 15
+
 export const WATCH_LATER_NAME = 'À regarder plus tard'
 export const WATCH_LATER_SLUG = 'wl'
 export const LIKES_SLUG = 'like'

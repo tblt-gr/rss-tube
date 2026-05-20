@@ -13,10 +13,10 @@ import type {
   ReorderPlaylistDto,
   UpdatePlaylistDto,
 } from '@shared/schemas/playlist.schema'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
-
 
 export function playlistDetailQueryOptions(slug: string, params?: PlaylistDetailQuery) {
   return {
@@ -79,7 +79,7 @@ function buildListSearchParams(params: PlaylistPaginatedParams & { page: number 
 }
 
 export function usePlaylistsPaginated(params: PlaylistPaginatedParams = {}) {
-  const limit = params.limit ?? 30
+  const limit = params.limit ?? DEFAULT_PAGE_LIMIT
   const query = useInfiniteQuery({
     queryKey: queryKeys.playlists.paginated(params),
     queryFn: ({ pageParam }) =>
@@ -117,7 +117,7 @@ function buildInfinitePlaylistParams(params: InfinitePlaylistParams & { page: nu
 }
 
 export function useInfinitePlaylist(slug: string | null, params: InfinitePlaylistParams) {
-  const limit = params.limit ?? 30
+  const limit = params.limit ?? DEFAULT_PAGE_LIMIT
   const query = useInfiniteQuery({
     queryKey: queryKeys.playlists.infinite(slug!, params),
     queryFn: ({ pageParam }) =>

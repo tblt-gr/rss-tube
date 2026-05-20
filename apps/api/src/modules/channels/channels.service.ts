@@ -13,6 +13,7 @@ import type {
   DeleteChannelDto,
   UpdateChannelDto,
 } from '@shared/schemas/channel.schema'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
 import { RssService } from '../feed/rss.service.js'
@@ -182,7 +183,9 @@ export class ChannelsService {
     return null
   }
 
-  async findAll(query: ChannelListQuery = { limit: 30 }): Promise<Channel[] | ChannelListResponse> {
+  async findAll(
+    query: ChannelListQuery = { limit: DEFAULT_PAGE_LIMIT },
+  ): Promise<Channel[] | ChannelListResponse> {
     if (query.page !== undefined) {
       const [channels, total] = await Promise.all([
         this.prisma.channel.findMany({
