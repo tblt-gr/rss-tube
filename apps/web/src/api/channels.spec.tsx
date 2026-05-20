@@ -55,7 +55,7 @@ describe('channel query invalidation', () => {
       wrapper: createWrapper(queryClient),
     })
 
-    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/channels?page=1&limit=30'))
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/channels?page=1&limit=15'))
 
     const paginatedQuery = queryClient.getQueryCache().find({
       queryKey: queryKeys.channels.paginated(),

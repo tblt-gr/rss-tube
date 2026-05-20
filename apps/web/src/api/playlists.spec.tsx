@@ -145,7 +145,7 @@ describe('playlist query cache policy', () => {
       wrapper: createWrapper(queryClient),
     })
 
-    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/playlists?page=1&limit=30'))
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledWith('/playlists?page=1&limit=15'))
 
     expect(result.current.playlists).toEqual([])
   })
@@ -170,7 +170,7 @@ describe('playlist query cache policy', () => {
 
     await waitFor(() =>
       expect(mocks.get).toHaveBeenCalledWith(
-        '/playlists?page=1&limit=30&q=later+match&sort=az&systemTypes=LIKES',
+        '/playlists?page=1&limit=15&q=later+match&sort=az&systemTypes=LIKES',
       ),
     )
   })
@@ -191,7 +191,7 @@ describe('playlist query cache policy', () => {
     })
 
     await waitFor(() =>
-      expect(mocks.get).toHaveBeenCalledWith('/playlists?page=1&limit=30&q=custom'),
+      expect(mocks.get).toHaveBeenCalledWith('/playlists?page=1&limit=15&q=custom'),
     )
   })
 

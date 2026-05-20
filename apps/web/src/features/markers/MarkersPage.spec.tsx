@@ -167,7 +167,7 @@ describe('MarkersPage', () => {
     mockMarkersData = []
     renderWithProviders()
 
-    expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(6)
+    expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(15)
   })
 
   it('renders list of markers with video data', () => {

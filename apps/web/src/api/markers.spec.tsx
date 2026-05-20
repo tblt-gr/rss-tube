@@ -41,7 +41,7 @@ describe('marker queries', () => {
     })
 
     await waitFor(() =>
-      expect(mocks.get).toHaveBeenCalledWith('/markers?page=1&limit=30&q=intro+scene'),
+      expect(mocks.get).toHaveBeenCalledWith('/markers?page=1&limit=15&q=intro+scene'),
     )
   })
 })
