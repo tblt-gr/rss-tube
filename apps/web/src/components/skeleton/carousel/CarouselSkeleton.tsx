@@ -5,7 +5,7 @@ interface CarouselSkeletonProps {
   count?: number
 }
 
-export function CarouselSkeleton({ count = 4 }: CarouselSkeletonProps) {
+export function CarouselSkeleton({ count = 5 }: CarouselSkeletonProps) {
   return (
     <div aria-hidden="true" className={styles.track}>
       {Array.from({ length: count }, (_, i) => (
