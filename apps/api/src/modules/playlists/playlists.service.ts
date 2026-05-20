@@ -103,9 +103,17 @@ export class PlaylistsService implements OnModuleInit {
       return playlists.map((p) => this.toListDto(p))
     }
 
-    const where: Prisma.PlaylistWhereInput | undefined = query.q
-      ? { name: { contains: query.q, mode: 'insensitive' } }
-      : undefined
+    const searchClauses: Prisma.PlaylistWhereInput[] = []
+    if (query.q) searchClauses.push({ name: { contains: query.q, mode: 'insensitive' } })
+    if (query.systemTypes && query.systemTypes.length > 0) {
+      searchClauses.push({ type: { in: query.systemTypes } })
+    }
+    const where: Prisma.PlaylistWhereInput | undefined =
+      searchClauses.length === 0
+        ? undefined
+        : searchClauses.length === 1
+          ? searchClauses[0]
+          : { OR: searchClauses }
     const orderBy =
       query.sort === 'az'
         ? { name: 'asc' as const }

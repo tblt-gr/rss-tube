@@ -260,6 +260,40 @@ describe('PlaylistsService', () => {
         }),
       )
     })
+
+    it('should include matching system playlist types in paginated search', async () => {
+      prisma.playlist.count.mockResolvedValue(1)
+      prisma.playlist.findMany.mockResolvedValue([
+        {
+          id: 2,
+          name: 'Liked Videos',
+          slug: 'like',
+          type: PlaylistType.LIKES,
+          thumbnailUrl: null,
+          createdAt: new Date('2024-02-01'),
+          updatedAt: new Date('2024-02-01'),
+          _count: { items: 0 },
+          items: [],
+        },
+      ])
+
+      await service.findAll({
+        page: 1,
+        limit: 30,
+        q: 'j’aime',
+        sort: 'default',
+        systemTypes: ['LIKES'],
+      })
+
+      const where = {
+        OR: [
+          { name: { contains: 'j’aime', mode: 'insensitive' } },
+          { type: { in: ['LIKES'] } },
+        ],
+      }
+      expect(prisma.playlist.count).toHaveBeenCalledWith({ where })
+      expect(prisma.playlist.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }))
+    })
   })
 
   describe('findOne', () => {

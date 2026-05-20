@@ -36,6 +36,12 @@ export const PlaylistListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(30),
   q: z.string().trim().min(1).max(200).optional(),
   sort: z.enum(['default', 'az', 'recentlyAdded']).optional(),
+  systemTypes: z
+    .preprocess(
+      (value) => (typeof value === 'string' ? value.split(',').filter(Boolean) : value),
+      z.array(PlaylistTypeSchema).optional(),
+    )
+    .optional(),
 })
 
 export const PlaylistListResponseSchema = z.object({

@@ -86,11 +86,16 @@ type PlaylistPaginatedParams = {
   limit?: number
   q?: string
   sort?: 'default' | 'az' | 'recentlyAdded'
+  systemTypes?: Array<'WATCH_LATER' | 'LIKES'>
 }
 
 function buildListSearchParams(params: PlaylistPaginatedParams & { page: number }) {
   const entries = Object.entries(params).filter(
-    ([_, value]) => value !== undefined && value !== '' && value !== 'default',
+    ([_, value]) =>
+      value !== undefined &&
+      value !== '' &&
+      value !== 'default' &&
+      (!Array.isArray(value) || value.length > 0),
   )
   return new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString()
 }

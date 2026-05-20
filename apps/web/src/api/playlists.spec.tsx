@@ -274,14 +274,37 @@ describe('playlist query cache policy', () => {
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     })
 
-    renderHook(() => usePlaylistsPaginated({ q: 'later match', sort: 'az' }), {
+    renderHook(
+      () => usePlaylistsPaginated({ q: 'later match', sort: 'az', systemTypes: ['LIKES'] }),
+      {
+        wrapper: createWrapper(queryClient),
+      },
+    )
+
+    await waitFor(() =>
+      expect(mocks.get).toHaveBeenCalledWith(
+        '/playlists?page=1&limit=30&q=later+match&sort=az&systemTypes=LIKES',
+      ),
+    )
+  })
+
+  it('omits system playlist types when there are no localized matches', async () => {
+    mocks.get.mockResolvedValue({
+      playlists: [],
+      page: 1,
+      totalPages: 1,
+      total: 0,
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    renderHook(() => usePlaylistsPaginated({ q: 'custom' }), {
       wrapper: createWrapper(queryClient),
     })
 
     await waitFor(() =>
-      expect(mocks.get).toHaveBeenCalledWith(
-        '/playlists?page=1&limit=30&q=later+match&sort=az',
-      ),
+      expect(mocks.get).toHaveBeenCalledWith('/playlists?page=1&limit=30&q=custom'),
     )
   })
 
