@@ -234,7 +234,9 @@ export class PlaylistsService implements OnModuleInit {
             ? { video: { publishedAt: 'desc' } }
             : query.sort === 'publishedOldest'
               ? { video: { publishedAt: 'asc' } }
-              : { position: 'desc' }
+              : query.sort === 'position'
+                ? { position: 'asc' }
+                : { position: 'desc' }
 
     const [items, total] = await Promise.all([
       this.prisma.playlistItem.findMany({
