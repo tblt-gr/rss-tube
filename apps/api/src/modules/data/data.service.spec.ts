@@ -33,6 +33,7 @@ function createMockPrisma() {
       findMany: vi.fn(),
       findFirst: vi.fn(),
       create: vi.fn(),
+      update: vi.fn(),
       deleteMany: vi.fn(),
     },
     video: {
@@ -303,6 +304,7 @@ describe('DataService', () => {
           name: 'My List',
           slug: 'my-list',
           type: PlaylistType.DEFAULT,
+          thumbnailVideo: { youtubeId: 'abc123' },
           items: [{ video: { youtubeId: 'abc123' }, position: 0 }],
         },
         {
@@ -310,6 +312,7 @@ describe('DataService', () => {
           name: 'Watch Later',
           slug: 'watch-later',
           type: PlaylistType.WATCH_LATER,
+          thumbnailVideo: null,
           items: [],
         },
         {
@@ -317,6 +320,7 @@ describe('DataService', () => {
           name: 'Likes',
           slug: 'likes',
           type: PlaylistType.LIKES,
+          thumbnailVideo: { youtubeId: 'def456' },
           items: [{ video: { youtubeId: 'def456' }, position: 0 }],
         },
       ])
@@ -329,9 +333,12 @@ describe('DataService', () => {
       )
       expect(result.playlists).toHaveLength(3)
       expect(result.playlists[0].type).toBe(PlaylistType.DEFAULT)
+      expect(result.playlists[0].thumbnailVideoYoutubeId).toBe('abc123')
+      expect(result.playlists[0]).not.toHaveProperty('thumbnailUrl')
       expect(result.playlists[0].items).toHaveLength(1)
       expect(result.playlists[0].items![0].videoYoutubeId).toBe('abc123')
       expect(result.playlists[2].type).toBe(PlaylistType.LIKES)
+      expect(result.playlists[2].thumbnailVideoYoutubeId).toBe('def456')
       expect(result.playlists[2].items![0].videoYoutubeId).toBe('def456')
     })
 
@@ -353,6 +360,7 @@ describe('DataService', () => {
 
       expect(result.videos).toHaveLength(1)
       expect(result.videos![0].youtubeId).toBe('vid1')
+      expect(result.videos![0]).not.toHaveProperty('thumbnailUrl')
       expect(result.videos![0].publishedAt).toBe('2024-01-01T00:00:00.000Z')
       expect(result.markers).toHaveLength(1)
       expect(result.markers![0].videoYoutubeId).toBe('vid1')
@@ -738,6 +746,57 @@ describe('DataService', () => {
           channelName: 'Test Channel',
           publishedAt: new Date('2024-01-01T00:00:00.000Z'),
         }),
+      })
+      expect(prisma.video.create.mock.calls[0][0].data).not.toHaveProperty('thumbnailUrl')
+    })
+
+    it('imports legacy playlist thumbnailUrl as a custom thumbnail video id', async () => {
+      const dump = makeDump({
+        videos: [
+          {
+            youtubeId: 'abc12345678',
+            channelYoutubeId: null,
+            channelName: 'Test',
+            channelAvatarUrl: null,
+            channelYoutubeUrl: null,
+            title: 'Video',
+            description: null,
+            thumbnailUrl: null,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+            duration: null,
+            viewCount: null,
+            isHidden: false,
+            isShort: false,
+            isLive: false,
+            watchedAt: null,
+            savedPosition: null,
+          },
+        ],
+        playlists: [
+          {
+            name: 'My List',
+            slug: 'my-list',
+            type: 'DEFAULT',
+            thumbnailUrl: 'https://i3.ytimg.com/vi/abc12345678/mqdefault.jpg',
+            items: [{ videoYoutubeId: 'abc12345678', position: 0 }],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.playlist.create.mockResolvedValue({ id: 40, slug: 'my-list' })
+      prisma.video.create.mockResolvedValue({ id: 10, youtubeId: 'abc12345678' })
+      prisma.settings.upsert.mockResolvedValue({})
+
+      await service.importAll(dump)
+
+      expect(prisma.playlist.update).toHaveBeenCalledWith({
+        where: { id: 40 },
+        data: { thumbnailVideoId: 10 },
       })
     })
 

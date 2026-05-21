@@ -27,9 +27,17 @@ function makeVideo(overrides: Partial<VideoWithChannel> = {}): VideoWithChannel 
 
 describe('videoToDto', () => {
   it('maps blank channel youtube ids to null', () => {
-    const dto = videoToDto(makeVideo({ channel: { name: 'Test Channel', youtubeId: '', avatarUrl: null } }))
+    const dto = videoToDto(
+      makeVideo({ channel: { name: 'Test Channel', youtubeId: '', avatarUrl: null } }),
+    )
 
     expect(dto.channelYoutubeId).toBeNull()
     expect(dto.channelYoutubeUrl).toBeNull()
+  })
+
+  it('derives thumbnailUrl from youtubeId', () => {
+    const dto = videoToDto(makeVideo({ youtubeId: 'derived1234', thumbnailUrl: null }))
+
+    expect(dto.thumbnailUrl).toBe('https://i3.ytimg.com/vi/derived1234/mqdefault.jpg')
   })
 })

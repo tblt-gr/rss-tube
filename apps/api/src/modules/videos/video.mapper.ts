@@ -1,4 +1,5 @@
 import type { Video } from '@shared/schemas/video.schema'
+import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 
 export type VideoWithChannel = {
   id: number
@@ -9,7 +10,7 @@ export type VideoWithChannel = {
   channelAvatarUrl: string | null
   title: string
   description: string | null
-  thumbnailUrl: string | null
+  thumbnailUrl?: string | null
   publishedAt: Date
   duration: number | null
   viewCount: number | null
@@ -30,11 +31,13 @@ export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
     channelId: video.channelId,
     channelName: video.channel?.name ?? video.channelName,
     channelYoutubeId,
-    channelYoutubeUrl: channelYoutubeId ? `https://www.youtube.com/channel/${channelYoutubeId}` : null,
+    channelYoutubeUrl: channelYoutubeId
+      ? `https://www.youtube.com/channel/${channelYoutubeId}`
+      : null,
     channelAvatarUrl: video.channel?.avatarUrl ?? video.channelAvatarUrl,
     title: video.title,
     description: video.description,
-    thumbnailUrl: video.thumbnailUrl,
+    thumbnailUrl: buildYoutubeThumbnailUrl(video.youtubeId),
     publishedAt: video.publishedAt.toISOString(),
     duration: video.duration,
     viewCount: video.viewCount,

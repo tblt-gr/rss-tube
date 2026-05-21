@@ -57,7 +57,8 @@ function makePlaylist(overrides: Partial<Record<string, unknown>> = {}) {
     name: 'My Playlist',
     slug: 'my-playlist',
     type: PlaylistType.DEFAULT,
-    thumbnailUrl: null,
+    thumbnailVideoId: null,
+    thumbnailVideo: null,
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-01'),
     items: [],
@@ -174,7 +175,8 @@ describe('PlaylistsService', () => {
           name: 'Playlist A',
           slug: 'playlist-a',
           type: PlaylistType.DEFAULT,
-          thumbnailUrl: 'https://example.com/thumb.jpg',
+          thumbnailVideoId: 11,
+          thumbnailVideo: { youtubeId: 'custom11111' },
           createdAt: new Date('2024-01-01'),
           updatedAt: new Date('2024-01-01'),
           _count: { items: 3 },
@@ -185,11 +187,12 @@ describe('PlaylistsService', () => {
           name: 'Playlist B',
           slug: 'playlist-b',
           type: PlaylistType.DEFAULT,
-          thumbnailUrl: null,
+          thumbnailVideoId: null,
+          thumbnailVideo: null,
           createdAt: new Date('2024-02-01'),
           updatedAt: new Date('2024-02-01'),
           _count: { items: 1 },
-          items: [{ video: { thumbnailUrl: 'https://example.com/fallback.jpg' } }],
+          items: [{ video: { youtubeId: 'fallback111' } }],
         },
       ])
 
@@ -198,10 +201,10 @@ describe('PlaylistsService', () => {
       expect(result).toHaveLength(2)
       expect(result[0].videoCount).toBe(3)
       expect(result[0].slug).toBe('playlist-a')
-      expect(result[0].thumbnailUrl).toBe('https://example.com/thumb.jpg')
+      expect(result[0].thumbnailUrl).toBe('https://i3.ytimg.com/vi/custom11111/mqdefault.jpg')
       expect(result[1].videoCount).toBe(1)
       expect(result[1].slug).toBe('playlist-b')
-      expect(result[1].thumbnailUrl).toBe('https://example.com/fallback.jpg')
+      expect(result[1].thumbnailUrl).toBe('https://i3.ytimg.com/vi/fallback111/mqdefault.jpg')
     })
 
     it('should return a paginated playlist list', async () => {
@@ -287,10 +290,7 @@ describe('PlaylistsService', () => {
       })
 
       const where = {
-        OR: [
-          { name: { contains: 'j’aime', mode: 'insensitive' } },
-          { type: { in: ['LIKES'] } },
-        ],
+        OR: [{ name: { contains: 'j’aime', mode: 'insensitive' } }, { type: { in: ['LIKES'] } }],
       }
       expect(prisma.playlist.count).toHaveBeenCalledWith({ where })
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }))
@@ -497,7 +497,9 @@ describe('PlaylistsService', () => {
 
       const result = await service.findOne('like', { page: 1 })
 
-      expect((result as { videos: { video: { isLiked: boolean } }[] }).videos[0].video.isLiked).toBe(true)
+      expect(
+        (result as { videos: { video: { isLiked: boolean } }[] }).videos[0].video.isLiked,
+      ).toBe(true)
     })
 
     it('throws NotFoundException when playlist does not exist', async () => {
@@ -652,16 +654,13 @@ describe('PlaylistsService', () => {
 
   describe('removeVideo', () => {
     it('should remove a video from a playlist by slug', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailVideoId: null }))
       prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
-      prisma.playlistItem.findFirst.mockResolvedValue({
-        id: 2,
-        videoId: 99,
-        video: makeVideo({ id: 99 }),
-      })
       prisma.playlistItem.delete.mockResolvedValue({})
 
       await expect(service.removeVideo('my-playlist', 10)).resolves.toBeUndefined()
+      expect(prisma.playlistItem.findFirst).not.toHaveBeenCalled()
+      expect(prisma.playlist.update).not.toHaveBeenCalled()
       expect(prisma.playlistItem.delete).toHaveBeenCalledWith({ where: { id: 1 } })
     })
 
@@ -672,70 +671,14 @@ describe('PlaylistsService', () => {
       await expect(service.removeVideo('my-playlist', 10)).rejects.toThrow(NotFoundException)
     })
 
-    it('should not update thumbnail if playlist has explicit thumbnailUrl', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(
-        makePlaylist({ thumbnailUrl: 'https://example.com/cover.jpg' }),
-      )
+    it('should not update thumbnail when removing videos because fallback is derived dynamically', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailVideoId: null }))
       prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
       prisma.playlistItem.delete.mockResolvedValue({})
 
       await service.removeVideo('my-playlist', 10)
 
       expect(prisma.playlistItem.findFirst).not.toHaveBeenCalled()
-      expect(prisma.playlist.update).not.toHaveBeenCalled()
-    })
-
-    it('should update thumbnail to second video when removing first video (thumbnailUrl null)', async () => {
-      const secondVideo = makeVideo({
-        id: 20,
-        thumbnailUrl: 'https://i3.ytimg.com/vi/secondvid/mqdefault.jpg',
-      })
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
-      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
-      prisma.playlistItem.findFirst
-        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() })
-        .mockResolvedValueOnce({ id: 2, videoId: 20, video: secondVideo })
-      prisma.playlist.update.mockResolvedValue(makePlaylist())
-      prisma.playlistItem.delete.mockResolvedValue({})
-
-      await service.removeVideo('my-playlist', 10)
-
-      expect(prisma.playlist.update).toHaveBeenCalledWith({
-        where: { id: 1 },
-        data: { thumbnailUrl: 'https://i3.ytimg.com/vi/secondvid/mqdefault.jpg' },
-      })
-      expect(prisma.playlistItem.delete).toHaveBeenCalledWith({ where: { id: 1 } })
-    })
-
-    it('should set thumbnail to null when removing the only video (thumbnailUrl null)', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
-      prisma.playlistItem.findUnique.mockResolvedValue({ id: 1, videoId: 10 })
-      prisma.playlistItem.findFirst
-        .mockResolvedValueOnce({ id: 1, videoId: 10, video: makeVideo() })
-        .mockResolvedValueOnce(null)
-      prisma.playlist.update.mockResolvedValue(makePlaylist())
-      prisma.playlistItem.delete.mockResolvedValue({})
-
-      await service.removeVideo('my-playlist', 10)
-
-      expect(prisma.playlist.update).toHaveBeenCalledWith({
-        where: { id: 1 },
-        data: { thumbnailUrl: null },
-      })
-    })
-
-    it('should not update thumbnail if removing a non-first video (thumbnailUrl null)', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
-      prisma.playlistItem.findUnique.mockResolvedValue({ id: 2, videoId: 10 })
-      prisma.playlistItem.findFirst.mockResolvedValue({
-        id: 1,
-        videoId: 99,
-        video: makeVideo({ id: 99 }),
-      })
-      prisma.playlistItem.delete.mockResolvedValue({})
-
-      await service.removeVideo('my-playlist', 10)
-
       expect(prisma.playlist.update).not.toHaveBeenCalled()
     })
   })
@@ -763,7 +706,7 @@ describe('PlaylistsService', () => {
       expect(prisma.playlist.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { name: 'New Name', slug: 'new-name' },
-        include: { _count: { select: { items: true } } },
+        include: expect.objectContaining({ _count: { select: { items: true } } }),
       })
     })
 
@@ -907,8 +850,8 @@ describe('PlaylistsService', () => {
   })
 
   describe('setThumbnail', () => {
-    it('updates playlist thumbnailUrl from video', async () => {
-      const video = makeVideo({ thumbnailUrl: 'https://i3.ytimg.com/vi/abc12345678/mqdefault.jpg' })
+    it('stores the custom thumbnail video id', async () => {
+      const video = makeVideo()
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.playlistItem.findUnique.mockResolvedValue({
         id: 5,
@@ -924,7 +867,7 @@ describe('PlaylistsService', () => {
 
       expect(prisma.playlist.update).toHaveBeenCalledWith({
         where: { id: 1 },
-        data: { thumbnailUrl: 'https://i3.ytimg.com/vi/abc12345678/mqdefault.jpg' },
+        data: { thumbnailVideoId: 10 },
       })
     })
 
@@ -943,17 +886,15 @@ describe('PlaylistsService', () => {
   })
 
   describe('resetThumbnail', () => {
-    it('resets thumbnailUrl to null', async () => {
-      prisma.playlist.findUnique.mockResolvedValue(
-        makePlaylist({ thumbnailUrl: 'https://example.com/cover.jpg' }),
-      )
-      prisma.playlist.update.mockResolvedValue(makePlaylist({ thumbnailUrl: null }))
+    it('resets thumbnailVideoId to null', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ thumbnailVideoId: 10 }))
+      prisma.playlist.update.mockResolvedValue(makePlaylist({ thumbnailVideoId: null }))
 
       await service.resetThumbnail('my-playlist')
 
       expect(prisma.playlist.update).toHaveBeenCalledWith({
         where: { id: 1 },
-        data: { thumbnailUrl: null },
+        data: { thumbnailVideoId: null },
       })
     })
 

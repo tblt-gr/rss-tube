@@ -14,18 +14,17 @@ export const ChannelFilterDumpSchema = z.object({
   expressions: z.array(z.string().min(1).max(200)),
 })
 
-export const ChannelDumpSchema = z
-  .object({
-    name: z.string().min(1).max(255),
-    youtubeId: z.string().trim().min(1).max(50),
-    avatarUrl: z.string().url().nullable(),
-    categoryName: z.string().nullable(),
-    muted: z.boolean(),
-    filterShorts: z.boolean().optional().default(false),
-    filterLive: z.boolean().optional().default(false),
-    lastFetchedAt: z.string().datetime().nullable(),
-    filters: z.array(ChannelFilterDumpSchema).optional().default([]),
-  })
+export const ChannelDumpSchema = z.object({
+  name: z.string().min(1).max(255),
+  youtubeId: z.string().trim().min(1).max(50),
+  avatarUrl: z.string().url().nullable(),
+  categoryName: z.string().nullable(),
+  muted: z.boolean(),
+  filterShorts: z.boolean().optional().default(false),
+  filterLive: z.boolean().optional().default(false),
+  lastFetchedAt: z.string().datetime().nullable(),
+  filters: z.array(ChannelFilterDumpSchema).optional().default([]),
+})
 
 export const GlobalFilterDumpSchema = z.object({
   field: FilterFieldSchema,
@@ -42,6 +41,7 @@ export const PlaylistDumpSchema = z.object({
   slug: z.string().min(1).max(255),
   type: z.enum(['DEFAULT', 'WATCH_LATER', 'LIKES']).optional(),
   thumbnailUrl: z.string().url().nullable().optional(),
+  thumbnailVideoYoutubeId: z.string().nullable().optional(),
   items: z.array(PlaylistItemDumpSchema).optional(),
 })
 
@@ -53,7 +53,7 @@ export const VideoDumpSchema = z.object({
   channelYoutubeUrl: z.string().url().nullable().optional(),
   title: z.string(),
   description: z.string().nullable(),
-  thumbnailUrl: z.string().url().nullable(),
+  thumbnailUrl: z.string().url().nullable().optional(),
   publishedAt: z.string().datetime(),
   duration: z.number().int().nullable(),
   viewCount: z.number().int().nullable(),

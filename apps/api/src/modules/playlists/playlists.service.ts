@@ -29,6 +29,7 @@ import {
 } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { generateSlug } from '@shared/slug'
+import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
@@ -95,10 +96,11 @@ export class PlaylistsService implements OnModuleInit {
         orderBy: { createdAt: 'asc' },
         include: {
           _count: { select: { items: true } },
+          thumbnailVideo: { select: { youtubeId: true } },
           items: {
-            orderBy: { position: 'desc' },
+            orderBy: { position: 'asc' },
             take: 1,
-            select: { video: { select: { thumbnailUrl: true } } },
+            select: { video: { select: { youtubeId: true } } },
           },
         },
       })
@@ -131,10 +133,11 @@ export class PlaylistsService implements OnModuleInit {
         orderBy,
         include: {
           _count: { select: { items: true } },
+          thumbnailVideo: { select: { youtubeId: true } },
           items: {
-            orderBy: { position: 'desc' },
+            orderBy: { position: 'asc' },
             take: 1,
-            select: { video: { select: { thumbnailUrl: true } } },
+            select: { video: { select: { youtubeId: true } } },
           },
         },
       }),
@@ -153,18 +156,21 @@ export class PlaylistsService implements OnModuleInit {
     name: string
     slug: string
     type: PlaylistType
-    thumbnailUrl: string | null
+    thumbnailVideoId: number | null
+    thumbnailVideo: { youtubeId: string } | null
     createdAt: Date
     updatedAt: Date
     _count: { items: number }
-    items: { video: { thumbnailUrl: string | null } }[]
+    items: { video: { youtubeId: string } }[]
   }): Playlist {
+    const thumbnailYoutubeId =
+      playlist.thumbnailVideo?.youtubeId ?? playlist.items[0]?.video.youtubeId ?? null
     return {
       id: playlist.id,
       name: playlist.name,
       slug: playlist.slug,
       type: playlist.type,
-      thumbnailUrl: playlist.thumbnailUrl ?? playlist.items[0]?.video.thumbnailUrl ?? null,
+      thumbnailUrl: thumbnailYoutubeId ? buildYoutubeThumbnailUrl(thumbnailYoutubeId) : null,
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist._count.items,
@@ -190,6 +196,7 @@ export class PlaylistsService implements OnModuleInit {
     const playlist = await this.prisma.playlist.findUnique({
       where: { slug },
       include: {
+        thumbnailVideo: { select: { youtubeId: true } },
         items: {
           orderBy: { position: 'asc' },
           include: {
@@ -216,7 +223,15 @@ export class PlaylistsService implements OnModuleInit {
   ): Promise<PlaylistDetailResponse> {
     const playlist = await this.prisma.playlist.findUnique({
       where: { slug },
-      include: { _count: { select: { items: true } } },
+      include: {
+        _count: { select: { items: true } },
+        thumbnailVideo: { select: { youtubeId: true } },
+        items: {
+          orderBy: { position: 'asc' },
+          take: 1,
+          select: { video: { select: { youtubeId: true } } },
+        },
+      },
     })
     if (!playlist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
@@ -274,7 +289,7 @@ export class PlaylistsService implements OnModuleInit {
       slug: playlist.slug,
       name: playlist.name,
       type: playlist.type,
-      thumbnailUrl: playlist.thumbnailUrl,
+      thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
       videoCount: playlist._count.items,
       videos: items.map((item) => ({
         id: item.id,
@@ -339,14 +354,22 @@ export class PlaylistsService implements OnModuleInit {
     const updated = await this.prisma.playlist.update({
       where: { id: playlist.id },
       data: { name: dto.name, slug: newSlug },
-      include: { _count: { select: { items: true } } },
+      include: {
+        _count: { select: { items: true } },
+        thumbnailVideo: { select: { youtubeId: true } },
+        items: {
+          orderBy: { position: 'asc' },
+          take: 1,
+          select: { video: { select: { youtubeId: true } } },
+        },
+      },
     })
     return {
       id: updated.id,
       name: updated.name,
       slug: updated.slug,
       type: updated.type,
-      thumbnailUrl: updated.thumbnailUrl ?? null,
+      thumbnailUrl: this.resolvePlaylistThumbnailUrl(updated),
       createdAt: updated.createdAt.toISOString(),
       updatedAt: updated.updatedAt.toISOString(),
       videoCount: updated._count.items,
@@ -435,25 +458,6 @@ export class PlaylistsService implements OnModuleInit {
     })
     if (!item) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
-    }
-
-    if (!playlist.thumbnailUrl) {
-      const firstItem = await this.prisma.playlistItem.findFirst({
-        where: { playlistId },
-        orderBy: { position: 'asc' },
-        include: { video: { select: { thumbnailUrl: true } } },
-      })
-      if (firstItem?.videoId === videoId) {
-        const secondItem = await this.prisma.playlistItem.findFirst({
-          where: { playlistId, id: { not: firstItem.id } },
-          orderBy: { position: 'asc' },
-          include: { video: { select: { thumbnailUrl: true } } },
-        })
-        await this.prisma.playlist.update({
-          where: { id: playlistId },
-          data: { thumbnailUrl: secondItem?.video.thumbnailUrl ?? null },
-        })
-      }
     }
 
     await this.prisma.playlistItem.delete({
@@ -552,14 +556,17 @@ export class PlaylistsService implements OnModuleInit {
 
     await this.prisma.playlist.update({
       where: { id: playlistId },
-      data: { thumbnailUrl: item.video.thumbnailUrl },
+      data: { thumbnailVideoId: item.videoId },
     })
   }
 
   async resetThumbnail(slug: string): Promise<void> {
     const playlist = await this.prisma.playlist.findUnique({ where: { slug } })
     if (!playlist) throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
-    await this.prisma.playlist.update({ where: { id: playlist.id }, data: { thumbnailUrl: null } })
+    await this.prisma.playlist.update({
+      where: { id: playlist.id },
+      data: { thumbnailVideoId: null },
+    })
   }
 
   async findPlaylistsContainingVideo(videoId: number): Promise<string[]> {
@@ -604,7 +611,6 @@ export class PlaylistsService implements OnModuleInit {
           channelAvatarUrl: metadata.channelAvatarUrl,
           title: metadata.title,
           description: metadata.description,
-          thumbnailUrl: metadata.thumbnailUrl,
           publishedAt: metadata.publishedAt,
           isHidden: true,
         },
@@ -691,17 +697,17 @@ export class PlaylistsService implements OnModuleInit {
     name: string
     slug: string
     type: PlaylistType
-    thumbnailUrl?: string | null
+    thumbnailVideo?: { youtubeId: string } | null
     createdAt: Date
     updatedAt: Date
-    items: { id: number }[]
+    items: { id: number; video?: { youtubeId: string } }[]
   }): Playlist {
     return {
       id: playlist.id,
       name: playlist.name,
       slug: playlist.slug,
       type: playlist.type,
-      thumbnailUrl: playlist.thumbnailUrl ?? null,
+      thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist.items.length,
@@ -714,7 +720,7 @@ export class PlaylistsService implements OnModuleInit {
       name: string
       slug: string
       type: PlaylistType
-      thumbnailUrl?: string | null
+      thumbnailVideo?: { youtubeId: string } | null
       createdAt: Date
       updatedAt: Date
       items: {
@@ -732,7 +738,7 @@ export class PlaylistsService implements OnModuleInit {
           channelAvatarUrl: string | null
           title: string
           description: string | null
-          thumbnailUrl: string | null
+          thumbnailUrl?: string | null
           publishedAt: Date
           duration: number | null
           viewCount: number | null
@@ -753,7 +759,7 @@ export class PlaylistsService implements OnModuleInit {
       name: playlist.name,
       slug: playlist.slug,
       type: playlist.type,
-      thumbnailUrl: playlist.thumbnailUrl ?? null,
+      thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
       createdAt: playlist.createdAt.toISOString(),
       updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist.items.length,
@@ -766,5 +772,14 @@ export class PlaylistsService implements OnModuleInit {
         video: videoToDto(item.video, likedVideoIds.has(item.videoId)),
       })),
     }
+  }
+
+  private resolvePlaylistThumbnailUrl(playlist: {
+    thumbnailVideo?: { youtubeId: string } | null
+    items?: { video?: { youtubeId: string } }[]
+  }): string | null {
+    const youtubeId =
+      playlist.thumbnailVideo?.youtubeId ?? playlist.items?.[0]?.video?.youtubeId ?? null
+    return youtubeId ? buildYoutubeThumbnailUrl(youtubeId) : null
   }
 }
