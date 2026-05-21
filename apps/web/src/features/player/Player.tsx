@@ -93,6 +93,7 @@ export function Player() {
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
   const { mutate: likeVideo, isPending: isLikePending } = useLikeVideo()
   const { mutate: unlikeVideo, isPending: isUnlikePending } = useUnlikeVideo()
+  const { data: settings } = useSettings()
 
   const restoredForVideoRef = useRef<number | null>(null)
 
@@ -140,6 +141,35 @@ export function Player() {
     }, 5000)
     return () => clearInterval(interval)
   }, [isPlaying, currentVideo?.id, savePosition, updateVideoPosition])
+
+  const handlePlaybackEnd = useCallback(() => {
+    const video = usePlayerStore.getState().currentVideo
+    if (video) {
+      const rawDuration = usePlayerStore.getState().getDuration()
+      const rawPosition = usePlayerStore.getState().getCurrentTime()
+      const resolvedDuration = rawDuration > 0 ? Math.floor(rawDuration) : (video.duration ?? 0)
+      const fallbackPosition = rawPosition > 0 ? Math.floor(rawPosition) : resolvedDuration
+      const duration =
+        resolvedDuration > 0
+          ? resolvedDuration
+          : fallbackPosition > 0
+            ? fallbackPosition
+            : undefined
+      const position = duration ?? Math.max(0, Math.floor(rawPosition))
+
+      if (position > 0) {
+        savePosition(position)
+        updateVideoPosition({
+          videoId: video.id,
+          position,
+          ...(duration != null ? { duration } : {}),
+          hideFromFeedOnWatched: settings?.hideWatchedGlobal === true,
+        })
+      }
+    }
+
+    playNext()
+  }, [playNext, savePosition, settings?.hideWatchedGlobal, updateVideoPosition])
 
   useEffect(() => {
     if (!currentVideo) {
@@ -194,7 +224,6 @@ export function Player() {
   )
   const handleMinimize = useCallback(() => minimize(), [minimize])
 
-  const { data: settings } = useSettings()
   const playbackRate = settings?.defaultPlaybackSpeed ?? 1
 
   const {
@@ -351,7 +380,7 @@ export function Player() {
           <YouTubeEmbed
             videoId={currentVideo.youtubeId}
             playbackRate={playbackRate}
-            onEnd={playNext}
+            onEnd={handlePlaybackEnd}
             onStateChange={handleStateChange}
             onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
               setTogglePlayback(togglePlayPause)

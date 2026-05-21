@@ -67,6 +67,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     limit,
     categoryId: activeCategoryId ?? undefined,
     q: debouncedSearch || undefined,
+    hideWatched: settings?.hideWatchedGlobal || undefined,
   })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 

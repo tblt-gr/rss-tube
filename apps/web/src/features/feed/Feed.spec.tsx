@@ -9,6 +9,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 
 const mockPush = vi.fn()
 const mockSentinelRef = { current: null }
+let mockSettings: { hideWatchedGlobal?: boolean; videosPerPage?: number } | undefined
 
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
@@ -26,7 +27,7 @@ vi.mock('@/api/playlists', () => ({
 }))
 
 vi.mock('@/api/settings', () => ({
-  useSettings: () => ({ data: undefined }),
+  useSettings: () => ({ data: mockSettings }),
 }))
 
 let mockCategories: Category[] = []
@@ -91,8 +92,11 @@ function renderFeed(
 describe('Feed — error handling', () => {
   beforeEach(() => {
     mockPush.mockReset()
+    mockUseInfiniteFeedVideos.mockReset()
+    mockUseInfiniteScroll.mockClear()
     mockCategories = []
     mockCategoriesLoading = false
+    mockSettings = undefined
     useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
   })
 
@@ -263,6 +267,22 @@ describe('Feed — error handling', () => {
 
     expect(screen.queryByRole('button', { name: 'pagination.next' })).not.toBeInTheDocument()
     expect(mockUseInfiniteScroll).toHaveBeenCalledWith(fetchNextPage, true, false)
+  })
+
+  it('requests watched videos to be hidden when the global setting is enabled', () => {
+    mockSettings = { hideWatchedGlobal: true, videosPerPage: 30 }
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderFeed()
+
+    expect(mockUseInfiniteFeedVideos).toHaveBeenCalledWith(
+      expect.objectContaining({ hideWatched: true }),
+    )
   })
 
   it('sets feed search placeholder when all categories are selected', async () => {

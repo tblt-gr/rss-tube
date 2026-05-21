@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { InfiniteData } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
+import type { Video, VideoListResponse } from '@shared/schemas/video.schema'
 import { queryKeys } from '@/lib/query-keys'
 import { useUpdateVideoPosition } from './videos'
 
@@ -21,6 +23,29 @@ function createWrapper(queryClient: QueryClient) {
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   }
 }
+
+const makeVideo = (id: number): Video => ({
+  id,
+  youtubeId: `yt${id}`,
+  channelId: 1,
+  channelName: 'Channel',
+  channelYoutubeUrl: null,
+  channelYoutubeId: null,
+  channelAvatarUrl: null,
+  title: `Video ${id}`,
+  description: null,
+  thumbnailUrl: null,
+  publishedAt: '2024-01-01T00:00:00.000Z',
+  duration: null,
+  viewCount: null,
+  isHidden: false,
+  isShort: false,
+  isLive: false,
+  watchedAt: null,
+  savedPosition: null,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  isLiked: false,
+})
 
 describe('useUpdateVideoPosition', () => {
   beforeEach(() => {
@@ -93,6 +118,51 @@ describe('useUpdateVideoPosition', () => {
     ).toMatchObject({
       savedPosition: 120,
       duration: 300,
+    })
+  })
+
+  it('removes a watched video from cached feed pages when requested', async () => {
+    mocks.patch.mockResolvedValue(undefined)
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const feedKey = queryKeys.videos.infiniteList({ limit: 30, hideWatched: true })
+    queryClient.setQueryData<InfiniteData<VideoListResponse>>(feedKey, {
+      pageParams: [1],
+      pages: [
+        {
+          videos: [makeVideo(10), makeVideo(11)],
+          total: 2,
+          page: 1,
+          limit: 30,
+          totalPages: 1,
+        },
+      ],
+    })
+
+    const { result } = renderHook(() => useUpdateVideoPosition(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    result.current.mutate({
+      videoId: 10,
+      position: 300,
+      duration: 300,
+      hideFromFeedOnWatched: true,
+    })
+
+    await waitFor(() =>
+      expect(mocks.patch).toHaveBeenCalledWith('/videos/10/position', {
+        position: 300,
+        duration: 300,
+      }),
+    )
+
+    expect(
+      queryClient.getQueryData<InfiniteData<VideoListResponse>>(feedKey)?.pages[0],
+    ).toMatchObject({
+      videos: [expect.objectContaining({ id: 11 })],
+      total: 1,
     })
   })
 })

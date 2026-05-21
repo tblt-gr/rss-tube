@@ -151,14 +151,14 @@ describe('Home', () => {
     expect(seeAllLinks[2]).toHaveAttribute('href', '/playlists/like')
   })
 
-  it('requests latest feed videos with the same default sort as feed and orders playlist videos by added date', () => {
+  it('requests latest unwatched feed videos with the same default sort as feed and orders playlist videos by added date', () => {
     render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Home />
       </MemoryRouter>,
     )
 
-    expect(mockUseFeedVideos).toHaveBeenCalledWith({ page: 1, limit: 10 })
+    expect(mockUseFeedVideos).toHaveBeenCalledWith({ page: 1, limit: 10, hideWatched: true })
     expect(mockUsePlaylist).toHaveBeenCalledWith('wl', { limit: 10, sort: 'dateAddedNewest' })
     expect(mockUsePlaylist).toHaveBeenCalledWith('like', { limit: 10, sort: 'dateAddedNewest' })
     const watchLaterSection = screen.getByRole('region', { name: 'home.watchLater' })
