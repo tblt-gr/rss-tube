@@ -1,5 +1,7 @@
 .section {
-  margin-bottom: 32px;
+  margin-bottom: var(--spacing-2xl);
+  padding-bottom: var(--spacing-2xl);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .sectionHeader {
