@@ -1,20 +1,28 @@
 import { useEffect, useState } from 'react'
 
 const DARKEN_FACTOR = 0.7
+const DEFAULT_DOMINANT_COLOR = '20, 20, 20'
 
 export function darkenDominantColor(r: number, g: number, b: number): string {
   return [r, g, b].map((channel) => Math.round(channel * DARKEN_FACTOR)).join(', ')
 }
 
 export function useDominantColor(imageUrl: string | undefined): string {
-  const [color, setColor] = useState('20, 20, 20')
+  const [color, setColor] = useState(DEFAULT_DOMINANT_COLOR)
 
   useEffect(() => {
-    if (!imageUrl) return
+    let cancelled = false
+
+    if (!imageUrl) {
+      setColor(DEFAULT_DOMINANT_COLOR)
+      return
+    }
 
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => {
+      if (cancelled || img.src !== imageUrl) return
+
       try {
         const canvas = document.createElement('canvas')
         canvas.width = 10
@@ -38,6 +46,11 @@ export function useDominantColor(imageUrl: string | undefined): string {
       }
     }
     img.src = imageUrl
+
+    return () => {
+      cancelled = true
+      img.onload = null
+    }
   }, [imageUrl])
 
   return color

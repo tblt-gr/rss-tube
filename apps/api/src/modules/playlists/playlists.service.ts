@@ -421,13 +421,16 @@ export class PlaylistsService implements OnModuleInit {
 
     let item
     try {
-      item = await this.prisma.playlistItem.create({
-        data: {
-          playlistId,
-          videoId,
-          position: nextPosition,
-        },
-      })
+      ;[item] = await this.prisma.$transaction([
+        this.prisma.playlistItem.create({
+          data: {
+            playlistId,
+            videoId,
+            position: nextPosition,
+          },
+        }),
+        this.prisma.playlist.update({ where: { id: playlistId }, data: { updatedAt: new Date() } }),
+      ])
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
@@ -461,9 +464,13 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
     }
 
-    await this.prisma.playlistItem.delete({
-      where: { id: item.id },
-    })
+    await this.prisma.$transaction([
+      this.prisma.playlistItem.delete({ where: { id: item.id } }),
+      this.prisma.playlist.update({
+        where: { id: playlistId },
+        data: { updatedAt: new Date() },
+      }),
+    ])
   }
 
   async moveVideo(slug: string, videoId: number, direction: 'first' | 'last'): Promise<void> {
@@ -496,11 +503,15 @@ export class PlaylistsService implements OnModuleInit {
       ids.push(item.id)
     }
 
-    await this.prisma.$transaction(
-      ids.map((id, position) =>
+    await this.prisma.$transaction([
+      ...ids.map((id, position) =>
         this.prisma.playlistItem.update({ where: { id }, data: { position } }),
       ),
-    )
+      this.prisma.playlist.update({
+        where: { id: playlistId },
+        data: { updatedAt: new Date() },
+      }),
+    ])
   }
 
   async reorderVideos(slug: string, videoIds: number[]): Promise<void> {
@@ -530,14 +541,18 @@ export class PlaylistsService implements OnModuleInit {
       }
     }
 
-    await this.prisma.$transaction(
-      videoIds.map((videoId, position) =>
+    await this.prisma.$transaction([
+      ...videoIds.map((videoId, position) =>
         this.prisma.playlistItem.update({
           where: { id: itemMap.get(videoId)! },
           data: { position },
         }),
       ),
-    )
+      this.prisma.playlist.update({
+        where: { id: playlistId },
+        data: { updatedAt: new Date() },
+      }),
+    ])
   }
 
   async setThumbnail(slug: string, videoId: number): Promise<void> {
@@ -634,13 +649,16 @@ export class PlaylistsService implements OnModuleInit {
 
     let item
     try {
-      item = await this.prisma.playlistItem.create({
-        data: {
-          playlistId,
-          videoId: video.id,
-          position: nextPosition,
-        },
-      })
+      ;[item] = await this.prisma.$transaction([
+        this.prisma.playlistItem.create({
+          data: {
+            playlistId,
+            videoId: video.id,
+            position: nextPosition,
+          },
+        }),
+        this.prisma.playlist.update({ where: { id: playlistId }, data: { updatedAt: new Date() } }),
+      ])
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
