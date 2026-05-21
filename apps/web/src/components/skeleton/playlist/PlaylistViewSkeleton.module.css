@@ -1,10 +1,10 @@
 .layout {
   display: flex;
-  gap: var(--spacing-xl);
+  gap: 4px;
 }
 
 .sidePanel {
-  width: 318px;
+  width: var(--playlist-side-panel-width);
   flex-shrink: 0;
 }
 
@@ -31,6 +31,11 @@
   margin-bottom: var(--spacing-sm);
 }
 
+.sortButton {
+  margin-left: 43px;
+  border-radius: var(--border-radius-md);
+}
+
 .videoItem {
   display: grid;
   grid-template-columns: 36px 200px auto;
@@ -39,8 +44,15 @@
   gap: var(--spacing-sm);
 }
 
+.position {
+  margin: 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
 .videoThumbnail {
   display: block;
+  border-radius: var(--border-radius-md);
 }
 
 .videoInfo {

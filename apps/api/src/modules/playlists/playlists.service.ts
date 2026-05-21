@@ -290,6 +290,7 @@ export class PlaylistsService implements OnModuleInit {
       name: playlist.name,
       type: playlist.type,
       thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
+      updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist._count.items,
       videos: items.map((item) => ({
         id: item.id,

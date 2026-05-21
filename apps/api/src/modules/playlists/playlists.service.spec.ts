@@ -403,6 +403,7 @@ describe('PlaylistsService', () => {
         page: 1,
         totalPages: 1,
         total: 1,
+        updatedAt: '2024-01-01T00:00:00.000Z',
         videoCount: 5,
       })
       expect((result as { videos: unknown[] }).videos).toHaveLength(1)

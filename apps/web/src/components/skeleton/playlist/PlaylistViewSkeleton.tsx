@@ -29,13 +29,13 @@ export function PlaylistViewSkeleton({
         {withSidePanel && (
           <div className={styles.sortBar}>
             <div data-testid="playlist-skeleton-sort-button">
-              <Skeleton width={72} height={32} borderRadius="var(--border-radius-md)" />
+              <Skeleton width={72} height={32} className={styles.sortButton} />
             </div>
           </div>
         )}
         {Array.from({ length: videoCount }, (_, i) => (
           <div key={i} className={styles.videoItem} data-testid="playlist-skeleton-video-item">
-            <Skeleton width={14} height={14} />
+            <Skeleton width={14} height={14} className={styles.position} />
             <div data-testid="playlist-skeleton-video-thumbnail">
               <Skeleton
                 width={200}

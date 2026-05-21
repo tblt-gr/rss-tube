@@ -1,3 +1,4 @@
+import * as React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { highlightText } from '@/lib/highlight-text'
 import { useSearchStore } from '@/stores/search-store'
@@ -43,6 +44,8 @@ import {
 } from '@/lib/drag-utils'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
+import { useDominantColor } from '@/hooks/use-dominant-color'
+import { formatRelativeDate } from '@/lib/relative-date'
 import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem.js'
 import styles from './PlaylistView.module.css'
 
@@ -415,6 +418,11 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
             ...(!isProtected
               ? [
                   {
+                    icon: <Icon name="edit" aria-hidden />,
+                    label: t('playlistView.renameAriaLabel'),
+                    onClick: () => setShowRename(true),
+                  },
+                  {
                     icon: <Icon name="delete" aria-hidden />,
                     label: t('playlistView.deletePlaylistMenuItem'),
                     tone: 'danger' as const,
@@ -446,76 +454,90 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [sortOrder, t],
   )
 
-  const firstThumbnail = playlist?.thumbnailUrl ?? videos[0]?.video.thumbnailUrl
+  const firstThumbnail = playlist?.thumbnailUrl ?? videos[0]?.video.thumbnailUrl ?? undefined
+  const dominantColor = useDominantColor(firstThumbnail)
+
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       {(isLoading || error) && <PlaylistViewSkeleton />}
 
       {!error && playlist && (
         <div className={styles.layout}>
-          <div className={styles.sidePanel}>
-            {firstThumbnail ? (
-              <button
-                type="button"
-                className={styles.thumbnailButton}
-                aria-label={t('playlistView.playAllAriaLabel')}
-                onClick={handlePlayAll}
-                disabled={isFetchingAll}
-              >
-                <img
-                  className={styles.thumbnail}
-                  src={firstThumbnail}
-                  alt={t('playlistView.thumbnailAlt', { name: displayName })}
-                />
-                <span className={styles.thumbnailOverlay} aria-hidden="true">
-                  <Icon name="play" aria-hidden />
-                  <span>{t('playlistView.playAllText')}</span>
-                </span>
-              </button>
-            ) : (
-              <div className={styles.thumbnail} />
+          <div
+            className={styles.sidePanelOuter}
+            style={{ '--dominant-color': dominantColor } as React.CSSProperties}
+          >
+            {firstThumbnail && (
+              <img
+                className={styles.sidePanelBlurBg}
+                src={firstThumbnail}
+                alt=""
+                aria-hidden="true"
+              />
             )}
-            <div className={styles.playlistTitle}>{displayName}</div>
-            <div className={styles.playlistMeta}>
-              {t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}
-            </div>
-            <div className={styles.sidePanelActions}>
-              <button
-                className={styles.actionButton}
-                onClick={handlePlayAll}
-                aria-label={t('playlistView.playAllAriaLabel')}
-                disabled={isFetchingAll}
-              >
-                <Icon name="play" aria-hidden />
-                {t('playlistView.playAllText')}
-              </button>
-              <IconButton
-                className={styles.iconButton}
-                label={t('playlistView.shuffleAriaLabel')}
-                onClick={handleShuffle}
-                disabled={isFetchingAll}
-                icon="shuffle"
-              />
-              <IconButton
-                className={styles.iconButton}
-                label={t('playlistView.optionsAriaLabel')}
-                onClick={(e) => {
-                  const anchor = e.currentTarget
-                  setSortMenuAnchor(null)
-                  setPlaylistMenuAnchor((current) => (current === anchor ? null : anchor))
-                }}
-                aria-expanded={playlistMenuAnchor !== null}
-                aria-haspopup="menu"
-                icon="more-horiz"
-              />
-              {!isProtected && (
-                <IconButton
-                  className={styles.iconButton}
-                  label={t('playlistView.renameAriaLabel')}
-                  onClick={() => setShowRename(true)}
-                  icon="edit"
-                />
-              )}
+            <div className={styles.sidePanel}>
+              <div className={styles.sidePanelContent}>
+                {firstThumbnail ? (
+                  <button
+                    type="button"
+                    className={styles.thumbnailButton}
+                    aria-label={t('playlistView.playAllAriaLabel')}
+                    onClick={handlePlayAll}
+                    disabled={isFetchingAll}
+                  >
+                    <img
+                      className={styles.thumbnail}
+                      src={firstThumbnail}
+                      alt={t('playlistView.thumbnailAlt', { name: displayName })}
+                    />
+                    <span className={styles.thumbnailOverlay} aria-hidden="true">
+                      <Icon name="play" aria-hidden />
+                      <span>{t('playlistView.playAllText')}</span>
+                    </span>
+                  </button>
+                ) : (
+                  <div className={styles.thumbnail} />
+                )}
+                <div className={styles.playlistTitle}>{displayName}</div>
+                <div className={styles.playlistMeta}>
+                  {t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}
+                  {playlist.updatedAt && ` • ${formatRelativeDate(playlist.updatedAt, t)}`}
+                </div>
+                <div className={styles.optionsActionRow}>
+                  <IconButton
+                    className={`${styles.iconButton} ${styles.glassIconButton}`}
+                    label={t('playlistView.optionsAriaLabel')}
+                    onClick={(e) => {
+                      const anchor = e.currentTarget
+                      setSortMenuAnchor(null)
+                      setPlaylistMenuAnchor((current) => (current === anchor ? null : anchor))
+                    }}
+                    aria-expanded={playlistMenuAnchor !== null}
+                    aria-haspopup="menu"
+                    icon="more-vert"
+                  />
+                </div>
+                <div className={styles.playbackActionRow}>
+                  <button
+                    className={`${styles.playbackActionButton} ${styles.playAllButton}`}
+                    onClick={handlePlayAll}
+                    aria-label={t('playlistView.playAllAriaLabel')}
+                    disabled={isFetchingAll}
+                  >
+                    <Icon name="play" aria-hidden />
+                    {t('playlistView.playAllText')}
+                  </button>
+                  <button
+                    className={`${styles.playbackActionButton} ${styles.shuffleButton}`}
+                    onClick={handleShuffle}
+                    aria-label={t('playlistView.shuffleAriaLabel')}
+                    disabled={isFetchingAll}
+                  >
+                    <Icon name="shuffle" aria-hidden />
+                    {t('playlistView.shuffleAriaLabel')}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -530,8 +552,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 }}
                 aria-expanded={sortMenuAnchor !== null}
                 aria-haspopup="menu"
+                aria-label={t('playlistView.sortAriaLabel')}
               >
-                {t('playlistView.sortAriaLabel')}
+                {t(`playlistView.sort.${sortOrder}`)}
                 <Icon name="chevron-down" aria-hidden />
               </button>
             </div>
@@ -772,7 +795,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         <ContextMenu
           anchor={menu.anchor}
           items={menuItems}
-          placement="bottom-end"
+          placement="bottom-start"
           onClose={menu.close}
         />
       )}
@@ -782,7 +805,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           anchor={playlistMenuAnchor}
           items={playlistMenuItems}
           label={t('playlistView.optionsAriaLabel')}
-          placement="bottom-end"
+          placement="bottom-start"
           onClose={() => setPlaylistMenuAnchor(null)}
         />
       )}
