@@ -651,22 +651,24 @@ export class PlaylistsService implements OnModuleInit {
 
     let item
     try {
-      ;[item] = await this.prisma.$transaction([
-        this.prisma.playlistItem.create({
-          data: {
-            playlistId,
-            videoId: video.id,
-            position: nextPosition,
-          },
-        }),
-        this.prisma.playlist.update({ where: { id: playlistId }, data: { updatedAt: new Date() } }),
-      ])
+      item = await this.prisma.playlistItem.create({
+        data: {
+          playlistId,
+          videoId: video.id,
+          position: nextPosition,
+        },
+      })
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
       }
       throw error
     }
+
+    await this.prisma.playlist.update({
+      where: { id: playlistId },
+      data: { updatedAt: new Date() },
+    })
 
     return {
       playlistItem: {
