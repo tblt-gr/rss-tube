@@ -153,6 +153,7 @@ www.youtube.com##.ytPlayerProgressBarHostLowerPlayer:style(bottom: 0 !important;
 www.youtube.com##.player-controls-bottom-left:style(left:-10px !important; bottom: 12px !important)
 www.youtube.com##.player-controls-bottom-right:style(right:0 !important; bottom: 12px !important)
 www.youtube.com##.ytwPlayerTopControlsContainerWithEmbeddedVideoDetails:style(right: 38px !important;)
+www.youtube.com##.ytmEmbedsInfoPanelRendererHost
 ```
 
 ## License
