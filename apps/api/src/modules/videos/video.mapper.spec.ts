@@ -10,7 +10,6 @@ function makeVideo(overrides: Partial<VideoWithChannel> = {}): VideoWithChannel 
     channelAvatarUrl: null,
     title: 'Test Video',
     description: null,
-    thumbnailUrl: null,
     publishedAt: new Date('2024-01-01'),
     duration: null,
     viewCount: null,
@@ -36,7 +35,7 @@ describe('videoToDto', () => {
   })
 
   it('derives thumbnailUrl from youtubeId', () => {
-    const dto = videoToDto(makeVideo({ youtubeId: 'derived1234', thumbnailUrl: null }))
+    const dto = videoToDto(makeVideo({ youtubeId: 'derived1234' }))
 
     expect(dto.thumbnailUrl).toBe('https://i3.ytimg.com/vi/derived1234/mqdefault.jpg')
   })

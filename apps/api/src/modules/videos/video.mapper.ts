@@ -10,7 +10,6 @@ export type VideoWithChannel = {
   channelAvatarUrl: string | null
   title: string
   description: string | null
-  thumbnailUrl?: string | null
   publishedAt: Date
   duration: number | null
   viewCount: number | null

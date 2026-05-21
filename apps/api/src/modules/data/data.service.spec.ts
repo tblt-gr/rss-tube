@@ -800,6 +800,31 @@ describe('DataService', () => {
       })
     })
 
+    it('does not set thumbnailVideoId when playlist has no items', async () => {
+      const dump = makeDump({
+        playlists: [
+          {
+            name: 'My List',
+            slug: 'my-list',
+            type: 'DEFAULT',
+            thumbnailVideoYoutubeId: 'abc12345678',
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.playlist.create.mockResolvedValue({ id: 40, slug: 'my-list' })
+      prisma.settings.upsert.mockResolvedValue({})
+
+      await service.importAll(dump)
+
+      expect(prisma.playlist.update).not.toHaveBeenCalled()
+    })
+
     it('should create markers linked to video by youtubeId', async () => {
       const dump = makeDump({
         videos: [
