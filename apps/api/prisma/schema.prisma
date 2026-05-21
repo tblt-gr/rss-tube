@@ -62,28 +62,28 @@ model ChannelFilter {
 }
 
 model Video {
-  id            Int            @id @default(autoincrement())
-  youtubeId     String         @unique @map("youtube_id") @db.VarChar(20)
-  channelId           Int?    @map("channel_id")
-  channelName         String  @default("") @map("channel_name") @db.VarChar(255)
-  channelYoutubeId    String? @map("channel_youtube_id") @db.VarChar(50)
-  channelAvatarUrl    String? @map("channel_avatar_url") @db.VarChar(500)
-  title         String         @db.VarChar(500)
-  description   String?        @db.Text
-  thumbnailUrl  String?        @map("thumbnail_url") @db.VarChar(500)
-  publishedAt   DateTime       @map("published_at")
-  duration      Int?
-  viewCount     Int?           @map("view_count")
-  isHidden      Boolean        @default(false) @map("is_hidden")
-  isShort       Boolean        @default(false) @map("is_short")
-  isLive        Boolean        @default(false) @map("is_live")
-  watchedAt     DateTime?      @map("watched_at")
-  savedPosition Int?           @map("saved_position")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  channel       Channel?       @relation(fields: [channelId], references: [id], onDelete: SetNull)
-  playlistItems PlaylistItem[]
-  markers       Marker[]
-  progress      VideoProgress?
+  id                    Int            @id @default(autoincrement())
+  youtubeId             String         @unique @map("youtube_id") @db.VarChar(20)
+  channelId             Int?           @map("channel_id")
+  channelName           String         @default("") @map("channel_name") @db.VarChar(255)
+  channelYoutubeId      String?        @map("channel_youtube_id") @db.VarChar(50)
+  channelAvatarUrl      String?        @map("channel_avatar_url") @db.VarChar(500)
+  title                 String         @db.VarChar(500)
+  description           String?        @db.Text
+  publishedAt           DateTime       @map("published_at")
+  duration              Int?
+  viewCount             Int?           @map("view_count")
+  isHidden              Boolean        @default(false) @map("is_hidden")
+  isShort               Boolean        @default(false) @map("is_short")
+  isLive                Boolean        @default(false) @map("is_live")
+  watchedAt             DateTime?      @map("watched_at")
+  savedPosition         Int?           @map("saved_position")
+  createdAt             DateTime       @default(now()) @map("created_at")
+  channel               Channel?       @relation(fields: [channelId], references: [id], onDelete: SetNull)
+  playlistItems         PlaylistItem[]
+  markers               Marker[]
+  progress              VideoProgress?
+  thumbnailForPlaylists Playlist[]     @relation("PlaylistThumbnail")
 
   @@index([channelId])
   @@index([publishedAt])
@@ -112,15 +112,17 @@ enum PlaylistType {
 }
 
 model Playlist {
-  id           Int            @id @default(autoincrement())
-  name         String         @unique @db.VarChar(255)
-  slug         String         @unique @db.VarChar(255)
-  type         PlaylistType   @default(DEFAULT)
-  thumbnailUrl String?        @map("thumbnail_url") @db.VarChar(500)
-  createdAt    DateTime       @default(now()) @map("created_at")
-  updatedAt    DateTime       @updatedAt @map("updated_at")
-  items        PlaylistItem[]
+  id               Int            @id @default(autoincrement())
+  name             String         @unique @db.VarChar(255)
+  slug             String         @unique @db.VarChar(255)
+  type             PlaylistType   @default(DEFAULT)
+  thumbnailVideoId Int?           @map("thumbnail_video_id")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  items            PlaylistItem[]
+  thumbnailVideo   Video?         @relation("PlaylistThumbnail", fields: [thumbnailVideoId], references: [id], onDelete: SetNull)
 
+  @@index([thumbnailVideoId])
   @@map("playlists")
 }
 
@@ -139,14 +141,14 @@ model PlaylistItem {
 }
 
 model Settings {
-  id                       Int     @id @default(1)
-  refreshIntervalMinutes   Int     @default(15) @map("refresh_interval_minutes")
-  feedPeriodDays           Int     @default(30) @map("feed_period_days")
-  hideWatchedGlobal        Boolean @default(false) @map("hide_watched_global")
-  videosPerPage            Int     @default(30) @map("videos_per_page")
-  defaultPlaybackSpeed     Float   @default(1.0) @map("default_playback_speed")
-  hideNoDescriptionGlobal  Boolean @default(false) @map("hide_no_description_global")
-  autoDeleteEnabled        Boolean @default(false) @map("auto_delete_enabled")
+  id                      Int     @id @default(1)
+  refreshIntervalMinutes  Int     @default(15) @map("refresh_interval_minutes")
+  feedPeriodDays          Int     @default(30) @map("feed_period_days")
+  hideWatchedGlobal       Boolean @default(false) @map("hide_watched_global")
+  videosPerPage           Int     @default(30) @map("videos_per_page")
+  defaultPlaybackSpeed    Float   @default(1.0) @map("default_playback_speed")
+  hideNoDescriptionGlobal Boolean @default(false) @map("hide_no_description_global")
+  autoDeleteEnabled       Boolean @default(false) @map("auto_delete_enabled")
 
   @@map("settings")
 }

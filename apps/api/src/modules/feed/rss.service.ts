@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common'
+import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import axios from 'axios'
 import { XMLParser } from 'fast-xml-parser'
 
@@ -59,10 +60,12 @@ export class RssService {
 
     const mediaGroup = entry['media:group'] as Record<string, unknown> | undefined
     const description = (mediaGroup?.['media:description'] as string) || null
-    const thumbnailUrl = `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
+    const thumbnailUrl = buildYoutubeThumbnailUrl(youtubeId)
 
     const mediaCommunity = mediaGroup?.['media:community'] as Record<string, unknown> | undefined
-    const mediaStatistics = mediaCommunity?.['media:statistics'] as Record<string, unknown> | undefined
+    const mediaStatistics = mediaCommunity?.['media:statistics'] as
+      | Record<string, unknown>
+      | undefined
     const parsed = mediaStatistics ? parseInt(mediaStatistics['@_views'] as string, 10) : NaN
     const viewCount = Number.isNaN(parsed) || parsed < 0 ? null : parsed
 

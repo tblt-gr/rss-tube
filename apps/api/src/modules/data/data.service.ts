@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import type { AppDump } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 
@@ -26,6 +27,7 @@ export class DataService {
       this.prisma.globalFilter.findMany(),
       this.prisma.playlist.findMany({
         include: {
+          thumbnailVideo: { select: { youtubeId: true } },
           items: {
             include: { video: { select: { youtubeId: true } } },
             orderBy: { position: 'asc' },
@@ -71,7 +73,7 @@ export class DataService {
         name: p.name,
         slug: p.slug,
         type: p.type,
-        thumbnailUrl: p.thumbnailUrl ?? null,
+        thumbnailVideoYoutubeId: p.thumbnailVideo?.youtubeId ?? null,
         items: p.items.map((item) => ({
           videoYoutubeId: item.video.youtubeId,
           position: item.position,
@@ -85,7 +87,6 @@ export class DataService {
         channelAvatarUrl: v.channelAvatarUrl,
         title: v.title,
         description: v.description ?? null,
-        thumbnailUrl: v.thumbnailUrl ?? null,
         publishedAt: v.publishedAt.toISOString(),
         duration: v.duration ?? null,
         viewCount: v.viewCount ?? null,
@@ -229,7 +230,6 @@ export class DataService {
             name: pl.name,
             slug: pl.slug,
             type: 'DEFAULT',
-            thumbnailUrl: pl.thumbnailUrl ?? null,
           },
         })
         createdDefaultPlaylists.set(pl.slug, created.id)
@@ -238,7 +238,9 @@ export class DataService {
       const youtubeIdToVideoId = new Map<string, number>()
       for (const v of dump.videos ?? []) {
         const channelId =
-          v.channelYoutubeId !== null ? (channelYoutubeIdToId.get(v.channelYoutubeId) ?? null) : null
+          v.channelYoutubeId !== null
+            ? (channelYoutubeIdToId.get(v.channelYoutubeId) ?? null)
+            : null
         const created = await tx.video.create({
           data: {
             youtubeId: v.youtubeId,
@@ -247,7 +249,6 @@ export class DataService {
             channelAvatarUrl: v.channelAvatarUrl,
             title: v.title,
             description: v.description,
-            thumbnailUrl: v.thumbnailUrl,
             publishedAt: new Date(v.publishedAt),
             duration: v.duration,
             viewCount: v.viewCount,
@@ -279,17 +280,18 @@ export class DataService {
             data: { playlistId, videoId, position: item.position },
           })
         }
+        const thumbnailVideoId = this.resolveDumpThumbnailVideoId(pl, youtubeIdToVideoId)
+        if (thumbnailVideoId !== null) {
+          await tx.playlist.update({
+            where: { id: playlistId },
+            data: { thumbnailVideoId },
+          })
+        }
       }
 
       const watchLaterPlaylist = await tx.playlist.findFirst({ where: { type: 'WATCH_LATER' } })
       if (watchLaterPlaylist) {
         const watchLaterDump = dump.playlists.find((p) => p.type === 'WATCH_LATER')
-        if (watchLaterDump?.thumbnailUrl !== undefined) {
-          await tx.playlist.update({
-            where: { id: watchLaterPlaylist.id },
-            data: { thumbnailUrl: watchLaterDump.thumbnailUrl ?? null },
-          })
-        }
         for (const item of watchLaterDump?.items ?? []) {
           const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
           if (videoId === undefined) continue
@@ -297,22 +299,33 @@ export class DataService {
             data: { playlistId: watchLaterPlaylist.id, videoId, position: item.position },
           })
         }
+        const thumbnailVideoId = this.resolveDumpThumbnailVideoId(
+          watchLaterDump,
+          youtubeIdToVideoId,
+        )
+        if (thumbnailVideoId !== null) {
+          await tx.playlist.update({
+            where: { id: watchLaterPlaylist.id },
+            data: { thumbnailVideoId },
+          })
+        }
       }
 
       const likesPlaylist = await tx.playlist.findFirst({ where: { type: 'LIKES' } })
       if (likesPlaylist) {
         const likesDump = dump.playlists.find((p) => p.type === 'LIKES')
-        if (likesDump?.thumbnailUrl !== undefined) {
-          await tx.playlist.update({
-            where: { id: likesPlaylist.id },
-            data: { thumbnailUrl: likesDump.thumbnailUrl ?? null },
-          })
-        }
         for (const item of likesDump?.items ?? []) {
           const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
           if (videoId === undefined) continue
           await tx.playlistItem.create({
             data: { playlistId: likesPlaylist.id, videoId, position: item.position },
+          })
+        }
+        const thumbnailVideoId = this.resolveDumpThumbnailVideoId(likesDump, youtubeIdToVideoId)
+        if (thumbnailVideoId !== null) {
+          await tx.playlist.update({
+            where: { id: likesPlaylist.id },
+            data: { thumbnailVideoId },
           })
         }
       }
@@ -327,5 +340,17 @@ export class DataService {
     if (Object.keys(dump.settings).length > 0) {
       await this.settingsService.update(dump.settings)
     }
+  }
+
+  private resolveDumpThumbnailVideoId(
+    playlist: AppDump['playlists'][number] | undefined,
+    youtubeIdToVideoId: Map<string, number>,
+  ): number | null {
+    if (!playlist) return null
+    const youtubeId =
+      playlist.thumbnailVideoYoutubeId ?? extractYoutubeIdFromThumbnailUrl(playlist.thumbnailUrl)
+    if (!youtubeId) return null
+    if (!playlist.items?.some((item) => item.videoYoutubeId === youtubeId)) return null
+    return youtubeIdToVideoId.get(youtubeId) ?? null
   }
 }

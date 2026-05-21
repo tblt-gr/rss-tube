@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import axios from 'axios'
 import { ErrorCode } from '@shared/errors'
+import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 
 @Injectable()
 export class YoutubeMetadataService {
@@ -48,7 +49,7 @@ export class YoutubeMetadataService {
         const thumbnailUrl =
           snippet.thumbnails.medium?.url ??
           snippet.thumbnails.high?.url ??
-          `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`
+          buildYoutubeThumbnailUrl(youtubeId)
 
         let channelAvatarUrl: string | null = null
         try {
@@ -104,7 +105,7 @@ export class YoutubeMetadataService {
       return {
         title: response.data.title,
         description: null,
-        thumbnailUrl: `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`,
+        thumbnailUrl: buildYoutubeThumbnailUrl(youtubeId),
         publishedAt: new Date(),
         authorName: response.data.author_name,
         channelYoutubeId,

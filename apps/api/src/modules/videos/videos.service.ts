@@ -21,7 +21,6 @@ type RawVideoRow = {
   channel_youtube_id: string | null
   title: string
   description: string | null
-  thumbnail_url: string | null
   published_at: Date
   duration: number | null
   view_count: number | null
@@ -62,7 +61,6 @@ export class VideosService {
         channelAvatarUrl: row.channel_avatar_url,
         title: row.title,
         description: row.description,
-        thumbnailUrl: row.thumbnail_url,
         publishedAt: row.published_at,
         duration: row.duration,
         viewCount: row.view_count,
@@ -137,7 +135,7 @@ export class VideosService {
         Prisma.sql`
           SELECT v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
                  COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-                 v.title, v.description, v.thumbnail_url,
+                 v.title, v.description,
                  v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
                  v.is_live, v.watched_at, v.saved_position, v.created_at,
                  ts_rank(v.search_vector, to_tsquery('simple', ${tsQuery})) AS rank
@@ -350,7 +348,7 @@ export class VideosService {
         SELECT
           v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
           COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-          v.title, v.description, v.thumbnail_url,
+          v.title, v.description,
           v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
           v.is_live, v.watched_at, v.saved_position, v.created_at,
           CASE
