@@ -8,6 +8,13 @@ import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { Player } from './Player'
 import styles from './Player.module.css'
 
+const mockState = vi.hoisted(() => ({
+  chapters: [] as Array<{ seconds: number; label: string }>,
+  settings: { defaultPlaybackSpeed: 1, hideWatchedGlobal: false },
+  updateVideoPosition: vi.fn(),
+  youtubeEmbedProps: null as { onEnd?: () => void } | null,
+}))
+
 vi.mock('@/hooks/use-focus-trap', () => ({
   useFocusTrap: () => ({ current: null }),
 }))
@@ -25,13 +32,13 @@ vi.mock('@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog', () =>
 }))
 
 vi.mock('@/api/settings', () => ({
-  useSettings: () => ({ data: { defaultPlaybackSpeed: 1 } }),
+  useSettings: () => ({ data: mockState.settings }),
 }))
 
 vi.mock('@/api/videos', () => ({
   useLikeVideo: () => ({ mutate: vi.fn(), isPending: false }),
   useUnlikeVideo: () => ({ mutate: vi.fn(), isPending: false }),
-  useUpdateVideoPosition: () => ({ mutate: vi.fn() }),
+  useUpdateVideoPosition: () => ({ mutate: mockState.updateVideoPosition }),
 }))
 
 vi.mock('@/api/markers', () => ({
@@ -41,10 +48,6 @@ vi.mock('@/api/markers', () => ({
 
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: () => vi.fn(),
-}))
-
-const mockState = vi.hoisted(() => ({
-  chapters: [] as Array<{ seconds: number; label: string }>,
 }))
 
 vi.mock('@/lib/description-parser', () => ({
@@ -80,7 +83,10 @@ vi.mock('@/components/ui/icon-button/IconButton.js', () => ({
 }))
 
 vi.mock('./youtube-embed/YouTubeEmbed.js', () => ({
-  YouTubeEmbed: () => <div data-testid="youtube-embed" />,
+  YouTubeEmbed: (props: { onEnd?: () => void }) => {
+    mockState.youtubeEmbedProps = props
+    return <div data-testid="youtube-embed" />
+  },
 }))
 
 vi.mock('./video-description/VideoDescription', () => ({
@@ -166,6 +172,9 @@ describe('Player', () => {
   beforeEach(() => {
     const video = makeVideo(1)
     mockState.chapters = []
+    mockState.settings = { defaultPlaybackSpeed: 1, hideWatchedGlobal: false }
+    mockState.updateVideoPosition.mockReset()
+    mockState.youtubeEmbedProps = null
 
     usePlayerStore.setState({
       currentVideo: video,
@@ -215,6 +224,27 @@ describe('Player', () => {
     })
 
     expect(screen.getByTestId('side-panel')).toHaveAttribute('data-active-chapter', '80')
+  })
+
+  it('marks ended videos as watched and requests feed removal when hide watched is enabled', () => {
+    const video = { ...makeVideo(1), duration: 300 }
+    mockState.settings = { defaultPlaybackSpeed: 1, hideWatchedGlobal: true }
+    usePlayerStore.setState({ currentVideo: video, queue: [video] })
+    usePlayerStore.getState().setGetCurrentTime(() => 299)
+    usePlayerStore.getState().setGetDuration(() => 300)
+
+    renderPlayer()
+
+    act(() => {
+      mockState.youtubeEmbedProps?.onEnd?.()
+    })
+
+    expect(mockState.updateVideoPosition).toHaveBeenCalledWith({
+      videoId: 1,
+      position: 300,
+      duration: 300,
+      hideFromFeedOnWatched: true,
+    })
   })
 
   it('toggles the mini queue panel from the mini controls', async () => {

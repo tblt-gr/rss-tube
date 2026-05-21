@@ -1,10 +1,56 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type InfiniteData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { VideoListResponse, VideoSuggestionsResponse } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import { LIKES_SLUG } from '@/lib/constants'
+
+interface UpdateVideoPositionVariables {
+  videoId: number
+  position: number
+  duration?: number
+  hideFromFeedOnWatched?: boolean
+}
+
+type VideoListCache = VideoListResponse | InfiniteData<VideoListResponse>
+
+function isInfiniteVideoList(data: VideoListCache): data is InfiniteData<VideoListResponse> {
+  return 'pages' in data && Array.isArray(data.pages)
+}
+
+function patchVideoListResponse(
+  data: VideoListResponse,
+  videoId: number,
+  patch: { savedPosition: number; duration?: number },
+  removeVideo: boolean,
+): VideoListResponse {
+  const videos = removeVideo
+    ? data.videos.filter((video) => video.id !== videoId)
+    : data.videos.map((video) => (video.id === videoId ? { ...video, ...patch } : video))
+  const removedCount = data.videos.length - videos.length
+
+  return {
+    ...data,
+    videos,
+    total: removedCount > 0 ? Math.max(0, data.total - removedCount) : data.total,
+  }
+}
+
+function patchVideoListCache(
+  data: VideoListCache | undefined,
+  videoId: number,
+  patch: { savedPosition: number; duration?: number },
+  removeVideo: boolean,
+): VideoListCache | undefined {
+  if (!data) return data
+  if (!isInfiniteVideoList(data)) return patchVideoListResponse(data, videoId, patch, removeVideo)
+
+  return {
+    ...data,
+    pages: data.pages.map((page) => patchVideoListResponse(page, videoId, patch, removeVideo)),
+  }
+}
 
 export function useVideoSuggestions(videoId: number) {
   return useQuery({
@@ -21,27 +67,17 @@ export function useUpdateVideoPosition() {
       videoId,
       position,
       duration,
-    }: {
-      videoId: number
-      position: number
-      duration?: number
-    }) =>
+    }: UpdateVideoPositionVariables) =>
       api.patch<void>(`/videos/${videoId}/position`, {
         position,
         ...(duration !== undefined ? { duration } : {}),
       }),
-    onSuccess: (_data, { videoId, position, duration }) => {
-      queryClient.setQueriesData<VideoListResponse>({ queryKey: queryKeys.videos.all }, (old) => {
-        if (!old) return old
-        return {
-          ...old,
-          videos: old.videos.map((v) =>
-            v.id === videoId
-              ? { ...v, savedPosition: position, ...(duration != null ? { duration } : {}) }
-              : v,
-          ),
-        }
-      })
+    onSuccess: (_data, { videoId, position, duration, hideFromFeedOnWatched }) => {
+      const isWatched = duration != null && position >= duration - 10
+      const patch = { savedPosition: position, ...(duration != null ? { duration } : {}) }
+      queryClient.setQueriesData<VideoListCache>({ queryKey: queryKeys.videos.all }, (old) =>
+        patchVideoListCache(old, videoId, patch, hideFromFeedOnWatched === true && isWatched),
+      )
       queryClient.setQueriesData<PlaylistWithVideos>(
         { predicate: ({ queryKey }) => isPlaylistDetailQueryKey(queryKey) },
         (old) => {
@@ -63,7 +99,7 @@ export function useUpdateVideoPosition() {
           }
         },
       )
-      if (duration != null && position >= duration - 10) {
+      if (isWatched) {
         queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
       }
     },
