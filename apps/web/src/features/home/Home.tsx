@@ -43,7 +43,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     playlistSelectorDialog,
   } = useVideoActions()
 
-  const latestVideosQuery = useFeedVideos({ page: 1, limit: SECTION_LIMIT })
+  const latestVideosQuery = useFeedVideos({ page: 1, limit: SECTION_LIMIT, hideWatched: true })
   const watchLaterQuery = usePlaylist(WATCH_LATER_SLUG, {
     limit: SECTION_LIMIT,
     sort: 'dateAddedNewest',
