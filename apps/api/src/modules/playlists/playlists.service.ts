@@ -98,7 +98,7 @@ export class PlaylistsService implements OnModuleInit {
           _count: { select: { items: true } },
           thumbnailVideo: { select: { youtubeId: true } },
           items: {
-            orderBy: { position: 'asc' },
+            orderBy: { position: 'desc' },
             take: 1,
             select: { video: { select: { youtubeId: true } } },
           },
@@ -135,7 +135,7 @@ export class PlaylistsService implements OnModuleInit {
           _count: { select: { items: true } },
           thumbnailVideo: { select: { youtubeId: true } },
           items: {
-            orderBy: { position: 'asc' },
+            orderBy: { position: 'desc' },
             take: 1,
             select: { video: { select: { youtubeId: true } } },
           },
@@ -198,7 +198,7 @@ export class PlaylistsService implements OnModuleInit {
       include: {
         thumbnailVideo: { select: { youtubeId: true } },
         items: {
-          orderBy: { position: 'asc' },
+          orderBy: { position: 'desc' },
           include: {
             video: {
               include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
@@ -227,7 +227,7 @@ export class PlaylistsService implements OnModuleInit {
         _count: { select: { items: true } },
         thumbnailVideo: { select: { youtubeId: true } },
         items: {
-          orderBy: { position: 'asc' },
+          orderBy: { position: 'desc' },
           take: 1,
           select: { video: { select: { youtubeId: true } } },
         },
@@ -358,7 +358,7 @@ export class PlaylistsService implements OnModuleInit {
         _count: { select: { items: true } },
         thumbnailVideo: { select: { youtubeId: true } },
         items: {
-          orderBy: { position: 'asc' },
+          orderBy: { position: 'desc' },
           take: 1,
           select: { video: { select: { youtubeId: true } } },
         },

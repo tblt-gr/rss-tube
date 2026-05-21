@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common'
-import { Prisma, PlaylistType } from '@prisma/client'
+import { PlaylistType, Prisma } from '@prisma/client'
 import { PlaylistsService } from './playlists.service.js'
 
 function createMockPrisma() {
@@ -204,6 +204,13 @@ describe('PlaylistsService', () => {
       expect(result[1].videoCount).toBe(1)
       expect(result[1].slug).toBe('playlist-b')
       expect(result[1].thumbnailUrl).toBe('https://i3.ytimg.com/vi/fallback111/mqdefault.jpg')
+      expect(prisma.playlist.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: expect.objectContaining({
+            items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
+          }),
+        }),
+      )
     })
 
     it('should return a paginated playlist list', async () => {
@@ -227,7 +234,13 @@ describe('PlaylistsService', () => {
 
       expect(prisma.playlist.count).toHaveBeenCalledOnce()
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ skip: 30, take: 30 }),
+        expect.objectContaining({
+          skip: 30,
+          take: 30,
+          include: expect.objectContaining({
+            items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
+          }),
+        }),
       )
       expect(result).toMatchObject({
         page: 2,
@@ -321,6 +334,13 @@ describe('PlaylistsService', () => {
       expect(result.slug).toBe('my-playlist')
       expect(result.videos).toHaveLength(1)
       expect(result.videos[0].video.title).toBe('Test Video')
+      expect(prisma.playlist.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: expect.objectContaining({
+            items: expect.objectContaining({ orderBy: { position: 'desc' } }),
+          }),
+        }),
+      )
     })
 
     it('should mark videos as liked in Likes playlist details', async () => {
@@ -386,6 +406,13 @@ describe('PlaylistsService', () => {
         videoCount: 5,
       })
       expect((result as { videos: unknown[] }).videos).toHaveLength(1)
+      expect(prisma.playlist.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: expect.objectContaining({
+            items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
+          }),
+        }),
+      )
     })
 
     it('filters by q on title and description', async () => {
@@ -707,7 +734,10 @@ describe('PlaylistsService', () => {
       expect(prisma.playlist.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { name: 'New Name', slug: 'new-name' },
-        include: expect.objectContaining({ _count: { select: { items: true } } }),
+        include: expect.objectContaining({
+          _count: { select: { items: true } },
+          items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
+        }),
       })
     })
 
