@@ -1,4 +1,5 @@
-const YOUTUBE_THUMBNAIL_URL_REGEX = /^https:\/\/i3\.ytimg\.com\/vi\/([\w-]+)\/mqdefault\.jpg$/
+const YOUTUBE_THUMBNAIL_URL_REGEX =
+  /^https:\/\/(?:i\d?\.ytimg\.com|img\.youtube\.com)\/(?:vi|vi_webp)\/([\w-]+)\/[\w-]+\.(?:jpg|webp)$/
 
 export function buildYoutubeThumbnailUrl(youtubeId: string): string {
   return `https://i3.ytimg.com/vi/${youtubeId}/mqdefault.jpg`

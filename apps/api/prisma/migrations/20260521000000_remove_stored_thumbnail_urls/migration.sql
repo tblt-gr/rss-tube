@@ -8,7 +8,7 @@ FROM (
   JOIN "playlist_items" AS "pi" ON "pi"."playlist_id" = "p2"."id"
   JOIN "videos" AS "v" ON "v"."id" = "pi"."video_id"
   WHERE "p2"."thumbnail_url" IS NOT NULL
-    AND substring("p2"."thumbnail_url" from '/vi/([^/]+)/') = "v"."youtube_id"
+    AND substring("p2"."thumbnail_url" from '^https://(?:i[0-9]?\.ytimg\.com|img\.youtube\.com)/(?:vi|vi_webp)/([^/]+)/') = "v"."youtube_id"
 ) AS "matched"
 WHERE "p"."id" = "matched"."playlist_id";
 
