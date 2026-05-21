@@ -58,6 +58,11 @@
   scrollbar-color: var(--scrollbar-color, #717171) transparent;
 }
 
+.listBodyOnly {
+  max-height: none;
+  overflow-y: visible;
+}
+
 .list[data-suppress-reorder-transition='true'] .item {
   transition: none;
 }

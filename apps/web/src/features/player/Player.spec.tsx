@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
@@ -94,6 +95,14 @@ vi.mock('./PlayerSidePanel', () => ({
   PlayerSidePanel: ({ activeChapterSeconds }: { activeChapterSeconds: number | null }) => (
     <div data-testid="side-panel" data-active-chapter={activeChapterSeconds ?? ''}>
       side-panel
+    </div>
+  ),
+}))
+
+vi.mock('./queue/QueuePanel', () => ({
+  QueuePanel: ({ bodyOnly }: { bodyOnly?: boolean }) => (
+    <div data-testid="mini-queue-panel" data-body-only={bodyOnly ? 'true' : undefined}>
+      mini-queue-panel
     </div>
   ),
 }))
@@ -206,5 +215,46 @@ describe('Player', () => {
     })
 
     expect(screen.getByTestId('side-panel')).toHaveAttribute('data-active-chapter', '80')
+  })
+
+  it('toggles the mini queue panel from the mini controls', async () => {
+    const user = userEvent.setup()
+    const firstVideo = makeVideo(1)
+    const secondVideo = makeVideo(2)
+    usePlayerStore.setState({
+      currentVideo: firstVideo,
+      queue: [firstVideo, secondVideo],
+      currentPosition: 0,
+    })
+
+    const { container } = renderPlayer()
+    const miniControls = container.getElementsByClassName(styles.miniControls)[0]
+
+    expect(screen.queryByTestId('mini-queue-panel')).not.toBeInTheDocument()
+    expect(container.firstElementChild).not.toHaveAttribute('data-mini-queue-open', 'true')
+    expect(miniControls).not.toHaveAttribute('data-mini-queue-open', 'true')
+    expect(miniControls).not.toHaveAttribute('data-mini-queue-transition', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'player.showQueue' }))
+
+    expect(screen.getByTestId('mini-queue-panel')).toHaveAttribute('data-body-only', 'true')
+    expect(container.firstElementChild).toHaveAttribute('data-mini-queue-open', 'true')
+    expect(miniControls).toHaveAttribute('data-mini-queue-open', 'true')
+    expect(miniControls).toHaveAttribute('data-mini-queue-transition', 'true')
+
+    act(() => {
+      const event = new Event('transitionend', { bubbles: true })
+      Object.defineProperty(event, 'propertyName', { value: 'height' })
+      miniControls.dispatchEvent(event)
+    })
+
+    expect(miniControls).not.toHaveAttribute('data-mini-queue-transition', 'true')
+
+    await user.click(screen.getByRole('button', { name: 'player.hideQueue' }))
+
+    expect(screen.queryByTestId('mini-queue-panel')).not.toBeInTheDocument()
+    expect(container.firstElementChild).not.toHaveAttribute('data-mini-queue-open', 'true')
+    expect(miniControls).not.toHaveAttribute('data-mini-queue-open', 'true')
+    expect(miniControls).toHaveAttribute('data-mini-queue-transition', 'true')
   })
 })
