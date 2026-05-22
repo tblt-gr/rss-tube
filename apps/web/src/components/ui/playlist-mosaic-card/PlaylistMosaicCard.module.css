@@ -142,3 +142,7 @@
 .viewLink:hover {
   color: var(--text-primary);
 }
+
+:global([data-theme='light']) .playOverlay {
+  color: #fff;
+}
