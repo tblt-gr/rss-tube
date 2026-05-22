@@ -79,9 +79,9 @@ describe('ManageCategoryChannelsDialog', () => {
   })
 
   it('shows each channel avatar next to its name', () => {
-    const { container } = renderDialog()
+    renderDialog()
 
-    const avatarImage = container.querySelector('img[src="https://example.com/alpha.jpg"]')
+    const avatarImage = document.body.querySelector('img[src="https://example.com/alpha.jpg"]')
     expect(avatarImage).toBeInTheDocument()
     expect(screen.getByText('Beta Channel').previousElementSibling).toHaveTextContent('B')
   })
