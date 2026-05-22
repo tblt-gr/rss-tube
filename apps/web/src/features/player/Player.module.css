@@ -513,6 +513,12 @@
   }
 }
 
+:global([data-theme='light']) .expandButton,
+:global([data-theme='light']) .closeButton,
+:global([data-theme='light']) .minimizeButton {
+  color: #fff;
+}
+
 @media (max-width: 432px) {
   .container[data-state='mini'] {
     width: 80vw;
