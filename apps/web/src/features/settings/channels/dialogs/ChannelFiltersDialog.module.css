@@ -21,7 +21,7 @@
 }
 
 .title {
-  font-size: 17px;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   margin-bottom: var(--spacing-xl);
   color: var(--text-primary);
@@ -78,7 +78,7 @@
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  padding: 2px 8px;
+  padding: 2px var(--spacing-sm);
   border-radius: var(--border-radius-sm);
 }
 
@@ -107,7 +107,7 @@ button.filterActionButton.deleteFilterButton:hover {
   gap: 4px;
   background: var(--hover-color);
   border-radius: var(--border-radius-md);
-  padding: 2px 8px;
+  padding: 2px var(--spacing-sm);
   color: var(--text-primary);
 }
 
@@ -115,7 +115,7 @@ button.filterActionButton.deleteFilterButton:hover {
   background: transparent;
   border: none;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--font-size-base);
   cursor: pointer;
   padding: 0 2px;
   line-height: 1;
@@ -163,7 +163,7 @@ button.filterActionButton.deleteFilterButton:hover {
 }
 
 .select {
-  padding: 8px 10px;
+  padding: var(--spacing-sm) 10px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);
@@ -184,7 +184,7 @@ button.filterActionButton.deleteFilterButton:hover {
 .expressionInput {
   flex: 1;
   min-width: 0;
-  padding: 8px 10px;
+  padding: var(--spacing-sm) 10px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);
@@ -197,7 +197,7 @@ button.filterActionButton.deleteFilterButton:hover {
 }
 
 .addExpressionButton {
-  padding: 8px 12px;
+  padding: var(--spacing-sm) var(--spacing-md);
   background: transparent;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);

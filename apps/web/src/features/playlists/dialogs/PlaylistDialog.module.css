@@ -22,19 +22,19 @@
 }
 
 .title {
-  font-size: 17px;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   margin-bottom: var(--spacing-xl);
 }
 
 .input {
   width: 100%;
-  padding: 9px;
+  padding: var(--spacing-sm);
   background: var(--bg-secondary);
   border: 1px solid var(--bg-tertiary);
   border-radius: var(--border-radius-sm);
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: var(--font-size-lg);
   outline: none;
 }
 
@@ -88,7 +88,7 @@
 }
 
 .deleteConfirmText {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   line-height: 20px;
 }

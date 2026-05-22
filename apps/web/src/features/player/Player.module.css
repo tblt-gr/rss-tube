@@ -340,7 +340,7 @@
   justify-content: center;
   background: var(--bg-tertiary);
   color: white;
-  font-size: 16px;
+  font-size: var(--font-size-lg);
   flex-shrink: 0;
   object-fit: cover;
 }
@@ -395,7 +395,7 @@
 }
 
 .description {
-  font-size: 15px;
+  font-size: var(--font-size-lg);
   line-height: 20px;
   color: var(--text-secondary);
   white-space: pre-wrap;
@@ -465,7 +465,7 @@
 }
 
 .confirmMessage {
-  font-size: 17px;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   margin-bottom: var(--spacing-xl);
 }

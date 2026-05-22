@@ -22,13 +22,13 @@
 }
 
 .title {
-  font-size: 17px;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   margin-bottom: var(--spacing-xl);
 }
 
 .message {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   line-height: 20px;
 }

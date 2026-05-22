@@ -17,7 +17,7 @@
 }
 
 .title {
-  font-size: 17px;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   margin-bottom: var(--spacing-xl);
 }
@@ -34,8 +34,8 @@
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-md);
-  padding: 9px;
-  font-size: 15px;
+  padding: var(--spacing-sm);
+  font-size: var(--font-size-lg);
   color: var(--text-primary);
   resize: vertical;
   min-height: 80px;

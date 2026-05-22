@@ -22,7 +22,7 @@
   align-items: center;
   background: var(--bg-tertiary);
   border-radius: 3px;
-  padding: 8px 8px 8px 24px;
+  padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-xl);
   height: 37px;
   min-width: 280px;
   font-size: var(--font-size-base);
