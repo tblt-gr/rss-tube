@@ -54,6 +54,25 @@
   z-index: 1;
 }
 
+:global([data-theme='light']) .sidePanel::after {
+  background: none;
+}
+
+:global([data-theme='light']) .sidePanelContent {
+  color: #fff;
+}
+
+:global([data-theme='light']) .thumbnailOverlay {
+  color: #fff;
+}
+
+:global([data-theme='light']) .playlistTitle,
+:global([data-theme='light']) .playlistMeta,
+:global([data-theme='light']) .shuffleButton,
+:global([data-theme='light']) .iconButton {
+  color: #fff;
+}
+
 .sidePanelBlurBg {
   position: absolute;
   top: 0;
