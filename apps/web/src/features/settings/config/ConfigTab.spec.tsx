@@ -45,7 +45,6 @@ function renderConfigTab() {
   )
 }
 
-
 describe('ConfigTab', () => {
   beforeEach(() => {
     mockMutate.mockClear()
@@ -58,6 +57,12 @@ describe('ConfigTab', () => {
     expect(screen.getByLabelText(/configTab.feedPeriodLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.feedColumnsLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.playbackSpeedLabel/)).toBeInTheDocument()
+  })
+
+  it('explains that hiding watched videos is a reversible display filter', () => {
+    renderConfigTab()
+
+    expect(screen.getByText('configTab.hideWatchedHint')).toBeInTheDocument()
   })
 
   it('shows validation error when refresh interval is below 5', async () => {

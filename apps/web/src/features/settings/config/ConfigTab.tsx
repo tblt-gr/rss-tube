@@ -329,6 +329,7 @@ export function ConfigTab() {
                 />
                 {t('configTab.hideWatchedLabel')}
               </label>
+              <p className={styles.fieldHint}>{t('configTab.hideWatchedHint')}</p>
             </div>
 
             <div className={styles.field}>

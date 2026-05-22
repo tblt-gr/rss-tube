@@ -352,6 +352,7 @@
     "sectionInterface": "Interface",
     "sectionData": "Data",
     "hideWatchedLabel": "Hide watched videos",
+    "hideWatchedHint": "Watched videos are only filtered from the display. Turn this option off to see them again; the \"Hide\" button remains permanent.",
     "exportSettingsButton": "Export settings",
     "importSettingsButton": "Import settings",
     "exportAllButton": "Export all data",
