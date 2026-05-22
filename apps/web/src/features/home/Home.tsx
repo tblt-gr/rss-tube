@@ -4,6 +4,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import { useFeedVideos, useHideVideo } from '@/api/feed'
 import { usePlaylist } from '@/api/playlists'
+import { useSettings } from '@/api/settings'
 import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
 import { EmptyState } from '@/features/feed/empty-state/EmptyState'
 import { useToastStore } from '@/stores/toast-store'
@@ -11,6 +12,7 @@ import { LIKES_SLUG, WATCH_LATER_SLUG } from '@/lib/constants'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { useVideoActions } from '@/hooks/use-video-actions'
+import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './Home.module.css'
 
 const SECTION_LIMIT = 10
@@ -36,6 +38,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
   const menu = useContextMenuState<MenuState>()
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
+  const { data: settings } = useSettings()
   const {
     handleAddToQueue,
     handleWatchLater,
@@ -82,6 +85,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
   }, [menu.data, createStandardVideoMenuItems, handleHide])
 
   const activeMenuVideoId = menu.data?.video.id ?? null
+  const columnCount = getPreferredFeedColumns(settings?.feedColumns)
 
   const latestVideos = latestVideosQuery.data?.videos ?? []
   const allLoaded =
@@ -109,6 +113,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(true)}
           activeVideoId={activeMenuVideoId}
+          columnCount={columnCount}
         />
       )}
       {(!allLoaded || watchLaterQuery.isError || watchLaterVideos.length > 0) && (
@@ -122,6 +127,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(false)}
           activeVideoId={activeMenuVideoId}
+          columnCount={columnCount}
         />
       )}
       {(!allLoaded || likesQuery.isError || likedVideos.length > 0) && (
@@ -135,6 +141,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
           onAddToQueue={handleAddToQueue}
           onContextMenu={makeContextMenuHandler(false)}
           activeVideoId={activeMenuVideoId}
+          columnCount={columnCount}
         />
       )}
 

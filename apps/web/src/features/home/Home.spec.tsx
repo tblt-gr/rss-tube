@@ -8,6 +8,8 @@ import { Home } from './Home'
 import { useFeedVideos } from '@/api/feed'
 import { usePlaylist } from '@/api/playlists'
 
+let mockSettings: { feedColumns?: number } | undefined
+
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (
     selector: (s: {
@@ -48,6 +50,10 @@ vi.mock('@/api/playlists', () => ({
   usePlaylist: vi.fn(),
   usePlaylists: () => ({ data: [] }),
   useAddVideoToPlaylist: () => ({ mutate: vi.fn() }),
+}))
+
+vi.mock('@/api/settings', () => ({
+  useSettings: () => ({ data: mockSettings }),
 }))
 
 const mockUseFeedVideos = vi.mocked(useFeedVideos)
@@ -99,6 +105,7 @@ function makePlaylist(slug: string, videos: Video[]): PlaylistWithVideos {
 
 describe('Home', () => {
   beforeEach(() => {
+    mockSettings = { feedColumns: 1 }
     mockUseFeedVideos.mockReturnValue({
       data: {
         videos: [
@@ -183,6 +190,7 @@ describe('Home', () => {
   it('does not advance carousel into empty space when multiple cards are visible', async () => {
     const clientWidthSpy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get')
     clientWidthSpy.mockReturnValue(1000)
+    mockSettings = { feedColumns: 4 }
     mockUseFeedVideos.mockReturnValue({
       data: {
         videos: [

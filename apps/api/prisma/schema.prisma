@@ -145,7 +145,7 @@ model Settings {
   refreshIntervalMinutes  Int     @default(15) @map("refresh_interval_minutes")
   feedPeriodDays          Int     @default(30) @map("feed_period_days")
   hideWatchedGlobal       Boolean @default(false) @map("hide_watched_global")
-  videosPerPage           Int     @default(30) @map("videos_per_page")
+  feedColumns             Int     @default(4) @map("feed_columns")
   defaultPlaybackSpeed    Float   @default(1.0) @map("default_playback_speed")
   hideNoDescriptionGlobal Boolean @default(false) @map("hide_no_description_global")
   autoDeleteEnabled       Boolean @default(false) @map("auto_delete_enabled")

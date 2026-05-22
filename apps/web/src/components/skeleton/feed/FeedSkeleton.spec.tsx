@@ -15,6 +15,15 @@ describe('FeedSkeleton', () => {
     expect(cards).toHaveLength(5)
   })
 
+  it('applies the configured number of columns to the skeleton grid', () => {
+    const { container } = render(<FeedSkeleton columnCount={5} />)
+    const root = container.firstChild as HTMLElement
+    expect(root.style.getPropertyValue('--feed-grid-columns-lg')).toBe('5')
+    expect(root.style.getPropertyValue('--feed-grid-columns-md')).toBe('4')
+    expect(root.style.getPropertyValue('--feed-grid-columns-sm')).toBe('3')
+    expect(root.style.getPropertyValue('--feed-grid-columns-xs')).toBe('1')
+  })
+
   it('each card contains a thumbnail placeholder', () => {
     const { container } = render(<FeedSkeleton count={1} />)
     const thumbnail = container.querySelector('[data-testid="feed-skeleton-thumbnail"]')

@@ -4,7 +4,7 @@ export const SettingsSchema = z.object({
   refreshIntervalMinutes: z.number().int().min(5).max(1440),
   feedPeriodDays: z.number().int().min(1).max(365),
   hideWatchedGlobal: z.boolean(),
-  videosPerPage: z.number().int().min(1).max(200),
+  feedColumns: z.number().int().min(1).max(8),
   defaultPlaybackSpeed: z.number().min(0.25).max(2),
   hideNoDescriptionGlobal: z.boolean(),
   autoDeleteEnabled: z.boolean(),

@@ -9,6 +9,7 @@ import { useInfiniteFeedVideos } from '@/api/feed'
 
 const mockPush = vi.fn()
 const mockRefreshMetadata = vi.fn()
+let mockSettings: { feedColumns?: number } | undefined
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (selector: (s: { play: () => void; addToQueue: () => void }) => unknown) =>
@@ -37,7 +38,13 @@ vi.mock('@/api/playlists', () => ({
 }))
 
 vi.mock('@/api/settings', () => ({
-  useSettings: () => ({ data: undefined }),
+  useSettings: () => ({ data: mockSettings }),
+}))
+
+vi.mock('@/features/feed/feed-grid/FeedGrid', () => ({
+  FeedGrid: ({ columnCount }: { columnCount?: number }) => (
+    <div data-testid="channel-feed-grid" data-column-count={columnCount ?? ''} />
+  ),
 }))
 
 const mockUseChannelByYoutubeId = vi.mocked(useChannelByYoutubeId)
@@ -77,6 +84,7 @@ describe('ChannelPage', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockRefreshMetadata.mockReset()
+    mockSettings = undefined
     mockUseChannelByYoutubeId.mockReturnValue({
       data: makeChannel(),
     } as unknown as ReturnType<typeof useChannelByYoutubeId>)
@@ -143,5 +151,47 @@ describe('ChannelPage', () => {
     expect(
       screen.getByRole('menuitem', { name: 'channelPage.refreshMetadataLoading' }),
     ).toBeDisabled()
+  })
+
+  it('passes the configured column count to the channel feed grid', () => {
+    mockSettings = { feedColumns: 3 }
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: {
+        videos: [
+          {
+            id: 1,
+            youtubeId: 'abc12345678',
+            channelId: 42,
+            channelName: 'Old Channel',
+            channelYoutubeUrl: null,
+            channelYoutubeId: 'UCfresh',
+            channelAvatarUrl: null,
+            title: 'Test Video',
+            description: null,
+            thumbnailUrl: null,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+            duration: null,
+            viewCount: null,
+            isHidden: false,
+            isShort: false,
+            isLive: false,
+            watchedAt: null,
+            savedPosition: null,
+            createdAt: '2024-01-01T00:00:00.000Z',
+            isLiked: false,
+          },
+        ],
+        page: 1,
+        totalPages: 1,
+        total: 1,
+        limit: 30,
+      },
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderChannelPage()
+
+    expect(screen.getByTestId('channel-feed-grid')).toHaveAttribute('data-column-count', '3')
   })
 })

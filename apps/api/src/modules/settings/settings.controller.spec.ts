@@ -42,7 +42,7 @@ const MOCK_SETTINGS = {
   refreshIntervalMinutes: 15,
   feedPeriodDays: 30,
   hideWatchedGlobal: false,
-  videosPerPage: 30,
+  feedColumns: 4,
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
   autoDeleteEnabled: false,
@@ -67,13 +67,13 @@ describe('SettingsController', () => {
   })
 
   it('update should delegate to settingsService.update with the body', async () => {
-    const dto = { videosPerPage: 50 }
-    const updated = { ...MOCK_SETTINGS, videosPerPage: 50 }
+    const dto = { feedColumns: 5 }
+    const updated = { ...MOCK_SETTINGS, feedColumns: 5 }
     settingsService.update.mockResolvedValue(updated)
 
     const result = await controller.update(dto)
 
     expect(settingsService.update).toHaveBeenCalledWith(dto)
-    expect(result.videosPerPage).toBe(50)
+    expect(result.feedColumns).toBe(5)
   })
 })

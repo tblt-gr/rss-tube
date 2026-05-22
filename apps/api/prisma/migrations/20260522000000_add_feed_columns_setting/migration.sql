@@ -1,0 +1,2 @@
+ALTER TABLE "settings" ADD COLUMN "feed_columns" INTEGER NOT NULL DEFAULT 4;
+ALTER TABLE "settings" ALTER COLUMN "videos_per_page" SET DEFAULT 15;

@@ -1,12 +1,24 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--feed-card-width), 1fr));
+  grid-template-columns: repeat(var(--feed-grid-columns-lg), minmax(0, 1fr));
   gap: var(--spacing-lg);
   margin-bottom: var(--spacing-xl);
 }
 
-@media (min-width: 2500px) {
+@media (max-width: 1200px) {
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(var(--feed-card-width), 1fr));
+    grid-template-columns: repeat(var(--feed-grid-columns-md), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-sm), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-xs), minmax(0, 1fr));
   }
 }
