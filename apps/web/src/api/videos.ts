@@ -1,4 +1,10 @@
-import { type InfiniteData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type InfiniteData,
+  type QueryKey,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type { VideoListResponse, VideoSuggestionsResponse } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
@@ -52,6 +58,16 @@ function patchVideoListCache(
   }
 }
 
+function isHideWatchedVideoListQuery(queryKey: QueryKey): boolean {
+  if (queryKey[0] !== 'videos') return false
+  if (queryKey[1] !== 'list' && queryKey[1] !== 'infinite-list') return false
+
+  const params = queryKey[2]
+  return typeof params === 'object' && params !== null && 'hideWatched' in params
+    ? params.hideWatched === true
+    : false
+}
+
 export function useVideoSuggestions(videoId: number) {
   return useQuery({
     queryKey: queryKeys.videos.suggestions(videoId),
@@ -63,11 +79,7 @@ export function useVideoSuggestions(videoId: number) {
 export function useUpdateVideoPosition() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({
-      videoId,
-      position,
-      duration,
-    }: UpdateVideoPositionVariables) =>
+    mutationFn: ({ videoId, position, duration }: UpdateVideoPositionVariables) =>
       api.patch<void>(`/videos/${videoId}/position`, {
         position,
         ...(duration !== undefined ? { duration } : {}),
@@ -75,9 +87,20 @@ export function useUpdateVideoPosition() {
     onSuccess: (_data, { videoId, position, duration, hideFromFeedOnWatched }) => {
       const isWatched = duration != null && position >= duration - 10
       const patch = { savedPosition: position, ...(duration != null ? { duration } : {}) }
-      queryClient.setQueriesData<VideoListCache>({ queryKey: queryKeys.videos.all }, (old) =>
-        patchVideoListCache(old, videoId, patch, hideFromFeedOnWatched === true && isWatched),
-      )
+      const removeWatchedVideo = hideFromFeedOnWatched === true && isWatched
+      queryClient
+        .getQueriesData<VideoListCache>({ queryKey: queryKeys.videos.all })
+        .forEach(([queryKey, old]) => {
+          queryClient.setQueryData(
+            queryKey,
+            patchVideoListCache(
+              old,
+              videoId,
+              patch,
+              removeWatchedVideo && isHideWatchedVideoListQuery(queryKey),
+            ),
+          )
+        })
       queryClient.setQueriesData<PlaylistWithVideos>(
         { predicate: ({ queryKey }) => isPlaylistDetailQueryKey(queryKey) },
         (old) => {

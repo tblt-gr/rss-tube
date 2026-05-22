@@ -8,7 +8,7 @@ import { Home } from './Home'
 import { useFeedVideos } from '@/api/feed'
 import { usePlaylist } from '@/api/playlists'
 
-let mockSettings: { feedColumns?: number } | undefined
+let mockSettings: { feedColumns?: number; hideWatchedGlobal?: boolean } | undefined
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (
@@ -158,7 +158,24 @@ describe('Home', () => {
     expect(seeAllLinks[2]).toHaveAttribute('href', '/playlists/like')
   })
 
-  it('requests latest unwatched feed videos with the same default sort as feed and orders playlist videos by added date', () => {
+  it('requests latest feed videos with the same default filters as feed and orders playlist videos by added date', () => {
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    expect(mockUseFeedVideos).toHaveBeenCalledWith({ page: 1, limit: 10 })
+    expect(mockUsePlaylist).toHaveBeenCalledWith('wl', { limit: 10, sort: 'dateAddedNewest' })
+    expect(mockUsePlaylist).toHaveBeenCalledWith('like', { limit: 10, sort: 'dateAddedNewest' })
+    const watchLaterSection = screen.getByRole('region', { name: 'home.watchLater' })
+    const watchLaterTitles = within(watchLaterSection).getAllByText(/Watch later/)
+    expect(watchLaterTitles[0]).toHaveTextContent('Watch later new')
+  })
+
+  it('requests latest feed videos without watched videos when the global setting is enabled', () => {
+    mockSettings = { feedColumns: 1, hideWatchedGlobal: true }
+
     render(
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Home />
@@ -166,11 +183,6 @@ describe('Home', () => {
     )
 
     expect(mockUseFeedVideos).toHaveBeenCalledWith({ page: 1, limit: 10, hideWatched: true })
-    expect(mockUsePlaylist).toHaveBeenCalledWith('wl', { limit: 10, sort: 'dateAddedNewest' })
-    expect(mockUsePlaylist).toHaveBeenCalledWith('like', { limit: 10, sort: 'dateAddedNewest' })
-    const watchLaterSection = screen.getByRole('region', { name: 'home.watchLater' })
-    const watchLaterTitles = within(watchLaterSection).getAllByText(/Watch later/)
-    expect(watchLaterTitles[0]).toHaveTextContent('Watch later new')
   })
 
   it('moves carousel forward and disables navigation at the start', async () => {
