@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
@@ -26,6 +26,7 @@ import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay.js'
 import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
+import { useDominantColor } from '@/hooks/use-dominant-color'
 import styles from './QueuePanel.module.css'
 
 interface QueuePanelProps {
@@ -94,6 +95,8 @@ export function QueuePanel({
       queueSourceName: s.queueSourceName,
     })),
   )
+  const activeVideo = queue[currentPosition]
+  const dominantColor = useDominantColor(activeVideo?.thumbnailUrl ?? undefined)
 
   useEffect(() => {
     if (pendingFocusVideoId == null) return
@@ -194,6 +197,7 @@ export function QueuePanel({
             data-reorder-item="true"
             data-drag-origin={draggingVideoId === video.id ? 'true' : undefined}
             className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingVideoId === video.id ? ` ${styles.itemDragging}` : ''}${justDroppedVideoId === video.id ? ` ${styles.itemDropped}` : ''}`}
+            style={isActive ? ({ '--dominant-color': dominantColor } as CSSProperties) : undefined}
             aria-current={isActive ? 'true' : undefined}
             data-drop-position={dropIndicator?.index === index ? dropIndicator.position : undefined}
             data-preview-shift={

@@ -85,11 +85,11 @@
 }
 
 .itemActive {
-  background: var(--bg-elevated);
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.52);
 }
 
 .itemActive:hover {
-  background: var(--hover-color);
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.64);
 }
 
 .itemDragging,

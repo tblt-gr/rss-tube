@@ -15,6 +15,12 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   }),
 }))
 
+const mockUseDominantColor = vi.fn()
+
+vi.mock('@/hooks/use-dominant-color', () => ({
+  useDominantColor: (imageUrl?: string) => mockUseDominantColor(imageUrl),
+}))
+
 const makeVideo = (id: number): Video => ({
   id,
   youtubeId: `yt${id}`,
@@ -118,6 +124,28 @@ describe('QueuePanel', () => {
     expect(items[0]).not.toHaveAttribute('aria-current')
     expect(items[1]).toHaveAttribute('aria-current', 'true')
     expect(items[2]).not.toHaveAttribute('aria-current')
+  })
+
+  it('uses the active thumbnail dominant color for the active item background', () => {
+    const activeVideo = {
+      ...v2,
+      thumbnailUrl: 'https://example.com/active.jpg',
+    }
+
+    mockUseDominantColor.mockReturnValue('12, 34, 56')
+    usePlayerStore.setState({
+      queue: [v1, activeVideo, v3],
+      currentPosition: 1,
+      currentVideo: activeVideo,
+      playerState: 'mini',
+    })
+
+    renderPanel()
+
+    const items = screen.getAllByRole('listitem')
+    expect(mockUseDominantColor).toHaveBeenCalledWith('https://example.com/active.jpg')
+    expect(items[1]).toHaveStyle({ '--dominant-color': '12, 34, 56' })
+    expect(items[0]).not.toHaveStyle({ '--dominant-color': '12, 34, 56' })
   })
 
   it('calls play when clicking a queue item', async () => {
