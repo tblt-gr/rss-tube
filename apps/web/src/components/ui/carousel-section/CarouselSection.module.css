@@ -9,13 +9,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-lg);
-  margin-bottom: 12px;
+  margin-bottom: var(--spacing-md);
 }
 
 .sectionTitle {
   margin: 0;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--font-size-xl);
   font-weight: 600;
   line-height: 25px;
 }

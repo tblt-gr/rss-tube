@@ -1,5 +1,5 @@
 .container {
-  font-size: 15px;
+  font-size: var(--font-size-lg);
   line-height: 20px;
   color: var(--text-primary);
   white-space: pre-wrap;
