@@ -54,14 +54,20 @@ export function CarouselSection({
       columnCount !== undefined
         ? getResponsiveFeedColumnCount(columnCount, viewportWidth)
         : viewportWidth > 0
-        ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP)))
-        : 1
+          ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP)))
+          : 1
     const nextCardWidth =
       visibleCards > 0
         ? (viewportWidth - CARD_GAP * (visibleCards - 1)) / visibleCards
         : CARD_MIN_WIDTH
-    const nextMaxIndex = Math.max(0, videos.length - visibleCards)
-    setCardWidth(Math.max(CARD_MIN_WIDTH, nextCardWidth || CARD_MIN_WIDTH))
+    const clampedCardWidth = Math.max(CARD_MIN_WIDTH, nextCardWidth || CARD_MIN_WIDTH)
+    const fittedVisibleCards =
+      viewportWidth > 0
+        ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / (clampedCardWidth + CARD_GAP)))
+        : 1
+    const actualVisibleCards = Math.min(visibleCards, fittedVisibleCards)
+    const nextMaxIndex = Math.max(0, videos.length - actualVisibleCards)
+    setCardWidth(clampedCardWidth)
     setMaxIndex(nextMaxIndex)
     setIndex((prev) => Math.min(prev, nextMaxIndex))
   }, [columnCount, videos.length])
