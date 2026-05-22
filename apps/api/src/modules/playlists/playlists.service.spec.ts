@@ -250,7 +250,7 @@ describe('PlaylistsService', () => {
       })
     })
 
-    it('should search and sort paginated playlists in the database', async () => {
+    it('should search paginated playlists before alphabetic sorting', async () => {
       prisma.playlist.count.mockResolvedValue(1)
       prisma.playlist.findMany.mockResolvedValue([
         {
@@ -274,9 +274,100 @@ describe('PlaylistsService', () => {
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where,
-          orderBy: { name: 'asc' },
+          orderBy: { createdAt: 'asc' },
         }),
       )
+    })
+
+    it('should sort paginated playlists alphabetically without accents or case sensitivity', async () => {
+      prisma.playlist.count.mockResolvedValue(6)
+      prisma.playlist.findMany.mockResolvedValue([
+        {
+          id: 1,
+          name: 'zoo',
+          slug: 'zoo',
+          type: PlaylistType.DEFAULT,
+          thumbnailVideoId: null,
+          thumbnailVideo: null,
+          createdAt: new Date('2024-01-01'),
+          updatedAt: new Date('2024-01-01'),
+          _count: { items: 0 },
+          items: [],
+        },
+        {
+          id: 2,
+          name: 'École',
+          slug: 'ecole',
+          type: PlaylistType.DEFAULT,
+          thumbnailVideoId: null,
+          thumbnailVideo: null,
+          createdAt: new Date('2024-01-02'),
+          updatedAt: new Date('2024-01-02'),
+          _count: { items: 0 },
+          items: [],
+        },
+        {
+          id: 3,
+          name: 'alpha',
+          slug: 'alpha',
+          type: PlaylistType.DEFAULT,
+          thumbnailVideoId: null,
+          thumbnailVideo: null,
+          createdAt: new Date('2024-01-03'),
+          updatedAt: new Date('2024-01-03'),
+          _count: { items: 0 },
+          items: [],
+        },
+        {
+          id: 4,
+          name: 'À trier',
+          slug: 'a-trier-accent',
+          type: PlaylistType.DEFAULT,
+          thumbnailVideoId: null,
+          thumbnailVideo: null,
+          createdAt: new Date('2024-01-04'),
+          updatedAt: new Date('2024-01-04'),
+          _count: { items: 0 },
+          items: [],
+        },
+        {
+          id: 5,
+          name: 'A trier',
+          slug: 'a-trier-uppercase',
+          type: PlaylistType.DEFAULT,
+          thumbnailVideoId: null,
+          thumbnailVideo: null,
+          createdAt: new Date('2024-01-05'),
+          updatedAt: new Date('2024-01-05'),
+          _count: { items: 0 },
+          items: [],
+        },
+        {
+          id: 6,
+          name: 'a trier',
+          slug: 'a-trier-lowercase',
+          type: PlaylistType.DEFAULT,
+          thumbnailVideoId: null,
+          thumbnailVideo: null,
+          createdAt: new Date('2024-01-06'),
+          updatedAt: new Date('2024-01-06'),
+          _count: { items: 0 },
+          items: [],
+        },
+      ])
+
+      const result = await service.findAll({ page: 1, limit: 30, sort: 'az' })
+
+      expect(result).toMatchObject({
+        playlists: [
+          { slug: 'a-trier-accent' },
+          { slug: 'a-trier-uppercase' },
+          { slug: 'a-trier-lowercase' },
+          { slug: 'alpha' },
+          { slug: 'ecole' },
+          { slug: 'zoo' },
+        ],
+      })
     })
 
     it('should include matching system playlist types in paginated search', async () => {

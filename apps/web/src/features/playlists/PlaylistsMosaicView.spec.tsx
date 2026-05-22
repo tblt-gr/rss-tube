@@ -4,8 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Playlist } from '@shared/schemas/playlist.schema'
 import { PlaylistsMosaicView } from './PlaylistsMosaicView'
 
-const mockPlaylists: Playlist[] = [
-  {
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) =>
+      (
+        ({
+          'playlist.watchLaterName': 'À regarder plus tard',
+          'playlist.likesName': 'Vidéos',
+        }) as Record<string, string>
+      )[key] ?? key,
+  }),
+}))
+
+function makePlaylist(overrides: Partial<Playlist>): Playlist {
+  return {
     id: 1,
     name: 'Test Playlist',
     slug: 'test-playlist',
@@ -14,8 +26,11 @@ const mockPlaylists: Playlist[] = [
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
     videoCount: 3,
-  },
-]
+    ...overrides,
+  }
+}
+
+let mockPlaylists: Playlist[] = [makePlaylist({})]
 
 let capturedSort: string | undefined = undefined
 
@@ -35,12 +50,21 @@ vi.mock('@/api/playlists', () => ({
 }))
 
 vi.mock('@/components/ui/playlist-mosaic-card/PlaylistMosaicCard', () => ({
-  PlaylistMosaicCard: ({ playlist }: { playlist: Playlist }) => <article>{playlist.name}</article>,
+  PlaylistMosaicCard: ({ playlist }: { playlist: Playlist }) => {
+    const displayName =
+      playlist.type === 'WATCH_LATER'
+        ? 'À regarder plus tard'
+        : playlist.type === 'LIKES'
+          ? 'Vidéos'
+          : playlist.name
+    return <article>{displayName}</article>
+  },
 }))
 
 describe('PlaylistsMosaicView — Sort', () => {
   beforeEach(() => {
     capturedSort = undefined
+    mockPlaylists = [makePlaylist({})]
   })
 
   it('shows the selected sort option in the sort button', async () => {
@@ -58,5 +82,24 @@ describe('PlaylistsMosaicView — Sort', () => {
 
     expect(sortButton).toHaveTextContent('playlistsMosaicView.sort.recentlyAdded')
     expect(capturedSort).toBe('recentlyAdded')
+  })
+
+  it('sorts visible playlist names alphabetically without accents or case sensitivity', async () => {
+    const user = userEvent.setup()
+    mockPlaylists = [
+      makePlaylist({ id: 1, name: 'Liked Videos', slug: 'like', type: 'LIKES' }),
+      makePlaylist({ id: 2, name: 'test', slug: 'test' }),
+      makePlaylist({ id: 3, name: 'Watch Later', slug: 'wl', type: 'WATCH_LATER' }),
+    ]
+    render(<PlaylistsMosaicView />)
+
+    await user.click(screen.getByRole('button', { name: 'playlistsMosaicView.sortAriaLabel' }))
+    await user.click(screen.getByRole('menuitemradio', { name: 'playlistsMosaicView.sort.az' }))
+
+    expect(screen.getAllByRole('article').map((item) => item.textContent)).toEqual([
+      'À regarder plus tard',
+      'test',
+      'Vidéos',
+    ])
   })
 })

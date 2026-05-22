@@ -12,6 +12,7 @@ import { SidebarSkeleton } from '../../skeleton/sidebar/SidebarSkeleton'
 import { Icon, type IconName } from '../../ui/icon/Icon'
 import type { PlaylistType } from '@shared/schemas/playlist.schema.js'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { compareTextInsensitive } from '@/lib/text-sort'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './Sidebar.module.css'
 
@@ -117,7 +118,7 @@ export function Sidebar({
   const sortedPlaylists = [...playlists].sort((a, b) => {
     const orderDiff = PLAYLIST_TYPE_ORDER[a.type] - PLAYLIST_TYPE_ORDER[b.type]
     if (orderDiff !== 0) return orderDiff
-    return getPlaylistDisplayName(a, t).localeCompare(getPlaylistDisplayName(b, t))
+    return compareTextInsensitive(getPlaylistDisplayName(a, t), getPlaylistDisplayName(b, t))
   })
 
   const visiblePlaylists = showAllPlaylists

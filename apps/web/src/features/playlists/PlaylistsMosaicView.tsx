@@ -9,6 +9,8 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { compareTextInsensitive } from '@/lib/text-sort'
 import { CreatePlaylistDialog } from './dialogs/CreatePlaylistDialog'
 import { PlaylistsMosaicViewSkeleton } from '@/components/skeleton/playlist/PlaylistsMosaicViewSkeleton'
 import styles from './PlaylistsMosaicView.module.css'
@@ -61,6 +63,12 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
       })),
     [sortOrder, t],
   )
+  const displayedPlaylists = useMemo(() => {
+    if (sortOrder !== 'az') return playlists
+    return [...playlists].sort((a, b) =>
+      compareTextInsensitive(getPlaylistDisplayName(a, t), getPlaylistDisplayName(b, t)),
+    )
+  }, [playlists, sortOrder, t])
 
   return (
     <main className={sidebarOpen ? styles.container : styles.containerNoMenu}>
@@ -89,15 +97,15 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
       </div>
       {isLoading && <PlaylistsMosaicViewSkeleton />}
       {error && <p className={styles.message}>{t('playlistsMosaicView.error')}</p>}
-      {!isLoading && !error && playlists.length === 0 && (
+      {!isLoading && !error && displayedPlaylists.length === 0 && (
         <p className={styles.message} aria-live="polite">
           {debouncedSearch.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')}
         </p>
       )}
-      {playlists.length > 0 && (
+      {displayedPlaylists.length > 0 && (
         <>
           <div className={styles.grid}>
-            {playlists.map((playlist) => (
+            {displayedPlaylists.map((playlist) => (
               <PlaylistMosaicCard
                 key={playlist.slug}
                 playlist={playlist}

@@ -118,12 +118,42 @@ export class PlaylistsService implements OnModuleInit {
         : searchClauses.length === 1
           ? searchClauses[0]
           : { OR: searchClauses }
+    const include = {
+      _count: { select: { items: true } },
+      thumbnailVideo: { select: { youtubeId: true } },
+      items: {
+        orderBy: { position: 'desc' as const },
+        take: 1,
+        select: { video: { select: { youtubeId: true } } },
+      },
+    }
+
+    if (query.sort === 'az') {
+      const [playlists, total] = await Promise.all([
+        this.prisma.playlist.findMany({
+          where,
+          orderBy: { createdAt: 'asc' },
+          include,
+        }),
+        this.prisma.playlist.count({ where }),
+      ])
+      const start = (query.page - 1) * query.limit
+      const sortedPlaylists = playlists
+        .sort((a, b) => this.comparePlaylistNames(a.name, b.name))
+        .slice(start, start + query.limit)
+
+      return {
+        playlists: sortedPlaylists.map((p) => this.toListDto(p)),
+        page: query.page,
+        totalPages: Math.ceil(total / query.limit),
+        total,
+      }
+    }
+
     const orderBy =
-      query.sort === 'az'
-        ? { name: 'asc' as const }
-        : query.sort === 'recentlyAdded'
-          ? { createdAt: 'desc' as const }
-          : { createdAt: 'asc' as const }
+      query.sort === 'recentlyAdded'
+        ? { createdAt: 'desc' as const }
+        : { createdAt: 'asc' as const }
 
     const [playlists, total] = await Promise.all([
       this.prisma.playlist.findMany({
@@ -131,15 +161,7 @@ export class PlaylistsService implements OnModuleInit {
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         orderBy,
-        include: {
-          _count: { select: { items: true } },
-          thumbnailVideo: { select: { youtubeId: true } },
-          items: {
-            orderBy: { position: 'desc' },
-            take: 1,
-            select: { video: { select: { youtubeId: true } } },
-          },
-        },
+        include,
       }),
       this.prisma.playlist.count({ where }),
     ])
@@ -149,6 +171,21 @@ export class PlaylistsService implements OnModuleInit {
       totalPages: Math.ceil(total / query.limit),
       total,
     }
+  }
+
+  private comparePlaylistNames(a: string, b: string): number {
+    const normalizedA = this.normalizePlaylistName(a)
+    const normalizedB = this.normalizePlaylistName(b)
+    if (normalizedA < normalizedB) return -1
+    if (normalizedA > normalizedB) return 1
+    return 0
+  }
+
+  private normalizePlaylistName(name: string): string {
+    return name
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('fr-FR')
   }
 
   private toListDto(playlist: {
