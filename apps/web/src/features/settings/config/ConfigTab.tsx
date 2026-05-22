@@ -19,7 +19,7 @@ interface FeedFormValues {
 }
 
 interface InterfaceFormValues {
-  videosPerPage: string
+  feedColumns: string
   defaultPlaybackSpeed: number
 }
 
@@ -29,7 +29,7 @@ interface FeedFormErrors {
 }
 
 interface InterfaceFormErrors {
-  videosPerPage?: string
+  feedColumns?: string
 }
 
 export function ConfigTab() {
@@ -58,7 +58,7 @@ export function ConfigTab() {
   })
 
   const [interfaceForm, setInterfaceForm] = useState<InterfaceFormValues>({
-    videosPerPage: '30',
+    feedColumns: '4',
     defaultPlaybackSpeed: 1.0,
   })
 
@@ -77,7 +77,7 @@ export function ConfigTab() {
         hideWatchedGlobal: settings.hideWatchedGlobal,
       })
       setInterfaceForm({
-        videosPerPage: String(settings.videosPerPage),
+        feedColumns: String(settings.feedColumns),
         defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
       })
     }
@@ -102,11 +102,11 @@ export function ConfigTab() {
 
   function validateInterface(values: InterfaceFormValues): InterfaceFormErrors {
     const errs: InterfaceFormErrors = {}
-    const videosPerPage = parseInt(values.videosPerPage, 10)
-    if (isNaN(videosPerPage) || videosPerPage < 1) {
-      errs.videosPerPage = t('configTab.validationMinVideosPerPage')
-    } else if (videosPerPage > 200) {
-      errs.videosPerPage = t('configTab.validationMaxVideosPerPage')
+    const feedColumns = parseInt(values.feedColumns, 10)
+    if (isNaN(feedColumns) || feedColumns < 1) {
+      errs.feedColumns = t('configTab.validationMinFeedColumns')
+    } else if (feedColumns > 8) {
+      errs.feedColumns = t('configTab.validationMaxFeedColumns')
     }
     return errs
   }
@@ -142,7 +142,7 @@ export function ConfigTab() {
 
     updateInterfaceSettings(
       {
-        videosPerPage: parseInt(interfaceForm.videosPerPage, 10),
+        feedColumns: parseInt(interfaceForm.feedColumns, 10),
         defaultPlaybackSpeed: interfaceForm.defaultPlaybackSpeed,
       },
       { onSuccess: () => push(t('toast.settingsSaved')) },
@@ -379,26 +379,26 @@ export function ConfigTab() {
         <form className={styles.form} onSubmit={handleInterfaceSubmit} noValidate>
           <div className={styles.fields}>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="videos-per-page">
-                {t('configTab.videosPerPageLabel')}
+              <label className={styles.label} htmlFor="feed-columns">
+                {t('configTab.feedColumnsLabel')}
               </label>
               <div className={styles.inputRow}>
                 <input
-                  id="videos-per-page"
+                  id="feed-columns"
                   className={styles.input}
                   type="number"
                   min={1}
-                  max={200}
-                  value={interfaceForm.videosPerPage}
+                  max={8}
+                  value={interfaceForm.feedColumns}
                   onChange={(e) =>
-                    setInterfaceForm((prev) => ({ ...prev, videosPerPage: e.target.value }))
+                    setInterfaceForm((prev) => ({ ...prev, feedColumns: e.target.value }))
                   }
                 />
-                <span className={styles.unit}>{t('configTab.videosPerPageUnit')}</span>
+                <span className={styles.unit}>{t('configTab.feedColumnsUnit')}</span>
               </div>
-              {interfaceErrors.videosPerPage && (
+              {interfaceErrors.feedColumns && (
                 <p className={styles.error} role="alert">
-                  {interfaceErrors.videosPerPage}
+                  {interfaceErrors.feedColumns}
                 </p>
               )}
             </div>

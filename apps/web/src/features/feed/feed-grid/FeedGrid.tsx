@@ -1,4 +1,6 @@
 import type { Video } from '@shared/schemas/video.schema'
+import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
+import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
 import { VideoCard } from '../video-card/VideoCard'
 import styles from './FeedGrid.module.css'
 
@@ -11,6 +13,7 @@ interface FeedGridProps {
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   activeVideoId?: number | null
   highlightQuery?: string
+  columnCount?: number
 }
 
 export function FeedGrid({
@@ -22,9 +25,10 @@ export function FeedGrid({
   onContextMenu,
   activeVideoId,
   highlightQuery,
+  columnCount = DEFAULT_FEED_COLUMNS,
 }: FeedGridProps) {
   return (
-    <div className={styles.grid}>
+    <div className={styles.grid} style={getResponsiveFeedColumnVars(columnCount)}>
       {videos.map((video) => (
         <VideoCard
           key={video.id}

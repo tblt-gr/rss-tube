@@ -24,6 +24,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
+import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './ChannelPage.module.css'
 
 interface ChannelPageProps {
@@ -57,7 +58,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     useRefreshChannelMetadata()
   const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
-  const limit = settings?.videosPerPage ?? DEFAULT_PAGE_LIMIT
+  const columnCount = getPreferredFeedColumns(settings?.feedColumns)
 
   const { data: channel, error: channelError } = useChannelByYoutubeId(youtubeChannelId)
   const showChannelHeaderSkeleton = channel === undefined && !channelError
@@ -74,7 +75,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   } = useInfiniteFeedVideos(
     {
       page: 1,
-      limit,
+      limit: DEFAULT_PAGE_LIMIT,
       channelId: channel?.id,
       q: debouncedSearch || undefined,
     },
@@ -253,7 +254,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         )}
       </div>
 
-      {isLoading && <FeedSkeleton />}
+      {isLoading && <FeedSkeleton columnCount={columnCount} />}
 
       {!isLoading && !error && data && data.videos.length === 0 && (
         <p className={styles.emptyState}>{t('channelPage.emptyState')}</p>
@@ -264,6 +265,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
           <FeedGrid
             videos={data.videos}
             activeVideoId={activeMenuVideoId}
+            columnCount={columnCount}
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}

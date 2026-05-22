@@ -6,10 +6,11 @@ import { Feed } from './Feed'
 import { useSearchStore } from '@/stores/search-store'
 import { useInfiniteFeedVideos } from '@/api/feed'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
+import { FEED_COLUMNS_CACHE_KEY } from '@/lib/feed-columns-cache'
 
 const mockPush = vi.fn()
 const mockSentinelRef = { current: null }
-let mockSettings: { hideWatchedGlobal?: boolean; videosPerPage?: number } | undefined
+let mockSettings: { hideWatchedGlobal?: boolean; feedColumns?: number } | undefined
 
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
@@ -47,8 +48,10 @@ vi.mock('@/hooks/use-infinite-scroll', () => ({
 }))
 
 vi.mock('./feed-grid/FeedGrid', () => ({
-  FeedGrid: ({ videos }: { videos: Video[] }) => (
-    <div data-testid="feed-grid">{videos.map((video) => video.title).join(',')}</div>
+  FeedGrid: ({ videos, columnCount }: { videos: Video[]; columnCount?: number }) => (
+    <div data-testid="feed-grid" data-column-count={columnCount ?? ''}>
+      {videos.map((video) => video.title).join(',')}
+    </div>
   ),
 }))
 
@@ -97,6 +100,7 @@ describe('Feed — error handling', () => {
     mockCategories = []
     mockCategoriesLoading = false
     mockSettings = undefined
+    localStorage.clear()
     useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
   })
 
@@ -270,7 +274,7 @@ describe('Feed — error handling', () => {
   })
 
   it('requests watched videos to be hidden when the global setting is enabled', () => {
-    mockSettings = { hideWatchedGlobal: true, videosPerPage: 30 }
+    mockSettings = { hideWatchedGlobal: true }
     mockUseInfiniteFeedVideos.mockReturnValue({
       data: { videos: [], page: 1, totalPages: 1, total: 0, limit: 30 },
       isLoading: false,
@@ -281,8 +285,41 @@ describe('Feed — error handling', () => {
     renderFeed()
 
     expect(mockUseInfiniteFeedVideos).toHaveBeenCalledWith(
-      expect.objectContaining({ hideWatched: true }),
+      expect.objectContaining({ hideWatched: true, limit: 15 }),
     )
+  })
+
+  it('passes the configured column count to the feed grid', () => {
+    mockSettings = { feedColumns: 5 }
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: { videos: [mockVideo], page: 1, totalPages: 1, total: 1, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderFeed()
+
+    expect(screen.getByTestId('feed-grid')).toHaveAttribute('data-column-count', '5')
+  })
+
+  it('uses the cached column count for loading skeletons before settings load', () => {
+    localStorage.setItem(FEED_COLUMNS_CACHE_KEY, '5')
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: true,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    const { container } = renderFeed()
+    const skeletonCard = container.querySelector('[data-testid="feed-skeleton-card"]')
+    const skeletonGrid = skeletonCard?.parentElement as HTMLElement
+
+    expect(skeletonGrid.style.getPropertyValue('--feed-grid-columns-lg')).toBe('5')
+    expect(skeletonGrid.style.getPropertyValue('--feed-grid-columns-md')).toBe('4')
+    expect(skeletonGrid.style.getPropertyValue('--feed-grid-columns-sm')).toBe('3')
+    expect(skeletonGrid.style.getPropertyValue('--feed-grid-columns-xs')).toBe('1')
   })
 
   it('sets feed search placeholder when all categories are selected', async () => {

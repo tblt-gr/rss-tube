@@ -18,6 +18,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
+import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './Feed.module.css'
 
 interface FeedProps {
@@ -43,7 +44,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     createStandardVideoMenuItems,
     playlistSelectorDialog,
   } = useVideoActions()
-  const limit = settings?.videosPerPage ?? DEFAULT_PAGE_LIMIT
+  const columnCount = getPreferredFeedColumns(settings?.feedColumns)
 
   const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
   const activeCategory =
@@ -64,7 +65,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     isFetchingNextPage = false,
   } = useInfiniteFeedVideos({
     page: 1,
-    limit,
+    limit: DEFAULT_PAGE_LIMIT,
     categoryId: activeCategoryId ?? undefined,
     q: debouncedSearch || undefined,
     hideWatched: settings?.hideWatchedGlobal || undefined,
@@ -159,7 +160,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
           ))}
         </div>
       )}
-      {(isLoading || error) && <FeedSkeleton />}
+      {(isLoading || error) && <FeedSkeleton columnCount={columnCount} />}
       {!isLoading && !error && data?.videos.length === 0 && debouncedSearch && (
         <p aria-live="polite">{t('search.noResults')}</p>
       )}
@@ -169,6 +170,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
           <FeedGrid
             videos={data.videos}
             activeVideoId={activeMenuVideoId}
+            columnCount={columnCount}
             onPlay={handlePlay}
             onHide={handleHide}
             onWatchLater={handleWatchLater}

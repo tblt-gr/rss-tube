@@ -6,6 +6,7 @@ import { usePlayerStore } from '@/stores/player-store'
 import { CarouselSkeleton } from '@/components/skeleton/carousel/CarouselSkeleton'
 import { VideoCard } from '@/features/feed/video-card/VideoCard'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { getResponsiveFeedColumnCount } from '@/lib/responsive-feed-columns'
 import styles from './CarouselSection.module.css'
 
 const CARD_MIN_WIDTH = 280
@@ -22,6 +23,7 @@ interface CarouselSectionProps {
   onAddToQueue?: (video: Video) => void
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   activeVideoId?: number | null
+  columnCount?: number
 }
 
 export function CarouselSection({
@@ -35,6 +37,7 @@ export function CarouselSection({
   onAddToQueue,
   onContextMenu,
   activeVideoId,
+  columnCount,
 }: CarouselSectionProps) {
   const { t } = useTranslation()
   const [index, setIndex] = useState(0)
@@ -48,7 +51,9 @@ export function CarouselSection({
   const updateMaxIndex = useCallback(() => {
     const viewportWidth = viewportRef.current?.clientWidth ?? 0
     const visibleCards =
-      viewportWidth > 0
+      columnCount !== undefined
+        ? getResponsiveFeedColumnCount(columnCount, viewportWidth)
+        : viewportWidth > 0
         ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP)))
         : 1
     const nextCardWidth =
@@ -59,7 +64,7 @@ export function CarouselSection({
     setCardWidth(Math.max(CARD_MIN_WIDTH, nextCardWidth || CARD_MIN_WIDTH))
     setMaxIndex(nextMaxIndex)
     setIndex((prev) => Math.min(prev, nextMaxIndex))
-  }, [videos.length])
+  }, [columnCount, videos.length])
 
   const trackStyle: CSSProperties = {
     transform: `translateX(-${index * (cardWidth + CARD_GAP)}px)`,
@@ -86,7 +91,7 @@ export function CarouselSection({
         </Link>
       </div>
 
-      {isLoading && <CarouselSkeleton />}
+      {isLoading && <CarouselSkeleton count={columnCount} columnCount={columnCount} />}
       {!isLoading && (
         <div className={styles.carouselShell}>
           <IconButton

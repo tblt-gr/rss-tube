@@ -11,7 +11,7 @@ vi.mock('@/api/settings', () => {
   const settingsData = {
     refreshIntervalMinutes: 15,
     feedPeriodDays: 7,
-    videosPerPage: 30,
+    feedColumns: 4,
     defaultPlaybackSpeed: 1.0,
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
@@ -56,7 +56,8 @@ describe('ConfigTab', () => {
 
     expect(screen.getByLabelText(/configTab.refreshIntervalLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.feedPeriodLabel/)).toBeInTheDocument()
-    expect(screen.getByLabelText(/configTab.videosPerPageLabel/)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/configTab.videosPerPageLabel/)).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/configTab.feedColumnsLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.playbackSpeedLabel/)).toBeInTheDocument()
   })
 
@@ -127,7 +128,7 @@ describe('ConfigTab', () => {
 
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({
-        videosPerPage: 30,
+        feedColumns: 4,
         defaultPlaybackSpeed: 1.0,
       }),
       expect.any(Object),
