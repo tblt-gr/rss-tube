@@ -1,4 +1,11 @@
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
@@ -76,8 +83,11 @@ export function CarouselSection({
     transform: `translateX(-${index * (cardWidth + CARD_GAP)}px)`,
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     updateMaxIndex()
+  }, [updateMaxIndex])
+
+  useEffect(() => {
     const viewport = viewportRef.current
     if (!viewport || typeof ResizeObserver === 'undefined') return
 
