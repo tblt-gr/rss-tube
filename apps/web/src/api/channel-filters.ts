@@ -24,6 +24,7 @@ export function useCreateChannelFilter(channelId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.filters(channelId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.paginated() })
     },
   })
 }
@@ -36,6 +37,7 @@ export function useUpdateChannelFilter(channelId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.filters(channelId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.paginated() })
     },
   })
 }
@@ -48,6 +50,7 @@ export function useDeleteChannelFilter(channelId: number) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.filters(channelId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.paginated() })
     },
   })
 }
