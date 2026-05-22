@@ -81,8 +81,9 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
           }}
           aria-expanded={sortMenuAnchor !== null}
           aria-haspopup="menu"
+          aria-label={t('playlistsMosaicView.sortAriaLabel')}
         >
-          {t('playlistsMosaicView.sortAriaLabel')}
+          {t(`playlistsMosaicView.sort.${sortOrder}`)}
           <Icon name="chevron-down" aria-hidden />
         </button>
       </div>
