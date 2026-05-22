@@ -298,6 +298,11 @@
     "title": "Delete category",
     "confirm": "Are you sure you want to delete \"{{name}}\"? Channels will not be deleted."
   },
+  "deleteFilterDialog": {
+    "globalTitle": "Delete global filter",
+    "channelTitle": "Delete channel filter",
+    "confirm": "Are you sure you want to delete this filter?"
+  },
   "manageCategoryChannelsDialog": {
     "title": "{{name}} channels",
     "ariaLabel": "Manage channels for {{name}}",

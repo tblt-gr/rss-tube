@@ -5,6 +5,7 @@ import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannelFilters, useDeleteChannelFilter } from '@/api/channel-filters'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
+import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
 import { ChannelFilterForm } from './ChannelFilterForm'
 import styles from './ChannelFiltersDialog.module.css'
 
@@ -18,25 +19,40 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
   const push = useToastStore((s) => s.push)
   const dialogRef = useFocusTrap()
   const { data: filters = [], isLoading } = useChannelFilters(channel.id)
-  const { mutate: deleteFilter } = useDeleteChannelFilter(channel.id)
+  const { mutate: deleteFilter, isPending: isDeletingFilter } = useDeleteChannelFilter(channel.id)
 
   const [addingFilter, setAddingFilter] = useState(false)
   const [editingFilter, setEditingFilter] = useState<ChannelFilter | null>(null)
+  const [deletingFilter, setDeletingFilter] = useState<ChannelFilter | null>(null)
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      if (editingFilter) { setEditingFilter(null); return }
-      if (addingFilter) { setAddingFilter(false); return }
+      if (deletingFilter) {
+        if (!isDeletingFilter) setDeletingFilter(null)
+        return
+      }
+      if (editingFilter) {
+        setEditingFilter(null)
+        return
+      }
+      if (addingFilter) {
+        setAddingFilter(false)
+        return
+      }
       onClose()
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose, editingFilter, addingFilter])
+  }, [onClose, deletingFilter, isDeletingFilter, editingFilter, addingFilter])
 
-  const handleDelete = (filter: ChannelFilter) => {
-    deleteFilter(filter.id, {
-      onSuccess: () => push(t('toast.filterDeleted')),
+  const handleDelete = () => {
+    if (!deletingFilter) return
+    deleteFilter(deletingFilter.id, {
+      onSuccess: () => {
+        push(t('toast.filterDeleted'))
+        setDeletingFilter(null)
+      },
       onError: () => push(t('common.error'), 'error'),
     })
   }
@@ -100,7 +116,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
                         <button
                           type="button"
                           className={`${styles.filterActionButton} ${styles.deleteFilterButton}`}
-                          onClick={() => handleDelete(filter)}
+                          onClick={() => setDeletingFilter(filter)}
                           aria-label={t('channelFiltersDialog.deleteFilter')}
                         >
                           {t('channelFiltersDialog.deleteFilter')}
@@ -144,6 +160,15 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
               {t('channelFiltersDialog.addFilter')}
             </button>
           </div>
+        )}
+
+        {deletingFilter && (
+          <DeleteFilterDialog
+            scope="channel"
+            isPending={isDeletingFilter}
+            onClose={() => setDeletingFilter(null)}
+            onConfirm={handleDelete}
+          />
         )}
       </dialog>
     </div>
