@@ -5,6 +5,7 @@ import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-naviga
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
+import { ErrorCode } from '@shared/errors'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
@@ -245,9 +246,16 @@ export function Player() {
       unlikeVideo(currentVideo.id, {
         onSuccess: () =>
           push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined),
-        onError: () => {
-          patchCurrentVideo({ isLiked: wasLiked })
-          push(t('common.error'), 'error')
+        onError: (error: Error) => {
+          if (
+            error instanceof ApiError &&
+            (error.status === 404 || error.code === ErrorCode.PLAYLIST_VIDEO_NOT_FOUND)
+          ) {
+            push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined)
+          } else {
+            patchCurrentVideo({ isLiked: wasLiked })
+            push(t('common.error'), 'error')
+          }
         },
       })
     } else {

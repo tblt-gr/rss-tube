@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
+import { ApiError } from '@/lib/api'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { Player } from './Player'
 import styles from './Player.module.css'
@@ -12,6 +13,9 @@ const mockState = vi.hoisted(() => ({
   chapters: [] as Array<{ seconds: number; label: string }>,
   settings: { defaultPlaybackSpeed: 1, hideWatchedGlobal: false },
   updateVideoPosition: vi.fn(),
+  likeVideo: vi.fn(),
+  unlikeVideo: vi.fn(),
+  pushToast: vi.fn(),
   youtubeEmbedProps: null as { onEnd?: () => void } | null,
 }))
 
@@ -36,8 +40,8 @@ vi.mock('@/api/settings', () => ({
 }))
 
 vi.mock('@/api/videos', () => ({
-  useLikeVideo: () => ({ mutate: vi.fn(), isPending: false }),
-  useUnlikeVideo: () => ({ mutate: vi.fn(), isPending: false }),
+  useLikeVideo: () => ({ mutate: mockState.likeVideo, isPending: false }),
+  useUnlikeVideo: () => ({ mutate: mockState.unlikeVideo, isPending: false }),
   useUpdateVideoPosition: () => ({ mutate: mockState.updateVideoPosition }),
 }))
 
@@ -47,7 +51,7 @@ vi.mock('@/api/markers', () => ({
 }))
 
 vi.mock('@/stores/toast-store', () => ({
-  useToastStore: () => vi.fn(),
+  useToastStore: () => mockState.pushToast,
 }))
 
 vi.mock('@/lib/description-parser', () => ({
@@ -174,6 +178,9 @@ describe('Player', () => {
     mockState.chapters = []
     mockState.settings = { defaultPlaybackSpeed: 1, hideWatchedGlobal: false }
     mockState.updateVideoPosition.mockReset()
+    mockState.likeVideo.mockReset()
+    mockState.unlikeVideo.mockReset()
+    mockState.pushToast.mockReset()
     mockState.youtubeEmbedProps = null
 
     usePlayerStore.setState({
@@ -286,5 +293,21 @@ describe('Player', () => {
     expect(container.firstElementChild).not.toHaveAttribute('data-mini-queue-open', 'true')
     expect(miniControls).not.toHaveAttribute('data-mini-queue-open', 'true')
     expect(miniControls).toHaveAttribute('data-mini-queue-transition', 'true')
+  })
+
+  it('treats stale unlike misses as an already unliked video', async () => {
+    const user = userEvent.setup()
+    const video = { ...makeVideo(1), isLiked: true }
+    mockState.unlikeVideo.mockImplementation((_videoId, options) => {
+      options.onError(new ApiError('Not found', 404))
+    })
+    usePlayerStore.setState({ currentVideo: video, queue: [video] })
+
+    renderPlayer()
+
+    await user.click(screen.getByRole('button', { name: 'player.unlike' }))
+
+    expect(usePlayerStore.getState().currentVideo?.isLiked).toBe(false)
+    expect(mockState.pushToast).toHaveBeenCalledWith('toast.unliked', 'success', undefined)
   })
 })
