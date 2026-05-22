@@ -18,7 +18,7 @@ describe('useDominantColor', () => {
     crossOrigin: string
   }> = []
   let latestDrawnSrc = ''
-  let getContextSpy: ReturnType<typeof vi.spyOn>
+  let getContextSpy: { mockRestore: () => void }
 
   beforeEach(() => {
     imageInstances = []
@@ -58,7 +58,7 @@ describe('useDominantColor', () => {
             }
             return { data }
           },
-        }) as CanvasRenderingContext2D,
+        }) as unknown as CanvasRenderingContext2D,
     )
   })
 
