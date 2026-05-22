@@ -69,7 +69,7 @@ function makeSettings() {
     refreshIntervalMinutes: 15,
     feedPeriodDays: 30,
     hideWatchedGlobal: false,
-    videosPerPage: 30,
+    feedColumns: 4,
     defaultPlaybackSpeed: 1.0,
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
@@ -215,8 +215,8 @@ describe('DataService', () => {
 
   describe('importSettings', () => {
     it('should delegate to settingsService.update', async () => {
-      const dto = { videosPerPage: 50 }
-      const updated = { ...makeSettings(), videosPerPage: 50 }
+      const dto = { feedColumns: 5 }
+      const updated = { ...makeSettings(), feedColumns: 5 }
       settingsService.update.mockResolvedValue(updated)
 
       const result = await service.importSettings(dto)

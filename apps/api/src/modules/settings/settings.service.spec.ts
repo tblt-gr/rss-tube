@@ -21,7 +21,8 @@ const DEFAULT_ROW = {
   refreshIntervalMinutes: 15,
   feedPeriodDays: 30,
   hideWatchedGlobal: false,
-  videosPerPage: 30,
+  videosPerPage: 15,
+  feedColumns: 4,
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
   autoDeleteEnabled: false,
@@ -46,14 +47,14 @@ describe('SettingsService', () => {
 
       expect(prisma.settings.upsert).toHaveBeenCalledWith({
         where: { id: 1 },
-        create: expect.objectContaining({ id: 1, refreshIntervalMinutes: 15, videosPerPage: 30 }),
+        create: expect.objectContaining({ id: 1, refreshIntervalMinutes: 15, feedColumns: 4 }),
         update: {},
       })
       expect(result).toEqual({
         refreshIntervalMinutes: 15,
         feedPeriodDays: 30,
         hideWatchedGlobal: false,
-        videosPerPage: 30,
+        feedColumns: 4,
         defaultPlaybackSpeed: 1.0,
         hideNoDescriptionGlobal: false,
         autoDeleteEnabled: false,
@@ -63,13 +64,13 @@ describe('SettingsService', () => {
 
   describe('update', () => {
     it('should update the settings and return updated values', async () => {
-      const updatedRow = { ...DEFAULT_ROW, videosPerPage: 50 }
+      const updatedRow = { ...DEFAULT_ROW, feedColumns: 5 }
       prisma.settings.upsert.mockResolvedValueOnce(DEFAULT_ROW)
       prisma.settings.upsert.mockResolvedValueOnce(updatedRow)
 
-      const result = await service.update({ videosPerPage: 50 })
+      const result = await service.update({ feedColumns: 5 })
 
-      expect(result.videosPerPage).toBe(50)
+      expect(result.feedColumns).toBe(5)
       expect(feedService.updateSchedule).not.toHaveBeenCalled()
     })
 

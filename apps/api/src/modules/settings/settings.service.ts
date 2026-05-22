@@ -6,6 +6,7 @@ import {
   DEFAULT_FEED_PERIOD_DAYS,
   DEFAULT_REFRESH_INTERVAL_MINUTES,
 } from '../../config/defaults.js'
+import { DEFAULT_FEED_COLUMNS, DEFAULT_PAGE_LIMIT } from '@shared/constants'
 
 const SETTINGS_ID = 1
 
@@ -13,7 +14,8 @@ const DEFAULT_SETTINGS = {
   refreshIntervalMinutes: DEFAULT_REFRESH_INTERVAL_MINUTES,
   feedPeriodDays: DEFAULT_FEED_PERIOD_DAYS,
   hideWatchedGlobal: false,
-  videosPerPage: 30,
+  videosPerPage: DEFAULT_PAGE_LIMIT,
+  feedColumns: DEFAULT_FEED_COLUMNS,
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
   autoDeleteEnabled: false,
@@ -60,6 +62,7 @@ export class SettingsService {
     feedPeriodDays: number
     hideWatchedGlobal: boolean
     videosPerPage: number
+    feedColumns: number
     defaultPlaybackSpeed: number
     hideNoDescriptionGlobal: boolean
     autoDeleteEnabled: boolean
@@ -68,7 +71,7 @@ export class SettingsService {
       refreshIntervalMinutes: settings.refreshIntervalMinutes,
       feedPeriodDays: settings.feedPeriodDays,
       hideWatchedGlobal: settings.hideWatchedGlobal,
-      videosPerPage: settings.videosPerPage,
+      feedColumns: settings.feedColumns,
       defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
       hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
       autoDeleteEnabled: settings.autoDeleteEnabled,
