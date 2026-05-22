@@ -192,7 +192,13 @@ export function CategoriesTab() {
     setDraggingId(id)
     e.dataTransfer.effectAllowed = 'move'
     e.dataTransfer.setData('text/plain', String(id))
-    setDragPreviewImage(e.currentTarget as HTMLElement, e.dataTransfer, e.clientX, e.clientY)
+    setDragPreviewImage(
+      e.currentTarget as HTMLElement,
+      e.dataTransfer,
+      e.clientX,
+      e.clientY,
+      styles.dragPreview,
+    )
   }
 
   const handleDragOver = (e: React.DragEvent, id: number) => {

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CategoriesTab } from './CategoriesTab'
+import styles from './CategoriesTab.module.css'
 
 const mockPush = vi.fn()
 const mockReorder = vi.fn()
@@ -128,6 +129,22 @@ describe('CategoriesTab', () => {
 
     expect(preview).not.toBe(rows[0])
     expect(dataTransfer.setDragImage).toHaveBeenCalledWith(preview, 0, 0)
+  })
+
+  it('keeps category channel avatars constrained in the detached drag preview', () => {
+    renderTab()
+    const handle = screen.getAllByRole('button', { name: 'categoriesTab.dragHandleAriaLabel' })[0]
+    const dataTransfer = {
+      effectAllowed: '',
+      setData: vi.fn(),
+      setDragImage: vi.fn(),
+    }
+
+    fireEvent.dragStart(handle, { dataTransfer })
+
+    const preview = dataTransfer.setDragImage.mock.calls[0]?.[0] as HTMLElement
+
+    expect(preview.classList.contains(styles.dragPreview)).toBe(true)
   })
 
   it('delays category reorder briefly to show keyboard preview', () => {

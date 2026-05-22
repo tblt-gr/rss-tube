@@ -58,6 +58,10 @@
   transition: transform 0.15s ease;
 }
 
+.dragPreview {
+  --_avatar-size: 38px;
+}
+
 .dragHandle {
   appearance: none;
   background: transparent;
