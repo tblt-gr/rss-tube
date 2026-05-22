@@ -305,6 +305,11 @@
     "title": "Supprimer la catégorie",
     "confirm": "Voulez-vous vraiment supprimer \"{{name}}\" ? Les chaînes ne seront pas supprimées."
   },
+  "deleteFilterDialog": {
+    "globalTitle": "Supprimer le filtre global",
+    "channelTitle": "Supprimer le filtre de chaîne",
+    "confirm": "Voulez-vous vraiment supprimer ce filtre ?"
+  },
   "manageCategoryChannelsDialog": {
     "title": "Chaînes de {{name}}",
     "ariaLabel": "Gérer les chaînes de {{name}}",

@@ -4,6 +4,7 @@ import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
 import { GlobalFilterForm } from './GlobalFilterForm'
 import styles from './GlobalFiltersTab.module.css'
 
@@ -11,14 +12,19 @@ export function GlobalFiltersTab() {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const { data: filters = [], isLoading } = useGlobalFilters()
-  const { mutate: deleteFilter } = useDeleteGlobalFilter()
+  const { mutate: deleteFilter, isPending: isDeletingFilter } = useDeleteGlobalFilter()
 
   const [addingFilter, setAddingFilter] = useState(false)
   const [editingFilter, setEditingFilter] = useState<GlobalFilter | null>(null)
+  const [deletingFilter, setDeletingFilter] = useState<GlobalFilter | null>(null)
 
-  const handleDelete = (filter: GlobalFilter) => {
-    deleteFilter(filter.id, {
-      onSuccess: () => push(t('toast.filterDeleted')),
+  const handleDelete = () => {
+    if (!deletingFilter) return
+    deleteFilter(deletingFilter.id, {
+      onSuccess: () => {
+        push(t('toast.filterDeleted'))
+        setDeletingFilter(null)
+      },
       onError: () => push(t('common.error'), 'error'),
     })
   }
@@ -68,7 +74,7 @@ export function GlobalFiltersTab() {
                         icon="delete"
                         label={t('globalFiltersTab.deleteFilter')}
                         variant="danger"
-                        onClick={() => handleDelete(filter)}
+                        onClick={() => setDeletingFilter(filter)}
                       />
                     </div>
                   </div>
@@ -93,6 +99,15 @@ export function GlobalFiltersTab() {
             onCancel={() => setAddingFilter(false)}
           />
         </div>
+      )}
+
+      {deletingFilter && (
+        <DeleteFilterDialog
+          scope="global"
+          isPending={isDeletingFilter}
+          onClose={() => setDeletingFilter(null)}
+          onConfirm={handleDelete}
+        />
       )}
     </div>
   )
