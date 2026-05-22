@@ -21,7 +21,6 @@ const DEFAULT_ROW = {
   refreshIntervalMinutes: 15,
   feedPeriodDays: 30,
   hideWatchedGlobal: false,
-  videosPerPage: 15,
   feedColumns: 4,
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,

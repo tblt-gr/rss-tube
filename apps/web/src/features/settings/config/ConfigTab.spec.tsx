@@ -56,7 +56,6 @@ describe('ConfigTab', () => {
 
     expect(screen.getByLabelText(/configTab.refreshIntervalLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.feedPeriodLabel/)).toBeInTheDocument()
-    expect(screen.queryByLabelText(/configTab.videosPerPageLabel/)).not.toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.feedColumnsLabel/)).toBeInTheDocument()
     expect(screen.getByLabelText(/configTab.playbackSpeedLabel/)).toBeInTheDocument()
   })
