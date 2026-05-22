@@ -290,6 +290,7 @@ export class PlaylistsService implements OnModuleInit {
       name: playlist.name,
       type: playlist.type,
       thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
+      updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist._count.items,
       videos: items.map((item) => ({
         id: item.id,
@@ -434,6 +435,11 @@ export class PlaylistsService implements OnModuleInit {
       throw error
     }
 
+    await this.prisma.playlist.update({
+      where: { id: playlistId },
+      data: { updatedAt: new Date() },
+    })
+
     return {
       playlistItem: {
         id: item.id,
@@ -460,9 +466,13 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
     }
 
-    await this.prisma.playlistItem.delete({
-      where: { id: item.id },
-    })
+    await this.prisma.$transaction([
+      this.prisma.playlistItem.delete({ where: { id: item.id } }),
+      this.prisma.playlist.update({
+        where: { id: playlistId },
+        data: { updatedAt: new Date() },
+      }),
+    ])
   }
 
   async moveVideo(slug: string, videoId: number, direction: 'first' | 'last'): Promise<void> {
@@ -495,11 +505,15 @@ export class PlaylistsService implements OnModuleInit {
       ids.push(item.id)
     }
 
-    await this.prisma.$transaction(
-      ids.map((id, position) =>
+    await this.prisma.$transaction([
+      ...ids.map((id, position) =>
         this.prisma.playlistItem.update({ where: { id }, data: { position } }),
       ),
-    )
+      this.prisma.playlist.update({
+        where: { id: playlistId },
+        data: { updatedAt: new Date() },
+      }),
+    ])
   }
 
   async reorderVideos(slug: string, videoIds: number[]): Promise<void> {
@@ -529,14 +543,18 @@ export class PlaylistsService implements OnModuleInit {
       }
     }
 
-    await this.prisma.$transaction(
-      videoIds.map((videoId, position) =>
+    await this.prisma.$transaction([
+      ...videoIds.map((videoId, position) =>
         this.prisma.playlistItem.update({
           where: { id: itemMap.get(videoId)! },
           data: { position },
         }),
       ),
-    )
+      this.prisma.playlist.update({
+        where: { id: playlistId },
+        data: { updatedAt: new Date() },
+      }),
+    ])
   }
 
   async setThumbnail(slug: string, videoId: number): Promise<void> {
@@ -646,6 +664,11 @@ export class PlaylistsService implements OnModuleInit {
       }
       throw error
     }
+
+    await this.prisma.playlist.update({
+      where: { id: playlistId },
+      data: { updatedAt: new Date() },
+    })
 
     return {
       playlistItem: {

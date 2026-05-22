@@ -66,6 +66,7 @@ export const PlaylistDetailResponseSchema = z.object({
   name: z.string(),
   type: PlaylistTypeSchema,
   thumbnailUrl: z.string().nullable(),
+  updatedAt: z.string().datetime(),
   videoCount: z.number().int().nonnegative(),
   videos: z.array(PlaylistItemSchema.extend({ video: VideoSchema })),
   page: z.number().int().positive(),

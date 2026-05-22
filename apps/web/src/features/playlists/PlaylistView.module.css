@@ -16,21 +16,65 @@
 
 .layout {
   display: flex;
-  gap: 24px;
+  gap: 4px;
 }
 
-.sidePanel {
+.sidePanelOuter {
   position: sticky;
   top: calc(var(--header-height) + var(--spacing-xl));
   z-index: 20;
-  width: 318px;
+  width: var(--playlist-side-panel-width);
   flex-shrink: 0;
   align-self: flex-start;
+  height: calc(100vh - var(--header-height) - var(--spacing-xl) * 2);
+  overflow: hidden;
+  border-radius: var(--border-radius-xl);
+}
+
+.sidePanel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: rgb(var(--dominant-color, 20, 20, 20));
+}
+
+.sidePanel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--dominant-color, 20, 20, 20), 0.8) 0%,
+    rgba(var(--dominant-color, 20, 20, 20), 0.298) 33.000001%,
+    rgba(15, 15, 15, 1) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sidePanelBlurBg {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  max-width: none !important;
+  transform: translateX(-25%);
+  opacity: .7;
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: 1;
+  -webkit-user-drag: none;
+}
+
+.sidePanelContent {
+  position: relative;
+  z-index: 2;
+  padding: var(--spacing-xl);
 }
 
 .thumbnail {
   width: 100%;
-  min-height: 178px;
   border-radius: var(--border-radius-lg);
   object-fit: cover;
   background: var(--bg-secondary);
@@ -81,53 +125,88 @@
 }
 
 .playlistTitle {
-  font-size: 24px;
+  font-size: var(--font-size-3xl);
   font-weight: 600;
   color: var(--text-primary);
-  margin-top: var(--spacing-lg);
+  margin: var(--spacing-lg) 0;
   word-break: break-word;
 }
 
 .playlistMeta {
   font-size: var(--font-size-sm);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   margin-top: var(--spacing-xs);
 }
 
-.sidePanelActions {
+.optionsActionRow {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+}
+
+.playbackActionRow {
   display: flex;
   gap: var(--spacing-sm);
   margin-top: var(--spacing-lg);
 }
 
-.actionButton,
+.playbackActionButton,
 .sortButton {
-  background: var(--bg-elevated);
-  padding: 5px 12px;
-  font-size: 15px;
-  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
+  padding: 5px 12px;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
-.actionButton {
-  border-radius: var(--border-radius-xl);
-  padding: var(--spacing-xs) var(--spacing-md);
+.playbackActionButton {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  border-radius: var(--border-radius-2xl);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.playbackActionButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.playAllButton {
+  background: #fff;
+  color: #0f0f0f;
+}
+
+.playAllButton:hover:not(:disabled) {
+  background: #e6e6e6;
+}
+
+.shuffleButton {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+.shuffleButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .sortButton {
+  background: var(--bg-elevated);
+  margin-left: 43px;
   border-radius: var(--border-radius-md);
   padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
 }
 
-.actionButton:hover {
-  background: var(--hover-color);
-}
-
-.actionButton svg {
-  width: 18px;
-  height: 18px;
+.playbackActionButton svg {
+  width: var(--icons-size);
+  height: var(--icons-size);
+  flex-shrink: 0;
 }
 
 .iconButton {
@@ -154,6 +233,15 @@
 .iconButton:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.iconButton.glassIconButton {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+.iconButton.glassIconButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .content {
@@ -268,13 +356,13 @@
   cursor: grabbing;
 }
 
-.videoItem:hover .positionNumber,
-.videoItem:focus-within .positionNumber {
+.videoItemDraggable:hover .positionNumber,
+.videoItemDraggable:focus-within .positionNumber {
   opacity: 0;
 }
 
-.videoItem:hover .dragHandle,
-.videoItem:focus-within .dragHandle {
+.videoItemDraggable:hover .dragHandle,
+.videoItemDraggable:focus-within .dragHandle {
   opacity: 1;
 }
 
@@ -347,9 +435,10 @@
     gap: var(--spacing-xl);
   }
 
-  .sidePanel {
+  .sidePanelOuter {
     position: relative;
     width: 100%;
+    height: auto;
     top: auto;
   }
 

@@ -50,6 +50,7 @@
   --border-radius-md: 8px;
   --border-radius-lg: 12px;
   --border-radius-xl: 16px;
+  --border-radius-2xl: 18px;
   --border-radius-round: 50%;
 
   /* Transitions */
@@ -62,6 +63,9 @@
   --player-mini-extended-height: 574px;
   --player-queue-width: 424px;
   --player-pop-in-duration: 366ms;
+
+  /* Playlist */
+  --playlist-side-panel-width: 360px;
 }
 
 [data-theme='light'] {

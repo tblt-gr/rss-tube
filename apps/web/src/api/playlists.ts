@@ -145,6 +145,7 @@ export function useInfinitePlaylist(slug: string | null, params: InfinitePlaylis
           name: firstPage.name,
           type: firstPage.type,
           thumbnailUrl: firstPage.thumbnailUrl,
+          updatedAt: firstPage.updatedAt,
           videoCount: firstPage.videoCount,
         }
       : undefined,
@@ -302,6 +303,7 @@ export function useMoveVideoInPlaylist() {
       direction: MoveVideoInPlaylistDto['direction']
     }) => api.patch(`/playlists/${playlistSlug}/videos/${videoId}/position`, { direction }),
     onSuccess: (_data, { playlistSlug }) => {
+      invalidatePlaylistList(queryClient)
       invalidatePlaylistDetails(queryClient, playlistSlug)
     },
   })
@@ -330,6 +332,7 @@ export function useReorderPlaylistVideos() {
       videoIds: ReorderPlaylistDto['videoIds']
     }) => api.patch(`/playlists/${playlistSlug}/videos/reorder`, { videoIds }),
     onSuccess: (_data, { playlistSlug }) => {
+      invalidatePlaylistList(queryClient)
       invalidatePlaylistDetails(queryClient, playlistSlug)
     },
   })

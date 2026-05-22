@@ -96,6 +96,7 @@ const mockPlaylistMeta = {
   type: 'DEFAULT' as const,
   thumbnailUrl: 'https://example.com/cover.jpg' as string | null,
   videoCount: 3,
+  updatedAt: '2024-01-01T00:00:00.000Z',
 }
 
 const mockVideos = [
@@ -103,7 +104,10 @@ const mockVideos = [
   makeVideo(2, 'Beta Video', '2024-03-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z', 1),
   makeVideo(1, 'Alpha Video', '2024-01-01T00:00:00.000Z', '2024-03-01T00:00:00.000Z', 0),
 ]
-const mockFullVideos = [...mockVideos, makeVideo(4, 'Delta Video', '2024-04-01T00:00:00.000Z', '2024-04-01T00:00:00.000Z', 3)]
+const mockFullVideos = [
+  ...mockVideos,
+  makeVideo(4, 'Delta Video', '2024-04-01T00:00:00.000Z', '2024-04-01T00:00:00.000Z', 3),
+]
 
 let capturedInfinitePlaylistSort: string | undefined = undefined
 let mockUseInfinitePlaylistReturn: {
@@ -291,7 +295,7 @@ describe('PlaylistView — Sort', () => {
     const icon = sortButton.querySelector('svg')
     const path = sortButton.querySelector('path')
 
-    expect(sortButton.textContent).toBe('playlistView.sortAriaLabel')
+    expect(sortButton.textContent).toBe('playlistView.sort.dateAddedNewest')
     expect(icon).toBe(sortButton.lastElementChild)
     expect(path).toHaveAttribute(
       'd',
@@ -649,6 +653,47 @@ describe('PlaylistView — Move video', () => {
       expect.any(Object),
     )
   })
+
+  it('opens the video options menu toward the right of the three-dot button', async () => {
+    const user = userEvent.setup()
+    const measureElement = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    measureElement.mockReturnValue({
+      top: 0,
+      right: 0,
+      bottom: 120,
+      left: 0,
+      width: 315,
+      height: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => undefined,
+    } as DOMRect)
+    renderWithProviders()
+
+    const menuButton = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('playlistView.videoOptionsAriaLabel'),
+    })[0]
+    menuButton.getBoundingClientRect = () =>
+      ({
+        top: 80,
+        right: 396,
+        bottom: 120,
+        left: 360,
+        width: 36,
+        height: 40,
+        x: 360,
+        y: 80,
+        toJSON: () => undefined,
+      }) as DOMRect
+
+    try {
+      await user.click(menuButton)
+
+      expect(screen.getByRole('menu')).toHaveStyle({ left: '360px' })
+    } finally {
+      measureElement.mockRestore()
+    }
+  })
 })
 
 describe('PlaylistView — Playback', () => {
@@ -691,6 +736,31 @@ describe('PlaylistView — Playback', () => {
       )
       expect(mockPlay).toHaveBeenCalledWith(mockFullVideos[0].video)
     })
+  })
+
+  it('renders playlist actions with options above equal play and shuffle buttons', () => {
+    renderWithProviders()
+
+    const optionsButton = screen.getByRole('button', { name: 'playlistView.optionsAriaLabel' })
+    expect(optionsButton.querySelector('[data-icon="more-vert"]')).toBeInTheDocument()
+
+    const shuffleButton = screen.getByRole('button', { name: 'playlistView.shuffleAriaLabel' })
+    expect(shuffleButton).toHaveTextContent('playlistView.shuffleAriaLabel')
+    expect(shuffleButton.querySelector('[data-icon="shuffle"]')).toBeInTheDocument()
+
+    const playAllButton = screen
+      .getAllByRole('button', { name: 'playlistView.playAllAriaLabel' })
+      .find((button) => button.parentElement === shuffleButton.parentElement)
+
+    expect(playAllButton).toBeDefined()
+    expect(playAllButton).toHaveTextContent('playlistView.playAllText')
+    expect(optionsButton.parentElement).not.toBe(shuffleButton.parentElement)
+  })
+
+  it('shows playlist update date next to the video count', () => {
+    renderWithProviders()
+
+    expect(screen.getByText('playlistView.videoCount • relativeDate.years')).toBeInTheDocument()
   })
 
   it('play all shows error toast on fetch failure', async () => {

@@ -403,6 +403,7 @@ describe('PlaylistsService', () => {
         page: 1,
         totalPages: 1,
         total: 1,
+        updatedAt: '2024-01-01T00:00:00.000Z',
         videoCount: 5,
       })
       expect((result as { videos: unknown[] }).videos).toHaveLength(1)
@@ -689,7 +690,10 @@ describe('PlaylistsService', () => {
 
       await expect(service.removeVideo('my-playlist', 10)).resolves.toBeUndefined()
       expect(prisma.playlistItem.findFirst).not.toHaveBeenCalled()
-      expect(prisma.playlist.update).not.toHaveBeenCalled()
+      expect(prisma.playlist.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { updatedAt: expect.any(Date) },
+      })
       expect(prisma.playlistItem.delete).toHaveBeenCalledWith({ where: { id: 1 } })
     })
 
@@ -708,7 +712,11 @@ describe('PlaylistsService', () => {
       await service.removeVideo('my-playlist', 10)
 
       expect(prisma.playlistItem.findFirst).not.toHaveBeenCalled()
-      expect(prisma.playlist.update).not.toHaveBeenCalled()
+      expect(prisma.playlist.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { updatedAt: expect.any(Date) },
+      })
+      expect(prisma.playlist.update).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -861,7 +869,7 @@ describe('PlaylistsService', () => {
 
       expect(prisma.$transaction).toHaveBeenCalledTimes(1)
       const ops = prisma.$transaction.mock.calls[0][0] as unknown[]
-      expect(ops).toHaveLength(3)
+      expect(ops).toHaveLength(4)
     })
 
     it('throws NotFoundException when playlist not found', async () => {
