@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
 import { RssService } from './rss.service.js'
 import axios from 'axios'
 
 vi.mock('axios')
-const mockedAxios = vi.mocked(axios)
+const mockedAxiosGet = axios.get as MockedFunction<typeof axios.get>
 
 const SAMPLE_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
@@ -93,9 +93,11 @@ describe('RssService', () => {
   })
 
   it('should parse video entries from RSS feed', async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_XML })
+    mockedAxiosGet.mockResolvedValueOnce({ data: SAMPLE_RSS_XML })
 
-    const videos = await service.fetchChannelVideos('https://www.youtube.com/feeds/videos.xml?channel_id=UCuAXFkgsw1L7xaCfnd5JJOw')
+    const videos = await service.fetchChannelVideos(
+      'https://www.youtube.com/feeds/videos.xml?channel_id=UCuAXFkgsw1L7xaCfnd5JJOw',
+    )
 
     expect(videos).toHaveLength(2)
     expect(videos[0]).toEqual({
@@ -111,7 +113,7 @@ describe('RssService', () => {
   })
 
   it('should handle empty description as null', async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_XML })
+    mockedAxiosGet.mockResolvedValueOnce({ data: SAMPLE_RSS_XML })
 
     const videos = await service.fetchChannelVideos('https://example.com/feed')
 
@@ -119,7 +121,7 @@ describe('RssService', () => {
   })
 
   it('should return empty array for feed with no entries', async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: EMPTY_RSS_XML })
+    mockedAxiosGet.mockResolvedValueOnce({ data: EMPTY_RSS_XML })
 
     const videos = await service.fetchChannelVideos('https://example.com/feed')
 
@@ -127,27 +129,27 @@ describe('RssService', () => {
   })
 
   it('should propagate network errors', async () => {
-    mockedAxios.get.mockRejectedValueOnce(new Error('Network Error'))
+    mockedAxiosGet.mockRejectedValueOnce(new Error('Network Error'))
 
-    await expect(
-      service.fetchChannelVideos('https://example.com/feed'),
-    ).rejects.toThrow('Network Error')
+    await expect(service.fetchChannelVideos('https://example.com/feed')).rejects.toThrow(
+      'Network Error',
+    )
   })
 
   it('should parse viewCount from media:statistics', async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
+    mockedAxiosGet.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
     const videos = await service.fetchChannelVideos('https://example.com/feed')
     expect(videos[0].viewCount).toBe(1234567)
   })
 
   it('should return null viewCount for negative views', async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
+    mockedAxiosGet.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
     const videos = await service.fetchChannelVideos('https://example.com/feed')
     expect(videos[1].viewCount).toBeNull()
   })
 
   it('should return null viewCount when media:statistics is absent', async () => {
-    mockedAxios.get.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
+    mockedAxiosGet.mockResolvedValueOnce({ data: SAMPLE_RSS_WITH_STATS_XML })
     const videos = await service.fetchChannelVideos('https://example.com/feed')
     expect(videos[2].viewCount).toBeNull()
   })

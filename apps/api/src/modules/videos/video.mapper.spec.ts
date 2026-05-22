@@ -7,6 +7,7 @@ function makeVideo(overrides: Partial<VideoWithChannel> = {}): VideoWithChannel 
     youtubeId: 'abc12345678',
     channelId: 1,
     channelName: 'Test Channel',
+    channelYoutubeId: null,
     channelAvatarUrl: null,
     title: 'Test Video',
     description: null,
