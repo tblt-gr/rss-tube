@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateChannel } from '@/api/channels'
 import { useAddExternalVideoToPlaylist } from '@/api/playlists'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './AddExternalVideoDialog.module.css'
 
 interface AddExternalVideoDialogProps {
@@ -26,15 +26,6 @@ export function AddExternalVideoDialog({
   const { mutate, isPending, error } = useAddExternalVideoToPlaylist()
   const { mutate: createChannel } = useCreateChannel()
   const push = useToastStore((s) => s.push)
-  const dialogRef = useFocusTrap()
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -78,17 +69,22 @@ export function AddExternalVideoDialog({
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <form
-        ref={dialogRef as React.RefObject<HTMLFormElement>}
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('addExternalVideoDialog.ariaLabel', { playlistName })}
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={handleSubmit}
-      >
-        <div className={styles.title}>{t('addExternalVideoDialog.title')}</div>
+    <Dialog
+      title={t('addExternalVideoDialog.title')}
+      onClose={onClose}
+      className={styles.narrowDialog}
+      buttons={[
+        { label: t('common.close'), onClick: onClose, variant: 'ghost' },
+        {
+          label: isPending ? t('common.adding') : t('common.add'),
+          variant: 'primary',
+          type: 'submit',
+          form: 'add-external-video-form',
+          disabled: !input.trim() || isPending,
+        },
+      ]}
+    >
+      <form id="add-external-video-form" onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor="youtube-url">
           {t('addExternalVideoDialog.label')}
         </label>
@@ -101,9 +97,7 @@ export function AddExternalVideoDialog({
           onChange={(e) => setInput(e.target.value)}
           autoFocus
         />
-        <div className={styles.hint}>
-          {t('addExternalVideoDialog.hint')}
-        </div>
+        <div className={styles.hint}>{t('addExternalVideoDialog.hint')}</div>
 
         <label className={styles.checkboxLabel} htmlFor="subscribe-checkbox">
           <input
@@ -139,20 +133,7 @@ export function AddExternalVideoDialog({
             </div>
           </div>
         )}
-
-        <div className={styles.actions}>
-          <button type="button" className={styles.cancelButton} onClick={onClose}>
-            {t('common.close')}
-          </button>
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={!input.trim() || isPending}
-          >
-            {isPending ? t('common.adding') : t('common.add')}
-          </button>
-        </div>
       </form>
-    </div>
+    </Dialog>
   )
 }

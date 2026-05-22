@@ -1,0 +1,76 @@
+import { useEffect, useId } from 'react'
+import { createPortal } from 'react-dom'
+import { useFocusTrap } from '@/hooks/use-focus-trap'
+import styles from './Dialog.module.css'
+
+interface DialogButton {
+  label: string
+  onClick?: () => void
+  variant: 'ghost' | 'primary' | 'danger'
+  disabled?: boolean
+  type?: 'button' | 'submit'
+  form?: string
+}
+
+interface DialogProps {
+  title: string
+  onClose: () => void
+  children: React.ReactNode
+  buttons?: DialogButton[]
+  disableEscapeWhenPending?: boolean
+  className?: string
+}
+
+export function Dialog({ title, onClose, children, buttons, disableEscapeWhenPending, className }: DialogProps) {
+  const dialogRef = useFocusTrap()
+  const titleId = useId()
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !disableEscapeWhenPending) onClose()
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, disableEscapeWhenPending])
+
+  return createPortal(
+    <div className={styles.overlay} onClick={onClose}>
+      <dialog
+        ref={dialogRef as React.RefObject<HTMLDialogElement>}
+        open
+        className={className ? `${styles.dialog} ${className}` : styles.dialog}
+        aria-modal="true"
+        aria-labelledby={titleId}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div id={titleId} className={styles.title}>
+          {title}
+        </div>
+        {children}
+        {buttons && (
+          <div className={styles.actions}>
+            {buttons.map((btn, i) => (
+              <button
+                key={i}
+                type={btn.type ?? 'button'}
+                form={btn.form}
+                className={
+                  btn.variant === 'ghost'
+                    ? styles.ghostButton
+                    : btn.variant === 'primary'
+                      ? styles.primaryButton
+                      : styles.dangerButton
+                }
+                onClick={btn.onClick}
+                disabled={btn.disabled}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </dialog>
+    </div>,
+    document.body,
+  )
+}

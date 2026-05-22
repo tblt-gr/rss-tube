@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import type { Category } from '@shared/schemas/category.schema'
 import { useChannels } from '@/api/channels'
 import { useSetCategoryChannels } from '@/api/categories'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './ManageCategoryChannelsDialog.module.css'
 
 interface ManageCategoryChannelsDialogProps {
@@ -21,21 +21,12 @@ export function ManageCategoryChannelsDialog({
   const push = useToastStore((s) => s.push)
   const { data: channels = [] } = useChannels()
   const { mutate, isPending } = useSetCategoryChannels()
-  const dialogRef = useFocusTrap()
 
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
 
   useEffect(() => {
     setCheckedIds(new Set(channels.filter((c) => c.categoryId === category.id).map((c) => c.id)))
   }, [channels, category.id])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isPending) onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose, isPending])
 
   const toggle = (id: number) => {
     setCheckedIds((prev) => {
@@ -63,57 +54,45 @@ export function ManageCategoryChannelsDialog({
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div
-        ref={dialogRef as React.RefObject<HTMLDivElement>}
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('manageCategoryChannelsDialog.ariaLabel', { name: category.name })}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className={styles.title}>
-          {t('manageCategoryChannelsDialog.title', { name: category.name })}
-        </div>
-        {channels.length === 0 ? (
-          <p className={styles.emptyChannels}>{t('manageCategoryChannelsDialog.emptyChannels')}</p>
-        ) : (
-          <ul className={styles.channelList} role="list">
-            {channels.map((channel) => (
-              <li key={channel.id} className={styles.channelRow}>
-                <label className={styles.channelLabel}>
-                  <input
-                    type="checkbox"
-                    className={styles.checkbox}
-                    aria-label={channel.name}
-                    checked={checkedIds.has(channel.id)}
-                    onChange={() => toggle(channel.id)}
-                  />
-                  <ChannelAvatar
-                    name={channel.name}
-                    avatarUrl={channel.avatarUrl}
-                    className={styles.channelAvatar}
-                  />
-                  <span className={styles.channelName}>{channel.name}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className={styles.actions}>
-          <button type="button" className={styles.cancelButton} onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button
-            type="button"
-            className={styles.saveButton}
-            disabled={isPending}
-            onClick={handleSave}
-          >
-            {t('manageCategoryChannelsDialog.saveButton')}
-          </button>
-        </div>
-      </div>
-    </div>
+    <Dialog
+      title={t('manageCategoryChannelsDialog.title', { name: category.name })}
+      onClose={onClose}
+      disableEscapeWhenPending={isPending}
+      buttons={[
+        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        {
+          label: t('manageCategoryChannelsDialog.saveButton'),
+          onClick: handleSave,
+          variant: 'primary',
+          disabled: isPending,
+        },
+      ]}
+    >
+      {channels.length === 0 ? (
+        <p className={styles.emptyChannels}>{t('manageCategoryChannelsDialog.emptyChannels')}</p>
+      ) : (
+        <ul className={styles.channelList} role="list">
+          {channels.map((channel) => (
+            <li key={channel.id} className={styles.channelRow}>
+              <label className={styles.channelLabel}>
+                <input
+                  type="checkbox"
+                  className={styles.checkbox}
+                  aria-label={channel.name}
+                  checked={checkedIds.has(channel.id)}
+                  onChange={() => toggle(channel.id)}
+                />
+                <ChannelAvatar
+                  name={channel.name}
+                  avatarUrl={channel.avatarUrl}
+                  className={styles.channelAvatar}
+                />
+                <span className={styles.channelName}>{channel.name}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
   )
 }

@@ -1,10 +1,8 @@
-import { useCallback, useEffect } from 'react'
-import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { useCreateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './SubscribeConfirmDialog.module.css'
 
 interface SubscribeConfirmDialogProps {
@@ -18,19 +16,6 @@ export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose 
   const navigate = useNavigate()
   const { mutate, isPending } = useCreateChannel()
   const push = useToastStore((s) => s.push)
-  const dialogRef = useFocusTrap() as React.RefObject<HTMLDialogElement>
-
-  const handleClose = useCallback(() => {
-    if (!isPending) onClose()
-  }, [onClose, isPending])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [handleClose])
 
   const handleConfirm = () => {
     mutate(
@@ -46,45 +31,38 @@ export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose 
     )
   }
 
-  return createPortal(
-    <div className={styles.overlay} onClick={handleClose} role="presentation">
-      <dialog
-        className={styles.dialog}
-        ref={dialogRef}
-        open
-        aria-modal="true"
-        aria-labelledby="subscribe-confirm-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className={styles.title} id="subscribe-confirm-title">
-          {t('subscribeConfirmDialog.title')}
-        </div>
-        <p className={styles.message}>
-          <Trans
-            i18nKey="subscribeConfirmDialog.message"
-            values={{ channelName }}
-            components={{
-              channelLink: (
-                <a
-                  href={`https://www.youtube.com/channel/${channelYoutubeId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.channelLink}
-                />
-              ),
-            }}
-          />
-        </p>
-        <div className={styles.actions}>
-          <button type="button" className={styles.cancelButton} onClick={handleClose} disabled={isPending}>
-            {t('subscribeConfirmDialog.cancel')}
-          </button>
-          <button type="button" className={styles.confirmButton} onClick={handleConfirm} disabled={isPending}>
-            {t('subscribeConfirmDialog.confirm')}
-          </button>
-        </div>
-      </dialog>
-    </div>,
-    document.body,
+  return (
+    <Dialog
+      title={t('subscribeConfirmDialog.title')}
+      onClose={isPending ? () => {} : onClose}
+      className={styles.subscribeDialog}
+      disableEscapeWhenPending={isPending}
+      buttons={[
+        { label: t('subscribeConfirmDialog.cancel'), onClick: onClose, variant: 'ghost', disabled: isPending },
+        {
+          label: t('subscribeConfirmDialog.confirm'),
+          onClick: handleConfirm,
+          variant: 'primary',
+          disabled: isPending,
+        },
+      ]}
+    >
+      <p className={styles.message}>
+        <Trans
+          i18nKey="subscribeConfirmDialog.message"
+          values={{ channelName }}
+          components={{
+            channelLink: (
+              <a
+                href={`https://www.youtube.com/channel/${channelYoutubeId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.channelLink}
+              />
+            ),
+          }}
+        />
+      </p>
+    </Dialog>
   )
 }

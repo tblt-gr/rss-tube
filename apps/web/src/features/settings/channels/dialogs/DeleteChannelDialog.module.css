@@ -1,28 +1,3 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 101;
-}
-
-.dialog {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-xl);
-  padding: var(--spacing-xl);
-  width: var(--popup-width);
-  max-width: 90vw;
-}
-
-.title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  margin-bottom: var(--spacing-xl);
-}
-
 .text {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
@@ -45,43 +20,4 @@
   height: 16px;
   margin: 0;
   accent-color: var(--text-primary-colored-color);
-}
-
-.actions {
-  display: flex;
-  margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-sm);
-}
-
-.cancelButton,
-.deleteButton {
-  flex: 1;
-  height: 40px;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
-  background: transparent;
-}
-
-.cancelButton {
-  color: var(--text-secondary);
-}
-
-.cancelButton:hover {
-  background: var(--hover-color);
-}
-
-.deleteButton {
-  color: var(--accent-red);
-  font-weight: 500;
-}
-
-.deleteButton:hover {
-  background: var(--hover-color);
-}
-
-.deleteButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

@@ -1,25 +1,9 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.dialog {
+.markerDialog {
   width: 350px;
   background: var(--bg-secondary);
+  border: none;
   border-radius: 16px;
   box-shadow: 0 16px 24px 2px rgba(0, 0, 0, 0.14);
-  padding: var(--spacing-xl);
-}
-
-.title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  margin-bottom: var(--spacing-xl);
 }
 
 .label {
@@ -46,44 +30,4 @@
 
 .textarea:focus {
   border-color: var(--accent-blue);
-}
-
-.actions {
-  display: flex;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-sm);
-}
-
-.cancelButton,
-.confirmButton {
-  flex: 1;
-  height: 40px;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border-radius: var(--border-radius-md);
-  background: transparent;
-}
-
-.cancelButton {
-  color: var(--text-secondary);
-}
-
-.cancelButton:hover {
-  background: var(--hover-color);
-}
-
-.confirmButton {
-  color: var(--accent-blue);
-  font-weight: 500;
-}
-
-.confirmButton:hover {
-  background: var(--hover-color);
-}
-
-.confirmButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

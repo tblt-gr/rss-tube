@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist } from '@/api/playlists'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './CreatePlaylistDialog.module.css'
 
 interface CreatePlaylistDialogProps {
@@ -15,15 +15,6 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
   const push = useToastStore((s) => s.push)
   const [name, setName] = useState('')
   const { mutate, isPending, error } = useCreatePlaylist()
-  const dialogRef = useFocusTrap()
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,17 +31,21 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <form
-        ref={dialogRef as React.RefObject<HTMLFormElement>}
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('createPlaylistDialog.ariaLabel')}
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={handleSubmit}
-      >
-        <div className={styles.title}>{t('createPlaylistDialog.title')}</div>
+    <Dialog
+      title={t('createPlaylistDialog.title')}
+      onClose={onClose}
+      buttons={[
+        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        {
+          label: isPending ? t('common.creating') : t('common.create'),
+          variant: 'primary',
+          type: 'submit',
+          form: 'create-playlist-form',
+          disabled: !name.trim() || isPending,
+        },
+      ]}
+    >
+      <form id="create-playlist-form" onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor="playlist-name">
           {t('createPlaylistDialog.nameLabel')}
         </label>
@@ -71,19 +66,7 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
             })()}
           </div>
         )}
-        <div className={styles.actions}>
-          <button type="button" className={styles.cancelButton} onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={!name.trim() || isPending}
-          >
-            {isPending ? t('common.creating') : t('common.create')}
-          </button>
-        </div>
       </form>
-    </div>
+    </Dialog>
   )
 }
