@@ -84,7 +84,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
         title={t('channelFiltersDialog.title', { name: channel.name })}
         onClose={onClose}
         disableEscapeWhenPending={true}
-        className={styles.wideDialog}
+        dialogClassName={styles.wideDialog}
         buttons={footerButtons}
       >
         <p className={styles.hint}>{t('channelFiltersDialog.applyOnRefreshHint')}</p>

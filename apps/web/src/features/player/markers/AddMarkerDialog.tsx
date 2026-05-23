@@ -38,7 +38,7 @@ export function AddMarkerDialog({ videoId, onClose }: AddMarkerDialogProps) {
     <Dialog
       title={t('addMarkerDialog.title', { time: formatSeconds(position) })}
       onClose={onClose}
-      className={styles.markerDialog}
+      dialogClassName={styles.markerDialog}
       buttons={[
         { label: t('addMarkerDialog.cancel'), onClick: onClose, variant: 'ghost' },
         {

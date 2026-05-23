@@ -19,7 +19,8 @@ interface DialogProps {
   children?: React.ReactNode
   buttons?: DialogButton[]
   disableEscapeWhenPending?: boolean
-  className?: string
+  disableOverlayClose?: boolean
+  dialogClassName?: string
 }
 
 export function Dialog({
@@ -29,7 +30,8 @@ export function Dialog({
   children,
   buttons,
   disableEscapeWhenPending,
-  className,
+  disableOverlayClose,
+  dialogClassName,
 }: DialogProps) {
   const dialogRef = useFocusTrap()
   const titleId = useId()
@@ -43,11 +45,11 @@ export function Dialog({
   }, [onClose, disableEscapeWhenPending])
 
   return createPortal(
-    <div className={styles.overlay} onClick={onClose}>
+    <div className={styles.overlay} onClick={disableOverlayClose ? undefined : onClose}>
       <dialog
         ref={dialogRef as React.RefObject<HTMLDialogElement>}
         open
-        className={className ? `${styles.dialog} ${className}` : styles.dialog}
+        className={dialogClassName ? `${styles.dialog} ${dialogClassName}` : styles.dialog}
         aria-modal="true"
         aria-label={ariaLabel}
         aria-labelledby={ariaLabel ? undefined : titleId}

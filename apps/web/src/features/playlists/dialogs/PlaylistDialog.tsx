@@ -61,7 +61,7 @@ export function PlaylistDialog({ onClose, onRenameSuccess, playlist }: PlaylistD
     <Dialog
       title={isEditing ? t('playlistDialog.renameTitle') : t('playlistDialog.createTitle')}
       onClose={onClose}
-      className={styles.playlistDialog}
+      dialogClassName={styles.playlistDialog}
       buttons={[
         { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
         {

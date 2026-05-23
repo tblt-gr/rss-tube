@@ -50,7 +50,7 @@ export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSel
     <Dialog
       title={t('playlistSelectorDialog.title')}
       onClose={onClose}
-      className={styles.selectorDialog}
+      dialogClassName={styles.selectorDialog}
     >
       <div className={styles.listContainer}>
         {playlists.length === 0 && (

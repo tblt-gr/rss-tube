@@ -17,8 +17,9 @@ export function DeleteFilterDialog({ scope, isPending, onClose, onConfirm }: Del
   return (
     <Dialog
       title={t(titleKey)}
-      onClose={isPending ? () => {} : onClose}
+      onClose={onClose}
       disableEscapeWhenPending={isPending}
+      disableOverlayClose={isPending}
       buttons={[
         { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
         {

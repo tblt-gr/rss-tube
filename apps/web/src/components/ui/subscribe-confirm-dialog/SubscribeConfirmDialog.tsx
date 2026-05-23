@@ -34,9 +34,10 @@ export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose 
   return (
     <Dialog
       title={t('subscribeConfirmDialog.title')}
-      onClose={isPending ? () => {} : onClose}
-      className={styles.subscribeDialog}
+      onClose={onClose}
+      dialogClassName={styles.subscribeDialog}
       disableEscapeWhenPending={isPending}
+      disableOverlayClose={isPending}
       buttons={[
         { label: t('subscribeConfirmDialog.cancel'), onClick: onClose, variant: 'ghost', disabled: isPending },
         {

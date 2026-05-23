@@ -73,7 +73,7 @@ export function AddExternalVideoDialog({
       title={t('addExternalVideoDialog.title')}
       ariaLabel={t('addExternalVideoDialog.ariaLabel', { playlistName })}
       onClose={onClose}
-      className={styles.narrowDialog}
+      dialogClassName={styles.narrowDialog}
       buttons={[
         { label: t('common.close'), onClick: onClose, variant: 'ghost' },
         {

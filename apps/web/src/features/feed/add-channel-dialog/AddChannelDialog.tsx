@@ -47,7 +47,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
     <Dialog
       title={t('addChannelDialog.title')}
       onClose={onClose}
-      className={styles.narrowDialog}
+      dialogClassName={styles.narrowDialog}
       disableEscapeWhenPending={isPending}
       buttons={[
         { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
