@@ -9,6 +9,10 @@
 }
 
 .dialog {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
   background: var(--bg-elevated);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-xl);
