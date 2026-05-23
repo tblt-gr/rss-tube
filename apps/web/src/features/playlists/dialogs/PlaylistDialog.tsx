@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreatePlaylist, useUpdatePlaylist } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './PlaylistDialog.module.css'
 
 interface PlaylistDialogProps {
@@ -18,22 +17,11 @@ export function PlaylistDialog({ onClose, onRenameSuccess, playlist }: PlaylistD
   const [name, setName] = useState(playlist?.name ?? '')
   const { mutate: create, isPending: isCreating, error: createError } = useCreatePlaylist()
   const { mutate: update, isPending: isUpdating, error: updateError } = useUpdatePlaylist()
-  const dialogRef = useFocusTrap() as React.RefObject<HTMLDialogElement>
 
   const push = useToastStore((s) => s.push)
   const isEditing = !!playlist
   const isPending = isCreating || isUpdating
   const error = createError || updateError
-
-  const handleClose = useCallback(() => onClose(), [onClose])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [handleClose])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -44,7 +32,7 @@ export function PlaylistDialog({ onClose, onRenameSuccess, playlist }: PlaylistD
           onSuccess: (updated) => {
             push(t('toast.playlistRenamed', { name }))
             onRenameSuccess?.(updated.slug)
-            handleClose()
+            onClose()
           },
         },
       )
@@ -54,65 +42,56 @@ export function PlaylistDialog({ onClose, onRenameSuccess, playlist }: PlaylistD
         {
           onSuccess: () => {
             push(t('toast.playlistCreated', { name }))
-            handleClose()
+            onClose()
           },
         },
       )
     }
   }
 
-  return createPortal(
-    <div className={styles.overlay} onClick={handleClose} role="presentation">
-      <dialog
-        className={styles.dialog}
-        ref={dialogRef}
-        open
-        aria-modal="true"
-        aria-labelledby="playlist-dialog-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <form onSubmit={handleSubmit}>
-          <div className={styles.title} id="playlist-dialog-title">
-            {isEditing ? t('playlistDialog.renameTitle') : t('playlistDialog.createTitle')}
+  const submitLabel = isPending
+    ? isEditing
+      ? t('common.renaming')
+      : t('common.creating')
+    : isEditing
+      ? t('common.rename')
+      : t('common.create')
+
+  return (
+    <Dialog
+      title={isEditing ? t('playlistDialog.renameTitle') : t('playlistDialog.createTitle')}
+      onClose={onClose}
+      dialogClassName={styles.playlistDialog}
+      buttons={[
+        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        {
+          label: submitLabel,
+          variant: 'primary',
+          type: 'submit',
+          form: 'playlist-dialog-form',
+          disabled: !name.trim() || isPending,
+        },
+      ]}
+    >
+      <form id="playlist-dialog-form" onSubmit={handleSubmit}>
+        <input
+          className={styles.input}
+          type="text"
+          placeholder={t('playlistDialog.namePlaceholder')}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoFocus
+          aria-label={t('playlistDialog.nameAriaLabel')}
+        />
+        {error && (
+          <div className={styles.error}>
+            {(() => {
+              const code = extractErrorCode(error)
+              return t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') })
+            })()}
           </div>
-          <input
-            className={styles.input}
-            type="text"
-            placeholder={t('playlistDialog.namePlaceholder')}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoFocus
-            aria-label={t('playlistDialog.nameAriaLabel')}
-          />
-          {error && (
-            <div className={styles.error}>
-              {(() => {
-                const code = extractErrorCode(error)
-                return t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') })
-              })()}
-            </div>
-          )}
-          <div className={styles.actions}>
-            <button type="button" className={styles.cancelButton} onClick={handleClose}>
-              {t('common.cancel')}
-            </button>
-            <button
-              type="submit"
-              className={styles.submitButton}
-              disabled={!name.trim() || isPending}
-            >
-              {isPending
-                ? isEditing
-                  ? t('common.renaming')
-                  : t('common.creating')
-                : isEditing
-                  ? t('common.rename')
-                  : t('common.create')}
-            </button>
-          </div>
-        </form>
-      </dialog>
-    </div>,
-    document.body,
+        )}
+      </form>
+    </Dialog>
   )
 }

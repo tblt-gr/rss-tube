@@ -1,26 +1,5 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.dialog {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-xl);
-  padding: var(--spacing-xl);
+.narrowDialog {
   width: 420px;
-  max-width: 90vw;
-}
-
-.title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  margin-bottom: var(--spacing-xl);
 }
 
 .label {
@@ -105,43 +84,4 @@
   font-size: var(--font-size-sm);
   color: var(--accent-red);
   margin-top: var(--spacing-sm);
-}
-
-.actions {
-  display: flex;
-  margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-sm);
-}
-
-.cancelButton,
-.submitButton {
-  flex: 1;
-  height: 40px;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
-  background: transparent;
-}
-
-.cancelButton {
-  color: var(--text-secondary);
-}
-
-.cancelButton:hover {
-  background: var(--hover-color);
-}
-
-.submitButton {
-  color: var(--accent-blue);
-  font-weight: 500;
-}
-
-.submitButton:hover {
-  background: var(--hover-color);
-}
-
-.submitButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

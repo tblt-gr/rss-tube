@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannelFilters, useDeleteChannelFilter } from '@/api/channel-filters'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import { ChannelFilterForm } from './ChannelFilterForm'
 import styles from './ChannelFiltersDialog.module.css'
 
@@ -17,7 +17,6 @@ interface ChannelFiltersDialogProps {
 export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
-  const dialogRef = useFocusTrap()
   const { data: filters = [], isLoading } = useChannelFilters(channel.id)
   const { mutate: deleteFilter, isPending: isDeletingFilter } = useDeleteChannelFilter(channel.id)
 
@@ -67,20 +66,27 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
       ? t('channelFiltersDialog.modeWhitelist')
       : t('channelFiltersDialog.modeBlacklist')
 
-  return (
-    <div className={styles.overlay} onClick={onClose}>
-      <dialog
-        ref={dialogRef as React.RefObject<HTMLDialogElement>}
-        className={styles.dialog}
-        aria-modal="true"
-        aria-labelledby="channel-filters-title"
-        open
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className={styles.title} id="channel-filters-title">
-          {t('channelFiltersDialog.title', { name: channel.name })}
-        </div>
+  const footerButtons =
+    !addingFilter && !editingFilter
+      ? [
+          { label: t('common.cancel'), onClick: onClose, variant: 'ghost' as const },
+          {
+            label: t('channelFiltersDialog.addFilter'),
+            onClick: () => setAddingFilter(true),
+            variant: 'primary' as const,
+          },
+        ]
+      : undefined
 
+  return (
+    <>
+      <Dialog
+        title={t('channelFiltersDialog.title', { name: channel.name })}
+        onClose={onClose}
+        disableEscapeWhenPending={true}
+        dialogClassName={styles.wideDialog}
+        buttons={footerButtons}
+      >
         <p className={styles.hint}>{t('channelFiltersDialog.applyOnRefreshHint')}</p>
 
         {isLoading ? (
@@ -146,31 +152,16 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
             />
           </div>
         )}
+      </Dialog>
 
-        {!addingFilter && !editingFilter && (
-          <div className={styles.dialogFooter}>
-            <button type="button" className={styles.cancelButton} onClick={onClose}>
-              {t('common.cancel')}
-            </button>
-            <button
-              type="button"
-              className={styles.submitButton}
-              onClick={() => setAddingFilter(true)}
-            >
-              {t('channelFiltersDialog.addFilter')}
-            </button>
-          </div>
-        )}
-
-        {deletingFilter && (
-          <DeleteFilterDialog
-            scope="channel"
-            isPending={isDeletingFilter}
-            onClose={() => setDeletingFilter(null)}
-            onConfirm={handleDelete}
-          />
-        )}
-      </dialog>
-    </div>
+      {deletingFilter && (
+        <DeleteFilterDialog
+          scope="channel"
+          isPending={isDeletingFilter}
+          onClose={() => setDeletingFilter(null)}
+          onConfirm={handleDelete}
+        />
+      )}
+    </>
   )
 }

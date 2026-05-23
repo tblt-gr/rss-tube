@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useUpdateChannel } from '@/api/channels'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './EditChannelDialog.module.css'
 
 interface EditChannelDialogProps {
@@ -17,15 +17,6 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
   const [name, setName] = useState(channel.name)
   const [avatarUrl, setAvatarUrl] = useState(channel.avatarUrl ?? '')
   const { mutate, isPending } = useUpdateChannel()
-  const dialogRef = useFocusTrap()
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isPending) onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose, isPending])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -47,17 +38,22 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <form
-        ref={dialogRef as React.RefObject<HTMLFormElement>}
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('editChannelDialog.title')}
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={handleSubmit}
-      >
-        <div className={styles.title}>{t('editChannelDialog.title')}</div>
+    <Dialog
+      title={t('editChannelDialog.title')}
+      onClose={onClose}
+      disableEscapeWhenPending={isPending}
+      buttons={[
+        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        {
+          label: isPending ? t('editChannelDialog.saving') : t('editChannelDialog.saveButton'),
+          variant: 'primary',
+          type: 'submit',
+          form: 'edit-channel-form',
+          disabled: !name.trim() || isPending,
+        },
+      ]}
+    >
+      <form id="edit-channel-form" onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor="edit-channel-name">
           {t('editChannelDialog.nameLabel')}
         </label>
@@ -80,19 +76,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
         />
-        <div className={styles.actions}>
-          <button type="button" className={styles.cancelButton} onClick={onClose}>
-            {t('common.cancel')}
-          </button>
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={!name.trim() || isPending}
-          >
-            {isPending ? t('editChannelDialog.saving') : t('editChannelDialog.saveButton')}
-          </button>
-        </div>
       </form>
-    </div>
+    </Dialog>
   )
 }

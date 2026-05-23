@@ -1,29 +1,7 @@
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.dialog {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-xl);
-  padding: var(--spacing-xl);
-  width: var(--popup-width);
-  max-width: 90vw;
+.selectorDialog {
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-}
-
-.title {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  margin-bottom: var(--spacing-xl);
 }
 
 .listContainer {
@@ -56,7 +34,6 @@
   background: var(--hover-color);
 }
 
-
 .checkbox {
   width: 18px;
   height: 18px;
@@ -87,7 +64,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 
 .separator {
   border-top: 1px solid var(--border-color);

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { ErrorCode } from '@shared/errors'
@@ -88,7 +88,6 @@ export function Player() {
     seconds: number
   } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
-  const confirmDialogRef = useFocusTrap(showCloseConfirm)
 
   const push = useToastStore((s) => s.push)
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
@@ -618,27 +617,18 @@ export function Player() {
       )}
 
       {showCloseConfirm && (
-        <div
-          ref={confirmDialogRef as React.RefObject<HTMLDivElement>}
-          className={styles.confirmOverlay}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-title"
-        >
-          <div className={styles.confirmDialog}>
-            <p id="confirm-title" className={styles.confirmMessage}>
-              {t('player.closeConfirm')}
-            </p>
-            <div className={styles.confirmActions}>
-              <button className={styles.confirmCancel} onClick={() => setShowCloseConfirm(false)}>
-                {t('common.cancel')}
-              </button>
-              <button className={styles.confirmOk} onClick={handleConfirmClose}>
-                {t('common.confirm')}
-              </button>
-            </div>
-          </div>
-        </div>
+        <Dialog
+          title={t('player.closeConfirm')}
+          onClose={() => setShowCloseConfirm(false)}
+          buttons={[
+            {
+              label: t('common.cancel'),
+              onClick: () => setShowCloseConfirm(false),
+              variant: 'ghost',
+            },
+            { label: t('common.confirm'), onClick: handleConfirmClose, variant: 'primary' },
+          ]}
+        />
       )}
     </div>
   )

@@ -6,11 +6,11 @@ import {
   useRemoveVideoFromPlaylist,
   usePlaylistsContainingVideo,
 } from '@/api/playlists'
-import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { Icon } from '@/components/ui/icon/Icon'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 
@@ -37,7 +37,6 @@ export function PlaylistSelectorDialog({
   const [pendingSlug, setPendingSlug] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
-  const dialogRef = useFocusTrap()
   const initializedRef = useRef(false)
 
   useEffect(() => {
@@ -49,12 +48,11 @@ export function PlaylistSelectorDialog({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (showCreate) {
-          setShowCreate(false)
-        } else {
-          onClose()
-        }
+      if (e.key !== 'Escape') return
+      if (showCreate) {
+        setShowCreate(false)
+      } else {
+        onClose()
       }
     }
     document.addEventListener('keydown', handleKeyDown)
@@ -127,73 +125,67 @@ export function PlaylistSelectorDialog({
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div
-        ref={dialogRef as React.RefObject<HTMLDivElement>}
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('playlistSelectorDialog.ariaLabel')}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className={styles.title}>{t('playlistSelectorDialog.title')}</div>
-
-        <div className={styles.listContainer}>
-          {playlists.length === 0 && (
-            <div className={styles.emptyMessage}>{t('playlistSelectorDialog.noPlaylists')}</div>
-          )}
-          {playlists.map((playlist) => {
-            const isChecked = checkedSlugs.has(playlist.slug)
-            const isPending = pendingSlug === playlist.slug
-            return (
-              <button
-                key={playlist.slug}
-                className={styles.playlistItem}
-                onClick={() => handleToggle(playlist.slug)}
-                disabled={isPending || pendingSlug !== null}
-                aria-label={
-                  isChecked
-                    ? t('playlistSelectorDialog.removeAriaLabel', {
-                        title: videoTitle,
-                        name: getPlaylistDisplayName(playlist, t),
-                      })
-                    : t('playlistSelectorDialog.addAriaLabel', {
-                        title: videoTitle,
-                        name: getPlaylistDisplayName(playlist, t),
-                      })
-                }
-                aria-pressed={isChecked}
+    <Dialog
+      title={t('playlistSelectorDialog.title')}
+      onClose={onClose}
+      disableEscapeWhenPending={true}
+      dialogClassName={styles.selectorDialog}
+    >
+      <div className={styles.listContainer}>
+        {playlists.length === 0 && (
+          <div className={styles.emptyMessage}>{t('playlistSelectorDialog.noPlaylists')}</div>
+        )}
+        {playlists.map((playlist) => {
+          const isChecked = checkedSlugs.has(playlist.slug)
+          const isPending = pendingSlug === playlist.slug
+          return (
+            <button
+              key={playlist.slug}
+              className={styles.playlistItem}
+              onClick={() => handleToggle(playlist.slug)}
+              disabled={isPending || pendingSlug !== null}
+              aria-label={
+                isChecked
+                  ? t('playlistSelectorDialog.removeAriaLabel', {
+                      title: videoTitle,
+                      name: getPlaylistDisplayName(playlist, t),
+                    })
+                  : t('playlistSelectorDialog.addAriaLabel', {
+                      title: videoTitle,
+                      name: getPlaylistDisplayName(playlist, t),
+                    })
+              }
+              aria-pressed={isChecked}
+            >
+              <span
+                className={`${styles.checkbox}${isChecked ? ` ${styles.checkboxChecked}` : ''}`}
               >
-                <span
-                  className={`${styles.checkbox}${isChecked ? ` ${styles.checkboxChecked}` : ''}`}
-                >
-                  {isChecked && <Icon name="check" aria-hidden />}
-                </span>
-                <span className={styles.playlistName}>{getPlaylistDisplayName(playlist, t)}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        {errorMessage && <div className={styles.error}>{errorMessage}</div>}
-
-        <div className={styles.separator} />
-
-        <button
-          className={styles.createLink}
-          onClick={() => setShowCreate(true)}
-          aria-label={t('playlistSelectorDialog.createLinkAriaLabel')}
-        >
-          <Icon name="add-circle" aria-hidden />
-          {t('playlistSelectorDialog.createLinkText')}
-        </button>
-
-        <div className={styles.actions}>
-          <button className={styles.closeButton} onClick={onClose}>
-            {t('common.close')}
-          </button>
-        </div>
+                {isChecked && <Icon name="check" aria-hidden />}
+              </span>
+              <span className={styles.playlistName}>{getPlaylistDisplayName(playlist, t)}</span>
+            </button>
+          )
+        })}
       </div>
-    </div>
+
+      {errorMessage && <div className={styles.error}>{errorMessage}</div>}
+
+      <div className={styles.separator} />
+
+      <button
+        className={styles.createLink}
+        onClick={() => setShowCreate(true)}
+        aria-label={t('playlistSelectorDialog.createLinkAriaLabel')}
+      >
+        <Icon name="add-circle" aria-hidden />
+        {t('playlistSelectorDialog.createLinkText')}
+      </button>
+
+      <div className={styles.actions}>
+        <button className={styles.closeButton} onClick={onClose}>
+          {t('common.close')}
+        </button>
+      </div>
+    </Dialog>
   )
 }
