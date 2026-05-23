@@ -12,9 +12,12 @@ RUN pnpm install --frozen-lockfile --filter web --filter shared
 
 # ---- Build ----
 FROM base AS builder
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
 COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_modules
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/shared/package.json ./packages/shared/package.json
 COPY apps/web ./apps/web
 COPY packages/shared ./packages/shared
 WORKDIR /app/apps/web
