@@ -442,69 +442,6 @@
   border-radius: 2px;
 }
 
-/* =========================================================
-   Close confirmation dialog
-   ========================================================= */
-.confirmOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-}
-
-.confirmDialog {
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-xl);
-  padding: var(--spacing-xl);
-  width: 350px;
-  max-width: 90vw;
-}
-
-.confirmMessage {
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  margin-bottom: var(--spacing-xl);
-}
-
-.confirmActions {
-  display: flex;
-  margin-top: var(--spacing-xl);
-  padding-top: var(--spacing-sm);
-}
-
-.confirmCancel,
-.confirmOk {
-  flex: 1;
-  height: 40px;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
-  background: transparent;
-  transition: background var(--transition-hover);
-}
-
-.confirmCancel {
-  color: var(--text-secondary);
-}
-
-.confirmCancel:hover {
-  background: var(--hover-color);
-}
-
-.confirmOk {
-  color: var(--accent-blue);
-  font-weight: 500;
-}
-
-.confirmOk:hover {
-  background: var(--hover-color);
-}
-
 @media (hover: none) {
   .expandButton,
   .closeButton,

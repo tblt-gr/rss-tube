@@ -14,14 +14,23 @@ interface DialogButton {
 
 interface DialogProps {
   title: string
+  ariaLabel?: string
   onClose: () => void
-  children: React.ReactNode
+  children?: React.ReactNode
   buttons?: DialogButton[]
   disableEscapeWhenPending?: boolean
   className?: string
 }
 
-export function Dialog({ title, onClose, children, buttons, disableEscapeWhenPending, className }: DialogProps) {
+export function Dialog({
+  title,
+  ariaLabel,
+  onClose,
+  children,
+  buttons,
+  disableEscapeWhenPending,
+  className,
+}: DialogProps) {
   const dialogRef = useFocusTrap()
   const titleId = useId()
 
@@ -40,7 +49,8 @@ export function Dialog({ title, onClose, children, buttons, disableEscapeWhenPen
         open
         className={className ? `${styles.dialog} ${className}` : styles.dialog}
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabel ? undefined : titleId}
         onClick={(e) => e.stopPropagation()}
       >
         <div id={titleId} className={styles.title}>

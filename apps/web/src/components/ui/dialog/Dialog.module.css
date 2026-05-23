@@ -46,20 +46,20 @@
 }
 
 .ghostButton {
-  color: var(--text-secondary);
+  color: var(--accent-red);
 }
 
 .ghostButton:hover {
-  background: var(--hover-color);
+  background: rgba(255, 0, 0, 0.12);
 }
 
 .primaryButton {
-  color: var(--text-primary-colored-color);
+  color: var(--accent-blue);
   font-weight: 500;
 }
 
 .primaryButton:hover {
-  background: var(--hover-color);
+  background: rgba(51, 140, 255, 0.12);
 }
 
 .dangerButton {
@@ -68,7 +68,7 @@
 }
 
 .dangerButton:hover {
-  background: var(--hover-color);
+  background: rgba(255, 0, 0, 0.12);
 }
 
 .ghostButton:disabled,
@@ -76,4 +76,10 @@
 .dangerButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.ghostButton:disabled:hover,
+.primaryButton:disabled:hover,
+.dangerButton:disabled:hover {
+  background: transparent;
 }
