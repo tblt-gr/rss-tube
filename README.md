@@ -85,6 +85,9 @@ docker compose up -d --build
 
 Migrations run automatically on API startup.
 
+Docker Compose builds the API `DATABASE_URL` internally with the `postgres` service hostname. The
+`DATABASE_URL` value in `.env` is only used by local commands such as `pnpm dev:api` or Prisma CLI.
+
 ## Configuration
 
 | Variable                   | Description                            | Default                 |
@@ -118,11 +121,18 @@ pnpm lint        # Lint all packages
 pnpm test        # Test all packages
 ```
 
+For local API/Prisma commands, make sure `DATABASE_URL` points to PostgreSQL through the host port:
+
+```bash
+DATABASE_URL=postgresql://rsstube:<POSTGRES_PASSWORD>@localhost:5432/rsstube
+```
+
 **Migrations:**
 
 ```bash
-pnpm --filter api exec prisma migrate dev --name <name>   # create
-pnpm --filter api exec prisma migrate deploy               # apply
+pnpm --filter api exec prisma migrate deploy               # apply existing migrations
+pnpm --filter api exec prisma generate                     # generate Prisma Client
+pnpm --filter api exec prisma migrate dev --name <name>    # create a new migration
 pnpm --filter api exec prisma studio                       # GUI
 ```
 

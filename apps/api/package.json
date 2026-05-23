@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "nest build",
-    "dev": "nest start --watch",
+    "dev": "prisma generate && nest start --watch",
     "start": "node dist/apps/api/src/main",
     "lint": "eslint \"{src,test}/**/*.ts\"",
     "test": "vitest run",
