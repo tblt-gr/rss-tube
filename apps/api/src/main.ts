@@ -7,7 +7,10 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter.
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: process.env.NODE_ENV !== 'production' }),
+    new FastifyAdapter({
+      bodyLimit: 50 * 1024 * 1024,
+      logger: process.env.NODE_ENV !== 'production',
+    }),
   )
 
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
