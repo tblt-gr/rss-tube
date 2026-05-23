@@ -221,7 +221,8 @@ export function ConfigTab() {
     const file = e.target.files?.[0]
     if (!file) return
     e.target.value = ''
-    if (file.size > 10 * 1024 * 1024) {
+    if (file.size > 50 * 1024 * 1024) {
+      console.warn('[importAll] file too large:', file.size)
       push(t('configTab.importError'), 'error')
       return
     }
@@ -231,6 +232,14 @@ export function ConfigTab() {
         const parsed = JSON.parse(ev.target?.result as string)
         const result = AppDumpSchema.safeParse(parsed)
         if (!result.success) {
+          console.warn(
+            '[importAll] zod validation failed:',
+            result.error.issues.slice(0, 20).map((issue) => ({
+              path: issue.path.join('.'),
+              message: issue.message,
+              code: issue.code,
+            })),
+          )
           push(t('configTab.importError'), 'error')
           return
         }
@@ -238,9 +247,13 @@ export function ConfigTab() {
           onSuccess: () => {
             push(t('configTab.importSuccess'))
           },
-          onError: () => push(t('configTab.importError'), 'error'),
+          onError: (err) => {
+            console.error('[importAll] api error:', err)
+            push(t('configTab.importError'), 'error')
+          },
         })
-      } catch {
+      } catch (err) {
+        console.error('[importAll] parse error:', err)
         push(t('configTab.importError'), 'error')
       }
     }
@@ -443,7 +456,7 @@ export function ConfigTab() {
             onClick={handleExportSettings}
             disabled={isExportingSettings}
           >
-            <Icon name="settings" aria-hidden="true" width={16} height={16} />
+            <Icon name="settings" aria-hidden="true" width={16} height={16} spinning={isExportingSettings} />
             {t('configTab.exportSettingsButton')}
           </button>
           <button
@@ -452,7 +465,7 @@ export function ConfigTab() {
             onClick={handleExportAll}
             disabled={isExportingAll}
           >
-            <Icon name="database" aria-hidden="true" width={16} height={16} />
+            <Icon name="database" aria-hidden="true" width={16} height={16} spinning={isExportingAll} />
             {t('configTab.exportAllButton')}
           </button>
           <button
@@ -461,7 +474,7 @@ export function ConfigTab() {
             onClick={() => importSettingsInputRef.current?.click()}
             disabled={isImportingSettings}
           >
-            <Icon name="settings" aria-hidden="true" width={16} height={16} />
+            <Icon name="settings" aria-hidden="true" width={16} height={16} spinning={isImportingSettings} />
             {t('configTab.importSettingsButton')}
           </button>
           <div>
@@ -471,7 +484,7 @@ export function ConfigTab() {
               onClick={() => importAllInputRef.current?.click()}
               disabled={isImportingAll}
             >
-              <Icon name="database" aria-hidden="true" width={16} height={16} />
+              <Icon name="database" aria-hidden="true" width={16} height={16} spinning={isImportingAll} />
               {t('configTab.importAllButton')}
             </button>
             <p className={styles.fieldHint}>{t('configTab.importAllWarning')}</p>
