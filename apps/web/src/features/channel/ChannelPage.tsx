@@ -174,6 +174,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             {
               icon: <Icon name="delete" aria-hidden />,
               label: t('channelPage.deleteButton'),
+              tone: 'danger',
               onClick: () => setDeletingChannel(channel),
             },
           ]
