@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Category } from '@shared/schemas/category.schema'
 import { useChannels } from '@/api/channels'
@@ -23,6 +23,13 @@ export function ManageCategoryChannelsDialog({
   const { mutate, isPending } = useSetCategoryChannels()
 
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set())
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredChannels = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase()
+    if (!normalizedQuery) return channels
+    return channels.filter((channel) => channel.name.toLowerCase().includes(normalizedQuery))
+  }, [channels, searchQuery])
 
   useEffect(() => {
     setCheckedIds(new Set(channels.filter((c) => c.categoryId === category.id).map((c) => c.id)))
@@ -58,6 +65,7 @@ export function ManageCategoryChannelsDialog({
       title={t('manageCategoryChannelsDialog.title', { name: category.name })}
       onClose={onClose}
       disableEscapeWhenPending={isPending}
+      dialogClassName={styles.manageDialog}
       buttons={[
         { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
         {
@@ -68,11 +76,24 @@ export function ManageCategoryChannelsDialog({
         },
       ]}
     >
+      {channels.length > 0 && (
+        <input
+          type="search"
+          className={styles.searchInput}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={t('manageCategoryChannelsDialog.searchPlaceholder')}
+          aria-label={t('manageCategoryChannelsDialog.searchAriaLabel')}
+        />
+      )}
+
       {channels.length === 0 ? (
         <p className={styles.emptyChannels}>{t('manageCategoryChannelsDialog.emptyChannels')}</p>
+      ) : filteredChannels.length === 0 ? (
+        <p className={styles.emptyChannels}>{t('manageCategoryChannelsDialog.noSearchResults')}</p>
       ) : (
         <ul className={styles.channelList} role="list">
-          {channels.map((channel) => (
+          {filteredChannels.map((channel) => (
             <li key={channel.id} className={styles.channelRow}>
               <label className={styles.channelLabel}>
                 <input

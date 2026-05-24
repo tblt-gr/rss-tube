@@ -161,6 +161,9 @@
     "title": "Save to...",
     "ariaLabel": "Save to playlist",
     "noPlaylists": "No playlists",
+    "noSearchResults": "No playlists found.",
+    "searchAriaLabel": "Search playlists",
+    "searchPlaceholder": "Search playlists",
     "addAriaLabel": "Add {{title}} to playlist {{name}}",
     "removeAriaLabel": "Remove {{title}} from playlist {{name}}",
     "createLinkAriaLabel": "Create a new playlist",
@@ -307,6 +310,9 @@
     "title": "{{name}} channels",
     "ariaLabel": "Manage channels for {{name}}",
     "emptyChannels": "No channels available.",
+    "noSearchResults": "No channels found.",
+    "searchAriaLabel": "Search channels",
+    "searchPlaceholder": "Search channels",
     "saveButton": "Save"
   },
   "globalFiltersTab": {

@@ -13,8 +13,22 @@ vi.mock('@/stores/toast-store', () => ({
 }))
 
 const mockPlaylists = [
-  { id: 1, slug: 'watch-later', name: 'Watch Later', createdAt: '2024-01-01T00:00:00.000Z', updatedAt: '2024-01-01T00:00:00.000Z', videoCount: 3 },
-  { id: 2, slug: 'favorites', name: 'Favorites', createdAt: '2024-01-02T00:00:00.000Z', updatedAt: '2024-01-02T00:00:00.000Z', videoCount: 5 },
+  {
+    id: 1,
+    slug: 'watch-later',
+    name: 'Watch Later',
+    createdAt: '2024-01-01T00:00:00.000Z',
+    updatedAt: '2024-01-01T00:00:00.000Z',
+    videoCount: 3,
+  },
+  {
+    id: 2,
+    slug: 'favorites',
+    name: 'Favorites',
+    createdAt: '2024-01-02T00:00:00.000Z',
+    updatedAt: '2024-01-02T00:00:00.000Z',
+    videoCount: 5,
+  },
 ]
 
 const mockAddVideo = vi.fn()
@@ -47,9 +61,7 @@ function renderWithProviders(ui: React.ReactElement) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
-  )
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
 }
 
 describe('PlaylistSelectorDialog', () => {
@@ -132,6 +144,28 @@ describe('PlaylistSelectorDialog', () => {
     )
 
     expect(screen.getByText('playlistSelectorDialog.createLinkText')).toBeInTheDocument()
+  })
+
+  it('filters playlists by name before selecting one', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(
+      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={vi.fn()} />,
+    )
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'playlistSelectorDialog.searchAriaLabel' }),
+      'fav',
+    )
+
+    expect(screen.queryByText('Watch Later')).not.toBeInTheDocument()
+    expect(screen.getByText('Favorites')).toBeInTheDocument()
+
+    await user.click(screen.getByText('Favorites').closest('button')!)
+
+    expect(mockAddVideo).toHaveBeenCalledWith(
+      { playlistSlug: 'favorites', videoId: 10 },
+      expect.any(Object),
+    )
   })
 
   it('pushes addedToPlaylist toast on successful add', async () => {

@@ -170,6 +170,9 @@
     "title": "Enregistrer dans...",
     "ariaLabel": "Enregistrer dans une playlist",
     "noPlaylists": "Aucune playlist",
+    "noSearchResults": "Aucune playlist trouvée.",
+    "searchAriaLabel": "Rechercher une playlist",
+    "searchPlaceholder": "Rechercher une playlist",
     "addAriaLabel": "Ajouter {{title}} à la playlist {{name}}",
     "removeAriaLabel": "Retirer {{title}} de la playlist {{name}}",
     "createLinkAriaLabel": "Créer une nouvelle playlist",
@@ -314,6 +317,9 @@
     "title": "Chaînes de {{name}}",
     "ariaLabel": "Gérer les chaînes de {{name}}",
     "emptyChannels": "Aucune chaîne disponible.",
+    "noSearchResults": "Aucune chaîne trouvée.",
+    "searchAriaLabel": "Rechercher une chaîne",
+    "searchPlaceholder": "Rechercher une chaîne",
     "saveButton": "Enregistrer"
   },
   "globalFiltersTab": {
