@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   usePlaylists,
@@ -37,7 +37,16 @@ export function PlaylistSelectorDialog({
   const [pendingSlug, setPendingSlug] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
   const initializedRef = useRef(false)
+
+  const filteredPlaylists = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase()
+    if (!normalizedQuery) return playlists
+    return playlists.filter((playlist) =>
+      getPlaylistDisplayName(playlist, t).toLowerCase().includes(normalizedQuery),
+    )
+  }, [playlists, searchQuery, t])
 
   useEffect(() => {
     if (isSuccess && !initializedRef.current) {
@@ -77,7 +86,8 @@ export function PlaylistSelectorDialog({
               next.delete(playlistSlug)
               return next
             })
-            if (playlist) push(t('toast.removedFromPlaylist', { name: getPlaylistDisplayName(playlist, t) }))
+            if (playlist)
+              push(t('toast.removedFromPlaylist', { name: getPlaylistDisplayName(playlist, t) }))
           },
           onError: (err) => {
             const code = extractErrorCode(err)
@@ -111,7 +121,9 @@ export function PlaylistSelectorDialog({
                   videoThumbnailUrl,
                 )
             } else {
-              setErrorMessage(t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }))
+              setErrorMessage(
+                t(`errors.${code ?? 'UNKNOWN'}`, { defaultValue: t('errors.UNKNOWN') }),
+              )
             }
           },
           onSettled: () => setPendingSlug(null),
@@ -131,11 +143,25 @@ export function PlaylistSelectorDialog({
       disableEscapeWhenPending={true}
       dialogClassName={styles.selectorDialog}
     >
+      {playlists.length > 0 && (
+        <input
+          type="search"
+          className={styles.searchInput}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder={t('playlistSelectorDialog.searchPlaceholder')}
+          aria-label={t('playlistSelectorDialog.searchAriaLabel')}
+        />
+      )}
+
       <div className={styles.listContainer}>
         {playlists.length === 0 && (
           <div className={styles.emptyMessage}>{t('playlistSelectorDialog.noPlaylists')}</div>
         )}
-        {playlists.map((playlist) => {
+        {playlists.length > 0 && filteredPlaylists.length === 0 && (
+          <div className={styles.emptyMessage}>{t('playlistSelectorDialog.noSearchResults')}</div>
+        )}
+        {filteredPlaylists.map((playlist) => {
           const isChecked = checkedSlugs.has(playlist.slug)
           const isPending = pendingSlug === playlist.slug
           return (

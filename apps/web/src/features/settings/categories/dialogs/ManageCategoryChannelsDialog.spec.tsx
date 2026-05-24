@@ -103,4 +103,29 @@ describe('ManageCategoryChannelsDialog', () => {
       }),
     )
   })
+
+  it('filters channels by name without changing existing selections', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'manageCategoryChannelsDialog.searchAriaLabel' }),
+      'beta',
+    )
+
+    expect(screen.queryByText('Alpha Channel')).not.toBeInTheDocument()
+    expect(screen.getByText('Beta Channel')).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'manageCategoryChannelsDialog.saveButton' }),
+    )
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { id: 10, channelIds: [1] },
+      expect.objectContaining({
+        onSuccess: expect.any(Function),
+        onError: expect.any(Function),
+      }),
+    )
+  })
 })

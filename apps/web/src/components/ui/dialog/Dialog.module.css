@@ -29,7 +29,7 @@
 
 .actions {
   display: flex;
-  margin-top: var(--spacing-xl);
+  margin-top: auto;
   padding-top: var(--spacing-sm);
 }
 
