@@ -18,10 +18,8 @@
   display: flex;
   gap: var(--spacing-sm);
   margin: var(--spacing-sm) 0;
-  overflow-x: auto;
-  scrollbar-width: none;
   padding: 0 2px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   margin-bottom: calc(var(--spacing-lg) * 2);
 }
 
