@@ -1,5 +1,11 @@
 import { z } from 'zod'
 
+const QueryBooleanSchema = z.preprocess((value) => {
+  if (value === 'true') return true
+  if (value === 'false') return false
+  return value
+}, z.boolean())
+
 export const VideoSchema = z.object({
   id: z.number().int().positive(),
   youtubeId: z.string().min(1),
@@ -28,9 +34,11 @@ export const VideoListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(30),
   categoryId: z.coerce.number().int().positive().optional(),
   channelId: z.coerce.number().int().positive().optional(),
-  hideWatched: z.coerce.boolean().optional(),
-  hideShorts: z.coerce.boolean().optional(),
-  hideLive: z.coerce.boolean().optional(),
+  includeHidden: QueryBooleanSchema.optional(),
+  includeMuted: QueryBooleanSchema.optional(),
+  hideWatched: QueryBooleanSchema.optional(),
+  hideShorts: QueryBooleanSchema.optional(),
+  hideLive: QueryBooleanSchema.optional(),
   q: z.string().trim().min(1).max(200).optional(),
   sort: z.enum(['publishedAt', 'createdAt']).optional(),
 })

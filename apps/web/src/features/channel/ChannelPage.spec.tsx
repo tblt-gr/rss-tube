@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Channel } from '@shared/schemas/channel.schema'
+import type { Video } from '@shared/schemas/video.schema'
 import { ChannelPage } from './ChannelPage'
 import { useChannelByYoutubeId, useRefreshChannelMetadata } from '@/api/channels'
 import { useInfiniteFeedVideos } from '@/api/feed'
@@ -29,7 +30,6 @@ vi.mock('@/api/channels', () => ({
 
 vi.mock('@/api/feed', () => ({
   useInfiniteFeedVideos: vi.fn(),
-  useHideVideo: () => ({ mutate: vi.fn() }),
 }))
 
 vi.mock('@/api/playlists', () => ({
@@ -42,8 +42,28 @@ vi.mock('@/api/settings', () => ({
 }))
 
 vi.mock('@/features/feed/feed-grid/FeedGrid', () => ({
-  FeedGrid: ({ columnCount }: { columnCount?: number }) => (
-    <div data-testid="channel-feed-grid" data-column-count={columnCount ?? ''} />
+  FeedGrid: ({
+    videos,
+    columnCount,
+    onHide,
+    onContextMenu,
+  }: {
+    videos: Video[]
+    columnCount?: number
+    onHide?: unknown
+    onContextMenu?: (video: Video, anchor: HTMLElement) => void
+  }) => (
+    <div
+      data-testid="channel-feed-grid"
+      data-column-count={columnCount ?? ''}
+      data-has-hide-action={onHide ? 'true' : 'false'}
+    >
+      {videos[0] && onContextMenu && (
+        <button type="button" onClick={(e) => onContextMenu(videos[0], e.currentTarget)}>
+          open video menu
+        </button>
+      )}
+    </div>
   ),
 }))
 
@@ -193,5 +213,105 @@ describe('ChannelPage', () => {
     renderChannelPage()
 
     expect(screen.getByTestId('channel-feed-grid')).toHaveAttribute('data-column-count', '3')
+  })
+
+  it('requests every channel video, including hidden and watched videos', () => {
+    renderChannelPage()
+
+    expect(mockUseInfiniteFeedVideos).toHaveBeenCalledWith(
+      expect.objectContaining({
+        channelId: 42,
+        includeHidden: true,
+        includeMuted: true,
+      }),
+      { enabled: true },
+    )
+  })
+
+  it('does not expose the hide video hover action on channel videos', () => {
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: {
+        videos: [
+          {
+            id: 1,
+            youtubeId: 'abc12345678',
+            channelId: 42,
+            channelName: 'Old Channel',
+            channelYoutubeUrl: null,
+            channelYoutubeId: 'UCfresh',
+            channelAvatarUrl: null,
+            title: 'Test Video',
+            description: null,
+            thumbnailUrl: null,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+            duration: null,
+            viewCount: null,
+            isHidden: false,
+            isShort: false,
+            isLive: false,
+            watchedAt: null,
+            savedPosition: null,
+            createdAt: '2024-01-01T00:00:00.000Z',
+            isLiked: false,
+          },
+        ],
+        page: 1,
+        totalPages: 1,
+        total: 1,
+        limit: 30,
+      },
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderChannelPage()
+
+    expect(screen.getByTestId('channel-feed-grid')).toHaveAttribute('data-has-hide-action', 'false')
+  })
+
+  it('does not expose the hide video context menu action on channel videos', async () => {
+    const user = userEvent.setup()
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: {
+        videos: [
+          {
+            id: 1,
+            youtubeId: 'abc12345678',
+            channelId: 42,
+            channelName: 'Old Channel',
+            channelYoutubeUrl: null,
+            channelYoutubeId: 'UCfresh',
+            channelAvatarUrl: null,
+            title: 'Test Video',
+            description: null,
+            thumbnailUrl: null,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+            duration: null,
+            viewCount: null,
+            isHidden: false,
+            isShort: false,
+            isLive: false,
+            watchedAt: null,
+            savedPosition: null,
+            createdAt: '2024-01-01T00:00:00.000Z',
+            isLiked: false,
+          },
+        ],
+        page: 1,
+        totalPages: 1,
+        total: 1,
+        limit: 30,
+      },
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderChannelPage()
+
+    await user.click(screen.getByRole('button', { name: 'open video menu' }))
+
+    expect(
+      screen.queryByRole('menuitem', { name: 'feed.contextMenu.hideVideo' }),
+    ).not.toBeInTheDocument()
   })
 })
