@@ -166,6 +166,37 @@ describe('VideosService', () => {
         }),
       )
     })
+
+    it('should include hidden videos when requested', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+      prisma.video.findMany.mockResolvedValue([makeVideo({ isHidden: true })])
+      prisma.video.count.mockResolvedValue(1)
+
+      const result = await service.findAll({ page: 1, limit: 30, includeHidden: true })
+
+      expect(result.videos[0].isHidden).toBe(true)
+      expect(prisma.video.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.not.objectContaining({ isHidden: false }),
+        }),
+      )
+    })
+
+    it('should include videos from muted channels when requested', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+      prisma.video.findMany.mockResolvedValue([makeVideo()])
+      prisma.video.count.mockResolvedValue(1)
+
+      await service.findAll({ page: 1, limit: 30, channelId: 1, includeMuted: true })
+
+      expect(prisma.video.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.not.objectContaining({
+            OR: [{ channelId: null }, { channel: { muted: false } }],
+          }),
+        }),
+      )
+    })
   })
 
   describe('updatePosition', () => {
@@ -520,6 +551,26 @@ describe('VideosService', () => {
 
       const query = prisma.$queryRaw.mock.calls[0][0] as { strings: string[] }
       expect(query.strings.join('')).toContain('ORDER BY v.created_at DESC')
+    })
+
+    it('should include hidden videos in search when requested', async () => {
+      prisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: BigInt(0) }])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await service.findAll({ page: 1, limit: 30, q: 'test', includeHidden: true })
+
+      const query = prisma.$queryRaw.mock.calls[0][0] as { strings: string[] }
+      expect(query.strings.join('')).toContain('OR v.is_hidden = false')
+    })
+
+    it('should include muted channel videos in search when requested', async () => {
+      prisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: BigInt(0) }])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await service.findAll({ page: 1, limit: 30, q: 'test', includeMuted: true })
+
+      const query = prisma.$queryRaw.mock.calls[0][0] as { strings: string[] }
+      expect(query.strings.join('')).toContain('OR c.id IS NULL OR c.muted = false')
     })
   })
 

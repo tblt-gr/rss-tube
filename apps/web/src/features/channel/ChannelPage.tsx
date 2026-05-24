@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
-import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
+import { useInfiniteFeedVideos } from '@/api/feed'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
@@ -56,7 +56,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const { mutate: updateChannel } = useUpdateChannel()
   const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =
     useRefreshChannelMetadata()
-  const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
   const columnCount = getPreferredFeedColumns(settings?.feedColumns)
 
@@ -77,6 +76,8 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       page: 1,
       limit: DEFAULT_PAGE_LIMIT,
       channelId: channel?.id,
+      includeHidden: true,
+      includeMuted: true,
       q: debouncedSearch || undefined,
     },
     { enabled: channel !== undefined },
@@ -115,15 +116,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   const handlePlay = useCallback((video: Video) => play(video), [play])
 
-  const handleHide = useCallback(
-    (video: Video) =>
-      hideVideo(
-        { id: video.id, isHidden: true },
-        { onSuccess: () => push(t('toast.videoHidden')) },
-      ),
-    [hideVideo, push, t],
-  )
-
   const handleContextMenu = useCallback(
     (video: Video, anchor: HTMLElement) => {
       menu.open(anchor, video)
@@ -136,8 +128,8 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
     if (!video) return []
 
-    return createStandardVideoMenuItems(video, { onHide: handleHide })
-  }, [menu.data, createStandardVideoMenuItems, handleHide])
+    return createStandardVideoMenuItems(video)
+  }, [menu.data, createStandardVideoMenuItems])
 
   const activeMenuVideoId = menu.data?.id ?? null
 
@@ -268,7 +260,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             activeVideoId={activeMenuVideoId}
             columnCount={columnCount}
             onPlay={handlePlay}
-            onHide={handleHide}
             onWatchLater={handleWatchLater}
             onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}

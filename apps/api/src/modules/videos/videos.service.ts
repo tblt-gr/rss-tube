@@ -107,6 +107,8 @@ export class VideosService {
 
     const categoryId = query.categoryId ?? null
     const channelId = query.channelId ?? null
+    const includeHidden = query.includeHidden ?? false
+    const includeMuted = query.includeMuted ?? false
     const hideWatched = query.hideWatched ?? false
     const hideShorts = query.hideShorts ?? false
     const hideLive = query.hideLive ?? false
@@ -120,8 +122,8 @@ export class VideosService {
           : Prisma.sql`rank DESC`
 
     const where = Prisma.sql`
-      WHERE v.is_hidden = false
-        AND (c.id IS NULL OR c.muted = false)
+      WHERE (${includeHidden}::boolean IS TRUE OR v.is_hidden = false)
+        AND (${includeMuted}::boolean IS TRUE OR c.id IS NULL OR c.muted = false)
         AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
         AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
         AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
@@ -172,13 +174,20 @@ export class VideosService {
 
   async findAll(query: VideoListQuery): Promise<VideoListResponse> {
     if (query.q) return this.searchVideos(query)
-    const where: Prisma.VideoWhereInput = {
-      isHidden: false,
-      OR: [{ channelId: null }, { channel: { muted: false } }],
+    const where: Prisma.VideoWhereInput = {}
+
+    if (!query.includeMuted) {
+      where.OR = [{ channelId: null }, { channel: { muted: false } }]
+    }
+
+    if (!query.includeHidden) {
+      where.isHidden = false
     }
 
     if (query.categoryId) {
-      where.channel = { categoryId: query.categoryId, muted: false }
+      where.channel = query.includeMuted
+        ? { categoryId: query.categoryId }
+        : { categoryId: query.categoryId, muted: false }
     }
 
     if (query.channelId) {
