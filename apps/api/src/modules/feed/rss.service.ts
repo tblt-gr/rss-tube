@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import { XMLParser } from 'fast-xml-parser'
 
 export interface RssVideoEntry {
@@ -23,16 +23,25 @@ export class RssService {
   })
 
   async fetchChannelVideos(rssUrl: string): Promise<RssVideoEntry[]> {
-    const response = await axios.get<string>(rssUrl, {
-      timeout: 15_000,
-      maxContentLength: 5 * 1024 * 1024, // 5 MB
-      maxBodyLength: 5 * 1024 * 1024,
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-        Accept: 'application/xml, text/xml, */*',
-      },
-    })
+    let response
+    try {
+      response = await axios.get<string>(rssUrl, {
+        timeout: 15_000,
+        maxContentLength: 5 * 1024 * 1024,
+        maxBodyLength: 5 * 1024 * 1024,
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'application/xml, text/xml, */*',
+        },
+      })
+    } catch (err) {
+      if (err instanceof AxiosError && err.response?.status === 404) {
+        this.logger.warn(`RSS feed not found: ${rssUrl}`)
+        return []
+      }
+      throw err
+    }
 
     const parsed = this.parser.parse(response.data)
     const feed = parsed?.feed
