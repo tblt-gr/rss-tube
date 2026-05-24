@@ -1,5 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { GlobalFiltersTab } from './GlobalFiltersTab'
@@ -36,19 +35,18 @@ describe('GlobalFiltersTab', () => {
     deleteGlobalFilterMock.mockReset()
   })
 
-  it('asks for confirmation before deleting a global filter', async () => {
-    const user = userEvent.setup()
+  it('asks for confirmation before deleting a global filter', () => {
     render(<GlobalFiltersTab />)
 
     const row = screen.getByRole('listitem')
-    await user.click(within(row).getByRole('button', { name: 'globalFiltersTab.deleteFilter' }))
+    fireEvent.click(within(row).getByRole('button', { name: 'globalFiltersTab.deleteFilter' }))
 
     expect(deleteGlobalFilterMock).not.toHaveBeenCalled()
     expect(
       screen.getByRole('dialog', { name: 'deleteFilterDialog.globalTitle' }),
     ).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'common.delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'common.delete' }))
 
     expect(deleteGlobalFilterMock).toHaveBeenCalledWith(
       7,
