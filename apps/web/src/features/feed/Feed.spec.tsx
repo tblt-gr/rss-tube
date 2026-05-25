@@ -18,8 +18,9 @@ vi.mock('@/stores/toast-store', () => ({
 }))
 
 vi.mock('@/stores/player-store', () => ({
-  usePlayerStore: (selector: (s: { play: () => void; addToQueue: () => void }) => unknown) =>
-    selector({ play: vi.fn(), addToQueue: vi.fn() }),
+  usePlayerStore: (
+    selector: (s: { queueNext: () => void; addToQueue: () => void }) => unknown,
+  ) => selector({ queueNext: vi.fn(), addToQueue: vi.fn() }),
 }))
 
 vi.mock('@/api/playlists', () => ({

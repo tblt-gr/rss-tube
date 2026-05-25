@@ -6,9 +6,9 @@ import type { Video } from '@shared/schemas/video.schema'
 import { CarouselSection } from './CarouselSection'
 
 vi.mock('@/stores/player-store', () => ({
-  usePlayerStore: (selector: (s: { play: () => void }) => unknown) =>
+  usePlayerStore: (selector: (s: { queueNext: () => void }) => unknown) =>
     selector({
-      play: vi.fn(),
+      queueNext: vi.fn(),
     }),
 }))
 

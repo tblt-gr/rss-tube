@@ -170,6 +170,40 @@ describe('usePlayerStore — addToQueue', () => {
   })
 })
 
+describe('usePlayerStore — queueNext', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      currentVideo: null,
+      playerState: 'hidden',
+      queue: [],
+      currentPosition: 0,
+      queueSourceName: null,
+    })
+  })
+
+  it('inserts a new video right after the current one and starts playing it', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => {
+      usePlayerStore.getState().queueNext(makeVideo(4))
+    })
+    const { queue, currentPosition, currentVideo } = usePlayerStore.getState()
+    expect(queue.map((video) => video.id)).toEqual([1, 4, 2, 3])
+    expect(currentPosition).toBe(1)
+    expect(currentVideo?.id).toBe(4)
+  })
+
+  it('moves an existing queued video to the next slot after the current one and starts playing it', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => {
+      usePlayerStore.getState().queueNext(v3)
+    })
+    const { queue, currentPosition, currentVideo } = usePlayerStore.getState()
+    expect(queue.map((video) => video.id)).toEqual([1, 3, 2])
+    expect(currentPosition).toBe(1)
+    expect(currentVideo?.id).toBe(3)
+  })
+})
+
 describe('usePlayerStore — clearQueue', () => {
   beforeEach(() => {
     usePlayerStore.setState({

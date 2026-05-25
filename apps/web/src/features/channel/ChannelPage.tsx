@@ -44,7 +44,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
-  const play = usePlayerStore((s) => s.play)
+  const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
   const {
     handleAddToQueue,
@@ -114,7 +114,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     })
   }, [channel, refreshChannelMetadata, push, t])
 
-  const handlePlay = useCallback((video: Video) => play(video), [play])
+  const handlePlay = useCallback((video: Video) => queueNext(video), [queueNext])
 
   const handleContextMenu = useCallback(
     (video: Video, anchor: HTMLElement) => {

@@ -73,9 +73,12 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
   const { mutate: reorderVideos } = useReorderPlaylistVideos()
   const play = usePlayerStore((s) => s.play)
+  const queueNext = usePlayerStore((s) => s.queueNext)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const setQueue = usePlayerStore((s) => s.setQueue)
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
+  const playerState = usePlayerStore((s) => s.playerState)
+  const queueLength = usePlayerStore((s) => s.queue.length)
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const push = useToastStore((s) => s.push)
@@ -181,6 +184,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         togglePlayback()
         return
       }
+      if (playerState !== 'hidden' && queueLength > 0) {
+        queueNext(video)
+        return
+      }
       try {
         const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
         const allVideos = full.videos.map((item) => item.video)
@@ -190,7 +197,20 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         push(t('common.error'), 'error')
       }
     },
-    [currentVideoId, togglePlayback, queryClient, slug, setQueue, play, displayName, push, t],
+    [
+      currentVideoId,
+      togglePlayback,
+      playerState,
+      queueLength,
+      queueNext,
+      queryClient,
+      slug,
+      setQueue,
+      play,
+      displayName,
+      push,
+      t,
+    ],
   )
 
   const getPlayButtonLabel = useCallback(

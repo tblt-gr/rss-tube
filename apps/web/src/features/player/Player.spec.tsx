@@ -17,6 +17,7 @@ const mockState = vi.hoisted(() => ({
   unlikeVideo: vi.fn(),
   pushToast: vi.fn(),
   youtubeEmbedProps: null as { onEnd?: () => void } | null,
+  playerSidePanelProps: null as { onPlayVideo?: (video: Video) => void } | null,
 }))
 
 vi.mock('@/hooks/use-focus-trap', () => ({
@@ -102,11 +103,20 @@ vi.mock('@/components/ui/collapsible-section/CollapsibleSection', () => ({
 }))
 
 vi.mock('./PlayerSidePanel', () => ({
-  PlayerSidePanel: ({ activeChapterSeconds }: { activeChapterSeconds: number | null }) => (
-    <div data-testid="side-panel" data-active-chapter={activeChapterSeconds ?? ''}>
-      side-panel
-    </div>
-  ),
+  PlayerSidePanel: ({
+    activeChapterSeconds,
+    onPlayVideo,
+  }: {
+    activeChapterSeconds: number | null
+    onPlayVideo: (video: Video) => void
+  }) => {
+    mockState.playerSidePanelProps = { onPlayVideo }
+    return (
+      <div data-testid="side-panel" data-active-chapter={activeChapterSeconds ?? ''}>
+        side-panel
+      </div>
+    )
+  },
 }))
 
 vi.mock('./queue/QueuePanel', () => ({
@@ -182,6 +192,7 @@ describe('Player', () => {
     mockState.unlikeVideo.mockReset()
     mockState.pushToast.mockReset()
     mockState.youtubeEmbedProps = null
+    mockState.playerSidePanelProps = null
 
     usePlayerStore.setState({
       currentVideo: video,
@@ -232,6 +243,20 @@ describe('Player', () => {
     const videoSection = container.getElementsByClassName(styles.videoSection)[0]
 
     expect(videoSection).not.toHaveClass(styles.controlsVisible)
+  })
+
+  it('queues a suggestion next and switches playback to it', () => {
+    const nextVideo = makeVideo(2)
+
+    renderPlayer()
+    act(() => {
+      mockState.playerSidePanelProps?.onPlayVideo?.(nextVideo)
+    })
+
+    const { queue, currentVideo, currentPosition } = usePlayerStore.getState()
+    expect(queue.map((video) => video.id)).toEqual([1, 2])
+    expect(currentVideo?.id).toBe(2)
+    expect(currentPosition).toBe(1)
   })
 
   it('passes the latest reached chapter to the side panel', () => {

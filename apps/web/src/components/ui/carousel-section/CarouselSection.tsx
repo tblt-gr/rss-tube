@@ -51,7 +51,7 @@ export function CarouselSection({
   const [maxIndex, setMaxIndex] = useState(0)
   const [cardWidth, setCardWidth] = useState(CARD_MIN_WIDTH)
   const viewportRef = useRef<HTMLDivElement | null>(null)
-  const play = usePlayerStore((s) => s.play)
+  const queueNext = usePlayerStore((s) => s.queueNext)
   const canGoPrevious = index > 0
   const canGoNext = index < maxIndex
 
@@ -125,7 +125,7 @@ export function CarouselSection({
                 <div className={styles.card} key={video.id} style={{ flexBasis: `${cardWidth}px` }}>
                   <VideoCard
                     video={video}
-                    onPlay={play}
+                    onPlay={queueNext}
                     onHide={onHide}
                     onWatchLater={onWatchLater}
                     onAddToQueue={onAddToQueue}

@@ -28,6 +28,7 @@ interface PlayerStore {
   currentPosition: number
   isPlaying: boolean
   play: (video: Video) => void
+  queueNext: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
   setMiniCorner: (corner: Corner) => void
   minimize: () => void
@@ -80,6 +81,43 @@ export const usePlayerStore = create<PlayerStore>()(
             queueSourceName: null,
           })
         }
+      },
+
+      queueNext: (video) => {
+        const { currentVideo, queue, currentPosition, playerState } = get()
+        if (playerState === PLAYER_STATE.HIDDEN || !currentVideo || queue.length === 0) {
+          get().play(video)
+          return
+        }
+
+        const existingIndex = queue.findIndex((queuedVideo) => queuedVideo.id === video.id)
+        if (existingIndex === currentPosition) return
+
+        const queuedVideo = existingIndex >= 0 ? queue[existingIndex] : video
+        const baseQueue =
+          existingIndex >= 0
+            ? queue.filter((queuedItem) => queuedItem.id !== queuedVideo.id)
+            : [...queue]
+        const currentVideoIndex = baseQueue.findIndex(
+          (queuedItem) => queuedItem.id === currentVideo.id,
+        )
+        const insertIndex =
+          currentVideoIndex >= 0
+            ? currentVideoIndex + 1
+            : Math.min(currentPosition + 1, baseQueue.length)
+        const nextQueue = [...baseQueue]
+        nextQueue.splice(insertIndex, 0, queuedVideo)
+        const nextCurrentPosition = nextQueue.findIndex(
+          (queuedItem) => queuedItem.id === currentVideo.id,
+        )
+        const nextVideoPosition = nextQueue.findIndex((queuedItem) => queuedItem.id === queuedVideo.id)
+
+        set({
+          queue: nextQueue,
+          currentVideo: nextVideoPosition >= 0 ? nextQueue[nextVideoPosition] : currentVideo,
+          currentPosition: nextVideoPosition >= 0 ? nextVideoPosition : nextCurrentPosition >= 0 ? nextCurrentPosition : 0,
+          queueSourceName: null,
+        })
       },
 
       setPlayerState: (state) => set({ playerState: state }),

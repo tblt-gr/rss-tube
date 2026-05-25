@@ -33,7 +33,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   const resetSearch = useSearchStore((s) => s.reset)
   const debouncedSearch = useDebounce(searchQuery, 300)
   const menu = useContextMenuState<Video>()
-  const play = usePlayerStore((s) => s.play)
+  const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
@@ -77,7 +77,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
     push(t('feed.loadError'), 'error')
   }, [error, push, t])
 
-  const handlePlay = useCallback((video: Video) => play(video), [play])
+  const handlePlay = useCallback((video: Video) => queueNext(video), [queueNext])
 
   const handleHide = useCallback(
     (video: Video) =>

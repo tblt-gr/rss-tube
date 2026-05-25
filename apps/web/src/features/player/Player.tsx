@@ -282,7 +282,7 @@ export function Player() {
   }, [])
 
   const handleSuggestionPlay = useCallback((video: Video) => {
-    usePlayerStore.getState().play(video)
+    usePlayerStore.getState().queueNext(video)
   }, [])
 
   const handleSuggestionAddToQueue = useCallback((video: Video) => {
