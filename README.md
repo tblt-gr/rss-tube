@@ -26,14 +26,17 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 
 ## Screenshots
 
-<p align="center">
-  <img src=".github/assets/screenshots/feed.png" width="45%" alt="Feed">
-  <img src=".github/assets/screenshots/player.png" width="45%" alt="Player">
-</p>
-<p align="center">
-  <img src=".github/assets/screenshots/playlists.png" width="45%" alt="Playlists">
-  <img src=".github/assets/screenshots/filters.png" width="45%" alt="Filters">
-</p>
+| Feed | Player |
+| ---- | ------ |
+| <img src=".github/assets/screenshots/feed.png" alt="Feed view" width="100%"> | <img src=".github/assets/screenshots/player.png" alt="Player view" width="100%"> |
+| Channels | Filters |
+| <img src=".github/assets/screenshots/channel.png" alt="Channels view" width="100%"> | <img src=".github/assets/screenshots/filters.png" alt="Filters view" width="100%"> |
+| Playlists | Playlist |
+| <img src=".github/assets/screenshots/playlists.png" alt="Playlists view" width="100%"> | <img src=".github/assets/screenshots/playlist.png" alt="Playlist view" width="100%"> |
+| Markers | Settings |
+| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%"> | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%"> |
+| Parameters |  |
+| <img src=".github/assets/screenshots/parameters.png" alt="Parameters view" width="100%"> |  |
 
 ## Features
 
