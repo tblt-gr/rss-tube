@@ -65,7 +65,7 @@ describe('channel query invalidation', () => {
     expect(result.current.channels).toEqual([])
   })
 
-  it('invalidates feed and youtube id caches after creating a channel', async () => {
+  it('invalidates dependent channel, category and feed caches after creating a channel', async () => {
     mocks.post.mockResolvedValue({
       id: 42,
       name: 'New Channel',
@@ -97,13 +97,8 @@ describe('channel query invalidation', () => {
       }),
     )
 
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.list() })
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.byYoutubeIdAll(),
-    })
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.byYoutubeId('UCnew'),
-    })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.all })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.categories.list() })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.videos.all })
   })
 
@@ -113,6 +108,7 @@ describe('channel query invalidation', () => {
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     })
     const removeQueries = vi.spyOn(queryClient, 'removeQueries')
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
 
     const { result } = renderHook(() => useDeleteChannel(), {
       wrapper: createWrapper(queryClient),
@@ -125,6 +121,8 @@ describe('channel query invalidation', () => {
     )
 
     expect(removeQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.byYoutubeIdAll() })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.all })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.categories.list() })
   })
 
   it('invalidates channel caches after refreshing metadata', async () => {
@@ -155,16 +153,9 @@ describe('channel query invalidation', () => {
       expect(mocks.post).toHaveBeenCalledWith('/channels/42/refresh-metadata', {}),
     )
 
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.list() })
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.detail(42),
-    })
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.byYoutubeIdAll(),
-    })
-    expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.byYoutubeId('UCfresh'),
-    })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.all })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.detail(42) })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.categories.list() })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.videos.all })
   })
 })

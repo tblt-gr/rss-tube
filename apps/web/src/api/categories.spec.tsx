@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/lib/query-keys'
-import { useReorderCategories } from './categories'
+import { useReorderCategories, useSetCategoryChannels } from './categories'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
@@ -84,5 +84,34 @@ describe('useReorderCategories', () => {
     await waitFor(() =>
       expect(queryClient.getQueryData(queryKeys.categories.list())).toEqual(initialCategories),
     )
+  })
+})
+
+describe('useSetCategoryChannels', () => {
+  beforeEach(() => {
+    mocks.get.mockReset()
+    mocks.post.mockReset()
+    mocks.patch.mockReset()
+    mocks.delete.mockReset()
+  })
+
+  it('invalidates the paginated channel list after changing category membership', async () => {
+    mocks.patch.mockResolvedValue(undefined)
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
+
+    const { result } = renderHook(() => useSetCategoryChannels(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    result.current.mutate({ id: 10, channelIds: [1, 2] })
+
+    await waitFor(() =>
+      expect(mocks.patch).toHaveBeenCalledWith('/categories/10/channels', { channelIds: [1, 2] }),
+    )
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.all })
   })
 })

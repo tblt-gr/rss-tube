@@ -36,7 +36,7 @@ describe('channel filter query invalidation', () => {
     mocks.post.mockReset()
   })
 
-  it('invalidates the paginated channel index after creating a channel filter', async () => {
+  it('invalidates the channel queries after creating a channel filter', async () => {
     mocks.post.mockResolvedValue({
       id: 7,
       channelId: 42,
@@ -73,11 +73,11 @@ describe('channel filter query invalidation', () => {
       queryKey: queryKeys.channels.filters(42),
     })
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.paginated(),
+      queryKey: queryKeys.channels.all,
     })
   })
 
-  it('invalidates the paginated channel index after updating a channel filter', async () => {
+  it('invalidates the channel queries after updating a channel filter', async () => {
     mocks.patch.mockResolvedValue({
       id: 7,
       channelId: 42,
@@ -117,11 +117,11 @@ describe('channel filter query invalidation', () => {
       queryKey: queryKeys.channels.filters(42),
     })
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.paginated(),
+      queryKey: queryKeys.channels.all,
     })
   })
 
-  it('invalidates the paginated channel index after deleting a channel filter', async () => {
+  it('invalidates the channel queries after deleting a channel filter', async () => {
     mocks.delete.mockResolvedValue(undefined)
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -140,7 +140,7 @@ describe('channel filter query invalidation', () => {
       queryKey: queryKeys.channels.filters(42),
     })
     expect(invalidateQueries).toHaveBeenCalledWith({
-      queryKey: queryKeys.channels.paginated(),
+      queryKey: queryKeys.channels.all,
     })
   })
 })

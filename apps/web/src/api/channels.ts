@@ -11,6 +11,11 @@ import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 
+function invalidateChannelQueries(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
+  queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
+}
+
 export function useChannels() {
   return useQuery({
     queryKey: queryKeys.channels.list(),
@@ -58,15 +63,8 @@ export function useCreateChannel() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (dto: CreateChannelDto) => api.post<Channel>('/channels', dto),
-    onSuccess: (channel) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.paginated() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
-      if (channel.youtubeChannelId !== null) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.channels.byYoutubeId(channel.youtubeChannelId),
-        })
-      }
+    onSuccess: () => {
+      invalidateChannelQueries(queryClient)
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     },
   })
@@ -77,16 +75,9 @@ export function useUpdateChannel() {
   return useMutation({
     mutationFn: ({ id, ...dto }: UpdateChannelDto & { id: number }) =>
       api.patch<Channel>(`/channels/${id}`, dto),
-    onSuccess: (channel, { id }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.paginated() })
+    onSuccess: (_channel, { id }) => {
+      invalidateChannelQueries(queryClient)
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.detail(id) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
-      if (channel.youtubeChannelId !== null) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.channels.byYoutubeId(channel.youtubeChannelId),
-        })
-      }
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     },
   })
@@ -96,16 +87,9 @@ export function useRefreshChannelMetadata() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api.post<Channel>(`/channels/${id}/refresh-metadata`, {}),
-    onSuccess: (channel, id) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.paginated() })
+    onSuccess: (_channel, id) => {
+      invalidateChannelQueries(queryClient)
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.detail(id) })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
-      if (channel.youtubeChannelId !== null) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.channels.byYoutubeId(channel.youtubeChannelId),
-        })
-      }
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     },
   })
@@ -117,8 +101,7 @@ export function useDeleteChannel() {
     mutationFn: ({ id, ...dto }: DeleteChannelDto & { id: number }) =>
       api.delete<void>(`/channels/${id}`, dto),
     onSuccess: (_data, { id }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.paginated() })
+      invalidateChannelQueries(queryClient)
       queryClient.removeQueries({ queryKey: queryKeys.channels.detail(id) })
       queryClient.removeQueries({ queryKey: queryKeys.channels.byYoutubeIdAll() })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })

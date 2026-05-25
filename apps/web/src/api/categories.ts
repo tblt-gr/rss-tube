@@ -40,7 +40,7 @@ export function useCreateCategory() {
     mutationFn: (dto: CreateCategoryDto) => api.post<Category>('/categories', dto),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
     },
   })
 }
@@ -62,7 +62,7 @@ export function useDeleteCategory() {
     mutationFn: (id: number) => api.delete<void>(`/categories/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
     },
   })
 }
@@ -111,7 +111,7 @@ export function useSetCategoryChannels() {
       api.patch<void>(`/categories/${id}/channels`, dto),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
-      queryClient.invalidateQueries({ queryKey: queryKeys.channels.list() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
     },
   })
 }

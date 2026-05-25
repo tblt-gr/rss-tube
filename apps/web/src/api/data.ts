@@ -1,8 +1,33 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import type { AppDump } from '@shared/schemas/data.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
+import { usePlayerStore } from '@/stores/player-store'
+import { useSearchStore } from '@/stores/search-store'
+
+function refreshAppData(queryClient: QueryClient) {
+  usePlayerStore.getState().close()
+  useSearchStore.getState().reset()
+
+  const queryKeysToRefresh = [
+    queryKeys.settings.all,
+    queryKeys.channels.all,
+    queryKeys.categories.all,
+    queryKeys.globalFilters.all,
+    queryKeys.playlists.all,
+    queryKeys.videos.all,
+    queryKeys.markers.all,
+  ] as const
+
+  queryKeysToRefresh.forEach((queryKey) => {
+    queryClient.removeQueries({ queryKey })
+  })
+
+  queryKeysToRefresh.forEach((queryKey) => {
+    queryClient.invalidateQueries({ queryKey })
+  })
+}
 
 export async function exportSettings(): Promise<Settings> {
   return api.get<Settings>('/data/export-settings')
@@ -28,7 +53,7 @@ export function useImportAll() {
   return useMutation({
     mutationFn: (dump: AppDump) => api.post<void>('/data/import-all', dump),
     onSuccess: () => {
-      queryClient.invalidateQueries()
+      refreshAppData(queryClient)
     },
   })
 }
@@ -38,7 +63,7 @@ export function useResetAll() {
   return useMutation({
     mutationFn: () => api.post<void>('/data/reset-all', {}),
     onSuccess: () => {
-      queryClient.invalidateQueries()
+      refreshAppData(queryClient)
     },
   })
 }
