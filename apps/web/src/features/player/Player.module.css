@@ -229,7 +229,8 @@
 .expandButton:focus-visible {
   opacity: 1;
 }
-
+.controlsVisible .prevButton,
+.controlsVisible .nextButton,
 .controlsVisible .expandButton,
 .controlsVisible .minimizeButton,
 .controlsVisible .closeButton {

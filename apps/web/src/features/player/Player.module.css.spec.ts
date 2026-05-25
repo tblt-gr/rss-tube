@@ -28,6 +28,8 @@ describe('Player fullscreen layout CSS', () => {
   })
 
   it('shows overlay controls without hover when playback is paused', () => {
+    expect(css).toContain('.controlsVisible .prevButton,')
+    expect(css).toContain('.controlsVisible .nextButton,')
     expect(css).toContain('.controlsVisible .expandButton,')
     expect(css).toContain('.controlsVisible .minimizeButton,')
     expect(css).toContain('.controlsVisible .closeButton')
