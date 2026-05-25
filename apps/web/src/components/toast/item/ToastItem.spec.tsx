@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ToastItem } from './ToastItem'
 import type { Toast } from '@/stores/toast-store'
 
@@ -36,6 +36,23 @@ describe('ToastItem', () => {
 
     await user.click(screen.getByRole('button', { name: 'common.close' }))
 
+    expect(onDismiss).toHaveBeenCalledWith('toast-1')
+  })
+
+  it('renders a custom action and dismisses after it is clicked', async () => {
+    const user = userEvent.setup()
+    const onDismiss = vi.fn()
+    const onClick = vi.fn()
+    render(
+      <ToastItem
+        toast={{ ...successToast, action: { label: 'toast.undo', onClick } }}
+        onDismiss={onDismiss}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'toast.undo' }))
+
+    expect(onClick).toHaveBeenCalled()
     expect(onDismiss).toHaveBeenCalledWith('toast-1')
   })
 

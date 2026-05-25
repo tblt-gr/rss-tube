@@ -9,6 +9,10 @@ interface ToastItemProps {
 
 export function ToastItem({ toast, onDismiss }: ToastItemProps) {
   const { t } = useTranslation()
+  const handleActionClick = () => {
+    toast.action?.onClick()
+    onDismiss(toast.id)
+  }
 
   const className = [
     styles.toast,
@@ -27,16 +31,14 @@ export function ToastItem({ toast, onDismiss }: ToastItemProps) {
       data-exiting={toast.isExiting ? 'true' : undefined}
     >
       {toast.thumbnailUrl && (
-        <img
-          className={styles.thumb}
-          src={toast.thumbnailUrl}
-          alt=""
-          aria-hidden="true"
-        />
+        <img className={styles.thumb} src={toast.thumbnailUrl} alt="" aria-hidden="true" />
       )}
       <span className={styles.message}>{toast.message}</span>
-      <button className={styles.closeButton} onClick={() => onDismiss(toast.id)}>
-        {t('common.close')}
+      <button
+        className={styles.actionButton}
+        onClick={toast.action ? handleActionClick : () => onDismiss(toast.id)}
+      >
+        {toast.action?.label ?? t('common.close')}
       </button>
     </div>
   )

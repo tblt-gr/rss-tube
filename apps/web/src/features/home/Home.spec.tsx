@@ -9,6 +9,8 @@ import { useFeedVideos } from '@/api/feed'
 import { usePlaylist } from '@/api/playlists'
 
 let mockSettings: { feedColumns?: number; hideWatchedGlobal?: boolean } | undefined
+const mockPush = vi.fn()
+const mockHideVideo = vi.fn()
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (
@@ -30,7 +32,8 @@ vi.mock('@/stores/player-store', () => ({
 }))
 
 vi.mock('@/stores/toast-store', () => ({
-  useToastStore: (selector: (s: { push: () => void }) => unknown) => selector({ push: vi.fn() }),
+  useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
+    selector({ push: mockPush }),
 }))
 
 vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
@@ -43,7 +46,7 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
 
 vi.mock('@/api/feed', () => ({
   useFeedVideos: vi.fn(),
-  useHideVideo: () => ({ mutate: vi.fn() }),
+  useHideVideo: () => ({ mutate: mockHideVideo }),
 }))
 
 vi.mock('@/api/playlists', () => ({
@@ -105,6 +108,8 @@ function makePlaylist(slug: string, videos: Video[]): PlaylistWithVideos {
 
 describe('Home', () => {
   beforeEach(() => {
+    mockPush.mockReset()
+    mockHideVideo.mockReset()
     mockSettings = { feedColumns: 1 }
     mockUseFeedVideos.mockReturnValue({
       data: {
@@ -390,5 +395,44 @@ describe('Home', () => {
     })[0]
     await user.click(latestMoreButton)
     expect(screen.getByText('feed.contextMenu.hideVideo')).toBeInTheDocument()
+  })
+
+  it('offers undo when hiding a latest video from the context menu', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    const latestSection = screen.getByRole('region', { name: 'home.latestVideos' })
+    const latestMoreButton = within(latestSection).getAllByRole('button', {
+      name: 'videoCard.moreOptions',
+    })[0]
+    await user.click(latestMoreButton)
+    await user.click(screen.getByRole('menuitem', { name: 'feed.contextMenu.hideVideo' }))
+
+    expect(mockHideVideo).toHaveBeenCalledWith(
+      { id: 1, isHidden: true },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    )
+
+    const hideOptions = mockHideVideo.mock.calls[0][1]
+    hideOptions.onSuccess()
+
+    expect(mockPush).toHaveBeenCalledWith(
+      'toast.videoHidden',
+      'success',
+      undefined,
+      expect.objectContaining({
+        label: 'toast.undo',
+        onClick: expect.any(Function),
+      }),
+    )
+
+    const undoAction = mockPush.mock.calls[0][3].onClick
+    undoAction()
+
+    expect(mockHideVideo).toHaveBeenCalledWith({ id: 1, isHidden: false })
   })
 })

@@ -67,7 +67,13 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     (video: Video) =>
       hideVideo(
         { id: video.id, isHidden: true },
-        { onSuccess: () => push(t('toast.videoHidden')) },
+        {
+          onSuccess: () =>
+            push(t('toast.videoHidden'), 'success', undefined, {
+              label: t('toast.undo'),
+              onClick: () => hideVideo({ id: video.id, isHidden: false }),
+            }),
+        },
       ),
     [hideVideo, push, t],
   )
