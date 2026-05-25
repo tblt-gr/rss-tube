@@ -208,6 +208,25 @@ describe('Player', () => {
     expect(videoSection).toHaveClass(styles.controlsVisible)
   })
 
+  it('keeps previous and next buttons rendered when paused in fullscreen', () => {
+    const firstVideo = makeVideo(1)
+    const secondVideo = makeVideo(2)
+    const thirdVideo = makeVideo(3)
+
+    usePlayerStore.setState({
+      currentVideo: secondVideo,
+      playerState: PLAYER_STATE.FULLSCREEN,
+      queue: [firstVideo, secondVideo, thirdVideo],
+      currentPosition: 1,
+      isPlaying: false,
+    })
+
+    renderPlayer()
+
+    expect(screen.getByRole('button', { name: 'player.prevVideo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'player.nextVideo' })).toBeInTheDocument()
+  })
+
   it('keeps overlay controls hover-only while playback is active', () => {
     const { container } = renderPlayer()
     const videoSection = container.getElementsByClassName(styles.videoSection)[0]

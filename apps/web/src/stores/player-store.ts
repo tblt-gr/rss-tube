@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Video } from '@shared/schemas/video.schema'
 
+export type Corner = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
+
 export const PLAYER_STATE = {
   HIDDEN: 'hidden',
   MINI: 'mini',
@@ -20,12 +22,14 @@ interface PlayerStore {
   currentVideo: Video | null
   playerState: PlayerState
   isMinimizing: boolean
+  miniCorner: Corner
   queue: Video[]
   queueSourceName: string | null
   currentPosition: number
   isPlaying: boolean
   play: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
+  setMiniCorner: (corner: Corner) => void
   minimize: () => void
   completeMinimize: () => void
   addToQueue: (video: Video) => void
@@ -55,6 +59,7 @@ export const usePlayerStore = create<PlayerStore>()(
       currentVideo: null,
       playerState: 'hidden',
       isMinimizing: false,
+      miniCorner: 'bottom-right' as Corner,
       queue: [],
       queueSourceName: null,
       currentPosition: 0,
@@ -67,11 +72,19 @@ export const usePlayerStore = create<PlayerStore>()(
         if (idx >= 0) {
           set({ currentVideo: video, playerState: newState, currentPosition: idx })
         } else {
-          set({ currentVideo: video, playerState: newState, queue: [video], currentPosition: 0, queueSourceName: null })
+          set({
+            currentVideo: video,
+            playerState: newState,
+            queue: [video],
+            currentPosition: 0,
+            queueSourceName: null,
+          })
         }
       },
 
       setPlayerState: (state) => set({ playerState: state }),
+
+      setMiniCorner: (corner) => set({ miniCorner: corner }),
 
       minimize: () => set({ isMinimizing: true }),
 
@@ -146,11 +159,21 @@ export const usePlayerStore = create<PlayerStore>()(
           } else {
             // The item that shifted into removedIdx becomes the new current
             const newPos = Math.min(removedIdx, newQueue.length - 1)
-            set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos], queueSourceName: null })
+            set({
+              queue: newQueue,
+              currentPosition: newPos,
+              currentVideo: newQueue[newPos],
+              queueSourceName: null,
+            })
           }
         } else if (removedIdx < currentPosition) {
           const newPos = currentPosition - 1
-          set({ queue: newQueue, currentPosition: newPos, currentVideo: newQueue[newPos], queueSourceName: null })
+          set({
+            queue: newQueue,
+            currentPosition: newPos,
+            currentVideo: newQueue[newPos],
+            queueSourceName: null,
+          })
         } else {
           set({ queue: newQueue, queueSourceName: null })
         }
@@ -165,7 +188,13 @@ export const usePlayerStore = create<PlayerStore>()(
         _togglePlayback = null
         _getCurrentTime = null
         _getDuration = null
-        set({ currentVideo: null, playerState: PLAYER_STATE.HIDDEN, queue: [], currentPosition: 0, queueSourceName: null })
+        set({
+          currentVideo: null,
+          playerState: PLAYER_STATE.HIDDEN,
+          queue: [],
+          currentPosition: 0,
+          queueSourceName: null,
+        })
       },
 
       savePosition: (seconds) => {
@@ -207,6 +236,7 @@ export const usePlayerStore = create<PlayerStore>()(
         currentVideo: state.currentVideo,
         playerState:
           state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
+        miniCorner: state.miniCorner,
         queue: state.queue,
         currentPosition: state.currentPosition,
       }),

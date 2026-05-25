@@ -8,7 +8,6 @@
    ========================================================= */
 .container[data-state='mini'] {
   position: fixed;
-  bottom: var(--spacing-lg);
   right: var(--container-margin);
   width: min(var(--player-mini-width), calc(100vw - 32px));
   height: var(--player-mini-height);
@@ -38,6 +37,16 @@
 
 .entering[data-state='mini'] {
   animation: popIn var(--player-pop-in-duration) forwards;
+}
+
+.dragging {
+  cursor: grabbing;
+  transition: none;
+  user-select: none;
+}
+
+.snapping {
+  transition: top 0.15s, right 0.15s, bottom 0.15s, left 0.15s;
 }
 
 /* Video area fills available height above the controls bar */

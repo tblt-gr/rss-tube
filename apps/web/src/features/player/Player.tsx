@@ -28,6 +28,7 @@ import { AddMarkerDialog } from './markers/AddMarkerDialog'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import { useVideoActions } from '@/hooks/use-video-actions'
+import { useDraggableCorner } from '@/hooks/use-draggable-corner'
 import styles from './Player.module.css'
 
 export function Player() {
@@ -41,6 +42,8 @@ export function Player() {
     isPlaying,
     setPlayerState,
     minimize,
+    miniCorner,
+    setMiniCorner,
     close,
     playNext,
     playPrev,
@@ -61,6 +64,8 @@ export function Player() {
       isPlaying: s.isPlaying,
       setPlayerState: s.setPlayerState,
       minimize: s.minimize,
+      miniCorner: s.miniCorner,
+      setMiniCorner: s.setMiniCorner,
       close: s.close,
       playNext: s.playNext,
       playPrev: s.playPrev,
@@ -316,6 +321,13 @@ export function Player() {
     return () => cancelAnimationFrame(id)
   }, [])
 
+  const isMini = playerState === PLAYER_STATE.MINI
+  const {
+    style: dragStyle,
+    onPointerDown: dragPointerDown,
+    isDragging,
+  } = useDraggableCorner(miniCorner, setMiniCorner, isMini)
+
   useEffect(() => {
     if (playerState === PLAYER_STATE.FULLSCREEN) {
       containerRef.current?.focus()
@@ -375,15 +387,20 @@ export function Player() {
   return (
     <div
       ref={containerRef}
-      className={`${styles.container}${isEntering ? ` ${styles.entering}` : ''}`}
+      className={`${styles.container}${isEntering ? ` ${styles.entering}` : ''}${isDragging ? ` ${styles.dragging}` : ''}`}
       data-state={playerState}
       data-mini-queue-open={showMiniQueue ? 'true' : undefined}
       role="region"
       aria-label={t('player.regionLabel')}
       tabIndex={-1}
+      style={isMini ? dragStyle : undefined}
+      onPointerDown={isMini ? dragPointerDown : undefined}
     >
       <div className={`${styles.videoSection}${!isPlaying ? ` ${styles.controlsVisible}` : ''}`}>
-        <div className={styles.videoWrapper}>
+        <div
+          className={styles.videoWrapper}
+          style={isDragging ? { pointerEvents: 'none' } : undefined}
+        >
           <YouTubeEmbed
             videoId={currentVideo.youtubeId}
             playbackRate={playbackRate}
