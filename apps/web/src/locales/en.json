@@ -32,6 +32,7 @@
     "homeLink": "Home",
     "subscriptionsLink": "Subscriptions",
     "markersLink": "Markers",
+    "playlistsLink": "Playlists",
     "addPlaylist": "Add playlist",
     "addChannel": "Add channel",
     "channelsLoadError": "Unable to load subscriptions.",
@@ -103,7 +104,9 @@
     "videoError": "Unable to load this video.",
     "openOnYoutube": "Open on YouTube",
     "like": "Like",
-    "unlike": "Unlike"
+    "unlike": "Unlike",
+    "description": "Description",
+    "goToChannel": "View channel {{name}}"
   },
   "addMarkerDialog": {
     "ariaLabel": "Add marker",
@@ -138,6 +141,12 @@
     "label": "Channel URL or ID",
     "hint": "YouTube URL, @username handle, channel ID (UC...) or direct RSS URL",
     "placeholder": "https://www.youtube.com/@username or UC..."
+  },
+  "subscribeConfirmDialog": {
+    "title": "Channel not followed",
+    "message": "You are not subscribed to <channelLink>{{channelName}}</channelLink>. Do you want to subscribe?",
+    "confirm": "Subscribe",
+    "cancel": "Cancel"
   },
   "playlistDialog": {
     "createTitle": "Create playlist",
@@ -199,6 +208,8 @@
     "emptyPlaylist": "This playlist is empty. Add videos to get started.",
     "playVideoAriaLabel": "Play {{title}}",
     "videoOptionsAriaLabel": "Options for {{title}}",
+    "reorderVideo": "Reorder {{title}}, position {{current}} of {{total}}",
+    "reorderVideoHint": "Use arrow keys to move",
     "searchPlaceholder": "Search in {{name}}",
     "sort": {
       "position": "Custom order",
@@ -491,6 +502,26 @@
       "saveToPlaylist": "Save to playlist",
       "deleteMarker": "Delete marker"
     }
+  },
+  "playlistsMosaicView": {
+    "title": "Playlists",
+    "loading": "Loading...",
+    "error": "Unable to load playlists.",
+    "emptyState": "No playlists yet.",
+    "searchPlaceholder": "Search in playlists",
+    "addPlaylist": "New playlist",
+    "sortAriaLabel": "Sort",
+    "sort": {
+      "default": "Default",
+      "az": "A-Z",
+      "recentlyAdded": "Recently added"
+    }
+  },
+  "playlistMosaicCard": {
+    "thumbnailAlt": "{{name}} thumbnail",
+    "playAriaLabel": "Play {{name}}",
+    "updatedAt": "Updated {{date}}",
+    "viewPlaylist": "View full playlist"
   },
   "relativeDate": {
     "justNow": "just now",
