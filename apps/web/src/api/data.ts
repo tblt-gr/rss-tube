@@ -21,11 +21,7 @@ function refreshAppData(queryClient: QueryClient) {
   ] as const
 
   queryKeysToRefresh.forEach((queryKey) => {
-    queryClient.removeQueries({ queryKey })
-  })
-
-  queryKeysToRefresh.forEach((queryKey) => {
-    queryClient.invalidateQueries({ queryKey })
+    queryClient.resetQueries({ queryKey })
   })
 }
 
