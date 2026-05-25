@@ -62,7 +62,7 @@
   animation: fadeout 355ms linear forwards;
 }
 
-.closeButton {
+.actionButton {
   color: var(--accent-blue);
   font-weight: 600;
   background: transparent;

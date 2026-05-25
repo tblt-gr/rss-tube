@@ -1,16 +1,27 @@
 import { create } from 'zustand'
 
+export interface ToastAction {
+  label: string
+  onClick: () => void
+}
+
 export interface Toast {
   id: string
   message: string
   type: 'success' | 'error'
   isExiting: boolean
   thumbnailUrl?: string
+  action?: ToastAction
 }
 
 interface ToastStore {
   toasts: Toast[]
-  push: (message: string, type?: 'success' | 'error', thumbnailUrl?: string) => void
+  push: (
+    message: string,
+    type?: 'success' | 'error',
+    thumbnailUrl?: string,
+    action?: ToastAction,
+  ) => void
   dismiss: (id: string) => void
 }
 
@@ -20,10 +31,10 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>()
 export const useToastStore = create<ToastStore>((set, get) => ({
   toasts: [],
 
-  push: (message, type = 'success', thumbnailUrl) => {
+  push: (message, type = 'success', thumbnailUrl, action) => {
     const id = `toast-${++counter}`
     set((state) => ({
-      toasts: [...state.toasts, { id, message, type, isExiting: false, thumbnailUrl }],
+      toasts: [...state.toasts, { id, message, type, isExiting: false, thumbnailUrl, action }],
     }))
 
     const exitTimer = setTimeout(() => {
