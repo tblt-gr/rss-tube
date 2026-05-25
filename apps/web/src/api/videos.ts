@@ -146,8 +146,17 @@ function patchLikedInCache(
   videoId: number,
   isLiked: boolean,
 ) {
-  queryClient.setQueriesData<VideoListResponse>({ queryKey: queryKeys.videos.all }, (old) => {
+  queryClient.setQueriesData<VideoListCache>({ queryKey: queryKeys.videos.all }, (old) => {
     if (!old) return old
+    if (isInfiniteVideoList(old)) {
+      return {
+        ...old,
+        pages: old.pages.map((page) => ({
+          ...page,
+          videos: page.videos.map((v) => (v.id === videoId ? { ...v, isLiked } : v)),
+        })),
+      }
+    }
     return { ...old, videos: old.videos.map((v) => (v.id === videoId ? { ...v, isLiked } : v)) }
   })
 }
