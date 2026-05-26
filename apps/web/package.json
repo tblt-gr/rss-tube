@@ -1,5 +1,7 @@
 {
   "name": "web",
+  "license": "MIT",
+  "author": "tblt-gr",
   "version": "2.2.1",
   "private": true,
   "type": "module",
