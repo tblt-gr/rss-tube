@@ -2,7 +2,7 @@
   "name": "rss-tube",
   "license": "MIT",
   "author": "tblt-gr",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "private": true,
   "scripts": {
     "dev": "docker compose -f docker-compose.dev.yml up",
