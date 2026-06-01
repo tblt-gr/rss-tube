@@ -39,10 +39,22 @@ describe('useInfiniteScroll', () => {
     const observe = vi.fn()
     const disconnect = vi.fn()
 
-    window.IntersectionObserver = vi.fn((cb: IntersectionCallback) => {
-      callback = cb
-      return { observe, disconnect } as unknown as IntersectionObserver
-    })
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null
+      readonly rootMargin = ''
+      readonly thresholds = [0.1]
+
+      constructor(cb: IntersectionCallback) {
+        callback = cb
+      }
+
+      observe = observe
+      disconnect = disconnect
+      takeRecords = () => []
+      unobserve = vi.fn()
+    }
+
+    window.IntersectionObserver = MockIntersectionObserver
 
     const { getByTestId } = render(<InfiniteScrollProbe fetchNextPage={fetchNextPage} />)
 
