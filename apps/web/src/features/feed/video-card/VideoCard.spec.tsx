@@ -180,6 +180,13 @@ describe('VideoCard', () => {
     expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
   })
 
+  it('hides the channel name when requested', () => {
+    render(<VideoCard video={video} onPlay={vi.fn()} showChannelName={false} />)
+
+    expect(screen.queryByText('Test Channel')).not.toBeInTheDocument()
+    expect(screen.getByText(/videoCard\.viewCountK • relativeDate\./)).toBeInTheDocument()
+  })
+
   it('uses an action-oriented label for the active feed video thumbnail', () => {
     mockCurrentVideo = video
     mockIsPlaying = true

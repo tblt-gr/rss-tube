@@ -14,6 +14,7 @@ interface FeedGridProps {
   activeVideoId?: number | null
   highlightQuery?: string
   columnCount?: number
+  showChannelName?: boolean
 }
 
 export function FeedGrid({
@@ -26,6 +27,7 @@ export function FeedGrid({
   activeVideoId,
   highlightQuery,
   columnCount = DEFAULT_FEED_COLUMNS,
+  showChannelName = true,
 }: FeedGridProps) {
   return (
     <div className={styles.grid} style={getResponsiveFeedColumnVars(columnCount)}>
@@ -40,6 +42,7 @@ export function FeedGrid({
           onContextMenu={onContextMenu}
           menuOpen={video.id === activeVideoId}
           highlightQuery={highlightQuery}
+          showChannelName={showChannelName}
         />
       ))}
     </div>

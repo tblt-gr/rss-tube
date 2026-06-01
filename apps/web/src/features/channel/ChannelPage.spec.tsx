@@ -13,9 +13,8 @@ const mockRefreshMetadata = vi.fn()
 let mockSettings: { feedColumns?: number } | undefined
 
 vi.mock('@/stores/player-store', () => ({
-  usePlayerStore: (
-    selector: (s: { queueNext: () => void; addToQueue: () => void }) => unknown,
-  ) => selector({ queueNext: vi.fn(), addToQueue: vi.fn() }),
+  usePlayerStore: (selector: (s: { queueNext: () => void; addToQueue: () => void }) => unknown) =>
+    selector({ queueNext: vi.fn(), addToQueue: vi.fn() }),
 }))
 
 vi.mock('@/stores/toast-store', () => ({
@@ -48,16 +47,19 @@ vi.mock('@/features/feed/feed-grid/FeedGrid', () => ({
     columnCount,
     onHide,
     onContextMenu,
+    showChannelName,
   }: {
     videos: Video[]
     columnCount?: number
     onHide?: unknown
     onContextMenu?: (video: Video, anchor: HTMLElement) => void
+    showChannelName?: boolean
   }) => (
     <div
       data-testid="channel-feed-grid"
       data-column-count={columnCount ?? ''}
       data-has-hide-action={onHide ? 'true' : 'false'}
+      data-show-channel-name={String(showChannelName)}
     >
       {videos[0] && onContextMenu && (
         <button type="button" onClick={(e) => onContextMenu(videos[0], e.currentTarget)}>
@@ -214,6 +216,50 @@ describe('ChannelPage', () => {
     renderChannelPage()
 
     expect(screen.getByTestId('channel-feed-grid')).toHaveAttribute('data-column-count', '3')
+  })
+
+  it('hides the channel name in channel page video cards', () => {
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: {
+        videos: [
+          {
+            id: 1,
+            youtubeId: 'abc12345678',
+            channelId: 42,
+            channelName: 'Old Channel',
+            channelYoutubeUrl: null,
+            channelYoutubeId: 'UCfresh',
+            channelAvatarUrl: null,
+            title: 'Test Video',
+            description: null,
+            thumbnailUrl: null,
+            publishedAt: '2024-01-01T00:00:00.000Z',
+            duration: null,
+            viewCount: null,
+            isHidden: false,
+            isShort: false,
+            isLive: false,
+            watchedAt: null,
+            savedPosition: null,
+            createdAt: '2024-01-01T00:00:00.000Z',
+            isLiked: false,
+          },
+        ],
+        page: 1,
+        totalPages: 1,
+        total: 1,
+        limit: 30,
+      },
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderChannelPage()
+
+    expect(screen.getByTestId('channel-feed-grid')).toHaveAttribute(
+      'data-show-channel-name',
+      'false',
+    )
   })
 
   it('requests every channel video, including hidden and watched videos', () => {

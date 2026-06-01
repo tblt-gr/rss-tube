@@ -21,6 +21,7 @@ interface VideoCardProps {
   onContextMenu?: (video: Video, anchor: HTMLElement) => void
   menuOpen?: boolean
   highlightQuery?: string
+  showChannelName?: boolean
 }
 
 export function VideoCard({
@@ -32,6 +33,7 @@ export function VideoCard({
   onContextMenu,
   menuOpen,
   highlightQuery,
+  showChannelName = true,
 }: VideoCardProps) {
   const { t } = useTranslation()
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
@@ -132,6 +134,7 @@ export function VideoCard({
           channelClassName={styles.channel}
           metaClassName={styles.meta}
           stopPropagation
+          showChannelName={showChannelName}
         />
 
         {onContextMenu && (

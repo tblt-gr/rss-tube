@@ -264,6 +264,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
             highlightQuery={debouncedSearch || undefined}
+            showChannelName={false}
           />
           <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
           {isFetchingNextPage && (

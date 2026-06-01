@@ -19,6 +19,7 @@ interface VideoTextContentProps {
   channelClassName?: string
   metaClassName?: string
   stopPropagation?: boolean
+  showChannelName?: boolean
 }
 
 export function VideoTextContent({
@@ -33,6 +34,7 @@ export function VideoTextContent({
   channelClassName,
   metaClassName,
   stopPropagation,
+  showChannelName = true,
 }: VideoTextContentProps) {
   const { t } = useTranslation()
   const metadata = joinMetadata([
@@ -52,14 +54,16 @@ export function VideoTextContent({
           {titleContent ?? video.title}
         </span>
       </button>
-      <ChannelNameLink
-        channelName={video.channelName}
-        channelYoutubeId={video.channelYoutubeId}
-        channelYoutubeUrl={video.channelYoutubeUrl}
-        onNavigate={onNavigateToChannel}
-        stopPropagation={stopPropagation}
-        className={`${styles.channel}${channelClassName ? ` ${channelClassName}` : ''}`}
-      />
+      {showChannelName && (
+        <ChannelNameLink
+          channelName={video.channelName}
+          channelYoutubeId={video.channelYoutubeId}
+          channelYoutubeUrl={video.channelYoutubeUrl}
+          onNavigate={onNavigateToChannel}
+          stopPropagation={stopPropagation}
+          className={`${styles.channel}${channelClassName ? ` ${channelClassName}` : ''}`}
+        />
+      )}
       <span className={`${styles.meta}${metaClassName ? ` ${metaClassName}` : ''}`}>
         {metadata}
       </span>
