@@ -23,6 +23,7 @@ import { MarkersPage } from '@/features/markers/MarkersPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
+import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import '@/styles/global.css'
 
@@ -48,6 +49,7 @@ function AppLayout() {
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
   const location = useLocation()
+  useScrollToTopOnRouteChange()
   usePageTitle()
 
   useEffect(() => {
