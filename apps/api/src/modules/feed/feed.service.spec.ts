@@ -53,6 +53,8 @@ function makeEntry(overrides: Partial<RssVideoEntry> = {}): RssVideoEntry {
     publishedAt: new Date(),
     authorName: 'Test Channel',
     channelYoutubeId: 'UC_test',
+    viewCount: null,
+    isShort: false,
     ...overrides,
   }
 }
@@ -120,6 +122,31 @@ describe('FeedService', () => {
     expect(events.emitRefreshComplete).toHaveBeenCalledWith(1)
   })
 
+  it('should persist the RSS short flag for new videos', async () => {
+    prisma.settings.findUnique.mockResolvedValue({
+      feedPeriodDays: 30,
+      hideNoDescriptionGlobal: false,
+      skipShortsOnImport: false,
+    })
+    const channels = [makeChannel()]
+    prisma.channel.findMany.mockResolvedValue(channels)
+    rss.fetchChannelVideos.mockResolvedValue([makeEntry({ isShort: true })])
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+    await service.refreshAll()
+
+    expect(prisma.video.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          youtubeId: 'vid123',
+          isShort: true,
+        }),
+      ],
+      skipDuplicates: true,
+    })
+  })
+
   it('should not count existing videos as new', async () => {
     const channels = [makeChannel()]
     prisma.channel.findMany.mockResolvedValue(channels)
@@ -130,6 +157,66 @@ describe('FeedService', () => {
     const result = await service.refreshAll()
 
     expect(result.newVideos).toBe(0)
+    expect(prisma.$transaction).toHaveBeenCalled()
+  })
+
+  it('should skip new shorts when skipShortsOnImport is enabled', async () => {
+    prisma.settings.findUnique.mockResolvedValue({
+      feedPeriodDays: 30,
+      hideNoDescriptionGlobal: false,
+      skipShortsOnImport: true,
+    })
+    const channels = [makeChannel()]
+    prisma.channel.findMany.mockResolvedValue(channels)
+    rss.fetchChannelVideos.mockResolvedValue([
+      makeEntry({ youtubeId: 'short123', isShort: true }),
+      makeEntry({ youtubeId: 'long123', isShort: false }),
+    ])
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+    const result = await service.refreshAll()
+
+    expect(result.newVideos).toBe(1)
+    const createManyCall = prisma.video.createMany.mock.calls[0][0]
+    expect(createManyCall.data).toHaveLength(1)
+    expect(createManyCall.data[0].youtubeId).toBe('long123')
+  })
+
+  it('should skip new shorts by default when settings are absent', async () => {
+    prisma.settings.findUnique.mockResolvedValue(null)
+    const channels = [makeChannel()]
+    prisma.channel.findMany.mockResolvedValue(channels)
+    rss.fetchChannelVideos.mockResolvedValue([
+      makeEntry({ youtubeId: 'short123', isShort: true }),
+      makeEntry({ youtubeId: 'long123', isShort: false }),
+    ])
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+    const result = await service.refreshAll()
+
+    expect(result.newVideos).toBe(1)
+    const createManyCall = prisma.video.createMany.mock.calls[0][0]
+    expect(createManyCall.data).toHaveLength(1)
+    expect(createManyCall.data[0].youtubeId).toBe('long123')
+  })
+
+  it('should still update existing shorts when skipShortsOnImport is enabled', async () => {
+    prisma.settings.findUnique.mockResolvedValue({
+      feedPeriodDays: 30,
+      hideNoDescriptionGlobal: false,
+      skipShortsOnImport: true,
+    })
+    const channels = [makeChannel()]
+    prisma.channel.findMany.mockResolvedValue(channels)
+    rss.fetchChannelVideos.mockResolvedValue([makeEntry({ youtubeId: 'short123', isShort: true })])
+    prisma.video.findMany.mockResolvedValue([{ youtubeId: 'short123' }])
+
+    const result = await service.refreshAll()
+
+    expect(result.newVideos).toBe(0)
+    expect(prisma.video.createMany).not.toHaveBeenCalled()
     expect(prisma.$transaction).toHaveBeenCalled()
   })
 

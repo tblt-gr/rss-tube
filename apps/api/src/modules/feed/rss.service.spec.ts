@@ -13,6 +13,7 @@ const SAMPLE_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
     <yt:videoId>dQw4w9WgXcQ</yt:videoId>
     <yt:channelId>UCuAXFkgsw1L7xaCfnd5JJOw</yt:channelId>
     <title>Never Gonna Give You Up</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"/>
     <published>2009-10-25T06:57:33+00:00</published>
     <author>
       <name>Rick Astley</name>
@@ -26,6 +27,7 @@ const SAMPLE_RSS_XML = `<?xml version="1.0" encoding="UTF-8"?>
     <yt:videoId>abc123xyz99</yt:videoId>
     <yt:channelId>UCuAXFkgsw1L7xaCfnd5JJOw</yt:channelId>
     <title>Another Video</title>
+    <link rel="alternate" href="https://www.youtube.com/shorts/abc123xyz99"/>
     <published>2024-01-15T12:00:00+00:00</published>
     <author>
       <name>Rick Astley</name>
@@ -109,7 +111,31 @@ describe('RssService', () => {
       authorName: 'Rick Astley',
       channelYoutubeId: 'UCuAXFkgsw1L7xaCfnd5JJOw',
       viewCount: null,
+      isShort: false,
     })
+    expect(videos[1].isShort).toBe(true)
+  })
+
+  it('should detect shorts from alternate link arrays', async () => {
+    mockedAxiosGet.mockResolvedValueOnce({
+      data: `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
+  <entry>
+    <yt:videoId>short123456</yt:videoId>
+    <yt:channelId>UCtest</yt:channelId>
+    <title>Short video</title>
+    <link rel="self" href="https://example.com/feed-entry"/>
+    <link rel="alternate" href="https://www.youtube.com/shorts/short123456"/>
+    <published>2026-06-01T00:00:00+00:00</published>
+    <author><name>Author</name></author>
+    <media:group><media:description></media:description></media:group>
+  </entry>
+</feed>`,
+    })
+
+    const videos = await service.fetchChannelVideos('https://example.com/feed')
+
+    expect(videos[0].isShort).toBe(true)
   })
 
   it('should handle empty description as null', async () => {

@@ -66,6 +66,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
       const globalFilters = await this.prisma.globalFilter.findMany()
       const hideNoDescription = settings?.hideNoDescriptionGlobal ?? false
+      const skipShortsOnImport = settings?.skipShortsOnImport ?? true
 
       const now = new Date()
       const limit = pLimit(RSS_CONCURRENCY)
@@ -85,6 +86,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
               periodDate,
               globalFilters,
               hideNoDescription,
+              skipShortsOnImport,
             )
 
             await this.prisma.channel.update({
@@ -155,6 +157,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     periodDate: Date,
     globalFilters: { field: string; expressions: string[] }[],
     hideNoDescription: boolean,
+    skipShortsOnImport: boolean,
   ): Promise<number> {
     if (!channel.youtubeId) return 0
 
@@ -192,23 +195,28 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     })
     const existingIds = new Set(existing.map((v) => v.youtubeId))
 
-    const newEntries = afterGlobalFilters.filter((e) => !existingIds.has(e.youtubeId))
+    const newEntries = afterGlobalFilters.filter(
+      (e) => !existingIds.has(e.youtubeId) && (!skipShortsOnImport || !e.isShort),
+    )
     const existingEntries = afterGlobalFilters.filter((e) => existingIds.has(e.youtubeId))
 
-    await this.prisma.video.createMany({
-      data: newEntries.map((e) => ({
-        youtubeId: e.youtubeId,
-        channelId: channel.id,
-        channelName: channel.name,
-        channelYoutubeId: channel.youtubeId,
-        channelAvatarUrl: channel.avatarUrl ?? null,
-        title: e.title,
-        description: e.description,
-        publishedAt: e.publishedAt,
-        viewCount: e.viewCount,
-      })),
-      skipDuplicates: true,
-    })
+    if (newEntries.length > 0) {
+      await this.prisma.video.createMany({
+        data: newEntries.map((e) => ({
+          youtubeId: e.youtubeId,
+          channelId: channel.id,
+          channelName: channel.name,
+          channelYoutubeId: channel.youtubeId,
+          channelAvatarUrl: channel.avatarUrl ?? null,
+          title: e.title,
+          description: e.description,
+          publishedAt: e.publishedAt,
+          viewCount: e.viewCount,
+          isShort: e.isShort,
+        })),
+        skipDuplicates: true,
+      })
+    }
 
     if (existingEntries.length > 0) {
       await this.prisma.$transaction(
@@ -224,6 +232,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
               description: e.description,
               publishedAt: e.publishedAt,
               viewCount: e.viewCount,
+              isShort: e.isShort,
             },
           }),
         ),

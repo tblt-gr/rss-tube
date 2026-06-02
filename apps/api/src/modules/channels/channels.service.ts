@@ -95,23 +95,28 @@ export class ChannelsService {
       })
       const existingIds = new Set(existingVideos.map((v) => v.youtubeId))
 
-      const newEntries = filtered.filter((e) => !existingIds.has(e.youtubeId))
+      const newEntries = filtered.filter(
+        (e) => !existingIds.has(e.youtubeId) && (!settings.skipShortsOnImport || !e.isShort),
+      )
       const existingEntries = filtered.filter((e) => existingIds.has(e.youtubeId))
 
-      await this.prisma.video.createMany({
-        data: newEntries.map((e) => ({
-          youtubeId: e.youtubeId,
-          channelId: channel.id,
-          channelName: channel.name,
-          channelYoutubeId: youtubeId,
-          channelAvatarUrl: avatarUrl,
-          title: e.title,
-          description: e.description,
-          publishedAt: e.publishedAt,
-          viewCount: e.viewCount,
-        })),
-        skipDuplicates: true,
-      })
+      if (newEntries.length > 0) {
+        await this.prisma.video.createMany({
+          data: newEntries.map((e) => ({
+            youtubeId: e.youtubeId,
+            channelId: channel.id,
+            channelName: channel.name,
+            channelYoutubeId: youtubeId,
+            channelAvatarUrl: avatarUrl,
+            title: e.title,
+            description: e.description,
+            publishedAt: e.publishedAt,
+            viewCount: e.viewCount,
+            isShort: e.isShort,
+          })),
+          skipDuplicates: true,
+        })
+      }
 
       if (existingEntries.length > 0) {
         await this.prisma.$transaction(
@@ -127,6 +132,7 @@ export class ChannelsService {
                 description: e.description,
                 publishedAt: e.publishedAt,
                 viewCount: e.viewCount,
+                isShort: e.isShort,
               },
             }),
           ),

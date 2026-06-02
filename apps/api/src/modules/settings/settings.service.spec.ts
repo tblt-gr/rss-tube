@@ -59,6 +59,24 @@ describe('SettingsService', () => {
         autoDeleteEnabled: false,
       })
     })
+
+    it('should include skipShortsOnImport in default settings', async () => {
+      prisma.settings.upsert.mockResolvedValue({
+        id: 1,
+        refreshIntervalMinutes: 15,
+        feedPeriodDays: 30,
+        hideWatchedGlobal: false,
+        feedColumns: 4,
+        defaultPlaybackSpeed: 1,
+        hideNoDescriptionGlobal: false,
+        autoDeleteEnabled: false,
+        skipShortsOnImport: true,
+      })
+
+      const result = await service.findOne()
+
+      expect(result.skipShortsOnImport).toBe(true)
+    })
   })
 
   describe('update', () => {

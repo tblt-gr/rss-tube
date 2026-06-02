@@ -18,6 +18,7 @@ const DEFAULT_SETTINGS = {
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
   autoDeleteEnabled: false,
+  skipShortsOnImport: true,
 }
 
 @Injectable()
@@ -64,6 +65,7 @@ export class SettingsService {
     defaultPlaybackSpeed: number
     hideNoDescriptionGlobal: boolean
     autoDeleteEnabled: boolean
+    skipShortsOnImport: boolean
   }): Settings {
     return {
       refreshIntervalMinutes: settings.refreshIntervalMinutes,
@@ -73,6 +75,7 @@ export class SettingsService {
       defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
       hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
       autoDeleteEnabled: settings.autoDeleteEnabled,
+      skipShortsOnImport: settings.skipShortsOnImport,
     }
   }
 }

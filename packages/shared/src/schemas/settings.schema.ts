@@ -8,6 +8,7 @@ export const SettingsSchema = z.object({
   defaultPlaybackSpeed: z.number().min(0.25).max(2),
   hideNoDescriptionGlobal: z.boolean(),
   autoDeleteEnabled: z.boolean(),
+  skipShortsOnImport: z.boolean(),
 })
 
 export const UpdateSettingsSchema = SettingsSchema.partial()

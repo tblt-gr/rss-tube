@@ -12,6 +12,34 @@ export interface RssVideoEntry {
   authorName: string
   channelYoutubeId: string
   viewCount: number | null
+  isShort: boolean
+}
+
+type RssLink = Record<string, unknown>
+
+function getAlternateHref(link: unknown): string | null {
+  const links = Array.isArray(link) ? link : link ? [link] : []
+  const alternate = links.find(
+    (item): item is RssLink =>
+      typeof item === 'object' &&
+      item !== null &&
+      (item as RssLink)['@_rel'] === 'alternate' &&
+      typeof (item as RssLink)['@_href'] === 'string',
+  )
+  return alternate ? (alternate['@_href'] as string) : null
+}
+
+function isYoutubeShortUrl(href: string | null): boolean {
+  if (!href) return false
+  try {
+    const url = new URL(href)
+    return (
+      (url.hostname === 'www.youtube.com' || url.hostname === 'youtube.com') &&
+      url.pathname.startsWith('/shorts/')
+    )
+  } catch {
+    return false
+  }
 }
 
 @Injectable()
@@ -77,6 +105,8 @@ export class RssService {
       | undefined
     const parsed = mediaStatistics ? parseInt(mediaStatistics['@_views'] as string, 10) : NaN
     const viewCount = Number.isNaN(parsed) || parsed < 0 ? null : parsed
+    const alternateHref = getAlternateHref(entry.link)
+    const isShort = isYoutubeShortUrl(alternateHref)
 
     return {
       youtubeId,
@@ -87,6 +117,7 @@ export class RssService {
       authorName,
       channelYoutubeId,
       viewCount,
+      isShort,
     }
   }
 }

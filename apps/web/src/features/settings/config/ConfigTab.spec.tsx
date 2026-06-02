@@ -16,6 +16,7 @@ vi.mock('@/api/settings', () => {
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
     hideWatchedGlobal: false,
+    skipShortsOnImport: true,
   }
   return {
     useSettings: () => ({ data: settingsData }),
@@ -118,6 +119,22 @@ describe('ConfigTab', () => {
       expect.objectContaining({
         refreshIntervalMinutes: 15,
         feedPeriodDays: 7,
+      }),
+      expect.any(Object),
+    )
+  })
+
+  it('submits the skip shorts import setting', async () => {
+    const user = userEvent.setup()
+    renderConfigTab()
+
+    await user.click(screen.getByLabelText(/configTab.skipShortsOnImportLabel/))
+    const [feedSaveButton] = screen.getAllByRole('button', { name: /configTab.saveButton/ })
+    await user.click(feedSaveButton)
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skipShortsOnImport: false,
       }),
       expect.any(Object),
     )
