@@ -3,8 +3,8 @@ import { DEFAULT_PAGE_LIMIT } from '../constants.js'
 import { VideoSchema } from './video.schema'
 
 export const MarkerSchema = z.object({
-  id: z.number().int(),
-  videoId: z.number().int(),
+  id: z.number().int().positive(),
+  videoId: z.number().int().positive(),
   position: z.number().int().nonnegative(),
   note: z.string().nullable(),
   createdAt: z.string().datetime(),
