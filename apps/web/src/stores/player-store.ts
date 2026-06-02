@@ -271,9 +271,18 @@ export const usePlayerStore = create<PlayerStore>()(
     {
       name: 'player-store',
       version: 1,
-      migrate: (state) => state,
+      migrate: (state: unknown) => {
+        const s = state as Record<string, unknown>
+        if (typeof s.currentPosition === 'number' && Array.isArray(s.queue)) {
+          s.currentPosition = Math.max(0, Math.min(s.currentPosition, s.queue.length - 1))
+        }
+        return s
+      },
       partialize: (state) => {
-        const safePosition = Math.min(state.currentPosition, Math.max(0, state.queue.length - 1))
+        const safePosition = Math.max(
+          0,
+          Math.min(state.currentPosition, Math.max(0, state.queue.length - 1)),
+        )
         return {
           currentVideo: state.currentVideo,
           playerState:
