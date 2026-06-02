@@ -66,7 +66,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
       const globalFilters = await this.prisma.globalFilter.findMany()
       const hideNoDescription = settings?.hideNoDescriptionGlobal ?? false
-      const skipShortsOnImport = settings?.skipShortsOnImport ?? false
+      const skipShortsOnImport = settings?.skipShortsOnImport ?? true
 
       const now = new Date()
       const limit = pLimit(RSS_CONCURRENCY)
