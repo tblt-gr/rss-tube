@@ -144,7 +144,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         ? [
             {
               icon: (
-                <Icon name={channel.muted ? 'notifications' : 'notifications-off'} aria-hidden />
+                <Icon name={channel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
               ),
               label: channel.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton'),
               onClick: handleToggleMute,
