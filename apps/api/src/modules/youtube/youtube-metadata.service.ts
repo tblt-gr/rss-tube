@@ -127,7 +127,7 @@ export class YoutubeMetadataService {
     }
 
     try {
-      const response = await axios.get<string>(channelPageUrl, {
+      const axiosOptions = {
         timeout: 10_000,
         maxRedirects: 0,
         headers: {
@@ -135,8 +135,24 @@ export class YoutubeMetadataService {
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
           Accept: 'text/html',
         },
-      })
-      const html = response.data
+      }
+      let resolvedUrl = channelPageUrl
+      let firstResponse
+      try {
+        firstResponse = await axios.get<string>(resolvedUrl, axiosOptions)
+      } catch (err: unknown) {
+        const status = (err as { response?: { status?: number; headers?: Record<string, string> } })
+          ?.response?.status
+        const location = (err as { response?: { headers?: Record<string, string> } })?.response
+          ?.headers?.location
+        if (status && status >= 300 && status < 400 && location?.startsWith('https://www.youtube.com/')) {
+          resolvedUrl = location
+          firstResponse = await axios.get<string>(resolvedUrl, axiosOptions)
+        } else {
+          return { channelId: null, avatarUrl: null }
+        }
+      }
+      const html = firstResponse.data
       const canonicalMatch = html.match(
         /<link[^>]+rel="canonical"[^>]+href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]+)"/,
       )

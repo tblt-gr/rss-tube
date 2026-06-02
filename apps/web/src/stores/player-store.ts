@@ -271,13 +271,7 @@ export const usePlayerStore = create<PlayerStore>()(
     {
       name: 'player-store',
       version: 1,
-      migrate: () => ({
-        currentVideo: null,
-        playerState: PLAYER_STATE.HIDDEN,
-        miniCorner: 'bottom-right' as Corner,
-        queue: [],
-        currentPosition: 0,
-      }),
+      migrate: (state) => state,
       partialize: (state) => {
         const safePosition = Math.min(state.currentPosition, Math.max(0, state.queue.length - 1))
         return {

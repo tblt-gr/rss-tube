@@ -21,9 +21,7 @@ function getSavedLanguage(): SupportedLanguage {
 export function saveLanguage(lang: SupportedLanguage) {
   try {
     localStorage.setItem(LANGUAGE_KEY, lang)
-  } catch {
-    // storage unavailable, ignore
-  }
+  } catch {}
 }
 
 i18n.use(initReactI18next).init({

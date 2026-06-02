@@ -7,7 +7,7 @@ import { z } from 'zod'
 const RssEntrySchema = z.object({
   'yt:videoId': z.string().min(1),
   title: z.string().min(1),
-  published: z.string().datetime(),
+  published: z.string().datetime({ offset: true }),
   'yt:channelId': z.string().min(1),
 })
 
