@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'crypto'
 import { Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import {
@@ -25,12 +26,18 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const auth = client.handshake.auth?.token as string | undefined
     const header = client.handshake.headers?.authorization?.replace('Bearer ', '')
     const token = auth ?? header
-    const apiToken = this.configService.get<string>('API_TOKEN')
-    if (!token || token !== apiToken) {
+    const apiToken = this.configService.get<string>('API_TOKEN') ?? ''
+    if (!token || !this.isTokenValid(token, apiToken)) {
       client.disconnect(true)
       return
     }
     this.logger.debug(`Client connected: ${client.id}`)
+  }
+
+  private isTokenValid(token: string, expected: string): boolean {
+    const a = Buffer.from(token)
+    const b = Buffer.from(expected)
+    return a.length === b.length && timingSafeEqual(a, b)
   }
 
   handleDisconnect(client: Socket) {
