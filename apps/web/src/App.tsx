@@ -47,6 +47,7 @@ function AppLayout() {
   const resetSearch = useSearchStore((s) => s.reset)
   const isMobile = useMediaQuery('(max-width: 900px)')
   const previousPlayerState = useRef(playerState)
+  const previousPathname = useRef<string | null>(null)
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
   const location = useLocation()
@@ -82,6 +83,8 @@ function AppLayout() {
   }, [isMinimizing, completeMinimize])
 
   useEffect(() => {
+    if (previousPathname.current === location.pathname) return
+    previousPathname.current = location.pathname
     if (location.pathname !== '/subscriptions') setActiveCategoryId(null)
     if (sidebarShouldOverlay) setSidebarOpen(false)
     resetSearch()
