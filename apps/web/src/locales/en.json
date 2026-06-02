@@ -361,6 +361,8 @@
     "validationMinFeedColumns": "Minimum count is 1 column",
     "validationMaxFeedColumns": "Maximum count is 8 columns",
     "hideNoDescriptionLabel": "Hide videos without description",
+    "skipShortsOnImportLabel": "Do not import Shorts",
+    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
     "autoDeleteLabel": "Automatically delete videos outside the search period",
     "autoDeleteHint": "Videos in playlists or with markers are preserved. Deletion is permanent.",
     "languageLabel": "Language",

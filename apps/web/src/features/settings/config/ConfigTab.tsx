@@ -16,6 +16,7 @@ interface FeedFormValues {
   hideNoDescriptionGlobal: boolean
   autoDeleteEnabled: boolean
   hideWatchedGlobal: boolean
+  skipShortsOnImport: boolean
 }
 
 interface InterfaceFormValues {
@@ -55,6 +56,7 @@ export function ConfigTab() {
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
     hideWatchedGlobal: false,
+    skipShortsOnImport: false,
   })
 
   const [interfaceForm, setInterfaceForm] = useState<InterfaceFormValues>({
@@ -75,6 +77,7 @@ export function ConfigTab() {
         hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
         autoDeleteEnabled: settings.autoDeleteEnabled,
         hideWatchedGlobal: settings.hideWatchedGlobal,
+        skipShortsOnImport: settings.skipShortsOnImport,
       })
       setInterfaceForm({
         feedColumns: String(settings.feedColumns),
@@ -129,6 +132,7 @@ export function ConfigTab() {
         hideNoDescriptionGlobal: feedForm.hideNoDescriptionGlobal,
         autoDeleteEnabled: feedForm.autoDeleteEnabled,
         hideWatchedGlobal: feedForm.hideWatchedGlobal,
+        skipShortsOnImport: feedForm.skipShortsOnImport,
       },
       { onSuccess: () => push(t('toast.settingsSaved')) },
     )
@@ -343,6 +347,21 @@ export function ConfigTab() {
                 {t('configTab.hideWatchedLabel')}
               </label>
               <p className={styles.fieldHint}>{t('configTab.hideWatchedHint')}</p>
+            </div>
+
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="skip-shorts-on-import">
+                <input
+                  id="skip-shorts-on-import"
+                  type="checkbox"
+                  checked={feedForm.skipShortsOnImport}
+                  onChange={(e) =>
+                    setFeedForm((prev) => ({ ...prev, skipShortsOnImport: e.target.checked }))
+                  }
+                />
+                {t('configTab.skipShortsOnImportLabel')}
+              </label>
+              <p className={styles.fieldHint}>{t('configTab.skipShortsOnImportHint')}</p>
             </div>
 
             <div className={styles.field}>
