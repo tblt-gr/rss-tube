@@ -145,12 +145,20 @@ export class YoutubeMetadataService {
         } catch (err: unknown) {
           const res = (err as { response?: { status?: number; headers?: Record<string, string> } })
             ?.response
-          const location = res?.headers?.location
-          if (res?.status && res.status >= 300 && res.status < 400 && location?.startsWith('https://www.youtube.com/')) {
-            currentUrl = location
-          } else {
+          const rawLocation = res?.headers?.location
+          if (!rawLocation || !res?.status || res.status < 300 || res.status >= 400) {
             return { channelId: null, avatarUrl: null }
           }
+          let absoluteLocation: string
+          try {
+            absoluteLocation = new URL(rawLocation, currentUrl).href
+          } catch {
+            return { channelId: null, avatarUrl: null }
+          }
+          if (!absoluteLocation.startsWith('https://www.youtube.com/')) {
+            return { channelId: null, avatarUrl: null }
+          }
+          currentUrl = absoluteLocation
         }
       }
       if (!finalResponse) return { channelId: null, avatarUrl: null }
