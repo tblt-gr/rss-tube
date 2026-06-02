@@ -83,9 +83,8 @@ function AppLayout() {
 
   useEffect(() => {
     if (location.pathname !== '/subscriptions') setActiveCategoryId(null)
-    if (sidebarShouldOverlay) setSidebarOpen(false)
     resetSearch()
-  }, [location.pathname, resetSearch, sidebarShouldOverlay])
+  }, [location.pathname, resetSearch])
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])

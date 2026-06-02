@@ -5,6 +5,9 @@ import App from './App'
 
 const mockUseMediaQuery = vi.fn()
 const mockResetSearch = vi.fn()
+const mockCompleteMinimize = vi.fn()
+let mockPlayerState = 'hidden'
+let mockIsMinimizing = false
 
 vi.mock('@/hooks/use-media-query', () => ({
   useMediaQuery: (query: string) => mockUseMediaQuery(query),
@@ -32,9 +35,9 @@ vi.mock('@/stores/player-store', () => ({
     }) => unknown,
   ) =>
     selector({
-      playerState: 'hidden',
-      isMinimizing: false,
-      completeMinimize: vi.fn(),
+      playerState: mockPlayerState,
+      isMinimizing: mockIsMinimizing,
+      completeMinimize: mockCompleteMinimize,
     }),
 }))
 
@@ -121,6 +124,9 @@ describe('App layout', () => {
   beforeEach(() => {
     mockUseMediaQuery.mockReturnValue(true)
     mockResetSearch.mockReset()
+    mockCompleteMinimize.mockReset()
+    mockPlayerState = 'hidden'
+    mockIsMinimizing = false
     window.history.replaceState({}, '', '/')
   })
 
@@ -135,5 +141,23 @@ describe('App layout', () => {
 
     expect(screen.getByTestId('sidebar')).toHaveAttribute('data-open', 'true')
     expect(screen.getByTestId('sidebar')).toHaveAttribute('data-overlay', 'true')
+  })
+
+  it('does not reset search when the player enters fullscreen without route navigation', async () => {
+    mockUseMediaQuery.mockReturnValue(false)
+    const { rerender } = render(<App />)
+
+    await waitFor(() => {
+      expect(mockResetSearch).toHaveBeenCalledTimes(1)
+    })
+
+    mockResetSearch.mockClear()
+    mockPlayerState = 'fullscreen'
+    rerender(<App />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('sidebar')).toHaveAttribute('data-open', 'false')
+    })
+    expect(mockResetSearch).not.toHaveBeenCalled()
   })
 })
