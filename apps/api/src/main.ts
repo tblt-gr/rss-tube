@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
 import helmet from '@fastify/helmet'
+import rateLimit from '@fastify/rate-limit'
 import { AppModule } from './app.module.js'
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js'
 
@@ -14,6 +15,13 @@ async function bootstrap() {
   )
 
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
+
+  await app.register(rateLimit as unknown as Parameters<typeof app.register>[0], {
+    global: true,
+    max: 300,
+    timeWindow: '1 minute',
+    errorResponseBuilder: () => ({ statusCode: 429, message: 'Too Many Requests' }),
+  })
 
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
