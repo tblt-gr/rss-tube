@@ -107,6 +107,7 @@ function makeRssEntry(
     authorName: string
     channelYoutubeId: string
     viewCount: number | null
+    isShort: boolean
   }> = {},
 ) {
   return {
@@ -118,6 +119,7 @@ function makeRssEntry(
     authorName: 'Test Channel',
     channelYoutubeId: 'UC123',
     viewCount: 12345,
+    isShort: false,
     ...overrides,
   }
 }
@@ -246,6 +248,37 @@ describe('ChannelsService', () => {
         ],
         skipDuplicates: true,
       })
+    })
+
+    it('should skip importing shorts when creating a channel and skipShortsOnImport is enabled', async () => {
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UC_test',
+        avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+      })
+      rss.fetchChannelVideos.mockResolvedValue([
+        makeRssEntry({ youtubeId: 'short123', isShort: true }),
+        makeRssEntry({ youtubeId: 'long123', isShort: false }),
+      ])
+      settingsService.findOne.mockResolvedValue({
+        refreshIntervalMinutes: 15,
+        feedPeriodDays: 30,
+        hideWatchedGlobal: false,
+        feedColumns: 4,
+        defaultPlaybackSpeed: 1,
+        hideNoDescriptionGlobal: false,
+        autoDeleteEnabled: false,
+        skipShortsOnImport: true,
+      })
+      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.create.mockResolvedValue(makeChannel())
+      prisma.globalFilter.findMany.mockResolvedValue([])
+      prisma.video.findMany.mockResolvedValue([])
+
+      await service.create({ input: 'UC_test' })
+
+      const createManyCall = prisma.video.createMany.mock.calls[0][0]
+      expect(createManyCall.data).toHaveLength(1)
+      expect(createManyCall.data[0].youtubeId).toBe('long123')
     })
 
     it('should resolve a YouTube handle URL before creating the channel', async () => {
@@ -448,6 +481,7 @@ describe('ChannelsService', () => {
           description: 'Updated description',
           publishedAt: existingEntry.publishedAt,
           viewCount: 67890,
+          isShort: false,
         },
       })
     })
