@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
@@ -33,6 +33,7 @@ interface ChannelPageProps {
 
 export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const params = useParams<{ id: string }>()
   const youtubeChannelId = params.id ?? null
 
@@ -113,6 +114,10 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       onError: () => push(t('channelPage.refreshMetadataError'), 'error'),
     })
   }, [channel, refreshChannelMetadata, push, t])
+
+  const handleDeleteSuccess = useCallback(() => {
+    navigate('/subscriptions', { replace: true })
+  }, [navigate])
 
   const handlePlay = useCallback((video: Video) => queueNext(video), [queueNext])
 
@@ -299,7 +304,11 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       )}
 
       {deletingChannel && (
-        <DeleteChannelDialog channel={deletingChannel} onClose={() => setDeletingChannel(null)} />
+        <DeleteChannelDialog
+          channel={deletingChannel}
+          onClose={() => setDeletingChannel(null)}
+          onSuccess={handleDeleteSuccess}
+        />
       )}
 
       {filtersOpen && channel && (

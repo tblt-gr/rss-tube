@@ -9,9 +9,10 @@ import styles from './DeleteChannelDialog.module.css'
 interface DeleteChannelDialogProps {
   channel: Channel
   onClose: () => void
+  onSuccess?: () => void
 }
 
-export function DeleteChannelDialog({ channel, onClose }: DeleteChannelDialogProps) {
+export function DeleteChannelDialog({ channel, onClose, onSuccess }: DeleteChannelDialogProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const { mutate, isPending } = useDeleteChannel()
@@ -24,6 +25,7 @@ export function DeleteChannelDialog({ channel, onClose }: DeleteChannelDialogPro
         onSuccess: () => {
           push(t('toast.channelDeleted', { name: channel.name }))
           onClose()
+          onSuccess?.()
         },
       },
     )

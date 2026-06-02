@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,6 +10,7 @@ import { useInfiniteFeedVideos } from '@/api/feed'
 
 const mockPush = vi.fn()
 const mockRefreshMetadata = vi.fn()
+const mockDeleteChannel = vi.fn()
 let mockSettings: { feedColumns?: number } | undefined
 
 vi.mock('@/stores/player-store', () => ({
@@ -26,6 +27,7 @@ vi.mock('@/api/channels', () => ({
   useChannelByYoutubeId: vi.fn(),
   useRefreshChannelMetadata: vi.fn(),
   useUpdateChannel: () => ({ mutate: vi.fn() }),
+  useDeleteChannel: () => ({ mutate: mockDeleteChannel, isPending: false }),
 }))
 
 vi.mock('@/api/feed', () => ({
@@ -107,6 +109,7 @@ describe('ChannelPage', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockRefreshMetadata.mockReset()
+    mockDeleteChannel.mockReset()
     mockSettings = undefined
     mockUseChannelByYoutubeId.mockReturnValue({
       data: makeChannel(),
@@ -360,5 +363,31 @@ describe('ChannelPage', () => {
     expect(
       screen.queryByRole('menuitem', { name: 'feed.contextMenu.hideVideo' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('redirects to subscriptions after deleting the current channel', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter
+        initialEntries={['/channels/UCfresh']}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <Routes>
+          <Route path="/channels/:id" element={<ChannelPage />} />
+          <Route path="/subscriptions" element={<div>subscriptions page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'channelPage.actions' }))
+    await user.click(screen.getByRole('menuitem', { name: 'channelPage.deleteButton' }))
+    await user.click(screen.getByRole('button', { name: 'common.delete' }))
+
+    const options = mockDeleteChannel.mock.calls[0][1]
+    await act(async () => {
+      options.onSuccess()
+    })
+
+    expect(screen.getByText('subscriptions page')).toBeInTheDocument()
   })
 })
