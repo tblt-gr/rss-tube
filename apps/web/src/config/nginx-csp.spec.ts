@@ -7,6 +7,7 @@ describe('nginx content security policy', () => {
     const nginxConfig = readFileSync(resolve(__dirname, '../../nginx.conf'), 'utf8')
     const csp = nginxConfig.match(/Content-Security-Policy "([^"]+)"/)?.[1] ?? ''
 
-    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://www.youtube.com")
+    expect(csp).toContain("script-src 'self' https://www.youtube.com")
+    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'")
   })
 })
