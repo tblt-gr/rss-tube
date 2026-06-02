@@ -31,6 +31,8 @@ function makePlaylist(overrides: Partial<Playlist>): Playlist {
 }
 
 let mockPlaylists: Playlist[] = [makePlaylist({})]
+let mockPlaylistsLoading = false
+let mockPlaylistsError: Error | null = null
 
 let capturedSort: string | undefined = undefined
 
@@ -39,8 +41,8 @@ vi.mock('@/api/playlists', () => ({
     capturedSort = params.sort
     return {
       playlists: mockPlaylists,
-      isLoading: false,
-      error: null,
+      isLoading: mockPlaylistsLoading,
+      error: mockPlaylistsError,
       fetchNextPage: vi.fn(),
       hasNextPage: false,
       isFetchingNextPage: false,
@@ -65,6 +67,8 @@ describe('PlaylistsMosaicView — Sort', () => {
   beforeEach(() => {
     capturedSort = undefined
     mockPlaylists = [makePlaylist({})]
+    mockPlaylistsLoading = false
+    mockPlaylistsError = null
   })
 
   it('shows the selected sort option in the sort button', async () => {
@@ -101,5 +105,15 @@ describe('PlaylistsMosaicView — Sort', () => {
       'test',
       'Vidéos',
     ])
+  })
+
+  it('keeps showing mosaic skeletons when playlists query errors', () => {
+    mockPlaylists = []
+    mockPlaylistsError = new Error('network error')
+
+    render(<PlaylistsMosaicView />)
+
+    expect(screen.getAllByTestId('playlist-mosaic-skeleton-card')).toHaveLength(10)
+    expect(screen.queryByText('playlistsMosaicView.error')).not.toBeInTheDocument()
   })
 })

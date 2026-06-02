@@ -372,6 +372,35 @@ describe('Home', () => {
     expect(screen.getByRole('region', { name: 'home.latestVideos' })).toBeInTheDocument()
   })
 
+  it('keeps showing carousel skeletons when queries error', () => {
+    mockUseFeedVideos.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error('network error'),
+    } as unknown as ReturnType<typeof useFeedVideos>)
+    mockUsePlaylist.mockImplementation(
+      () =>
+        ({
+          data: undefined,
+          isLoading: false,
+          isError: true,
+          error: new Error('network error'),
+        }) as unknown as ReturnType<typeof usePlaylist>,
+    )
+
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Home />
+      </MemoryRouter>,
+    )
+
+    for (const label of ['home.latestVideos', 'home.watchLater', 'home.likes']) {
+      const section = screen.getByRole('region', { name: label })
+      expect(within(section).getAllByTestId('carousel-skeleton-card')).toHaveLength(1)
+    }
+  })
+
   it('hides video from context menu only in latest videos section', async () => {
     const user = userEvent.setup()
     render(

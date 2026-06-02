@@ -51,6 +51,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const {
     markers = [],
     isLoading,
+    error,
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
@@ -162,7 +163,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       {markers.length === 0 &&
-        (isLoading ? (
+        (isLoading || error ? (
           <PlaylistViewSkeleton withSidePanel={false} />
         ) : (
           <div className={styles.emptyState}>

@@ -53,6 +53,7 @@ const mockResetSearch = vi.fn()
 const mockSetSearchPlaceholder = vi.fn()
 let mockSearchQuery = ''
 let mockMarkersLoading = false
+let mockMarkersError: Error | null = null
 
 vi.mock('@/stores/search-store', () => ({
   useSearchStore: (
@@ -75,6 +76,7 @@ vi.mock('@/api/markers', () => ({
       ? mockMarkersData.filter((marker) => marker.note?.toLowerCase().includes(q.toLowerCase()))
       : mockMarkersData,
     isLoading: mockMarkersLoading,
+    error: mockMarkersError,
   }),
   useDeleteMarker: () => ({ mutate: mockDeleteMarker }),
 }))
@@ -159,6 +161,7 @@ describe('MarkersPage', () => {
     mockIsPlaying = false
     mockSearchQuery = ''
     mockMarkersLoading = false
+    mockMarkersError = null
     mockMarkersData = [makeMarker(1, 10, 60, 'My note'), makeMarker(2, 20, 120)]
   })
 
@@ -168,6 +171,15 @@ describe('MarkersPage', () => {
     renderWithProviders()
 
     expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(15)
+  })
+
+  it('keeps showing playlist-style skeleton when markers query errors', () => {
+    mockMarkersData = []
+    mockMarkersError = new Error('network error')
+    renderWithProviders()
+
+    expect(screen.getAllByTestId('playlist-skeleton-video-item')).toHaveLength(15)
+    expect(screen.queryByText('markersPage.emptyState')).not.toBeInTheDocument()
   })
 
   it('renders list of markers with video data', () => {

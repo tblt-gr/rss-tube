@@ -95,8 +95,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
           <Icon name="chevron-down" aria-hidden />
         </button>
       </div>
-      {isLoading && <PlaylistsMosaicViewSkeleton />}
-      {error && <p className={styles.message}>{t('playlistsMosaicView.error')}</p>}
+      {(isLoading || error) && <PlaylistsMosaicViewSkeleton />}
       {!isLoading && !error && displayedPlaylists.length === 0 && (
         <p className={styles.message} aria-live="polite">
           {debouncedSearch.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')}
