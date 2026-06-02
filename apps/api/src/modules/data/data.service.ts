@@ -84,7 +84,7 @@ export class DataService {
       videos: videos.map((v) => ({
         youtubeId: v.youtubeId,
         channelYoutubeId:
-          v.channelId !== null ? (channelYoutubeIdMap.get(v.channelId) ?? null) : null,
+          v.channelId !== null ? (channelYoutubeIdMap.get(v.channelId) ?? null) : v.channelYoutubeId,
         channelName: v.channelName,
         channelAvatarUrl: v.channelAvatarUrl,
         title: v.title,
@@ -295,6 +295,7 @@ export class DataService {
               data: {
                 youtubeId: v.youtubeId,
                 channelId,
+                channelYoutubeId: v.channelYoutubeId,
                 channelName: v.channelName,
                 channelAvatarUrl: v.channelAvatarUrl,
                 title: v.title,
