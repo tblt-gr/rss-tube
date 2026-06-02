@@ -41,7 +41,6 @@ export class DataService {
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-    const channelYoutubeIdMap = new Map(channels.map((ch) => [ch.id, ch.youtubeId]))
 
     return {
       version: '1',
@@ -83,8 +82,7 @@ export class DataService {
       })),
       videos: videos.map((v) => ({
         youtubeId: v.youtubeId,
-        channelYoutubeId:
-          v.channelId !== null ? (channelYoutubeIdMap.get(v.channelId) ?? null) : v.channelYoutubeId,
+        channelYoutubeId: v.channelYoutubeId,
         channelName: v.channelName,
         channelAvatarUrl: v.channelAvatarUrl,
         title: v.title,
