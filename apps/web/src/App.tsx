@@ -49,6 +49,7 @@ function AppLayout() {
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
   const location = useLocation()
+  const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
   useScrollToTopOnRouteChange()
   usePageTitle()
 
@@ -57,7 +58,7 @@ function AppLayout() {
       sidebarOpenBeforeFullscreen.current = sidebarOpen
       setSidebarOpen(false)
     }
-  }, [playerState])
+  }, [playerState, sidebarOpen])
 
   useEffect(() => {
     if (isMobile) {
@@ -80,9 +81,7 @@ function AppLayout() {
     if (location.pathname !== '/subscriptions') setActiveCategoryId(null)
     if (sidebarIsOverlay) setSidebarOpen(false)
     resetSearch()
-  }, [location.pathname, resetSearch])
-
-  const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
+  }, [location.pathname, resetSearch, sidebarIsOverlay])
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])
