@@ -1,0 +1,139 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import App from './App'
+
+const mockUseMediaQuery = vi.fn()
+const mockResetSearch = vi.fn()
+
+vi.mock('@/hooks/use-media-query', () => ({
+  useMediaQuery: (query: string) => mockUseMediaQuery(query),
+}))
+
+vi.mock('@/hooks/use-page-title', () => ({
+  usePageTitle: vi.fn(),
+}))
+
+vi.mock('@/hooks/use-scroll-to-top-on-route-change', () => ({
+  useScrollToTopOnRouteChange: vi.fn(),
+}))
+
+vi.mock('@/stores/player-store', () => ({
+  PLAYER_STATE: {
+    HIDDEN: 'hidden',
+    MINI: 'mini',
+    FULLSCREEN: 'fullscreen',
+  },
+  usePlayerStore: (
+    selector: (state: {
+      playerState: string
+      isMinimizing: boolean
+      completeMinimize: () => void
+    }) => unknown,
+  ) =>
+    selector({
+      playerState: 'hidden',
+      isMinimizing: false,
+      completeMinimize: vi.fn(),
+    }),
+}))
+
+vi.mock('@/stores/search-store', () => ({
+  useSearchStore: (selector: (state: { reset: () => void }) => unknown) =>
+    selector({ reset: mockResetSearch }),
+}))
+
+vi.mock('@/components/layout/header/Header', () => ({
+  Header: ({ onMenuToggle }: { onMenuToggle: () => void }) => (
+    <button type="button" onClick={onMenuToggle}>
+      toggle sidebar
+    </button>
+  ),
+}))
+
+vi.mock('@/components/layout/sidebar/Sidebar', () => ({
+  Sidebar: ({ isOpen, isOverlay }: { isOpen: boolean; isOverlay: boolean }) => (
+    <aside data-testid="sidebar" data-open={String(isOpen)} data-overlay={String(isOverlay)} />
+  ),
+}))
+
+vi.mock('@/features/feed/add-channel-dialog/AddChannelDialog', () => ({
+  AddChannelDialog: () => null,
+}))
+
+vi.mock('@/features/feed/Feed', () => ({
+  Feed: () => <main>subscriptions</main>,
+}))
+
+vi.mock('@/features/home/Home', () => ({
+  Home: () => <main>home</main>,
+}))
+
+vi.mock('@/features/playlists/dialogs/CreatePlaylistDialog', () => ({
+  CreatePlaylistDialog: () => null,
+}))
+
+vi.mock('@/features/playlists/PlaylistView', () => ({
+  PlaylistView: () => <main>playlist</main>,
+}))
+
+vi.mock('@/features/playlists/PlaylistsMosaicView', () => ({
+  PlaylistsMosaicView: () => <main>playlists</main>,
+}))
+
+vi.mock('@/features/settings/categories/CategoriesTab', () => ({
+  CategoriesTab: () => <section>categories</section>,
+}))
+
+vi.mock('@/features/settings/channels/ChannelsTab', () => ({
+  ChannelsTab: () => <section>channels</section>,
+}))
+
+vi.mock('@/features/settings/config/ConfigTab', () => ({
+  ConfigTab: () => <section>config</section>,
+}))
+
+vi.mock('@/features/settings/global-filters/GlobalFiltersTab', () => ({
+  GlobalFiltersTab: () => <section>filters</section>,
+}))
+
+vi.mock('@/features/channel/ChannelPage', () => ({
+  ChannelPage: () => <main>channel</main>,
+}))
+
+vi.mock('@/features/markers/MarkersPage', () => ({
+  MarkersPage: () => <main>markers</main>,
+}))
+
+vi.mock('@/features/settings/SettingsPage', () => ({
+  SettingsPage: () => <main>settings</main>,
+}))
+
+vi.mock('@/components/toast/container/ToastContainer', () => ({
+  ToastContainer: () => null,
+}))
+
+vi.mock('@/features/player/Player', () => ({
+  Player: () => null,
+}))
+
+describe('App layout', () => {
+  beforeEach(() => {
+    mockUseMediaQuery.mockReturnValue(true)
+    mockResetSearch.mockReset()
+    window.history.replaceState({}, '', '/')
+  })
+
+  it('keeps the overlay sidebar open after toggling it on mobile', async () => {
+    render(<App />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId('sidebar')).toHaveAttribute('data-open', 'false')
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'toggle sidebar' }))
+
+    expect(screen.getByTestId('sidebar')).toHaveAttribute('data-open', 'true')
+    expect(screen.getByTestId('sidebar')).toHaveAttribute('data-overlay', 'true')
+  })
+})

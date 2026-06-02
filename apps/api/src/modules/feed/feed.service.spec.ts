@@ -38,6 +38,12 @@ function createMockEvents() {
   }
 }
 
+function createMockConfig() {
+  return {
+    get: vi.fn().mockReturnValue(1),
+  }
+}
+
 function createMockRss() {
   return {
     fetchChannelVideos: vi.fn(),
@@ -77,11 +83,13 @@ describe('FeedService', () => {
   let prisma: ReturnType<typeof createMockPrisma>
   let rss: ReturnType<typeof createMockRss>
   let events: ReturnType<typeof createMockEvents>
+  let config: ReturnType<typeof createMockConfig>
 
   beforeEach(() => {
     prisma = createMockPrisma()
     rss = createMockRss()
     events = createMockEvents()
+    config = createMockConfig()
     prisma.channel.update.mockResolvedValue({})
     prisma.video.findMany.mockResolvedValue([])
     prisma.video.createMany.mockResolvedValue({ count: 0 })
@@ -93,6 +101,7 @@ describe('FeedService', () => {
       rss as unknown as RssService,
       createMockScheduler() as never,
       events as unknown as EventsGateway,
+      config as never,
     )
   })
 
