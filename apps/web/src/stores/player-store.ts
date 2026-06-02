@@ -270,14 +270,25 @@ export const usePlayerStore = create<PlayerStore>()(
     }),
     {
       name: 'player-store',
-      partialize: (state) => ({
-        currentVideo: state.currentVideo,
-        playerState:
-          state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
-        miniCorner: state.miniCorner,
-        queue: state.queue,
-        currentPosition: state.currentPosition,
+      version: 1,
+      migrate: () => ({
+        currentVideo: null,
+        playerState: PLAYER_STATE.HIDDEN,
+        miniCorner: 'bottom-right' as Corner,
+        queue: [],
+        currentPosition: 0,
       }),
+      partialize: (state) => {
+        const safePosition = Math.min(state.currentPosition, Math.max(0, state.queue.length - 1))
+        return {
+          currentVideo: state.currentVideo,
+          playerState:
+            state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
+          miniCorner: state.miniCorner,
+          queue: state.queue,
+          currentPosition: safePosition,
+        }
+      },
     },
   ),
 )
