@@ -136,23 +136,25 @@ export class YoutubeMetadataService {
           Accept: 'text/html',
         },
       }
-      let resolvedUrl = channelPageUrl
-      let firstResponse
-      try {
-        firstResponse = await axios.get<string>(resolvedUrl, axiosOptions)
-      } catch (err: unknown) {
-        const status = (err as { response?: { status?: number; headers?: Record<string, string> } })
-          ?.response?.status
-        const location = (err as { response?: { headers?: Record<string, string> } })?.response
-          ?.headers?.location
-        if (status && status >= 300 && status < 400 && location?.startsWith('https://www.youtube.com/')) {
-          resolvedUrl = location
-          firstResponse = await axios.get<string>(resolvedUrl, axiosOptions)
-        } else {
-          return { channelId: null, avatarUrl: null }
+      let currentUrl = channelPageUrl
+      let finalResponse: Awaited<ReturnType<typeof axios.get<string>>> | undefined
+      for (let hop = 0; hop <= 3; hop++) {
+        try {
+          finalResponse = await axios.get<string>(currentUrl, axiosOptions)
+          break
+        } catch (err: unknown) {
+          const res = (err as { response?: { status?: number; headers?: Record<string, string> } })
+            ?.response
+          const location = res?.headers?.location
+          if (res?.status && res.status >= 300 && res.status < 400 && location?.startsWith('https://www.youtube.com/')) {
+            currentUrl = location
+          } else {
+            return { channelId: null, avatarUrl: null }
+          }
         }
       }
-      const html = firstResponse.data
+      if (!finalResponse) return { channelId: null, avatarUrl: null }
+      const html = finalResponse.data
       const canonicalMatch = html.match(
         /<link[^>]+rel="canonical"[^>]+href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]+)"/,
       )
