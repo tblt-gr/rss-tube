@@ -242,6 +242,10 @@
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
     "filtersButton": "Filtres",
+    "refreshMetadataButton": "Rafraîchir les informations",
+    "refreshMetadataLoading": "Rafraîchissement...",
+    "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
+    "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
     "actionsMenuLabel": "Actions pour {{name}}",
     "filterPreviewBlacklistAction": "bloque",
     "filterPreviewWhitelistAction": "garde"

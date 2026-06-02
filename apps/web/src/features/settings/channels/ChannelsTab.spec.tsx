@@ -74,6 +74,7 @@ vi.mock('@/api/channels', () => ({
   useChannelsPaginated: () => ({ channels, isLoading: false }),
   useDeleteChannel: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdateChannel: () => ({ mutate: updateChannelMock }),
+  useRefreshChannelMetadata: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
 vi.mock('@/hooks/use-infinite-scroll', () => ({
@@ -145,8 +146,9 @@ describe('ChannelsTab', () => {
 
     expect(items.map((item) => item.textContent)).toEqual([
       'channelsTab.filtersButton',
-      'channelsTab.editButton',
       'channelsTab.muteButton',
+      'channelsTab.refreshMetadataButton',
+      'channelsTab.editButton',
       'channelsTab.deleteButton',
     ])
   })

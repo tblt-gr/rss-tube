@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
-import { useChannelsPaginated, useUpdateChannel } from '@/api/channels'
+import { useChannelsPaginated, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
@@ -59,6 +59,8 @@ export function ChannelsTab() {
   } = useChannelsPaginated()
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const { mutate: updateChannel } = useUpdateChannel()
+  const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =
+    useRefreshChannelMetadata()
   const navigateToChannel = useChannelNavigate()
   const [addingChannel, setAddingChannel] = useState(false)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
@@ -98,19 +100,30 @@ export function ChannelsTab() {
         onClick: () => setFiltersChannelId(actionsChannel.id),
       },
       {
+        icon: (
+          <Icon name={actionsChannel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
+        ),
+        label: actionsChannel.muted ? t('channelsTab.unmuteButton') : t('channelsTab.muteButton'),
+        onClick: () => handleToggleMute(actionsChannel),
+      },
+      {
+        icon: <Icon name="refresh" spinning={isRefreshingMetadata} aria-hidden />,
+        label: isRefreshingMetadata
+          ? t('channelsTab.refreshMetadataLoading')
+          : t('channelsTab.refreshMetadataButton'),
+        onClick: () =>
+          refreshChannelMetadata(actionsChannel.id, {
+            onSuccess: () => push(t('channelsTab.refreshMetadataSuccess')),
+            onError: () => push(t('channelsTab.refreshMetadataError'), 'error'),
+          }),
+        disabled: isRefreshingMetadata,
+      },
+      {
         icon: <Icon name="edit" aria-hidden />,
         label: t('channelsTab.editButton'),
         onClick: () => setEditingChannel(actionsChannel),
       },
-      {
-        icon: (
-          <Icon name={actionsChannel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
-        ),
-        label: actionsChannel.muted
-          ? t('channelsTab.unmuteButton')
-          : t('channelsTab.muteButton'),
-        onClick: () => handleToggleMute(actionsChannel),
-      },
+      { separator: true as const },
       {
         icon: <Icon name="delete" aria-hidden />,
         label: t('channelsTab.deleteButton'),
@@ -118,7 +131,7 @@ export function ChannelsTab() {
         onClick: () => setDeletingChannel(actionsChannel),
       },
     ]
-  }, [actionsChannel, handleToggleMute, t])
+  }, [actionsChannel, handleToggleMute, isRefreshingMetadata, push, refreshChannelMetadata, t])
 
   return (
     <div className={styles.container}>

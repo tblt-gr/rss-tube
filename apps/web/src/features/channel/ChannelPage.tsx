@@ -143,6 +143,11 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       channel
         ? [
             {
+              icon: <Icon name="tune" aria-hidden />,
+              label: t('channelPage.filtersButton'),
+              onClick: () => setFiltersOpen(true),
+            },
+            {
               icon: (
                 <Icon name={channel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
               ),
@@ -156,11 +161,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                 : t('channelPage.refreshMetadataButton'),
               onClick: handleRefreshMetadata,
               disabled: isRefreshingMetadata,
-            },
-            {
-              icon: <Icon name="tune" aria-hidden />,
-              label: t('channelPage.filtersButton'),
-              onClick: () => setFiltersOpen(true),
             },
             {
               icon: <Icon name="edit" aria-hidden />,
