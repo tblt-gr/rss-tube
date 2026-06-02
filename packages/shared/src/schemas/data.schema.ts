@@ -74,12 +74,12 @@ export const AppDumpSchema = z.object({
   version: z.literal('1'),
   exportedAt: z.string().datetime(),
   settings: UpdateSettingsSchema,
-  categories: z.array(CategoryDumpSchema).max(500),
-  channels: z.array(ChannelDumpSchema).max(2000),
-  globalFilters: z.array(GlobalFilterDumpSchema).max(200),
-  playlists: z.array(PlaylistDumpSchema).max(500),
-  videos: z.array(VideoDumpSchema).max(100_000).optional(),
-  markers: z.array(MarkerDumpSchema).max(500_000).optional(),
+  categories: z.array(CategoryDumpSchema),
+  channels: z.array(ChannelDumpSchema),
+  globalFilters: z.array(GlobalFilterDumpSchema),
+  playlists: z.array(PlaylistDumpSchema),
+  videos: z.array(VideoDumpSchema).optional(),
+  markers: z.array(MarkerDumpSchema).optional(),
 })
 
 export type CategoryDump = z.infer<typeof CategoryDumpSchema>
