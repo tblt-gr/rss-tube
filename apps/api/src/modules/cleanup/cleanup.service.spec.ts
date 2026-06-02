@@ -140,7 +140,7 @@ describe('CleanupService', () => {
       expect(prisma.video.findMany.mock.calls[0][0].select).toEqual({ id: true })
       expect(prisma.video.findMany.mock.calls[0][0].take).toBe(500)
       expect(prisma.video.deleteMany).toHaveBeenCalledWith({
-        where: { id: { in: [1, 2, 3] } },
+        where: expect.objectContaining({ id: { in: [1, 2, 3] } }),
       })
 
       const cutoff: Date = where.publishedAt.lt

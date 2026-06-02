@@ -61,7 +61,7 @@ export class CleanupService implements OnModuleInit, OnModuleDestroy {
       })
       if (ids.length === 0) break
       const { count } = await this.prisma.video.deleteMany({
-        where: { id: { in: ids.map((v) => v.id) } },
+        where: { ...where, id: { in: ids.map((v) => v.id) } },
       })
       totalDeleted += count
       this.logger.log(`Cleanup batch deleted ${count} video(s) (total so far: ${totalDeleted})`)
