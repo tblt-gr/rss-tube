@@ -109,6 +109,7 @@ export class ChannelsService {
           description: e.description,
           publishedAt: e.publishedAt,
           viewCount: e.viewCount,
+          isShort: e.isShort,
         })),
         skipDuplicates: true,
       })
@@ -127,6 +128,7 @@ export class ChannelsService {
                 description: e.description,
                 publishedAt: e.publishedAt,
                 viewCount: e.viewCount,
+                isShort: e.isShort,
               },
             }),
           ),

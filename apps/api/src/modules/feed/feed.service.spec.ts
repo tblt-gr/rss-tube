@@ -53,6 +53,8 @@ function makeEntry(overrides: Partial<RssVideoEntry> = {}): RssVideoEntry {
     publishedAt: new Date(),
     authorName: 'Test Channel',
     channelYoutubeId: 'UC_test',
+    viewCount: null,
+    isShort: false,
     ...overrides,
   }
 }
@@ -118,6 +120,26 @@ describe('FeedService', () => {
     })
     expect(events.emitRefreshProgress).toHaveBeenCalledWith(1, 1)
     expect(events.emitRefreshComplete).toHaveBeenCalledWith(1)
+  })
+
+  it('should persist the RSS short flag for new videos', async () => {
+    const channels = [makeChannel()]
+    prisma.channel.findMany.mockResolvedValue(channels)
+    rss.fetchChannelVideos.mockResolvedValue([makeEntry({ isShort: true })])
+    prisma.video.findMany.mockResolvedValue([])
+    prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+    await service.refreshAll()
+
+    expect(prisma.video.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          youtubeId: 'vid123',
+          isShort: true,
+        }),
+      ],
+      skipDuplicates: true,
+    })
   })
 
   it('should not count existing videos as new', async () => {
