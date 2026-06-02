@@ -56,7 +56,7 @@ export function ConfigTab() {
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
     hideWatchedGlobal: false,
-    skipShortsOnImport: false,
+    skipShortsOnImport: true,
   })
 
   const [interfaceForm, setInterfaceForm] = useState<InterfaceFormValues>({

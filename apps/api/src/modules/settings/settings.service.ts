@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
   autoDeleteEnabled: false,
-  skipShortsOnImport: false,
+  skipShortsOnImport: true,
 }
 
 @Injectable()

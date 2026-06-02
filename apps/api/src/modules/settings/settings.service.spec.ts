@@ -70,12 +70,12 @@ describe('SettingsService', () => {
         defaultPlaybackSpeed: 1,
         hideNoDescriptionGlobal: false,
         autoDeleteEnabled: false,
-        skipShortsOnImport: false,
+        skipShortsOnImport: true,
       })
 
       const result = await service.findOne()
 
-      expect(result.skipShortsOnImport).toBe(false)
+      expect(result.skipShortsOnImport).toBe(true)
     })
   })
 

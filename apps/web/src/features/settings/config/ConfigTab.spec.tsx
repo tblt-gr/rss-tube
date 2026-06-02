@@ -16,7 +16,7 @@ vi.mock('@/api/settings', () => {
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
     hideWatchedGlobal: false,
-    skipShortsOnImport: false,
+    skipShortsOnImport: true,
   }
   return {
     useSettings: () => ({ data: settingsData }),
@@ -134,7 +134,7 @@ describe('ConfigTab', () => {
 
     expect(mockMutate).toHaveBeenCalledWith(
       expect.objectContaining({
-        skipShortsOnImport: true,
+        skipShortsOnImport: false,
       }),
       expect.any(Object),
     )
