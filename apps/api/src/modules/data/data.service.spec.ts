@@ -94,6 +94,8 @@ function makeVideo(
     id: number
     youtubeId: string
     channelId: number | null
+    channelYoutubeId: string | null
+    channel: { youtubeId: string } | null
     channelName: string
     channelAvatarUrl: string | null
     title: string
@@ -114,6 +116,8 @@ function makeVideo(
     id: 1,
     youtubeId: 'abc123',
     channelId: null,
+    channelYoutubeId: null,
+    channel: null,
     channelName: 'Test Channel',
     channelAvatarUrl: null,
     title: 'Test Video',
@@ -366,6 +370,25 @@ describe('DataService', () => {
       expect(result.markers![0].videoYoutubeId).toBe('vid1')
       expect(result.markers![0].position).toBe(30)
       expect(result.markers![0].note).toBe('test note')
+    })
+
+    it('should fall back to the related channel YouTube id when exporting legacy videos', async () => {
+      settingsService.findOne.mockResolvedValue(makeSettings())
+      prisma.category.findMany.mockResolvedValue([])
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.globalFilter.findMany.mockResolvedValue([])
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.video.findMany.mockResolvedValue([
+        makeVideo({
+          channelId: 12,
+          channelYoutubeId: null,
+          channel: { youtubeId: 'UClegacyChannel' },
+        }),
+      ])
+
+      const result = await service.exportAll()
+
+      expect(result.videos![0].channelYoutubeId).toBe('UClegacyChannel')
     })
 
     it('should export markers from multiple videos', async () => {

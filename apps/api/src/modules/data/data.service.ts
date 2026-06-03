@@ -36,7 +36,12 @@ export class DataService {
           },
         },
       }),
-      this.prisma.video.findMany({ include: { markers: { orderBy: { position: 'asc' } } } }),
+      this.prisma.video.findMany({
+        include: {
+          channel: { select: { youtubeId: true } },
+          markers: { orderBy: { position: 'asc' } },
+        },
+      }),
       this.settingsService.findOne(),
     ])
 
@@ -82,7 +87,7 @@ export class DataService {
       })),
       videos: videos.map((v) => ({
         youtubeId: v.youtubeId,
-        channelYoutubeId: v.channelYoutubeId,
+        channelYoutubeId: v.channelYoutubeId ?? v.channel?.youtubeId ?? null,
         channelName: v.channelName,
         channelAvatarUrl: v.channelAvatarUrl,
         title: v.title,
@@ -260,9 +265,7 @@ export class DataService {
           }
           this.logger.log(`Imported global filters: ${dump.globalFilters.length}`)
 
-          const defaultPlaylistDumps = dump.playlists.filter(
-            (p) => !p.type || p.type === 'DEFAULT',
-          )
+          const defaultPlaylistDumps = dump.playlists.filter((p) => !p.type || p.type === 'DEFAULT')
           const createdDefaultPlaylists = new Map<string, number>()
           for (const [index, pl] of defaultPlaylistDumps.entries()) {
             setImportContext('playlist', { index, name: pl.name, slug: pl.slug, type: pl.type })
