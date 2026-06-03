@@ -6,6 +6,8 @@ ISSUES.md
 
 # Env
 .env
+.env.dev
+.env.docker
 .env.local
 .env.*.local
 
