@@ -34,9 +34,7 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 | Playlists | Playlist |
 | <img src=".github/assets/screenshots/playlists.png" alt="Playlists view" width="100%"> | <img src=".github/assets/screenshots/playlist.png" alt="Playlist view" width="100%"> |
 | Markers | Settings |
-| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%"> | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%"> |
-| Parameters |  |
-| <img src=".github/assets/screenshots/parameters.png" alt="Parameters view" width="100%"> |  |
+| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%"> | <img src=".github/assets/screenshots/parameters.png" alt="Settings view" width="100%"> |
 
 ## Features
 
