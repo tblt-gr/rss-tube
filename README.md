@@ -57,76 +57,100 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 
 ## Endpoints
 
-| Service    | Dev                       | Prod                                |
+| Service    | Dev                       | Docker                              |
 | ---------- | ------------------------- | ----------------------------------- |
 | Web        | `http://localhost:5173`   | `http://localhost:${WEB_PORT:-8080}`|
-| API        | `http://localhost:3000`   | `http://localhost:3000`             |
-| WebSocket  | `ws://localhost:3000`     | `ws://localhost:3000`               |
+| API        | `http://localhost:3000`   | proxied through `/api`              |
+| WebSocket  | `ws://localhost:3000`     | proxied through `/socket.io`        |
 | PostgreSQL | `localhost:5432`          | internal only                       |
 
 ## Quick Start with Docker
 
 ```bash
-cp .env.example .env
-
-# Generate tokens
-TOKEN=$(openssl rand -hex 32)
-sed -i "s/^API_TOKEN=.*/API_TOKEN=$TOKEN/" .env
-sed -i "s/^VITE_API_TOKEN=.*/VITE_API_TOKEN=$TOKEN/" .env
-
-# Set a strong DB password
-sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
-
-# Set CORS origin to match WEB_PORT (default: 8080)
-sed -i "s/^CORS_ORIGIN=.*/CORS_ORIGIN=http:\/\/localhost:8080/" .env
-
-docker compose up -d --build
-# Web → :8080  |  API → :3000
+./scripts/docker-up.sh
 ```
 
-Migrations run automatically on API startup.
+The first run creates `.env.docker` from `.env.docker.example`, generates `API_TOKEN` and
+`POSTGRES_PASSWORD`, then starts Docker Compose with `--env-file .env.docker`.
 
-Docker Compose builds the API `DATABASE_URL` internally with the `postgres` service hostname. The
-`DATABASE_URL` value in `.env` is only used by local commands such as `pnpm dev:api` or Prisma CLI.
+Open `http://localhost:8080`. Migrations run automatically on API startup.
 
-## Configuration
+In Docker, the API is only reachable on the internal Docker network. The web container exposes the
+app on `WEB_PORT` and Nginx proxies browser requests from `/api` and `/socket.io` to the API
+container. `http://localhost:3000` is not published by Docker Compose.
 
-| Variable                   | Description                            | Default                 |
-| -------------------------- | -------------------------------------- | ----------------------- |
-| `POSTGRES_USER`            | PostgreSQL user                        | `rsstube`               |
-| `POSTGRES_PASSWORD`        | PostgreSQL password                    | —                       |
-| `POSTGRES_DB`              | Database name                          | `rsstube`               |
-| `DATABASE_URL`             | Prisma connection string               | —                       |
-| `API_TOKEN`                | Bearer token for the API (32+ chars)   | —                       |
-| `GOOGLE_API_KEY`           | Optional YouTube Data API v3 key for richer external video metadata, including descriptions | — |
-| `REFRESH_INTERVAL_MINUTES` | Feed poll interval                     | `15`                    |
-| `FEED_PERIOD_DAYS`         | Video retention window                 | `7`                     |
-| `CORS_ORIGIN`              | Allowed origin for CORS                | `http://localhost:5173` |
-| `VITE_API_URL`             | API URL for the web app                | `http://localhost:3000` |
-| `VITE_API_TOKEN`           | Bearer token for the web app           | —                       |
-| `WEB_PORT`                 | Host port for the web container        | `8080`                  |
+Docker Compose builds the API `DATABASE_URL` internally with the `postgres` service hostname.
+The web container receives the same `API_TOKEN` at build time, so API and web authentication stay
+aligned by default.
+
+This Docker quickstart requires Docker Compose and a POSIX shell only. Node and pnpm are not
+required unless you use the development commands below.
+
+Developer wrapper:
 
 ```bash
-openssl rand -hex 32   # generate a token
+pnpm docker:up   # same script, requires Node and pnpm
+pnpm docker:clear # destructive cleanup: containers, project volumes, .env.docker and unused Docker data
 ```
 
-## Development
+`pnpm docker:clear` also works when `.env.docker` has already been removed by falling back to
+`.env.docker.example`.
+
+## Quick Start for Development
 
 ```bash
-pnpm dev         # PostgreSQL only (docker-compose.dev.yml)
-pnpm dev:api     # API watch mode
-pnpm dev:web     # Vite dev server
+pnpm dev         # Creates .env.dev if missing, then starts PostgreSQL
+pnpm dev:api     # Applies migrations, then starts API watch mode
+pnpm dev:web     # Vite dev server with --mode dev
 
 pnpm build       # Build all packages
 pnpm lint        # Lint all packages
 pnpm test        # Test all packages
 ```
 
-For local API/Prisma commands, make sure `DATABASE_URL` points to PostgreSQL through the host port:
+The first dev script you run creates `.env.dev` from `.env.dev.example`, generates matching
+`API_TOKEN` and `VITE_API_TOKEN`, generates `POSTGRES_PASSWORD`, and updates `DATABASE_URL` to use
+that password through the host port:
 
 ```bash
 DATABASE_URL=postgresql://rsstube:<POSTGRES_PASSWORD>@localhost:5432/rsstube
 ```
+
+## Configuration
+
+Real environment files are ignored by Git:
+
+- `.env.dev` for local API, Vite and Prisma development
+- `.env.docker` for full Docker deployment
+
+`./scripts/docker-up.sh` creates `.env.docker` automatically if it is missing. The dev scripts
+create `.env.dev` automatically if it is missing. Adjust the generated files as needed.
+
+| Scope | Variable | Description | Default |
+| ----- | -------- | ----------- | ------- |
+| Docker only | `POSTGRES_USER` | PostgreSQL user inside Docker | `rsstube` |
+| Docker only | `POSTGRES_PASSWORD` | PostgreSQL password inside Docker | generated by `./scripts/docker-up.sh` |
+| Docker only | `POSTGRES_DB` | PostgreSQL database inside Docker | `rsstube` |
+| Docker only | `WEB_PORT` | Host port for the web container | `8080` |
+| Local dev | `DATABASE_URL` | Prisma connection string through the host port | — |
+| Local dev | `VITE_API_URL` | API URL used by Vite | `http://localhost:3000` |
+| Local dev | `VITE_API_TOKEN` | Bearer token used by the web app in Vite | — |
+| Shared | `API_TOKEN` | Bearer token for the API (32+ chars) | generated by `./scripts/docker-up.sh` |
+| Shared | `GOOGLE_API_KEY` | Optional YouTube Data API v3 key for richer external video metadata, including descriptions | — |
+| Shared | `CORS_ORIGIN` | Allowed origin for CORS | `http://localhost:5173` in dev, `http://localhost:8080` in Docker |
+| Shared | `REFRESH_INTERVAL_MINUTES` | Feed poll interval | `15` |
+| Shared | `FEED_PERIOD_DAYS` | Video retention window | `7` |
+
+```bash
+openssl rand -hex 32   # generate a token manually
+```
+
+## Development
+
+Use `.env.dev` for local development. `pnpm dev`, `pnpm dev:api`, and `pnpm dev:web` create it if
+missing. `pnpm dev:api` applies existing Prisma migrations before starting the API watcher. The API
+and Prisma config load `.env.dev` before `.env`, and Vite loads it through `pnpm dev:web` with
+`--mode dev`.
 
 **Migrations:**
 
@@ -141,14 +165,17 @@ pnpm --filter api exec prisma studio                       # GUI
 
 **Container name conflict:**
 ```bash
-docker compose down && docker compose up -d --build
+docker compose --env-file .env.docker down
+./scripts/docker-up.sh
 ```
 
-**CORS error (web on `:8080` blocked by API):** Set `CORS_ORIGIN=http://localhost:8080` in `.env`, then restart containers.
+**CORS error (web on `:8080` blocked by API):** Set `CORS_ORIGIN=http://localhost:8080` in `.env.docker`, then restart containers.
 
-**`VITE_API_TOKEN` mismatch (401):** Must equal `API_TOKEN`. Rebuild web after changing:
+**Docker token mismatch (401):** This should be rare because `API_TOKEN` feeds both the API and web
+build. If you change `API_TOKEN` in `.env.docker`, rebuild the web container:
 ```bash
-docker compose build web && docker compose up -d web
+docker compose --env-file .env.docker build web
+docker compose --env-file .env.docker up web
 ```
 
 ## Improve experience

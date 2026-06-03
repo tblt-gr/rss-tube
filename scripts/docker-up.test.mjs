@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { test } from 'node:test'
+
+const execFileAsync = promisify(execFile)
+const tokenPattern = /^[a-f0-9]{64}$/
+const scriptPath = resolve(dirname(fileURLToPath(import.meta.url)), 'docker-up.sh')
+
+async function withTempProject(run) {
+  const projectDir = await mkdtemp(join(tmpdir(), 'rsstube-docker-env-'))
+
+  try {
+    await run(projectDir)
+  } finally {
+    await rm(projectDir, { recursive: true, force: true })
+  }
+}
+
+function parseEnv(content) {
+  return Object.fromEntries(
+    content
+      .trim()
+      .split('\n')
+      .filter((line) => line && !line.startsWith('#'))
+      .map((line) => line.split(/=(.*)/s).slice(0, 2)),
+  )
+}
+
+async function createFakeDocker(projectDir) {
+  const binDir = join(projectDir, 'bin')
+  const logPath = join(projectDir, 'docker-args.log')
+  await mkdir(binDir, { recursive: true })
+  const dockerPath = join(binDir, 'docker')
+
+  await writeFile(
+    dockerPath,
+    ['#!/bin/sh', 'printf "%s\\n" "$*" > "$RSSTUBE_DOCKER_ARGS_LOG"'].join('\n'),
+  )
+  await chmod(dockerPath, 0o755)
+
+  return { binDir, logPath }
+}
+
+async function createFailingOpenSsl(projectDir) {
+  const opensslPath = join(projectDir, 'bin', 'openssl')
+
+  await mkdir(dirname(opensslPath), { recursive: true })
+  await writeFile(opensslPath, ['#!/bin/sh', 'exit 1'].join('\n'))
+  await chmod(opensslPath, 0o755)
+}
+
+async function runDockerUp(projectDir, extraEnv = {}) {
+  const { binDir, logPath } = await createFakeDocker(projectDir)
+
+  await execFileAsync(scriptPath, {
+    cwd: projectDir,
+    env: {
+      ...process.env,
+      PATH: `${binDir}:${process.env.PATH}`,
+      RSSTUBE_PROJECT_DIR: projectDir,
+      RSSTUBE_DOCKER_ARGS_LOG: logPath,
+      ...extraEnv,
+    },
+  })
+
+  return readFile(logPath, 'utf8')
+}
+
+test('creates .env.docker from template with generated secrets and starts compose', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      [
+        'POSTGRES_USER=rsstube',
+        'POSTGRES_PASSWORD=generated_by_docker_up',
+        'POSTGRES_DB=rsstube',
+        'API_TOKEN=generated_by_docker_up',
+        'GOOGLE_API_KEY=',
+        'CORS_ORIGIN=http://localhost:8080',
+      ].join('\n'),
+    )
+
+    const dockerArgs = await runDockerUp(projectDir)
+    const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
+
+    assert.match(values.API_TOKEN, tokenPattern)
+    assert.match(values.POSTGRES_PASSWORD, tokenPattern)
+    assert.equal(values.POSTGRES_USER, 'rsstube')
+    assert.equal(values.POSTGRES_DB, 'rsstube')
+    assert.equal(values.GOOGLE_API_KEY, '')
+    assert.equal(values.CORS_ORIGIN, 'http://localhost:8080')
+    assert.equal(dockerArgs.trim(), 'compose --env-file .env.docker up --build')
+  })
+})
+
+test('does not overwrite an existing .env.docker', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(join(projectDir, '.env.docker.example'), 'API_TOKEN=generated_by_docker_up\n')
+    await writeFile(join(projectDir, '.env.docker'), 'API_TOKEN=existing\n')
+
+    await runDockerUp(projectDir)
+
+    assert.equal(await readFile(join(projectDir, '.env.docker'), 'utf8'), 'API_TOKEN=existing\n')
+  })
+})
+
+test('falls back to /dev/urandom when openssl fails', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      ['POSTGRES_PASSWORD=generated_by_docker_up', 'API_TOKEN=generated_by_docker_up'].join('\n'),
+    )
+
+    await createFailingOpenSsl(projectDir)
+    await runDockerUp(projectDir)
+
+    const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
+
+    assert.match(values.API_TOKEN, tokenPattern)
+    assert.match(values.POSTGRES_PASSWORD, tokenPattern)
+  })
+})
