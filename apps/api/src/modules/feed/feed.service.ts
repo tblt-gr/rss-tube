@@ -1,4 +1,5 @@
 import { Injectable, Logger, type OnModuleDestroy, OnModuleInit } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
 import { PrismaService } from '../../database/prisma.service.js'
@@ -10,8 +11,6 @@ import {
 } from '../../config/defaults.js'
 import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
 import { YOUTUBE_CHANNEL_FEED_URL } from '../../lib/youtube-utils.js'
-
-const RSS_CONCURRENCY = 1
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
 
 @Injectable()
@@ -24,6 +23,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     private readonly rss: RssService,
     private readonly scheduler: SchedulerRegistry,
     private readonly events: EventsGateway,
+    private readonly configService: ConfigService,
   ) {}
 
   async onModuleInit() {
@@ -31,10 +31,11 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     const intervalMinutes = settings?.refreshIntervalMinutes ?? DEFAULT_REFRESH_INTERVAL_MINUTES
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
-    try {
+    if (this.scheduler.doesExist('interval', 'rss-refresh')) {
       this.scheduler.deleteInterval('rss-refresh')
-    } catch {}
+    }
     const interval = setInterval(() => void this.refreshAll(), intervalMinutes * 60 * 1000)
+    interval.unref()
     this.scheduler.addInterval('rss-refresh', interval)
 
     void this.refreshAll()
@@ -69,7 +70,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       const skipShortsOnImport = settings?.skipShortsOnImport ?? true
 
       const now = new Date()
-      const limit = pLimit(RSS_CONCURRENCY)
+      const limit = pLimit(this.configService.get<number>('RSS_CONCURRENCY') ?? 1)
 
       let processedCount = 0
 
@@ -127,18 +128,19 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
   }
 
   updateSchedule(intervalMinutes: number): void {
-    try {
+    if (this.scheduler.doesExist('interval', 'rss-refresh')) {
       this.scheduler.deleteInterval('rss-refresh')
-    } catch {}
+    }
     const interval = setInterval(() => void this.refreshAll(), intervalMinutes * 60 * 1000)
+    interval.unref()
     this.scheduler.addInterval('rss-refresh', interval)
     this.logger.log(`RSS refresh interval updated to ${intervalMinutes} minutes`)
   }
 
   async onModuleDestroy() {
-    try {
+    if (this.scheduler.doesExist('interval', 'rss-refresh')) {
       this.scheduler.deleteInterval('rss-refresh')
-    } catch {}
+    }
   }
 
   private isRecentlyFetched(lastFetchedAt: Date | null, now: Date): boolean {

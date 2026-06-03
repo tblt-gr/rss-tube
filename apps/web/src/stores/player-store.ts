@@ -270,14 +270,28 @@ export const usePlayerStore = create<PlayerStore>()(
     }),
     {
       name: 'player-store',
-      partialize: (state) => ({
-        currentVideo: state.currentVideo,
-        playerState:
-          state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
-        miniCorner: state.miniCorner,
-        queue: state.queue,
-        currentPosition: state.currentPosition,
-      }),
+      version: 1,
+      migrate: (state: unknown) => {
+        const s = state as Record<string, unknown>
+        if (typeof s.currentPosition === 'number' && Array.isArray(s.queue)) {
+          s.currentPosition = Math.max(0, Math.min(s.currentPosition, s.queue.length - 1))
+        }
+        return s
+      },
+      partialize: (state) => {
+        const safePosition = Math.max(
+          0,
+          Math.min(state.currentPosition, Math.max(0, state.queue.length - 1)),
+        )
+        return {
+          currentVideo: state.currentVideo,
+          playerState:
+            state.playerState === PLAYER_STATE.FULLSCREEN ? PLAYER_STATE.MINI : state.playerState,
+          miniCorner: state.miniCorner,
+          queue: state.queue,
+          currentPosition: safePosition,
+        }
+      },
     },
   ),
 )

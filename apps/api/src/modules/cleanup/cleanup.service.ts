@@ -40,16 +40,33 @@ export class CleanupService implements OnModuleInit, OnModuleDestroy {
     }
     const cutoffDate = new Date()
     cutoffDate.setDate(cutoffDate.getDate() - settings.feedPeriodDays)
-    const { count } = await this.prisma.video.deleteMany({
-      where: {
-        isHidden: true,
-        watchedAt: null,
-        publishedAt: { lt: cutoffDate },
-        savedPosition: null,
-        playlistItems: { none: {} },
-        markers: { none: {} },
-      },
-    })
-    this.logger.log(`Cleanup deleted ${count} video(s)`)
+
+    const where = {
+      isHidden: true,
+      watchedAt: null,
+      publishedAt: { lt: cutoffDate },
+      savedPosition: null,
+      playlistItems: { none: {} },
+      markers: { none: {} },
+    }
+
+    const BATCH_SIZE = 500
+    let totalDeleted = 0
+
+    while (true) {
+      const ids = await this.prisma.video.findMany({
+        where,
+        select: { id: true },
+        take: BATCH_SIZE,
+      })
+      if (ids.length === 0) break
+      const { count } = await this.prisma.video.deleteMany({
+        where: { ...where, id: { in: ids.map((v) => v.id) } },
+      })
+      totalDeleted += count
+      this.logger.log(`Cleanup batch deleted ${count} video(s) (total so far: ${totalDeleted})`)
+    }
+
+    this.logger.log(`Cleanup complete: deleted ${totalDeleted} video(s)`)
   }
 }

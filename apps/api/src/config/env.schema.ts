@@ -7,6 +7,7 @@ export const envSchema = z.object({
   API_TOKEN: z.string().min(32),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   GOOGLE_API_KEY: z.string().optional(),
+  RSS_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(1),
 })
 
 export type Env = z.infer<typeof envSchema>

@@ -46,18 +46,24 @@ function AppLayout() {
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
   const resetSearch = useSearchStore((s) => s.reset)
   const isMobile = useMediaQuery('(max-width: 900px)')
+  const previousPlayerState = useRef(playerState)
+  const previousPathname = useRef<string | null>(null)
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
   const location = useLocation()
+  const sidebarShouldOverlay = isMobile || playerState === PLAYER_STATE.FULLSCREEN
+  const sidebarIsOverlay = sidebarOpen && sidebarShouldOverlay
   useScrollToTopOnRouteChange()
   usePageTitle()
 
   useEffect(() => {
-    if (playerState === PLAYER_STATE.FULLSCREEN) {
+    const wasFullscreen = previousPlayerState.current === PLAYER_STATE.FULLSCREEN
+    if (playerState === PLAYER_STATE.FULLSCREEN && !wasFullscreen) {
       sidebarOpenBeforeFullscreen.current = sidebarOpen
       setSidebarOpen(false)
     }
-  }, [playerState])
+    previousPlayerState.current = playerState
+  }, [playerState, sidebarOpen])
 
   useEffect(() => {
     if (isMobile) {
@@ -77,12 +83,12 @@ function AppLayout() {
   }, [isMinimizing, completeMinimize])
 
   useEffect(() => {
+    if (previousPathname.current === location.pathname) return
+    previousPathname.current = location.pathname
     if (location.pathname !== '/subscriptions') setActiveCategoryId(null)
-    if (sidebarIsOverlay) setSidebarOpen(false)
+    if (sidebarShouldOverlay) setSidebarOpen(false)
     resetSearch()
-  }, [location.pathname, resetSearch])
-
-  const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
+  }, [location.pathname, resetSearch, sidebarShouldOverlay])
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])

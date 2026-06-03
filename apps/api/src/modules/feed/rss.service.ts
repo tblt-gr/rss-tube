@@ -2,6 +2,14 @@ import { Injectable, Logger } from '@nestjs/common'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import axios, { AxiosError } from 'axios'
 import { XMLParser } from 'fast-xml-parser'
+import { z } from 'zod'
+
+const RssEntrySchema = z.object({
+  'yt:videoId': z.string().min(1),
+  title: z.string().min(1),
+  published: z.string().datetime({ offset: true }),
+  'yt:channelId': z.string().min(1),
+})
 
 export interface RssVideoEntry {
   youtubeId: string
@@ -84,7 +92,14 @@ export class RssService {
 
     const entries = Array.isArray(rawEntries) ? rawEntries : [rawEntries]
 
-    return entries.map((entry) => this.mapEntry(entry))
+    return entries.flatMap((entry) => {
+      const result = RssEntrySchema.safeParse(entry)
+      if (!result.success) {
+        this.logger.warn(`Skipping invalid RSS entry: ${result.error.message}`)
+        return []
+      }
+      return [this.mapEntry(entry)]
+    })
   }
 
   private mapEntry(entry: Record<string, unknown>): RssVideoEntry {

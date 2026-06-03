@@ -90,6 +90,7 @@ model Video {
   @@index([createdAt])
   @@index([isHidden])
   @@index([watchedAt])
+  @@index([isHidden, isShort, isLive, publishedAt])
   @@map("videos")
 }
 

@@ -8,14 +8,20 @@ const SUPPORTED_LANGUAGES = ['fr', 'en'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 
 function getSavedLanguage(): SupportedLanguage {
-  const saved = localStorage.getItem(LANGUAGE_KEY)
-  return SUPPORTED_LANGUAGES.includes(saved as SupportedLanguage)
-    ? (saved as SupportedLanguage)
-    : 'fr'
+  try {
+    const saved = localStorage.getItem(LANGUAGE_KEY)
+    return SUPPORTED_LANGUAGES.includes(saved as SupportedLanguage)
+      ? (saved as SupportedLanguage)
+      : 'fr'
+  } catch {
+    return 'fr'
+  }
 }
 
 export function saveLanguage(lang: SupportedLanguage) {
-  localStorage.setItem(LANGUAGE_KEY, lang)
+  try {
+    localStorage.setItem(LANGUAGE_KEY, lang)
+  } catch {}
 }
 
 i18n.use(initReactI18next).init({

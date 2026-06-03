@@ -36,12 +36,16 @@ export class DataService {
           },
         },
       }),
-      this.prisma.video.findMany({ include: { markers: { orderBy: { position: 'asc' } } } }),
+      this.prisma.video.findMany({
+        include: {
+          channel: { select: { youtubeId: true } },
+          markers: { orderBy: { position: 'asc' } },
+        },
+      }),
       this.settingsService.findOne(),
     ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-    const channelYoutubeIdMap = new Map(channels.map((ch) => [ch.id, ch.youtubeId]))
 
     return {
       version: '1',
@@ -83,8 +87,7 @@ export class DataService {
       })),
       videos: videos.map((v) => ({
         youtubeId: v.youtubeId,
-        channelYoutubeId:
-          v.channelId !== null ? (channelYoutubeIdMap.get(v.channelId) ?? null) : null,
+        channelYoutubeId: v.channelYoutubeId ?? v.channel?.youtubeId ?? null,
         channelName: v.channelName,
         channelAvatarUrl: v.channelAvatarUrl,
         title: v.title,
@@ -262,9 +265,7 @@ export class DataService {
           }
           this.logger.log(`Imported global filters: ${dump.globalFilters.length}`)
 
-          const defaultPlaylistDumps = dump.playlists.filter(
-            (p) => !p.type || p.type === 'DEFAULT',
-          )
+          const defaultPlaylistDumps = dump.playlists.filter((p) => !p.type || p.type === 'DEFAULT')
           const createdDefaultPlaylists = new Map<string, number>()
           for (const [index, pl] of defaultPlaylistDumps.entries()) {
             setImportContext('playlist', { index, name: pl.name, slug: pl.slug, type: pl.type })
@@ -295,6 +296,7 @@ export class DataService {
               data: {
                 youtubeId: v.youtubeId,
                 channelId,
+                channelYoutubeId: v.channelYoutubeId,
                 channelName: v.channelName,
                 channelAvatarUrl: v.channelAvatarUrl,
                 title: v.title,

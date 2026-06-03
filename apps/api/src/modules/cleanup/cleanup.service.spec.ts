@@ -7,6 +7,7 @@ function createMockPrisma() {
       findUnique: vi.fn(),
     },
     video: {
+      findMany: vi.fn().mockResolvedValue([]),
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
     },
   }
@@ -119,20 +120,28 @@ describe('CleanupService', () => {
         autoDeleteEnabled: true,
         feedPeriodDays,
       })
+      prisma.video.findMany.mockResolvedValueOnce([{ id: 1 }, { id: 2 }, { id: 3 }])
+      prisma.video.findMany.mockResolvedValueOnce([])
       prisma.video.deleteMany.mockResolvedValue({ count: 3 })
 
       const before = new Date()
       await service.runCleanup()
       const after = new Date()
 
+      expect(prisma.video.findMany).toHaveBeenCalledTimes(2)
       expect(prisma.video.deleteMany).toHaveBeenCalledOnce()
-      const { where } = prisma.video.deleteMany.mock.calls[0][0]
+      const { where } = prisma.video.findMany.mock.calls[0][0]
 
       expect(where.isHidden).toBe(true)
       expect(where.watchedAt).toBeNull()
       expect(where.savedPosition).toBeNull()
       expect(where.playlistItems).toEqual({ none: {} })
       expect(where.markers).toEqual({ none: {} })
+      expect(prisma.video.findMany.mock.calls[0][0].select).toEqual({ id: true })
+      expect(prisma.video.findMany.mock.calls[0][0].take).toBe(500)
+      expect(prisma.video.deleteMany).toHaveBeenCalledWith({
+        where: expect.objectContaining({ id: { in: [1, 2, 3] } }),
+      })
 
       const cutoff: Date = where.publishedAt.lt
       const expectedMin = new Date(before)
