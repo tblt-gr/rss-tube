@@ -854,12 +854,12 @@ describe('ChannelsService', () => {
       })
       expect(prisma.videoProgress.upsert).toHaveBeenCalledWith({
         where: { userId_videoId: { userId: 1, videoId: 10 } },
-        create: { userId: 1, videoId: 10, position: 0, isHidden: false },
+        create: { userId: 1, videoId: 10, position: null, isHidden: false },
         update: { isHidden: false },
       })
       expect(prisma.videoProgress.upsert).toHaveBeenCalledWith({
         where: { userId_videoId: { userId: 1, videoId: 11 } },
-        create: { userId: 1, videoId: 11, position: 0, isHidden: false },
+        create: { userId: 1, videoId: 11, position: null, isHidden: false },
         update: { isHidden: false },
       })
       expect(prisma.video.deleteMany).not.toHaveBeenCalled()
@@ -891,12 +891,12 @@ describe('ChannelsService', () => {
       })
       expect(prisma.videoProgress.upsert).toHaveBeenCalledWith({
         where: { userId_videoId: { userId: 1, videoId: 11 } },
-        create: { userId: 1, videoId: 11, position: 0, isHidden: true },
+        create: { userId: 1, videoId: 11, position: null, isHidden: true },
         update: { isHidden: true },
       })
       expect(prisma.videoProgress.upsert).toHaveBeenCalledWith({
         where: { userId_videoId: { userId: 1, videoId: 12 } },
-        create: { userId: 1, videoId: 12, position: 0, isHidden: true },
+        create: { userId: 1, videoId: 12, position: null, isHidden: true },
         update: { isHidden: true },
       })
       expect(prisma.channel.delete).toHaveBeenCalledWith({ where: { id: 1 } })
@@ -921,6 +921,7 @@ describe('ChannelsService', () => {
           id: true,
           playlistItems: { select: { id: true }, take: 1 },
           markers: { select: { id: true }, take: 1 },
+          progress: { select: { id: true }, take: 1 },
         },
       })
       expect(prisma.video.deleteMany).toHaveBeenCalledWith({

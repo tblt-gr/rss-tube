@@ -293,18 +293,29 @@ export class ChannelsService {
         id: true,
         playlistItems: { select: { id: true }, take: 1 },
         markers: { select: { id: true }, take: 1 },
+        progress: { select: { id: true }, take: 1 },
       },
     })
 
     const keepIds = options.keepVideosInFeed
       ? videos.map((video) => video.id)
       : videos
-          .filter((video) => video.playlistItems.length > 0 || video.markers.length > 0)
+          .filter(
+            (video) =>
+              video.playlistItems.length > 0 ||
+              video.markers.length > 0 ||
+              (video.progress?.length ?? 0) > 0,
+          )
           .map((video) => video.id)
     const deleteIds = options.keepVideosInFeed
       ? []
       : videos
-          .filter((video) => video.playlistItems.length === 0 && video.markers.length === 0)
+          .filter(
+            (video) =>
+              video.playlistItems.length === 0 &&
+              video.markers.length === 0 &&
+              (video.progress?.length ?? 0) === 0,
+          )
           .map((video) => video.id)
 
     const operations = []
@@ -323,7 +334,7 @@ export class ChannelsService {
             create: {
               userId: DEFAULT_USER_ID,
               videoId,
-              position: 0,
+              position: null,
               isHidden: options.keepVideosInFeed ? false : true,
             },
             update: { isHidden: options.keepVideosInFeed ? false : true },

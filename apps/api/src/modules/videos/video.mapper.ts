@@ -4,7 +4,7 @@ import { DEFAULT_USER_ID } from '../../common/default-user.js'
 
 type VideoUserState = {
   userId: number
-  position: number
+  position: number | null
   isHidden: boolean
   watchedAt: Date | null
 }

@@ -172,7 +172,7 @@ model VideoProgress {
   id        Int       @id @default(autoincrement())
   userId    Int       @default(1) @map("user_id")
   videoId   Int       @map("video_id")
-  position  Int       @default(0)
+  position  Int?
   duration  Int?
   isHidden  Boolean   @default(false) @map("is_hidden")
   watchedAt DateTime? @map("watched_at")

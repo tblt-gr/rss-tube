@@ -721,7 +721,7 @@ export class PlaylistsService implements OnModuleInit {
       create: {
         userId: DEFAULT_USER_ID,
         videoId: video.id,
-        position: 0,
+        position: null,
         duration: video.duration,
         isHidden: true,
       },

@@ -84,7 +84,7 @@ export class VideosService {
         progress: [
           {
             userId: DEFAULT_USER_ID,
-            position: row.saved_position ?? 0,
+            position: row.saved_position,
             isHidden: row.is_hidden,
             watchedAt: row.watched_at,
           },
@@ -165,6 +165,7 @@ export class VideosService {
           SELECT count(*) AS count
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
+          LEFT JOIN video_progress vp ON vp.video_id = v.id AND vp.user_id = ${DEFAULT_USER_ID}
           ${where}
         `,
       ),
@@ -262,7 +263,7 @@ export class VideosService {
 
     const state = await this.prisma.videoProgress.upsert({
       where: { userId_videoId: { userId: DEFAULT_USER_ID, videoId: id } },
-      create: { userId: DEFAULT_USER_ID, videoId: id, position: 0, isHidden },
+      create: { userId: DEFAULT_USER_ID, videoId: id, position: null, isHidden },
       update: { isHidden },
     })
 

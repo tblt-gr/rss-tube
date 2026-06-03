@@ -17,6 +17,7 @@ ALTER TABLE "playlists" ADD COLUMN "user_id" INTEGER;
 ALTER TABLE "settings" ADD COLUMN "user_id" INTEGER;
 ALTER TABLE "video_progress" ADD COLUMN "user_id" INTEGER;
 ALTER TABLE "video_progress" ADD COLUMN "is_hidden" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "video_progress" ALTER COLUMN "position" DROP NOT NULL;
 
 UPDATE "categories" SET "user_id" = 1 WHERE "user_id" IS NULL;
 UPDATE "channels" SET "user_id" = 1 WHERE "user_id" IS NULL;
@@ -30,7 +31,7 @@ INSERT INTO "video_progress" ("user_id", "video_id", "position", "duration", "is
 SELECT
   1,
   "id",
-  COALESCE("saved_position", 0),
+  "saved_position",
   "duration",
   "is_hidden",
   "watched_at",
@@ -42,7 +43,7 @@ WHERE "saved_position" IS NOT NULL
   OR "is_hidden" = true
 ON CONFLICT ("video_id") DO UPDATE SET
   "user_id" = 1,
-  "position" = COALESCE("video_progress"."position", EXCLUDED."position"),
+  "position" = COALESCE(EXCLUDED."position", "video_progress"."position"),
   "duration" = COALESCE("video_progress"."duration", EXCLUDED."duration"),
   "is_hidden" = "video_progress"."is_hidden" OR EXCLUDED."is_hidden",
   "watched_at" = COALESCE("video_progress"."watched_at", EXCLUDED."watched_at"),

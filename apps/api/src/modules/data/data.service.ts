@@ -45,6 +45,14 @@ export class DataService {
         },
       }),
       this.prisma.video.findMany({
+        where: {
+          OR: [
+            { channel: { userId: DEFAULT_USER_ID } },
+            { playlistItems: { some: { playlist: { userId: DEFAULT_USER_ID } } } },
+            { markers: { some: { userId: DEFAULT_USER_ID } } },
+            { progress: { some: { userId: DEFAULT_USER_ID } } },
+          ],
+        },
         include: {
           channel: { select: { youtubeId: true } },
           markers: { where: { userId: DEFAULT_USER_ID }, orderBy: { position: 'asc' } },
@@ -328,29 +336,41 @@ export class DataService {
               v.channelYoutubeId !== null
                 ? (channelYoutubeIdToId.get(v.channelYoutubeId) ?? null)
                 : null
-            const created = await tx.video.create({
-              data: {
+            const videoData = {
+              channelId,
+              channelYoutubeId: v.channelYoutubeId,
+              channelName: v.channelName,
+              channelAvatarUrl: v.channelAvatarUrl,
+              title: v.title,
+              description: v.description,
+              publishedAt: new Date(v.publishedAt),
+              duration: v.duration,
+              viewCount: v.viewCount,
+              isShort: v.isShort,
+              isLive: v.isLive,
+            }
+            const created = await tx.video.upsert({
+              where: { youtubeId: v.youtubeId },
+              create: {
                 youtubeId: v.youtubeId,
-                channelId,
-                channelYoutubeId: v.channelYoutubeId,
-                channelName: v.channelName,
-                channelAvatarUrl: v.channelAvatarUrl,
-                title: v.title,
-                description: v.description,
-                publishedAt: new Date(v.publishedAt),
-                duration: v.duration,
-                viewCount: v.viewCount,
-                isShort: v.isShort,
-                isLive: v.isLive,
+                ...videoData,
               },
+              update: videoData,
             })
             youtubeIdToVideoId.set(v.youtubeId, created.id)
             if (v.isHidden || v.watchedAt || v.savedPosition !== null) {
-              await tx.videoProgress.create({
-                data: {
+              await tx.videoProgress.upsert({
+                where: { userId_videoId: { userId: DEFAULT_USER_ID, videoId: created.id } },
+                create: {
                   userId: DEFAULT_USER_ID,
                   videoId: created.id,
-                  position: v.savedPosition ?? 0,
+                  position: v.savedPosition,
+                  duration: v.duration,
+                  isHidden: v.isHidden,
+                  watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
+                },
+                update: {
+                  position: v.savedPosition,
                   duration: v.duration,
                   isHidden: v.isHidden,
                   watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,

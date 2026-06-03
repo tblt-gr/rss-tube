@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CleanupService } from './cleanup.service.js'
 
 function createMockPrisma() {
@@ -133,7 +133,8 @@ describe('CleanupService', () => {
       const { where } = prisma.video.findMany.mock.calls[0][0]
 
       expect(where.progress).toEqual({
-        some: { userId: 1, isHidden: true, watchedAt: null, position: 0 },
+        some: { userId: 1, isHidden: true, watchedAt: null, position: null },
+        none: { userId: { not: 1 } },
       })
       expect(where.playlistItems).toEqual({ none: {} })
       expect(where.markers).toEqual({ none: {} })

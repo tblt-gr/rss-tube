@@ -84,7 +84,7 @@ describe('VideosService', () => {
       expect(result.isHidden).toBe(true)
       expect(prisma.videoProgress.upsert).toHaveBeenCalledWith({
         where: { userId_videoId: { userId: 1, videoId: 1 } },
-        create: { userId: 1, videoId: 1, position: 0, isHidden: true },
+        create: { userId: 1, videoId: 1, position: null, isHidden: true },
         update: { isHidden: true },
       })
     })
@@ -323,7 +323,9 @@ describe('VideosService', () => {
 
     it('should preserve existing watchedAt on VideoProgress when already watched', async () => {
       const originalDate = new Date('2024-01-01')
-      prisma.video.findUnique.mockResolvedValue(makeVideo({ progress: [{ watchedAt: originalDate }] }))
+      prisma.video.findUnique.mockResolvedValue(
+        makeVideo({ progress: [{ watchedAt: originalDate }] }),
+      )
       prisma.videoProgress.upsert.mockResolvedValue({})
       prisma.video.update.mockResolvedValue({})
 
@@ -570,6 +572,16 @@ describe('VideosService', () => {
 
       const query = prisma.$queryRaw.mock.calls[0][0] as { strings: string[] }
       expect(query.strings.join('')).toContain('OR COALESCE(vp.is_hidden, false) = false')
+    })
+
+    it('should join user video progress in the search count query', async () => {
+      prisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: BigInt(0) }])
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      await service.findAll({ page: 1, limit: 30, q: 'test' })
+
+      const countQuery = prisma.$queryRaw.mock.calls[1][0] as { strings: string[] }
+      expect(countQuery.strings.join('')).toContain('LEFT JOIN video_progress vp')
     })
 
     it('should include muted channel videos in search when requested', async () => {
