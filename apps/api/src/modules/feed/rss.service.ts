@@ -98,19 +98,22 @@ export class RssService {
         this.logger.warn(`Skipping invalid RSS entry: ${result.error.message}`)
         return []
       }
-      return [this.mapEntry(entry)]
+      return [this.mapEntry(result.data, entry)]
     })
   }
 
-  private mapEntry(entry: Record<string, unknown>): RssVideoEntry {
-    const youtubeId = entry['yt:videoId'] as string
-    const title = entry['title'] as string
-    const published = entry['published'] as string
-    const authorObj = entry['author'] as Record<string, unknown> | undefined
+  private mapEntry(
+    validated: z.infer<typeof RssEntrySchema>,
+    raw: Record<string, unknown>,
+  ): RssVideoEntry {
+    const youtubeId = validated['yt:videoId']
+    const title = validated.title
+    const published = validated.published
+    const channelYoutubeId = validated['yt:channelId']
+    const authorObj = raw['author'] as Record<string, unknown> | undefined
     const authorName = (authorObj?.name as string) ?? ''
-    const channelYoutubeId = entry['yt:channelId'] as string
 
-    const mediaGroup = entry['media:group'] as Record<string, unknown> | undefined
+    const mediaGroup = raw['media:group'] as Record<string, unknown> | undefined
     const description = (mediaGroup?.['media:description'] as string) || null
     const thumbnailUrl = buildYoutubeThumbnailUrl(youtubeId)
 
@@ -120,7 +123,7 @@ export class RssService {
       | undefined
     const parsed = mediaStatistics ? parseInt(mediaStatistics['@_views'] as string, 10) : NaN
     const viewCount = Number.isNaN(parsed) || parsed < 0 ? null : parsed
-    const alternateHref = getAlternateHref(entry.link)
+    const alternateHref = getAlternateHref(raw.link)
     const isShort = isYoutubeShortUrl(alternateHref)
 
     return {
