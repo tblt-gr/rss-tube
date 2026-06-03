@@ -1,6 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { z } from 'zod'
 import type { Video } from '@shared/schemas/video.schema'
+
+const PersistedPlayerSchema = z
+  .object({
+    currentPosition: z.number().int().nonnegative().default(0),
+    queue: z.array(z.unknown()).default([]),
+  })
+  .passthrough()
 
 export type Corner = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left'
 
@@ -272,11 +280,14 @@ export const usePlayerStore = create<PlayerStore>()(
       name: 'player-store',
       version: 1,
       migrate: (state: unknown) => {
-        const s = state as Record<string, unknown>
-        if (typeof s.currentPosition === 'number' && Array.isArray(s.queue)) {
-          s.currentPosition = Math.max(0, Math.min(s.currentPosition, s.queue.length - 1))
-        }
-        return s
+        const parsed = PersistedPlayerSchema.safeParse(state)
+        if (!parsed.success) return state
+        const { currentPosition, queue } = parsed.data
+        parsed.data.currentPosition = Math.max(
+          0,
+          Math.min(currentPosition, Math.max(0, queue.length - 1)),
+        )
+        return parsed.data
       },
       partialize: (state) => {
         const safePosition = Math.max(
