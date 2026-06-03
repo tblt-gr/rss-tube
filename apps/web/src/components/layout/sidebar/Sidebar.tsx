@@ -131,6 +131,7 @@ export function Sidebar({
   const isHome = location.pathname === '/'
   const isSubscriptions = location.pathname === '/subscriptions'
   const isMarkers = location.pathname === '/markers'
+  const isHistory = location.pathname === '/history'
   const isPlaylists = location.pathname === '/playlists'
 
   return (
@@ -236,6 +237,17 @@ export function Sidebar({
       <div className={styles.separator} />
 
       <div className={styles.section}>
+        <button
+          type="button"
+          className={`${styles.listItem}${isHistory ? ` ${styles.listItemActive}` : ''}`}
+          onClick={() => navigateMiniPlayer('/history')}
+        >
+          <span className={styles.iconLeft}>
+            <Icon name="history" aria-hidden />
+          </span>
+          <span className={styles.itemName}>{t('sidebar.historyLink')}</span>
+        </button>
+
         <button
           type="button"
           className={`${styles.listItem}${isMarkers ? ` ${styles.listItemActive}` : ''}`}

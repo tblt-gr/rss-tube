@@ -84,13 +84,13 @@ model Video {
   markers               Marker[]
   progress              VideoProgress?
   thumbnailForPlaylists Playlist[]     @relation("PlaylistThumbnail")
+  watchSessions         WatchSession[]
 
   @@index([channelId])
   @@index([publishedAt])
   @@index([createdAt])
   @@index([isHidden])
   @@index([watchedAt])
-  @@index([isHidden, isShort, isLive, publishedAt])
   @@map("videos")
 }
 
@@ -150,7 +150,6 @@ model Settings {
   defaultPlaybackSpeed    Float   @default(1.0) @map("default_playback_speed")
   hideNoDescriptionGlobal Boolean @default(false) @map("hide_no_description_global")
   autoDeleteEnabled       Boolean @default(false) @map("auto_delete_enabled")
-  skipShortsOnImport      Boolean @default(true) @map("skip_shorts_on_import")
 
   @@map("settings")
 }
@@ -176,4 +175,26 @@ model GlobalFilter {
   updatedAt   DateTime    @updatedAt @map("updated_at")
 
   @@map("global_filters")
+}
+
+enum CompletionState {
+  IN_PROGRESS
+  COMPLETED
+  INTERRUPTED
+}
+
+model WatchSession {
+  id              Int             @id @default(autoincrement())
+  videoId         Int             @map("video_id")
+  startedAt       DateTime        @default(now()) @map("started_at")
+  endedAt         DateTime?       @map("ended_at")
+  lastHeartbeatAt DateTime?       @map("last_heartbeat_at")
+  watchedDuration Int             @default(0) @map("watched_duration")
+  maxPosition     Int             @default(0) @map("max_position")
+  completionState CompletionState @default(IN_PROGRESS) @map("completion_state")
+  video           Video           @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@index([videoId, startedAt])
+  @@index([startedAt])
+  @@map("watch_sessions")
 }

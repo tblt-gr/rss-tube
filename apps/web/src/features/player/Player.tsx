@@ -11,6 +11,7 @@ import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
 import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
 import { useDeleteMarker, useMarkers } from '@/api/markers'
+import { useCloseWatchSession, useHeartbeatSession, useOpenWatchSession } from '@/api/history'
 import { useToastStore } from '@/stores/toast-store'
 import { ApiError } from '@/lib/api'
 import { extractChapters } from '@/lib/description-parser'
@@ -101,6 +102,12 @@ export function Player() {
   const { data: settings } = useSettings()
 
   const restoredForVideoRef = useRef<number | null>(null)
+  const activeSessionIdRef = useRef<number | null>(null)
+  const watchedDurationRef = useRef<number>(0)
+
+  const { mutate: openWatchSession } = useOpenWatchSession()
+  const { mutate: heartbeatSession } = useHeartbeatSession()
+  const { mutate: closeWatchSession } = useCloseWatchSession()
 
   useEffect(() => {
     return () => {
@@ -114,6 +121,30 @@ export function Player() {
   useEffect(() => {
     restoredForVideoRef.current = null
   }, [currentVideo?.id])
+
+  useEffect(() => {
+    if (activeSessionIdRef.current !== null) {
+      const sessionId = activeSessionIdRef.current
+      const pos = usePlayerStore.getState().getCurrentTime()
+      closeWatchSession(
+        { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+        { onError: () => {} },
+      )
+      activeSessionIdRef.current = null
+    }
+    watchedDurationRef.current = 0
+    if (currentVideo != null) {
+      openWatchSession(
+        { videoId: currentVideo.id },
+        {
+          onSuccess: (data) => {
+            activeSessionIdRef.current = data.id
+          },
+          onError: () => {},
+        },
+      )
+    }
+  }, [currentVideo?.id, openWatchSession, closeWatchSession])
 
   const handleStateChange = useCallback(
     (state: number) => {
@@ -143,9 +174,18 @@ export function Player() {
         savePosition(Math.floor(pos))
         updateVideoPosition({ videoId: video.id, position: Math.floor(pos), duration })
       }
+      watchedDurationRef.current += 5
+      if (activeSessionIdRef.current !== null) {
+        const sessionId = activeSessionIdRef.current
+        const pos = usePlayerStore.getState().getCurrentTime()
+        heartbeatSession(
+          { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+          { onError: () => {} },
+        )
+      }
     }, 5000)
     return () => clearInterval(interval)
-  }, [isPlaying, currentVideo?.id, savePosition, updateVideoPosition])
+  }, [isPlaying, currentVideo?.id, savePosition, updateVideoPosition, heartbeatSession])
 
   const handlePlaybackEnd = useCallback(() => {
     const video = usePlayerStore.getState().currentVideo
@@ -171,10 +211,24 @@ export function Player() {
           hideFromFeedOnWatched: settings?.hideWatchedGlobal === true,
         })
       }
+
+      if (activeSessionIdRef.current !== null) {
+        const sessionId = activeSessionIdRef.current
+        closeWatchSession(
+          {
+            sessionId,
+            position,
+            watchedDuration: watchedDurationRef.current,
+            ...(duration != null ? { videoDuration: duration } : {}),
+          },
+          { onError: () => {} },
+        )
+        activeSessionIdRef.current = null
+      }
     }
 
     playNext()
-  }, [playNext, savePosition, settings?.hideWatchedGlobal, updateVideoPosition])
+  }, [playNext, savePosition, settings?.hideWatchedGlobal, updateVideoPosition, closeWatchSession])
 
   useEffect(() => {
     if (!currentVideo) {
@@ -215,13 +269,31 @@ export function Player() {
       setShowCloseConfirm(true)
       return
     }
+    if (activeSessionIdRef.current !== null) {
+      const sessionId = activeSessionIdRef.current
+      const pos = usePlayerStore.getState().getCurrentTime()
+      closeWatchSession(
+        { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+        { onError: () => {} },
+      )
+      activeSessionIdRef.current = null
+    }
     close()
-  }, [queue.length, close])
+  }, [queue.length, close, closeWatchSession])
 
   const handleConfirmClose = useCallback(() => {
     setShowCloseConfirm(false)
+    if (activeSessionIdRef.current !== null) {
+      const sessionId = activeSessionIdRef.current
+      const pos = usePlayerStore.getState().getCurrentTime()
+      closeWatchSession(
+        { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+        { onError: () => {} },
+      )
+      activeSessionIdRef.current = null
+    }
     close()
-  }, [close])
+  }, [close, closeWatchSession])
 
   const handleFullscreen = useCallback(
     () => setPlayerState(PLAYER_STATE.FULLSCREEN),

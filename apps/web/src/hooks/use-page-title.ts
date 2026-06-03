@@ -30,6 +30,7 @@ export function usePageTitle() {
     if (location.pathname === '/subscriptions') return t('pageTitle.feed')
     if (location.pathname.startsWith('/settings')) return t('pageTitle.settings')
     if (location.pathname === '/markers') return t('pageTitle.markers')
+    if (location.pathname === '/history') return t('pageTitle.history')
     return APP_TITLE
   }, [
     channelMatch,
