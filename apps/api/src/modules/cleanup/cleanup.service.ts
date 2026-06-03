@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import { PrismaService } from '../../database/prisma.service.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 import { FeedService } from '../feed/feed.service.js'
 
 const CLEANUP_INTERVAL_KEY = 'video-cleanup'
@@ -32,7 +33,7 @@ export class CleanupService implements OnModuleInit, OnModuleDestroy {
   }
 
   async runCleanup(): Promise<void> {
-    const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
+    const settings = await this.prisma.settings.findUnique({ where: { userId: DEFAULT_USER_ID } })
     if (!settings?.autoDeleteEnabled) return
     if (this.feedService.isRefreshInProgress()) {
       this.logger.warn('Skipping cleanup: RSS refresh in progress')
@@ -42,10 +43,15 @@ export class CleanupService implements OnModuleInit, OnModuleDestroy {
     cutoffDate.setDate(cutoffDate.getDate() - settings.feedPeriodDays)
 
     const where = {
-      isHidden: true,
-      watchedAt: null,
       publishedAt: { lt: cutoffDate },
-      savedPosition: null,
+      progress: {
+        some: {
+          userId: DEFAULT_USER_ID,
+          isHidden: true,
+          watchedAt: null,
+          position: 0,
+        },
+      },
       playlistItems: { none: {} },
       markers: { none: {} },
     }

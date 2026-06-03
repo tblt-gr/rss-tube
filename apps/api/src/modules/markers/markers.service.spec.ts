@@ -96,7 +96,7 @@ describe('MarkersService', () => {
 
       await service.findAllMarkersWithVideos({ page: 1, limit: 30, q: 'intro' })
 
-      const where = { note: { contains: 'intro', mode: 'insensitive' } }
+      const where = { userId: 1, note: { contains: 'intro', mode: 'insensitive' } }
       expect(prisma.marker.count).toHaveBeenCalledWith({ where })
       expect(prisma.marker.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }))
     })
@@ -116,7 +116,7 @@ describe('MarkersService', () => {
       expect(result[0].position).toBe(60)
       expect(result[0].createdAt).toBe('2024-01-01T00:00:00.000Z')
       expect(prisma.marker.findMany).toHaveBeenCalledWith({
-        where: { videoId: 1 },
+        where: { userId: 1, videoId: 1 },
         orderBy: { position: 'asc' },
       })
     })
@@ -138,7 +138,7 @@ describe('MarkersService', () => {
       expect(result.note).toBe('A note')
       expect(result.position).toBe(90)
       expect(prisma.marker.create).toHaveBeenCalledWith({
-        data: { videoId: 1, position: 90, note: 'A note' },
+        data: { userId: 1, videoId: 1, position: 90, note: 'A note' },
       })
     })
 
@@ -150,7 +150,7 @@ describe('MarkersService', () => {
 
       expect(result.note).toBeNull()
       expect(prisma.marker.create).toHaveBeenCalledWith({
-        data: { videoId: 1, position: 120, note: null },
+        data: { userId: 1, videoId: 1, position: 120, note: null },
       })
     })
 

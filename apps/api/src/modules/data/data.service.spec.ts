@@ -41,6 +41,10 @@ function createMockPrisma() {
       create: vi.fn(),
       deleteMany: vi.fn(),
     },
+    videoProgress: {
+      create: vi.fn(),
+      deleteMany: vi.fn(),
+    },
     marker: {
       create: vi.fn(),
       deleteMany: vi.fn(),
@@ -169,7 +173,9 @@ describe('DataService', () => {
 
       await service.resetAll()
 
-      expect(prisma.playlist.deleteMany).toHaveBeenCalledWith({ where: { type: 'DEFAULT' } })
+      expect(prisma.playlist.deleteMany).toHaveBeenCalledWith({
+        where: { userId: 1, type: 'DEFAULT' },
+      })
       expect(prisma.playlist.deleteMany).toHaveBeenCalledOnce()
       expect(prisma.playlistItem.deleteMany).toHaveBeenCalledWith({
         where: { playlistId: { in: [10] } },
@@ -530,7 +536,7 @@ describe('DataService', () => {
       await service.importAll(dump)
 
       expect(prisma.category.create).toHaveBeenCalledWith({
-        data: { name: 'Tech', position: 0, muted: false },
+        data: { userId: 1, name: 'Tech', position: 0, muted: false },
       })
       expect(prisma.channel.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ categoryId: 42, name: 'Channel A' }),
@@ -589,8 +595,8 @@ describe('DataService', () => {
       await service.importAll(dump)
 
       expect(prisma.settings.upsert).toHaveBeenCalledWith({
-        where: { id: 1 },
-        create: { id: 1, ...settings },
+        where: { userId: 1 },
+        create: { id: 1, userId: 1, ...settings },
         update: settings,
       })
     })
@@ -884,7 +890,7 @@ describe('DataService', () => {
       await service.importAll(dump)
 
       expect(prisma.marker.create).toHaveBeenCalledWith({
-        data: { videoId: 99, position: 42, note: 'my note' },
+        data: { userId: 1, videoId: 99, position: 42, note: 'my note' },
       })
     })
 

@@ -40,4 +40,23 @@ describe('videoToDto', () => {
 
     expect(dto.thumbnailUrl).toBe('https://i3.ytimg.com/vi/derived1234/mqdefault.jpg')
   })
+
+  it('maps default-user video state from progress records', () => {
+    const dto = videoToDto(
+      makeVideo({
+        progress: [
+          {
+            userId: 1,
+            position: 42,
+            isHidden: true,
+            watchedAt: new Date('2024-02-01T12:00:00Z'),
+          },
+        ],
+      } as never),
+    )
+
+    expect(dto.isHidden).toBe(true)
+    expect(dto.savedPosition).toBe(42)
+    expect(dto.watchedAt).toBe('2024-02-01T12:00:00.000Z')
+  })
 })

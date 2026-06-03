@@ -45,8 +45,13 @@ describe('SettingsService', () => {
       const result = await service.findOne()
 
       expect(prisma.settings.upsert).toHaveBeenCalledWith({
-        where: { id: 1 },
-        create: expect.objectContaining({ id: 1, refreshIntervalMinutes: 15, feedColumns: 4 }),
+        where: { userId: 1 },
+        create: expect.objectContaining({
+          id: 1,
+          userId: 1,
+          refreshIntervalMinutes: 15,
+          feedColumns: 4,
+        }),
         update: {},
       })
       expect(result).toEqual({

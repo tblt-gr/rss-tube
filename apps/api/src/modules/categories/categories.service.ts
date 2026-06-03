@@ -9,6 +9,7 @@ import type {
   UpdateCategoryDto,
 } from '@shared/schemas/category.schema'
 import { PrismaService } from '../../database/prisma.service.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 
 @Injectable()
 export class CategoriesService {
@@ -16,13 +17,20 @@ export class CategoriesService {
 
   async findAll(): Promise<Category[]> {
     const categories = await this.prisma.category.findMany({
+      where: { userId: DEFAULT_USER_ID },
       orderBy: { position: 'asc' },
       include: {
         _count: { select: { channels: true } },
         channels: {
           where: { muted: false },
           select: {
-            _count: { select: { videos: { where: { isHidden: false } } } },
+            _count: {
+              select: {
+                videos: {
+                  where: { progress: { none: { userId: DEFAULT_USER_ID, isHidden: true } } },
+                },
+              },
+            },
           },
         },
       },
@@ -33,10 +41,13 @@ export class CategoriesService {
   }
 
   async create(dto: CreateCategoryDto): Promise<Category> {
-    const agg = await this.prisma.category.aggregate({ _max: { position: true } })
+    const agg = await this.prisma.category.aggregate({
+      where: { userId: DEFAULT_USER_ID },
+      _max: { position: true },
+    })
     const nextPosition = (agg._max.position ?? -1) + 1
     const category = await this.prisma.category.create({
-      data: { name: dto.name, position: nextPosition },
+      data: { userId: DEFAULT_USER_ID, name: dto.name, position: nextPosition },
       include: { _count: { select: { channels: true } } },
     })
     return this.toDto(category)
@@ -66,7 +77,7 @@ export class CategoriesService {
         include: { _count: { select: { channels: true } } },
       }),
       this.prisma.channel.updateMany({
-        where: { categoryId: id },
+        where: { userId: DEFAULT_USER_ID, categoryId: id },
         data: { muted: dto.muted },
       }),
     ])
@@ -74,7 +85,10 @@ export class CategoriesService {
   }
 
   async reorder(dto: ReorderCategoriesDto): Promise<void> {
-    const existing = await this.prisma.category.findMany({ select: { id: true } })
+    const existing = await this.prisma.category.findMany({
+      where: { userId: DEFAULT_USER_ID },
+      select: { id: true },
+    })
     const existingIds = new Set(existing.map((c) => c.id))
     if (
       dto.orderedIds.length !== existingIds.size ||
@@ -93,18 +107,20 @@ export class CategoriesService {
     await this.findOneOrThrow(id)
     await this.prisma.$transaction([
       this.prisma.channel.updateMany({
-        where: { categoryId: id },
+        where: { userId: DEFAULT_USER_ID, categoryId: id },
         data: { categoryId: null },
       }),
       this.prisma.channel.updateMany({
-        where: { id: { in: dto.channelIds } },
+        where: { userId: DEFAULT_USER_ID, id: { in: dto.channelIds } },
         data: { categoryId: id },
       }),
     ])
   }
 
   private async findOneOrThrow(id: number) {
-    const category = await this.prisma.category.findUnique({ where: { id } })
+    const category = await this.prisma.category.findFirst({
+      where: { id, userId: DEFAULT_USER_ID },
+    })
     if (!category) {
       throw new NotFoundException({ code: ErrorCode.CATEGORY_NOT_FOUND })
     }

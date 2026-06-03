@@ -8,19 +8,24 @@ datasource db {
 
 model Category {
   id        Int       @id @default(autoincrement())
-  name      String    @unique @db.VarChar(100)
+  userId    Int       @default(1) @map("user_id")
+  name      String    @db.VarChar(100)
   position  Int       @default(0)
   muted     Boolean   @default(false)
   createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   channels  Channel[]
 
+  @@unique([userId, name])
+  @@index([userId])
   @@map("categories")
 }
 
 model Channel {
   id            Int             @id @default(autoincrement())
+  userId        Int             @default(1) @map("user_id")
   name          String          @db.VarChar(255)
-  youtubeId     String?         @unique @map("youtube_id") @db.VarChar(50)
+  youtubeId     String?         @map("youtube_id") @db.VarChar(50)
   avatarUrl     String?         @map("avatar_url") @db.VarChar(500)
   categoryId    Int?            @map("category_id")
   muted         Boolean         @default(false)
@@ -29,10 +34,13 @@ model Channel {
   lastFetchedAt DateTime?       @map("last_fetched_at")
   createdAt     DateTime        @default(now()) @map("created_at")
   updatedAt     DateTime        @updatedAt @map("updated_at")
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   category      Category?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   videos        Video[]
   filters       ChannelFilter[]
 
+  @@unique([userId, youtubeId])
+  @@index([userId])
   @@index([categoryId])
   @@map("channels")
 }
@@ -73,36 +81,34 @@ model Video {
   publishedAt           DateTime       @map("published_at")
   duration              Int?
   viewCount             Int?           @map("view_count")
-  isHidden              Boolean        @default(false) @map("is_hidden")
   isShort               Boolean        @default(false) @map("is_short")
   isLive                Boolean        @default(false) @map("is_live")
-  watchedAt             DateTime?      @map("watched_at")
-  savedPosition         Int?           @map("saved_position")
   createdAt             DateTime       @default(now()) @map("created_at")
   channel               Channel?       @relation(fields: [channelId], references: [id], onDelete: SetNull)
   playlistItems         PlaylistItem[]
   markers               Marker[]
-  progress              VideoProgress?
+  progress              VideoProgress[]
   thumbnailForPlaylists Playlist[]     @relation("PlaylistThumbnail")
 
   @@index([channelId])
   @@index([publishedAt])
   @@index([createdAt])
-  @@index([isHidden])
-  @@index([watchedAt])
-  @@index([isHidden, isShort, isLive, publishedAt])
+  @@index([isShort, isLive, publishedAt])
   @@map("videos")
 }
 
 model Marker {
   id        Int      @id @default(autoincrement())
+  userId    Int      @default(1) @map("user_id")
   videoId   Int      @map("video_id")
   position  Int
   note      String?  @db.VarChar(500)
   createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
 
-  @@index([videoId, position])
+  @@index([userId, videoId, position])
+  @@index([videoId])
   @@map("markers")
 }
 
@@ -114,15 +120,20 @@ enum PlaylistType {
 
 model Playlist {
   id               Int            @id @default(autoincrement())
-  name             String         @unique @db.VarChar(255)
-  slug             String         @unique @db.VarChar(255)
+  userId           Int            @default(1) @map("user_id")
+  name             String         @db.VarChar(255)
+  slug             String         @db.VarChar(255)
   type             PlaylistType   @default(DEFAULT)
   thumbnailVideoId Int?           @map("thumbnail_video_id")
   createdAt        DateTime       @default(now()) @map("created_at")
   updatedAt        DateTime       @updatedAt @map("updated_at")
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   items            PlaylistItem[]
   thumbnailVideo   Video?         @relation("PlaylistThumbnail", fields: [thumbnailVideoId], references: [id], onDelete: SetNull)
 
+  @@unique([userId, name])
+  @@unique([userId, slug])
+  @@index([userId])
   @@index([thumbnailVideoId])
   @@map("playlists")
 }
@@ -142,7 +153,8 @@ model PlaylistItem {
 }
 
 model Settings {
-  id                      Int     @id @default(1)
+  id                      Int     @id @default(autoincrement())
+  userId                  Int     @unique @default(1) @map("user_id")
   refreshIntervalMinutes  Int     @default(15) @map("refresh_interval_minutes")
   feedPeriodDays          Int     @default(30) @map("feed_period_days")
   hideWatchedGlobal       Boolean @default(false) @map("hide_watched_global")
@@ -151,29 +163,53 @@ model Settings {
   hideNoDescriptionGlobal Boolean @default(false) @map("hide_no_description_global")
   autoDeleteEnabled       Boolean @default(false) @map("auto_delete_enabled")
   skipShortsOnImport      Boolean @default(true) @map("skip_shorts_on_import")
+  user                    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("settings")
 }
 
 model VideoProgress {
   id        Int       @id @default(autoincrement())
-  videoId   Int       @unique @map("video_id")
+  userId    Int       @default(1) @map("user_id")
+  videoId   Int       @map("video_id")
   position  Int       @default(0)
   duration  Int?
+  isHidden  Boolean   @default(false) @map("is_hidden")
   watchedAt DateTime? @map("watched_at")
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   video     Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, videoId])
+  @@index([userId])
+  @@index([videoId])
   @@map("video_progress")
 }
 
 model GlobalFilter {
   id          Int         @id @default(autoincrement())
+  userId      Int         @default(1) @map("user_id")
   field       FilterField
   expressions String[]
   createdAt   DateTime    @default(now()) @map("created_at")
   updatedAt   DateTime    @updatedAt @map("updated_at")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("global_filters")
+}
+
+model User {
+  id            Int             @id @default(autoincrement())
+  createdAt     DateTime        @default(now()) @map("created_at")
+  settings      Settings?
+  categories    Category[]
+  channels      Channel[]
+  playlists     Playlist[]
+  markers       Marker[]
+  videoProgress VideoProgress[]
+  globalFilters GlobalFilter[]
+
+  @@map("users")
 }

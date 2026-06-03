@@ -6,14 +6,15 @@ import type {
   UpdateChannelFilterDto,
 } from '@shared/schemas/channel-filter.schema'
 import { PrismaService } from '../../database/prisma.service.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 
 @Injectable()
 export class ChannelFiltersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(channelId: number): Promise<ChannelFilter[]> {
-    const channel = await this.prisma.channel.findUnique({
-      where: { id: channelId },
+    const channel = await this.prisma.channel.findFirst({
+      where: { id: channelId, userId: DEFAULT_USER_ID },
       select: { id: true },
     })
     if (!channel) {
@@ -27,8 +28,8 @@ export class ChannelFiltersService {
   }
 
   async create(channelId: number, dto: CreateChannelFilterDto): Promise<ChannelFilter> {
-    const channel = await this.prisma.channel.findUnique({
-      where: { id: channelId },
+    const channel = await this.prisma.channel.findFirst({
+      where: { id: channelId, userId: DEFAULT_USER_ID },
       select: { id: true },
     })
     if (!channel) {
@@ -46,7 +47,7 @@ export class ChannelFiltersService {
     dto: UpdateChannelFilterDto,
   ): Promise<ChannelFilter> {
     const filter = await this.prisma.channelFilter.findFirst({
-      where: { id: filterId, channelId },
+      where: { id: filterId, channelId, channel: { userId: DEFAULT_USER_ID } },
     })
     if (!filter) {
       throw new NotFoundException({ code: ErrorCode.FILTER_NOT_FOUND })
@@ -60,7 +61,7 @@ export class ChannelFiltersService {
 
   async remove(channelId: number, filterId: number): Promise<void> {
     const filter = await this.prisma.channelFilter.findFirst({
-      where: { id: filterId, channelId },
+      where: { id: filterId, channelId, channel: { userId: DEFAULT_USER_ID } },
     })
     if (!filter) {
       throw new NotFoundException({ code: ErrorCode.FILTER_NOT_FOUND })

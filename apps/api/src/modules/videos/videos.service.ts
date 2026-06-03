@@ -10,6 +10,7 @@ import type {
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 import { videoToDto } from './video.mapper.js'
 
 type RawVideoRow = {
@@ -41,7 +42,9 @@ export class VideosService {
 
   private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
     if (videoIds.length === 0) return new Set()
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
+    const likesPlaylist = await this.prisma.playlist.findUnique({
+      where: { userId_slug: { userId: DEFAULT_USER_ID, slug: LIKES_SLUG } },
+    })
     if (!likesPlaylist) return new Set()
     const items = await this.prisma.playlistItem.findMany({
       where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
@@ -78,6 +81,14 @@ export class VideosService {
                 avatarUrl: row.channel_avatar_url,
               }
             : null,
+        progress: [
+          {
+            userId: DEFAULT_USER_ID,
+            position: row.saved_position ?? 0,
+            isHidden: row.is_hidden,
+            watchedAt: row.watched_at,
+          },
+        ],
       },
       likedVideoIds.has(row.id),
     )
@@ -122,11 +133,11 @@ export class VideosService {
           : Prisma.sql`rank DESC`
 
     const where = Prisma.sql`
-      WHERE (${includeHidden}::boolean IS TRUE OR v.is_hidden = false)
+      WHERE (${includeHidden}::boolean IS TRUE OR COALESCE(vp.is_hidden, false) = false)
         AND (${includeMuted}::boolean IS TRUE OR c.id IS NULL OR c.muted = false)
         AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
         AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
-        AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
+        AND (${hideWatched}::boolean IS FALSE OR vp.watched_at IS NULL)
         AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
         AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
         AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
@@ -137,12 +148,13 @@ export class VideosService {
         Prisma.sql`
           SELECT v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
                  COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-                 v.title, v.description,
-                 v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
-                 v.is_live, v.watched_at, v.saved_position, v.created_at,
+                 v.title, v.description, v.published_at, v.duration, v.view_count,
+                 COALESCE(vp.is_hidden, false) AS is_hidden, v.is_short,
+                 v.is_live, vp.watched_at, vp.position AS saved_position, v.created_at,
                  ts_rank(v.search_vector, to_tsquery('simple', ${tsQuery})) AS rank
           FROM videos v
-          LEFT JOIN channels c ON c.id = v.channel_id
+          LEFT JOIN channels c ON c.id = v.channel_id AND c.user_id = ${DEFAULT_USER_ID}
+          LEFT JOIN video_progress vp ON vp.video_id = v.id AND vp.user_id = ${DEFAULT_USER_ID}
           ${where}
           ORDER BY ${orderBy}
           LIMIT ${limit} OFFSET ${offset}
@@ -174,14 +186,15 @@ export class VideosService {
 
   async findAll(query: VideoListQuery): Promise<VideoListResponse> {
     if (query.q) return this.searchVideos(query)
-    const where: Prisma.VideoWhereInput = {}
+    const where: Prisma.VideoWhereInput = { AND: [] }
+    const andClauses = where.AND as Prisma.VideoWhereInput[]
 
     if (!query.includeMuted) {
       where.OR = [{ channelId: null }, { channel: { muted: false } }]
     }
 
     if (!query.includeHidden) {
-      where.isHidden = false
+      andClauses.push({ progress: { none: { userId: DEFAULT_USER_ID, isHidden: true } } })
     }
 
     if (query.categoryId) {
@@ -195,7 +208,9 @@ export class VideosService {
     }
 
     if (query.hideWatched) {
-      where.watchedAt = null
+      andClauses.push({
+        progress: { none: { userId: DEFAULT_USER_ID, watchedAt: { not: null } } },
+      })
     }
 
     if (query.hideShorts) {
@@ -214,6 +229,10 @@ export class VideosService {
         take: query.limit,
         include: {
           channel: { select: { name: true, youtubeId: true, avatarUrl: true } },
+          progress: {
+            where: { userId: DEFAULT_USER_ID },
+            select: { userId: true, position: true, isHidden: true, watchedAt: true },
+          },
           playlistItems: false,
         },
       }),
@@ -231,18 +250,23 @@ export class VideosService {
   }
 
   async hide(id: number, isHidden: boolean): Promise<Video> {
-    const video = await this.prisma.video.findUnique({ where: { id } })
+    const video = await this.prisma.video.findUnique({
+      where: { id },
+      include: {
+        channel: { select: { name: true, youtubeId: true, avatarUrl: true } },
+      },
+    })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
 
-    const updated = await this.prisma.video.update({
-      where: { id },
-      data: { isHidden },
-      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+    const state = await this.prisma.videoProgress.upsert({
+      where: { userId_videoId: { userId: DEFAULT_USER_ID, videoId: id } },
+      create: { userId: DEFAULT_USER_ID, videoId: id, position: 0, isHidden },
+      update: { isHidden },
     })
 
-    return videoToDto(updated, false)
+    return videoToDto({ ...video, progress: [state] }, false)
   }
 
   async updatePosition(id: number, dto: SavePositionDto): Promise<void> {
@@ -250,17 +274,26 @@ export class VideosService {
 
     const existing = await this.prisma.video.findUnique({
       where: { id },
-      select: { watchedAt: true },
+      select: {
+        duration: true,
+        progress: {
+          where: { userId: DEFAULT_USER_ID },
+          select: { watchedAt: true },
+          take: 1,
+        },
+      },
     })
     if (!existing) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
 
-    const watchedAt = isWatched ? (existing.watchedAt ?? new Date()) : undefined
+    const existingWatchedAt = existing.progress?.[0]?.watchedAt ?? null
+    const watchedAt = isWatched ? (existingWatchedAt ?? new Date()) : undefined
 
     try {
       await this.prisma.$transaction([
         this.prisma.videoProgress.upsert({
-          where: { videoId: id },
+          where: { userId_videoId: { userId: DEFAULT_USER_ID, videoId: id } },
           create: {
+            userId: DEFAULT_USER_ID,
             videoId: id,
             position: dto.position,
             duration: dto.duration,
@@ -275,9 +308,7 @@ export class VideosService {
         this.prisma.video.update({
           where: { id },
           data: {
-            savedPosition: dto.position,
             ...(dto.duration != null ? { duration: dto.duration } : {}),
-            ...(watchedAt != null ? { watchedAt } : {}),
           },
         }),
       ])
@@ -298,7 +329,9 @@ export class VideosService {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
 
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
+    const likesPlaylist = await this.prisma.playlist.findUnique({
+      where: { userId_slug: { userId: DEFAULT_USER_ID, slug: LIKES_SLUG } },
+    })
     if (!likesPlaylist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
@@ -327,7 +360,9 @@ export class VideosService {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
 
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
+    const likesPlaylist = await this.prisma.playlist.findUnique({
+      where: { userId_slug: { userId: DEFAULT_USER_ID, slug: LIKES_SLUG } },
+    })
     if (!likesPlaylist) {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
@@ -358,18 +393,20 @@ export class VideosService {
           v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
           COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
           v.title, v.description,
-          v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
-          v.is_live, v.watched_at, v.saved_position, v.created_at,
+                 v.published_at, v.duration, v.view_count,
+                 COALESCE(vp.is_hidden, false) AS is_hidden, v.is_short,
+                 v.is_live, vp.watched_at, vp.position AS saved_position, v.created_at,
           CASE
             WHEN ${sourceChannelId}::int IS NOT NULL AND v.channel_id = ${sourceChannelId}::int THEN 3
             WHEN ${sourceCategoryId}::int IS NOT NULL AND c.category_id = ${sourceCategoryId}::int THEN 2
             ELSE 1
           END AS weight
         FROM videos v
-        LEFT JOIN channels c ON c.id = v.channel_id
+          LEFT JOIN channels c ON c.id = v.channel_id AND c.user_id = ${DEFAULT_USER_ID}
+          LEFT JOIN video_progress vp ON vp.video_id = v.id AND vp.user_id = ${DEFAULT_USER_ID}
         WHERE
           v.id != ${videoId}
-          AND v.is_hidden = false
+          AND COALESCE(vp.is_hidden, false) = false
           AND (c.id IS NULL OR c.muted = false)
         ORDER BY weight DESC, v.published_at DESC
         LIMIT 20

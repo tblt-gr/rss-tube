@@ -71,21 +71,33 @@ describe('VideosService', () => {
 
     it('should update and return the video', async () => {
       prisma.video.findUnique.mockResolvedValue(makeVideo())
-      prisma.video.update.mockResolvedValue(makeVideo({ isHidden: true }))
+      prisma.videoProgress.upsert.mockResolvedValue({
+        userId: 1,
+        videoId: 1,
+        position: 0,
+        isHidden: true,
+        watchedAt: null,
+      })
 
       const result = await service.hide(1, true)
 
       expect(result.isHidden).toBe(true)
-      expect(prisma.video.update).toHaveBeenCalledWith({
-        where: { id: 1 },
-        data: { isHidden: true },
-        include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+      expect(prisma.videoProgress.upsert).toHaveBeenCalledWith({
+        where: { userId_videoId: { userId: 1, videoId: 1 } },
+        create: { userId: 1, videoId: 1, position: 0, isHidden: true },
+        update: { isHidden: true },
       })
     })
 
     it('should return isLiked: false for hidden video update', async () => {
       prisma.video.findUnique.mockResolvedValue(makeVideo())
-      prisma.video.update.mockResolvedValue(makeVideo({ isHidden: true }))
+      prisma.videoProgress.upsert.mockResolvedValue({
+        userId: 1,
+        videoId: 1,
+        position: 0,
+        isHidden: true,
+        watchedAt: null,
+      })
 
       const result = await service.hide(1, true)
 
@@ -242,23 +254,23 @@ describe('VideosService', () => {
 
       expect(prisma.videoProgress.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { videoId: 1 },
-          create: expect.objectContaining({ videoId: 1, position: 100 }),
+          where: { userId_videoId: { userId: 1, videoId: 1 } },
+          create: expect.objectContaining({ userId: 1, videoId: 1, position: 100 }),
         }),
       )
     })
 
-    it('should update Video.savedPosition', async () => {
+    it('should store saved position in VideoProgress', async () => {
       prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: null }))
       prisma.videoProgress.upsert.mockResolvedValue({})
       prisma.video.update.mockResolvedValue({})
 
       await service.updatePosition(1, { position: 200, duration: 600 })
 
-      expect(prisma.video.update).toHaveBeenCalledWith(
+      expect(prisma.videoProgress.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { id: 1 },
-          data: expect.objectContaining({ savedPosition: 200 }),
+          create: expect.objectContaining({ position: 200 }),
+          update: expect.objectContaining({ position: 200 }),
         }),
       )
     })
@@ -289,11 +301,8 @@ describe('VideosService', () => {
           create: expect.objectContaining({ watchedAt: expect.any(Date) }),
         }),
       )
-      expect(prisma.video.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({ watchedAt: expect.any(Date) }),
-        }),
-      )
+      const videoUpdateCall = prisma.video.update.mock.calls[0][0]
+      expect(videoUpdateCall.data.watchedAt).toBeUndefined()
     })
 
     it('should not set watchedAt when position < duration - 10', async () => {
@@ -312,17 +321,17 @@ describe('VideosService', () => {
       expect(videoUpdateCall.data.watchedAt).toBeUndefined()
     })
 
-    it('should preserve existing watchedAt on Video when already watched', async () => {
+    it('should preserve existing watchedAt on VideoProgress when already watched', async () => {
       const originalDate = new Date('2024-01-01')
-      prisma.video.findUnique.mockResolvedValue(makeVideo({ watchedAt: originalDate }))
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ progress: [{ watchedAt: originalDate }] }))
       prisma.videoProgress.upsert.mockResolvedValue({})
       prisma.video.update.mockResolvedValue({})
 
       await service.updatePosition(1, { position: 595, duration: 600 })
 
-      expect(prisma.video.update).toHaveBeenCalledWith(
+      expect(prisma.videoProgress.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ watchedAt: originalDate }),
+          update: expect.objectContaining({ watchedAt: originalDate }),
         }),
       )
     })
@@ -560,7 +569,7 @@ describe('VideosService', () => {
       await service.findAll({ page: 1, limit: 30, q: 'test', includeHidden: true })
 
       const query = prisma.$queryRaw.mock.calls[0][0] as { strings: string[] }
-      expect(query.strings.join('')).toContain('OR v.is_hidden = false')
+      expect(query.strings.join('')).toContain('OR COALESCE(vp.is_hidden, false) = false')
     })
 
     it('should include muted channel videos in search when requested', async () => {

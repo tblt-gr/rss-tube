@@ -35,6 +35,9 @@ function createMockPrisma() {
       create: vi.fn(),
       update: vi.fn(),
     },
+    videoProgress: {
+      upsert: vi.fn(),
+    },
     channel: {
       findFirst: vi.fn(),
       findUnique: vi.fn(),
@@ -101,21 +104,29 @@ describe('PlaylistsService', () => {
   })
 
   describe('onModuleInit', () => {
-    it('should upsert Watch Later and Likes playlists', async () => {
+    it('should upsert Watch Later and Likes playlists for the default user', async () => {
       prisma.playlist.upsert.mockResolvedValue(makePlaylist())
 
       await service.onModuleInit()
 
       expect(prisma.playlist.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { slug: 'wl' },
-          create: expect.objectContaining({ type: PlaylistType.WATCH_LATER, slug: 'wl' }),
+          where: { userId_slug: { userId: 1, slug: 'wl' } },
+          create: expect.objectContaining({
+            userId: 1,
+            type: PlaylistType.WATCH_LATER,
+            slug: 'wl',
+          }),
         }),
       )
       expect(prisma.playlist.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: { slug: 'like' },
-          create: expect.objectContaining({ type: PlaylistType.LIKES, slug: 'like' }),
+          where: { userId_slug: { userId: 1, slug: 'like' } },
+          create: expect.objectContaining({
+            userId: 1,
+            type: PlaylistType.LIKES,
+            slug: 'like',
+          }),
         }),
       )
     })
@@ -269,7 +280,7 @@ describe('PlaylistsService', () => {
 
       await service.findAll({ page: 1, limit: 30, q: 'match', sort: 'az' })
 
-      const where = { name: { contains: 'match', mode: 'insensitive' } }
+      const where = { userId: 1, AND: [{ name: { contains: 'match', mode: 'insensitive' } }] }
       expect(prisma.playlist.count).toHaveBeenCalledWith({ where })
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -396,7 +407,15 @@ describe('PlaylistsService', () => {
       })
 
       const where = {
-        OR: [{ name: { contains: 'j’aime', mode: 'insensitive' } }, { type: { in: ['LIKES'] } }],
+        userId: 1,
+        AND: [
+          {
+            OR: [
+              { name: { contains: 'j’aime', mode: 'insensitive' } },
+              { type: { in: ['LIKES'] } },
+            ],
+          },
+        ],
       }
       expect(prisma.playlist.count).toHaveBeenCalledWith({ where })
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(expect.objectContaining({ where }))
@@ -1054,7 +1073,7 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findFirst.mockResolvedValue(null)
       prisma.video.create.mockResolvedValue(
         makeVideo({
           youtubeId,
@@ -1076,7 +1095,9 @@ describe('PlaylistsService', () => {
 
       const result = await service.addExternalVideo('my-playlist', youtubeUrl)
 
-      expect(prisma.channel.findUnique).toHaveBeenCalledWith({ where: { youtubeId: 'UCtest123' } })
+      expect(prisma.channel.findFirst).toHaveBeenCalledWith({
+        where: { userId: 1, youtubeId: 'UCtest123' },
+      })
       expect(prisma.channel.create).not.toHaveBeenCalled()
       expect(prisma.video.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1084,7 +1105,6 @@ describe('PlaylistsService', () => {
             youtubeId,
             channelId: null,
             channelName: 'Test Author',
-            isHidden: true,
           }),
         }),
       )
@@ -1095,7 +1115,7 @@ describe('PlaylistsService', () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylist())
       prisma.video.findUnique.mockResolvedValue(null)
       youtubeMetadata.fetchVideoMetadata.mockResolvedValue(mockMetadata)
-      prisma.channel.findUnique.mockResolvedValue({
+      prisma.channel.findFirst.mockResolvedValue({
         id: 5,
         name: 'Existing Author',
         youtubeId: 'UCtest123',
@@ -1216,7 +1236,7 @@ describe('PlaylistsService', () => {
 
       expect(result).toEqual(['my-playlist', 'another-playlist'])
       expect(prisma.playlistItem.findMany).toHaveBeenCalledWith({
-        where: { videoId: 10 },
+        where: { videoId: 10, playlist: { userId: 1 } },
         select: { playlist: { select: { slug: true } } },
       })
     })
@@ -1228,7 +1248,7 @@ describe('PlaylistsService', () => {
 
       expect(result).toEqual([])
       expect(prisma.playlistItem.findMany).toHaveBeenCalledWith({
-        where: { videoId: 999 },
+        where: { videoId: 999, playlist: { userId: 1 } },
         select: { playlist: { select: { slug: true } } },
       })
     })

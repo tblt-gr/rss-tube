@@ -132,9 +132,9 @@ describe('CleanupService', () => {
       expect(prisma.video.deleteMany).toHaveBeenCalledOnce()
       const { where } = prisma.video.findMany.mock.calls[0][0]
 
-      expect(where.isHidden).toBe(true)
-      expect(where.watchedAt).toBeNull()
-      expect(where.savedPosition).toBeNull()
+      expect(where.progress).toEqual({
+        some: { userId: 1, isHidden: true, watchedAt: null, position: 0 },
+      })
       expect(where.playlistItems).toEqual({ none: {} })
       expect(where.markers).toEqual({ none: {} })
       expect(prisma.video.findMany.mock.calls[0][0].select).toEqual({ id: true })

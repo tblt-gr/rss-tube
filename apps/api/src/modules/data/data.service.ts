@@ -3,6 +3,7 @@ import type { AppDump } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '../../database/prisma.service.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 import { SettingsService } from '../settings/settings.service.js'
 
 @Injectable()
@@ -24,10 +25,17 @@ export class DataService {
 
   async exportAll(): Promise<AppDump> {
     const [categories, channels, globalFilters, playlists, videos, settings] = await Promise.all([
-      this.prisma.category.findMany({ orderBy: { position: 'asc' } }),
-      this.prisma.channel.findMany({ include: { filters: true } }),
-      this.prisma.globalFilter.findMany(),
+      this.prisma.category.findMany({
+        where: { userId: DEFAULT_USER_ID },
+        orderBy: { position: 'asc' },
+      }),
+      this.prisma.channel.findMany({
+        where: { userId: DEFAULT_USER_ID },
+        include: { filters: true },
+      }),
+      this.prisma.globalFilter.findMany({ where: { userId: DEFAULT_USER_ID } }),
       this.prisma.playlist.findMany({
+        where: { userId: DEFAULT_USER_ID },
         include: {
           thumbnailVideo: { select: { youtubeId: true } },
           items: {
@@ -39,7 +47,11 @@ export class DataService {
       this.prisma.video.findMany({
         include: {
           channel: { select: { youtubeId: true } },
-          markers: { orderBy: { position: 'asc' } },
+          markers: { where: { userId: DEFAULT_USER_ID }, orderBy: { position: 'asc' } },
+          progress: {
+            where: { userId: DEFAULT_USER_ID },
+            select: { position: true, isHidden: true, watchedAt: true },
+          },
         },
       }),
       this.settingsService.findOne(),
@@ -85,22 +97,25 @@ export class DataService {
           position: item.position,
         })),
       })),
-      videos: videos.map((v) => ({
-        youtubeId: v.youtubeId,
-        channelYoutubeId: v.channelYoutubeId ?? v.channel?.youtubeId ?? null,
-        channelName: v.channelName,
-        channelAvatarUrl: v.channelAvatarUrl,
-        title: v.title,
-        description: v.description ?? null,
-        publishedAt: v.publishedAt.toISOString(),
-        duration: v.duration ?? null,
-        viewCount: v.viewCount ?? null,
-        isHidden: v.isHidden,
-        isShort: v.isShort,
-        isLive: v.isLive,
-        watchedAt: v.watchedAt ? v.watchedAt.toISOString() : null,
-        savedPosition: v.savedPosition ?? null,
-      })),
+      videos: videos.map((v) => {
+        const state = v.progress?.[0]
+        return {
+          youtubeId: v.youtubeId,
+          channelYoutubeId: v.channelYoutubeId ?? v.channel?.youtubeId ?? null,
+          channelName: v.channelName,
+          channelAvatarUrl: v.channelAvatarUrl,
+          title: v.title,
+          description: v.description ?? null,
+          publishedAt: v.publishedAt.toISOString(),
+          duration: v.duration ?? null,
+          viewCount: v.viewCount ?? null,
+          isHidden: state?.isHidden ?? false,
+          isShort: v.isShort,
+          isLive: v.isLive,
+          watchedAt: state?.watchedAt ? state.watchedAt.toISOString() : null,
+          savedPosition: state?.position ?? null,
+        }
+      }),
       markers: videos.flatMap((v) =>
         v.markers.map((m) => ({
           videoYoutubeId: v.youtubeId,
@@ -114,7 +129,7 @@ export class DataService {
   async resetAll(): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       const defaultPlaylists = await tx.playlist.findMany({
-        where: { type: 'DEFAULT' },
+        where: { userId: DEFAULT_USER_ID, type: 'DEFAULT' },
         select: { id: true },
       })
       const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
@@ -122,10 +137,10 @@ export class DataService {
       if (defaultPlaylistIds.length > 0) {
         await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
       }
-      await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
+      await tx.playlist.deleteMany({ where: { userId: DEFAULT_USER_ID, type: 'DEFAULT' } })
 
       const systemPlaylists = await tx.playlist.findMany({
-        where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
+        where: { userId: DEFAULT_USER_ID, type: { in: ['WATCH_LATER', 'LIKES'] } },
         select: { id: true },
       })
       const systemPlaylistIds = systemPlaylists.map((p) => p.id)
@@ -134,12 +149,19 @@ export class DataService {
         await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
       }
 
-      await tx.marker.deleteMany()
-      await tx.video.deleteMany()
-      await tx.channelFilter.deleteMany()
-      await tx.channel.deleteMany()
-      await tx.category.deleteMany()
-      await tx.globalFilter.deleteMany()
+      await tx.marker.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+      await tx.videoProgress.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+      await tx.channelFilter.deleteMany({ where: { channel: { userId: DEFAULT_USER_ID } } })
+      await tx.channel.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+      await tx.category.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+      await tx.globalFilter.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+      await tx.video.deleteMany({
+        where: {
+          playlistItems: { none: {} },
+          markers: { none: {} },
+          progress: { none: {} },
+        },
+      })
     })
   }
 
@@ -160,7 +182,7 @@ export class DataService {
         async (tx) => {
           setImportContext('cleanup')
           const defaultPlaylists = await tx.playlist.findMany({
-            where: { type: 'DEFAULT' },
+            where: { userId: DEFAULT_USER_ID, type: 'DEFAULT' },
             select: { id: true },
           })
           const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
@@ -168,10 +190,10 @@ export class DataService {
           if (defaultPlaylistIds.length > 0) {
             await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
           }
-          await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
+          await tx.playlist.deleteMany({ where: { userId: DEFAULT_USER_ID, type: 'DEFAULT' } })
 
           const systemPlaylists = await tx.playlist.findMany({
-            where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
+            where: { userId: DEFAULT_USER_ID, type: { in: ['WATCH_LATER', 'LIKES'] } },
             select: { id: true },
           })
           const systemPlaylistIds = systemPlaylists.map((p) => p.id)
@@ -180,19 +202,31 @@ export class DataService {
             await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
           }
 
-          await tx.channelFilter.deleteMany()
-          await tx.channel.deleteMany()
-          await tx.category.deleteMany()
-          await tx.globalFilter.deleteMany()
-          await tx.marker.deleteMany()
-          await tx.video.deleteMany()
+          await tx.channelFilter.deleteMany({ where: { channel: { userId: DEFAULT_USER_ID } } })
+          await tx.channel.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+          await tx.category.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+          await tx.globalFilter.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+          await tx.marker.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+          await tx.videoProgress.deleteMany({ where: { userId: DEFAULT_USER_ID } })
+          await tx.video.deleteMany({
+            where: {
+              playlistItems: { none: {} },
+              markers: { none: {} },
+              progress: { none: {} },
+            },
+          })
           this.logger.log('Import cleanup completed')
 
           const categoryNameToId = new Map<string, number>()
           for (const [index, cat] of dump.categories.entries()) {
             setImportContext('category', { index, name: cat.name })
             const created = await tx.category.create({
-              data: { name: cat.name, position: cat.position, muted: cat.muted },
+              data: {
+                userId: DEFAULT_USER_ID,
+                name: cat.name,
+                position: cat.position,
+                muted: cat.muted,
+              },
             })
             categoryNameToId.set(cat.name, created.id)
           }
@@ -220,6 +254,7 @@ export class DataService {
             }
             const created = await tx.channel.create({
               data: {
+                userId: DEFAULT_USER_ID,
                 name: ch.name,
                 youtubeId,
                 avatarUrl: ch.avatarUrl,
@@ -260,7 +295,7 @@ export class DataService {
               expressionCount: gf.expressions.length,
             })
             await tx.globalFilter.create({
-              data: { field: gf.field, expressions: gf.expressions },
+              data: { userId: DEFAULT_USER_ID, field: gf.field, expressions: gf.expressions },
             })
           }
           this.logger.log(`Imported global filters: ${dump.globalFilters.length}`)
@@ -271,6 +306,7 @@ export class DataService {
             setImportContext('playlist', { index, name: pl.name, slug: pl.slug, type: pl.type })
             const created = await tx.playlist.create({
               data: {
+                userId: DEFAULT_USER_ID,
                 name: pl.name,
                 slug: pl.slug,
                 type: 'DEFAULT',
@@ -304,14 +340,23 @@ export class DataService {
                 publishedAt: new Date(v.publishedAt),
                 duration: v.duration,
                 viewCount: v.viewCount,
-                isHidden: v.isHidden,
                 isShort: v.isShort,
                 isLive: v.isLive,
-                watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
-                savedPosition: v.savedPosition,
               },
             })
             youtubeIdToVideoId.set(v.youtubeId, created.id)
+            if (v.isHidden || v.watchedAt || v.savedPosition !== null) {
+              await tx.videoProgress.create({
+                data: {
+                  userId: DEFAULT_USER_ID,
+                  videoId: created.id,
+                  position: v.savedPosition ?? 0,
+                  duration: v.duration,
+                  isHidden: v.isHidden,
+                  watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
+                },
+              })
+            }
           }
           this.logger.log(`Imported videos: ${dump.videos?.length ?? 0}`)
 
@@ -324,7 +369,7 @@ export class DataService {
             const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
             if (videoId === undefined) continue
             await tx.marker.create({
-              data: { videoId, position: m.position, note: m.note },
+              data: { userId: DEFAULT_USER_ID, videoId, position: m.position, note: m.note },
             })
           }
           this.logger.log(`Imported markers: ${dump.markers?.length ?? 0}`)
@@ -361,7 +406,9 @@ export class DataService {
           }
           this.logger.log('Imported default playlist items')
 
-          const watchLaterPlaylist = await tx.playlist.findFirst({ where: { type: 'WATCH_LATER' } })
+          const watchLaterPlaylist = await tx.playlist.findFirst({
+            where: { userId: DEFAULT_USER_ID, type: 'WATCH_LATER' },
+          })
           if (watchLaterPlaylist) {
             const watchLaterDump = dump.playlists.find((p) => p.type === 'WATCH_LATER')
             for (const [itemIndex, item] of (watchLaterDump?.items ?? []).entries()) {
@@ -384,7 +431,9 @@ export class DataService {
             }
           }
 
-          const likesPlaylist = await tx.playlist.findFirst({ where: { type: 'LIKES' } })
+          const likesPlaylist = await tx.playlist.findFirst({
+            where: { userId: DEFAULT_USER_ID, type: 'LIKES' },
+          })
           if (likesPlaylist) {
             const likesDump = dump.playlists.find((p) => p.type === 'LIKES')
             for (const [itemIndex, item] of (likesDump?.items ?? []).entries()) {
@@ -406,8 +455,8 @@ export class DataService {
 
           setImportContext('settings')
           await tx.settings.upsert({
-            where: { id: 1 },
-            create: { id: 1, ...dump.settings },
+            where: { userId: DEFAULT_USER_ID },
+            create: { id: 1, userId: DEFAULT_USER_ID, ...dump.settings },
             update: { ...dump.settings },
           })
         },

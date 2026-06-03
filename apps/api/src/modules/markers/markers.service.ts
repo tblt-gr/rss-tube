@@ -9,6 +9,7 @@ import type {
 import { ErrorCode } from '@shared/errors'
 import { DEFAULT_PAGE_LIMIT, LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '../../database/prisma.service.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 import { videoToDto } from '../videos/video.mapper.js'
 
 @Injectable()
@@ -18,19 +19,32 @@ export class MarkersService {
   async findAllMarkersWithVideos(
     query: MarkerListQuery = { page: 1, limit: DEFAULT_PAGE_LIMIT },
   ): Promise<MarkerListResponse> {
-    const where: Prisma.MarkerWhereInput | undefined = query.q
-      ? { note: { contains: query.q, mode: 'insensitive' } }
-      : undefined
+    const where: Prisma.MarkerWhereInput = {
+      userId: DEFAULT_USER_ID,
+      ...(query.q ? { note: { contains: query.q, mode: 'insensitive' } } : {}),
+    }
     const [markers, total, likesPlaylist] = await Promise.all([
       this.prisma.marker.findMany({
         where,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         orderBy: { createdAt: 'desc' },
-        include: { video: { include: { channel: true } } },
+        include: {
+          video: {
+            include: {
+              channel: true,
+              progress: {
+                where: { userId: DEFAULT_USER_ID },
+                select: { userId: true, position: true, isHidden: true, watchedAt: true },
+              },
+            },
+          },
+        },
       }),
       this.prisma.marker.count({ where }),
-      this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } }),
+      this.prisma.playlist.findUnique({
+        where: { userId_slug: { userId: DEFAULT_USER_ID, slug: LIKES_SLUG } },
+      }),
     ])
 
     const videoIds = markers.map((m) => m.video.id)
@@ -77,7 +91,7 @@ export class MarkersService {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
     const markers = await this.prisma.marker.findMany({
-      where: { videoId },
+      where: { userId: DEFAULT_USER_ID, videoId },
       orderBy: { position: 'asc' },
     })
     return markers.map((m) => this.markerToDto(m))
@@ -92,13 +106,15 @@ export class MarkersService {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
     const created = await this.prisma.marker.create({
-      data: { videoId, position: dto.position, note: dto.note ?? null },
+      data: { userId: DEFAULT_USER_ID, videoId, position: dto.position, note: dto.note ?? null },
     })
     return this.markerToDto(created)
   }
 
   async deleteMarker(videoId: number, markerId: number): Promise<void> {
-    const marker = await this.prisma.marker.findFirst({ where: { id: markerId, videoId } })
+    const marker = await this.prisma.marker.findFirst({
+      where: { id: markerId, userId: DEFAULT_USER_ID, videoId },
+    })
     if (!marker) {
       throw new NotFoundException({ code: ErrorCode.MARKER_NOT_FOUND })
     }

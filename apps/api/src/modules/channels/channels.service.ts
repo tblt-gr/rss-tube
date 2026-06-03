@@ -16,6 +16,7 @@ import type {
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 import { RssService } from '../feed/rss.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
@@ -40,7 +41,9 @@ export class ChannelsService {
     }
     const rssUrl = toRssUrl(youtubeId)
 
-    const existing = await this.prisma.channel.findUnique({ where: { youtubeId } })
+    const existing = await this.prisma.channel.findFirst({
+      where: { userId: DEFAULT_USER_ID, youtubeId },
+    })
     if (existing && !existing.muted) {
       throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
     }
@@ -57,6 +60,7 @@ export class ChannelsService {
           where: { id: existing.id },
           data: {
             name: channelName,
+            userId: DEFAULT_USER_ID,
             youtubeId,
             avatarUrl,
             categoryId: dto.categoryId ?? null,
@@ -66,6 +70,7 @@ export class ChannelsService {
         })
       : await this.prisma.channel.create({
           data: {
+            userId: DEFAULT_USER_ID,
             name: channelName,
             youtubeId,
             avatarUrl,
@@ -79,7 +84,9 @@ export class ChannelsService {
     periodDate.setDate(periodDate.getDate() - settings.feedPeriodDays)
 
     const periodFiltered = entries.filter((e) => e.publishedAt >= periodDate)
-    const globalFilters = await this.prisma.globalFilter.findMany()
+    const globalFilters = await this.prisma.globalFilter.findMany({
+      where: { userId: DEFAULT_USER_ID },
+    })
     const filtered = applyGlobalFilters(
       periodFiltered,
       globalFilters as { field: 'TITLE' | 'DESCRIPTION'; expressions: string[] }[],
@@ -193,6 +200,7 @@ export class ChannelsService {
     if (query.page !== undefined) {
       const [channels, total] = await Promise.all([
         this.prisma.channel.findMany({
+          where: { userId: DEFAULT_USER_ID },
           skip: (query.page - 1) * query.limit,
           take: query.limit,
           orderBy: { name: 'asc' },
@@ -203,7 +211,7 @@ export class ChannelsService {
             },
           },
         }),
-        this.prisma.channel.count(),
+        this.prisma.channel.count({ where: { userId: DEFAULT_USER_ID } }),
       ])
       return {
         channels: channels.map((c) => this.toDto(c)),
@@ -214,6 +222,7 @@ export class ChannelsService {
     }
 
     const channels = await this.prisma.channel.findMany({
+      where: { userId: DEFAULT_USER_ID },
       orderBy: { name: 'asc' },
       include: {
         filters: {
@@ -226,7 +235,7 @@ export class ChannelsService {
   }
 
   async findOne(id: number): Promise<Channel> {
-    const channel = await this.prisma.channel.findUnique({ where: { id } })
+    const channel = await this.prisma.channel.findFirst({ where: { id, userId: DEFAULT_USER_ID } })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
@@ -243,7 +252,7 @@ export class ChannelsService {
   }
 
   async refreshMetadata(id: number): Promise<Channel> {
-    const channel = await this.prisma.channel.findUnique({ where: { id } })
+    const channel = await this.prisma.channel.findFirst({ where: { id, userId: DEFAULT_USER_ID } })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
@@ -308,9 +317,21 @@ export class ChannelsService {
     }
     if (keepIds.length > 0) {
       operations.push(
+        ...keepIds.map((videoId) =>
+          this.prisma.videoProgress.upsert({
+            where: { userId_videoId: { userId: DEFAULT_USER_ID, videoId } },
+            create: {
+              userId: DEFAULT_USER_ID,
+              videoId,
+              position: 0,
+              isHidden: options.keepVideosInFeed ? false : true,
+            },
+            update: { isHidden: options.keepVideosInFeed ? false : true },
+          }),
+        ),
         this.prisma.video.updateMany({
           where: { id: { in: keepIds } },
-          data: { isHidden: options.keepVideosInFeed ? false : true, channelId: null },
+          data: { channelId: null },
         }),
       )
     }
@@ -320,8 +341,8 @@ export class ChannelsService {
   }
 
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
-    const channel = await this.prisma.channel.findUnique({
-      where: { youtubeId: youtubeChannelId },
+    const channel = await this.prisma.channel.findFirst({
+      where: { userId: DEFAULT_USER_ID, youtubeId: youtubeChannelId },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })

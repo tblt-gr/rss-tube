@@ -1,5 +1,13 @@
 import type { Video } from '@shared/schemas/video.schema'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
+
+type VideoUserState = {
+  userId: number
+  position: number
+  isHidden: boolean
+  watchedAt: Date | null
+}
 
 export type VideoWithChannel = {
   id: number
@@ -13,17 +21,20 @@ export type VideoWithChannel = {
   publishedAt: Date
   duration: number | null
   viewCount: number | null
-  isHidden: boolean
   isShort: boolean
   isLive: boolean
-  watchedAt: Date | null
-  savedPosition: number | null
+  isHidden?: boolean
+  watchedAt?: Date | null
+  savedPosition?: number | null
   createdAt: Date
   channel: { name: string; youtubeId: string | null; avatarUrl: string | null } | null
+  progress?: VideoUserState[]
 }
 
 export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
   const channelYoutubeId = video.channel?.youtubeId?.trim() || video.channelYoutubeId || null
+  const state = video.progress?.find((progress) => progress?.userId === DEFAULT_USER_ID)
+  const watchedAt = state?.watchedAt ?? video.watchedAt ?? null
   return {
     id: video.id,
     youtubeId: video.youtubeId,
@@ -40,11 +51,11 @@ export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
     publishedAt: video.publishedAt.toISOString(),
     duration: video.duration,
     viewCount: video.viewCount,
-    isHidden: video.isHidden,
+    isHidden: state?.isHidden ?? video.isHidden ?? false,
     isShort: video.isShort,
     isLive: video.isLive,
-    watchedAt: video.watchedAt?.toISOString() ?? null,
-    savedPosition: video.savedPosition,
+    watchedAt: watchedAt?.toISOString() ?? null,
+    savedPosition: state?.position ?? video.savedPosition ?? null,
     createdAt: video.createdAt.toISOString(),
     isLiked,
   }

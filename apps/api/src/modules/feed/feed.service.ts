@@ -11,6 +11,7 @@ import {
 } from '../../config/defaults.js'
 import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
 import { YOUTUBE_CHANNEL_FEED_URL } from '../../lib/youtube-utils.js'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
 
 @Injectable()
@@ -27,7 +28,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   async onModuleInit() {
-    const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
+    const settings = await this.prisma.settings.findUnique({ where: { userId: DEFAULT_USER_ID } })
     const intervalMinutes = settings?.refreshIntervalMinutes ?? DEFAULT_REFRESH_INTERVAL_MINUTES
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
@@ -52,7 +53,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
     try {
       const channels = await this.prisma.channel.findMany({
-        where: { muted: false },
+        where: { userId: DEFAULT_USER_ID, muted: false },
         orderBy: { name: 'asc' },
         include: { filters: true },
       })
@@ -60,12 +61,16 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       const totalChannels = channels.length
       this.logger.log(`Starting RSS refresh for ${totalChannels} channels`)
 
-      const settings = await this.prisma.settings.findUnique({ where: { id: 1 } })
+      const settings = await this.prisma.settings.findUnique({
+        where: { userId: DEFAULT_USER_ID },
+      })
       const periodDays = settings?.feedPeriodDays ?? DEFAULT_FEED_PERIOD_DAYS
       const periodDate = new Date()
       periodDate.setDate(periodDate.getDate() - periodDays)
 
-      const globalFilters = await this.prisma.globalFilter.findMany()
+      const globalFilters = await this.prisma.globalFilter.findMany({
+        where: { userId: DEFAULT_USER_ID },
+      })
       const hideNoDescription = settings?.hideNoDescriptionGlobal ?? false
       const skipShortsOnImport = settings?.skipShortsOnImport ?? true
 

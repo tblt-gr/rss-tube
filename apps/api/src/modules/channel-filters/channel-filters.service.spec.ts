@@ -6,6 +6,7 @@ function createMockPrisma() {
   return {
     channel: {
       findUnique: vi.fn(),
+      findFirst: vi.fn(),
     },
     channelFilter: {
       findMany: vi.fn(),
@@ -41,7 +42,7 @@ describe('ChannelFiltersService', () => {
 
   describe('findAll', () => {
     it('returns filters ordered by createdAt asc', async () => {
-      prisma.channel.findUnique.mockResolvedValue({ id: 10 })
+      prisma.channel.findFirst.mockResolvedValue({ id: 10 })
       prisma.channelFilter.findMany.mockResolvedValue([
         makeFilter({ id: 1 }),
         makeFilter({ id: 2 }),
@@ -57,13 +58,13 @@ describe('ChannelFiltersService', () => {
     })
 
     it('throws NotFoundException if channel does not exist', async () => {
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findFirst.mockResolvedValue(null)
 
       await expect(service.findAll(999)).rejects.toThrow(NotFoundException)
     })
 
     it('maps dates to ISO strings', async () => {
-      prisma.channel.findUnique.mockResolvedValue({ id: 10 })
+      prisma.channel.findFirst.mockResolvedValue({ id: 10 })
       prisma.channelFilter.findMany.mockResolvedValue([makeFilter()])
 
       const result = await service.findAll(10)
@@ -75,7 +76,7 @@ describe('ChannelFiltersService', () => {
 
   describe('create', () => {
     it('creates a filter for the channel', async () => {
-      prisma.channel.findUnique.mockResolvedValue({ id: 10 })
+      prisma.channel.findFirst.mockResolvedValue({ id: 10 })
       prisma.channelFilter.create.mockResolvedValue(
         makeFilter({ field: 'DESCRIPTION', mode: 'WHITELIST', expressions: ['tutorial'] }),
       )
@@ -94,7 +95,7 @@ describe('ChannelFiltersService', () => {
     })
 
     it('throws NotFoundException if channel does not exist', async () => {
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findFirst.mockResolvedValue(null)
 
       await expect(
         service.create(999, { field: 'TITLE', mode: 'BLACKLIST', expressions: ['spam'] }),

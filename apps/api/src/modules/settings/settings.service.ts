@@ -7,6 +7,7 @@ import {
   DEFAULT_REFRESH_INTERVAL_MINUTES,
 } from '../../config/defaults.js'
 import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
+import { DEFAULT_USER_ID } from '../../common/default-user.js'
 
 const SETTINGS_ID = 1
 
@@ -30,8 +31,8 @@ export class SettingsService {
 
   async findOne(): Promise<Settings> {
     const settings = await this.prisma.settings.upsert({
-      where: { id: SETTINGS_ID },
-      create: { id: SETTINGS_ID, ...DEFAULT_SETTINGS },
+      where: { userId: DEFAULT_USER_ID },
+      create: { id: SETTINGS_ID, userId: DEFAULT_USER_ID, ...DEFAULT_SETTINGS },
       update: {},
     })
     return this.toDto(settings)
@@ -41,8 +42,8 @@ export class SettingsService {
     const current = await this.findOne()
 
     const updated = await this.prisma.settings.upsert({
-      where: { id: SETTINGS_ID },
-      create: { id: SETTINGS_ID, ...DEFAULT_SETTINGS, ...dto },
+      where: { userId: DEFAULT_USER_ID },
+      create: { id: SETTINGS_ID, userId: DEFAULT_USER_ID, ...DEFAULT_SETTINGS, ...dto },
       update: dto,
     })
 
