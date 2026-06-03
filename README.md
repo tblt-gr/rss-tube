@@ -99,7 +99,7 @@ pnpm docker:clear # destructive cleanup: containers, project volumes, .env.docke
 ## Quick Start for Development
 
 ```bash
-pnpm dev         # Creates .env.dev if missing, then starts PostgreSQL
+pnpm dev:db      # Creates .env.dev if missing, then starts PostgreSQL
 pnpm dev:api     # Applies migrations, then starts API watch mode
 pnpm dev:web     # Vite dev server with --mode dev
 pnpm dev:clear   # Destructive cleanup: containers, project volumes and .env.dev
@@ -146,7 +146,7 @@ openssl rand -hex 32   # generate a token manually
 
 ## Development
 
-Use `.env.dev` for local development. `pnpm dev`, `pnpm dev:api`, and `pnpm dev:web` create it if
+Use `.env.dev` for local development. `pnpm dev:db`, `pnpm dev:api`, and `pnpm dev:web` create it if
 missing. `pnpm dev:api` applies existing Prisma migrations before starting the API watcher. The API
 and Prisma config load `.env.dev` before `.env`, and Vite loads it through `pnpm dev:web` with
 `--mode dev`.

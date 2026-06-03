@@ -5,7 +5,7 @@
   "version": "2.2.2",
   "private": true,
   "scripts": {
-    "dev": "node scripts/ensure-dev-env.mjs && docker compose --env-file .env.dev -f docker-compose.dev.yml up",
+    "dev:db": "node scripts/ensure-dev-env.mjs && docker compose --env-file .env.dev -f docker-compose.dev.yml up",
     "dev:api": "node scripts/ensure-dev-env.mjs && pnpm --filter api exec prisma migrate deploy && pnpm --filter api dev",
     "dev:web": "node scripts/ensure-dev-env.mjs && pnpm --filter web dev",
     "build": "pnpm --filter api build && pnpm --filter web build",
