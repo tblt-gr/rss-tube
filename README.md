@@ -102,6 +102,7 @@ pnpm docker:clear # destructive cleanup: containers, project volumes, .env.docke
 pnpm dev         # Creates .env.dev if missing, then starts PostgreSQL
 pnpm dev:api     # Applies migrations, then starts API watch mode
 pnpm dev:web     # Vite dev server with --mode dev
+pnpm dev:clear   # Destructive cleanup: containers, project volumes and .env.dev
 
 pnpm build       # Build all packages
 pnpm lint        # Lint all packages

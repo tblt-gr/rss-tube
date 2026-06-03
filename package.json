@@ -14,7 +14,8 @@
     "docker:up": "./scripts/docker-up.sh",
     "docker:down": "docker compose --env-file .env.docker down",
     "docker:logs": "docker compose --env-file .env.docker logs -f",
-    "docker:clear": "sh -c 'if [ -f .env.docker ]; then docker compose --env-file .env.docker down --volumes --remove-orphans; else docker compose --env-file .env.docker.example down --volumes --remove-orphans; fi && rm -f .env.docker && docker system prune --force'"
+    "docker:clear": "sh -c 'if [ -f .env.docker ]; then docker compose --env-file .env.docker down --volumes --remove-orphans; else docker compose --env-file .env.docker.example down --volumes --remove-orphans; fi && rm -f .env.docker && docker system prune --force'",
+    "dev:clear": "docker compose --env-file .env.dev -f docker-compose.dev.yml down --volumes --remove-orphans && rm -f .env.dev"
   },
   "devDependencies": {
     "prettier": "^3.3.3",
