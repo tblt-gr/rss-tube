@@ -65,11 +65,11 @@
   color: var(--accent-blue);
   font-weight: 500;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: var(--font-size-base);
 }
 
 .markerTitle {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;

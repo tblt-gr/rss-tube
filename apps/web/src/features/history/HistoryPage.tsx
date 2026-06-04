@@ -148,10 +148,10 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   }, [items, now])
 
   const periods: { value: Period; label: string }[] = [
+    { value: 'all', label: t('historyPage.periodAll') },
     { value: 'today', label: t('historyPage.periodToday') },
     { value: 'week', label: t('historyPage.periodWeek') },
     { value: 'month', label: t('historyPage.periodMonth') },
-    { value: 'all', label: t('historyPage.periodAll') },
   ]
 
   const dayGroupLabels: Record<DayGroup, string> = {
