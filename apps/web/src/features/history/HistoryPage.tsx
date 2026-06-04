@@ -164,7 +164,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       <div className={styles.pageHeader}>
-        <h1 className={styles.pageTitle}>{t('historyPage.title')}</h1>
+        <h1 className={styles.title}>{t('historyPage.title')}</h1>
         {items.length > 0 && (
           <button
             type="button"

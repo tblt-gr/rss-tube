@@ -21,8 +21,8 @@
   margin-bottom: var(--spacing-md);
 }
 
-.pageTitle {
-  font-size: 20px;
+.title {
+  font-size: var(--font-size-3xl);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
