@@ -243,7 +243,12 @@
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
+    "mutedBadge": "Muette",
     "filtersButton": "Filtres",
+    "refreshMetadataButton": "Rafraîchir les informations",
+    "refreshMetadataLoading": "Rafraîchissement...",
+    "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
+    "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
     "actionsMenuLabel": "Actions pour {{name}}",
     "filterPreviewBlacklistAction": "bloque",
     "filterPreviewWhitelistAction": "garde"
@@ -293,7 +298,10 @@
     "manageChannelsButton": "Gérer les chaînes",
     "renameButton": "Renommer",
     "deleteButton": "Supprimer",
+    "mutedBadge": "Muette",
     "dragHandleAriaLabel": "Déplacer {{name}}",
+    "moveUpButton": "Déplacer {{name}} vers le haut",
+    "moveDownButton": "Déplacer {{name}} vers le bas",
     "actionsMenuLabel": "Actions pour {{name}}"
   },
   "createCategoryDialog": {
@@ -359,6 +367,8 @@
     "validationMinFeedColumns": "Le nombre minimum est de 1 colonne",
     "validationMaxFeedColumns": "Le nombre maximum est de 8 colonnes",
     "hideNoDescriptionLabel": "Masquer les vidéos sans description",
+    "skipShortsOnImportLabel": "Ne pas importer les Shorts",
+    "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
     "autoDeleteLabel": "Supprimer automatiquement les vidéos en dehors de la période de recherche",
     "autoDeleteHint": "Les vidéos dans des playlists ou avec des marqueurs sont conservées. La suppression est définitive.",
     "languageLabel": "Langue",
