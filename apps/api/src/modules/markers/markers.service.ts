@@ -16,7 +16,7 @@ export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAllMarkersWithVideos(
-    query: MarkerListQuery = { page: 1, limit: DEFAULT_PAGE_LIMIT },
+    query: MarkerListQuery = { page: 1, limit: DEFAULT_PAGE_LIMIT, sortBy: 'recent' },
   ): Promise<MarkerListResponse> {
     const where: Prisma.MarkerWhereInput | undefined = query.q
       ? { note: { contains: query.q, mode: 'insensitive' } }
