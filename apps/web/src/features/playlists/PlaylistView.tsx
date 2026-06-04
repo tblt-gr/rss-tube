@@ -47,6 +47,7 @@ import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { useDominantColor } from '@/hooks/use-dominant-color'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem.js'
+import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import styles from './PlaylistView.module.css'
 
 type SortOrder =
@@ -579,12 +580,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
               </button>
             </div>
             {(playlist.videoCount ?? 0) === 0 && (
-              <div className={styles.emptyMessage}>{t('playlistView.emptyPlaylist')}</div>
+              <EmptyState
+                title={t('playlistView.emptyPlaylist')}
+                description={t('playlistView.emptyPlaylistDescription')}
+              />
             )}
             {videos.length === 0 && debouncedPlaylistSearch.trim() && !isLoading && (
-              <div className={styles.emptyMessage} aria-live="polite">
-                {t('search.noResults')}
-              </div>
+              <EmptyState title={t('search.noResults')} />
             )}
             <div
               className={styles.videoList}

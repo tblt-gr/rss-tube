@@ -99,16 +99,6 @@
   justify-self: end;
 }
 
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 0;
-  color: var(--text-secondary);
-  gap: var(--spacing-md);
-}
-
 .sentinel {
   width: 100%;
   height: 1px;

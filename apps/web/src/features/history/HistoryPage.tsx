@@ -14,6 +14,7 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
@@ -194,12 +195,11 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
         (isLoading || error ? (
           <PlaylistViewSkeleton withSidePanel={false} />
         ) : (
-          <div className={styles.emptyState}>
-            <Icon name="history" aria-hidden />
-            <span>
-              {debouncedSearch.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')}
-            </span>
-          </div>
+          <EmptyState
+            icon="history"
+            title={debouncedSearch.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')}
+            description={debouncedSearch.trim() ? undefined : t('historyPage.emptyStateDescription')}
+          />
         ))}
 
       {items.length > 0 && (

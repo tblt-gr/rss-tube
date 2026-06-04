@@ -21,6 +21,7 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
@@ -166,12 +167,11 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         (isLoading || error ? (
           <PlaylistViewSkeleton withSidePanel={false} />
         ) : (
-          <div className={styles.emptyState}>
-            <Icon name="marker" aria-hidden />
-            <span>
-              {debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')}
-            </span>
-          </div>
+          <EmptyState
+            icon="marker"
+            title={debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')}
+            description={debouncedSearch.trim() ? undefined : t('markersPage.emptyStateDescription')}
+          />
         ))}
 
       {markers.length > 0 && (

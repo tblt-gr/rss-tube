@@ -8,6 +8,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { compareTextInsensitive } from '@/lib/text-sort'
@@ -97,9 +98,10 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
       </div>
       {(isLoading || error) && <PlaylistsMosaicViewSkeleton />}
       {!isLoading && !error && displayedPlaylists.length === 0 && (
-        <p className={styles.message} aria-live="polite">
-          {debouncedSearch.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')}
-        </p>
+        <EmptyState
+          icon="playlist"
+          title={debouncedSearch.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')}
+        />
       )}
       {displayedPlaylists.length > 0 && (
         <>
