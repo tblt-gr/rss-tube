@@ -138,6 +138,20 @@ describe('HistoryService', () => {
       )
     })
 
+    it('sets INTERRUPTED when watchedDuration >= 30 but videoDuration is known and < 80%', async () => {
+      const session = { id: 1, videoId: 5, maxPosition: 0 }
+      prisma.watchSession.findUnique.mockResolvedValue(session)
+      prisma.watchSession.update.mockResolvedValue({})
+
+      await service.closeSession(1, { position: 30, watchedDuration: 30, videoDuration: 7200 })
+
+      expect(prisma.watchSession.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ completionState: 'INTERRUPTED' }),
+        }),
+      )
+    })
+
     it('sets endedAt on close', async () => {
       const session = { id: 1, videoId: 5, maxPosition: 0 }
       prisma.watchSession.findUnique.mockResolvedValue(session)

@@ -1,11 +1,4 @@
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { HistoryItem } from '@shared/schemas/watch-session.schema'
 import { useHistory, useRemoveFromHistory } from '@/api/history'
@@ -26,7 +19,6 @@ import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
-import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
 import { ClearHistoryDialog } from './ClearHistoryDialog'
 import styles from './HistoryPage.module.css'
@@ -106,24 +98,6 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
       menu.open(anchor, item)
     },
     [menu],
-  )
-
-  const handleSurfaceClick = useCallback(
-    (event: MouseEvent<HTMLElement>, item: HistoryItem) => {
-      if (isVideoSurfaceExempt(event.target)) return
-      handleItemClick(item)
-    },
-    [handleItemClick],
-  )
-
-  const handleSurfaceKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLElement>, item: HistoryItem) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return
-      if (isVideoSurfaceExempt(event.target)) return
-      event.preventDefault()
-      handleItemClick(item)
-    },
-    [handleItemClick],
   )
 
   const menuItems = useMemo<ContextMenuEntry[]>(() => {
@@ -238,15 +212,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
                 <h2 className={styles.dayLabel}>{dayGroupLabels[group]}</h2>
                 <ul className={styles.videoList} aria-label={dayGroupLabels[group]}>
                   {groupItems.map((item) => (
-                    <li
-                      key={item.lastSessionId}
-                      className={styles.videoItem}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={t('historyPage.playVideoAriaLabel', { title: item.video.title })}
-                      onClick={(event) => handleSurfaceClick(event, item)}
-                      onKeyDown={(event) => handleSurfaceKeyDown(event, item)}
-                    >
+                    <li key={item.lastSessionId} className={styles.videoItem}>
                       <div className={styles.videoSurface}>
                         <VideoThumbnail
                           thumbnailUrl={item.video.thumbnailUrl}

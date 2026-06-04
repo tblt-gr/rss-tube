@@ -73,8 +73,9 @@ export class HistoryService {
     }
 
     const isCompleted =
-      dto.watchedDuration >= 30 ||
-      (dto.videoDuration != null && dto.watchedDuration / dto.videoDuration >= 0.8)
+      dto.videoDuration != null
+        ? dto.watchedDuration / dto.videoDuration >= 0.8
+        : dto.watchedDuration >= 30
 
     await this.prisma.watchSession.update({
       where: { id: sessionId },

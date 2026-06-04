@@ -123,6 +123,7 @@ export function Player() {
   }, [currentVideo?.id])
 
   useEffect(() => {
+    let cancelled = false
     if (activeSessionIdRef.current !== null) {
       const sessionId = activeSessionIdRef.current
       const pos = usePlayerStore.getState().getCurrentTime()
@@ -138,11 +139,14 @@ export function Player() {
         { videoId: currentVideo.id },
         {
           onSuccess: (data) => {
-            activeSessionIdRef.current = data.id
+            if (!cancelled) activeSessionIdRef.current = data.id
           },
           onError: () => {},
         },
       )
+    }
+    return () => {
+      cancelled = true
     }
   }, [currentVideo?.id, openWatchSession, closeWatchSession])
 
