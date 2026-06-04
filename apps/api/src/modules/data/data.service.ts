@@ -23,27 +23,32 @@ export class DataService {
   }
 
   async exportAll(): Promise<AppDump> {
-    const [categories, channels, globalFilters, playlists, videos, settings] = await Promise.all([
-      this.prisma.category.findMany({ orderBy: { position: 'asc' } }),
-      this.prisma.channel.findMany({ include: { filters: true } }),
-      this.prisma.globalFilter.findMany(),
-      this.prisma.playlist.findMany({
-        include: {
-          thumbnailVideo: { select: { youtubeId: true } },
-          items: {
-            include: { video: { select: { youtubeId: true } } },
-            orderBy: { position: 'asc' },
+    const [categories, channels, globalFilters, playlists, videos, watchSessions, settings] =
+      await Promise.all([
+        this.prisma.category.findMany({ orderBy: { position: 'asc' } }),
+        this.prisma.channel.findMany({ include: { filters: true } }),
+        this.prisma.globalFilter.findMany(),
+        this.prisma.playlist.findMany({
+          include: {
+            thumbnailVideo: { select: { youtubeId: true } },
+            items: {
+              include: { video: { select: { youtubeId: true } } },
+              orderBy: { position: 'asc' },
+            },
           },
-        },
-      }),
-      this.prisma.video.findMany({
-        include: {
-          channel: { select: { youtubeId: true } },
-          markers: { orderBy: { position: 'asc' } },
-        },
-      }),
-      this.settingsService.findOne(),
-    ])
+        }),
+        this.prisma.video.findMany({
+          include: {
+            channel: { select: { youtubeId: true } },
+            markers: { orderBy: { position: 'asc' } },
+          },
+        }),
+        this.prisma.watchSession.findMany({
+          include: { video: { select: { youtubeId: true } } },
+          orderBy: { startedAt: 'asc' },
+        }),
+        this.settingsService.findOne(),
+      ])
 
     const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
 
@@ -108,6 +113,14 @@ export class DataService {
           note: m.note ?? null,
         })),
       ),
+      watchSessions: watchSessions.map((ws) => ({
+        videoYoutubeId: ws.video.youtubeId,
+        startedAt: ws.startedAt.toISOString(),
+        endedAt: ws.endedAt ? ws.endedAt.toISOString() : null,
+        watchedDuration: ws.watchedDuration,
+        maxPosition: ws.maxPosition,
+        completionState: ws.completionState,
+      })),
     }
   }
 
@@ -134,6 +147,7 @@ export class DataService {
         await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
       }
 
+      await tx.watchSession.deleteMany()
       await tx.marker.deleteMany()
       await tx.video.deleteMany()
       await tx.channelFilter.deleteMany()
@@ -180,6 +194,7 @@ export class DataService {
             await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
           }
 
+          await tx.watchSession.deleteMany()
           await tx.channelFilter.deleteMany()
           await tx.channel.deleteMany()
           await tx.category.deleteMany()
@@ -328,6 +343,23 @@ export class DataService {
             })
           }
           this.logger.log(`Imported markers: ${dump.markers?.length ?? 0}`)
+
+          for (const [index, ws] of (dump.watchSessions ?? []).entries()) {
+            setImportContext('watchSession', { index, videoYoutubeId: ws.videoYoutubeId })
+            const videoId = youtubeIdToVideoId.get(ws.videoYoutubeId)
+            if (videoId === undefined) continue
+            await tx.watchSession.create({
+              data: {
+                videoId,
+                startedAt: new Date(ws.startedAt),
+                endedAt: ws.endedAt ? new Date(ws.endedAt) : null,
+                watchedDuration: ws.watchedDuration,
+                maxPosition: ws.maxPosition,
+                completionState: ws.completionState,
+              },
+            })
+          }
+          this.logger.log(`Imported watch sessions: ${dump.watchSessions?.length ?? 0}`)
 
           for (const [playlistIndex, pl] of defaultPlaylistDumps.entries()) {
             setImportContext('playlistItems', {

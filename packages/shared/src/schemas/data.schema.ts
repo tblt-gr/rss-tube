@@ -60,7 +60,7 @@ export const VideoDumpSchema = z.object({
   isHidden: z.boolean(),
   isShort: z.boolean(),
   isLive: z.boolean(),
-  watchedAt: z.string().datetime().nullable(),
+  watchedAt: z.string().datetime().nullable().optional().default(null),
   savedPosition: z.number().int().nullable(),
 })
 
@@ -68,6 +68,15 @@ export const MarkerDumpSchema = z.object({
   videoYoutubeId: z.string(),
   position: z.number().int(),
   note: z.string().nullable(),
+})
+
+export const WatchSessionDumpSchema = z.object({
+  videoYoutubeId: z.string(),
+  startedAt: z.string().datetime(),
+  endedAt: z.string().datetime().nullable(),
+  watchedDuration: z.number().int(),
+  maxPosition: z.number().int(),
+  completionState: z.enum(['IN_PROGRESS', 'COMPLETED', 'INTERRUPTED']),
 })
 
 export const AppDumpSchema = z.object({
@@ -80,6 +89,7 @@ export const AppDumpSchema = z.object({
   playlists: z.array(PlaylistDumpSchema),
   videos: z.array(VideoDumpSchema).optional(),
   markers: z.array(MarkerDumpSchema).optional(),
+  watchSessions: z.array(WatchSessionDumpSchema).optional(),
 })
 
 export type CategoryDump = z.infer<typeof CategoryDumpSchema>
@@ -90,4 +100,5 @@ export type PlaylistItemDump = z.infer<typeof PlaylistItemDumpSchema>
 export type PlaylistDump = z.infer<typeof PlaylistDumpSchema>
 export type VideoDump = z.infer<typeof VideoDumpSchema>
 export type MarkerDump = z.infer<typeof MarkerDumpSchema>
+export type WatchSessionDump = z.infer<typeof WatchSessionDumpSchema>
 export type AppDump = z.infer<typeof AppDumpSchema>
