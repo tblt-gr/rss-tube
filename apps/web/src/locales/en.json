@@ -540,6 +540,13 @@
       "addToQueue": "Add to queue",
       "saveToPlaylist": "Save to playlist",
       "deleteMarker": "Delete marker"
+    },
+    "emptyStateDescription": "Add markers from the player.",
+    "sortAriaLabel": "Sort markers",
+    "sort": {
+      "recent": "Default",
+      "video-az": "A-Z video",
+      "marker-az": "A-Z marker"
     }
   },
   "playlistsMosaicView": {

@@ -513,6 +513,12 @@
       "addToQueue": "Ajouter à la file d'attente",
       "saveToPlaylist": "Enregistrer dans une playlist",
       "deleteMarker": "Supprimer le marqueur"
+    },
+    "sortAriaLabel": "Trier les marqueurs",
+    "sort": {
+      "recent": "Par défaut",
+      "video-az": "A-Z vidéo",
+      "marker-az": "A-Z marqueur"
     }
   },
   "playlistsMosaicView": {

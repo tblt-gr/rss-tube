@@ -14,6 +14,40 @@
   padding-bottom: var(--spacing-xl);
 }
 
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  margin-bottom: var(--spacing-xl);
+}
+
+.sortButton {
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-lg);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.sortButton:hover {
+  background: var(--hover-color);
+}
+
 .videoList {
   list-style: none;
   padding: 0;

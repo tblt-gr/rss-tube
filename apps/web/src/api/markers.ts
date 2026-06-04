@@ -7,6 +7,7 @@ import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 
 type MarkerPaginatedParams = {
   q?: string
+  sortBy?: 'recent' | 'video-az' | 'marker-az'
 }
 
 function buildMarkerSearchParams(params: MarkerPaginatedParams & { page: number; limit: number }) {

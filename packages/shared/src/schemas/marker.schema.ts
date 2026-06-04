@@ -12,10 +12,13 @@ export const MarkerSchema = z.object({
 
 export const MarkerWithVideoSchema = MarkerSchema.extend({ video: VideoSchema })
 
+export const MarkerSortBySchema = z.enum(['recent', 'video-az', 'marker-az'])
+
 export const MarkerListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_LIMIT),
   q: z.string().trim().min(1).max(200).optional(),
+  sortBy: MarkerSortBySchema.default('recent'),
 })
 
 export const MarkerListResponseSchema = z.object({

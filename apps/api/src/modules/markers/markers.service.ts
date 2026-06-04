@@ -26,7 +26,12 @@ export class MarkersService {
         where,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy:
+          query.sortBy === 'video-az'
+            ? { video: { title: 'asc' } }
+            : query.sortBy === 'marker-az'
+              ? { note: 'asc' }
+              : { createdAt: 'desc' },
         include: { video: { include: { channel: true } } },
       }),
       this.prisma.marker.count({ where }),
