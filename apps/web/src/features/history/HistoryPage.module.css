@@ -164,25 +164,18 @@
 
 @media (max-width: 640px) {
   .videoItem {
-    grid-template-columns: 1fr;
-    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
   }
 
   .videoSurface {
-    grid-template-columns: 1fr;
-  }
-
-  .videoInfo {
-    padding-right: 44px;
-  }
-
-  .menuButton {
-    position: absolute;
-    bottom: var(--spacing-sm);
-    right: var(--spacing-sm);
+    display: contents;
   }
 
   .thumbnailWrapper {
+    grid-column: 1 / -1;
+    grid-row: 1;
     width: 100%;
   }
 
@@ -190,5 +183,17 @@
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
+  }
+
+  .videoInfo {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .menuButton {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: start;
   }
 }
