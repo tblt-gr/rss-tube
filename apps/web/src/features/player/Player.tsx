@@ -105,7 +105,7 @@ export function Player() {
   const activeSessionIdRef = useRef<number | null>(null)
   const watchedDurationRef = useRef<number>(0)
 
-  const { mutate: openWatchSession } = useOpenWatchSession()
+  const { mutateAsync: openWatchSession } = useOpenWatchSession()
   const { mutate: heartbeatSession } = useHeartbeatSession()
   const { mutate: closeWatchSession } = useCloseWatchSession()
 
@@ -123,30 +123,46 @@ export function Player() {
   }, [currentVideo?.id])
 
   useEffect(() => {
-    let cancelled = false
+    let cancelledClosePayload: {
+      position: number
+      watchedDuration: number
+    } | null = null
     if (activeSessionIdRef.current !== null) {
       const sessionId = activeSessionIdRef.current
       const pos = usePlayerStore.getState().getCurrentTime()
       closeWatchSession(
-        { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+        {
+          sessionId,
+          position: Math.max(0, Math.floor(pos)),
+          watchedDuration: watchedDurationRef.current,
+        },
         { onError: () => {} },
       )
       activeSessionIdRef.current = null
     }
     watchedDurationRef.current = 0
     if (currentVideo != null) {
-      openWatchSession(
-        { videoId: currentVideo.id },
-        {
-          onSuccess: (data) => {
-            if (!cancelled) activeSessionIdRef.current = data.id
-          },
-          onError: () => {},
-        },
-      )
+      void openWatchSession({ videoId: currentVideo.id })
+        .then((data) => {
+          if (cancelledClosePayload !== null) {
+            closeWatchSession(
+              { sessionId: data.id, ...cancelledClosePayload },
+              { onError: () => {} },
+            )
+            return
+          }
+          activeSessionIdRef.current = data.id
+        })
+        .catch(() => {})
     }
     return () => {
-      cancelled = true
+      if (currentVideo != null) {
+        const pos = usePlayerStore.getState().getCurrentTime()
+        cancelledClosePayload = {
+          position: Math.max(0, Math.floor(pos)),
+          watchedDuration: watchedDurationRef.current,
+        }
+      }
     }
   }, [currentVideo?.id, openWatchSession, closeWatchSession])
 
@@ -183,7 +199,11 @@ export function Player() {
         const sessionId = activeSessionIdRef.current
         const pos = usePlayerStore.getState().getCurrentTime()
         heartbeatSession(
-          { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+          {
+            sessionId,
+            position: Math.max(0, Math.floor(pos)),
+            watchedDuration: watchedDurationRef.current,
+          },
           { onError: () => {} },
         )
       }
@@ -277,7 +297,11 @@ export function Player() {
       const sessionId = activeSessionIdRef.current
       const pos = usePlayerStore.getState().getCurrentTime()
       closeWatchSession(
-        { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+        {
+          sessionId,
+          position: Math.max(0, Math.floor(pos)),
+          watchedDuration: watchedDurationRef.current,
+        },
         { onError: () => {} },
       )
       activeSessionIdRef.current = null
@@ -291,7 +315,11 @@ export function Player() {
       const sessionId = activeSessionIdRef.current
       const pos = usePlayerStore.getState().getCurrentTime()
       closeWatchSession(
-        { sessionId, position: Math.max(0, Math.floor(pos)), watchedDuration: watchedDurationRef.current },
+        {
+          sessionId,
+          position: Math.max(0, Math.floor(pos)),
+          watchedDuration: watchedDurationRef.current,
+        },
         { onError: () => {} },
       )
       activeSessionIdRef.current = null

@@ -43,9 +43,12 @@ export function useHistory(params: HistoryPaginatedParams = {}) {
 }
 
 export function useOpenWatchSession() {
+  const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (dto: OpenSessionDto) =>
-      api.post<OpenSessionResponse>('/history/sessions', dto),
+    mutationFn: (dto: OpenSessionDto) => api.post<OpenSessionResponse>('/history/sessions', dto),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.history.paginated() })
+    },
   })
 }
 
@@ -57,16 +60,20 @@ export function useHeartbeatSession() {
 }
 
 export function useCloseWatchSession() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ sessionId, ...dto }: { sessionId: number } & CloseSessionDto) =>
       api.patch<void>(`/history/sessions/${sessionId}/close`, dto),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.history.paginated() })
+    },
   })
 }
 
 export function useRemoveFromHistory() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (sessionId: number) => api.delete<void>(`/history/sessions/${sessionId}`),
+    mutationFn: (videoId: number) => api.delete<void>(`/history/videos/${videoId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.history.paginated() })
     },

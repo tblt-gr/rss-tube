@@ -150,6 +150,7 @@ model Settings {
   defaultPlaybackSpeed    Float   @default(1.0) @map("default_playback_speed")
   hideNoDescriptionGlobal Boolean @default(false) @map("hide_no_description_global")
   autoDeleteEnabled       Boolean @default(false) @map("auto_delete_enabled")
+  skipShortsOnImport      Boolean @default(true) @map("skip_shorts_on_import")
 
   @@map("settings")
 }

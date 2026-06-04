@@ -2,16 +2,26 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, act, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useHistory, useClearHistory, useRemoveFromHistory } from './history'
+import {
+  useHistory,
+  useClearHistory,
+  useCloseWatchSession,
+  useOpenWatchSession,
+  useRemoveFromHistory,
+} from './history'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
+  post: vi.fn(),
+  patch: vi.fn(),
   delete: vi.fn(),
 }))
 
 vi.mock('@/lib/api', () => ({
   api: {
     get: mocks.get,
+    post: mocks.post,
+    patch: mocks.patch,
     delete: mocks.delete,
   },
 }))
@@ -35,6 +45,8 @@ function createWrapper(queryClient: QueryClient) {
 describe('history queries', () => {
   beforeEach(() => {
     mocks.get.mockReset()
+    mocks.post.mockReset()
+    mocks.patch.mockReset()
     mocks.delete.mockReset()
   })
 
@@ -75,6 +87,47 @@ describe('history queries', () => {
 
     await act(async () => {
       await result.current.mutateAsync(42)
+    })
+
+    expect(mocks.delete).toHaveBeenCalledWith('/history/videos/42')
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['history', 'paginated'],
+    })
+  })
+
+  it('useOpenWatchSession invalidates queryKeys.history.paginated() on success', async () => {
+    mocks.post.mockResolvedValue({ id: 7, videoId: 42, startedAt: new Date().toISOString() })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
+
+    const { result } = renderHook(() => useOpenWatchSession(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await act(async () => {
+      await result.current.mutateAsync({ videoId: 42 })
+    })
+
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['history', 'paginated'],
+    })
+  })
+
+  it('useCloseWatchSession invalidates queryKeys.history.paginated() on success', async () => {
+    mocks.patch.mockResolvedValue(undefined)
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
+
+    const { result } = renderHook(() => useCloseWatchSession(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await act(async () => {
+      await result.current.mutateAsync({ sessionId: 7, position: 10, watchedDuration: 5 })
     })
 
     expect(invalidateSpy).toHaveBeenCalledWith({

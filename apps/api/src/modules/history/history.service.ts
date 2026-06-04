@@ -97,9 +97,7 @@ export class HistoryService {
     const searchTerm = query.q ? `%${query.q}%` : null
 
     const havingClause =
-      cutoff != null
-        ? Prisma.sql`HAVING MAX(ws.started_at) >= ${cutoff}`
-        : Prisma.sql`HAVING TRUE`
+      cutoff != null ? Prisma.sql`HAVING MAX(ws.started_at) >= ${cutoff}` : Prisma.sql`HAVING TRUE`
 
     const searchClause =
       searchTerm != null
@@ -213,6 +211,10 @@ export class HistoryService {
       throw new NotFoundException({ code: ErrorCode.WATCH_SESSION_NOT_FOUND })
     }
     await this.prisma.watchSession.delete({ where: { id: sessionId } })
+  }
+
+  async removeVideoHistory(videoId: number): Promise<void> {
+    await this.prisma.watchSession.deleteMany({ where: { videoId } })
   }
 
   async clearHistory(): Promise<void> {

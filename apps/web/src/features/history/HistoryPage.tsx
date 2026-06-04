@@ -126,7 +126,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
         label: t('historyPage.contextMenu.removeFromHistory'),
         tone: 'danger' as const,
         onClick: () => {
-          removeFromHistory(item.lastSessionId, {
+          removeFromHistory(item.video.id, {
             onSuccess: () => push(t('toast.historyEntryRemoved')),
             onError: () => push(t('common.error'), 'error'),
           })

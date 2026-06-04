@@ -22,7 +22,7 @@ import { HistoryModule } from './modules/history/history.module.js'
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
-      envFilePath: ['.env', '../../.env'],
+      envFilePath: ['.env.dev', '../../.env.dev', '.env', '../../.env'],
     }),
     ScheduleModule.forRoot(),
     PrismaModule,

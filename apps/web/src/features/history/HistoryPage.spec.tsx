@@ -46,10 +46,6 @@ vi.mock('@/hooks/use-infinite-scroll', () => ({
   useInfiniteScroll: () => ({ current: null }),
 }))
 
-vi.mock('@/hooks/use-context-menu-state', () => ({
-  useContextMenuState: () => ({ open: vi.fn(), close: vi.fn(), anchor: null, data: null }),
-}))
-
 vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   useChannelNavigateWithSubscribeCheck: () => ({
     navigateToChannel: vi.fn(),
@@ -251,11 +247,40 @@ describe('HistoryPage', () => {
     expect(screen.getByText('historyPage.watchCount_other')).toBeInTheDocument()
   })
 
+  it('removes every history session for the selected video', async () => {
+    const user = userEvent.setup()
+    mockUseHistory.mockReturnValue({
+      items: [
+        makeHistoryItem({
+          video: makeVideo({ id: 7 }),
+          watchCount: 3,
+          lastSessionId: 99,
+        }),
+      ],
+      isLoading: false,
+      error: null,
+      fetchNextPage: vi.fn(),
+      hasNextPage: false,
+      isFetchingNextPage: false,
+    } as unknown as ReturnType<typeof useHistory>)
+
+    renderHistoryPage()
+
+    await user.click(screen.getByRole('button', { name: 'historyPage.videoOptionsAriaLabel' }))
+    await user.click(
+      screen.getByRole('menuitem', { name: 'historyPage.contextMenu.removeFromHistory' }),
+    )
+
+    expect(mockRemoveFromHistory).toHaveBeenCalledWith(7, expect.any(Object))
+  })
+
   it('ClearHistoryDialog confirm calls useClearHistory', async () => {
     const user = userEvent.setup()
-    mockClearHistory.mockImplementation((_: undefined, { onSuccess }: { onSuccess: () => void }) => {
-      onSuccess()
-    })
+    mockClearHistory.mockImplementation(
+      (_: undefined, { onSuccess }: { onSuccess: () => void }) => {
+        onSuccess()
+      },
+    )
     mockUseHistory.mockReturnValue({
       items: [makeHistoryItem()],
       isLoading: false,

@@ -231,6 +231,16 @@ describe('HistoryService', () => {
     })
   })
 
+  describe('removeVideoHistory', () => {
+    it('deletes every session for the video', async () => {
+      prisma.watchSession.deleteMany.mockResolvedValue({ count: 3 })
+
+      await service.removeVideoHistory(5)
+
+      expect(prisma.watchSession.deleteMany).toHaveBeenCalledWith({ where: { videoId: 5 } })
+    })
+  })
+
   describe('clearHistory', () => {
     it('deletes all session rows', async () => {
       prisma.watchSession.deleteMany.mockResolvedValue({ count: 10 })

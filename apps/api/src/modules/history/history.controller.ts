@@ -68,10 +68,14 @@ export class HistoryController {
 
   @Delete('sessions/:sessionId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async removeSession(
-    @Param('sessionId', ParseIntPipe) sessionId: number,
-  ): Promise<void> {
+  async removeSession(@Param('sessionId', ParseIntPipe) sessionId: number): Promise<void> {
     return this.historyService.removeSession(sessionId)
+  }
+
+  @Delete('videos/:videoId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removeVideoHistory(@Param('videoId', ParseIntPipe) videoId: number): Promise<void> {
+    return this.historyService.removeVideoHistory(videoId)
   }
 
   @Delete()
