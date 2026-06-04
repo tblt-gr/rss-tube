@@ -51,17 +51,17 @@
 }
 
 .periodChip {
-  background: #272727;
-  height: 30px;
-  line-height: 30px;
-  border-radius: 8px;
-  font-size: 14px;
-  padding: 0 12px;
+  background: var(--bg-elevated);
+  height: 32px;
+  line-height: 32px;
+  border-radius: var(--border-radius-md);
+  font-size: var(--font-size-base);
+  padding: 0 var(--font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
   border: none;
   color: var(--text-primary);
-  cursor: pointer;
-  transition: background 0.5s cubic-bezier(0.05, 0, 0, 1);
-  white-space: nowrap;
+  transition: background 0.2s;
 }
 
 .periodChip:hover {
