@@ -164,11 +164,31 @@
 
 @media (max-width: 640px) {
   .videoItem {
-    grid-template-columns: minmax(0, 1fr) 40px;
-    align-items: start;
+    grid-template-columns: 1fr;
+    position: relative;
   }
 
   .videoSurface {
     grid-template-columns: 1fr;
+  }
+
+  .videoInfo {
+    padding-right: 44px;
+  }
+
+  .menuButton {
+    position: absolute;
+    bottom: var(--spacing-sm);
+    right: var(--spacing-sm);
+  }
+
+  .thumbnailWrapper {
+    width: 100%;
+  }
+
+  .thumbnailWrapper button {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 }

@@ -227,20 +227,24 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                 onKeyDown={(event) => handleMarkerSurfaceKeyDown(event, marker)}
               >
                 <div className={styles.videoSurface}>
-                  <VideoThumbnail
-                    thumbnailUrl={marker.video.thumbnailUrl}
-                    title={marker.video.title}
-                    onClick={() => handleMarkerClick(marker)}
-                    buttonLabel={t('markersPage.playVideoAriaLabel', { title: marker.video.title })}
-                    overlay={
-                      currentVideoId === marker.video.id ? (
-                        <NowPlayingOverlay isPlaying={isPlaying} />
-                      ) : null
-                    }
-                    duration={marker.video.duration}
-                    savedPosition={marker.video.savedPosition}
-                    alt={marker.video.title}
-                  />
+                  <div className={styles.thumbnailWrapper}>
+                    <VideoThumbnail
+                      thumbnailUrl={marker.video.thumbnailUrl}
+                      title={marker.video.title}
+                      onClick={() => handleMarkerClick(marker)}
+                      buttonLabel={t('markersPage.playVideoAriaLabel', {
+                        title: marker.video.title,
+                      })}
+                      overlay={
+                        currentVideoId === marker.video.id ? (
+                          <NowPlayingOverlay isPlaying={isPlaying} />
+                        ) : null
+                      }
+                      duration={marker.video.duration}
+                      savedPosition={marker.video.savedPosition}
+                      alt={marker.video.title}
+                    />
+                  </div>
                   <div className={styles.videoInfo}>
                     <div className={styles.markerRow}>
                       <span className={styles.timecode}>{formatPosition(marker.position)}</span>

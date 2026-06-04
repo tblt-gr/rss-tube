@@ -197,8 +197,12 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
         ) : (
           <EmptyState
             icon="history"
-            title={debouncedSearch.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')}
-            description={debouncedSearch.trim() ? undefined : t('historyPage.emptyStateDescription')}
+            title={
+              debouncedSearch.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')
+            }
+            description={
+              debouncedSearch.trim() ? undefined : t('historyPage.emptyStateDescription')
+            }
           />
         ))}
 
@@ -214,22 +218,24 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
                   {groupItems.map((item) => (
                     <li key={item.lastSessionId} className={styles.videoItem}>
                       <div className={styles.videoSurface}>
-                        <VideoThumbnail
-                          thumbnailUrl={item.video.thumbnailUrl}
-                          title={item.video.title}
-                          onClick={() => handleItemClick(item)}
-                          buttonLabel={t('historyPage.playVideoAriaLabel', {
-                            title: item.video.title,
-                          })}
-                          overlay={
-                            currentVideoId === item.video.id ? (
-                              <NowPlayingOverlay isPlaying={isPlaying} />
-                            ) : null
-                          }
-                          duration={item.video.duration}
-                          savedPosition={item.video.savedPosition}
-                          alt={item.video.title}
-                        />
+                        <div className={styles.thumbnailWrapper}>
+                          <VideoThumbnail
+                            thumbnailUrl={item.video.thumbnailUrl}
+                            title={item.video.title}
+                            onClick={() => handleItemClick(item)}
+                            buttonLabel={t('historyPage.playVideoAriaLabel', {
+                              title: item.video.title,
+                            })}
+                            overlay={
+                              currentVideoId === item.video.id ? (
+                                <NowPlayingOverlay isPlaying={isPlaying} />
+                              ) : null
+                            }
+                            duration={item.video.duration}
+                            savedPosition={item.video.savedPosition}
+                            alt={item.video.title}
+                          />
+                        </div>
                         <div className={styles.videoInfo}>
                           {item.watchCount > 1 && (
                             <span className={styles.viewCount}>
