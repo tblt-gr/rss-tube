@@ -65,12 +65,12 @@
 }
 
 .periodChip:hover {
-  background: #333333;
+  background: var(--hover-color);
 }
 
 .periodChipActive {
   background: var(--text-primary);
-  color: #030303;
+  color: var(--bg-primary);
 }
 
 .periodChipActive:hover {
