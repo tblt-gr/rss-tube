@@ -4,8 +4,6 @@ import { formatWatchTime } from '@/lib/format-duration.js'
 import type { CategoryDistributionItem } from '@shared/schemas/stats.schema'
 import styles from './StatsCategoryDistribution.module.css'
 
-const UNCATEGORIZED_SENTINEL = 'Uncategorized'
-
 interface StatsCategoryDistributionProps {
   items: CategoryDistributionItem[]
   metric: 'watchTime' | 'views'
@@ -36,13 +34,10 @@ export function StatsCategoryDistribution({ items, metric }: StatsCategoryDistri
         {sorted.map((item) => {
           const value = metric === 'watchTime' ? item.watchTimeSeconds : item.viewsCount
           const barWidth = maxValue === 0 ? 0 : (value / maxValue) * 100
-          const displayName =
-            item.categoryName === UNCATEGORIZED_SENTINEL
-              ? t('statsPage.uncategorized')
-              : item.categoryName
+          const displayName = item.categoryName ?? t('statsPage.uncategorized')
 
           return (
-            <li key={item.categoryName} className={styles.item}>
+            <li key={item.categoryName ?? 'uncategorized'} className={styles.item}>
               <span className={styles.name}>{displayName}</span>
               <div className={styles.barTrack} aria-hidden="true">
                 <div className={styles.barFill} style={{ width: `${barWidth}%` }} />

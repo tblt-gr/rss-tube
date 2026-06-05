@@ -65,6 +65,7 @@
     "categoryDistribution": "By category",
     "metricWatchTime": "Time",
     "metricViews": "Views",
+    "metricGroupLabel": "Sort by",
     "emptyTitle": "No data",
     "emptyDescription": "Watch some videos to see your statistics.",
     "uncategorized": "Uncategorized"

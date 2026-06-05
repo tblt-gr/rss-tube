@@ -41,7 +41,7 @@ export function StatsRankingSection({ title, items, type, metric, onMetricChange
     <section className={styles.section} aria-label={title}>
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>
-        <div className={styles.metricToggle} role="group" aria-label={title}>
+        <div className={styles.metricToggle} role="group" aria-label={t('statsPage.metricGroupLabel')}>
           <button
             type="button"
             className={`${styles.metricButton}${metric === 'watchTime' ? ` ${styles.metricButtonActive}` : ''}`}

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import type {
   CategoryDistributionItem,
+  StatsPeriod,
   StatsQuery,
   StatsResponse,
   TopChannelItem,
@@ -35,6 +36,7 @@ export class StatsService {
     ])
 
     const summary = summaryRows[0]
+    if (!summary) throw new Error('Unexpected empty summary result')
 
     const result: StatsResponse = {
       period: query.period,
@@ -80,7 +82,7 @@ export class StatsService {
     return result
   }
 
-  getPeriodCutoff(period: string): { cutoff: Date | null; periodStart: string | null } {
+  getPeriodCutoff(period: StatsPeriod): { cutoff: Date | null; periodStart: string | null } {
     let cutoff: Date | null = null
     if (period === '7d') {
       cutoff = new Date(Date.now() - 7 * 24 * 3600_000)
@@ -182,14 +184,14 @@ export class StatsService {
   private async queryCategoryDistribution(cutoff: Date | null) {
     return this.prisma.$queryRaw<
       {
-        category_name: string
+        category_name: string | null
         watch_time_seconds: number
         views_count: number
       }[]
     >(
       Prisma.sql`
         SELECT
-          COALESCE(cat.name, 'Uncategorized') AS category_name,
+          cat.name AS category_name,
           SUM(ws.watched_duration)::int AS watch_time_seconds,
           COUNT(ws.id)::int AS views_count
         FROM watch_sessions ws

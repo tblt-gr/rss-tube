@@ -65,6 +65,7 @@
     "categoryDistribution": "Répartition par catégorie",
     "metricWatchTime": "Temps",
     "metricViews": "Vues",
+    "metricGroupLabel": "Trier par",
     "emptyTitle": "Aucune donnée",
     "emptyDescription": "Regardez des vidéos pour voir vos statistiques.",
     "uncategorized": "Sans catégorie"
