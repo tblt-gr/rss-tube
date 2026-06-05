@@ -15,7 +15,7 @@ interface StatsRankingSectionProps {
   onMetricChange: (m: Metric) => void
 }
 
-function isVideoItem(item: TopVideoItem | TopChannelItem, type: 'videos' | 'channels'): item is TopVideoItem {
+function isVideoItem(_item: TopVideoItem | TopChannelItem, type: 'videos' | 'channels'): _item is TopVideoItem {
   return type === 'videos'
 }
 

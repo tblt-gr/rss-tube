@@ -265,6 +265,7 @@
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
+    "mutedBadge": "Désactivée",
     "filtersButton": "Filtres",
     "actionsMenuLabel": "Actions pour {{name}}",
     "filterPreviewBlacklistAction": "bloque",
@@ -315,7 +316,10 @@
     "manageChannelsButton": "Gérer les chaînes",
     "renameButton": "Renommer",
     "deleteButton": "Supprimer",
+    "mutedBadge": "Désactivée",
     "dragHandleAriaLabel": "Déplacer {{name}}",
+    "moveUpButton": "Monter {{name}}",
+    "moveDownButton": "Descendre {{name}}",
     "actionsMenuLabel": "Actions pour {{name}}"
   },
   "createCategoryDialog": {
