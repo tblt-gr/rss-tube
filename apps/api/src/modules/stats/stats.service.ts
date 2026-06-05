@@ -110,10 +110,17 @@ export class StatsService {
         SELECT
           COALESCE(SUM(ws.watched_duration), 0)::int AS total_watch_time_seconds,
           COUNT(DISTINCT ws.video_id)::int AS total_videos_watched,
-          COUNT(DISTINCT v.channel_name)::int AS total_channels_watched,
+          COUNT(
+            DISTINCT COALESCE(
+              'youtube:' || COALESCE(c.youtube_id, v.channel_youtube_id),
+              'channel:' || c.id::text,
+              'name:' || v.channel_name
+            )
+          )::int AS total_channels_watched,
           COALESCE(MAX(ws.watched_duration), 0)::int AS longest_session_seconds
         FROM watch_sessions ws
         INNER JOIN videos v ON v.id = ws.video_id
+        LEFT JOIN channels c ON c.id = v.channel_id
         WHERE 1=1 ${cutoffFilter}
       `,
     )
@@ -163,19 +170,34 @@ export class StatsService {
       }[]
     >(
       Prisma.sql`
+        WITH channel_watch_stats AS (
+          SELECT
+            COALESCE(
+              'youtube:' || COALESCE(c.youtube_id, v.channel_youtube_id),
+              'channel:' || c.id::text,
+              'name:' || v.channel_name
+            ) AS channel_identity,
+            COALESCE(MAX(c.name), MAX(v.channel_name)) AS channel_name,
+            MAX(COALESCE(c.youtube_id, v.channel_youtube_id)) AS channel_youtube_id,
+            MAX(c.avatar_url) AS avatar_url,
+            MAX(cat.name) AS category_name,
+            SUM(ws.watched_duration)::int AS watch_time_seconds,
+            COUNT(ws.id)::int AS views_count
+          FROM watch_sessions ws
+          INNER JOIN videos v ON v.id = ws.video_id
+          LEFT JOIN channels c ON c.id = v.channel_id
+          LEFT JOIN categories cat ON cat.id = c.category_id
+          WHERE 1=1 ${cutoffFilter}
+          GROUP BY channel_identity
+        )
         SELECT
-          v.channel_name,
-          COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-          c.avatar_url,
-          cat.name AS category_name,
-          SUM(ws.watched_duration)::int AS watch_time_seconds,
-          COUNT(ws.id)::int AS views_count
-        FROM watch_sessions ws
-        INNER JOIN videos v ON v.id = ws.video_id
-        LEFT JOIN channels c ON c.id = v.channel_id
-        LEFT JOIN categories cat ON cat.id = c.category_id
-        WHERE 1=1 ${cutoffFilter}
-        GROUP BY v.channel_name, c.youtube_id, v.channel_youtube_id, c.avatar_url, cat.name
+          channel_name,
+          channel_youtube_id,
+          avatar_url,
+          category_name,
+          watch_time_seconds,
+          views_count
+        FROM channel_watch_stats
         ORDER BY watch_time_seconds DESC
         LIMIT 10
       `,

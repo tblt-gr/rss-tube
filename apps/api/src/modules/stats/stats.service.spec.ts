@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { StatsService } from './stats.service.js'
 
 const mockPrisma = { $queryRaw: async () => [] }
@@ -46,5 +46,41 @@ describe('StatsService.getPeriodCutoff', () => {
     const { cutoff, periodStart } = service.getPeriodCutoff('all')
     expect(cutoff).toBeNull()
     expect(periodStart).toBeNull()
+  })
+})
+
+describe('StatsService.getStats', () => {
+  it('aggregates watched channels by stable channel identity', async () => {
+    const prisma = {
+      $queryRaw: vi
+        .fn()
+        .mockResolvedValueOnce([
+          {
+            total_watch_time_seconds: 120,
+            total_videos_watched: 2,
+            total_channels_watched: 1,
+            longest_session_seconds: 80,
+          },
+        ])
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([]),
+    }
+    const service = new StatsService(prisma as never)
+
+    await service.getStats({ period: 'all' })
+
+    const summaryQuery = prisma.$queryRaw.mock.calls[0][0] as { strings: string[] }
+    const topChannelsQuery = prisma.$queryRaw.mock.calls[2][0] as { strings: string[] }
+    const summarySql = summaryQuery.strings.join('')
+    const topChannelsSql = topChannelsQuery.strings.join('')
+
+    expect(summarySql).toContain("'youtube:' || COALESCE(c.youtube_id, v.channel_youtube_id)")
+    expect(summarySql).toContain("'channel:' || c.id::text")
+    expect(summarySql).not.toContain('COUNT(DISTINCT v.channel_name)')
+    expect(topChannelsSql).toContain("'youtube:' || COALESCE(c.youtube_id, v.channel_youtube_id)")
+    expect(topChannelsSql).toContain("'channel:' || c.id::text")
+    expect(topChannelsSql).toContain('GROUP BY channel_identity')
+    expect(topChannelsSql).toContain('COALESCE(MAX(c.name), MAX(v.channel_name)) AS channel_name')
   })
 })
