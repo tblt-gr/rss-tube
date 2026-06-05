@@ -27,12 +27,13 @@ export class StatsService {
     }
 
     const { cutoff, periodStart } = this.getPeriodCutoff(query.period)
+    const cutoffFilter = cutoff ? Prisma.sql`AND ws.started_at >= ${cutoff}` : Prisma.empty
 
     const [summaryRows, topVideoRows, topChannelRows, categoryRows] = await Promise.all([
-      this.querySummary(cutoff),
-      this.queryTopVideos(cutoff),
-      this.queryTopChannels(cutoff),
-      this.queryCategoryDistribution(cutoff),
+      this.querySummary(cutoffFilter),
+      this.queryTopVideos(cutoffFilter),
+      this.queryTopChannels(cutoffFilter),
+      this.queryCategoryDistribution(cutoffFilter),
     ])
 
     const summary = summaryRows[0]
@@ -94,7 +95,7 @@ export class StatsService {
     return { cutoff, periodStart: cutoff?.toISOString() ?? null }
   }
 
-  private async querySummary(cutoff: Date | null) {
+  private async querySummary(cutoffFilter: Prisma.Sql) {
     return this.prisma.$queryRaw<
       [
         {
@@ -113,12 +114,12 @@ export class StatsService {
           COALESCE(MAX(ws.watched_duration), 0)::int AS longest_session_seconds
         FROM watch_sessions ws
         INNER JOIN videos v ON v.id = ws.video_id
-        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+        WHERE 1=1 ${cutoffFilter}
       `,
     )
   }
 
-  private async queryTopVideos(cutoff: Date | null) {
+  private async queryTopVideos(cutoffFilter: Prisma.Sql) {
     return this.prisma.$queryRaw<
       {
         video_id: number
@@ -142,7 +143,7 @@ export class StatsService {
         FROM watch_sessions ws
         INNER JOIN videos v ON v.id = ws.video_id
         LEFT JOIN channels c ON c.id = v.channel_id
-        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+        WHERE 1=1 ${cutoffFilter}
         GROUP BY v.id, v.youtube_id, v.title, v.channel_name, c.youtube_id, v.channel_youtube_id
         ORDER BY watch_time_seconds DESC
         LIMIT 10
@@ -150,7 +151,7 @@ export class StatsService {
     )
   }
 
-  private async queryTopChannels(cutoff: Date | null) {
+  private async queryTopChannels(cutoffFilter: Prisma.Sql) {
     return this.prisma.$queryRaw<
       {
         channel_name: string
@@ -173,7 +174,7 @@ export class StatsService {
         INNER JOIN videos v ON v.id = ws.video_id
         LEFT JOIN channels c ON c.id = v.channel_id
         LEFT JOIN categories cat ON cat.id = c.category_id
-        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+        WHERE 1=1 ${cutoffFilter}
         GROUP BY v.channel_name, c.youtube_id, v.channel_youtube_id, c.avatar_url, cat.name
         ORDER BY watch_time_seconds DESC
         LIMIT 10
@@ -181,7 +182,7 @@ export class StatsService {
     )
   }
 
-  private async queryCategoryDistribution(cutoff: Date | null) {
+  private async queryCategoryDistribution(cutoffFilter: Prisma.Sql) {
     return this.prisma.$queryRaw<
       {
         category_name: string | null
@@ -198,7 +199,7 @@ export class StatsService {
         INNER JOIN videos v ON v.id = ws.video_id
         LEFT JOIN channels c ON c.id = v.channel_id
         LEFT JOIN categories cat ON cat.id = c.category_id
-        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+        WHERE 1=1 ${cutoffFilter}
         GROUP BY cat.name
         ORDER BY watch_time_seconds DESC
       `,
