@@ -94,6 +94,7 @@
   font-size: var(--font-size-base);
   font-weight: 600;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .info {
