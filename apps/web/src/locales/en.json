@@ -33,6 +33,7 @@
     "subscriptionsLink": "Subscriptions",
     "markersLink": "Markers",
     "historyLink": "History",
+    "stats": "Statistics",
     "playlistsLink": "Playlists",
     "addPlaylist": "Add playlist",
     "addChannel": "Add channel",
@@ -46,7 +47,28 @@
     "playlist": "Playlist",
     "settings": "Settings",
     "markers": "Markers",
-    "history": "History"
+    "history": "History",
+    "stats": "Statistics"
+  },
+  "statsPage": {
+    "title": "Statistics",
+    "period7d": "7 days",
+    "period30d": "30 days",
+    "periodYear": "This year",
+    "periodAll": "All time",
+    "totalWatchTime": "Watch time",
+    "videosWatched": "Videos watched",
+    "channelsWatched": "Channels watched",
+    "longestSession": "Longest session",
+    "topVideos": "Top videos",
+    "topChannels": "Top channels",
+    "categoryDistribution": "By category",
+    "metricWatchTime": "Time",
+    "metricViews": "Views",
+    "metricGroupLabel": "Sort by",
+    "emptyTitle": "No data",
+    "emptyDescription": "Watch some videos to see your statistics.",
+    "uncategorized": "Uncategorized"
   },
   "feed": {
     "loadError": "Unable to load feed.",
@@ -61,31 +83,6 @@
   "subscriptions": {
     "searchPlaceholder": "Search in feed",
     "categorySearchPlaceholder": "Search in {{name}}"
-  },
-  "historyPage": {
-    "title": "History",
-    "emptyState": "No watched videos yet.",
-    "emptyStateDescription": "Your watched videos will appear here.",
-    "noResults": "No videos match your search.",
-    "searchPlaceholder": "Search in history",
-    "clearAll": "Clear all",
-    "playVideoAriaLabel": "Play {{title}}",
-    "videoOptionsAriaLabel": "Options for {{title}}",
-    "periodAll": "All",
-    "periodToday": "Today",
-    "periodWeek": "This week",
-    "periodMonth": "This month",
-    "dayToday": "Today",
-    "dayYesterday": "Yesterday",
-    "dayThisWeek": "This week",
-    "dayOlder": "Older",
-    "watchCount_one": "{{count}} watch",
-    "watchCount_other": "{{count}} watches",
-    "contextMenu": {
-      "addToQueue": "Add to queue",
-      "saveToPlaylist": "Save to playlist",
-      "removeFromHistory": "Remove from history"
-    }
   },
   "home": {
     "latestVideos": "Latest videos",
@@ -188,11 +185,6 @@
     "title": "Delete playlist",
     "confirm": "Are you sure you want to delete {{name}}? Videos will not be deleted."
   },
-  "clearHistoryDialog": {
-    "title": "Clear history",
-    "confirm": "Are you sure you want to clear all watch history?",
-    "ariaLabel": "Clear history"
-  },
   "createPlaylistDialog": {
     "title": "New playlist",
     "nameLabel": "Name",
@@ -237,8 +229,7 @@
     "resetThumbnail": "Reset thumbnail",
     "deletePlaylistMenuItem": "Delete playlist",
     "renameAriaLabel": "Rename playlist",
-    "emptyPlaylist": "This playlist is empty.",
-    "emptyPlaylistDescription": "Add videos to get started.",
+    "emptyPlaylist": "This playlist is empty. Add videos to get started.",
     "playVideoAriaLabel": "Play {{title}}",
     "videoOptionsAriaLabel": "Options for {{title}}",
     "reorderVideo": "Reorder {{title}}, position {{current}} of {{total}}",
@@ -258,7 +249,8 @@
       "moveToFirst": "Move to top",
       "moveToLast": "Move to bottom",
       "setAsThumbnail": "Set as thumbnail"
-    }
+    },
+    "emptyPlaylistDescription": "Add videos to get started."
   },
   "settingsPage": {
     "ariaLabel": "Settings navigation",
@@ -276,13 +268,13 @@
     "deleteButton": "Delete",
     "mutedBadge": "Muted",
     "filtersButton": "Filters",
+    "actionsMenuLabel": "{{name}} actions",
+    "filterPreviewBlacklistAction": "blocks",
+    "filterPreviewWhitelistAction": "keeps",
     "refreshMetadataButton": "Refresh information",
     "refreshMetadataLoading": "Refreshing...",
     "refreshMetadataSuccess": "Channel information updated",
-    "refreshMetadataError": "Unable to refresh channel information",
-    "actionsMenuLabel": "{{name}} actions",
-    "filterPreviewBlacklistAction": "blocks",
-    "filterPreviewWhitelistAction": "keeps"
+    "refreshMetadataError": "Unable to refresh channel information"
   },
   "channelFiltersDialog": {
     "title": "{{name}} filters",
@@ -398,8 +390,6 @@
     "validationMinFeedColumns": "Minimum count is 1 column",
     "validationMaxFeedColumns": "Maximum count is 8 columns",
     "hideNoDescriptionLabel": "Hide videos without description",
-    "skipShortsOnImportLabel": "Do not import Shorts",
-    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
     "autoDeleteLabel": "Automatically delete videos outside the search period",
     "autoDeleteHint": "Videos in playlists or with markers are preserved. Deletion is permanent.",
     "languageLabel": "Language",
@@ -424,7 +414,9 @@
     "resetAllConfirm": "Confirm reset",
     "resetAllCancel": "Cancel",
     "resetAllSuccess": "Data reset successfully",
-    "resetAllError": "Failed to reset data"
+    "resetAllError": "Failed to reset data",
+    "skipShortsOnImportLabel": "Do not import Shorts",
+    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept."
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
@@ -585,5 +577,35 @@
     "months_other": "{{count}} months ago",
     "years_one": "{{count}} year ago",
     "years_other": "{{count}} years ago"
+  },
+  "historyPage": {
+    "title": "History",
+    "emptyState": "No watched videos yet.",
+    "emptyStateDescription": "Your watched videos will appear here.",
+    "noResults": "No videos match your search.",
+    "searchPlaceholder": "Search in history",
+    "clearAll": "Clear all",
+    "playVideoAriaLabel": "Play {{title}}",
+    "videoOptionsAriaLabel": "Options for {{title}}",
+    "periodAll": "All",
+    "periodToday": "Today",
+    "periodWeek": "This week",
+    "periodMonth": "This month",
+    "dayToday": "Today",
+    "dayYesterday": "Yesterday",
+    "dayThisWeek": "This week",
+    "dayOlder": "Older",
+    "watchCount_one": "{{count}} watch",
+    "watchCount_other": "{{count}} watches",
+    "contextMenu": {
+      "addToQueue": "Add to queue",
+      "saveToPlaylist": "Save to playlist",
+      "removeFromHistory": "Remove from history"
+    }
+  },
+  "clearHistoryDialog": {
+    "title": "Clear history",
+    "confirm": "Are you sure you want to clear all watch history?",
+    "ariaLabel": "Clear history"
   }
 }

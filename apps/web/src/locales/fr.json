@@ -33,6 +33,7 @@
     "subscriptionsLink": "Abonnements",
     "markersLink": "Marqueurs",
     "historyLink": "Historique",
+    "stats": "Statistiques",
     "playlistsLink": "Playlists",
     "addPlaylist": "Ajouter une playlist",
     "addChannel": "Ajouter une chaîne",
@@ -46,7 +47,28 @@
     "playlist": "Playlist",
     "settings": "Paramètres",
     "markers": "Marqueurs",
-    "history": "Historique"
+    "history": "Historique",
+    "stats": "Statistiques"
+  },
+  "statsPage": {
+    "title": "Statistiques",
+    "period7d": "7 jours",
+    "period30d": "30 jours",
+    "periodYear": "Cette année",
+    "periodAll": "Tout",
+    "totalWatchTime": "Temps de visionnage",
+    "videosWatched": "Vidéos regardées",
+    "channelsWatched": "Chaînes regardées",
+    "longestSession": "Séance la plus longue",
+    "topVideos": "Top vidéos",
+    "topChannels": "Top chaînes",
+    "categoryDistribution": "Répartition par catégorie",
+    "metricWatchTime": "Temps",
+    "metricViews": "Vues",
+    "metricGroupLabel": "Trier par",
+    "emptyTitle": "Aucune donnée",
+    "emptyDescription": "Regardez des vidéos pour voir vos statistiques.",
+    "uncategorized": "Sans catégorie"
   },
   "feed": {
     "loadError": "Impossible de charger le feed.",
@@ -207,8 +229,7 @@
     "resetThumbnail": "Réinitialiser la miniature",
     "deletePlaylistMenuItem": "Supprimer la playlist",
     "renameAriaLabel": "Renommer la playlist",
-    "emptyPlaylist": "Cette playlist est vide.",
-    "emptyPlaylistDescription": "Ajoutez des vidéos pour commencer.",
+    "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "reorderVideo": "Réorganiser {{title}}, position {{current}} sur {{total}}",
@@ -228,7 +249,8 @@
       "moveToFirst": "Déplacer en premier",
       "moveToLast": "Déplacer en dernier",
       "setAsThumbnail": "Définir comme miniature"
-    }
+    },
+    "emptyPlaylistDescription": "Ajoutez des vidéos pour commencer."
   },
   "settingsPage": {
     "ariaLabel": "Navigation des paramètres",
@@ -244,15 +266,15 @@
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
-    "mutedBadge": "Muette",
+    "mutedBadge": "Désactivée",
     "filtersButton": "Filtres",
+    "actionsMenuLabel": "Actions pour {{name}}",
+    "filterPreviewBlacklistAction": "bloque",
+    "filterPreviewWhitelistAction": "garde",
     "refreshMetadataButton": "Rafraîchir les informations",
     "refreshMetadataLoading": "Rafraîchissement...",
     "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
-    "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
-    "actionsMenuLabel": "Actions pour {{name}}",
-    "filterPreviewBlacklistAction": "bloque",
-    "filterPreviewWhitelistAction": "garde"
+    "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne"
   },
   "channelFiltersDialog": {
     "title": "Filtres de {{name}}",
@@ -299,10 +321,10 @@
     "manageChannelsButton": "Gérer les chaînes",
     "renameButton": "Renommer",
     "deleteButton": "Supprimer",
-    "mutedBadge": "Muette",
+    "mutedBadge": "Désactivée",
     "dragHandleAriaLabel": "Déplacer {{name}}",
-    "moveUpButton": "Déplacer {{name}} vers le haut",
-    "moveDownButton": "Déplacer {{name}} vers le bas",
+    "moveUpButton": "Monter {{name}}",
+    "moveDownButton": "Descendre {{name}}",
     "actionsMenuLabel": "Actions pour {{name}}"
   },
   "createCategoryDialog": {
@@ -368,8 +390,6 @@
     "validationMinFeedColumns": "Le nombre minimum est de 1 colonne",
     "validationMaxFeedColumns": "Le nombre maximum est de 8 colonnes",
     "hideNoDescriptionLabel": "Masquer les vidéos sans description",
-    "skipShortsOnImportLabel": "Ne pas importer les Shorts",
-    "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
     "autoDeleteLabel": "Supprimer automatiquement les vidéos en dehors de la période de recherche",
     "autoDeleteHint": "Les vidéos dans des playlists ou avec des marqueurs sont conservées. La suppression est définitive.",
     "languageLabel": "Langue",
@@ -394,7 +414,9 @@
     "resetAllConfirm": "Confirmer la réinitialisation",
     "resetAllCancel": "Annuler",
     "resetAllSuccess": "Données réinitialisées",
-    "resetAllError": "La réinitialisation des données a échoué"
+    "resetAllError": "La réinitialisation des données a échoué",
+    "skipShortsOnImportLabel": "Ne pas importer les Shorts",
+    "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés."
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",
@@ -504,7 +526,6 @@
   "markersPage": {
     "title": "Marqueurs",
     "emptyState": "Aucun marqueur.",
-    "emptyStateDescription": "Ajoutez des marqueurs depuis le lecteur.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "searchPlaceholder": "Rechercher dans les marqueurs",
@@ -514,6 +535,7 @@
       "saveToPlaylist": "Enregistrer dans une playlist",
       "deleteMarker": "Supprimer le marqueur"
     },
+    "emptyStateDescription": "Ajoutez des marqueurs depuis le lecteur.",
     "sortAriaLabel": "Trier les marqueurs",
     "sort": {
       "recent": "Par défaut",
@@ -540,6 +562,21 @@
     "playAriaLabel": "Lire {{name}}",
     "updatedAt": "Mise à jour {{date}}",
     "viewPlaylist": "Afficher la playlist complète"
+  },
+  "relativeDate": {
+    "justNow": "il y a quelques secondes",
+    "minutes_one": "il y a {{count}} min",
+    "minutes_other": "il y a {{count}} min",
+    "hours_one": "il y a {{count}}h",
+    "hours_other": "il y a {{count}}h",
+    "days_one": "il y a {{count}} jour",
+    "days_other": "il y a {{count}} jours",
+    "weeks_one": "il y a {{count}} semaine",
+    "weeks_other": "il y a {{count}} semaines",
+    "months_one": "il y a {{count}} mois",
+    "months_other": "il y a {{count}} mois",
+    "years_one": "il y a {{count}} an",
+    "years_other": "il y a {{count}} ans"
   },
   "historyPage": {
     "title": "Historique",
@@ -570,20 +607,5 @@
     "title": "Effacer l'historique",
     "confirm": "Voulez-vous vraiment effacer tout l'historique de visionnage ?",
     "ariaLabel": "Effacer l'historique"
-  },
-  "relativeDate": {
-    "justNow": "il y a quelques secondes",
-    "minutes_one": "il y a {{count}} min",
-    "minutes_other": "il y a {{count}} min",
-    "hours_one": "il y a {{count}}h",
-    "hours_other": "il y a {{count}}h",
-    "days_one": "il y a {{count}} jour",
-    "days_other": "il y a {{count}} jours",
-    "weeks_one": "il y a {{count}} semaine",
-    "weeks_other": "il y a {{count}} semaines",
-    "months_one": "il y a {{count}} mois",
-    "months_other": "il y a {{count}} mois",
-    "years_one": "il y a {{count}} an",
-    "years_other": "il y a {{count}} ans"
   }
 }

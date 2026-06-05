@@ -31,6 +31,7 @@ export function usePageTitle() {
     if (location.pathname.startsWith('/settings')) return t('pageTitle.settings')
     if (location.pathname === '/markers') return t('pageTitle.markers')
     if (location.pathname === '/history') return t('pageTitle.history')
+    if (location.pathname === '/statistics') return t('pageTitle.stats')
     return APP_TITLE
   }, [
     channelMatch,
