@@ -184,6 +184,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
 
       <div className={styles.toolbar}>
         <button
+          type="button"
           className={styles.sortButton}
           onClick={(e) => {
             const anchor = e.currentTarget
