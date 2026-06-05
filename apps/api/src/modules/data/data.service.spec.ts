@@ -51,7 +51,7 @@ function createMockPrisma() {
     },
     watchSession: {
       findMany: vi.fn(),
-      create: vi.fn(),
+      createMany: vi.fn(),
       deleteMany: vi.fn(),
     },
     settings: {

@@ -1,3 +1,5 @@
+DROP INDEX IF EXISTS "videos_is_hidden_is_short_is_live_published_at_idx";
+
 CREATE TYPE "CompletionState" AS ENUM ('IN_PROGRESS', 'COMPLETED', 'INTERRUPTED');
 
 CREATE TABLE "watch_sessions" (

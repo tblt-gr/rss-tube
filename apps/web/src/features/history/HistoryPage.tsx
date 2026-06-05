@@ -136,7 +136,20 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
     ]
   }, [menu.data, addToQueue, removeFromHistory, push, t, openPlaylistSelector])
 
-  const now = useMemo(() => new Date(), [])
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const scheduleRefresh = () => {
+      const midnight = new Date()
+      midnight.setHours(24, 0, 0, 0)
+      const id = setTimeout(() => {
+        setNow(new Date())
+        scheduleRefresh()
+      }, midnight.getTime() - Date.now())
+      return id
+    }
+    const id = scheduleRefresh()
+    return () => clearTimeout(id)
+  }, [])
 
   const groupedItems = useMemo(() => {
     const groups: Partial<Record<DayGroup, HistoryItem[]>> = {}
@@ -148,19 +161,25 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
     return groups
   }, [items, now])
 
-  const periods: { value: Period; label: string }[] = [
-    { value: 'all', label: t('historyPage.periodAll') },
-    { value: 'today', label: t('historyPage.periodToday') },
-    { value: 'week', label: t('historyPage.periodWeek') },
-    { value: 'month', label: t('historyPage.periodMonth') },
-  ]
+  const periods = useMemo<{ value: Period; label: string }[]>(
+    () => [
+      { value: 'all', label: t('historyPage.periodAll') },
+      { value: 'today', label: t('historyPage.periodToday') },
+      { value: 'week', label: t('historyPage.periodWeek') },
+      { value: 'month', label: t('historyPage.periodMonth') },
+    ],
+    [t],
+  )
 
-  const dayGroupLabels: Record<DayGroup, string> = {
-    today: t('historyPage.dayToday'),
-    yesterday: t('historyPage.dayYesterday'),
-    thisWeek: t('historyPage.dayThisWeek'),
-    older: t('historyPage.dayOlder'),
-  }
+  const dayGroupLabels = useMemo<Record<DayGroup, string>>(
+    () => ({
+      today: t('historyPage.dayToday'),
+      yesterday: t('historyPage.dayYesterday'),
+      thisWeek: t('historyPage.dayThisWeek'),
+      older: t('historyPage.dayOlder'),
+    }),
+    [t],
+  )
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
@@ -239,7 +258,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
                         <div className={styles.videoInfo}>
                           {item.watchCount > 1 && (
                             <span className={styles.viewCount}>
-                              {t('historyPage.watchCount_other', { count: item.watchCount })}
+                              {t('historyPage.watchCount', { count: item.watchCount })}
                             </span>
                           )}
                           <VideoTextContent
