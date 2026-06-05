@@ -230,7 +230,7 @@ describe('HistoryPage', () => {
     renderHistoryPage()
 
     expect(screen.queryByText('historyPage.watchCount_one')).not.toBeInTheDocument()
-    expect(screen.queryByText('historyPage.watchCount_other')).not.toBeInTheDocument()
+    expect(screen.queryByText('historyPage.watchCount')).not.toBeInTheDocument()
   })
 
   it('shows watchCount badge when watchCount > 1', () => {
@@ -245,7 +245,7 @@ describe('HistoryPage', () => {
 
     renderHistoryPage()
 
-    expect(screen.getByText('historyPage.watchCount_other')).toBeInTheDocument()
+    expect(screen.getByText('historyPage.watchCount')).toBeInTheDocument()
   })
 
   it('removes every history session for the selected video', async () => {
