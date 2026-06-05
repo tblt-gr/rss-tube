@@ -60,4 +60,8 @@ export const queryKeys = {
         ? (['history', 'paginated'] as const)
         : (['history', 'paginated', params] as const),
   },
+  stats: {
+    all: ['stats'] as const,
+    detail: (period: string) => ['stats', period] as const,
+  },
 }

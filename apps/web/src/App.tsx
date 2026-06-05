@@ -21,6 +21,7 @@ import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFilte
 import { ChannelPage } from '@/features/channel/ChannelPage'
 import { MarkersPage } from '@/features/markers/MarkersPage'
 import { HistoryPage } from '@/features/history/HistoryPage'
+import { StatsPage } from '@/features/stats/StatsPage.js'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
@@ -58,7 +59,7 @@ function AppLayout() {
       sidebarOpenBeforeFullscreen.current = sidebarOpen
       setSidebarOpen(false)
     }
-  }, [playerState, sidebarOpen])
+  }, [playerState])
 
   useEffect(() => {
     if (isMobile) {
@@ -123,6 +124,7 @@ function AppLayout() {
         <Route path="/playlists" element={<PlaylistsMosaicView sidebarOpen={sidebarOpen} />} />
         <Route path="/playlists/:slug" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
         <Route path="/history" element={<HistoryPage sidebarOpen={sidebarOpen} />} />
+        <Route path="/stats" element={<StatsPage sidebarOpen={sidebarOpen} />} />
         <Route path="/markers" element={<MarkersPage sidebarOpen={sidebarOpen} />} />
         <Route path="/channel/:id" element={<ChannelPage sidebarOpen={sidebarOpen} />} />
         <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>

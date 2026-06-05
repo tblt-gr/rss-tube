@@ -1,0 +1,205 @@
+import { Injectable } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
+import type {
+  CategoryDistributionItem,
+  StatsQuery,
+  StatsResponse,
+  TopChannelItem,
+  TopVideoItem,
+} from '@shared/schemas/stats.schema'
+import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
+import { PrismaService } from '../../database/prisma.service.js'
+
+type CacheEntry = { data: StatsResponse; expiresAt: number }
+const CACHE_TTL = 120_000
+
+@Injectable()
+export class StatsService {
+  private readonly cache = new Map<string, CacheEntry>()
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getStats(query: StatsQuery): Promise<StatsResponse> {
+    const cached = this.cache.get(query.period)
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data
+    }
+
+    const { cutoff, periodStart } = this.getPeriodCutoff(query.period)
+
+    const [summaryRows, topVideoRows, topChannelRows, categoryRows] = await Promise.all([
+      this.querySummary(cutoff),
+      this.queryTopVideos(cutoff),
+      this.queryTopChannels(cutoff),
+      this.queryCategoryDistribution(cutoff),
+    ])
+
+    const summary = summaryRows[0]
+
+    const result: StatsResponse = {
+      period: query.period,
+      periodStart,
+      summary: {
+        totalWatchTimeSeconds: summary.total_watch_time_seconds,
+        totalVideosWatched: summary.total_videos_watched,
+        totalChannelsWatched: summary.total_channels_watched,
+        longestSessionSeconds: summary.longest_session_seconds,
+      },
+      topVideos: topVideoRows.map(
+        (row): TopVideoItem => ({
+          videoId: row.video_id,
+          youtubeId: row.youtube_id,
+          title: row.title,
+          channelName: row.channel_name,
+          channelYoutubeId: row.channel_youtube_id,
+          thumbnailUrl: buildYoutubeThumbnailUrl(row.youtube_id),
+          watchTimeSeconds: row.watch_time_seconds,
+          viewsCount: row.views_count,
+        }),
+      ),
+      topChannels: topChannelRows.map(
+        (row): TopChannelItem => ({
+          channelName: row.channel_name,
+          channelYoutubeId: row.channel_youtube_id,
+          avatarUrl: row.avatar_url,
+          categoryName: row.category_name,
+          watchTimeSeconds: row.watch_time_seconds,
+          viewsCount: row.views_count,
+        }),
+      ),
+      categoryDistribution: categoryRows.map(
+        (row): CategoryDistributionItem => ({
+          categoryName: row.category_name,
+          watchTimeSeconds: row.watch_time_seconds,
+          viewsCount: row.views_count,
+        }),
+      ),
+    }
+
+    this.cache.set(query.period, { data: result, expiresAt: Date.now() + CACHE_TTL })
+    return result
+  }
+
+  getPeriodCutoff(period: string): { cutoff: Date | null; periodStart: string | null } {
+    let cutoff: Date | null = null
+    if (period === '7d') {
+      cutoff = new Date(Date.now() - 7 * 24 * 3600_000)
+    } else if (period === '30d') {
+      cutoff = new Date(Date.now() - 30 * 24 * 3600_000)
+    } else if (period === 'year') {
+      cutoff = new Date(new Date().getFullYear(), 0, 1)
+    }
+    return { cutoff, periodStart: cutoff?.toISOString() ?? null }
+  }
+
+  private async querySummary(cutoff: Date | null) {
+    return this.prisma.$queryRaw<
+      [
+        {
+          total_watch_time_seconds: number
+          total_videos_watched: number
+          total_channels_watched: number
+          longest_session_seconds: number
+        },
+      ]
+    >(
+      Prisma.sql`
+        SELECT
+          COALESCE(SUM(ws.watched_duration), 0)::int AS total_watch_time_seconds,
+          COUNT(DISTINCT ws.video_id)::int AS total_videos_watched,
+          COUNT(DISTINCT v.channel_name)::int AS total_channels_watched,
+          COALESCE(MAX(ws.watched_duration), 0)::int AS longest_session_seconds
+        FROM watch_sessions ws
+        INNER JOIN videos v ON v.id = ws.video_id
+        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+      `,
+    )
+  }
+
+  private async queryTopVideos(cutoff: Date | null) {
+    return this.prisma.$queryRaw<
+      {
+        video_id: number
+        youtube_id: string
+        title: string
+        channel_name: string
+        channel_youtube_id: string | null
+        watch_time_seconds: number
+        views_count: number
+      }[]
+    >(
+      Prisma.sql`
+        SELECT
+          v.id AS video_id,
+          v.youtube_id,
+          v.title,
+          v.channel_name,
+          COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
+          SUM(ws.watched_duration)::int AS watch_time_seconds,
+          COUNT(ws.id)::int AS views_count
+        FROM watch_sessions ws
+        INNER JOIN videos v ON v.id = ws.video_id
+        LEFT JOIN channels c ON c.id = v.channel_id
+        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+        GROUP BY v.id, v.youtube_id, v.title, v.channel_name, c.youtube_id, v.channel_youtube_id
+        ORDER BY watch_time_seconds DESC
+        LIMIT 10
+      `,
+    )
+  }
+
+  private async queryTopChannels(cutoff: Date | null) {
+    return this.prisma.$queryRaw<
+      {
+        channel_name: string
+        channel_youtube_id: string | null
+        avatar_url: string | null
+        category_name: string | null
+        watch_time_seconds: number
+        views_count: number
+      }[]
+    >(
+      Prisma.sql`
+        SELECT
+          v.channel_name,
+          COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
+          c.avatar_url,
+          cat.name AS category_name,
+          SUM(ws.watched_duration)::int AS watch_time_seconds,
+          COUNT(ws.id)::int AS views_count
+        FROM watch_sessions ws
+        INNER JOIN videos v ON v.id = ws.video_id
+        LEFT JOIN channels c ON c.id = v.channel_id
+        LEFT JOIN categories cat ON cat.id = c.category_id
+        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+        GROUP BY v.channel_name, c.youtube_id, v.channel_youtube_id, c.avatar_url, cat.name
+        ORDER BY watch_time_seconds DESC
+        LIMIT 10
+      `,
+    )
+  }
+
+  private async queryCategoryDistribution(cutoff: Date | null) {
+    return this.prisma.$queryRaw<
+      {
+        category_name: string
+        watch_time_seconds: number
+        views_count: number
+      }[]
+    >(
+      Prisma.sql`
+        SELECT
+          COALESCE(cat.name, 'Uncategorized') AS category_name,
+          SUM(ws.watched_duration)::int AS watch_time_seconds,
+          COUNT(ws.id)::int AS views_count
+        FROM watch_sessions ws
+        INNER JOIN videos v ON v.id = ws.video_id
+        LEFT JOIN channels c ON c.id = v.channel_id
+        LEFT JOIN categories cat ON cat.id = c.category_id
+        WHERE (${cutoff} IS NULL OR ws.started_at >= ${cutoff})
+        GROUP BY cat.name
+        ORDER BY watch_time_seconds DESC
+      `,
+    )
+  }
+}
