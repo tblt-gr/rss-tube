@@ -32,6 +32,7 @@
     "homeLink": "Accueil",
     "subscriptionsLink": "Abonnements",
     "markersLink": "Marqueurs",
+    "historyLink": "Historique",
     "playlistsLink": "Playlists",
     "addPlaylist": "Ajouter une playlist",
     "addChannel": "Ajouter une chaîne",
@@ -44,7 +45,8 @@
     "channel": "Chaîne",
     "playlist": "Playlist",
     "settings": "Paramètres",
-    "markers": "Marqueurs"
+    "markers": "Marqueurs",
+    "history": "Historique"
   },
   "feed": {
     "loadError": "Impossible de charger le feed.",
@@ -205,7 +207,8 @@
     "resetThumbnail": "Réinitialiser la miniature",
     "deletePlaylistMenuItem": "Supprimer la playlist",
     "renameAriaLabel": "Renommer la playlist",
-    "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
+    "emptyPlaylist": "Cette playlist est vide.",
+    "emptyPlaylistDescription": "Ajoutez des vidéos pour commencer.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "reorderVideo": "Réorganiser {{title}}, position {{current}} sur {{total}}",
@@ -241,6 +244,7 @@
     "unmuteButton": "Réactiver",
     "editButton": "Modifier",
     "deleteButton": "Supprimer",
+    "mutedBadge": "Muette",
     "filtersButton": "Filtres",
     "refreshMetadataButton": "Rafraîchir les informations",
     "refreshMetadataLoading": "Rafraîchissement...",
@@ -295,7 +299,10 @@
     "manageChannelsButton": "Gérer les chaînes",
     "renameButton": "Renommer",
     "deleteButton": "Supprimer",
+    "mutedBadge": "Muette",
     "dragHandleAriaLabel": "Déplacer {{name}}",
+    "moveUpButton": "Déplacer {{name}} vers le haut",
+    "moveDownButton": "Déplacer {{name}} vers le bas",
     "actionsMenuLabel": "Actions pour {{name}}"
   },
   "createCategoryDialog": {
@@ -362,7 +369,7 @@
     "validationMaxFeedColumns": "Le nombre maximum est de 8 colonnes",
     "hideNoDescriptionLabel": "Masquer les vidéos sans description",
     "skipShortsOnImportLabel": "Ne pas importer les Shorts",
-    "skipShortsOnImportHint": "S'applique uniquement aux prochaines récupérations RSS. Les Shorts déjà importés sont conservés.",
+    "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
     "autoDeleteLabel": "Supprimer automatiquement les vidéos en dehors de la période de recherche",
     "autoDeleteHint": "Les vidéos dans des playlists ou avec des marqueurs sont conservées. La suppression est définitive.",
     "languageLabel": "Langue",
@@ -429,7 +436,9 @@
     "removedFromQueue": "Retirée de la file d'attente",
     "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}",
     "liked": "Vidéo ajoutée aux Vidéos \"J'aime\"",
-    "unliked": "Vidéo retirée des Vidéos \"J'aime\""
+    "unliked": "Vidéo retirée des Vidéos \"J'aime\"",
+    "historyEntryRemoved": "Supprimé de l'historique",
+    "historyCleared": "Historique effacé"
   },
   "errors": {
     "UNKNOWN": "Une erreur est survenue",
@@ -494,7 +503,8 @@
   },
   "markersPage": {
     "title": "Marqueurs",
-    "emptyState": "Aucun marqueur. Ajoutez des marqueurs depuis le lecteur.",
+    "emptyState": "Aucun marqueur.",
+    "emptyStateDescription": "Ajoutez des marqueurs depuis le lecteur.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "searchPlaceholder": "Rechercher dans les marqueurs",
@@ -503,6 +513,12 @@
       "addToQueue": "Ajouter à la file d'attente",
       "saveToPlaylist": "Enregistrer dans une playlist",
       "deleteMarker": "Supprimer le marqueur"
+    },
+    "sortAriaLabel": "Trier les marqueurs",
+    "sort": {
+      "recent": "Par défaut",
+      "video-az": "A-Z vidéo",
+      "marker-az": "A-Z marqueur"
     }
   },
   "playlistsMosaicView": {
@@ -524,6 +540,36 @@
     "playAriaLabel": "Lire {{name}}",
     "updatedAt": "Mise à jour {{date}}",
     "viewPlaylist": "Afficher la playlist complète"
+  },
+  "historyPage": {
+    "title": "Historique",
+    "emptyState": "Aucune vidéo regardée.",
+    "emptyStateDescription": "Vos vidéos regardées apparaîtront ici.",
+    "noResults": "Aucune vidéo ne correspond à votre recherche.",
+    "searchPlaceholder": "Rechercher dans l'historique",
+    "clearAll": "Tout effacer",
+    "playVideoAriaLabel": "Lire {{title}}",
+    "videoOptionsAriaLabel": "Options pour {{title}}",
+    "periodAll": "Tout",
+    "periodToday": "Aujourd'hui",
+    "periodWeek": "Cette semaine",
+    "periodMonth": "Ce mois",
+    "dayToday": "Aujourd'hui",
+    "dayYesterday": "Hier",
+    "dayThisWeek": "Cette semaine",
+    "dayOlder": "Plus ancien",
+    "watchCount_one": "{{count}} visionnage",
+    "watchCount_other": "{{count}} visionnages",
+    "contextMenu": {
+      "addToQueue": "Ajouter à la file d'attente",
+      "saveToPlaylist": "Enregistrer dans une playlist",
+      "removeFromHistory": "Supprimer de l'historique"
+    }
+  },
+  "clearHistoryDialog": {
+    "title": "Effacer l'historique",
+    "confirm": "Voulez-vous vraiment effacer tout l'historique de visionnage ?",
+    "ariaLabel": "Effacer l'historique"
   },
   "relativeDate": {
     "justNow": "il y a quelques secondes",

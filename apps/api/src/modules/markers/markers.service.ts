@@ -16,7 +16,7 @@ export class MarkersService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAllMarkersWithVideos(
-    query: MarkerListQuery = { page: 1, limit: DEFAULT_PAGE_LIMIT },
+    query: MarkerListQuery = { page: 1, limit: DEFAULT_PAGE_LIMIT, sortBy: 'recent' },
   ): Promise<MarkerListResponse> {
     const where: Prisma.MarkerWhereInput | undefined = query.q
       ? { note: { contains: query.q, mode: 'insensitive' } }
@@ -26,7 +26,12 @@ export class MarkersService {
         where,
         skip: (query.page - 1) * query.limit,
         take: query.limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy:
+          query.sortBy === 'video-az'
+            ? { video: { title: 'asc' } }
+            : query.sortBy === 'marker-az'
+              ? { note: 'asc' }
+              : { createdAt: 'desc' },
         include: { video: { include: { channel: true } } },
       }),
       this.prisma.marker.count({ where }),

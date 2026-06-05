@@ -53,4 +53,11 @@ export const queryKeys = {
         ? (['markers', 'paginated'] as const)
         : (['markers', 'paginated', params] as const),
   },
+  history: {
+    all: ['history'] as const,
+    paginated: (params?: Record<string, unknown>) =>
+      params === undefined
+        ? (['history', 'paginated'] as const)
+        : (['history', 'paginated', params] as const),
+  },
 }

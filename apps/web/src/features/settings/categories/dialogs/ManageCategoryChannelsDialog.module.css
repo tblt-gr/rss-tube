@@ -81,7 +81,7 @@
   justify-content: center;
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   font-weight: 500;
 }
 

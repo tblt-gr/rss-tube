@@ -49,6 +49,11 @@ function createMockPrisma() {
       create: vi.fn(),
       deleteMany: vi.fn(),
     },
+    watchSession: {
+      findMany: vi.fn(),
+      createMany: vi.fn(),
+      deleteMany: vi.fn(),
+    },
     settings: {
       upsert: vi.fn(),
       deleteMany: vi.fn(),
@@ -239,6 +244,7 @@ describe('DataService', () => {
       prisma.globalFilter.findMany.mockResolvedValue([])
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.video.findMany.mockResolvedValue([])
+      prisma.watchSession.findMany.mockResolvedValue([])
 
       const result = await service.exportAll()
 
@@ -282,6 +288,7 @@ describe('DataService', () => {
       prisma.globalFilter.findMany.mockResolvedValue([])
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.video.findMany.mockResolvedValue([])
+      prisma.watchSession.findMany.mockResolvedValue([])
 
       const result = await service.exportAll()
 
@@ -329,6 +336,7 @@ describe('DataService', () => {
         },
       ])
       prisma.video.findMany.mockResolvedValue([])
+      prisma.watchSession.findMany.mockResolvedValue([])
 
       const result = await service.exportAll()
 
@@ -359,6 +367,7 @@ describe('DataService', () => {
           markers: [{ id: 1, videoId: 1, position: 30, note: 'test note' }],
         }),
       ])
+      prisma.watchSession.findMany.mockResolvedValue([])
 
       const result = await service.exportAll()
 
@@ -385,6 +394,7 @@ describe('DataService', () => {
           channel: { youtubeId: 'UClegacyChannel' },
         }),
       ])
+      prisma.watchSession.findMany.mockResolvedValue([])
 
       const result = await service.exportAll()
 
@@ -411,6 +421,7 @@ describe('DataService', () => {
           markers: [{ id: 2, videoId: 2, position: 20, note: 'chapter' }],
         }),
       ])
+      prisma.watchSession.findMany.mockResolvedValue([])
 
       const result = await service.exportAll()
 

@@ -15,6 +15,9 @@ const mockState = vi.hoisted(() => ({
   updateVideoPosition: vi.fn(),
   likeVideo: vi.fn(),
   unlikeVideo: vi.fn(),
+  openWatchSession: vi.fn(),
+  heartbeatSession: vi.fn(),
+  closeWatchSession: vi.fn(),
   pushToast: vi.fn(),
   youtubeEmbedProps: null as { onEnd?: () => void } | null,
   playerSidePanelProps: null as { onPlayVideo?: (video: Video) => void } | null,
@@ -49,6 +52,12 @@ vi.mock('@/api/videos', () => ({
 vi.mock('@/api/markers', () => ({
   useDeleteMarker: () => ({ mutate: vi.fn() }),
   useMarkers: () => ({ data: [] }),
+}))
+
+vi.mock('@/api/history', () => ({
+  useOpenWatchSession: () => ({ mutateAsync: mockState.openWatchSession }),
+  useHeartbeatSession: () => ({ mutate: mockState.heartbeatSession }),
+  useCloseWatchSession: () => ({ mutate: mockState.closeWatchSession }),
 }))
 
 vi.mock('@/stores/toast-store', () => ({
@@ -190,6 +199,10 @@ describe('Player', () => {
     mockState.updateVideoPosition.mockReset()
     mockState.likeVideo.mockReset()
     mockState.unlikeVideo.mockReset()
+    mockState.openWatchSession.mockReset()
+    mockState.openWatchSession.mockImplementation(() => new Promise(() => {}))
+    mockState.heartbeatSession.mockReset()
+    mockState.closeWatchSession.mockReset()
     mockState.pushToast.mockReset()
     mockState.youtubeEmbedProps = null
     mockState.playerSidePanelProps = null
@@ -296,6 +309,40 @@ describe('Player', () => {
       duration: 300,
       hideFromFeedOnWatched: true,
     })
+  })
+
+  it('closes a session whose open request resolves after switching videos', async () => {
+    let resolveFirstOpen:
+      | ((value: { id: number; videoId: number; startedAt: string }) => void)
+      | null = null
+    mockState.openWatchSession.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveFirstOpen = resolve
+        }),
+    )
+    usePlayerStore.getState().setGetCurrentTime(() => 12)
+
+    renderPlayer()
+
+    const nextVideo = makeVideo(2)
+
+    act(() => {
+      usePlayerStore.setState({ currentVideo: nextVideo, queue: [nextVideo], currentPosition: 0 })
+    })
+
+    await act(async () => {
+      resolveFirstOpen?.({
+        id: 99,
+        videoId: 1,
+        startedAt: new Date().toISOString(),
+      })
+    })
+
+    expect(mockState.closeWatchSession).toHaveBeenCalledWith(
+      { sessionId: 99, position: 12, watchedDuration: 0 },
+      { onError: expect.any(Function) },
+    )
   })
 
   it('toggles the mini queue panel from the mini controls', async () => {

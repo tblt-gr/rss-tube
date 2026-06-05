@@ -20,6 +20,7 @@ import { ConfigTab } from '@/features/settings/config/ConfigTab'
 import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFiltersTab'
 import { ChannelPage } from '@/features/channel/ChannelPage'
 import { MarkersPage } from '@/features/markers/MarkersPage'
+import { HistoryPage } from '@/features/history/HistoryPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
@@ -46,23 +47,17 @@ function AppLayout() {
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
   const resetSearch = useSearchStore((s) => s.reset)
   const isMobile = useMediaQuery('(max-width: 900px)')
-  const previousPlayerState = useRef(playerState)
-  const previousPathname = useRef<string | null>(null)
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
   const location = useLocation()
-  const sidebarShouldOverlay = isMobile || playerState === PLAYER_STATE.FULLSCREEN
-  const sidebarIsOverlay = sidebarOpen && sidebarShouldOverlay
   useScrollToTopOnRouteChange()
   usePageTitle()
 
   useEffect(() => {
-    const wasFullscreen = previousPlayerState.current === PLAYER_STATE.FULLSCREEN
-    if (playerState === PLAYER_STATE.FULLSCREEN && !wasFullscreen) {
+    if (playerState === PLAYER_STATE.FULLSCREEN) {
       sidebarOpenBeforeFullscreen.current = sidebarOpen
       setSidebarOpen(false)
     }
-    previousPlayerState.current = playerState
   }, [playerState, sidebarOpen])
 
   useEffect(() => {
@@ -83,12 +78,12 @@ function AppLayout() {
   }, [isMinimizing, completeMinimize])
 
   useEffect(() => {
-    if (previousPathname.current === location.pathname) return
-    previousPathname.current = location.pathname
     if (location.pathname !== '/subscriptions') setActiveCategoryId(null)
-    if (sidebarShouldOverlay) setSidebarOpen(false)
+    if (sidebarIsOverlay) setSidebarOpen(false)
     resetSearch()
-  }, [location.pathname, resetSearch, sidebarShouldOverlay])
+  }, [location.pathname, resetSearch])
+
+  const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])
@@ -127,6 +122,7 @@ function AppLayout() {
         />
         <Route path="/playlists" element={<PlaylistsMosaicView sidebarOpen={sidebarOpen} />} />
         <Route path="/playlists/:slug" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
+        <Route path="/history" element={<HistoryPage sidebarOpen={sidebarOpen} />} />
         <Route path="/markers" element={<MarkersPage sidebarOpen={sidebarOpen} />} />
         <Route path="/channel/:id" element={<ChannelPage sidebarOpen={sidebarOpen} />} />
         <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>

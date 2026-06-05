@@ -21,6 +21,7 @@ import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
@@ -29,6 +30,8 @@ import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.j
 import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
 import styles from './MarkersPage.module.css'
+
+type SortBy = 'recent' | 'video-az' | 'marker-az'
 
 interface MarkersPageProps {
   sidebarOpen?: boolean
@@ -48,6 +51,8 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   useSetSearchPlaceholder(t('markersPage.searchPlaceholder'))
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 300)
+  const [sortBy, setSortBy] = useState<SortBy>('recent')
+  const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
   const {
     markers = [],
     isLoading,
@@ -55,7 +60,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
-  } = useMarkersWithVideos({ q: debouncedSearch.trim() || undefined })
+  } = useMarkersWithVideos({ q: debouncedSearch.trim() || undefined, sortBy })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
@@ -160,18 +165,53 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     ]
   }, [menu.data, addToQueue, deleteMarker, push, t, openPlaylistSelector])
 
+  const sortMenuItems = useMemo<ContextMenuEntry[]>(
+    () =>
+      (['recent', 'video-az', 'marker-az'] as const).map((option) => ({
+        label: t(`markersPage.sort.${option}`),
+        role: 'menuitemradio' as const,
+        checked: sortBy === option,
+        onClick: () => setSortBy(option),
+      })),
+    [sortBy, t],
+  )
+
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+      <div className={styles.pageHeader}>
+        <h1 className={styles.title}>{t('markersPage.title')}</h1>
+      </div>
+
+      <div className={styles.toolbar}>
+        <button
+          type="button"
+          className={styles.sortButton}
+          onClick={(e) => {
+            const anchor = e.currentTarget
+            setSortMenuAnchor((current) => (current === anchor ? null : anchor))
+          }}
+          aria-expanded={sortMenuAnchor !== null}
+          aria-haspopup="menu"
+          aria-label={t('markersPage.sortAriaLabel')}
+        >
+          {t(`markersPage.sort.${sortBy}`)}
+          <Icon name="chevron-down" aria-hidden />
+        </button>
+      </div>
+
       {markers.length === 0 &&
         (isLoading || error ? (
           <PlaylistViewSkeleton withSidePanel={false} />
         ) : (
-          <div className={styles.emptyState}>
-            <Icon name="marker" aria-hidden />
-            <span>
-              {debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')}
-            </span>
-          </div>
+          <EmptyState
+            icon="marker"
+            title={
+              debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')
+            }
+            description={
+              debouncedSearch.trim() ? undefined : t('markersPage.emptyStateDescription')
+            }
+          />
         ))}
 
       {markers.length > 0 && (
@@ -188,20 +228,24 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                 onKeyDown={(event) => handleMarkerSurfaceKeyDown(event, marker)}
               >
                 <div className={styles.videoSurface}>
-                  <VideoThumbnail
-                    thumbnailUrl={marker.video.thumbnailUrl}
-                    title={marker.video.title}
-                    onClick={() => handleMarkerClick(marker)}
-                    buttonLabel={t('markersPage.playVideoAriaLabel', { title: marker.video.title })}
-                    overlay={
-                      currentVideoId === marker.video.id ? (
-                        <NowPlayingOverlay isPlaying={isPlaying} />
-                      ) : null
-                    }
-                    duration={marker.video.duration}
-                    savedPosition={marker.video.savedPosition}
-                    alt={marker.video.title}
-                  />
+                  <div className={styles.thumbnailWrapper}>
+                    <VideoThumbnail
+                      thumbnailUrl={marker.video.thumbnailUrl}
+                      title={marker.video.title}
+                      onClick={() => handleMarkerClick(marker)}
+                      buttonLabel={t('markersPage.playVideoAriaLabel', {
+                        title: marker.video.title,
+                      })}
+                      overlay={
+                        currentVideoId === marker.video.id ? (
+                          <NowPlayingOverlay isPlaying={isPlaying} />
+                        ) : null
+                      }
+                      duration={marker.video.duration}
+                      savedPosition={marker.video.savedPosition}
+                      alt={marker.video.title}
+                    />
+                  </div>
                   <div className={styles.videoInfo}>
                     <div className={styles.markerRow}>
                       <span className={styles.timecode}>{formatPosition(marker.position)}</span>
@@ -247,6 +291,15 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           items={menuItems}
           placement="bottom-end"
           onClose={menu.close}
+        />
+      )}
+
+      {sortMenuAnchor && (
+        <ContextMenu
+          anchor={sortMenuAnchor}
+          items={sortMenuItems}
+          label={t('markersPage.sortAriaLabel')}
+          onClose={() => setSortMenuAnchor(null)}
         />
       )}
 

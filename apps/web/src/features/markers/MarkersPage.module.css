@@ -14,6 +14,40 @@
   padding-bottom: var(--spacing-xl);
 }
 
+.pageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  margin-bottom: var(--spacing-xl);
+}
+
+.sortButton {
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-lg);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.sortButton:hover {
+  background: var(--hover-color);
+}
+
 .videoList {
   list-style: none;
   padding: 0;
@@ -65,11 +99,11 @@
   color: var(--accent-blue);
   font-weight: 500;
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: var(--font-size-base);
 }
 
 .markerTitle {
-  font-size: 14px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -86,7 +120,7 @@
 }
 
 .videoTitle {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   font-weight: 400;
   line-height: 16px;
 }
@@ -97,16 +131,6 @@
 
 .menuButton {
   justify-self: end;
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 0;
-  color: var(--text-secondary);
-  gap: var(--spacing-md);
 }
 
 .sentinel {
@@ -132,11 +156,36 @@
 
 @media (max-width: 640px) {
   .videoItem {
-    grid-template-columns: minmax(0, 1fr) 40px;
-    align-items: start;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
   }
 
   .videoSurface {
-    grid-template-columns: 1fr;
+    display: contents;
+  }
+
+  .thumbnailWrapper {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+
+  .thumbnailWrapper button {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .videoInfo {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .menuButton {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    align-self: start;
   }
 }
