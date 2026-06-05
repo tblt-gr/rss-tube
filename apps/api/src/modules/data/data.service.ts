@@ -344,22 +344,24 @@ export class DataService {
           }
           this.logger.log(`Imported markers: ${dump.markers?.length ?? 0}`)
 
-          for (const [index, ws] of (dump.watchSessions ?? []).entries()) {
-            setImportContext('watchSession', { index, videoYoutubeId: ws.videoYoutubeId })
-            const videoId = youtubeIdToVideoId.get(ws.videoYoutubeId)
-            if (videoId === undefined) continue
-            await tx.watchSession.create({
-              data: {
+          const watchSessionsData = (dump.watchSessions ?? [])
+            .map((ws) => {
+              const videoId = youtubeIdToVideoId.get(ws.videoYoutubeId)
+              if (videoId === undefined) return null
+              return {
                 videoId,
                 startedAt: new Date(ws.startedAt),
                 endedAt: ws.endedAt ? new Date(ws.endedAt) : null,
                 watchedDuration: ws.watchedDuration,
                 maxPosition: ws.maxPosition,
                 completionState: ws.completionState,
-              },
+              }
             })
+            .filter((ws): ws is NonNullable<typeof ws> => ws !== null)
+          if (watchSessionsData.length > 0) {
+            await tx.watchSession.createMany({ data: watchSessionsData })
           }
-          this.logger.log(`Imported watch sessions: ${dump.watchSessions?.length ?? 0}`)
+          this.logger.log(`Imported watch sessions: ${watchSessionsData.length}`)
 
           for (const [playlistIndex, pl] of defaultPlaylistDumps.entries()) {
             setImportContext('playlistItems', {
