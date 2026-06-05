@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStats } from '@/api/stats.js'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
-import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
+import { StatsPageSkeleton } from '@/components/skeleton/stats/StatsPageSkeleton.js'
 import type { StatsPeriod, TopVideoItem } from '@shared/schemas/stats.schema'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store.js'
@@ -96,7 +96,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
         ))}
       </div>
 
-      {isLoading && <PlaylistViewSkeleton withSidePanel={false} />}
+      {isLoading && <StatsPageSkeleton />}
 
       {error && !isLoading && <EmptyState icon="history" title={t('common.error')} />}
 
