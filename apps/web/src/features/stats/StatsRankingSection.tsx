@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { formatWatchTime } from '@/lib/format-duration.js'
-import type { TopVideoItem, TopChannelItem } from '@shared/schemas/stats.schema'
+import type { TopChannelItem, TopVideoItem } from '@shared/schemas/stats.schema'
 import styles from './StatsRankingSection.module.css'
 
 type Metric = 'watchTime' | 'views'
@@ -13,13 +13,24 @@ interface StatsRankingSectionProps {
   type: 'videos' | 'channels'
   metric: Metric
   onMetricChange: (m: Metric) => void
+  onPlayVideo?: (item: TopVideoItem) => void
 }
 
-function isVideoItem(_item: TopVideoItem | TopChannelItem, type: 'videos' | 'channels'): _item is TopVideoItem {
+function isVideoItem(
+  _item: TopVideoItem | TopChannelItem,
+  type: 'videos' | 'channels',
+): _item is TopVideoItem {
   return type === 'videos'
 }
 
-export function StatsRankingSection({ title, items, type, metric, onMetricChange }: StatsRankingSectionProps) {
+export function StatsRankingSection({
+  title,
+  items,
+  type,
+  metric,
+  onMetricChange,
+  onPlayVideo,
+}: StatsRankingSectionProps) {
   const { t } = useTranslation()
 
   const sorted = useMemo(() => {
@@ -41,7 +52,11 @@ export function StatsRankingSection({ title, items, type, metric, onMetricChange
     <section className={styles.section} aria-label={title}>
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>
-        <div className={styles.metricToggle} role="group" aria-label={t('statsPage.metricGroupLabel')}>
+        <div
+          className={styles.metricToggle}
+          role="group"
+          aria-label={t('statsPage.metricGroupLabel')}
+        >
           <button
             type="button"
             className={`${styles.metricButton}${metric === 'watchTime' ? ` ${styles.metricButtonActive}` : ''}`}
@@ -76,9 +91,9 @@ export function StatsRankingSection({ title, items, type, metric, onMetricChange
                   loading="lazy"
                 />
                 <div className={styles.info}>
-                  <Link to={`/watch/${item.youtubeId}`} className={styles.name}>
+                  <button type="button" className={styles.name} onClick={() => onPlayVideo?.(item)}>
                     {item.title}
-                  </Link>
+                  </button>
                   <div className={styles.barTrack} aria-hidden="true">
                     <div className={styles.barFill} style={{ width: `${barWidth}%` }} />
                   </div>

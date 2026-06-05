@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStats } from '@/api/stats.js'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
-import type { StatsPeriod } from '@shared/schemas/stats.schema'
+import type { StatsPeriod, TopVideoItem } from '@shared/schemas/stats.schema'
+import type { Video } from '@shared/schemas/video.schema'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store.js'
 import { StatsSummaryCards } from './StatsSummaryCards.js'
 import { StatsRankingSection } from './StatsRankingSection.js'
 import { StatsCategoryDistribution } from './StatsCategoryDistribution.js'
@@ -22,6 +24,39 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
   const [channelMetric, setChannelMetric] = useState<Metric>('watchTime')
 
   const { data, isLoading, error } = useStats(period)
+
+  const play = usePlayerStore((s) => s.play)
+  const setPlayerState = usePlayerStore((s) => s.setPlayerState)
+
+  const handlePlayVideo = useCallback(
+    (item: TopVideoItem) => {
+      const video: Video = {
+        id: item.videoId,
+        youtubeId: item.youtubeId,
+        title: item.title,
+        channelId: null,
+        channelName: item.channelName,
+        channelYoutubeUrl: null,
+        channelYoutubeId: item.channelYoutubeId,
+        channelAvatarUrl: null,
+        description: null,
+        thumbnailUrl: item.thumbnailUrl,
+        publishedAt: new Date(0).toISOString(),
+        duration: null,
+        viewCount: null,
+        isHidden: false,
+        isShort: false,
+        isLive: false,
+        watchedAt: null,
+        savedPosition: null,
+        createdAt: new Date(0).toISOString(),
+        isLiked: false,
+      }
+      play(video)
+      setPlayerState(PLAYER_STATE.FULLSCREEN)
+    },
+    [play, setPlayerState],
+  )
 
   const periods = useMemo<{ value: StatsPeriod; label: string }[]>(
     () => [
@@ -47,11 +82,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
         <h1 className={styles.title}>{t('statsPage.title')}</h1>
       </div>
 
-      <div
-        className={styles.periodSelector}
-        role="group"
-        aria-label={t('statsPage.title')}
-      >
+      <div className={styles.periodSelector} role="group" aria-label={t('statsPage.title')}>
         {periods.map((p) => (
           <button
             key={p.value}
@@ -67,9 +98,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
 
       {isLoading && <PlaylistViewSkeleton withSidePanel={false} />}
 
-      {error && !isLoading && (
-        <EmptyState icon="history" title={t('common.error')} />
-      )}
+      {error && !isLoading && <EmptyState icon="history" title={t('common.error')} />}
 
       {!isLoading && !error && isEmpty && (
         <EmptyState
@@ -89,6 +118,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
               type="videos"
               metric={videoMetric}
               onMetricChange={setVideoMetric}
+              onPlayVideo={handlePlayVideo}
             />
             <StatsRankingSection
               title={t('statsPage.topChannels')}
@@ -99,10 +129,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
             />
           </div>
           {data.categoryDistribution.length > 0 && (
-            <StatsCategoryDistribution
-              items={data.categoryDistribution}
-              metric={videoMetric}
-            />
+            <StatsCategoryDistribution items={data.categoryDistribution} metric={videoMetric} />
           )}
         </div>
       )}
