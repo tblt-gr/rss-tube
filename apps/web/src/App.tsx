@@ -124,7 +124,7 @@ function AppLayout() {
         <Route path="/playlists" element={<PlaylistsMosaicView sidebarOpen={sidebarOpen} />} />
         <Route path="/playlists/:slug" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
         <Route path="/history" element={<HistoryPage sidebarOpen={sidebarOpen} />} />
-        <Route path="/stats" element={<StatsPage sidebarOpen={sidebarOpen} />} />
+        <Route path="/statistics" element={<StatsPage sidebarOpen={sidebarOpen} />} />
         <Route path="/markers" element={<MarkersPage sidebarOpen={sidebarOpen} />} />
         <Route path="/channel/:id" element={<ChannelPage sidebarOpen={sidebarOpen} />} />
         <Route path="/settings" element={<SettingsPage sidebarOpen={sidebarOpen} />}>

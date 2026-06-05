@@ -132,7 +132,7 @@ export function Sidebar({
   const isSubscriptions = location.pathname === '/subscriptions'
   const isMarkers = location.pathname === '/markers'
   const isHistory = location.pathname === '/history'
-  const isStats = location.pathname === '/stats'
+  const isStats = location.pathname === '/statistics'
   const isPlaylists = location.pathname === '/playlists'
 
   return (
@@ -252,7 +252,7 @@ export function Sidebar({
         <button
           type="button"
           className={`${styles.listItem}${isStats ? ` ${styles.listItemActive}` : ''}`}
-          onClick={() => navigateMiniPlayer('/stats')}
+          onClick={() => navigateMiniPlayer('/statistics')}
         >
           <span className={styles.iconLeft}>
             <Icon name="bar-chart" aria-hidden />
