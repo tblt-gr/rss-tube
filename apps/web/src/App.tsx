@@ -58,7 +58,7 @@ function AppLayout() {
       sidebarOpenBeforeFullscreen.current = sidebarOpen
       setSidebarOpen(false)
     }
-  }, [playerState])
+  }, [playerState, sidebarOpen])
 
   useEffect(() => {
     if (isMobile) {
