@@ -229,7 +229,8 @@ describe('HistoryPage', () => {
 
     renderHistoryPage()
 
-    expect(screen.queryByText(/visionnage/)).not.toBeInTheDocument()
+    expect(screen.queryByText('historyPage.watchCount_one')).not.toBeInTheDocument()
+    expect(screen.queryByText('historyPage.watchCount_other')).not.toBeInTheDocument()
   })
 
   it('shows watchCount badge when watchCount > 1', () => {
