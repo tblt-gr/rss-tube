@@ -11,6 +11,15 @@ describe('nginx content security policy', () => {
     expect(csp).not.toContain("script-src 'self' 'unsafe-inline'")
   })
 
+  it('allows YouTube thumbnail image hosts used by video and playlist thumbnails', () => {
+    const headersConfig = readFileSync(resolve(__dirname, '../../security-headers.conf'), 'utf8')
+    const csp = headersConfig.match(/Content-Security-Policy "([^"]+)"/)?.[1] ?? ''
+
+    expect(csp).toContain('img-src')
+    expect(csp).toContain('https://*.ytimg.com')
+    expect(csp).toContain('https://img.youtube.com')
+  })
+
   it('nginx.conf includes the security headers file', () => {
     const nginxConfig = readFileSync(resolve(__dirname, '../../nginx.conf'), 'utf8')
     expect(nginxConfig).toContain('include /etc/nginx/conf.d/security-headers.conf')
