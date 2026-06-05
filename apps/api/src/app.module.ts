@@ -22,7 +22,7 @@ import { StatsModule } from './modules/stats/stats.module.js'
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
-      envFilePath: ['.env', '../../.env'],
+      envFilePath: ['.env', '../../.env.dev', '../../.env'],
     }),
     ScheduleModule.forRoot(),
     PrismaModule,
