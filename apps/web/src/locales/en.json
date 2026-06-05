@@ -249,7 +249,8 @@
       "moveToFirst": "Move to top",
       "moveToLast": "Move to bottom",
       "setAsThumbnail": "Set as thumbnail"
-    }
+    },
+    "emptyPlaylistDescription": "Add videos to get started."
   },
   "settingsPage": {
     "ariaLabel": "Settings navigation",
@@ -269,7 +270,11 @@
     "filtersButton": "Filters",
     "actionsMenuLabel": "{{name}} actions",
     "filterPreviewBlacklistAction": "blocks",
-    "filterPreviewWhitelistAction": "keeps"
+    "filterPreviewWhitelistAction": "keeps",
+    "refreshMetadataButton": "Refresh information",
+    "refreshMetadataLoading": "Refreshing...",
+    "refreshMetadataSuccess": "Channel information updated",
+    "refreshMetadataError": "Unable to refresh channel information"
   },
   "channelFiltersDialog": {
     "title": "{{name}} filters",
@@ -409,7 +414,9 @@
     "resetAllConfirm": "Confirm reset",
     "resetAllCancel": "Cancel",
     "resetAllSuccess": "Data reset successfully",
-    "resetAllError": "Failed to reset data"
+    "resetAllError": "Failed to reset data",
+    "skipShortsOnImportLabel": "Do not import Shorts",
+    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept."
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
@@ -451,7 +458,9 @@
     "removedFromQueue": "Removed from queue",
     "queueSavedToPlaylist": "Queue saved to {{name}}",
     "liked": "Video added to Liked Videos",
-    "unliked": "Video removed from Liked Videos"
+    "unliked": "Video removed from Liked Videos",
+    "historyEntryRemoved": "Removed from history",
+    "historyCleared": "History cleared"
   },
   "errors": {
     "UNKNOWN": "An error occurred",
@@ -525,6 +534,13 @@
       "addToQueue": "Add to queue",
       "saveToPlaylist": "Save to playlist",
       "deleteMarker": "Delete marker"
+    },
+    "emptyStateDescription": "Add markers from the player.",
+    "sortAriaLabel": "Sort markers",
+    "sort": {
+      "recent": "Default",
+      "video-az": "A-Z video",
+      "marker-az": "A-Z marker"
     }
   },
   "playlistsMosaicView": {
@@ -561,5 +577,35 @@
     "months_other": "{{count}} months ago",
     "years_one": "{{count}} year ago",
     "years_other": "{{count}} years ago"
+  },
+  "historyPage": {
+    "title": "History",
+    "emptyState": "No watched videos yet.",
+    "emptyStateDescription": "Your watched videos will appear here.",
+    "noResults": "No videos match your search.",
+    "searchPlaceholder": "Search in history",
+    "clearAll": "Clear all",
+    "playVideoAriaLabel": "Play {{title}}",
+    "videoOptionsAriaLabel": "Options for {{title}}",
+    "periodAll": "All",
+    "periodToday": "Today",
+    "periodWeek": "This week",
+    "periodMonth": "This month",
+    "dayToday": "Today",
+    "dayYesterday": "Yesterday",
+    "dayThisWeek": "This week",
+    "dayOlder": "Older",
+    "watchCount_one": "{{count}} watch",
+    "watchCount_other": "{{count}} watches",
+    "contextMenu": {
+      "addToQueue": "Add to queue",
+      "saveToPlaylist": "Save to playlist",
+      "removeFromHistory": "Remove from history"
+    }
+  },
+  "clearHistoryDialog": {
+    "title": "Clear history",
+    "confirm": "Are you sure you want to clear all watch history?",
+    "ariaLabel": "Clear history"
   }
 }

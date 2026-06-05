@@ -15,6 +15,7 @@ import { SettingsModule } from './modules/settings/settings.module.js'
 import { VideosModule } from './modules/videos/videos.module.js'
 import { CleanupModule } from './modules/cleanup/cleanup.module.js'
 import { DataModule } from './modules/data/data.module.js'
+import { HistoryModule } from './modules/history/history.module.js'
 import { StatsModule } from './modules/stats/stats.module.js'
 
 @Module({
@@ -37,6 +38,7 @@ import { StatsModule } from './modules/stats/stats.module.js'
     VideosModule,
     CleanupModule,
     DataModule,
+    HistoryModule,
     StatsModule,
   ],
   controllers: [HealthController],
