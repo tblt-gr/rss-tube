@@ -26,6 +26,7 @@ import { CollapsibleSection } from '@/components/ui/collapsible-section/Collapsi
 import { PlayerSidePanel } from './PlayerSidePanel'
 import { QueuePanel } from './queue/QueuePanel'
 import { AddMarkerDialog } from './markers/AddMarkerDialog'
+import { DeleteVideoDialog } from './DeleteVideoDialog'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import { useVideoActions } from '@/hooks/use-video-actions'
@@ -55,6 +56,7 @@ export function Player() {
     setSeekTo,
     setGetCurrentTime,
     setGetDuration,
+    removeFromQueue,
   } = usePlayerStore(
     useShallow((s) => ({
       currentVideo: s.currentVideo,
@@ -77,6 +79,7 @@ export function Player() {
       setSeekTo: s.setSeekTo,
       setGetCurrentTime: s.setGetCurrentTime,
       setGetDuration: s.setGetDuration,
+      removeFromQueue: s.removeFromQueue,
     })),
   )
 
@@ -89,16 +92,19 @@ export function Player() {
   const [showMiniQueue, setShowMiniQueue] = useState(false)
   const [isMiniQueueTransitioning, setIsMiniQueueTransitioning] = useState(false)
   const [videoError, setVideoError] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [currentPlayback, setCurrentPlayback] = useState<{
     videoId: number
     seconds: number
   } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const pauseAfterLoadRef = useRef(false)
 
   const push = useToastStore((s) => s.push)
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
   const { mutate: likeVideo, isPending: isLikePending } = useLikeVideo()
   const { mutate: unlikeVideo, isPending: isUnlikePending } = useUnlikeVideo()
+
   const { data: settings } = useSettings()
 
   const restoredForVideoRef = useRef<number | null>(null)
@@ -169,6 +175,19 @@ export function Player() {
   const handleStateChange = useCallback(
     (state: number) => {
       setIsPlaying(state === 1)
+      if (state === 1 && pauseAfterLoadRef.current) {
+        pauseAfterLoadRef.current = false
+        usePlayerStore.getState().togglePlayback()
+        if (restoredForVideoRef.current !== currentVideo?.id) {
+          restoredForVideoRef.current = currentVideo?.id ?? null
+          const savedPos = currentVideo?.savedPosition ?? 0
+          const isAlreadyWatched = currentVideo?.watchedAt != null
+          if (!isAlreadyWatched && savedPos > 0) {
+            usePlayerStore.getState().seekTo(savedPos)
+          }
+        }
+        return
+      }
       if (state === 1 && restoredForVideoRef.current !== currentVideo?.id) {
         restoredForVideoRef.current = currentVideo?.id ?? null
         const savedPos = currentVideo?.savedPosition ?? 0
@@ -381,6 +400,14 @@ export function Player() {
     }
   }, [currentVideo, patchCurrentVideo, likeVideo, unlikeVideo, push, t])
 
+  const handleDeleteSuccess = useCallback(() => {
+    if (!currentVideo) return
+    const isLast = currentPosition === queue.length - 1 && queue.length > 1
+    if (isLast) pauseAfterLoadRef.current = true
+    removeFromQueue(currentVideo.id)
+    setShowDeleteConfirm(false)
+  }, [currentVideo, currentPosition, queue.length, removeFromQueue])
+
   const handleTimecodeClick = useCallback((seconds: number) => {
     usePlayerStore.getState().seekTo(seconds)
   }, [])
@@ -418,6 +445,10 @@ export function Player() {
   useEffect(() => {
     setVideoError(false)
   }, [currentVideo?.id])
+
+  useEffect(() => {
+    if (!currentVideo) pauseAfterLoadRef.current = false
+  }, [currentVideo])
 
   const [isEntering, setIsEntering] = useState(true)
   useEffect(() => {
@@ -532,7 +563,20 @@ export function Player() {
               >
                 {t('player.openOnYoutube')}
               </a>
+              <button
+                className={styles.deleteVideoButton}
+                onClick={() => setShowDeleteConfirm(true)}
+              >
+                {t('player.deleteVideo')}
+              </button>
             </div>
+          )}
+          {showDeleteConfirm && currentVideo && (
+            <DeleteVideoDialog
+              videoId={currentVideo.id}
+              onClose={() => setShowDeleteConfirm(false)}
+              onSuccess={handleDeleteSuccess}
+            />
           )}
           {currentPosition > 0 && (
             <IconButton

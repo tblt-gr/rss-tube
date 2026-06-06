@@ -184,6 +184,18 @@ export function useLikeVideo() {
   })
 }
 
+export function useDeleteVideo() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (videoId: number) => api.delete<void>(`/videos/${videoId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.history.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.playlists.all })
+    },
+  })
+}
+
 export function useUnlikeVideo() {
   const queryClient = useQueryClient()
   return useMutation({

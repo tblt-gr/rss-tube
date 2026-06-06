@@ -68,6 +68,12 @@ export class VideosController {
     return this.videosService.unlikeVideo(id)
   }
 
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteVideo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.videosService.delete(id)
+  }
+
   @Get(':id/suggestions')
   async getSuggestions(@Param('id', ParseIntPipe) id: number): Promise<VideoSuggestionsResponse> {
     return this.videosService.findSuggestions(id)
