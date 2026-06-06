@@ -236,6 +236,12 @@ export class DataService {
               await tx.watchSession.deleteMany()
             }
 
+            if (types.has('categoriesAndChannels')) {
+              await tx.channelFilter.deleteMany()
+              await tx.channel.deleteMany()
+              await tx.category.deleteMany()
+            }
+
             if (types.has('globalFilters')) {
               await tx.globalFilter.deleteMany()
             }
@@ -246,12 +252,6 @@ export class DataService {
 
             if (types.has('videos')) {
               await tx.video.deleteMany()
-            }
-
-            if (types.has('categoriesAndChannels')) {
-              await tx.channelFilter.deleteMany()
-              await tx.channel.deleteMany()
-              await tx.category.deleteMany()
             }
 
             this.logger.log('Import cleanup completed')
