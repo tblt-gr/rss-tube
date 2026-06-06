@@ -388,7 +388,6 @@
     "feedColumnsLabel": "Number of columns",
     "feedColumnsUnit": "columns",
     "playbackSpeedLabel": "Default playback speed",
-    "saveButton": "Save",
     "saving": "Saving...",
     "validationMinRefresh": "Minimum interval is 5 minutes",
     "validationMaxRefresh": "Maximum interval is 1440 minutes",
@@ -423,7 +422,8 @@
     "resetAllSuccess": "Data reset successfully",
     "resetAllError": "Failed to reset data",
     "skipShortsOnImportLabel": "Do not import Shorts",
-    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept."
+    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
+    "saveError": "Failed to save settings"
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",

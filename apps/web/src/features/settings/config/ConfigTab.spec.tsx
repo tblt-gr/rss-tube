@@ -1,28 +1,26 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen, act } from '@testing-library/react'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ConfigTab } from './ConfigTab'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()
 
-vi.mock('@/api/settings', () => {
-  const settingsData = {
-    refreshIntervalMinutes: 15,
-    feedPeriodDays: 7,
-    feedColumns: 4,
-    defaultPlaybackSpeed: 1.0,
-    hideNoDescriptionGlobal: false,
-    autoDeleteEnabled: false,
-    hideWatchedGlobal: false,
-    skipShortsOnImport: true,
-  }
-  return {
-    useSettings: () => ({ data: settingsData }),
-    useUpdateSettings: () => ({ mutate: mockMutate, isPending: false }),
-  }
-})
+const settingsData = {
+  refreshIntervalMinutes: 15,
+  feedPeriodDays: 7,
+  feedColumns: 4,
+  defaultPlaybackSpeed: 1.0,
+  hideNoDescriptionGlobal: false,
+  autoDeleteEnabled: false,
+  hideWatchedGlobal: false,
+  skipShortsOnImport: true,
+}
+
+vi.mock('@/api/settings', () => ({
+  useSettings: () => ({ data: settingsData }),
+  useUpdateSettings: () => ({ mutate: mockMutate }),
+}))
 
 vi.mock('@/api/data', () => ({
   exportSettings: vi.fn(),
@@ -49,6 +47,12 @@ function renderConfigTab() {
 describe('ConfigTab', () => {
   beforeEach(() => {
     mockMutate.mockClear()
+    mockPush.mockClear()
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('renders all form fields', () => {
@@ -60,99 +64,204 @@ describe('ConfigTab', () => {
     expect(screen.getByLabelText(/configTab.playbackSpeedLabel/)).toBeInTheDocument()
   })
 
+  it('does not render a save button for feed or interface sections', () => {
+    renderConfigTab()
+
+    expect(screen.queryByRole('button', { name: /configTab.saveButton/ })).not.toBeInTheDocument()
+  })
+
   it('explains that hiding watched videos is a reversible display filter', () => {
     renderConfigTab()
 
     expect(screen.getByText('configTab.hideWatchedHint')).toBeInTheDocument()
   })
 
-  it('shows validation error when refresh interval is below 5', async () => {
-    const user = userEvent.setup()
+  it('shows validation error when refresh interval is below 5 and does not call mutate', () => {
     renderConfigTab()
 
     const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
     fireEvent.change(input, { target: { value: '3' } })
 
-    const [feedSaveButton] = screen.getAllByRole('button', { name: /configTab.saveButton/ })
-    await user.click(feedSaveButton)
-
     expect(screen.getByText('configTab.validationMinRefresh')).toBeInTheDocument()
+    act(() => vi.runAllTimers())
     expect(mockMutate).not.toHaveBeenCalled()
   })
 
-  it('shows validation error when refresh interval exceeds 1440', async () => {
-    const user = userEvent.setup()
+  it('shows validation error when refresh interval exceeds 1440 and does not call mutate', () => {
     renderConfigTab()
 
     const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
     fireEvent.change(input, { target: { value: '9999' } })
 
-    const [feedSaveButton] = screen.getAllByRole('button', { name: /configTab.saveButton/ })
-    await user.click(feedSaveButton)
-
     expect(screen.getByText('configTab.validationMaxRefresh')).toBeInTheDocument()
+    act(() => vi.runAllTimers())
     expect(mockMutate).not.toHaveBeenCalled()
   })
 
-  it('shows validation error when feed period exceeds 365', async () => {
-    const user = userEvent.setup()
+  it('shows validation error when feed period exceeds 365 and does not call mutate', () => {
     renderConfigTab()
 
     const input = screen.getByLabelText(/configTab.feedPeriodLabel/)
     fireEvent.change(input, { target: { value: '400' } })
 
-    const [feedSaveButton] = screen.getAllByRole('button', { name: /configTab.saveButton/ })
-    await user.click(feedSaveButton)
-
     expect(screen.getByText('configTab.validationMaxPeriod')).toBeInTheDocument()
+    act(() => vi.runAllTimers())
     expect(mockMutate).not.toHaveBeenCalled()
   })
 
-  it('calls feed mutation on valid feed submit', async () => {
-    const user = userEvent.setup()
+  it('debounces refresh interval changes and calls mutate with only that field', () => {
     renderConfigTab()
 
-    const [feedSaveButton] = screen.getAllByRole('button', { name: /configTab.saveButton/ })
-    await user.click(feedSaveButton)
+    const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
+    fireEvent.change(input, { target: { value: '30' } })
 
+    expect(mockMutate).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(500))
+
+    expect(mockMutate).toHaveBeenCalledTimes(1)
     expect(mockMutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        refreshIntervalMinutes: 15,
-        feedPeriodDays: 7,
-      }),
+      { refreshIntervalMinutes: 30 },
       expect.any(Object),
     )
   })
 
-  it('submits the skip shorts import setting', async () => {
-    const user = userEvent.setup()
+  it('debounces feed period changes and calls mutate with only that field', () => {
     renderConfigTab()
 
-    await user.click(screen.getByLabelText(/configTab.skipShortsOnImportLabel/))
-    const [feedSaveButton] = screen.getAllByRole('button', { name: /configTab.saveButton/ })
-    await user.click(feedSaveButton)
+    const input = screen.getByLabelText(/configTab.feedPeriodLabel/)
+    fireEvent.change(input, { target: { value: '14' } })
+
+    act(() => vi.advanceTimersByTime(500))
 
     expect(mockMutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        skipShortsOnImport: false,
-      }),
+      { feedPeriodDays: 14 },
       expect.any(Object),
     )
   })
 
-  it('calls interface mutation on valid interface submit', async () => {
-    const user = userEvent.setup()
+  it('debounces feed columns changes and calls mutate with only that field', () => {
     renderConfigTab()
 
-    const saveButtons = screen.getAllByRole('button', { name: /configTab.saveButton/ })
-    await user.click(saveButtons[1])
+    const input = screen.getByLabelText(/configTab.feedColumnsLabel/)
+    fireEvent.change(input, { target: { value: '6' } })
+
+    act(() => vi.advanceTimersByTime(500))
 
     expect(mockMutate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        feedColumns: 4,
-        defaultPlaybackSpeed: 1.0,
-      }),
+      { feedColumns: 6 },
       expect.any(Object),
     )
+  })
+
+  it('debounces playback speed changes and calls mutate with only that field', () => {
+    renderConfigTab()
+
+    const slider = screen.getByLabelText(/configTab.playbackSpeedLabel/)
+    fireEvent.change(slider, { target: { value: '1.5' } })
+
+    act(() => vi.advanceTimersByTime(500))
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { defaultPlaybackSpeed: 1.5 },
+      expect.any(Object),
+    )
+  })
+
+  it('saves skip shorts import immediately on checkbox change', () => {
+    renderConfigTab()
+
+    const checkbox = screen.getByLabelText(/configTab.skipShortsOnImportLabel/)
+    fireEvent.click(checkbox)
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { skipShortsOnImport: false },
+      expect.any(Object),
+    )
+  })
+
+  it('saves hide no description immediately on checkbox change', () => {
+    renderConfigTab()
+
+    const checkbox = screen.getByLabelText(/configTab.hideNoDescriptionLabel/)
+    fireEvent.click(checkbox)
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { hideNoDescriptionGlobal: true },
+      expect.any(Object),
+    )
+  })
+
+  it('saves hide watched videos immediately on checkbox change', () => {
+    renderConfigTab()
+
+    fireEvent.click(screen.getByLabelText(/configTab.hideWatchedLabel/))
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { hideWatchedGlobal: true },
+      expect.any(Object),
+    )
+  })
+
+  it('saves auto delete immediately on checkbox change', () => {
+    renderConfigTab()
+
+    fireEvent.click(screen.getByLabelText(/configTab.autoDeleteLabel/))
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { autoDeleteEnabled: true },
+      expect.any(Object),
+    )
+  })
+
+  it('shows saving indicator while mutate is in flight and hides it on success', () => {
+    let capturedCallbacks: { onSuccess: (s: typeof settingsData) => void } | null = null
+    mockMutate.mockImplementation(
+      (_dto: unknown, cbs: { onSuccess: (s: typeof settingsData) => void }) => {
+        capturedCallbacks = cbs
+      },
+    )
+
+    renderConfigTab()
+
+    const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
+    fireEvent.change(input, { target: { value: '30' } })
+    act(() => vi.advanceTimersByTime(500))
+
+    expect(screen.getByText('configTab.saving')).toBeInTheDocument()
+
+    act(() => capturedCallbacks!.onSuccess({ ...settingsData, refreshIntervalMinutes: 30 }))
+
+    expect(screen.queryByText('configTab.saving')).not.toBeInTheDocument()
+  })
+
+  it('resets debounce timer when same field changes rapidly', () => {
+    renderConfigTab()
+
+    const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
+    fireEvent.change(input, { target: { value: '20' } })
+    act(() => vi.advanceTimersByTime(300))
+    fireEvent.change(input, { target: { value: '25' } })
+    act(() => vi.advanceTimersByTime(500))
+
+    expect(mockMutate).toHaveBeenCalledTimes(1)
+    expect(mockMutate).toHaveBeenCalledWith(
+      { refreshIntervalMinutes: 25 },
+      expect.any(Object),
+    )
+  })
+
+  it('shows error toast and reverts form on save failure', () => {
+    mockMutate.mockImplementation((_dto: unknown, callbacks: { onError: () => void }) => {
+      callbacks.onError()
+    })
+
+    renderConfigTab()
+
+    const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
+    fireEvent.change(input, { target: { value: '60' } })
+    act(() => vi.advanceTimersByTime(500))
+
+    expect(mockPush).toHaveBeenCalledWith('configTab.saveError', 'error')
+    expect((input as HTMLInputElement).value).toBe('15')
   })
 })
