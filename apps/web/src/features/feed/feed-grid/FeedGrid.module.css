@@ -5,15 +5,15 @@
   margin-bottom: var(--spacing-xl);
 }
 
-@media (min-width: 2201px) {
+@media (min-width: 2001px) {
   .grid {
-    grid-template-columns: repeat(var(--feed-grid-columns-2xl), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--feed-grid-columns-xl), minmax(0, 1fr));
   }
 }
 
-@media (min-width: 2001px) and (max-width: 2200px) {
+@media (min-width: 2201px) {
   .grid {
-    grid-template-columns: repeat(var(--feed-grid-columns-xl), minmax(0, 1fr));
+    grid-template-columns: repeat(var(--feed-grid-columns-2xl), minmax(0, 1fr));
   }
 }
 
