@@ -102,13 +102,13 @@ export const AppDumpSchema = z
     version: z.literal('1'),
     exportedAt: z.string().datetime(),
     settings: UpdateSettingsSchema,
-    categories: z.array(CategoryDumpSchema).max(200),
-    channels: z.array(ChannelDumpSchema).max(500),
-    globalFilters: z.array(GlobalFilterDumpSchema).max(100),
-    playlists: z.array(PlaylistDumpSchema).max(200),
-    videos: z.array(VideoDumpSchema).max(5000).optional(),
-    markers: z.array(MarkerDumpSchema).max(10000).optional(),
-    watchSessions: z.array(WatchSessionDumpSchema).max(50000).optional(),
+    categories: z.array(CategoryDumpSchema),
+    channels: z.array(ChannelDumpSchema),
+    globalFilters: z.array(GlobalFilterDumpSchema),
+    playlists: z.array(PlaylistDumpSchema),
+    videos: z.array(VideoDumpSchema).optional(),
+    markers: z.array(MarkerDumpSchema).optional(),
+    watchSessions: z.array(WatchSessionDumpSchema).optional(),
   })
   .strip()
 

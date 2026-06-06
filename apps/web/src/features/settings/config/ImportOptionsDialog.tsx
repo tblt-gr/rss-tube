@@ -14,6 +14,8 @@ const DATA_TYPES: ImportDataType[] = [
   'settings',
 ]
 
+const VIDEO_DEPENDENTS = new Set<ImportDataType>(['markers', 'watchSessionsAndProgress', 'playlists'])
+
 interface ImportOptionsDialogProps {
   isPending: boolean
   onConfirm: (options: ImportOptions) => void
@@ -37,8 +39,14 @@ export function ImportOptionsDialog({
       const next = new Set(prev)
       if (next.has(type)) {
         next.delete(type)
+        if (type === 'videos') {
+          VIDEO_DEPENDENTS.forEach((dep) => next.delete(dep))
+        }
       } else {
         next.add(type)
+        if (VIDEO_DEPENDENTS.has(type)) {
+          next.add('videos')
+        }
       }
       return next
     })
@@ -150,7 +158,14 @@ export function ImportOptionsDialog({
                     checked={selectedTypes.has(type)}
                     onChange={() => toggleType(type)}
                   />
-                  {typeLabels[type]}
+                  <span>
+                    {typeLabels[type]}
+                    {VIDEO_DEPENDENTS.has(type) && (
+                      <span className={styles.typeHint}>
+                        {t('importOptionsDialog.requiresVideos')}
+                      </span>
+                    )}
+                  </span>
                 </label>
               </li>
             ))}

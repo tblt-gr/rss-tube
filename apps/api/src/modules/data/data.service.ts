@@ -161,7 +161,11 @@ export class DataService {
     })
   }
 
-  async importAll(dump: AppDump, options?: ImportOptions): Promise<ImportSummary> {
+  async importAll(
+    dump: AppDump,
+    options?: ImportOptions,
+    onProgress?: (type: string, data: Partial<ImportSummary>) => void,
+  ): Promise<ImportSummary> {
     const effectiveOptions: ImportOptions = options ?? {
       mode: 'replace',
       types: [
@@ -417,6 +421,10 @@ export class DataService {
           this.logger.log(
             `Channels: ${summary.channels.created} created, ${summary.channels.skipped} skipped`,
           )
+          onProgress?.('categoriesAndChannels', {
+            categories: summary.categories,
+            channels: summary.channels,
+          })
 
           if (types.has('globalFilters')) {
             if (isReplace) {
@@ -453,6 +461,8 @@ export class DataService {
               }
             }
           }
+
+          onProgress?.('globalFilters', { globalFilters: summary.globalFilters })
 
           const youtubeIdToVideoId = new Map<string, number>()
 
@@ -570,6 +580,7 @@ export class DataService {
           this.logger.log(
             `Videos: ${summary.videos.created} created, ${summary.videos.skipped} skipped`,
           )
+          onProgress?.('videos', { videos: summary.videos, videoProgress: summary.videoProgress })
 
           if (types.has('markers')) {
             if (isReplace) {
@@ -618,6 +629,7 @@ export class DataService {
           this.logger.log(
             `Markers: ${summary.markers.created} created, ${summary.markers.skipped} skipped`,
           )
+          onProgress?.('markers', { markers: summary.markers })
 
           if (types.has('watchSessionsAndProgress')) {
             const watchSessionsData = (dump.watchSessions ?? [])
@@ -641,6 +653,7 @@ export class DataService {
           }
 
           this.logger.log(`Watch sessions: ${summary.watchSessions.created} created`)
+          onProgress?.('watchSessionsAndProgress', { watchSessions: summary.watchSessions })
 
           if (types.has('playlists')) {
             const defaultPlaylistDumps = dump.playlists.filter(
@@ -786,6 +799,7 @@ export class DataService {
               }
             }
           }
+          onProgress?.('playlists', { playlists: summary.playlists })
 
           if (types.has('settings')) {
             setImportContext('settings')
@@ -795,6 +809,7 @@ export class DataService {
               update: { ...dump.settings },
             })
             summary.settings.applied = true
+            onProgress?.('settings', { settings: summary.settings })
           }
         },
         { maxWait: 10000, timeout: 120000 },

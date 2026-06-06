@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import { useSettings, useUpdateSettings } from '@/api/settings'
-import { exportAll, exportSettings, useImportAll, useImportSettings, useResetAll } from '@/api/data'
+import {
+  exportAll,
+  exportSettings,
+  importAllStream,
+  refreshAppData,
+  useImportSettings,
+  useResetAll,
+} from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
@@ -9,7 +17,7 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
-import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
+import type { AppDump, ImportOptions } from '@shared/schemas/data.schema'
 import { ImportOptionsDialog } from './ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
 
@@ -42,8 +50,9 @@ export function ConfigTab() {
   const { mutate: saveSettings } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
 
+  const queryClient = useQueryClient()
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
-  const { mutate: importAll, isPending: isImportingAll } = useImportAll()
+  const [isImportingAll, setIsImportingAll] = useState(false)
   const { mutate: resetAll, isPending: isResetting } = useResetAll()
   const [showResetConfirm, setShowResetConfirm] = useState(false)
   const [dialogDump, setDialogDump] = useState<AppDump | null>(null)
@@ -317,33 +326,86 @@ export function ConfigTab() {
     reader.readAsText(file)
   }
 
-  function handleImportConfirm(options: ImportOptions) {
+  async function handleImportConfirm(options: ImportOptions) {
     if (!dialogDump) return
-    importAll(
-      { dump: dialogDump, importOptions: options },
-      {
-        onSuccess: (summary: ImportSummary) => {
-          setDialogDump(null)
-          const created = Object.values(summary).reduce((acc, val) => {
-            if (typeof val === 'object' && val !== null && 'created' in val) {
-              return acc + (val as { created: number }).created
-            }
-            return acc
-          }, 0)
-          const skipped = Object.values(summary).reduce((acc, val) => {
-            if (typeof val === 'object' && val !== null && 'skipped' in val) {
-              return acc + (val as { skipped: number }).skipped
-            }
-            return acc
-          }, 0)
-          push(t('importOptionsDialog.importSuccess', { created, skipped }))
-        },
-        onError: (err) => {
-          console.error('[importAll] api error:', err)
-          push(t('configTab.importError'), 'error')
-        },
-      },
-    )
+    setIsImportingAll(true)
+    try {
+      await importAllStream(dialogDump, options, (type, data) => {
+        if (type === 'categoriesAndChannels' && data.channels && data.categories) {
+          const total =
+            data.channels.created +
+            data.channels.skipped +
+            data.categories.created +
+            data.categories.skipped
+          if (total > 0) {
+            push(
+              t('importOptionsDialog.importSuccessChannels', {
+                created: data.channels.created + data.categories.created,
+                skipped: data.channels.skipped + data.categories.skipped,
+              }),
+            )
+          }
+        } else if (type === 'globalFilters' && data.globalFilters) {
+          if (data.globalFilters.created + data.globalFilters.skipped > 0) {
+            push(
+              t('importOptionsDialog.importSuccessGlobalFilters', {
+                created: data.globalFilters.created,
+                skipped: data.globalFilters.skipped,
+              }),
+            )
+          }
+        } else if (type === 'videos' && data.videos) {
+          if (data.videos.created + data.videos.skipped > 0) {
+            push(
+              t('importOptionsDialog.importSuccessVideos', {
+                created: data.videos.created,
+                skipped: data.videos.skipped,
+              }),
+            )
+          }
+        } else if (type === 'markers' && data.markers) {
+          if (data.markers.created + data.markers.skipped > 0) {
+            push(
+              t('importOptionsDialog.importSuccessMarkers', {
+                created: data.markers.created,
+                skipped: data.markers.skipped,
+              }),
+            )
+          }
+        } else if (type === 'watchSessionsAndProgress' && data.watchSessions) {
+          const upserted = data.videoProgress?.upserted ?? 0
+          if (data.watchSessions.created + upserted > 0) {
+            push(
+              t('importOptionsDialog.importSuccessWatchSessions', {
+                created: data.watchSessions.created,
+                upserted,
+              }),
+            )
+          }
+        } else if (type === 'playlists' && data.playlists) {
+          if (data.playlists.created + data.playlists.skipped > 0) {
+            push(
+              t('importOptionsDialog.importSuccessPlaylists', {
+                created: data.playlists.created,
+                skipped: data.playlists.skipped,
+                renamed: data.playlists.renamed,
+              }),
+            )
+          }
+        } else if (type === 'settings' && data.settings?.applied) {
+          push(t('importOptionsDialog.importSuccessSettings'))
+        }
+      })
+      setDialogDump(null)
+      refreshAppData(queryClient)
+    } catch (err) {
+      console.error('[importAll] stream error:', err)
+      setDialogDump(null)
+      refreshAppData(queryClient)
+      push(t('configTab.importError'), 'error')
+    } finally {
+      setIsImportingAll(false)
+    }
   }
 
   return (

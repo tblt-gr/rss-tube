@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common'
+import { BadRequestException, Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/common'
+import type { FastifyReply } from 'fastify'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
@@ -59,5 +60,44 @@ export class DataController {
       throw new BadRequestException(dumpParsed.error.message)
     }
     return this.dataService.importAll(dumpParsed.data, importOptions)
+  }
+
+  @Post('import-all-stream')
+  async importAllStream(@Body() rawBody: unknown, @Res() res: FastifyReply): Promise<void> {
+    const bodyParsed = ImportAllBodySchema.safeParse(rawBody)
+    if (!bodyParsed.success) {
+      await res.status(400).send({ message: 'Invalid import options' })
+      return
+    }
+    const { importOptions, ...dumpRaw } = bodyParsed.data
+    const dumpParsed = AppDumpSchema.safeParse(dumpRaw)
+    if (!dumpParsed.success) {
+      await res.status(400).send({ message: 'Invalid import data' })
+      return
+    }
+
+    res.hijack()
+    res.raw.setHeader('Content-Type', 'text/event-stream')
+    res.raw.setHeader('Cache-Control', 'no-cache')
+    res.raw.setHeader('Connection', 'keep-alive')
+    res.raw.setHeader('X-Accel-Buffering', 'no')
+    res.raw.flushHeaders()
+
+    const sendEvent = (event: string, data: unknown) => {
+      res.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
+    }
+
+    try {
+      const summary = await this.dataService.importAll(
+        dumpParsed.data,
+        importOptions,
+        (type, data) => sendEvent('progress', { type, ...data }),
+      )
+      sendEvent('complete', summary)
+    } catch (error) {
+      sendEvent('error', { message: error instanceof Error ? error.message : 'Import failed' })
+    } finally {
+      res.raw.end()
+    }
   }
 }

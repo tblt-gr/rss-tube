@@ -643,6 +643,13 @@
     "deselectAll": "Deselect all",
     "importButton": "Import",
     "cancelButton": "Cancel",
-    "importSuccess": "Import complete: {{created}} created, {{skipped}} skipped"
+    "importSuccessChannels": "Channels & categories: {{created}} created, {{skipped}} skipped",
+    "importSuccessGlobalFilters": "Global filters: {{created}} created, {{skipped}} skipped",
+    "importSuccessPlaylists": "Playlists: {{created}} created, {{skipped}} skipped, {{renamed}} renamed",
+    "importSuccessVideos": "Videos: {{created}} imported, {{skipped}} skipped",
+    "importSuccessMarkers": "Markers: {{created}} imported, {{skipped}} skipped",
+    "importSuccessWatchSessions": "Watch sessions: {{created}} created, {{upserted}} progress updated",
+    "importSuccessSettings": "Settings applied",
+    "requiresVideos": "requires Videos"
   }
 }

@@ -1,12 +1,12 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
-import { api } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
 
-function refreshAppData(queryClient: QueryClient) {
+export function refreshAppData(queryClient: QueryClient) {
   usePlayerStore.getState().close()
   useSearchStore.getState().reset()
 
@@ -53,6 +53,61 @@ export function useImportAll() {
       refreshAppData(queryClient)
     },
   })
+}
+
+export async function importAllStream(
+  dump: AppDump,
+  importOptions: ImportOptions,
+  onProgress: (type: string, data: Partial<ImportSummary>) => void,
+): Promise<ImportSummary> {
+  const response = await api.postRaw('/data/import-all-stream', { ...dump, importOptions })
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({ message: response.statusText }))
+    throw new ApiError(
+      typeof body.message === 'string' ? body.message : `HTTP ${response.status}`,
+      response.status,
+    )
+  }
+
+  const reader = response.body!.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let summary: ImportSummary | null = null
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (!done) {
+        buffer += decoder.decode(value, { stream: true })
+      } else {
+        buffer += decoder.decode()
+      }
+      const chunks = buffer.split('\n\n')
+      buffer = done ? '' : (chunks.pop() ?? '')
+      for (const chunk of chunks) {
+        const eventMatch = chunk.match(/^event: (.+)$/m)
+        const dataMatch = chunk.match(/^data: (.+)$/m)
+        if (!eventMatch || !dataMatch) continue
+        const event = eventMatch[1].trim()
+        const data = JSON.parse(dataMatch[1]) as Record<string, unknown>
+        if (event === 'complete') {
+          summary = data as ImportSummary
+        } else if (event === 'error') {
+          throw new Error(typeof data['message'] === 'string' ? data['message'] : 'Import failed')
+        } else if (event === 'progress') {
+          const { type, ...partial } = data
+          onProgress(type as string, partial as Partial<ImportSummary>)
+        }
+      }
+      if (done) break
+    }
+  } finally {
+    reader.cancel()
+  }
+
+  if (!summary) throw new Error('Import stream ended without completion')
+  return summary
 }
 
 export function useResetAll() {
