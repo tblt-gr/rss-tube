@@ -5,7 +5,19 @@
   margin-bottom: var(--spacing-xl);
 }
 
-@media (max-width: 1200px) {
+@media (min-width: 2201px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-2xl), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 2001px) and (max-width: 2200px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-xl), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1400px) {
   .grid {
     grid-template-columns: repeat(var(--feed-grid-columns-md), minmax(0, 1fr));
   }
