@@ -19,7 +19,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const { mutate, isPending } = useCreateChannel()
   const push = useToastStore((s) => s.push)
-  const { data: categories } = useCategories()
+  const { data: categories, isLoading: categoriesLoading } = useCategories()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,7 +66,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
       ]}
     >
       <form id="add-channel-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="channel-url">
+        <label className={`${styles.label} ${styles.labelFirst}`} htmlFor="channel-url">
           {t('addChannelDialog.label')}
         </label>
         <input
@@ -79,26 +79,28 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
           autoFocus
         />
         <div className={styles.hint}>{t('addChannelDialog.hint')}</div>
-        {hasCategories && (
-          <>
-            <label className={styles.label} htmlFor="add-channel-category">
-              {t('addChannelDialog.categoryLabel')}
-            </label>
-            <select
-              id="add-channel-category"
-              className={styles.select}
-              value={categoryId ?? ''}
-              onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-            >
-              <option value="">{t('addChannelDialog.noCategory')}</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </>
-        )}
+        <label className={styles.label} htmlFor="add-channel-category">
+          {t('addChannelDialog.categoryLabel')}
+        </label>
+        <select
+          id="add-channel-category"
+          className={styles.select}
+          value={categoryId ?? ''}
+          disabled={!hasCategories || categoriesLoading}
+          onChange={(e) => {
+            const val = parseInt(e.target.value, 10)
+            setCategoryId(isNaN(val) ? null : val)
+          }}
+        >
+          <option value="">
+            {hasCategories ? t('addChannelDialog.noCategory') : t('addChannelDialog.noCategoriesYet')}
+          </option>
+          {categories?.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
         {errorMessage && <div className={styles.error}>{errorMessage}</div>}
       </form>
     </Dialog>

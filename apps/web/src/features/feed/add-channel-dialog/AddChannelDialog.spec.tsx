@@ -7,6 +7,7 @@ import { AddChannelDialog } from './AddChannelDialog'
 const mockMutate = vi.fn()
 const mockPush = vi.fn()
 let mockCategories: Category[] = []
+let mockIsLoading = false
 
 vi.mock('@/api/channels', () => ({
   useCreateChannel: () => ({
@@ -16,7 +17,7 @@ vi.mock('@/api/channels', () => ({
 }))
 
 vi.mock('@/api/categories', () => ({
-  useCategories: () => ({ data: mockCategories }),
+  useCategories: () => ({ data: mockCategories, isLoading: mockIsLoading }),
 }))
 
 vi.mock('@/stores/toast-store', () => ({
@@ -54,29 +55,39 @@ describe('AddChannelDialog', () => {
     mockMutate.mockReset()
     mockPush.mockReset()
     mockCategories = []
+    mockIsLoading = false
   })
 
-  it('hides the category select when no categories exist', () => {
+  it('shows a disabled select when no categories exist', () => {
     mockCategories = []
     render(<AddChannelDialog onClose={vi.fn()} />)
 
-    expect(screen.queryByRole('combobox')).toBeNull()
+    const select = screen.getByRole('combobox', { name: 'addChannelDialog.categoryLabel' })
+    expect(select).toBeDisabled()
   })
 
-  it('shows the category select when categories exist', () => {
+  it('shows a disabled select while categories are loading', () => {
+    mockIsLoading = true
+    render(<AddChannelDialog onClose={vi.fn()} />)
+
+    const select = screen.getByRole('combobox', { name: 'addChannelDialog.categoryLabel' })
+    expect(select).toBeDisabled()
+  })
+
+  it('shows an enabled select when categories exist', () => {
     mockCategories = categories
     render(<AddChannelDialog onClose={vi.fn()} />)
 
-    expect(screen.getByRole('combobox', { name: 'addChannelDialog.categoryLabel' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'addChannelDialog.categoryLabel' })).toBeInTheDocument()
   })
 
   it('lists the available categories in the select', () => {
     mockCategories = categories
     render(<AddChannelDialog onClose={vi.fn()} />)
 
-    expect(screen.getByRole('option', { name: 'addChannelDialog.noCategory' })).toBeTruthy()
-    expect(screen.getByRole('option', { name: 'Tech' })).toBeTruthy()
-    expect(screen.getByRole('option', { name: 'Gaming' })).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'addChannelDialog.noCategory' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Tech' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Gaming' })).toBeInTheDocument()
   })
 
   it('submits without categoryId when "No category" is selected', async () => {

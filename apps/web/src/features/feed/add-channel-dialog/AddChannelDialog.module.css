@@ -10,13 +10,13 @@
   margin-top: var(--spacing-md);
 }
 
-.label:first-of-type {
+.labelFirst {
   margin-top: 0;
 }
 
 .input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px var(--spacing-md);
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);
@@ -31,7 +31,7 @@
 
 .select {
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px var(--spacing-md);
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);

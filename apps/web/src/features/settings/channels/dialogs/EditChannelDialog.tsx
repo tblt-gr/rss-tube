@@ -60,7 +60,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
       ]}
     >
       <form id="edit-channel-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="edit-channel-name">
+        <label className={`${styles.label} ${styles.labelFirst}`} htmlFor="edit-channel-name">
           {t('editChannelDialog.nameLabel')}
         </label>
         <input
@@ -85,31 +85,25 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
         <label className={styles.label} htmlFor="edit-channel-category">
           {t('editChannelDialog.categoryLabel')}
         </label>
-        {hasCategories ? (
-          <select
-            id="edit-channel-category"
-            className={styles.select}
-            value={categoryId ?? ''}
-            onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
-          >
-            <option value="">{t('editChannelDialog.noCategory')}</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <select
-            id="edit-channel-category"
-            className={styles.select}
-            disabled
-            value=""
-            onChange={() => undefined}
-          >
-            <option value="">{t('editChannelDialog.noCategoriesYet')}</option>
-          </select>
-        )}
+        <select
+          id="edit-channel-category"
+          className={styles.select}
+          value={categoryId ?? ''}
+          disabled={!hasCategories}
+          onChange={(e) => {
+            const val = parseInt(e.target.value, 10)
+            setCategoryId(isNaN(val) ? null : val)
+          }}
+        >
+          <option value="">
+            {hasCategories ? t('editChannelDialog.noCategory') : t('editChannelDialog.noCategoriesYet')}
+          </option>
+          {categories?.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
       </form>
     </Dialog>
   )

@@ -85,8 +85,8 @@ describe('EditChannelDialog', () => {
 
     const select = screen.getByRole('combobox', { name: 'editChannelDialog.categoryLabel' })
     expect(select).not.toBeDisabled()
-    expect(screen.getByRole('option', { name: 'Tech' })).toBeTruthy()
-    expect(screen.getByRole('option', { name: 'Gaming' })).toBeTruthy()
+    expect(screen.getByRole('option', { name: 'Tech' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Gaming' })).toBeInTheDocument()
   })
 
   it('pre-selects the current category when the channel has one', () => {
