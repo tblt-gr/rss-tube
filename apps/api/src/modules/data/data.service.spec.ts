@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AppDump } from '@shared/schemas/data.schema'
+import type { AppDump, ImportOptions } from '@shared/schemas/data.schema'
 import { DataService } from './data.service.js'
 
 const PlaylistType = {
@@ -38,10 +38,13 @@ function createMockPrisma() {
     },
     video: {
       findMany: vi.fn(),
+      findUnique: vi.fn(),
       create: vi.fn(),
+      update: vi.fn(),
       deleteMany: vi.fn(),
     },
     marker: {
+      findMany: vi.fn(),
       create: vi.fn(),
       deleteMany: vi.fn(),
     },
@@ -1060,6 +1063,201 @@ describe('DataService', () => {
       expect(prisma.playlistItem.deleteMany).toHaveBeenCalledWith({
         where: { playlistId: { in: [20, 21] } },
       })
+    })
+
+    it('should return an ImportSummary with counts', async () => {
+      const dump = makeDump({
+        categories: [{ name: 'Tech', position: 0, muted: false }],
+        channels: [
+          {
+            name: 'Channel A',
+            youtubeId: 'UCchannelA',
+            avatarUrl: null,
+            categoryName: null,
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
+            filters: [],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.category.create.mockResolvedValue({ id: 1, name: 'Tech', position: 0, muted: false })
+      prisma.channel.create.mockResolvedValue({ id: 10, name: 'Channel A' })
+      prisma.settings.upsert.mockResolvedValue({})
+      settingsService.update.mockResolvedValue(makeSettings())
+
+      const result = await service.importAll(dump)
+
+      expect(result).toMatchObject({
+        categories: { created: 1, skipped: 0 },
+        channels: { created: 1, skipped: 0 },
+      })
+    })
+
+    it('should skip existing categories and channels in merge mode', async () => {
+      const mergeOptions: ImportOptions = {
+        mode: 'merge',
+        types: ['categoriesAndChannels'],
+      }
+      const dump = makeDump({
+        categories: [{ name: 'Tech', position: 0, muted: false }],
+        channels: [
+          {
+            name: 'Existing Channel',
+            youtubeId: 'UCexisting',
+            avatarUrl: null,
+            categoryName: null,
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
+            filters: [],
+          },
+          {
+            name: 'New Channel',
+            youtubeId: 'UCnew',
+            avatarUrl: null,
+            categoryName: null,
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
+            filters: [],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.category.findMany.mockResolvedValue([{ id: 1, name: 'Tech' }])
+      prisma.channel.findMany.mockResolvedValue([{ id: 10, youtubeId: 'UCexisting' }])
+      prisma.channel.create.mockResolvedValue({ id: 20, name: 'New Channel' })
+
+      const result = await service.importAll(dump, mergeOptions)
+
+      expect(prisma.category.create).not.toHaveBeenCalled()
+      expect(result.categories.skipped).toBe(1)
+      expect(result.channels.skipped).toBe(1)
+      expect(result.channels.created).toBe(1)
+    })
+
+    it('should skip duplicate global filters in merge mode', async () => {
+      const mergeOptions: ImportOptions = {
+        mode: 'merge',
+        types: ['globalFilters'],
+      }
+      const dump = makeDump({
+        globalFilters: [
+          { field: 'TITLE', expressions: ['spam'] },
+          { field: 'TITLE', expressions: ['new'] },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.globalFilter.findMany.mockResolvedValue([{ field: 'TITLE', expressions: ['spam'] }])
+      prisma.globalFilter.create.mockResolvedValue({ id: 5 })
+
+      const result = await service.importAll(dump, mergeOptions)
+
+      expect(prisma.globalFilter.create).toHaveBeenCalledTimes(1)
+      expect(result.globalFilters.skipped).toBe(1)
+      expect(result.globalFilters.created).toBe(1)
+    })
+
+    it('should rename conflicting playlists in merge mode', async () => {
+      const mergeOptions: ImportOptions = {
+        mode: 'merge',
+        types: ['playlists'],
+      }
+      const dump = makeDump({
+        playlists: [
+          { name: 'My List', slug: 'my-list', type: 'DEFAULT', items: [] },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.playlist.findMany.mockResolvedValue([
+        { id: 1, name: 'My List', slug: 'my-list', type: 'DEFAULT' },
+      ])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.playlist.create.mockResolvedValue({ id: 2, name: 'My List (2)', slug: 'my-list-2' })
+
+      const result = await service.importAll(dump, mergeOptions)
+
+      expect(prisma.playlist.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ name: 'My List (2)', slug: 'my-list-2' }),
+        }),
+      )
+      expect(result.playlists.renamed).toBe(1)
+    })
+
+    it('should skip duplicate markers in merge mode', async () => {
+      const mergeOptions: ImportOptions = {
+        mode: 'merge',
+        types: ['markers'],
+      }
+      const dump = makeDump({
+        markers: [
+          { videoYoutubeId: 'vid1', position: 30, note: null },
+          { videoYoutubeId: 'vid1', position: 60, note: 'new' },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.video.findMany.mockResolvedValue([{ id: 10, youtubeId: 'vid1' }])
+      prisma.marker.findMany.mockResolvedValue([{ videoId: 10, position: 30 }])
+      prisma.marker.create.mockResolvedValue({ id: 5 })
+
+      const result = await service.importAll(dump, mergeOptions)
+
+      expect(prisma.marker.create).toHaveBeenCalledTimes(1)
+      expect(result.markers.skipped).toBe(1)
+      expect(result.markers.created).toBe(1)
+    })
+
+    it('should only process selected types', async () => {
+      const options: ImportOptions = {
+        mode: 'replace',
+        types: ['settings'],
+      }
+      const dump = makeDump({
+        categories: [{ name: 'Tech', position: 0, muted: false }],
+        channels: [],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.settings.upsert.mockResolvedValue({})
+      settingsService.update.mockResolvedValue(makeSettings())
+
+      await service.importAll(dump, options)
+
+      expect(prisma.category.create).not.toHaveBeenCalled()
+      expect(prisma.category.deleteMany).not.toHaveBeenCalled()
+      expect(prisma.settings.upsert).toHaveBeenCalledTimes(1)
     })
   })
 })

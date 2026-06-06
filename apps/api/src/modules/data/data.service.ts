@@ -1,5 +1,9 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common'
-import type { AppDump } from '@shared/schemas/data.schema'
+import type {
+  AppDump,
+  ImportOptions,
+  ImportSummary,
+} from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '../../database/prisma.service.js'
@@ -157,7 +161,35 @@ export class DataService {
     })
   }
 
-  async importAll(dump: AppDump): Promise<void> {
+  async importAll(dump: AppDump, options?: ImportOptions): Promise<ImportSummary> {
+    const effectiveOptions: ImportOptions = options ?? {
+      mode: 'replace',
+      types: [
+        'categoriesAndChannels',
+        'globalFilters',
+        'playlists',
+        'videos',
+        'markers',
+        'watchSessionsAndProgress',
+        'settings',
+      ],
+    }
+
+    const summary: ImportSummary = {
+      categories: { created: 0, skipped: 0 },
+      channels: { created: 0, skipped: 0 },
+      globalFilters: { created: 0, skipped: 0 },
+      playlists: { created: 0, skipped: 0, renamed: 0 },
+      videos: { created: 0, skipped: 0 },
+      markers: { created: 0, skipped: 0 },
+      watchSessions: { created: 0 },
+      videoProgress: { upserted: 0 },
+      settings: { applied: false },
+    }
+
+    const types = new Set(effectiveOptions.types)
+    const isReplace = effectiveOptions.mode === 'replace'
+
     let importStep = 'starting'
     let importItem: Record<string, unknown> = {}
     const setImportContext = (step: string, item: Record<string, unknown> = {}) => {
@@ -166,284 +198,601 @@ export class DataService {
     }
 
     this.logger.log(
-      `Starting full import: categories=${dump.categories.length}, channels=${dump.channels.length}, globalFilters=${dump.globalFilters.length}, playlists=${dump.playlists.length}, videos=${dump.videos?.length ?? 0}, markers=${dump.markers?.length ?? 0}`,
+      `Starting import: mode=${effectiveOptions.mode}, types=${effectiveOptions.types.join(',')}, categories=${dump.categories.length}, channels=${dump.channels.length}`,
     )
 
     try {
       await this.prisma.$transaction(
         async (tx) => {
-          setImportContext('cleanup')
-          const defaultPlaylists = await tx.playlist.findMany({
-            where: { type: 'DEFAULT' },
-            select: { id: true },
-          })
-          const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
+          if (isReplace) {
+            setImportContext('cleanup')
 
-          if (defaultPlaylistIds.length > 0) {
-            await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
+            if (types.has('playlists')) {
+              const defaultPlaylists = await tx.playlist.findMany({
+                where: { type: 'DEFAULT' },
+                select: { id: true },
+              })
+              const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
+              if (defaultPlaylistIds.length > 0) {
+                await tx.playlistItem.deleteMany({
+                  where: { playlistId: { in: defaultPlaylistIds } },
+                })
+              }
+              await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
+
+              const systemPlaylists = await tx.playlist.findMany({
+                where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
+                select: { id: true },
+              })
+              const systemPlaylistIds = systemPlaylists.map((p) => p.id)
+              if (systemPlaylistIds.length > 0) {
+                await tx.playlistItem.deleteMany({
+                  where: { playlistId: { in: systemPlaylistIds } },
+                })
+              }
+            }
+
+            if (types.has('watchSessionsAndProgress')) {
+              await tx.watchSession.deleteMany()
+            }
+
+            if (types.has('markers')) {
+              await tx.marker.deleteMany()
+            }
+
+            if (types.has('videos')) {
+              await tx.video.deleteMany()
+            }
+
+            if (types.has('categoriesAndChannels')) {
+              await tx.channelFilter.deleteMany()
+              await tx.channel.deleteMany()
+              await tx.category.deleteMany()
+            }
+
+            if (types.has('globalFilters')) {
+              await tx.globalFilter.deleteMany()
+            }
+
+            this.logger.log('Import cleanup completed')
           }
-          await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
-
-          const systemPlaylists = await tx.playlist.findMany({
-            where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
-            select: { id: true },
-          })
-          const systemPlaylistIds = systemPlaylists.map((p) => p.id)
-
-          if (systemPlaylistIds.length > 0) {
-            await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
-          }
-
-          await tx.watchSession.deleteMany()
-          await tx.channelFilter.deleteMany()
-          await tx.channel.deleteMany()
-          await tx.category.deleteMany()
-          await tx.globalFilter.deleteMany()
-          await tx.marker.deleteMany()
-          await tx.video.deleteMany()
-          this.logger.log('Import cleanup completed')
 
           const categoryNameToId = new Map<string, number>()
-          for (const [index, cat] of dump.categories.entries()) {
-            setImportContext('category', { index, name: cat.name })
-            const created = await tx.category.create({
-              data: { name: cat.name, position: cat.position, muted: cat.muted },
-            })
-            categoryNameToId.set(cat.name, created.id)
-          }
-          this.logger.log(`Imported categories: ${dump.categories.length}`)
-
           const channelYoutubeIdToId = new Map<string, number>()
-          for (const [index, ch] of dump.channels.entries()) {
-            setImportContext('channel', {
-              index,
-              name: ch.name,
-              youtubeId: ch.youtubeId,
-              categoryName: ch.categoryName,
-            })
-            let categoryId: number | null = null
-            if (ch.categoryName !== null) {
-              const resolved = categoryNameToId.get(ch.categoryName)
-              if (resolved === undefined) {
-                throw new BadRequestException(`Unknown category: ${ch.categoryName}`)
+
+          if (types.has('categoriesAndChannels')) {
+            if (isReplace) {
+              for (const [index, cat] of dump.categories.entries()) {
+                setImportContext('category', { index, name: cat.name })
+                const created = await tx.category.create({
+                  data: { name: cat.name, position: cat.position, muted: cat.muted },
+                })
+                categoryNameToId.set(cat.name, created.id)
+                summary.categories.created++
               }
-              categoryId = resolved
-            }
-            const youtubeId = ch.youtubeId.trim()
-            if (!youtubeId) {
-              throw new BadRequestException('Invalid YouTube channel id')
-            }
-            const created = await tx.channel.create({
-              data: {
-                name: ch.name,
-                youtubeId,
-                avatarUrl: ch.avatarUrl,
-                categoryId,
-                muted: ch.muted,
-                filterShorts: ch.filterShorts,
-                filterLive: ch.filterLive,
-                lastFetchedAt: ch.lastFetchedAt ? new Date(ch.lastFetchedAt) : null,
-              },
-            })
-            channelYoutubeIdToId.set(youtubeId, created.id)
 
-            for (const [filterIndex, filter] of ch.filters.entries()) {
-              setImportContext('channelFilter', {
-                channelIndex: index,
-                filterIndex,
-                youtubeId,
-                field: filter.field,
-                mode: filter.mode,
-                expressionCount: filter.expressions.length,
+              for (const [index, ch] of dump.channels.entries()) {
+                setImportContext('channel', {
+                  index,
+                  name: ch.name,
+                  youtubeId: ch.youtubeId,
+                  categoryName: ch.categoryName,
+                })
+                let categoryId: number | null = null
+                if (ch.categoryName !== null) {
+                  const resolved = categoryNameToId.get(ch.categoryName)
+                  if (resolved === undefined) {
+                    throw new BadRequestException(`Unknown category: ${ch.categoryName}`)
+                  }
+                  categoryId = resolved
+                }
+                const youtubeId = ch.youtubeId.trim()
+                if (!youtubeId) {
+                  throw new BadRequestException('Invalid YouTube channel id')
+                }
+                const created = await tx.channel.create({
+                  data: {
+                    name: ch.name,
+                    youtubeId,
+                    avatarUrl: ch.avatarUrl,
+                    categoryId,
+                    muted: ch.muted,
+                    filterShorts: ch.filterShorts,
+                    filterLive: ch.filterLive,
+                    lastFetchedAt: ch.lastFetchedAt ? new Date(ch.lastFetchedAt) : null,
+                  },
+                })
+                channelYoutubeIdToId.set(youtubeId, created.id)
+                summary.channels.created++
+
+                for (const [filterIndex, filter] of ch.filters.entries()) {
+                  setImportContext('channelFilter', {
+                    channelIndex: index,
+                    filterIndex,
+                    youtubeId,
+                    field: filter.field,
+                    mode: filter.mode,
+                    expressionCount: filter.expressions.length,
+                  })
+                  await tx.channelFilter.create({
+                    data: {
+                      channelId: created.id,
+                      field: filter.field,
+                      mode: filter.mode,
+                      expressions: filter.expressions,
+                    },
+                  })
+                }
+              }
+            } else {
+              const existingCategories = await tx.category.findMany({
+                select: { id: true, name: true },
               })
-              await tx.channelFilter.create({
-                data: {
-                  channelId: created.id,
-                  field: filter.field,
-                  mode: filter.mode,
-                  expressions: filter.expressions,
-                },
+              const existingCatNames = new Set(existingCategories.map((c) => c.name))
+              for (const c of existingCategories) {
+                categoryNameToId.set(c.name, c.id)
+              }
+
+              for (const cat of dump.categories) {
+                if (existingCatNames.has(cat.name)) {
+                  summary.categories.skipped++
+                } else {
+                  const created = await tx.category.create({
+                    data: { name: cat.name, position: cat.position, muted: cat.muted },
+                  })
+                  categoryNameToId.set(cat.name, created.id)
+                  summary.categories.created++
+                }
+              }
+
+              const existingChannels = await tx.channel.findMany({
+                select: { id: true, youtubeId: true },
               })
+              const existingChannelYoutubeIds = new Set(existingChannels.map((c) => c.youtubeId))
+              for (const c of existingChannels) {
+                if (c.youtubeId) channelYoutubeIdToId.set(c.youtubeId, c.id)
+              }
+
+              for (const [index, ch] of dump.channels.entries()) {
+                const youtubeId = ch.youtubeId.trim()
+                if (!youtubeId) continue
+                if (existingChannelYoutubeIds.has(youtubeId)) {
+                  summary.channels.skipped++
+                } else {
+                  setImportContext('channel', {
+                    index,
+                    name: ch.name,
+                    youtubeId,
+                    categoryName: ch.categoryName,
+                  })
+                  let categoryId: number | null = null
+                  if (ch.categoryName !== null) {
+                    categoryId = categoryNameToId.get(ch.categoryName) ?? null
+                  }
+                  const created = await tx.channel.create({
+                    data: {
+                      name: ch.name,
+                      youtubeId,
+                      avatarUrl: ch.avatarUrl,
+                      categoryId,
+                      muted: ch.muted,
+                      filterShorts: ch.filterShorts,
+                      filterLive: ch.filterLive,
+                      lastFetchedAt: ch.lastFetchedAt ? new Date(ch.lastFetchedAt) : null,
+                    },
+                  })
+                  channelYoutubeIdToId.set(youtubeId, created.id)
+                  summary.channels.created++
+
+                  for (const [filterIndex, filter] of ch.filters.entries()) {
+                    setImportContext('channelFilter', {
+                      channelIndex: index,
+                      filterIndex,
+                      youtubeId,
+                    })
+                    await tx.channelFilter.create({
+                      data: {
+                        channelId: created.id,
+                        field: filter.field,
+                        mode: filter.mode,
+                        expressions: filter.expressions,
+                      },
+                    })
+                  }
+                }
+              }
+            }
+          } else {
+            const existingChannels = await tx.channel.findMany({
+              select: { id: true, youtubeId: true },
+            })
+            for (const c of existingChannels) {
+              if (c.youtubeId) channelYoutubeIdToId.set(c.youtubeId, c.id)
             }
           }
-          this.logger.log(`Imported channels: ${dump.channels.length}`)
 
-          for (const [index, gf] of dump.globalFilters.entries()) {
-            setImportContext('globalFilter', {
-              index,
-              field: gf.field,
-              expressionCount: gf.expressions.length,
-            })
-            await tx.globalFilter.create({
-              data: { field: gf.field, expressions: gf.expressions },
-            })
-          }
-          this.logger.log(`Imported global filters: ${dump.globalFilters.length}`)
+          this.logger.log(
+            `Categories: ${summary.categories.created} created, ${summary.categories.skipped} skipped`,
+          )
+          this.logger.log(
+            `Channels: ${summary.channels.created} created, ${summary.channels.skipped} skipped`,
+          )
 
-          const defaultPlaylistDumps = dump.playlists.filter((p) => !p.type || p.type === 'DEFAULT')
-          const createdDefaultPlaylists = new Map<string, number>()
-          for (const [index, pl] of defaultPlaylistDumps.entries()) {
-            setImportContext('playlist', { index, name: pl.name, slug: pl.slug, type: pl.type })
-            const created = await tx.playlist.create({
-              data: {
-                name: pl.name,
-                slug: pl.slug,
-                type: 'DEFAULT',
-              },
-            })
-            createdDefaultPlaylists.set(pl.slug, created.id)
+          if (types.has('globalFilters')) {
+            if (isReplace) {
+              for (const [index, gf] of dump.globalFilters.entries()) {
+                setImportContext('globalFilter', {
+                  index,
+                  field: gf.field,
+                  expressionCount: gf.expressions.length,
+                })
+                await tx.globalFilter.create({
+                  data: { field: gf.field, expressions: gf.expressions },
+                })
+                summary.globalFilters.created++
+              }
+            } else {
+              const existingGF = await tx.globalFilter.findMany({
+                select: { field: true, expressions: true },
+              })
+              for (const gf of dump.globalFilters) {
+                const isDuplicate = existingGF.some(
+                  (e) =>
+                    e.field === gf.field &&
+                    e.expressions.length === gf.expressions.length &&
+                    e.expressions.every((expr, i) => expr === gf.expressions[i]),
+                )
+                if (isDuplicate) {
+                  summary.globalFilters.skipped++
+                } else {
+                  await tx.globalFilter.create({
+                    data: { field: gf.field, expressions: gf.expressions },
+                  })
+                  summary.globalFilters.created++
+                }
+              }
+            }
           }
-          this.logger.log(`Imported default playlists: ${defaultPlaylistDumps.length}`)
 
           const youtubeIdToVideoId = new Map<string, number>()
-          for (const [index, v] of (dump.videos ?? []).entries()) {
-            setImportContext('video', {
-              index,
-              youtubeId: v.youtubeId,
-              title: v.title,
-              channelYoutubeId: v.channelYoutubeId,
-            })
-            const channelId =
-              v.channelYoutubeId !== null
-                ? (channelYoutubeIdToId.get(v.channelYoutubeId) ?? null)
-                : null
-            const created = await tx.video.create({
-              data: {
-                youtubeId: v.youtubeId,
-                channelId,
-                channelYoutubeId: v.channelYoutubeId,
-                channelName: v.channelName,
-                channelAvatarUrl: v.channelAvatarUrl,
-                title: v.title,
-                description: v.description,
-                publishedAt: new Date(v.publishedAt),
-                duration: v.duration,
-                viewCount: v.viewCount,
-                isHidden: v.isHidden,
-                isShort: v.isShort,
-                isLive: v.isLive,
-                watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
-                savedPosition: v.savedPosition,
-              },
-            })
-            youtubeIdToVideoId.set(v.youtubeId, created.id)
-          }
-          this.logger.log(`Imported videos: ${dump.videos?.length ?? 0}`)
 
-          for (const [index, m] of (dump.markers ?? []).entries()) {
-            setImportContext('marker', {
-              index,
-              videoYoutubeId: m.videoYoutubeId,
-              position: m.position,
-            })
-            const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
-            if (videoId === undefined) continue
-            await tx.marker.create({
-              data: { videoId, position: m.position, note: m.note },
-            })
-          }
-          this.logger.log(`Imported markers: ${dump.markers?.length ?? 0}`)
-
-          const watchSessionsData = (dump.watchSessions ?? [])
-            .map((ws) => {
-              const videoId = youtubeIdToVideoId.get(ws.videoYoutubeId)
-              if (videoId === undefined) return null
-              return {
-                videoId,
-                startedAt: new Date(ws.startedAt),
-                endedAt: ws.endedAt ? new Date(ws.endedAt) : null,
-                watchedDuration: ws.watchedDuration,
-                maxPosition: ws.maxPosition,
-                completionState: ws.completionState,
+          if (types.has('videos')) {
+            if (isReplace) {
+              for (const [index, v] of (dump.videos ?? []).entries()) {
+                setImportContext('video', {
+                  index,
+                  youtubeId: v.youtubeId,
+                  title: v.title,
+                  channelYoutubeId: v.channelYoutubeId,
+                })
+                const channelId =
+                  v.channelYoutubeId !== null
+                    ? (channelYoutubeIdToId.get(v.channelYoutubeId) ?? null)
+                    : null
+                const created = await tx.video.create({
+                  data: {
+                    youtubeId: v.youtubeId,
+                    channelId,
+                    channelYoutubeId: v.channelYoutubeId,
+                    channelName: v.channelName,
+                    channelAvatarUrl: v.channelAvatarUrl,
+                    title: v.title,
+                    description: v.description,
+                    publishedAt: new Date(v.publishedAt),
+                    duration: v.duration,
+                    viewCount: v.viewCount,
+                    isHidden: v.isHidden,
+                    isShort: v.isShort,
+                    isLive: v.isLive,
+                    watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
+                    savedPosition: v.savedPosition,
+                  },
+                })
+                youtubeIdToVideoId.set(v.youtubeId, created.id)
+                summary.videos.created++
               }
-            })
-            .filter((ws): ws is NonNullable<typeof ws> => ws !== null)
-          if (watchSessionsData.length > 0) {
-            await tx.watchSession.createMany({ data: watchSessionsData })
-          }
-          this.logger.log(`Imported watch sessions: ${watchSessionsData.length}`)
+            } else {
+              const existingVideos = await tx.video.findMany({
+                select: { id: true, youtubeId: true },
+              })
+              for (const ev of existingVideos) {
+                youtubeIdToVideoId.set(ev.youtubeId, ev.id)
+              }
 
-          for (const [playlistIndex, pl] of defaultPlaylistDumps.entries()) {
-            setImportContext('playlistItems', {
-              playlistIndex,
-              name: pl.name,
-              slug: pl.slug,
-              itemCount: pl.items?.length ?? 0,
-            })
-            const playlistId = createdDefaultPlaylists.get(pl.slug)
-            if (playlistId === undefined) continue
-            for (const [itemIndex, item] of (pl.items ?? []).entries()) {
-              setImportContext('playlistItem', {
-                playlistIndex,
-                itemIndex,
-                playlistName: pl.name,
-                videoYoutubeId: item.videoYoutubeId,
-              })
-              const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
-              if (videoId === undefined) continue
-              await tx.playlistItem.create({
-                data: { playlistId, videoId, position: item.position },
-              })
+              for (const [index, v] of (dump.videos ?? []).entries()) {
+                if (youtubeIdToVideoId.has(v.youtubeId)) {
+                  const existingVideo = await tx.video.findUnique({
+                    where: { youtubeId: v.youtubeId },
+                    select: { watchedAt: true },
+                  })
+                  if (
+                    v.watchedAt &&
+                    (!existingVideo?.watchedAt ||
+                      new Date(v.watchedAt) > existingVideo.watchedAt)
+                  ) {
+                    await tx.video.update({
+                      where: { youtubeId: v.youtubeId },
+                      data: {
+                        watchedAt: new Date(v.watchedAt),
+                        savedPosition: v.savedPosition,
+                      },
+                    })
+                    summary.videoProgress.upserted++
+                  }
+                  summary.videos.skipped++
+                } else {
+                  setImportContext('video', {
+                    index,
+                    youtubeId: v.youtubeId,
+                    title: v.title,
+                    channelYoutubeId: v.channelYoutubeId,
+                  })
+                  const channelId =
+                    v.channelYoutubeId !== null
+                      ? (channelYoutubeIdToId.get(v.channelYoutubeId) ?? null)
+                      : null
+                  const created = await tx.video.create({
+                    data: {
+                      youtubeId: v.youtubeId,
+                      channelId,
+                      channelYoutubeId: v.channelYoutubeId,
+                      channelName: v.channelName,
+                      channelAvatarUrl: v.channelAvatarUrl,
+                      title: v.title,
+                      description: v.description,
+                      publishedAt: new Date(v.publishedAt),
+                      duration: v.duration,
+                      viewCount: v.viewCount,
+                      isHidden: v.isHidden,
+                      isShort: v.isShort,
+                      isLive: v.isLive,
+                      watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
+                      savedPosition: v.savedPosition,
+                    },
+                  })
+                  youtubeIdToVideoId.set(v.youtubeId, created.id)
+                  summary.videos.created++
+                }
+              }
             }
-            const thumbnailVideoId = this.resolveDumpThumbnailVideoId(pl, youtubeIdToVideoId)
-            if (thumbnailVideoId !== null) {
-              await tx.playlist.update({
-                where: { id: playlistId },
-                data: { thumbnailVideoId },
-              })
+          } else {
+            const existingVideos = await tx.video.findMany({
+              select: { id: true, youtubeId: true },
+            })
+            for (const ev of existingVideos) {
+              youtubeIdToVideoId.set(ev.youtubeId, ev.id)
             }
           }
-          this.logger.log('Imported default playlist items')
 
-          const watchLaterPlaylist = await tx.playlist.findFirst({ where: { type: 'WATCH_LATER' } })
-          if (watchLaterPlaylist) {
-            const watchLaterDump = dump.playlists.find((p) => p.type === 'WATCH_LATER')
-            for (const [itemIndex, item] of (watchLaterDump?.items ?? []).entries()) {
-              setImportContext('watchLaterItem', { itemIndex, videoYoutubeId: item.videoYoutubeId })
-              const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
-              if (videoId === undefined) continue
-              await tx.playlistItem.create({
-                data: { playlistId: watchLaterPlaylist.id, videoId, position: item.position },
+          this.logger.log(
+            `Videos: ${summary.videos.created} created, ${summary.videos.skipped} skipped`,
+          )
+
+          if (types.has('markers')) {
+            if (isReplace) {
+              for (const [index, m] of (dump.markers ?? []).entries()) {
+                setImportContext('marker', {
+                  index,
+                  videoYoutubeId: m.videoYoutubeId,
+                  position: m.position,
+                })
+                const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
+                if (videoId === undefined) continue
+                await tx.marker.create({
+                  data: { videoId, position: m.position, note: m.note },
+                })
+                summary.markers.created++
+              }
+            } else {
+              const existingMarkers = await tx.marker.findMany({
+                select: { videoId: true, position: true },
               })
+              const existingMarkerKeys = new Set(
+                existingMarkers.map((m) => `${m.videoId}:${m.position}`),
+              )
+
+              for (const [index, m] of (dump.markers ?? []).entries()) {
+                setImportContext('marker', {
+                  index,
+                  videoYoutubeId: m.videoYoutubeId,
+                  position: m.position,
+                })
+                const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
+                if (videoId === undefined) continue
+                const key = `${videoId}:${m.position}`
+                if (existingMarkerKeys.has(key)) {
+                  summary.markers.skipped++
+                } else {
+                  await tx.marker.create({
+                    data: { videoId, position: m.position, note: m.note },
+                  })
+                  summary.markers.created++
+                }
+              }
             }
-            const thumbnailVideoId = this.resolveDumpThumbnailVideoId(
-              watchLaterDump,
-              youtubeIdToVideoId,
+          }
+
+          this.logger.log(
+            `Markers: ${summary.markers.created} created, ${summary.markers.skipped} skipped`,
+          )
+
+          if (types.has('watchSessionsAndProgress')) {
+            const watchSessionsData = (dump.watchSessions ?? [])
+              .map((ws) => {
+                const videoId = youtubeIdToVideoId.get(ws.videoYoutubeId)
+                if (videoId === undefined) return null
+                return {
+                  videoId,
+                  startedAt: new Date(ws.startedAt),
+                  endedAt: ws.endedAt ? new Date(ws.endedAt) : null,
+                  watchedDuration: ws.watchedDuration,
+                  maxPosition: ws.maxPosition,
+                  completionState: ws.completionState,
+                }
+              })
+              .filter((ws): ws is NonNullable<typeof ws> => ws !== null)
+            if (watchSessionsData.length > 0) {
+              await tx.watchSession.createMany({ data: watchSessionsData })
+            }
+            summary.watchSessions.created = watchSessionsData.length
+          }
+
+          this.logger.log(`Watch sessions: ${summary.watchSessions.created} created`)
+
+          if (types.has('playlists')) {
+            const defaultPlaylistDumps = dump.playlists.filter(
+              (p) => !p.type || p.type === 'DEFAULT',
             )
-            if (thumbnailVideoId !== null) {
-              await tx.playlist.update({
-                where: { id: watchLaterPlaylist.id },
-                data: { thumbnailVideoId },
+            const createdDefaultPlaylists = new Map<string, number>()
+
+            if (isReplace) {
+              for (const [index, pl] of defaultPlaylistDumps.entries()) {
+                setImportContext('playlist', {
+                  index,
+                  name: pl.name,
+                  slug: pl.slug,
+                  type: pl.type,
+                })
+                const created = await tx.playlist.create({
+                  data: { name: pl.name, slug: pl.slug, type: 'DEFAULT' },
+                })
+                createdDefaultPlaylists.set(pl.slug, created.id)
+                summary.playlists.created++
+              }
+            } else {
+              const existingPlaylists = await tx.playlist.findMany({
+                where: { type: 'DEFAULT' },
+                select: { id: true, name: true, slug: true },
               })
+              const existingPlNames = new Set(existingPlaylists.map((p) => p.name))
+              const existingPlSlugs = new Set(existingPlaylists.map((p) => p.slug))
+
+              for (const [index, pl] of defaultPlaylistDumps.entries()) {
+                setImportContext('playlist', {
+                  index,
+                  name: pl.name,
+                  slug: pl.slug,
+                  type: pl.type,
+                })
+
+                let finalName = pl.name
+                let counter = 2
+                while (existingPlNames.has(finalName)) {
+                  finalName = `${pl.name} (${counter})`
+                  counter++
+                }
+
+                let finalSlug = pl.slug
+                let slugCounter = 2
+                while (existingPlSlugs.has(finalSlug)) {
+                  finalSlug = `${pl.slug}-${slugCounter}`
+                  slugCounter++
+                }
+
+                const wasRenamed = finalName !== pl.name
+                const created = await tx.playlist.create({
+                  data: { name: finalName, slug: finalSlug, type: 'DEFAULT' },
+                })
+                createdDefaultPlaylists.set(pl.slug, created.id)
+                existingPlNames.add(finalName)
+                existingPlSlugs.add(finalSlug)
+                summary.playlists.created++
+                if (wasRenamed) summary.playlists.renamed++
+              }
+            }
+
+            for (const [playlistIndex, pl] of defaultPlaylistDumps.entries()) {
+              setImportContext('playlistItems', {
+                playlistIndex,
+                name: pl.name,
+                slug: pl.slug,
+                itemCount: pl.items?.length ?? 0,
+              })
+              const playlistId = createdDefaultPlaylists.get(pl.slug)
+              if (playlistId === undefined) continue
+              for (const [itemIndex, item] of (pl.items ?? []).entries()) {
+                setImportContext('playlistItem', {
+                  playlistIndex,
+                  itemIndex,
+                  playlistName: pl.name,
+                  videoYoutubeId: item.videoYoutubeId,
+                })
+                const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
+                if (videoId === undefined) continue
+                await tx.playlistItem.create({
+                  data: { playlistId, videoId, position: item.position },
+                })
+              }
+              const thumbnailVideoId = this.resolveDumpThumbnailVideoId(pl, youtubeIdToVideoId)
+              if (thumbnailVideoId !== null) {
+                await tx.playlist.update({
+                  where: { id: playlistId },
+                  data: { thumbnailVideoId },
+                })
+              }
+            }
+
+            const watchLaterPlaylist = await tx.playlist.findFirst({
+              where: { type: 'WATCH_LATER' },
+            })
+            if (watchLaterPlaylist) {
+              const watchLaterDump = dump.playlists.find((p) => p.type === 'WATCH_LATER')
+              for (const [itemIndex, item] of (watchLaterDump?.items ?? []).entries()) {
+                setImportContext('watchLaterItem', {
+                  itemIndex,
+                  videoYoutubeId: item.videoYoutubeId,
+                })
+                const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
+                if (videoId === undefined) continue
+                await tx.playlistItem.create({
+                  data: { playlistId: watchLaterPlaylist.id, videoId, position: item.position },
+                })
+              }
+              const thumbnailVideoId = this.resolveDumpThumbnailVideoId(
+                watchLaterDump,
+                youtubeIdToVideoId,
+              )
+              if (thumbnailVideoId !== null) {
+                await tx.playlist.update({
+                  where: { id: watchLaterPlaylist.id },
+                  data: { thumbnailVideoId },
+                })
+              }
+            }
+
+            const likesPlaylist = await tx.playlist.findFirst({ where: { type: 'LIKES' } })
+            if (likesPlaylist) {
+              const likesDump = dump.playlists.find((p) => p.type === 'LIKES')
+              for (const [itemIndex, item] of (likesDump?.items ?? []).entries()) {
+                setImportContext('likesItem', { itemIndex, videoYoutubeId: item.videoYoutubeId })
+                const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
+                if (videoId === undefined) continue
+                await tx.playlistItem.create({
+                  data: { playlistId: likesPlaylist.id, videoId, position: item.position },
+                })
+              }
+              const thumbnailVideoId = this.resolveDumpThumbnailVideoId(
+                likesDump,
+                youtubeIdToVideoId,
+              )
+              if (thumbnailVideoId !== null) {
+                await tx.playlist.update({
+                  where: { id: likesPlaylist.id },
+                  data: { thumbnailVideoId },
+                })
+              }
             }
           }
 
-          const likesPlaylist = await tx.playlist.findFirst({ where: { type: 'LIKES' } })
-          if (likesPlaylist) {
-            const likesDump = dump.playlists.find((p) => p.type === 'LIKES')
-            for (const [itemIndex, item] of (likesDump?.items ?? []).entries()) {
-              setImportContext('likesItem', { itemIndex, videoYoutubeId: item.videoYoutubeId })
-              const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
-              if (videoId === undefined) continue
-              await tx.playlistItem.create({
-                data: { playlistId: likesPlaylist.id, videoId, position: item.position },
-              })
-            }
-            const thumbnailVideoId = this.resolveDumpThumbnailVideoId(likesDump, youtubeIdToVideoId)
-            if (thumbnailVideoId !== null) {
-              await tx.playlist.update({
-                where: { id: likesPlaylist.id },
-                data: { thumbnailVideoId },
-              })
-            }
+          if (types.has('settings')) {
+            setImportContext('settings')
+            await tx.settings.upsert({
+              where: { id: 1 },
+              create: { id: 1, ...dump.settings },
+              update: { ...dump.settings },
+            })
+            summary.settings.applied = true
           }
-
-          setImportContext('settings')
-          await tx.settings.upsert({
-            where: { id: 1 },
-            create: { id: 1, ...dump.settings },
-            update: { ...dump.settings },
-          })
         },
         { maxWait: 10000, timeout: 120000 },
       )
@@ -455,10 +804,12 @@ export class DataService {
       throw error
     }
 
-    if (Object.keys(dump.settings).length > 0) {
+    if (types.has('settings') && Object.keys(dump.settings).length > 0) {
       await this.settingsService.update(dump.settings)
     }
     this.logger.log('Full import completed')
+
+    return summary
   }
 
   private resolveDumpThumbnailVideoId(

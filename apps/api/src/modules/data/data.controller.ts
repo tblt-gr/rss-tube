@@ -1,9 +1,21 @@
-import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common'
+import { BadRequestException, Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
-import { AppDumpSchema, type AppDump } from '@shared/schemas/data.schema'
+import {
+  AppDumpSchema,
+  ImportOptionsSchema,
+  type AppDump,
+  type ImportSummary,
+} from '@shared/schemas/data.schema'
 import { UpdateSettingsSchema, type Settings, type UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import { z } from 'zod'
 import { DataService } from './data.service.js'
+
+const ImportAllBodySchema = z
+  .object({
+    importOptions: ImportOptionsSchema,
+  })
+  .passthrough()
 
 @Controller('data')
 @UseGuards(AuthGuard)
@@ -35,10 +47,17 @@ export class DataController {
   }
 
   @Post('import-all')
-  @HttpCode(204)
-  async importAll(
-    @Body(new ZodValidationPipe(AppDumpSchema)) dump: AppDump,
-  ): Promise<void> {
-    return this.dataService.importAll(dump)
+  @HttpCode(200)
+  async importAll(@Body() rawBody: unknown): Promise<ImportSummary> {
+    const bodyParsed = ImportAllBodySchema.safeParse(rawBody)
+    if (!bodyParsed.success) {
+      throw new BadRequestException(bodyParsed.error.message)
+    }
+    const { importOptions, ...dumpRaw } = bodyParsed.data
+    const dumpParsed = AppDumpSchema.safeParse(dumpRaw)
+    if (!dumpParsed.success) {
+      throw new BadRequestException(dumpParsed.error.message)
+    }
+    return this.dataService.importAll(dumpParsed.data, importOptions)
   }
 }

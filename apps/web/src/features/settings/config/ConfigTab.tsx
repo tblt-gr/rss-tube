@@ -9,6 +9,8 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
+import { ImportOptionsDialog } from './ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
 
 interface FeedFormValues {
@@ -44,6 +46,7 @@ export function ConfigTab() {
   const { mutate: importAll, isPending: isImportingAll } = useImportAll()
   const { mutate: resetAll, isPending: isResetting } = useResetAll()
   const [showResetConfirm, setShowResetConfirm] = useState(false)
+  const [dialogDump, setDialogDump] = useState<AppDump | null>(null)
   const [isExportingSettings, setIsExportingSettings] = useState(false)
   const [isExportingAll, setIsExportingAll] = useState(false)
 
@@ -305,21 +308,42 @@ export function ConfigTab() {
           push(t('configTab.importError'), 'error')
           return
         }
-        importAll(result.data, {
-          onSuccess: () => {
-            push(t('configTab.importSuccess'))
-          },
-          onError: (err) => {
-            console.error('[importAll] api error:', err)
-            push(t('configTab.importError'), 'error')
-          },
-        })
+        setDialogDump(result.data)
       } catch (err) {
         console.error('[importAll] parse error:', err)
         push(t('configTab.importError'), 'error')
       }
     }
     reader.readAsText(file)
+  }
+
+  function handleImportConfirm(options: ImportOptions) {
+    if (!dialogDump) return
+    importAll(
+      { dump: dialogDump, importOptions: options },
+      {
+        onSuccess: (summary: ImportSummary) => {
+          setDialogDump(null)
+          const created = Object.values(summary).reduce((acc, val) => {
+            if (typeof val === 'object' && val !== null && 'created' in val) {
+              return acc + (val as { created: number }).created
+            }
+            return acc
+          }, 0)
+          const skipped = Object.values(summary).reduce((acc, val) => {
+            if (typeof val === 'object' && val !== null && 'skipped' in val) {
+              return acc + (val as { skipped: number }).skipped
+            }
+            return acc
+          }, 0)
+          push(t('importOptionsDialog.importSuccess', { created, skipped }))
+        },
+        onError: (err) => {
+          console.error('[importAll] api error:', err)
+          push(t('configTab.importError'), 'error')
+        },
+      },
+    )
   }
 
   return (
@@ -584,6 +608,14 @@ export function ConfigTab() {
           onChange={handleImportAllFile}
         />
       </section>
+      {dialogDump && (
+        <ImportOptionsDialog
+          dump={dialogDump}
+          isPending={isImportingAll}
+          onConfirm={handleImportConfirm}
+          onCancel={() => setDialogDump(null)}
+        />
+      )}
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{t('configTab.sectionDangerZone')}</h2>

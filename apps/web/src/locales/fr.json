@@ -625,5 +625,24 @@
     "title": "Supprimer la vidéo",
     "confirm": "Voulez-vous vraiment supprimer cette vidéo de la base de données ? Cette action est irréversible.",
     "ariaLabel": "Supprimer la vidéo"
+  },
+  "importOptionsDialog": {
+    "title": "Options d'import",
+    "modeMerge": "Fusionner",
+    "modeReplace": "Remplacer tout",
+    "replaceWarning": "Cela supprimera définitivement les données existantes pour les types sélectionnés.",
+    "replaceConfirmLabel": "Je comprends, procéder au remplacement",
+    "typeChannels": "Chaînes & Catégories",
+    "typeGlobalFilters": "Filtres globaux",
+    "typePlaylists": "Playlists",
+    "typeVideos": "Vidéos",
+    "typeMarkers": "Marqueurs",
+    "typeWatchSessions": "Sessions & progression",
+    "typeSettings": "Paramètres",
+    "selectAll": "Tout sélectionner",
+    "deselectAll": "Tout désélectionner",
+    "importButton": "Importer",
+    "cancelButton": "Annuler",
+    "importSuccess": "Import terminé : {{created}} créés, {{skipped}} ignorés"
   }
 }

@@ -1,6 +1,6 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
-import type { AppDump } from '@shared/schemas/data.schema'
+import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { usePlayerStore } from '@/stores/player-store'
@@ -47,7 +47,8 @@ export async function exportAll(): Promise<AppDump> {
 export function useImportAll() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (dump: AppDump) => api.post<void>('/data/import-all', dump),
+    mutationFn: ({ dump, importOptions }: { dump: AppDump; importOptions: ImportOptions }) =>
+      api.post<ImportSummary>('/data/import-all', { ...dump, importOptions }),
     onSuccess: () => {
       refreshAppData(queryClient)
     },
