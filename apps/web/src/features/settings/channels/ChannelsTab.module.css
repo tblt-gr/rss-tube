@@ -139,3 +139,13 @@ button.name:hover {
   width: 100%;
   height: 1px;
 }
+
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .filterPreview {
+    display: none;
+  }
+}
