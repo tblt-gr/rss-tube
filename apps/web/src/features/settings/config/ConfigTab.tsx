@@ -531,8 +531,8 @@ export function ConfigTab() {
             onClick={handleExportSettings}
             disabled={isExportingSettings}
           >
-            <Icon name="settings" aria-hidden="true" width={16} height={16} spinning={isExportingSettings} />
-            {t('configTab.exportSettingsButton')}
+            <Icon name="settings" aria-hidden="true" width={16} height={16} />
+            {isExportingSettings ? t('configTab.exportSettingsLoading') : t('configTab.exportSettingsButton')}
           </button>
           <button
             type="button"
@@ -540,8 +540,8 @@ export function ConfigTab() {
             onClick={handleExportAll}
             disabled={isExportingAll}
           >
-            <Icon name="database" aria-hidden="true" width={16} height={16} spinning={isExportingAll} />
-            {t('configTab.exportAllButton')}
+            <Icon name="database" aria-hidden="true" width={16} height={16} />
+            {isExportingAll ? t('configTab.exportAllLoading') : t('configTab.exportAllButton')}
           </button>
           <button
             type="button"
@@ -549,8 +549,8 @@ export function ConfigTab() {
             onClick={() => importSettingsInputRef.current?.click()}
             disabled={isImportingSettings}
           >
-            <Icon name="settings" aria-hidden="true" width={16} height={16} spinning={isImportingSettings} />
-            {t('configTab.importSettingsButton')}
+            <Icon name="settings" aria-hidden="true" width={16} height={16} />
+            {isImportingSettings ? t('configTab.importSettingsLoading') : t('configTab.importSettingsButton')}
           </button>
           <div>
             <button
@@ -559,8 +559,8 @@ export function ConfigTab() {
               onClick={() => importAllInputRef.current?.click()}
               disabled={isImportingAll}
             >
-              <Icon name="database" aria-hidden="true" width={16} height={16} spinning={isImportingAll} />
-              {t('configTab.importAllButton')}
+              <Icon name="database" aria-hidden="true" width={16} height={16} />
+              {isImportingAll ? t('configTab.importAllLoading') : t('configTab.importAllButton')}
             </button>
             <p className={styles.fieldHint}>{t('configTab.importAllWarning')}</p>
           </div>
