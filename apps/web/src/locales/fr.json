@@ -165,7 +165,10 @@
     "title": "Ajouter une chaîne",
     "label": "URL de la chaîne ou ID",
     "hint": "URL YouTube, handle @username, ID de chaîne (UC...) ou URL RSS directe",
-    "placeholder": "https://www.youtube.com/@username ou UC..."
+    "placeholder": "https://www.youtube.com/@username ou UC...",
+    "categoryLabel": "Catégorie",
+    "noCategory": "Aucune catégorie",
+    "noCategoriesYet": "Aucune catégorie créée"
   },
   "subscribeConfirmDialog": {
     "title": "Chaîne non suivie",
@@ -304,7 +307,10 @@
     "avatarLabel": "URL de l'avatar (optionnel)",
     "avatarPlaceholder": "https://...",
     "saveButton": "Enregistrer",
-    "saving": "Enregistrement..."
+    "saving": "Enregistrement...",
+    "categoryLabel": "Catégorie",
+    "noCategory": "Aucune catégorie",
+    "noCategoriesYet": "Aucune catégorie créée"
   },
   "deleteChannelDialog": {
     "title": "Supprimer la chaîne",

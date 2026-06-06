@@ -7,11 +7,16 @@
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   margin-bottom: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+}
+
+.labelFirst {
+  margin-top: 0;
 }
 
 .input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 10px var(--spacing-md);
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);
@@ -22,6 +27,27 @@
 
 .input:focus {
   border-color: var(--accent-blue);
+}
+
+.select {
+  width: 100%;
+  padding: 10px var(--spacing-md);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  outline: none;
+  cursor: pointer;
+}
+
+.select:focus {
+  border-color: var(--accent-blue);
+}
+
+.select:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .hint {

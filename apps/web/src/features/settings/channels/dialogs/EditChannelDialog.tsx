@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
+import { useCategories } from '@/api/categories'
 import { useUpdateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { Dialog } from '@/components/ui/dialog/Dialog'
@@ -16,7 +17,9 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
   const push = useToastStore((s) => s.push)
   const [name, setName] = useState(channel.name)
   const [avatarUrl, setAvatarUrl] = useState(channel.avatarUrl ?? '')
+  const [categoryId, setCategoryId] = useState<number | null>(channel.categoryId)
   const { mutate, isPending } = useUpdateChannel()
+  const { data: categories } = useCategories()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,6 +29,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
         id: channel.id,
         name: name.trim(),
         avatarUrl: avatarUrl.trim() || null,
+        categoryId,
       },
       {
         onSuccess: (data) => {
@@ -36,6 +40,8 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
       },
     )
   }
+
+  const hasCategories = categories && categories.length > 0
 
   return (
     <Dialog
@@ -54,7 +60,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
       ]}
     >
       <form id="edit-channel-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="edit-channel-name">
+        <label className={`${styles.label} ${styles.labelFirst}`} htmlFor="edit-channel-name">
           {t('editChannelDialog.nameLabel')}
         </label>
         <input
@@ -76,6 +82,28 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
         />
+        <label className={styles.label} htmlFor="edit-channel-category">
+          {t('editChannelDialog.categoryLabel')}
+        </label>
+        <select
+          id="edit-channel-category"
+          className={styles.select}
+          value={categoryId ?? ''}
+          disabled={!hasCategories}
+          onChange={(e) => {
+            const val = parseInt(e.target.value, 10)
+            setCategoryId(isNaN(val) ? null : val)
+          }}
+        >
+          <option value="">
+            {hasCategories ? t('editChannelDialog.noCategory') : t('editChannelDialog.noCategoriesYet')}
+          </option>
+          {categories?.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
       </form>
     </Dialog>
   )
