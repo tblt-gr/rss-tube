@@ -92,6 +92,13 @@ export function ConfigTab() {
     }
   }, [settings])
 
+  useEffect(() => {
+    const timers = debounceTimersRef.current
+    return () => {
+      Object.values(timers).forEach(clearTimeout)
+    }
+  }, [])
+
   function revertToSaved() {
     const s = savedSettingsRef.current
     if (!s) return
@@ -124,13 +131,9 @@ export function ConfigTab() {
         savingCountRef.current--
         if (savingCountRef.current === 0) setIsSaving(false)
         push(t('configTab.saveError'), 'error')
-        revertToSaved()
+        if (savingCountRef.current === 0) revertToSaved()
       },
     })
-  }
-
-  function saveImmediate(dto: UpdateSettingsDto) {
-    doSave(dto)
   }
 
   function saveDebounced(field: string, dto: UpdateSettingsDto) {
@@ -316,12 +319,14 @@ export function ConfigTab() {
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionFeed')}</h2>
-          {isSaving && (
-            <span className={styles.savingIndicator} aria-live="polite">
-              <Icon name="settings" aria-hidden width={14} height={14} spinning />
-              {t('configTab.saving')}
-            </span>
-          )}
+          <span className={styles.savingIndicator} aria-live="polite" aria-atomic="true">
+            {isSaving && (
+              <>
+                <Icon name="settings" aria-hidden width={14} height={14} spinning />
+                {t('configTab.saving')}
+              </>
+            )}
+          </span>
         </div>
         <div className={styles.fields}>
           <div className={styles.field}>
@@ -378,7 +383,7 @@ export function ConfigTab() {
                 checked={feedForm.hideNoDescriptionGlobal}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, hideNoDescriptionGlobal: e.target.checked }))
-                  saveImmediate({ hideNoDescriptionGlobal: e.target.checked })
+                  doSave({ hideNoDescriptionGlobal: e.target.checked })
                 }}
               />
               {t('configTab.hideNoDescriptionLabel')}
@@ -393,7 +398,7 @@ export function ConfigTab() {
                 checked={feedForm.hideWatchedGlobal}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, hideWatchedGlobal: e.target.checked }))
-                  saveImmediate({ hideWatchedGlobal: e.target.checked })
+                  doSave({ hideWatchedGlobal: e.target.checked })
                 }}
               />
               {t('configTab.hideWatchedLabel')}
@@ -409,7 +414,7 @@ export function ConfigTab() {
                 checked={feedForm.skipShortsOnImport}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, skipShortsOnImport: e.target.checked }))
-                  saveImmediate({ skipShortsOnImport: e.target.checked })
+                  doSave({ skipShortsOnImport: e.target.checked })
                 }}
               />
               {t('configTab.skipShortsOnImportLabel')}
@@ -425,7 +430,7 @@ export function ConfigTab() {
                 checked={feedForm.autoDeleteEnabled}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, autoDeleteEnabled: e.target.checked }))
-                  saveImmediate({ autoDeleteEnabled: e.target.checked })
+                  doSave({ autoDeleteEnabled: e.target.checked })
                 }}
               />
               {t('configTab.autoDeleteLabel')}
@@ -438,12 +443,14 @@ export function ConfigTab() {
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionInterface')}</h2>
-          {isSaving && (
-            <span className={styles.savingIndicator} aria-live="polite">
-              <Icon name="settings" aria-hidden width={14} height={14} spinning />
-              {t('configTab.saving')}
-            </span>
-          )}
+          <span className={styles.savingIndicator} aria-live="polite" aria-atomic="true">
+            {isSaving && (
+              <>
+                <Icon name="settings" aria-hidden width={14} height={14} spinning />
+                {t('configTab.saving')}
+              </>
+            )}
+          </span>
         </div>
         <div className={styles.fields}>
           <div className={styles.themeField}>

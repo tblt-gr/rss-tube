@@ -388,7 +388,6 @@
     "feedColumnsLabel": "Number of columns",
     "feedColumnsUnit": "columns",
     "playbackSpeedLabel": "Default playback speed",
-    "saveButton": "Save",
     "saving": "Saving...",
     "validationMinRefresh": "Minimum interval is 5 minutes",
     "validationMaxRefresh": "Maximum interval is 1440 minutes",
