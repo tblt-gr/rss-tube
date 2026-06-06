@@ -127,6 +127,7 @@
     "resumeVideo": "Reprendre {{title}}",
     "videoError": "Impossible de charger cette vidéo.",
     "openOnYoutube": "Ouvrir sur YouTube",
+    "deleteVideo": "Supprimer la vidéo",
     "like": "J'aime",
     "unlike": "Je n'aime plus",
     "description": "Description",
@@ -460,7 +461,8 @@
     "liked": "Vidéo ajoutée aux Vidéos \"J'aime\"",
     "unliked": "Vidéo retirée des Vidéos \"J'aime\"",
     "historyEntryRemoved": "Supprimé de l'historique",
-    "historyCleared": "Historique effacé"
+    "historyCleared": "Historique effacé",
+    "videoDeleted": "Vidéo supprimée"
   },
   "errors": {
     "UNKNOWN": "Une erreur est survenue",
@@ -607,5 +609,10 @@
     "title": "Effacer l'historique",
     "confirm": "Voulez-vous vraiment effacer tout l'historique de visionnage ?",
     "ariaLabel": "Effacer l'historique"
+  },
+  "deleteVideoDialog": {
+    "title": "Supprimer la vidéo",
+    "confirm": "Voulez-vous vraiment supprimer cette vidéo de la base de données ? Cette action est irréversible.",
+    "ariaLabel": "Supprimer la vidéo"
   }
 }

@@ -342,6 +342,14 @@ export class VideosService {
     await this.prisma.playlistItem.delete({ where: { id: item.id } })
   }
 
+  async delete(id: number): Promise<void> {
+    const video = await this.prisma.video.findUnique({ where: { id } })
+    if (!video) {
+      throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
+    }
+    await this.prisma.video.delete({ where: { id } })
+  }
+
   async findSuggestions(videoId: number): Promise<VideoSuggestionsResponse> {
     const source = await this.prisma.video.findUnique({
       where: { id: videoId },

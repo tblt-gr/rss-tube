@@ -452,6 +452,26 @@
   border-radius: 2px;
 }
 
+.deleteVideoButton {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.deleteVideoButton:hover {
+  color: var(--accent-red);
+}
+
+.deleteVideoButton:focus-visible {
+  outline: 2px solid var(--accent-red);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 @media (hover: none) {
   .expandButton,
   .closeButton,
