@@ -1,13 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
+import { useSearchStore } from '@/stores/search-store'
 import { ChannelsTab } from './ChannelsTab'
 
 const updateChannelMock = vi.fn()
+const useChannelsPaginatedMock = vi.fn()
 
 const channelFilters: ChannelFilter[] = [
   {
@@ -71,7 +73,7 @@ vi.mock('react-i18next', () => ({
 }))
 
 vi.mock('@/api/channels', () => ({
-  useChannelsPaginated: () => ({ channels, isLoading: false }),
+  useChannelsPaginated: (...args: unknown[]) => useChannelsPaginatedMock(...args),
   useDeleteChannel: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdateChannel: () => ({ mutate: updateChannelMock }),
   useRefreshChannelMetadata: () => ({ mutate: vi.fn(), isPending: false }),
@@ -109,6 +111,12 @@ describe('ChannelsTab', () => {
   beforeEach(() => {
     updateChannelMock.mockReset()
     useChannelFiltersMock.mockClear()
+    useChannelsPaginatedMock.mockReturnValue({ channels, isLoading: false })
+    useSearchStore.setState({ searchQuery: '' })
+  })
+
+  afterEach(() => {
+    useSearchStore.setState({ searchQuery: '' })
   })
 
   it('shows the first two channel filters with field and mode details in the row', () => {
@@ -196,5 +204,18 @@ describe('ChannelsTab', () => {
     await user.click(screen.getByRole('menuitem', { name: 'channelsTab.deleteButton' }))
 
     expect(screen.getByRole('dialog', { name: 'deleteChannelDialog.title' })).toBeInTheDocument()
+  })
+
+  it('passes search query from store to useChannelsPaginated', () => {
+    useSearchStore.setState({ searchQuery: 'alpha' })
+    renderWithClient(<ChannelsTab />)
+    expect(useChannelsPaginatedMock).toHaveBeenCalledWith(undefined, 'alpha')
+  })
+
+  it('resets search query on unmount', () => {
+    useSearchStore.setState({ searchQuery: 'alpha' })
+    const { unmount } = renderWithClient(<ChannelsTab />)
+    unmount()
+    expect(useSearchStore.getState().searchQuery).toBe('')
   })
 })

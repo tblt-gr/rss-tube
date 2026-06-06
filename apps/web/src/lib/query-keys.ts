@@ -8,7 +8,8 @@ export const queryKeys = {
   channels: {
     all: ['channels'] as const,
     list: () => ['channels', 'list'] as const,
-    paginated: () => ['channels', 'paginated'] as const,
+    paginated: (search?: string) =>
+      search ? (['channels', 'paginated', { search }] as const) : (['channels', 'paginated'] as const),
     detail: (id: number) => ['channels', id] as const,
     byYoutubeIdAll: () => ['channels', 'by-youtube-id'] as const,
     byYoutubeId: (youtubeId: string) => ['channels', 'by-youtube-id', youtubeId] as const,

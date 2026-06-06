@@ -275,10 +275,11 @@
     "actionsMenuLabel": "{{name}} actions",
     "filterPreviewBlacklistAction": "blocks",
     "filterPreviewWhitelistAction": "keeps",
-    "refreshMetadataButton": "Refresh information",
+"refreshMetadataButton": "Refresh information",
     "refreshMetadataLoading": "Refreshing...",
     "refreshMetadataSuccess": "Channel information updated",
-    "refreshMetadataError": "Unable to refresh channel information"
+    "refreshMetadataError": "Unable to refresh channel information",
+    "searchPlaceholder": "Search channels…"
   },
   "channelFiltersDialog": {
     "title": "{{name}} filters",

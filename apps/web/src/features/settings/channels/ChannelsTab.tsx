@@ -1,8 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannelsPaginated, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
+import { useSearchStore } from '@/stores/search-store'
+import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
@@ -50,13 +52,28 @@ function ChannelFiltersPreview({ filters = [] }: { filters?: ChannelFilter[] }) 
 export function ChannelsTab() {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
+  const searchQuery = useSearchStore((s) => s.searchQuery)
+  const resetSearch = useSearchStore((s) => s.reset)
+  useSetSearchPlaceholder(t('channelsTab.searchPlaceholder'))
+
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery)
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedSearch(searchQuery), 300)
+    return () => clearTimeout(id)
+  }, [searchQuery])
+
+  useEffect(() => {
+    return () => resetSearch()
+  }, [resetSearch])
+
   const {
     channels,
     isLoading,
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
-  } = useChannelsPaginated()
+  } = useChannelsPaginated(undefined, debouncedSearch)
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const { mutate: updateChannel } = useUpdateChannel()
   const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =

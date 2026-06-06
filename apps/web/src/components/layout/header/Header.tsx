@@ -36,7 +36,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
   const hideSearchBar =
     location.pathname === '/' ||
     location.pathname === '/settings' ||
-    location.pathname.startsWith('/settings/')
+    (location.pathname.startsWith('/settings/') &&
+      location.pathname !== '/settings/channels')
 
   const isMarkersPage = location.pathname === '/markers'
 

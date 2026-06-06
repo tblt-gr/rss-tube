@@ -65,6 +65,32 @@ describe('channel query invalidation', () => {
     expect(result.current.channels).toEqual([])
   })
 
+  it('includes search param in query when provided', async () => {
+    mocks.get.mockResolvedValue({
+      channels: [],
+      page: 1,
+      totalPages: 1,
+      total: 0,
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    renderHook(() => useChannelsPaginated(undefined, 'rick'), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await waitFor(() =>
+      expect(mocks.get).toHaveBeenCalledWith('/channels?page=1&limit=15&search=rick'),
+    )
+
+    const paginatedQuery = queryClient.getQueryCache().find({
+      queryKey: queryKeys.channels.paginated('rick'),
+    })
+
+    expect(paginatedQuery).toBeDefined()
+  })
+
   it('invalidates dependent channel, category and feed caches after creating a channel', async () => {
     mocks.post.mockResolvedValue({
       id: 42,

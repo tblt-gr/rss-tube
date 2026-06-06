@@ -19,6 +19,7 @@ export const ChannelSchema = z.object({
 export const ChannelListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_LIMIT),
+  search: z.string().trim().max(255).optional(),
 })
 
 export const ChannelListResponseSchema = z.object({

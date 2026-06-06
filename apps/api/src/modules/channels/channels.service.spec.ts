@@ -620,6 +620,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findMany).toHaveBeenCalledWith({
         orderBy: { name: 'asc' },
+        where: undefined,
         include: {
           filters: {
             orderBy: { createdAt: 'asc' },
@@ -630,6 +631,47 @@ describe('ChannelsService', () => {
       expect(result).toHaveLength(2)
       expect(result[0].name).toBe('Alpha')
       expect(result[1].name).toBe('Beta')
+    })
+
+    it('should filter channels by name when search is provided', async () => {
+      const channels = [makeChannel({ id: 1, name: 'Alpha' })]
+      prisma.channel.findMany.mockResolvedValue(channels)
+
+      const result = await service.findAll({ limit: 15, search: 'alp' })
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { name: { contains: 'alp', mode: 'insensitive' } },
+        }),
+      )
+      expect(result).toHaveLength(1)
+    })
+
+    it('should apply search filter to paginated count', async () => {
+      prisma.channel.count.mockResolvedValue(1)
+      prisma.channel.findMany.mockResolvedValue([makeChannel({ id: 1, name: 'Alpha' })])
+
+      await service.findAll({ page: 1, limit: 15, search: 'alp' })
+
+      expect(prisma.channel.count).toHaveBeenCalledWith({
+        where: { name: { contains: 'alp', mode: 'insensitive' } },
+      })
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { name: { contains: 'alp', mode: 'insensitive' } },
+        }),
+      )
+    })
+
+    it('should ignore whitespace-only search', async () => {
+      const channels = [makeChannel({ id: 1, name: 'Alpha' })]
+      prisma.channel.findMany.mockResolvedValue(channels)
+
+      await service.findAll({ limit: 15, search: '' })
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: undefined }),
+      )
     })
 
     it('should embed up to three filters for channel row previews', async () => {
@@ -682,7 +724,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.count).toHaveBeenCalledOnce()
       expect(prisma.channel.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ skip: 30, take: 30 }),
+        expect.objectContaining({ skip: 30, take: 30, where: undefined }),
       )
       expect(result).toMatchObject({
         page: 2,

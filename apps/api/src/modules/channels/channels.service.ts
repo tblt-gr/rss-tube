@@ -190,12 +190,18 @@ export class ChannelsService {
   async findAll(
     query: ChannelListQuery = { limit: DEFAULT_PAGE_LIMIT },
   ): Promise<Channel[] | ChannelListResponse> {
+    const nameFilter =
+      query.search && query.search.length > 0
+        ? { name: { contains: query.search, mode: 'insensitive' as const } }
+        : undefined
+
     if (query.page !== undefined) {
       const [channels, total] = await Promise.all([
         this.prisma.channel.findMany({
           skip: (query.page - 1) * query.limit,
           take: query.limit,
           orderBy: { name: 'asc' },
+          where: nameFilter,
           include: {
             filters: {
               orderBy: { createdAt: 'asc' },
@@ -203,7 +209,7 @@ export class ChannelsService {
             },
           },
         }),
-        this.prisma.channel.count(),
+        this.prisma.channel.count({ where: nameFilter }),
       ])
       return {
         channels: channels.map((c) => this.toDto(c)),
@@ -215,6 +221,7 @@ export class ChannelsService {
 
     const channels = await this.prisma.channel.findMany({
       orderBy: { name: 'asc' },
+      where: nameFilter,
       include: {
         filters: {
           orderBy: { createdAt: 'asc' },
