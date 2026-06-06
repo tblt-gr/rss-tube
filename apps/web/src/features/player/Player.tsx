@@ -175,6 +175,19 @@ export function Player() {
   const handleStateChange = useCallback(
     (state: number) => {
       setIsPlaying(state === 1)
+      if (state === 1 && pauseAfterLoadRef.current) {
+        pauseAfterLoadRef.current = false
+        usePlayerStore.getState().togglePlayback()
+        if (restoredForVideoRef.current !== currentVideo?.id) {
+          restoredForVideoRef.current = currentVideo?.id ?? null
+          const savedPos = currentVideo?.savedPosition ?? 0
+          const isAlreadyWatched = currentVideo?.watchedAt != null
+          if (!isAlreadyWatched && savedPos > 0) {
+            usePlayerStore.getState().seekTo(savedPos)
+          }
+        }
+        return
+      }
       if (state === 1 && restoredForVideoRef.current !== currentVideo?.id) {
         restoredForVideoRef.current = currentVideo?.id ?? null
         const savedPos = currentVideo?.savedPosition ?? 0
@@ -182,10 +195,6 @@ export function Player() {
         if (!isAlreadyWatched && savedPos > 0) {
           usePlayerStore.getState().seekTo(savedPos)
         }
-      }
-      if (state === 1 && pauseAfterLoadRef.current) {
-        pauseAfterLoadRef.current = false
-        usePlayerStore.getState().togglePlayback()
       }
     },
     [setIsPlaying, currentVideo],
@@ -436,6 +445,10 @@ export function Player() {
   useEffect(() => {
     setVideoError(false)
   }, [currentVideo?.id])
+
+  useEffect(() => {
+    if (!currentVideo) pauseAfterLoadRef.current = false
+  }, [currentVideo])
 
   const [isEntering, setIsEntering] = useState(true)
   useEffect(() => {
