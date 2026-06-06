@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCategories } from '@/api/categories'
 import { useCreateChannel } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
@@ -14,9 +15,11 @@ interface AddChannelDialogProps {
 export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   const { t } = useTranslation()
   const [input, setInput] = useState('')
+  const [categoryId, setCategoryId] = useState<number | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const { mutate, isPending } = useCreateChannel()
   const push = useToastStore((s) => s.push)
+  const { data: categories } = useCategories()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,7 +32,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
     }
 
     mutate(
-      { input: normalizedInput },
+      { input: normalizedInput, ...(categoryId !== null && { categoryId }) },
       {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))
@@ -42,6 +45,8 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
       },
     )
   }
+
+  const hasCategories = categories && categories.length > 0
 
   return (
     <Dialog
@@ -74,6 +79,26 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
           autoFocus
         />
         <div className={styles.hint}>{t('addChannelDialog.hint')}</div>
+        {hasCategories && (
+          <>
+            <label className={styles.label} htmlFor="add-channel-category">
+              {t('addChannelDialog.categoryLabel')}
+            </label>
+            <select
+              id="add-channel-category"
+              className={styles.select}
+              value={categoryId ?? ''}
+              onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">{t('addChannelDialog.noCategory')}</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         {errorMessage && <div className={styles.error}>{errorMessage}</div>}
       </form>
     </Dialog>
