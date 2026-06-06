@@ -191,6 +191,49 @@ describe('ConfigTab', () => {
     )
   })
 
+  it('saves hide watched videos immediately on checkbox change', () => {
+    renderConfigTab()
+
+    fireEvent.click(screen.getByLabelText(/configTab.hideWatchedLabel/))
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { hideWatchedGlobal: true },
+      expect.any(Object),
+    )
+  })
+
+  it('saves auto delete immediately on checkbox change', () => {
+    renderConfigTab()
+
+    fireEvent.click(screen.getByLabelText(/configTab.autoDeleteLabel/))
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      { autoDeleteEnabled: true },
+      expect.any(Object),
+    )
+  })
+
+  it('shows saving indicator while mutate is in flight and hides it on success', () => {
+    let capturedCallbacks: { onSuccess: (s: typeof settingsData) => void } | null = null
+    mockMutate.mockImplementation(
+      (_dto: unknown, cbs: { onSuccess: (s: typeof settingsData) => void }) => {
+        capturedCallbacks = cbs
+      },
+    )
+
+    renderConfigTab()
+
+    const input = screen.getByLabelText(/configTab.refreshIntervalLabel/)
+    fireEvent.change(input, { target: { value: '30' } })
+    act(() => vi.advanceTimersByTime(500))
+
+    expect(screen.getByText('configTab.saving')).toBeInTheDocument()
+
+    act(() => capturedCallbacks!.onSuccess({ ...settingsData, refreshIntervalMinutes: 30 }))
+
+    expect(screen.queryByText('configTab.saving')).not.toBeInTheDocument()
+  })
+
   it('resets debounce timer when same field changes rapidly', () => {
     renderConfigTab()
 

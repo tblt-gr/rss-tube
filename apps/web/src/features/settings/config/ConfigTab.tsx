@@ -66,11 +66,14 @@ export function ConfigTab() {
 
   const [feedErrors, setFeedErrors] = useState<FeedFormErrors>({})
   const [interfaceErrors, setInterfaceErrors] = useState<InterfaceFormErrors>({})
-  const [isSaving, setIsSaving] = useState(false)
+  const [isFeedSaving, setIsFeedSaving] = useState(false)
+  const [isInterfaceSaving, setIsInterfaceSaving] = useState(false)
 
   const hasInitialized = useRef(false)
   const savedSettingsRef = useRef<Settings | undefined>(undefined)
   const savingCountRef = useRef(0)
+  const feedSavingCountRef = useRef(0)
+  const interfaceSavingCountRef = useRef(0)
   const debounceTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
 
   useEffect(() => {
@@ -118,27 +121,32 @@ export function ConfigTab() {
     setInterfaceErrors({})
   }
 
-  function doSave(dto: UpdateSettingsDto) {
+  function doSave(dto: UpdateSettingsDto, section: 'feed' | 'interface') {
+    const sectionCountRef = section === 'feed' ? feedSavingCountRef : interfaceSavingCountRef
+    const setSaving = section === 'feed' ? setIsFeedSaving : setIsInterfaceSaving
     savingCountRef.current++
-    setIsSaving(true)
+    sectionCountRef.current++
+    setSaving(true)
     saveSettings(dto, {
       onSuccess: (newSettings) => {
         savedSettingsRef.current = newSettings
         savingCountRef.current--
-        if (savingCountRef.current === 0) setIsSaving(false)
+        sectionCountRef.current--
+        if (sectionCountRef.current === 0) setSaving(false)
       },
       onError: () => {
         savingCountRef.current--
-        if (savingCountRef.current === 0) setIsSaving(false)
+        sectionCountRef.current--
+        if (sectionCountRef.current === 0) setSaving(false)
         push(t('configTab.saveError'), 'error')
         if (savingCountRef.current === 0) revertToSaved()
       },
     })
   }
 
-  function saveDebounced(field: string, dto: UpdateSettingsDto) {
+  function saveDebounced(field: string, dto: UpdateSettingsDto, section: 'feed' | 'interface') {
     clearTimeout(debounceTimersRef.current[field])
-    debounceTimersRef.current[field] = setTimeout(() => doSave(dto), 500)
+    debounceTimersRef.current[field] = setTimeout(() => doSave(dto, section), 500)
   }
 
   function handleRefreshIntervalChange(value: string) {
@@ -155,7 +163,7 @@ export function ConfigTab() {
       return
     }
     setFeedErrors((prev) => ({ ...prev, refreshIntervalMinutes: undefined }))
-    saveDebounced('refreshIntervalMinutes', { refreshIntervalMinutes: num })
+    saveDebounced('refreshIntervalMinutes', { refreshIntervalMinutes: num }, 'feed')
   }
 
   function handleFeedPeriodChange(value: string) {
@@ -172,7 +180,7 @@ export function ConfigTab() {
       return
     }
     setFeedErrors((prev) => ({ ...prev, feedPeriodDays: undefined }))
-    saveDebounced('feedPeriodDays', { feedPeriodDays: num })
+    saveDebounced('feedPeriodDays', { feedPeriodDays: num }, 'feed')
   }
 
   function handleFeedColumnsChange(value: string) {
@@ -189,12 +197,12 @@ export function ConfigTab() {
       return
     }
     setInterfaceErrors((prev) => ({ ...prev, feedColumns: undefined }))
-    saveDebounced('feedColumns', { feedColumns: num })
+    saveDebounced('feedColumns', { feedColumns: num }, 'interface')
   }
 
   function handlePlaybackSpeedChange(value: number) {
     setInterfaceForm((prev) => ({ ...prev, defaultPlaybackSpeed: value }))
-    saveDebounced('defaultPlaybackSpeed', { defaultPlaybackSpeed: value })
+    saveDebounced('defaultPlaybackSpeed', { defaultPlaybackSpeed: value }, 'interface')
   }
 
   function handleLanguageChange(lang: SupportedLanguage) {
@@ -320,7 +328,7 @@ export function ConfigTab() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionFeed')}</h2>
           <span className={styles.savingIndicator} aria-live="polite" aria-atomic="true">
-            {isSaving && (
+            {isFeedSaving && (
               <>
                 <Icon name="settings" aria-hidden width={14} height={14} spinning />
                 {t('configTab.saving')}
@@ -383,7 +391,7 @@ export function ConfigTab() {
                 checked={feedForm.hideNoDescriptionGlobal}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, hideNoDescriptionGlobal: e.target.checked }))
-                  doSave({ hideNoDescriptionGlobal: e.target.checked })
+                  doSave({ hideNoDescriptionGlobal: e.target.checked }, 'feed')
                 }}
               />
               {t('configTab.hideNoDescriptionLabel')}
@@ -398,7 +406,7 @@ export function ConfigTab() {
                 checked={feedForm.hideWatchedGlobal}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, hideWatchedGlobal: e.target.checked }))
-                  doSave({ hideWatchedGlobal: e.target.checked })
+                  doSave({ hideWatchedGlobal: e.target.checked }, 'feed')
                 }}
               />
               {t('configTab.hideWatchedLabel')}
@@ -414,7 +422,7 @@ export function ConfigTab() {
                 checked={feedForm.skipShortsOnImport}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, skipShortsOnImport: e.target.checked }))
-                  doSave({ skipShortsOnImport: e.target.checked })
+                  doSave({ skipShortsOnImport: e.target.checked }, 'feed')
                 }}
               />
               {t('configTab.skipShortsOnImportLabel')}
@@ -430,7 +438,7 @@ export function ConfigTab() {
                 checked={feedForm.autoDeleteEnabled}
                 onChange={(e) => {
                   setFeedForm((prev) => ({ ...prev, autoDeleteEnabled: e.target.checked }))
-                  doSave({ autoDeleteEnabled: e.target.checked })
+                  doSave({ autoDeleteEnabled: e.target.checked }, 'feed')
                 }}
               />
               {t('configTab.autoDeleteLabel')}
@@ -444,7 +452,7 @@ export function ConfigTab() {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionInterface')}</h2>
           <span className={styles.savingIndicator} aria-live="polite" aria-atomic="true">
-            {isSaving && (
+            {isInterfaceSaving && (
               <>
                 <Icon name="settings" aria-hidden width={14} height={14} spinning />
                 {t('configTab.saving')}
