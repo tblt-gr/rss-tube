@@ -423,7 +423,8 @@
     "resetAllSuccess": "Données réinitialisées",
     "resetAllError": "La réinitialisation des données a échoué",
     "skipShortsOnImportLabel": "Ne pas importer les Shorts",
-    "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés."
+    "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
+    "saveError": "Erreur lors de l'enregistrement"
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",

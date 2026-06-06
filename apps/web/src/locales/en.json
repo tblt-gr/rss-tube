@@ -423,7 +423,8 @@
     "resetAllSuccess": "Data reset successfully",
     "resetAllError": "Failed to reset data",
     "skipShortsOnImportLabel": "Do not import Shorts",
-    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept."
+    "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
+    "saveError": "Failed to save settings"
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",

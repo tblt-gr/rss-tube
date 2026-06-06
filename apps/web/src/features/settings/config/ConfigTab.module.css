@@ -14,11 +14,26 @@
   border-bottom: none;
 }
 
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
 .sectionTitle {
   font-size: var(--font-size-3xl);
   font-weight: 600;
-  margin: 0 0 16px 0;
+  margin: 0;
   letter-spacing: 0.05em;
+}
+
+.savingIndicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
 }
 
 .dataGrid {
@@ -152,34 +167,6 @@
   font-size: var(--font-size-sm);
   color: var(--accent-red);
   margin: 0;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--spacing-sm) 0;
-}
-
-.submitButton {
-  height: 40px;
-  padding: 0 20px;
-  border: none;
-  border-radius: var(--border-radius-sm);
-  background: transparent;
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  color: var(--accent-blue);
-  cursor: pointer;
-  transition: background var(--transition-hover);
-}
-
-.submitButton:hover:not(:disabled) {
-  background: var(--hover-color);
-}
-
-.submitButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .fieldHint {

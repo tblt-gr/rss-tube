@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
 import { exportAll, exportSettings, useImportAll, useImportSettings, useResetAll } from '@/api/data'
@@ -8,6 +8,7 @@ import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
 import { Icon } from '@/components/ui/icon/Icon'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
+import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import styles from './ConfigTab.module.css'
 
 interface FeedFormValues {
@@ -36,8 +37,7 @@ interface InterfaceFormErrors {
 export function ConfigTab() {
   const { t, i18n } = useTranslation()
   const { data: settings } = useSettings()
-  const { mutate: updateFeedSettings, isPending: isFeedPending } = useUpdateSettings()
-  const { mutate: updateInterfaceSettings, isPending: isInterfacePending } = useUpdateSettings()
+  const { mutate: saveSettings } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
 
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
@@ -66,11 +66,17 @@ export function ConfigTab() {
 
   const [feedErrors, setFeedErrors] = useState<FeedFormErrors>({})
   const [interfaceErrors, setInterfaceErrors] = useState<InterfaceFormErrors>({})
+  const [isSaving, setIsSaving] = useState(false)
 
   const hasInitialized = useRef(false)
+  const savedSettingsRef = useRef<Settings | undefined>(undefined)
+  const savingCountRef = useRef(0)
+  const debounceTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+
   useEffect(() => {
     if (settings && !hasInitialized.current) {
       hasInitialized.current = true
+      savedSettingsRef.current = settings
       setFeedForm({
         refreshIntervalMinutes: String(settings.refreshIntervalMinutes),
         feedPeriodDays: String(settings.feedPeriodDays),
@@ -86,71 +92,111 @@ export function ConfigTab() {
     }
   }, [settings])
 
-  function validateFeed(values: FeedFormValues): FeedFormErrors {
-    const errs: FeedFormErrors = {}
-    const refreshInterval = parseInt(values.refreshIntervalMinutes, 10)
-    if (isNaN(refreshInterval) || refreshInterval < 5) {
-      errs.refreshIntervalMinutes = t('configTab.validationMinRefresh')
-    } else if (refreshInterval > 1440) {
-      errs.refreshIntervalMinutes = t('configTab.validationMaxRefresh')
-    }
-    const feedPeriod = parseInt(values.feedPeriodDays, 10)
-    if (isNaN(feedPeriod) || feedPeriod < 1) {
-      errs.feedPeriodDays = t('configTab.validationMinPeriod')
-    } else if (feedPeriod > 365) {
-      errs.feedPeriodDays = t('configTab.validationMaxPeriod')
-    }
-    return errs
+  function revertToSaved() {
+    const s = savedSettingsRef.current
+    if (!s) return
+    setFeedForm({
+      refreshIntervalMinutes: String(s.refreshIntervalMinutes),
+      feedPeriodDays: String(s.feedPeriodDays),
+      hideNoDescriptionGlobal: s.hideNoDescriptionGlobal,
+      autoDeleteEnabled: s.autoDeleteEnabled,
+      hideWatchedGlobal: s.hideWatchedGlobal,
+      skipShortsOnImport: s.skipShortsOnImport,
+    })
+    setInterfaceForm({
+      feedColumns: String(s.feedColumns),
+      defaultPlaybackSpeed: s.defaultPlaybackSpeed,
+    })
+    setFeedErrors({})
+    setInterfaceErrors({})
   }
 
-  function validateInterface(values: InterfaceFormValues): InterfaceFormErrors {
-    const errs: InterfaceFormErrors = {}
-    const feedColumns = parseInt(values.feedColumns, 10)
-    if (isNaN(feedColumns) || feedColumns < 1) {
-      errs.feedColumns = t('configTab.validationMinFeedColumns')
-    } else if (feedColumns > 8) {
-      errs.feedColumns = t('configTab.validationMaxFeedColumns')
+  function doSave(dto: UpdateSettingsDto) {
+    savingCountRef.current++
+    setIsSaving(true)
+    saveSettings(dto, {
+      onSuccess: (newSettings) => {
+        savedSettingsRef.current = newSettings
+        savingCountRef.current--
+        if (savingCountRef.current === 0) setIsSaving(false)
+      },
+      onError: () => {
+        savingCountRef.current--
+        if (savingCountRef.current === 0) setIsSaving(false)
+        push(t('configTab.saveError'), 'error')
+        revertToSaved()
+      },
+    })
+  }
+
+  function saveImmediate(dto: UpdateSettingsDto) {
+    doSave(dto)
+  }
+
+  function saveDebounced(field: string, dto: UpdateSettingsDto) {
+    clearTimeout(debounceTimersRef.current[field])
+    debounceTimersRef.current[field] = setTimeout(() => doSave(dto), 500)
+  }
+
+  function handleRefreshIntervalChange(value: string) {
+    setFeedForm((prev) => ({ ...prev, refreshIntervalMinutes: value }))
+    const num = parseInt(value, 10)
+    if (isNaN(num) || num < 5) {
+      setFeedErrors((prev) => ({ ...prev, refreshIntervalMinutes: t('configTab.validationMinRefresh') }))
+      clearTimeout(debounceTimersRef.current['refreshIntervalMinutes'])
+      return
     }
-    return errs
+    if (num > 1440) {
+      setFeedErrors((prev) => ({ ...prev, refreshIntervalMinutes: t('configTab.validationMaxRefresh') }))
+      clearTimeout(debounceTimersRef.current['refreshIntervalMinutes'])
+      return
+    }
+    setFeedErrors((prev) => ({ ...prev, refreshIntervalMinutes: undefined }))
+    saveDebounced('refreshIntervalMinutes', { refreshIntervalMinutes: num })
+  }
+
+  function handleFeedPeriodChange(value: string) {
+    setFeedForm((prev) => ({ ...prev, feedPeriodDays: value }))
+    const num = parseInt(value, 10)
+    if (isNaN(num) || num < 1) {
+      setFeedErrors((prev) => ({ ...prev, feedPeriodDays: t('configTab.validationMinPeriod') }))
+      clearTimeout(debounceTimersRef.current['feedPeriodDays'])
+      return
+    }
+    if (num > 365) {
+      setFeedErrors((prev) => ({ ...prev, feedPeriodDays: t('configTab.validationMaxPeriod') }))
+      clearTimeout(debounceTimersRef.current['feedPeriodDays'])
+      return
+    }
+    setFeedErrors((prev) => ({ ...prev, feedPeriodDays: undefined }))
+    saveDebounced('feedPeriodDays', { feedPeriodDays: num })
+  }
+
+  function handleFeedColumnsChange(value: string) {
+    setInterfaceForm((prev) => ({ ...prev, feedColumns: value }))
+    const num = parseInt(value, 10)
+    if (isNaN(num) || num < 1) {
+      setInterfaceErrors((prev) => ({ ...prev, feedColumns: t('configTab.validationMinFeedColumns') }))
+      clearTimeout(debounceTimersRef.current['feedColumns'])
+      return
+    }
+    if (num > 8) {
+      setInterfaceErrors((prev) => ({ ...prev, feedColumns: t('configTab.validationMaxFeedColumns') }))
+      clearTimeout(debounceTimersRef.current['feedColumns'])
+      return
+    }
+    setInterfaceErrors((prev) => ({ ...prev, feedColumns: undefined }))
+    saveDebounced('feedColumns', { feedColumns: num })
+  }
+
+  function handlePlaybackSpeedChange(value: number) {
+    setInterfaceForm((prev) => ({ ...prev, defaultPlaybackSpeed: value }))
+    saveDebounced('defaultPlaybackSpeed', { defaultPlaybackSpeed: value })
   }
 
   function handleLanguageChange(lang: SupportedLanguage) {
     i18n.changeLanguage(lang)
     saveLanguage(lang)
-  }
-
-  function handleFeedSubmit(e: FormEvent) {
-    e.preventDefault()
-    const errs = validateFeed(feedForm)
-    setFeedErrors(errs)
-    if (Object.keys(errs).length > 0) return
-
-    updateFeedSettings(
-      {
-        refreshIntervalMinutes: parseInt(feedForm.refreshIntervalMinutes, 10),
-        feedPeriodDays: parseInt(feedForm.feedPeriodDays, 10),
-        hideNoDescriptionGlobal: feedForm.hideNoDescriptionGlobal,
-        autoDeleteEnabled: feedForm.autoDeleteEnabled,
-        hideWatchedGlobal: feedForm.hideWatchedGlobal,
-        skipShortsOnImport: feedForm.skipShortsOnImport,
-      },
-      { onSuccess: () => push(t('toast.settingsSaved')) },
-    )
-  }
-
-  function handleInterfaceSubmit(e: FormEvent) {
-    e.preventDefault()
-    const errs = validateInterface(interfaceForm)
-    setInterfaceErrors(errs)
-    if (Object.keys(errs).length > 0) return
-
-    updateInterfaceSettings(
-      {
-        feedColumns: parseInt(interfaceForm.feedColumns, 10),
-        defaultPlaybackSpeed: interfaceForm.defaultPlaybackSpeed,
-      },
-      { onSuccess: () => push(t('toast.settingsSaved')) },
-    )
   }
 
   function downloadJson(data: unknown, filename: string) {
@@ -210,6 +256,7 @@ export function ConfigTab() {
         importSettings(result.data, {
           onSuccess: () => {
             hasInitialized.current = false
+            savedSettingsRef.current = undefined
             push(t('configTab.importSuccess'))
           },
           onError: () => push(t('configTab.importError'), 'error'),
@@ -267,128 +314,137 @@ export function ConfigTab() {
   return (
     <div className={styles.container}>
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{t('configTab.sectionFeed')}</h2>
-        <form className={styles.form} onSubmit={handleFeedSubmit} noValidate>
-          <div className={styles.fields}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="refresh-interval">
-                {t('configTab.refreshIntervalLabel')}
-              </label>
-              <div className={styles.inputRow}>
-                <input
-                  id="refresh-interval"
-                  className={styles.input}
-                  type="number"
-                  min={5}
-                  max={1440}
-                  value={feedForm.refreshIntervalMinutes}
-                  onChange={(e) =>
-                    setFeedForm((prev) => ({ ...prev, refreshIntervalMinutes: e.target.value }))
-                  }
-                />
-                <span className={styles.unit}>{t('configTab.refreshIntervalUnit')}</span>
-              </div>
-              {feedErrors.refreshIntervalMinutes && (
-                <p className={styles.error} role="alert">
-                  {feedErrors.refreshIntervalMinutes}
-                </p>
-              )}
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>{t('configTab.sectionFeed')}</h2>
+          {isSaving && (
+            <span className={styles.savingIndicator} aria-live="polite">
+              <Icon name="settings" aria-hidden width={14} height={14} spinning />
+              {t('configTab.saving')}
+            </span>
+          )}
+        </div>
+        <div className={styles.fields}>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="refresh-interval">
+              {t('configTab.refreshIntervalLabel')}
+            </label>
+            <div className={styles.inputRow}>
+              <input
+                id="refresh-interval"
+                className={styles.input}
+                type="number"
+                min={5}
+                max={1440}
+                value={feedForm.refreshIntervalMinutes}
+                onChange={(e) => handleRefreshIntervalChange(e.target.value)}
+              />
+              <span className={styles.unit}>{t('configTab.refreshIntervalUnit')}</span>
             </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="feed-period">
-                {t('configTab.feedPeriodLabel')}
-              </label>
-              <div className={styles.inputRow}>
-                <input
-                  id="feed-period"
-                  className={styles.input}
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={feedForm.feedPeriodDays}
-                  onChange={(e) =>
-                    setFeedForm((prev) => ({ ...prev, feedPeriodDays: e.target.value }))
-                  }
-                />
-                <span className={styles.unit}>{t('configTab.feedPeriodUnit')}</span>
-              </div>
-              {feedErrors.feedPeriodDays && (
-                <p className={styles.error} role="alert">
-                  {feedErrors.feedPeriodDays}
-                </p>
-              )}
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="hide-no-description">
-                <input
-                  id="hide-no-description"
-                  type="checkbox"
-                  checked={feedForm.hideNoDescriptionGlobal}
-                  onChange={(e) =>
-                    setFeedForm((prev) => ({ ...prev, hideNoDescriptionGlobal: e.target.checked }))
-                  }
-                />
-                {t('configTab.hideNoDescriptionLabel')}
-              </label>
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="hide-watched">
-                <input
-                  id="hide-watched"
-                  type="checkbox"
-                  checked={feedForm.hideWatchedGlobal}
-                  onChange={(e) =>
-                    setFeedForm((prev) => ({ ...prev, hideWatchedGlobal: e.target.checked }))
-                  }
-                />
-                {t('configTab.hideWatchedLabel')}
-              </label>
-              <p className={styles.fieldHint}>{t('configTab.hideWatchedHint')}</p>
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="skip-shorts-on-import">
-                <input
-                  id="skip-shorts-on-import"
-                  type="checkbox"
-                  checked={feedForm.skipShortsOnImport}
-                  onChange={(e) =>
-                    setFeedForm((prev) => ({ ...prev, skipShortsOnImport: e.target.checked }))
-                  }
-                />
-                {t('configTab.skipShortsOnImportLabel')}
-              </label>
-              <p className={styles.fieldHint}>{t('configTab.skipShortsOnImportHint')}</p>
-            </div>
-
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="auto-delete-enabled">
-                <input
-                  id="auto-delete-enabled"
-                  type="checkbox"
-                  checked={feedForm.autoDeleteEnabled}
-                  onChange={(e) =>
-                    setFeedForm((prev) => ({ ...prev, autoDeleteEnabled: e.target.checked }))
-                  }
-                />
-                {t('configTab.autoDeleteLabel')}
-              </label>
-              <p className={styles.fieldHint}>{t('configTab.autoDeleteHint')}</p>
-            </div>
+            {feedErrors.refreshIntervalMinutes && (
+              <p className={styles.error} role="alert">
+                {feedErrors.refreshIntervalMinutes}
+              </p>
+            )}
           </div>
-          <div className={styles.actions}>
-            <button type="submit" className={styles.submitButton} disabled={isFeedPending}>
-              {isFeedPending ? t('configTab.saving') : t('configTab.saveButton')}
-            </button>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="feed-period">
+              {t('configTab.feedPeriodLabel')}
+            </label>
+            <div className={styles.inputRow}>
+              <input
+                id="feed-period"
+                className={styles.input}
+                type="number"
+                min={1}
+                max={365}
+                value={feedForm.feedPeriodDays}
+                onChange={(e) => handleFeedPeriodChange(e.target.value)}
+              />
+              <span className={styles.unit}>{t('configTab.feedPeriodUnit')}</span>
+            </div>
+            {feedErrors.feedPeriodDays && (
+              <p className={styles.error} role="alert">
+                {feedErrors.feedPeriodDays}
+              </p>
+            )}
           </div>
-        </form>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="hide-no-description">
+              <input
+                id="hide-no-description"
+                type="checkbox"
+                checked={feedForm.hideNoDescriptionGlobal}
+                onChange={(e) => {
+                  setFeedForm((prev) => ({ ...prev, hideNoDescriptionGlobal: e.target.checked }))
+                  saveImmediate({ hideNoDescriptionGlobal: e.target.checked })
+                }}
+              />
+              {t('configTab.hideNoDescriptionLabel')}
+            </label>
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="hide-watched">
+              <input
+                id="hide-watched"
+                type="checkbox"
+                checked={feedForm.hideWatchedGlobal}
+                onChange={(e) => {
+                  setFeedForm((prev) => ({ ...prev, hideWatchedGlobal: e.target.checked }))
+                  saveImmediate({ hideWatchedGlobal: e.target.checked })
+                }}
+              />
+              {t('configTab.hideWatchedLabel')}
+            </label>
+            <p className={styles.fieldHint}>{t('configTab.hideWatchedHint')}</p>
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="skip-shorts-on-import">
+              <input
+                id="skip-shorts-on-import"
+                type="checkbox"
+                checked={feedForm.skipShortsOnImport}
+                onChange={(e) => {
+                  setFeedForm((prev) => ({ ...prev, skipShortsOnImport: e.target.checked }))
+                  saveImmediate({ skipShortsOnImport: e.target.checked })
+                }}
+              />
+              {t('configTab.skipShortsOnImportLabel')}
+            </label>
+            <p className={styles.fieldHint}>{t('configTab.skipShortsOnImportHint')}</p>
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="auto-delete-enabled">
+              <input
+                id="auto-delete-enabled"
+                type="checkbox"
+                checked={feedForm.autoDeleteEnabled}
+                onChange={(e) => {
+                  setFeedForm((prev) => ({ ...prev, autoDeleteEnabled: e.target.checked }))
+                  saveImmediate({ autoDeleteEnabled: e.target.checked })
+                }}
+              />
+              {t('configTab.autoDeleteLabel')}
+            </label>
+            <p className={styles.fieldHint}>{t('configTab.autoDeleteHint')}</p>
+          </div>
+        </div>
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{t('configTab.sectionInterface')}</h2>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>{t('configTab.sectionInterface')}</h2>
+          {isSaving && (
+            <span className={styles.savingIndicator} aria-live="polite">
+              <Icon name="settings" aria-hidden width={14} height={14} spinning />
+              {t('configTab.saving')}
+            </span>
+          )}
+        </div>
         <div className={styles.fields}>
           <div className={styles.themeField}>
             <label className={styles.label}>{t('themeToggle.label')}</label>
@@ -408,62 +464,47 @@ export function ConfigTab() {
               <option value="en">{t('configTab.languageOption_en')}</option>
             </select>
           </div>
-        </div>
-        <form className={styles.form} onSubmit={handleInterfaceSubmit} noValidate>
-          <div className={styles.fields}>
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="feed-columns">
-                {t('configTab.feedColumnsLabel')}
-              </label>
-              <div className={styles.inputRow}>
-                <input
-                  id="feed-columns"
-                  className={styles.input}
-                  type="number"
-                  min={1}
-                  max={8}
-                  value={interfaceForm.feedColumns}
-                  onChange={(e) =>
-                    setInterfaceForm((prev) => ({ ...prev, feedColumns: e.target.value }))
-                  }
-                />
-                <span className={styles.unit}>{t('configTab.feedColumnsUnit')}</span>
-              </div>
-              {interfaceErrors.feedColumns && (
-                <p className={styles.error} role="alert">
-                  {interfaceErrors.feedColumns}
-                </p>
-              )}
-            </div>
 
-            <div className={styles.field}>
-              <label className={styles.label} htmlFor="playback-speed">
-                {t('configTab.playbackSpeedLabel')}
-                <span className={styles.speedValue}>{interfaceForm.defaultPlaybackSpeed}x</span>
-              </label>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="feed-columns">
+              {t('configTab.feedColumnsLabel')}
+            </label>
+            <div className={styles.inputRow}>
               <input
-                id="playback-speed"
-                className={styles.slider}
-                type="range"
-                min={0.25}
-                max={2}
-                step={0.25}
-                value={interfaceForm.defaultPlaybackSpeed}
-                onChange={(e) =>
-                  setInterfaceForm((prev) => ({
-                    ...prev,
-                    defaultPlaybackSpeed: parseFloat(e.target.value),
-                  }))
-                }
+                id="feed-columns"
+                className={styles.input}
+                type="number"
+                min={1}
+                max={8}
+                value={interfaceForm.feedColumns}
+                onChange={(e) => handleFeedColumnsChange(e.target.value)}
               />
+              <span className={styles.unit}>{t('configTab.feedColumnsUnit')}</span>
             </div>
+            {interfaceErrors.feedColumns && (
+              <p className={styles.error} role="alert">
+                {interfaceErrors.feedColumns}
+              </p>
+            )}
           </div>
-          <div className={styles.actions}>
-            <button type="submit" className={styles.submitButton} disabled={isInterfacePending}>
-              {isInterfacePending ? t('configTab.saving') : t('configTab.saveButton')}
-            </button>
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="playback-speed">
+              {t('configTab.playbackSpeedLabel')}
+              <span className={styles.speedValue}>{interfaceForm.defaultPlaybackSpeed}x</span>
+            </label>
+            <input
+              id="playback-speed"
+              className={styles.slider}
+              type="range"
+              min={0.25}
+              max={2}
+              step={0.25}
+              value={interfaceForm.defaultPlaybackSpeed}
+              onChange={(e) => handlePlaybackSpeedChange(parseFloat(e.target.value))}
+            />
           </div>
-        </form>
+        </div>
       </section>
 
       <section className={styles.section}>
@@ -551,6 +592,7 @@ export function ConfigTab() {
                     resetAll(undefined, {
                       onSuccess: () => {
                         hasInitialized.current = false
+                        savedSettingsRef.current = undefined
                         push(t('configTab.resetAllSuccess'))
                         setShowResetConfirm(false)
                       },
