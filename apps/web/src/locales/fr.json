@@ -415,7 +415,7 @@
     "exportAllLoading": "Export en cours…",
     "importAllButton": "Importer toutes les données",
     "importAllLoading": "Import en cours…",
-    "importAllWarning": "L'import remplacera vos abonnements, catégories et filtres existants.",
+    "importAllWarning": "Choisissez les types de données à importer et le mode dans la fenêtre suivante.",
     "importSuccess": "Import réussi",
     "importError": "Fichier invalide ou import échoué",
     "exportSuccess": "Export téléchargé",

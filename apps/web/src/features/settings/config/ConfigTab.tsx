@@ -610,7 +610,6 @@ export function ConfigTab() {
       </section>
       {dialogDump && (
         <ImportOptionsDialog
-          dump={dialogDump}
           isPending={isImportingAll}
           onConfirm={handleImportConfirm}
           onCancel={() => setDialogDump(null)}

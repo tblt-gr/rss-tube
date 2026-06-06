@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '@/components/ui/dialog/Dialog'
-import type { AppDump, ImportDataType, ImportOptions } from '@shared/schemas/data.schema'
+import type { ImportDataType, ImportOptions } from '@shared/schemas/data.schema'
 import styles from './ImportOptionsDialog.module.css'
 
 const DATA_TYPES: ImportDataType[] = [
@@ -15,7 +15,6 @@ const DATA_TYPES: ImportDataType[] = [
 ]
 
 interface ImportOptionsDialogProps {
-  dump: AppDump
   isPending: boolean
   onConfirm: (options: ImportOptions) => void
   onCancel: () => void

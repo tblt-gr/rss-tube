@@ -236,6 +236,10 @@ export class DataService {
               await tx.watchSession.deleteMany()
             }
 
+            if (types.has('globalFilters')) {
+              await tx.globalFilter.deleteMany()
+            }
+
             if (types.has('markers')) {
               await tx.marker.deleteMany()
             }
@@ -248,10 +252,6 @@ export class DataService {
               await tx.channelFilter.deleteMany()
               await tx.channel.deleteMany()
               await tx.category.deleteMany()
-            }
-
-            if (types.has('globalFilters')) {
-              await tx.globalFilter.deleteMany()
             }
 
             this.logger.log('Import cleanup completed')
@@ -493,18 +493,21 @@ export class DataService {
               }
             } else {
               const existingVideos = await tx.video.findMany({
-                select: { id: true, youtubeId: true },
+                select: { id: true, youtubeId: true, watchedAt: true, savedPosition: true },
               })
-              for (const ev of existingVideos) {
-                youtubeIdToVideoId.set(ev.youtubeId, ev.id)
+              const existingVideoMap = new Map(
+                existingVideos.map((ev) => [
+                  ev.youtubeId,
+                  { id: ev.id, watchedAt: ev.watchedAt, savedPosition: ev.savedPosition },
+                ]),
+              )
+              for (const [youtubeId, ev] of existingVideoMap) {
+                youtubeIdToVideoId.set(youtubeId, ev.id)
               }
 
               for (const [index, v] of (dump.videos ?? []).entries()) {
                 if (youtubeIdToVideoId.has(v.youtubeId)) {
-                  const existingVideo = await tx.video.findUnique({
-                    where: { youtubeId: v.youtubeId },
-                    select: { watchedAt: true },
-                  })
+                  const existingVideo = existingVideoMap.get(v.youtubeId)
                   if (
                     v.watchedAt &&
                     (!existingVideo?.watchedAt ||
@@ -555,7 +558,7 @@ export class DataService {
                 }
               }
             }
-          } else {
+          } else if (types.has('markers') || types.has('watchSessionsAndProgress')) {
             const existingVideos = await tx.video.findMany({
               select: { id: true, youtubeId: true },
             })

@@ -656,6 +656,22 @@ describe('DataService', () => {
       expect(settingsService.update).not.toHaveBeenCalled()
     })
 
+    it('should not call settingsService.update when settings type is not selected', async () => {
+      const options: ImportOptions = { mode: 'replace', types: ['categoriesAndChannels'] }
+      const dump = makeDump({ settings: makeSettings() })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.settings.upsert.mockResolvedValue({})
+
+      await service.importAll(dump, options)
+
+      expect(settingsService.update).not.toHaveBeenCalled()
+    })
+
     it('should throw BadRequestException when categoryName does not exist in dump', async () => {
       const dump = makeDump({
         categories: [],
