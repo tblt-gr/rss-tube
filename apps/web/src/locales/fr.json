@@ -275,10 +275,11 @@
     "actionsMenuLabel": "Actions pour {{name}}",
     "filterPreviewBlacklistAction": "bloque",
     "filterPreviewWhitelistAction": "garde",
-    "refreshMetadataButton": "Rafraîchir les informations",
+"refreshMetadataButton": "Rafraîchir les informations",
     "refreshMetadataLoading": "Rafraîchissement...",
     "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
-    "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne"
+    "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
+    "searchPlaceholder": "Rechercher une chaîne…"
   },
   "channelFiltersDialog": {
     "title": "Filtres de {{name}}",

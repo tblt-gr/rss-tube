@@ -24,11 +24,15 @@ export function useChannels() {
   })
 }
 
-export function useChannelsPaginated(limit = DEFAULT_PAGE_LIMIT) {
+export function useChannelsPaginated(limit = DEFAULT_PAGE_LIMIT, search?: string) {
+  const trimmedSearch = search?.trim() || undefined
   const query = useInfiniteQuery({
-    queryKey: queryKeys.channels.paginated(),
-    queryFn: ({ pageParam }) =>
-      api.get<ChannelListResponse>(`/channels?page=${pageParam}&limit=${limit}`),
+    queryKey: queryKeys.channels.paginated(trimmedSearch),
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ page: String(pageParam), limit: String(limit) })
+      if (trimmedSearch) params.set('search', trimmedSearch)
+      return api.get<ChannelListResponse>(`/channels?${params.toString()}`)
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
