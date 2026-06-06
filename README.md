@@ -99,6 +99,7 @@ pnpm docker:clear # destructive cleanup: containers, project volumes, .env.docke
 ## Quick Start for Development
 
 ```bash
+pnpm install     # Install dependencies
 pnpm dev:db      # Creates .env.dev if missing, then starts PostgreSQL
 pnpm dev:api     # Applies migrations, then starts API watch mode
 pnpm dev:web     # Vite dev server with --mode dev
