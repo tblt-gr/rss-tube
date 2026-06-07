@@ -44,21 +44,10 @@ export async function exportAll(): Promise<AppDump> {
   return api.get<AppDump>('/data/export-all')
 }
 
-export function useImportAll() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ dump, importOptions }: { dump: AppDump; importOptions: ImportOptions }) =>
-      api.post<ImportSummary>('/data/import-all', { ...dump, importOptions }),
-    onSuccess: () => {
-      refreshAppData(queryClient)
-    },
-  })
-}
-
 export async function importAllStream(
   dump: AppDump,
   importOptions: ImportOptions,
-  onProgress: (type: string, data: Partial<ImportSummary>) => void,
+  onProgress?: (type: string, data: Partial<ImportSummary>) => void,
 ): Promise<ImportSummary> {
   const response = await api.postRaw('/data/import-all-stream', { ...dump, importOptions })
 
@@ -97,7 +86,7 @@ export async function importAllStream(
           throw new Error(typeof data['message'] === 'string' ? data['message'] : 'Import failed')
         } else if (event === 'progress') {
           const { type, ...partial } = data
-          onProgress(type as string, partial as Partial<ImportSummary>)
+          onProgress?.(type as string, partial as Partial<ImportSummary>)
         }
       }
       if (done) break

@@ -631,6 +631,7 @@
     "modeMerge": "Merge",
     "modeReplace": "Replace all",
     "replaceWarning": "This will permanently delete existing data for the selected types.",
+    "replaceVideosWarning": "Replacing videos also deletes all markers, watch sessions, progress and playlist items linked to them, even if those types are not selected.",
     "replaceConfirmLabel": "I understand, proceed with replacement",
     "typeChannels": "Channels & Categories",
     "typeGlobalFilters": "Global filters",

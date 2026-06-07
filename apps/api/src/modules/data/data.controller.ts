@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/common'
 import type { FastifyReply } from 'fastify'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
@@ -6,7 +6,7 @@ import {
   AppDumpSchema,
   ImportOptionsSchema,
   type AppDump,
-  type ImportSummary,
+  type ImportOptions,
 } from '@shared/schemas/data.schema'
 import { UpdateSettingsSchema, type Settings, type UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { z } from 'zod'
@@ -47,34 +47,31 @@ export class DataController {
     return this.dataService.resetAll()
   }
 
-  @Post('import-all')
-  @HttpCode(200)
-  async importAll(@Body() rawBody: unknown): Promise<ImportSummary> {
+  private parseImportBody(
+    rawBody: unknown,
+  ):
+    | { ok: true; dump: AppDump; importOptions: ImportOptions }
+    | { ok: false; message: string } {
     const bodyParsed = ImportAllBodySchema.safeParse(rawBody)
     if (!bodyParsed.success) {
-      throw new BadRequestException(bodyParsed.error.message)
+      return { ok: false, message: 'Invalid import options' }
     }
     const { importOptions, ...dumpRaw } = bodyParsed.data
     const dumpParsed = AppDumpSchema.safeParse(dumpRaw)
     if (!dumpParsed.success) {
-      throw new BadRequestException(dumpParsed.error.message)
+      return { ok: false, message: 'Invalid import data' }
     }
-    return this.dataService.importAll(dumpParsed.data, importOptions)
+    return { ok: true, dump: dumpParsed.data, importOptions }
   }
 
   @Post('import-all-stream')
   async importAllStream(@Body() rawBody: unknown, @Res() res: FastifyReply): Promise<void> {
-    const bodyParsed = ImportAllBodySchema.safeParse(rawBody)
-    if (!bodyParsed.success) {
-      await res.status(400).send({ message: 'Invalid import options' })
+    const parsed = this.parseImportBody(rawBody)
+    if (!parsed.ok) {
+      await res.status(400).send({ message: parsed.message })
       return
     }
-    const { importOptions, ...dumpRaw } = bodyParsed.data
-    const dumpParsed = AppDumpSchema.safeParse(dumpRaw)
-    if (!dumpParsed.success) {
-      await res.status(400).send({ message: 'Invalid import data' })
-      return
-    }
+    const { dump, importOptions } = parsed
 
     res.hijack()
     res.raw.setHeader('Content-Type', 'text/event-stream')
@@ -88,10 +85,8 @@ export class DataController {
     }
 
     try {
-      const summary = await this.dataService.importAll(
-        dumpParsed.data,
-        importOptions,
-        (type, data) => sendEvent('progress', { type, ...data }),
+      const summary = await this.dataService.importAll(dump, importOptions, (type, data) =>
+        sendEvent('progress', { type, ...data }),
       )
       sendEvent('complete', summary)
     } catch (error) {

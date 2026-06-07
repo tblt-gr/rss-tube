@@ -726,6 +726,7 @@ export class DataService {
               })
               const playlistId = createdDefaultPlaylists.get(pl.slug)
               if (playlistId === undefined) continue
+              const seenVideoIds = new Set<number>()
               for (const [itemIndex, item] of (pl.items ?? []).entries()) {
                 setImportContext('playlistItem', {
                   playlistIndex,
@@ -735,6 +736,8 @@ export class DataService {
                 })
                 const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
                 if (videoId === undefined) continue
+                if (seenVideoIds.has(videoId)) continue
+                seenVideoIds.add(videoId)
                 await tx.playlistItem.create({
                   data: { playlistId, videoId, position: item.position },
                 })
@@ -753,6 +756,16 @@ export class DataService {
             })
             if (watchLaterPlaylist) {
               const watchLaterDump = dump.playlists.find((p) => p.type === 'WATCH_LATER')
+              const watchLaterVideoIds = isReplace
+                ? new Set<number>()
+                : new Set(
+                    (
+                      await tx.playlistItem.findMany({
+                        where: { playlistId: watchLaterPlaylist.id },
+                        select: { videoId: true },
+                      })
+                    ).map((it) => it.videoId),
+                  )
               for (const [itemIndex, item] of (watchLaterDump?.items ?? []).entries()) {
                 setImportContext('watchLaterItem', {
                   itemIndex,
@@ -760,6 +773,8 @@ export class DataService {
                 })
                 const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
                 if (videoId === undefined) continue
+                if (watchLaterVideoIds.has(videoId)) continue
+                watchLaterVideoIds.add(videoId)
                 await tx.playlistItem.create({
                   data: { playlistId: watchLaterPlaylist.id, videoId, position: item.position },
                 })
@@ -779,10 +794,22 @@ export class DataService {
             const likesPlaylist = await tx.playlist.findFirst({ where: { type: 'LIKES' } })
             if (likesPlaylist) {
               const likesDump = dump.playlists.find((p) => p.type === 'LIKES')
+              const likesVideoIds = isReplace
+                ? new Set<number>()
+                : new Set(
+                    (
+                      await tx.playlistItem.findMany({
+                        where: { playlistId: likesPlaylist.id },
+                        select: { videoId: true },
+                      })
+                    ).map((it) => it.videoId),
+                  )
               for (const [itemIndex, item] of (likesDump?.items ?? []).entries()) {
                 setImportContext('likesItem', { itemIndex, videoYoutubeId: item.videoYoutubeId })
                 const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
                 if (videoId === undefined) continue
+                if (likesVideoIds.has(videoId)) continue
+                likesVideoIds.add(videoId)
                 await tx.playlistItem.create({
                   data: { playlistId: likesPlaylist.id, videoId, position: item.position },
                 })

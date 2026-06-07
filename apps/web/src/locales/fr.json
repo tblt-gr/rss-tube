@@ -631,6 +631,7 @@
     "modeMerge": "Fusionner",
     "modeReplace": "Remplacer tout",
     "replaceWarning": "Cela supprimera définitivement les données existantes pour les types sélectionnés.",
+    "replaceVideosWarning": "Remplacer les vidéos supprime aussi tous les marqueurs, sessions, progressions et éléments de playlist qui y sont liés, même si ces types ne sont pas sélectionnés.",
     "replaceConfirmLabel": "Je comprends, procéder au remplacement",
     "typeChannels": "Chaînes & Catégories",
     "typeGlobalFilters": "Filtres globaux",

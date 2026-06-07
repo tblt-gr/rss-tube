@@ -139,6 +139,12 @@ export function ImportOptionsDialog({
           </div>
         )}
 
+        {mode === 'replace' && selectedTypes.has('videos') && (
+          <div className={styles.warning} role="alert">
+            <p className={styles.warningText}>{t('importOptionsDialog.replaceVideosWarning')}</p>
+          </div>
+        )}
+
         <div className={styles.typesSection}>
           <div className={styles.helperLinks}>
             <button type="button" className={styles.helperLink} onClick={selectAll} disabled={allSelected}>

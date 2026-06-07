@@ -17,7 +17,12 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
-import type { AppDump, ImportOptions } from '@shared/schemas/data.schema'
+import type {
+  AppDump,
+  ImportDataType,
+  ImportOptions,
+  ImportSummary,
+} from '@shared/schemas/data.schema'
 import { ImportOptionsDialog } from './ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
 
@@ -326,78 +331,70 @@ export function ConfigTab() {
     reader.readAsText(file)
   }
 
+  function pushImportSummaryToasts(summary: ImportSummary, types: ImportOptions['types']) {
+    const selected = new Set(types)
+    const toasts: { type: ImportDataType; key: string; params: Record<string, number> }[] = [
+      {
+        type: 'categoriesAndChannels',
+        key: 'importOptionsDialog.importSuccessChannels',
+        params: {
+          created: summary.channels.created + summary.categories.created,
+          skipped: summary.channels.skipped + summary.categories.skipped,
+        },
+      },
+      {
+        type: 'globalFilters',
+        key: 'importOptionsDialog.importSuccessGlobalFilters',
+        params: { created: summary.globalFilters.created, skipped: summary.globalFilters.skipped },
+      },
+      {
+        type: 'videos',
+        key: 'importOptionsDialog.importSuccessVideos',
+        params: { created: summary.videos.created, skipped: summary.videos.skipped },
+      },
+      {
+        type: 'markers',
+        key: 'importOptionsDialog.importSuccessMarkers',
+        params: { created: summary.markers.created, skipped: summary.markers.skipped },
+      },
+      {
+        type: 'watchSessionsAndProgress',
+        key: 'importOptionsDialog.importSuccessWatchSessions',
+        params: {
+          created: summary.watchSessions.created,
+          upserted: summary.videoProgress.upserted,
+        },
+      },
+      {
+        type: 'playlists',
+        key: 'importOptionsDialog.importSuccessPlaylists',
+        params: {
+          created: summary.playlists.created,
+          skipped: summary.playlists.skipped,
+          renamed: summary.playlists.renamed,
+        },
+      },
+    ]
+
+    for (const toast of toasts) {
+      if (!selected.has(toast.type)) continue
+      const total = Object.values(toast.params).reduce((acc, n) => acc + n, 0)
+      if (total > 0) push(t(toast.key, toast.params))
+    }
+
+    if (selected.has('settings') && summary.settings.applied) {
+      push(t('importOptionsDialog.importSuccessSettings'))
+    }
+  }
+
   async function handleImportConfirm(options: ImportOptions) {
     if (!dialogDump) return
     setIsImportingAll(true)
     try {
-      await importAllStream(dialogDump, options, (type, data) => {
-        if (type === 'categoriesAndChannels' && data.channels && data.categories) {
-          const total =
-            data.channels.created +
-            data.channels.skipped +
-            data.categories.created +
-            data.categories.skipped
-          if (total > 0) {
-            push(
-              t('importOptionsDialog.importSuccessChannels', {
-                created: data.channels.created + data.categories.created,
-                skipped: data.channels.skipped + data.categories.skipped,
-              }),
-            )
-          }
-        } else if (type === 'globalFilters' && data.globalFilters) {
-          if (data.globalFilters.created + data.globalFilters.skipped > 0) {
-            push(
-              t('importOptionsDialog.importSuccessGlobalFilters', {
-                created: data.globalFilters.created,
-                skipped: data.globalFilters.skipped,
-              }),
-            )
-          }
-        } else if (type === 'videos' && data.videos) {
-          if (data.videos.created + data.videos.skipped > 0) {
-            push(
-              t('importOptionsDialog.importSuccessVideos', {
-                created: data.videos.created,
-                skipped: data.videos.skipped,
-              }),
-            )
-          }
-        } else if (type === 'markers' && data.markers) {
-          if (data.markers.created + data.markers.skipped > 0) {
-            push(
-              t('importOptionsDialog.importSuccessMarkers', {
-                created: data.markers.created,
-                skipped: data.markers.skipped,
-              }),
-            )
-          }
-        } else if (type === 'watchSessionsAndProgress' && data.watchSessions) {
-          const upserted = data.videoProgress?.upserted ?? 0
-          if (data.watchSessions.created + upserted > 0) {
-            push(
-              t('importOptionsDialog.importSuccessWatchSessions', {
-                created: data.watchSessions.created,
-                upserted,
-              }),
-            )
-          }
-        } else if (type === 'playlists' && data.playlists) {
-          if (data.playlists.created + data.playlists.skipped > 0) {
-            push(
-              t('importOptionsDialog.importSuccessPlaylists', {
-                created: data.playlists.created,
-                skipped: data.playlists.skipped,
-                renamed: data.playlists.renamed,
-              }),
-            )
-          }
-        } else if (type === 'settings' && data.settings?.applied) {
-          push(t('importOptionsDialog.importSuccessSettings'))
-        }
-      })
+      const summary = await importAllStream(dialogDump, options)
       setDialogDump(null)
       refreshAppData(queryClient)
+      pushImportSummaryToasts(summary, options.types)
     } catch (err) {
       console.error('[importAll] stream error:', err)
       setDialogDump(null)
