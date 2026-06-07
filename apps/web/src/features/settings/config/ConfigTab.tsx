@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import { useSettings, useUpdateSettings } from '@/api/settings'
-import { exportAll, exportSettings, useImportAll, useImportSettings, useResetAll } from '@/api/data'
+import {
+  exportAll,
+  exportSettings,
+  importAllStream,
+  refreshAppData,
+  useImportSettings,
+  useResetAll,
+} from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
@@ -9,6 +17,13 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import type {
+  AppDump,
+  ImportDataType,
+  ImportOptions,
+  ImportSummary,
+} from '@shared/schemas/data.schema'
+import { ImportOptionsDialog } from './ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
 
 interface FeedFormValues {
@@ -40,10 +55,12 @@ export function ConfigTab() {
   const { mutate: saveSettings } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
 
+  const queryClient = useQueryClient()
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
-  const { mutate: importAll, isPending: isImportingAll } = useImportAll()
+  const [isImportingAll, setIsImportingAll] = useState(false)
   const { mutate: resetAll, isPending: isResetting } = useResetAll()
   const [showResetConfirm, setShowResetConfirm] = useState(false)
+  const [dialogDump, setDialogDump] = useState<AppDump | null>(null)
   const [isExportingSettings, setIsExportingSettings] = useState(false)
   const [isExportingAll, setIsExportingAll] = useState(false)
 
@@ -305,21 +322,87 @@ export function ConfigTab() {
           push(t('configTab.importError'), 'error')
           return
         }
-        importAll(result.data, {
-          onSuccess: () => {
-            push(t('configTab.importSuccess'))
-          },
-          onError: (err) => {
-            console.error('[importAll] api error:', err)
-            push(t('configTab.importError'), 'error')
-          },
-        })
+        setDialogDump(result.data)
       } catch (err) {
         console.error('[importAll] parse error:', err)
         push(t('configTab.importError'), 'error')
       }
     }
     reader.readAsText(file)
+  }
+
+  function pushImportSummaryToasts(summary: ImportSummary, types: ImportOptions['types']) {
+    const selected = new Set(types)
+    const toasts: { type: ImportDataType; key: string; params: Record<string, number> }[] = [
+      {
+        type: 'categoriesAndChannels',
+        key: 'importOptionsDialog.importSuccessChannels',
+        params: {
+          created: summary.channels.created + summary.categories.created,
+          skipped: summary.channels.skipped + summary.categories.skipped,
+        },
+      },
+      {
+        type: 'globalFilters',
+        key: 'importOptionsDialog.importSuccessGlobalFilters',
+        params: { created: summary.globalFilters.created, skipped: summary.globalFilters.skipped },
+      },
+      {
+        type: 'videos',
+        key: 'importOptionsDialog.importSuccessVideos',
+        params: { created: summary.videos.created, skipped: summary.videos.skipped },
+      },
+      {
+        type: 'markers',
+        key: 'importOptionsDialog.importSuccessMarkers',
+        params: { created: summary.markers.created, skipped: summary.markers.skipped },
+      },
+      {
+        type: 'watchSessionsAndProgress',
+        key: 'importOptionsDialog.importSuccessWatchSessions',
+        params: {
+          created: summary.watchSessions.created,
+          upserted: summary.videoProgress.upserted,
+        },
+      },
+      {
+        type: 'playlists',
+        key: 'importOptionsDialog.importSuccessPlaylists',
+        params: {
+          created: summary.playlists.created,
+          skipped: summary.playlists.skipped,
+          renamed: summary.playlists.renamed,
+        },
+      },
+    ]
+
+    for (const toast of toasts) {
+      if (!selected.has(toast.type)) continue
+      const total = Object.values(toast.params).reduce((acc, n) => acc + n, 0)
+      if (total > 0) push(t(toast.key, toast.params))
+    }
+
+    if (selected.has('settings') && summary.settings.applied) {
+      push(t('importOptionsDialog.importSuccessSettings'))
+    }
+  }
+
+  async function handleImportConfirm(options: ImportOptions) {
+    if (!dialogDump) return
+    setIsImportingAll(true)
+    try {
+      const summary = await importAllStream(dialogDump, options)
+      setDialogDump(null)
+      refreshAppData(queryClient)
+      pushImportSummaryToasts(summary, options.types)
+    } catch (err) {
+      console.error('[importAll] stream error:', err)
+      setDialogDump(null)
+      refreshAppData(queryClient)
+      push(t('configTab.importError'), 'error')
+    } finally {
+      setIsImportingAll(false)
+    }
   }
 
   return (
@@ -584,6 +667,13 @@ export function ConfigTab() {
           onChange={handleImportAllFile}
         />
       </section>
+      {dialogDump && (
+        <ImportOptionsDialog
+          isPending={isImportingAll}
+          onConfirm={handleImportConfirm}
+          onCancel={() => setDialogDump(null)}
+        />
+      )}
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{t('configTab.sectionDangerZone')}</h2>

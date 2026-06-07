@@ -25,8 +25,9 @@ vi.mock('@/api/settings', () => ({
 vi.mock('@/api/data', () => ({
   exportSettings: vi.fn(),
   exportAll: vi.fn(),
+  importAllStream: vi.fn(),
+  refreshAppData: vi.fn(),
   useImportSettings: () => ({ mutate: vi.fn(), isPending: false }),
-  useImportAll: () => ({ mutate: vi.fn(), isPending: false }),
   useResetAll: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 

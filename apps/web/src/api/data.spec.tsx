@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
 import { queryKeys } from '@/lib/query-keys'
-import { useImportAll, useResetAll } from './data'
+import { refreshAppData, useResetAll } from './data'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
@@ -48,40 +48,13 @@ describe('data cache refresh', () => {
     searchResetMock.mockReset()
   })
 
-  it('purges cached application data after importing all data', async () => {
-    mocks.post.mockResolvedValue(undefined)
+  it('purges cached application data after importing all data', () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
     })
     const resetQueries = vi.spyOn(queryClient, 'resetQueries')
 
-    const { result } = renderHook(() => useImportAll(), {
-      wrapper: createWrapper(queryClient),
-    })
-
-    result.current.mutate({
-      version: '1',
-      exportedAt: '2026-05-25T12:00:00.000Z',
-      settings: {
-        refreshIntervalMinutes: 15,
-        feedPeriodDays: 30,
-        feedColumns: 4,
-        defaultPlaybackSpeed: 1,
-        hideNoDescriptionGlobal: false,
-        autoDeleteEnabled: false,
-        hideWatchedGlobal: false,
-      },
-      categories: [],
-      channels: [],
-      globalFilters: [],
-      playlists: [],
-      videos: [],
-      markers: [],
-    })
-
-    await waitFor(() =>
-      expect(mocks.post).toHaveBeenCalledWith('/data/import-all', expect.any(Object)),
-    )
+    refreshAppData(queryClient)
 
     expect(resetQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.all })
     expect(resetQueries).toHaveBeenCalledWith({ queryKey: queryKeys.playlists.all })
@@ -189,7 +162,6 @@ describe('data cache refresh', () => {
 
     const channelsHook = renderHook(() => useChannels(), { wrapper })
     const playlistsHook = renderHook(() => usePlaylists(), { wrapper })
-    const importHook = renderHook(() => useImportAll(), { wrapper })
 
     await waitFor(() =>
       expect(channelsHook.result.current.data?.[0]?.name).toBe('Existing Channel'),
@@ -199,24 +171,8 @@ describe('data cache refresh', () => {
     )
 
     importCompleted = true
-    importHook.result.current.mutate({
-      version: '1',
-      exportedAt: '2026-05-25T12:00:00.000Z',
-      settings: {
-        refreshIntervalMinutes: 15,
-        feedPeriodDays: 30,
-        feedColumns: 4,
-        defaultPlaybackSpeed: 1,
-        hideNoDescriptionGlobal: false,
-        autoDeleteEnabled: false,
-        hideWatchedGlobal: false,
-      },
-      categories: [],
-      channels: [],
-      globalFilters: [],
-      playlists: [],
-      videos: [],
-      markers: [],
+    act(() => {
+      refreshAppData(queryClient)
     })
 
     await waitFor(() =>

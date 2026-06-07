@@ -2,95 +2,148 @@ import { z } from 'zod'
 import { FilterFieldSchema, FilterModeSchema } from './channel-filter.schema.js'
 import { UpdateSettingsSchema } from './settings.schema.js'
 
-export const CategoryDumpSchema = z.object({
-  name: z.string().min(1).max(100),
-  position: z.number().int().nonnegative(),
-  muted: z.boolean(),
-})
+export const CategoryDumpSchema = z
+  .object({
+    name: z.string().min(1).max(100),
+    position: z.number().int().nonnegative(),
+    muted: z.boolean(),
+  })
+  .strip()
 
-export const ChannelFilterDumpSchema = z.object({
-  field: FilterFieldSchema,
-  mode: FilterModeSchema,
-  expressions: z.array(z.string().min(1).max(200)),
-})
+export const ChannelFilterDumpSchema = z
+  .object({
+    field: FilterFieldSchema,
+    mode: FilterModeSchema,
+    expressions: z.array(z.string().min(1).max(200)),
+  })
+  .strip()
 
-export const ChannelDumpSchema = z.object({
-  name: z.string().min(1).max(255),
-  youtubeId: z.string().trim().min(1).max(50),
-  avatarUrl: z.string().url().nullable(),
-  categoryName: z.string().nullable(),
-  muted: z.boolean(),
-  filterShorts: z.boolean().optional().default(false),
-  filterLive: z.boolean().optional().default(false),
-  lastFetchedAt: z.string().datetime().nullable(),
-  filters: z.array(ChannelFilterDumpSchema).optional().default([]),
-})
+export const ChannelDumpSchema = z
+  .object({
+    name: z.string().min(1).max(255),
+    youtubeId: z.string().trim().min(1).max(50),
+    avatarUrl: z.string().url().nullable(),
+    categoryName: z.string().nullable(),
+    muted: z.boolean(),
+    filterShorts: z.boolean().optional().default(false),
+    filterLive: z.boolean().optional().default(false),
+    lastFetchedAt: z.string().datetime().nullable(),
+    filters: z.array(ChannelFilterDumpSchema).optional().default([]),
+  })
+  .strip()
 
-export const GlobalFilterDumpSchema = z.object({
-  field: FilterFieldSchema,
-  expressions: z.array(z.string().min(1).max(200)),
-})
+export const GlobalFilterDumpSchema = z
+  .object({
+    field: FilterFieldSchema,
+    expressions: z.array(z.string().min(1).max(200)),
+  })
+  .strip()
 
-export const PlaylistItemDumpSchema = z.object({
-  videoYoutubeId: z.string(),
-  position: z.number().int(),
-})
+export const PlaylistItemDumpSchema = z
+  .object({
+    videoYoutubeId: z.string(),
+    position: z.number().int(),
+  })
+  .strip()
 
-export const PlaylistDumpSchema = z.object({
-  name: z.string().min(1).max(255),
-  slug: z.string().min(1).max(255),
-  type: z.enum(['DEFAULT', 'WATCH_LATER', 'LIKES']).optional(),
-  thumbnailUrl: z.string().url().nullable().optional(),
-  thumbnailVideoYoutubeId: z.string().nullable().optional(),
-  items: z.array(PlaylistItemDumpSchema).optional(),
-})
+export const PlaylistDumpSchema = z
+  .object({
+    name: z.string().min(1).max(255),
+    slug: z.string().min(1).max(255),
+    type: z.enum(['DEFAULT', 'WATCH_LATER', 'LIKES']).optional(),
+    thumbnailUrl: z.string().url().nullable().optional(),
+    thumbnailVideoYoutubeId: z.string().nullable().optional(),
+    items: z.array(PlaylistItemDumpSchema).optional(),
+  })
+  .strip()
 
-export const VideoDumpSchema = z.object({
-  youtubeId: z.string(),
-  channelYoutubeId: z.string().trim().min(1).max(50).nullable(),
-  channelName: z.string(),
-  channelAvatarUrl: z.string().url().nullable(),
-  channelYoutubeUrl: z.string().url().nullable().optional(),
-  title: z.string(),
-  description: z.string().nullable(),
-  thumbnailUrl: z.string().url().nullable().optional(),
-  publishedAt: z.string().datetime(),
-  duration: z.number().int().nullable(),
-  viewCount: z.number().int().nullable(),
-  isHidden: z.boolean(),
-  isShort: z.boolean(),
-  isLive: z.boolean(),
-  watchedAt: z.string().datetime().nullable().optional().default(null),
-  savedPosition: z.number().int().nullable(),
-})
+export const VideoDumpSchema = z
+  .object({
+    youtubeId: z.string(),
+    channelYoutubeId: z.string().trim().min(1).max(50).nullable(),
+    channelName: z.string(),
+    channelAvatarUrl: z.string().url().nullable(),
+    channelYoutubeUrl: z.string().url().nullable().optional(),
+    title: z.string(),
+    description: z.string().nullable(),
+    thumbnailUrl: z.string().url().nullable().optional(),
+    publishedAt: z.string().datetime(),
+    duration: z.number().int().nullable(),
+    viewCount: z.number().int().nullable(),
+    isHidden: z.boolean(),
+    isShort: z.boolean(),
+    isLive: z.boolean(),
+    watchedAt: z.string().datetime().nullable().optional().default(null),
+    savedPosition: z.number().int().nullable(),
+  })
+  .strip()
 
-export const MarkerDumpSchema = z.object({
-  videoYoutubeId: z.string(),
-  position: z.number().int(),
-  note: z.string().nullable(),
-})
+export const MarkerDumpSchema = z
+  .object({
+    videoYoutubeId: z.string(),
+    position: z.number().int(),
+    note: z.string().nullable(),
+  })
+  .strip()
 
-export const WatchSessionDumpSchema = z.object({
-  videoYoutubeId: z.string(),
-  startedAt: z.string().datetime(),
-  endedAt: z.string().datetime().nullable(),
-  watchedDuration: z.number().int(),
-  maxPosition: z.number().int(),
-  completionState: z.enum(['IN_PROGRESS', 'COMPLETED', 'INTERRUPTED']),
-})
+export const WatchSessionDumpSchema = z
+  .object({
+    videoYoutubeId: z.string(),
+    startedAt: z.string().datetime(),
+    endedAt: z.string().datetime().nullable(),
+    watchedDuration: z.number().int(),
+    maxPosition: z.number().int(),
+    completionState: z.enum(['IN_PROGRESS', 'COMPLETED', 'INTERRUPTED']),
+  })
+  .strip()
 
-export const AppDumpSchema = z.object({
-  version: z.literal('1'),
-  exportedAt: z.string().datetime(),
-  settings: UpdateSettingsSchema,
-  categories: z.array(CategoryDumpSchema),
-  channels: z.array(ChannelDumpSchema),
-  globalFilters: z.array(GlobalFilterDumpSchema),
-  playlists: z.array(PlaylistDumpSchema),
-  videos: z.array(VideoDumpSchema).optional(),
-  markers: z.array(MarkerDumpSchema).optional(),
-  watchSessions: z.array(WatchSessionDumpSchema).optional(),
+export const AppDumpSchema = z
+  .object({
+    version: z.literal('1'),
+    exportedAt: z.string().datetime(),
+    settings: UpdateSettingsSchema,
+    categories: z.array(CategoryDumpSchema),
+    channels: z.array(ChannelDumpSchema),
+    globalFilters: z.array(GlobalFilterDumpSchema),
+    playlists: z.array(PlaylistDumpSchema),
+    videos: z.array(VideoDumpSchema).optional(),
+    markers: z.array(MarkerDumpSchema).optional(),
+    watchSessions: z.array(WatchSessionDumpSchema).optional(),
+  })
+  .strip()
+
+export const ImportDataTypeSchema = z.enum([
+  'categoriesAndChannels',
+  'globalFilters',
+  'playlists',
+  'videos',
+  'markers',
+  'watchSessionsAndProgress',
+  'settings',
+])
+export type ImportDataType = z.infer<typeof ImportDataTypeSchema>
+
+export const ImportModeSchema = z.enum(['replace', 'merge'])
+export type ImportMode = z.infer<typeof ImportModeSchema>
+
+export const ImportOptionsSchema = z.object({
+  mode: ImportModeSchema,
+  types: z.array(ImportDataTypeSchema).min(1),
 })
+export type ImportOptions = z.infer<typeof ImportOptionsSchema>
+
+export const ImportSummarySchema = z.object({
+  categories: z.object({ created: z.number(), skipped: z.number() }),
+  channels: z.object({ created: z.number(), skipped: z.number() }),
+  globalFilters: z.object({ created: z.number(), skipped: z.number() }),
+  playlists: z.object({ created: z.number(), skipped: z.number(), renamed: z.number() }),
+  videos: z.object({ created: z.number(), skipped: z.number() }),
+  markers: z.object({ created: z.number(), skipped: z.number() }),
+  watchSessions: z.object({ created: z.number() }),
+  videoProgress: z.object({ upserted: z.number() }),
+  settings: z.object({ applied: z.boolean() }),
+})
+export type ImportSummary = z.infer<typeof ImportSummarySchema>
 
 export type CategoryDump = z.infer<typeof CategoryDumpSchema>
 export type ChannelFilterDump = z.infer<typeof ChannelFilterDumpSchema>
