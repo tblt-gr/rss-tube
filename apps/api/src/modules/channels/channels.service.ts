@@ -292,25 +292,21 @@ export class ChannelsService {
       }
     }
 
-    await this.prisma.channel.update({
-      where: { id },
-      data: prismaData,
-      include: { categories: true, filters: true },
-    })
-
-    if (categoryIds !== undefined) {
-      await this.prisma.channelCategory.deleteMany({ where: { channelId: id } })
-      if (categoryIds.length > 0) {
-        await this.prisma.channelCategory.createMany({
-          data: categoryIds.map((cid) => ({ channelId: id, categoryId: cid })),
-          skipDuplicates: true,
-        })
+    const channelWithCategories = await this.prisma.$transaction(async (tx) => {
+      await tx.channel.update({ where: { id }, data: prismaData })
+      if (categoryIds !== undefined) {
+        await tx.channelCategory.deleteMany({ where: { channelId: id } })
+        if (categoryIds.length > 0) {
+          await tx.channelCategory.createMany({
+            data: categoryIds.map((cid) => ({ channelId: id, categoryId: cid })),
+            skipDuplicates: true,
+          })
+        }
       }
-    }
-
-    const channelWithCategories = await this.prisma.channel.findUnique({
-      where: { id },
-      include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+      return tx.channel.findUnique({
+        where: { id },
+        include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+      })
     })
     return this.toDto(channelWithCategories!)
   }

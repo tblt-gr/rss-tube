@@ -401,11 +401,12 @@ export class DataService {
                         : []
                   for (const catName of categoryNamesToAssign) {
                     const catId = categoryNameToId.get(catName)
-                    if (catId !== undefined) {
-                      await tx.channelCategory.create({
-                        data: { channelId: created.id, categoryId: catId },
-                      })
+                    if (catId === undefined) {
+                      throw new BadRequestException(`Unknown category: ${catName}`)
                     }
+                    await tx.channelCategory.create({
+                      data: { channelId: created.id, categoryId: catId },
+                    })
                   }
 
                   for (const [filterIndex, filter] of ch.filters.entries()) {

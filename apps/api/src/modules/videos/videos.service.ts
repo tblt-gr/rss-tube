@@ -353,12 +353,11 @@ export class VideosService {
   async findSuggestions(videoId: number): Promise<VideoSuggestionsResponse> {
     const source = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { id: true, categories: { select: { categoryId: true }, take: 1 } } } },
+      include: { channel: { select: { id: true } } },
     })
     if (!source) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
 
     const sourceChannelId = source.channel?.id ?? null
-    const sourceCategoryId = source.channel?.categories?.[0]?.categoryId ?? null
 
     const rows = await this.prisma.$queryRaw<RawSuggestionRow[]>(
       Prisma.sql`
@@ -370,7 +369,13 @@ export class VideosService {
           v.is_live, v.watched_at, v.saved_position, v.created_at,
           CASE
             WHEN ${sourceChannelId}::int IS NOT NULL AND v.channel_id = ${sourceChannelId}::int THEN 3
-            WHEN ${sourceCategoryId}::int IS NOT NULL AND EXISTS (SELECT 1 FROM channel_categories cc WHERE cc.channel_id = c.id AND cc.category_id = ${sourceCategoryId}::int) THEN 2
+            WHEN ${sourceChannelId}::int IS NOT NULL AND EXISTS (
+              SELECT 1 FROM channel_categories cc
+              WHERE cc.channel_id = c.id
+              AND cc.category_id IN (
+                SELECT cc2.category_id FROM channel_categories cc2 WHERE cc2.channel_id = ${sourceChannelId}::int
+              )
+            ) THEN 2
             ELSE 1
           END AS weight
         FROM videos v

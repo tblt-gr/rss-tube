@@ -715,13 +715,13 @@ describe('ChannelsService', () => {
       prisma.channel.findUnique.mockResolvedValueOnce(channel)
       prisma.channel.findUnique.mockResolvedValue(updated)
       prisma.channel.update.mockResolvedValue(updated)
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma))
 
       const result = await service.update(1, { name: 'Renamed Channel', filterShorts: true })
 
       expect(prisma.channel.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { name: 'Renamed Channel', filterShorts: true },
-        include: expect.anything(),
       })
       expect(result.name).toBe('Renamed Channel')
       expect(result.filterShorts).toBe(true)
@@ -733,13 +733,13 @@ describe('ChannelsService', () => {
       prisma.channel.findUnique.mockResolvedValueOnce(channel)
       prisma.channel.findUnique.mockResolvedValue(updated)
       prisma.channel.update.mockResolvedValue(updated)
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma))
 
       const result = await service.update(1, { filterLive: true })
 
       expect(prisma.channel.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { filterLive: true },
-        include: expect.anything(),
       })
       expect(result.filterLive).toBe(true)
     })

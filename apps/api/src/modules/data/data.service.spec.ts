@@ -713,6 +713,37 @@ describe('DataService', () => {
       await expect(service.importAll(dump)).rejects.toThrow('Unknown category: NonExistent')
     })
 
+    it('should throw BadRequestException when categoryName does not exist in merge mode', async () => {
+      const mergeOptions: ImportOptions = { mode: 'merge', types: ['categoriesAndChannels'] }
+      const dump = makeDump({
+        categories: [],
+        channels: [
+          {
+            name: 'Orphan Channel',
+            youtubeId: 'UCorphan',
+            avatarUrl: null,
+            categoryNames: ['NonExistent'],
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
+            filters: [],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.category.findMany.mockResolvedValue([])
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.channel.create.mockResolvedValue({ id: 1, name: 'Orphan Channel' })
+
+      await expect(service.importAll(dump, mergeOptions)).rejects.toThrow('Unknown category: NonExistent')
+    })
+
     it('should skip channelCategory when no categories assigned', async () => {
       const dump = makeDump({
         channels: [
