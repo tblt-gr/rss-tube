@@ -19,7 +19,7 @@ export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose 
 
   const handleConfirm = () => {
     mutate(
-      { input: channelYoutubeId },
+      { input: channelYoutubeId, categoryIds: [] },
       {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))
