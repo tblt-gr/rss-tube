@@ -6,7 +6,7 @@
   margin-top: var(--spacing-md);
 }
 
-.label:first-of-type {
+label.label:first-of-type {
   margin-top: 0;
 }
 
@@ -29,6 +29,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
 }
 
 .categoryRow {
