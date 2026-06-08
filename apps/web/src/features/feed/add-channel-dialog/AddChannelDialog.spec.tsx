@@ -90,7 +90,7 @@ describe('AddChannelDialog', () => {
     expect(screen.getByRole('option', { name: 'Gaming' })).toBeInTheDocument()
   })
 
-  it('submits without categoryId when "No category" is selected', async () => {
+  it('submits with empty categoryIds when "No category" is selected', async () => {
     mockCategories = categories
     const user = userEvent.setup()
     render(<AddChannelDialog onClose={vi.fn()} />)
@@ -99,12 +99,12 @@ describe('AddChannelDialog', () => {
     await user.click(screen.getByRole('button', { name: 'common.add' }))
 
     expect(mockMutate).toHaveBeenCalledWith(
-      { input: 'https://youtube.com/@test' },
+      { input: 'https://youtube.com/@test', categoryIds: [] },
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     )
   })
 
-  it('submits with categoryId when a category is selected', async () => {
+  it('submits with categoryIds when a category is selected', async () => {
     mockCategories = categories
     const user = userEvent.setup()
     render(<AddChannelDialog onClose={vi.fn()} />)
@@ -117,7 +117,7 @@ describe('AddChannelDialog', () => {
     await user.click(screen.getByRole('button', { name: 'common.add' }))
 
     expect(mockMutate).toHaveBeenCalledWith(
-      { input: 'https://youtube.com/@test', categoryId: 1 },
+      { input: 'https://youtube.com/@test', categoryIds: [1] },
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     )
   })
