@@ -115,11 +115,13 @@ describe('channel query invalidation', () => {
 
     result.current.mutate({
       input: 'UCnew',
+      categoryIds: [],
     })
 
     await waitFor(() =>
       expect(mocks.post).toHaveBeenCalledWith('/channels', {
         input: 'UCnew',
+        categoryIds: [],
       }),
     )
 
