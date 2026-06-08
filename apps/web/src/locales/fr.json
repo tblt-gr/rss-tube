@@ -166,9 +166,7 @@
     "label": "URL de la chaîne ou ID",
     "hint": "URL YouTube, handle @username, ID de chaîne (UC...) ou URL RSS directe",
     "placeholder": "https://www.youtube.com/@username ou UC...",
-    "categoryLabel": "Catégorie",
-    "noCategory": "Aucune catégorie",
-    "noCategoriesYet": "Aucune catégorie créée"
+    "categoriesLabel": "Catégories"
   },
   "subscribeConfirmDialog": {
     "title": "Chaîne non suivie",
