@@ -288,6 +288,18 @@ export class DataService {
                 if (!youtubeId) {
                   throw new BadRequestException('Invalid YouTube channel id')
                 }
+                const categoryNamesToAssign =
+                  ch.categoryNames && ch.categoryNames.length > 0
+                    ? ch.categoryNames
+                    : ch.categoryName
+                      ? [ch.categoryName]
+                      : []
+                for (const catName of categoryNamesToAssign) {
+                  if (!categoryNameToId.has(catName)) {
+                    throw new BadRequestException(`Unknown category: ${catName}`)
+                  }
+                }
+
                 const created = await tx.channel.create({
                   data: {
                     name: ch.name,
@@ -302,19 +314,9 @@ export class DataService {
                 channelYoutubeIdToId.set(youtubeId, created.id)
                 summary.channels.created++
 
-                const categoryNamesToAssign =
-                  ch.categoryNames && ch.categoryNames.length > 0
-                    ? ch.categoryNames
-                    : ch.categoryName
-                      ? [ch.categoryName]
-                      : []
                 for (const catName of categoryNamesToAssign) {
-                  const catId = categoryNameToId.get(catName)
-                  if (catId === undefined) {
-                    throw new BadRequestException(`Unknown category: ${catName}`)
-                  }
                   await tx.channelCategory.create({
-                    data: { channelId: created.id, categoryId: catId },
+                    data: { channelId: created.id, categoryId: categoryNameToId.get(catName)! },
                   })
                 }
 

@@ -924,6 +924,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findUnique).toHaveBeenCalledWith({
         where: { youtubeId: 'UC123' },
+        include: { categories: true, filters: true },
       })
       expect(result.id).toBe(1)
       expect(result.youtubeChannelId).toBe('UC123')

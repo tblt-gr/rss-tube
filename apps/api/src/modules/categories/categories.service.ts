@@ -101,6 +101,15 @@ export class CategoriesService {
 
   async setChannels(id: number, dto: SetCategoryChannelsDto): Promise<void> {
     await this.findOneOrThrow(id)
+    if (dto.channelIds.length > 0) {
+      const foundChannels = await this.prisma.channel.findMany({
+        where: { id: { in: dto.channelIds } },
+        select: { id: true },
+      })
+      if (foundChannels.length !== dto.channelIds.length) {
+        throw new BadRequestException({ code: ErrorCode.CHANNEL_NOT_FOUND })
+      }
+    }
     await this.prisma.$transaction([
       this.prisma.channelCategory.deleteMany({ where: { categoryId: id } }),
       this.prisma.channelCategory.createMany({

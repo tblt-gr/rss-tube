@@ -14,6 +14,7 @@ function createMockPrisma() {
       aggregate: vi.fn(),
     },
     channel: {
+      findMany: vi.fn(),
       updateMany: vi.fn(),
     },
     channelCategory: {
@@ -273,6 +274,7 @@ describe('CategoriesService', () => {
   describe('setChannels', () => {
     it('should reassign channels to the category using channelCategory junction', async () => {
       prisma.category.findUnique.mockResolvedValue(makeCategory())
+      prisma.channel.findMany.mockResolvedValue([{ id: 5 }, { id: 6 }])
       prisma.channelCategory.deleteMany.mockReturnValue({ count: 2 })
       prisma.channelCategory.createMany.mockReturnValue({ count: 2 })
       prisma.$transaction.mockResolvedValue([{ count: 2 }, { count: 2 }])

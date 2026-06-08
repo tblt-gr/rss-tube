@@ -52,6 +52,17 @@ export class ChannelsService {
     )
     const avatarUrl = channelMeta.avatarUrl ?? existing?.avatarUrl ?? null
 
+    const categoryIds = dto.categoryIds ?? []
+    if (categoryIds.length > 0) {
+      const foundCategories = await this.prisma.category.findMany({
+        where: { id: { in: categoryIds } },
+        select: { id: true },
+      })
+      if (foundCategories.length !== categoryIds.length) {
+        throw new BadRequestException({ code: ErrorCode.CATEGORY_NOT_FOUND })
+      }
+    }
+
     const channel = existing
       ? await this.prisma.channel.update({
           where: { id: existing.id },
@@ -74,15 +85,7 @@ export class ChannelsService {
           include: { categories: true, filters: true },
         })
 
-    const categoryIds = dto.categoryIds ?? []
     if (categoryIds.length > 0) {
-      const foundCategories = await this.prisma.category.findMany({
-        where: { id: { in: categoryIds } },
-        select: { id: true },
-      })
-      if (foundCategories.length !== categoryIds.length) {
-        throw new BadRequestException({ code: ErrorCode.CATEGORY_NOT_FOUND })
-      }
       if (existing) {
         await this.prisma.$transaction([
           this.prisma.channelCategory.deleteMany({ where: { channelId: channel.id } }),
@@ -279,29 +282,30 @@ export class ChannelsService {
     await this.findOne(id)
     const { categoryIds, ...prismaData } = dto
 
-    const updated = await this.prisma.channel.update({
+    if (categoryIds !== undefined && categoryIds.length > 0) {
+      const foundCategories = await this.prisma.category.findMany({
+        where: { id: { in: categoryIds } },
+        select: { id: true },
+      })
+      if (foundCategories.length !== categoryIds.length) {
+        throw new BadRequestException({ code: ErrorCode.CATEGORY_NOT_FOUND })
+      }
+    }
+
+    await this.prisma.channel.update({
       where: { id },
       data: prismaData,
       include: { categories: true, filters: true },
     })
 
     if (categoryIds !== undefined) {
+      await this.prisma.channelCategory.deleteMany({ where: { channelId: id } })
       if (categoryIds.length > 0) {
-        const foundCategories = await this.prisma.category.findMany({
-          where: { id: { in: categoryIds } },
-          select: { id: true },
-        })
-        if (foundCategories.length !== categoryIds.length) {
-          throw new BadRequestException({ code: ErrorCode.CATEGORY_NOT_FOUND })
-        }
-      }
-      await this.prisma.$transaction([
-        this.prisma.channelCategory.deleteMany({ where: { channelId: id } }),
-        this.prisma.channelCategory.createMany({
+        await this.prisma.channelCategory.createMany({
           data: categoryIds.map((cid) => ({ channelId: id, categoryId: cid })),
           skipDuplicates: true,
-        }),
-      ])
+        })
+      }
     }
 
     const channelWithCategories = await this.prisma.channel.findUnique({

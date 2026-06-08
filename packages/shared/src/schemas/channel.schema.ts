@@ -29,9 +29,15 @@ export const ChannelListResponseSchema = z.object({
   total: z.number().int().nonnegative(),
 })
 
+const uniqueIds = (ids: number[]) => new Set(ids).size === ids.length
+
 export const CreateChannelSchema = z.object({
   input: z.string().trim().min(1).max(500),
-  categoryIds: z.array(z.number().int().positive()).optional().default([]),
+  categoryIds: z
+    .array(z.number().int().positive())
+    .refine(uniqueIds, { message: 'Duplicate category IDs' })
+    .optional()
+    .default([]),
 })
 
 export const UpdateChannelSchema = z.object({
@@ -42,7 +48,10 @@ export const UpdateChannelSchema = z.object({
     .refine((u) => u.startsWith('https://'), { message: 'Avatar URL must use HTTPS' })
     .nullable()
     .optional(),
-  categoryIds: z.array(z.number().int().positive()).optional(),
+  categoryIds: z
+    .array(z.number().int().positive())
+    .refine(uniqueIds, { message: 'Duplicate category IDs' })
+    .optional(),
   muted: z.boolean().optional(),
   filterShorts: z.boolean().optional(),
   filterLive: z.boolean().optional(),
