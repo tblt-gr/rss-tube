@@ -193,7 +193,7 @@ export class StatsService {
           cws.channel_name,
           cws.channel_youtube_id,
           cws.avatar_url,
-          MAX(cat.name) AS category_name,
+          MAX(cat.name) AS category_name, -- arbitrarily picks one category for multi-category channels (backward compat)
           cws.watch_time_seconds,
           cws.views_count
         FROM channel_watch_stats cws

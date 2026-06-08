@@ -85,6 +85,7 @@ export class ChannelsService {
           include: { categories: true, filters: true },
         })
 
+    // When re-subscribing (existing muted channel) with no categoryIds, existing categories are intentionally preserved.
     if (categoryIds.length > 0) {
       if (existing) {
         await this.prisma.$transaction([

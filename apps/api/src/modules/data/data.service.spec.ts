@@ -256,8 +256,6 @@ describe('DataService', () => {
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.video.findMany.mockResolvedValue([])
       prisma.watchSession.findMany.mockResolvedValue([])
-
-      prisma.watchSession.findMany.mockResolvedValue([])
       const result = await service.exportAll()
 
       expect(result.version).toBe('1')
@@ -297,8 +295,6 @@ describe('DataService', () => {
       prisma.globalFilter.findMany.mockResolvedValue([])
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.video.findMany.mockResolvedValue([])
-      prisma.watchSession.findMany.mockResolvedValue([])
-
       prisma.watchSession.findMany.mockResolvedValue([])
       const result = await service.exportAll()
 
@@ -347,8 +343,6 @@ describe('DataService', () => {
       ])
       prisma.video.findMany.mockResolvedValue([])
       prisma.watchSession.findMany.mockResolvedValue([])
-
-      prisma.watchSession.findMany.mockResolvedValue([])
       const result = await service.exportAll()
 
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
@@ -378,8 +372,6 @@ describe('DataService', () => {
           markers: [{ id: 1, videoId: 1, position: 30, note: 'test note' }],
         }),
       ])
-      prisma.watchSession.findMany.mockResolvedValue([])
-
       prisma.watchSession.findMany.mockResolvedValue([])
       const result = await service.exportAll()
 
@@ -433,8 +425,6 @@ describe('DataService', () => {
           markers: [{ id: 2, videoId: 2, position: 20, note: 'chapter' }],
         }),
       ])
-      prisma.watchSession.findMany.mockResolvedValue([])
-
       prisma.watchSession.findMany.mockResolvedValue([])
       const result = await service.exportAll()
 
