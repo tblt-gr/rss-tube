@@ -32,7 +32,9 @@ export function ManageCategoryChannelsDialog({
   }, [channels, searchQuery])
 
   useEffect(() => {
-    setCheckedIds(new Set(channels.filter((c) => c.categoryId === category.id).map((c) => c.id)))
+    setCheckedIds(
+      new Set(channels.filter((c) => c.categoryIds.includes(category.id)).map((c) => c.id)),
+    )
   }, [channels, category.id])
 
   const toggle = (id: number) => {

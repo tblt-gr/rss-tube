@@ -50,7 +50,7 @@ const channel: Channel = {
   id: 7,
   name: 'My Channel',
   avatarUrl: null,
-  categoryId: null,
+  categoryIds: [],
   muted: false,
   filterShorts: false,
   filterLive: false,
@@ -61,7 +61,7 @@ const channel: Channel = {
 
 const channelWithCategory: Channel = {
   ...channel,
-  categoryId: 1,
+  categoryIds: [1],
 }
 
 describe('EditChannelDialog', () => {
@@ -71,35 +71,30 @@ describe('EditChannelDialog', () => {
     mockCategories = []
   })
 
-  it('shows a disabled select when no categories exist', () => {
+  it('shows no category checkboxes when no categories exist', () => {
     mockCategories = []
     render(<EditChannelDialog channel={channel} onClose={vi.fn()} />)
 
-    const select = screen.getByRole('combobox', { name: 'editChannelDialog.categoryLabel' })
-    expect(select).toBeDisabled()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 
-  it('shows an enabled select with categories when categories exist', () => {
+  it('shows category checkboxes when categories exist', () => {
     mockCategories = categories
     render(<EditChannelDialog channel={channel} onClose={vi.fn()} />)
 
-    const select = screen.getByRole('combobox', { name: 'editChannelDialog.categoryLabel' })
-    expect(select).not.toBeDisabled()
-    expect(screen.getByRole('option', { name: 'Tech' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Gaming' })).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Tech' })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Gaming' })).not.toBeChecked()
   })
 
-  it('pre-selects the current category when the channel has one', () => {
+  it('pre-checks the current categories when the channel has some', () => {
     mockCategories = categories
     render(<EditChannelDialog channel={channelWithCategory} onClose={vi.fn()} />)
 
-    const select = screen.getByRole('combobox', {
-      name: 'editChannelDialog.categoryLabel',
-    }) as HTMLSelectElement
-    expect(select.value).toBe('1')
+    expect(screen.getByRole('checkbox', { name: 'Tech' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Gaming' })).not.toBeChecked()
   })
 
-  it('submits with categoryId null when "No category" is selected', async () => {
+  it('submits with empty categoryIds when no category is selected', async () => {
     mockCategories = categories
     const user = userEvent.setup()
     render(<EditChannelDialog channel={channel} onClose={vi.fn()} />)
@@ -107,41 +102,35 @@ describe('EditChannelDialog', () => {
     await user.click(screen.getByRole('button', { name: 'editChannelDialog.saveButton' }))
 
     expect(mockMutate).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 7, categoryId: null }),
+      expect.objectContaining({ id: 7, categoryIds: [] }),
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     )
   })
 
-  it('submits with the selected categoryId', async () => {
+  it('submits with the selected categoryIds', async () => {
     mockCategories = categories
     const user = userEvent.setup()
     render(<EditChannelDialog channel={channel} onClose={vi.fn()} />)
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'editChannelDialog.categoryLabel' }),
-      '2',
-    )
+    await user.click(screen.getByRole('checkbox', { name: 'Gaming' }))
     await user.click(screen.getByRole('button', { name: 'editChannelDialog.saveButton' }))
 
     expect(mockMutate).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 7, categoryId: 2 }),
+      expect.objectContaining({ id: 7, categoryIds: [2] }),
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     )
   })
 
-  it('submits with categoryId null when "No category" is chosen after having a category', async () => {
+  it('submits with empty categoryIds after unchecking all categories', async () => {
     mockCategories = categories
     const user = userEvent.setup()
     render(<EditChannelDialog channel={channelWithCategory} onClose={vi.fn()} />)
 
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'editChannelDialog.categoryLabel' }),
-      '',
-    )
+    await user.click(screen.getByRole('checkbox', { name: 'Tech' }))
     await user.click(screen.getByRole('button', { name: 'editChannelDialog.saveButton' }))
 
     expect(mockMutate).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 7, categoryId: null }),
+      expect.objectContaining({ id: 7, categoryIds: [] }),
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     )
   })

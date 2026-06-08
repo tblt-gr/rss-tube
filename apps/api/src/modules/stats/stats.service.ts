@@ -180,25 +180,27 @@ export class StatsService {
             COALESCE(MAX(c.name), MAX(v.channel_name)) AS channel_name,
             MAX(COALESCE(c.youtube_id, v.channel_youtube_id)) AS channel_youtube_id,
             MAX(c.avatar_url) AS avatar_url,
-            MAX(cat.name) AS category_name,
+            MAX(c.id) AS channel_db_id,
             SUM(ws.watched_duration)::int AS watch_time_seconds,
             COUNT(ws.id)::int AS views_count
           FROM watch_sessions ws
           INNER JOIN videos v ON v.id = ws.video_id
           LEFT JOIN channels c ON c.id = v.channel_id
-          LEFT JOIN categories cat ON cat.id = c.category_id
           WHERE 1=1 ${cutoffFilter}
           GROUP BY channel_identity
         )
         SELECT
-          channel_name,
-          channel_youtube_id,
-          avatar_url,
-          category_name,
-          watch_time_seconds,
-          views_count
-        FROM channel_watch_stats
-        ORDER BY watch_time_seconds DESC
+          cws.channel_name,
+          cws.channel_youtube_id,
+          cws.avatar_url,
+          MAX(cat.name) AS category_name, -- arbitrarily picks one category for multi-category channels (backward compat)
+          cws.watch_time_seconds,
+          cws.views_count
+        FROM channel_watch_stats cws
+        LEFT JOIN channel_categories cc ON cc.channel_id = cws.channel_db_id
+        LEFT JOIN categories cat ON cat.id = cc.category_id
+        GROUP BY cws.channel_name, cws.channel_youtube_id, cws.avatar_url, cws.watch_time_seconds, cws.views_count
+        ORDER BY cws.watch_time_seconds DESC
         LIMIT 10
       `,
     )
@@ -220,7 +222,8 @@ export class StatsService {
         FROM watch_sessions ws
         INNER JOIN videos v ON v.id = ws.video_id
         LEFT JOIN channels c ON c.id = v.channel_id
-        LEFT JOIN categories cat ON cat.id = c.category_id
+        LEFT JOIN channel_categories cc ON cc.channel_id = c.id
+        LEFT JOIN categories cat ON cat.id = cc.category_id
         WHERE 1=1 ${cutoffFilter}
         GROUP BY cat.name
         ORDER BY watch_time_seconds DESC

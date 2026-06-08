@@ -32,7 +32,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
     }
 
     mutate(
-      { input: normalizedInput, ...(categoryId !== null && { categoryId }) },
+      { input: normalizedInput, categoryIds: categoryId !== null ? [categoryId] : [] },
       {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))

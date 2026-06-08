@@ -18,17 +18,24 @@ export class CategoriesService {
     const categories = await this.prisma.category.findMany({
       orderBy: { position: 'asc' },
       include: {
-        _count: { select: { channels: true } },
-        channels: {
-          where: { muted: false },
+        _count: { select: { channelCategories: true } },
+        channelCategories: {
+          where: { channel: { muted: false } },
           select: {
-            _count: { select: { videos: { where: { isHidden: false } } } },
+            channel: {
+              select: {
+                _count: { select: { videos: { where: { isHidden: false } } } },
+              },
+            },
           },
         },
       },
     })
     return categories.map((c) =>
-      this.toDto(c, c.channels.reduce((sum, ch) => sum + ch._count.videos, 0)),
+      this.toDto(
+        { ...c, _count: { channels: c._count.channelCategories } },
+        c.channelCategories.reduce((sum, cc) => sum + cc.channel._count.videos, 0),
+      ),
     )
   }
 
@@ -37,9 +44,9 @@ export class CategoriesService {
     const nextPosition = (agg._max.position ?? -1) + 1
     const category = await this.prisma.category.create({
       data: { name: dto.name, position: nextPosition },
-      include: { _count: { select: { channels: true } } },
+      include: { _count: { select: { channelCategories: true } } },
     })
-    return this.toDto(category)
+    return this.toDto({ ...category, _count: { channels: category._count.channelCategories } })
   }
 
   async update(id: number, dto: UpdateCategoryDto): Promise<Category> {
@@ -47,9 +54,9 @@ export class CategoriesService {
     const updated = await this.prisma.category.update({
       where: { id },
       data: { name: dto.name },
-      include: { _count: { select: { channels: true } } },
+      include: { _count: { select: { channelCategories: true } } },
     })
-    return this.toDto(updated)
+    return this.toDto({ ...updated, _count: { channels: updated._count.channelCategories } })
   }
 
   async remove(id: number): Promise<void> {
@@ -63,14 +70,17 @@ export class CategoriesService {
       this.prisma.category.update({
         where: { id },
         data: { muted: dto.muted },
-        include: { _count: { select: { channels: true } } },
+        include: { _count: { select: { channelCategories: true } } },
       }),
       this.prisma.channel.updateMany({
-        where: { categoryId: id },
+        where: { categories: { some: { categoryId: id } } },
         data: { muted: dto.muted },
       }),
     ])
-    return this.toDto(updated as Parameters<typeof this.toDto>[0])
+    return this.toDto({
+      ...(updated as typeof updated),
+      _count: { channels: (updated as typeof updated)._count.channelCategories },
+    })
   }
 
   async reorder(dto: ReorderCategoriesDto): Promise<void> {
@@ -91,14 +101,20 @@ export class CategoriesService {
 
   async setChannels(id: number, dto: SetCategoryChannelsDto): Promise<void> {
     await this.findOneOrThrow(id)
-    await this.prisma.$transaction([
-      this.prisma.channel.updateMany({
-        where: { categoryId: id },
-        data: { categoryId: null },
-      }),
-      this.prisma.channel.updateMany({
+    if (dto.channelIds.length > 0) {
+      const foundChannels = await this.prisma.channel.findMany({
         where: { id: { in: dto.channelIds } },
-        data: { categoryId: id },
+        select: { id: true },
+      })
+      if (foundChannels.length !== dto.channelIds.length) {
+        throw new BadRequestException({ code: ErrorCode.CHANNEL_NOT_FOUND })
+      }
+    }
+    await this.prisma.$transaction([
+      this.prisma.channelCategory.deleteMany({ where: { categoryId: id } }),
+      this.prisma.channelCategory.createMany({
+        data: dto.channelIds.map((channelId) => ({ channelId, categoryId: id })),
+        skipDuplicates: true,
       }),
     ])
   }

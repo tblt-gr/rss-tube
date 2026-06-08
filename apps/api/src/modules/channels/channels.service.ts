@@ -52,6 +52,17 @@ export class ChannelsService {
     )
     const avatarUrl = channelMeta.avatarUrl ?? existing?.avatarUrl ?? null
 
+    const categoryIds = dto.categoryIds ?? []
+    if (categoryIds.length > 0) {
+      const foundCategories = await this.prisma.category.findMany({
+        where: { id: { in: categoryIds } },
+        select: { id: true },
+      })
+      if (foundCategories.length !== categoryIds.length) {
+        throw new BadRequestException({ code: ErrorCode.CATEGORY_NOT_FOUND })
+      }
+    }
+
     const channel = existing
       ? await this.prisma.channel.update({
           where: { id: existing.id },
@@ -59,20 +70,38 @@ export class ChannelsService {
             name: channelName,
             youtubeId,
             avatarUrl,
-            categoryId: dto.categoryId ?? null,
             muted: false,
             lastFetchedAt: new Date(),
           },
+          include: { categories: true, filters: true },
         })
       : await this.prisma.channel.create({
           data: {
             name: channelName,
             youtubeId,
             avatarUrl,
-            categoryId: dto.categoryId ?? null,
             lastFetchedAt: new Date(),
           },
+          include: { categories: true, filters: true },
         })
+
+    // When re-subscribing (existing muted channel) with no categoryIds, existing categories are intentionally preserved.
+    if (categoryIds.length > 0) {
+      if (existing) {
+        await this.prisma.$transaction([
+          this.prisma.channelCategory.deleteMany({ where: { channelId: channel.id } }),
+          this.prisma.channelCategory.createMany({
+            data: categoryIds.map((cid) => ({ channelId: channel.id, categoryId: cid })),
+            skipDuplicates: true,
+          }),
+        ])
+      } else {
+        await this.prisma.channelCategory.createMany({
+          data: categoryIds.map((cid) => ({ channelId: channel.id, categoryId: cid })),
+          skipDuplicates: true,
+        })
+      }
+    }
 
     const settings = await this.settingsService.findOne()
     const periodDate = new Date()
@@ -143,7 +172,12 @@ export class ChannelsService {
     this.logger.log(
       `Channel created: "${channel.name}" (${toRssUrl(channel.youtubeId)}) with ${entries.length} videos`,
     )
-    return this.toDto(channel)
+
+    const channelWithCategories = await this.prisma.channel.findUnique({
+      where: { id: channel.id },
+      include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+    })
+    return this.toDto(channelWithCategories!)
   }
 
   private async resolveYoutubeId(input: string): Promise<string | null> {
@@ -203,6 +237,7 @@ export class ChannelsService {
           orderBy: { name: 'asc' },
           where: nameFilter,
           include: {
+            categories: true,
             filters: {
               orderBy: { createdAt: 'asc' },
               take: 3,
@@ -223,6 +258,7 @@ export class ChannelsService {
       orderBy: { name: 'asc' },
       where: nameFilter,
       include: {
+        categories: true,
         filters: {
           orderBy: { createdAt: 'asc' },
           take: 3,
@@ -233,7 +269,10 @@ export class ChannelsService {
   }
 
   async findOne(id: number): Promise<Channel> {
-    const channel = await this.prisma.channel.findUnique({ where: { id } })
+    const channel = await this.prisma.channel.findUnique({
+      where: { id },
+      include: { categories: true, filters: true },
+    })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
@@ -242,15 +281,42 @@ export class ChannelsService {
 
   async update(id: number, dto: UpdateChannelDto): Promise<Channel> {
     await this.findOne(id)
-    const updated = await this.prisma.channel.update({
-      where: { id },
-      data: dto,
+    const { categoryIds, ...prismaData } = dto
+
+    if (categoryIds !== undefined && categoryIds.length > 0) {
+      const foundCategories = await this.prisma.category.findMany({
+        where: { id: { in: categoryIds } },
+        select: { id: true },
+      })
+      if (foundCategories.length !== categoryIds.length) {
+        throw new BadRequestException({ code: ErrorCode.CATEGORY_NOT_FOUND })
+      }
+    }
+
+    const channelWithCategories = await this.prisma.$transaction(async (tx) => {
+      await tx.channel.update({ where: { id }, data: prismaData })
+      if (categoryIds !== undefined) {
+        await tx.channelCategory.deleteMany({ where: { channelId: id } })
+        if (categoryIds.length > 0) {
+          await tx.channelCategory.createMany({
+            data: categoryIds.map((cid) => ({ channelId: id, categoryId: cid })),
+            skipDuplicates: true,
+          })
+        }
+      }
+      return tx.channel.findUnique({
+        where: { id },
+        include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+      })
     })
-    return this.toDto(updated)
+    return this.toDto(channelWithCategories!)
   }
 
   async refreshMetadata(id: number): Promise<Channel> {
-    const channel = await this.prisma.channel.findUnique({ where: { id } })
+    const channel = await this.prisma.channel.findUnique({
+      where: { id },
+      include: { categories: true, filters: true },
+    })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
     }
@@ -274,6 +340,7 @@ export class ChannelsService {
         name,
         avatarUrl,
       },
+      include: { categories: true, filters: true },
     })
     return this.toDto(updated)
   }
@@ -329,6 +396,7 @@ export class ChannelsService {
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({
       where: { youtubeId: youtubeChannelId },
+      include: { categories: true, filters: true },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -341,10 +409,10 @@ export class ChannelsService {
     name: string
     youtubeId: string | null
     avatarUrl: string | null
-    categoryId: number | null
     muted: boolean
     filterShorts: boolean
     filterLive: boolean
+    categories?: { categoryId: number }[]
     filters?: {
       id: number
       channelId: number
@@ -361,7 +429,7 @@ export class ChannelsService {
       id: channel.id,
       name: channel.name,
       avatarUrl: channel.avatarUrl,
-      categoryId: channel.categoryId,
+      categoryIds: channel.categories?.map((c) => c.categoryId) ?? [],
       muted: channel.muted,
       filterShorts: channel.filterShorts,
       filterLive: channel.filterLive,

@@ -46,7 +46,7 @@ export function AddExternalVideoDialog({
 
           if (subscribeChecked && data.video.channelYoutubeId) {
             createChannel(
-              { input: data.video.channelYoutubeId },
+              { input: data.video.channelYoutubeId, categoryIds: [] },
               {
                 onSuccess: (channel) => {
                   push(t('addExternalVideoDialog.subscribeSuccess', { channelName: channel.name }))

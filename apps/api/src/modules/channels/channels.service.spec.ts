@@ -13,6 +13,13 @@ function createMockPrisma() {
       update: vi.fn(),
       delete: vi.fn(),
     },
+    channelCategory: {
+      createMany: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    category: {
+      findMany: vi.fn(),
+    },
     video: {
       findMany: vi.fn(),
       createMany: vi.fn(),
@@ -51,7 +58,7 @@ function makeChannel(
     name: string
     youtubeId: string | null
     avatarUrl: string | null
-    categoryId: number | null
+    categories: { categoryId: number }[]
     muted: boolean
     filterShorts: boolean
     filterLive: boolean
@@ -64,7 +71,7 @@ function makeChannel(
     name: 'Test Channel',
     youtubeId: 'UC123',
     avatarUrl: null,
-    categoryId: null,
+    categories: [] as { categoryId: number }[],
     muted: false,
     filterShorts: false,
     filterLive: false,
@@ -107,7 +114,6 @@ function makeRssEntry(
     authorName: string
     channelYoutubeId: string
     viewCount: number | null
-    isShort: boolean
   }> = {},
 ) {
   return {
@@ -119,7 +125,6 @@ function makeRssEntry(
     authorName: 'Test Channel',
     channelYoutubeId: 'UC123',
     viewCount: 12345,
-    isShort: false,
     ...overrides,
   }
 }
@@ -152,7 +157,8 @@ describe('ChannelsService', () => {
       const entry = makeRssEntry()
       const channel = makeChannel()
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -173,6 +179,7 @@ describe('ChannelsService', () => {
           youtubeId: 'UC123',
           avatarUrl: null,
         }),
+        include: expect.anything(),
       })
       expect(prisma.video.createMany).toHaveBeenCalledWith({
         data: [
@@ -200,7 +207,8 @@ describe('ChannelsService', () => {
       const cleanEntry = makeRssEntry({ youtubeId: 'cleanvideo1', title: 'Clean video' })
       const channel = makeChannel()
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([sponsoredEntry, cleanEntry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({
@@ -230,7 +238,8 @@ describe('ChannelsService', () => {
       })
       const channel = makeChannel()
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([withoutDescription, withDescription])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({
@@ -250,37 +259,6 @@ describe('ChannelsService', () => {
       })
     })
 
-    it('should skip importing shorts when creating a channel and skipShortsOnImport is enabled', async () => {
-      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
-        channelId: 'UC_test',
-        avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
-      })
-      rss.fetchChannelVideos.mockResolvedValue([
-        makeRssEntry({ youtubeId: 'short123', isShort: true }),
-        makeRssEntry({ youtubeId: 'long123', isShort: false }),
-      ])
-      settingsService.findOne.mockResolvedValue({
-        refreshIntervalMinutes: 15,
-        feedPeriodDays: 30,
-        hideWatchedGlobal: false,
-        feedColumns: 4,
-        defaultPlaybackSpeed: 1,
-        hideNoDescriptionGlobal: false,
-        autoDeleteEnabled: false,
-        skipShortsOnImport: true,
-      })
-      prisma.channel.findUnique.mockResolvedValue(null)
-      prisma.channel.create.mockResolvedValue(makeChannel())
-      prisma.globalFilter.findMany.mockResolvedValue([])
-      prisma.video.findMany.mockResolvedValue([])
-
-      await service.create({ input: 'UC_test' })
-
-      const createManyCall = prisma.video.createMany.mock.calls[0][0]
-      expect(createManyCall.data).toHaveLength(1)
-      expect(createManyCall.data[0].youtubeId).toBe('long123')
-    })
-
     it('should resolve a YouTube handle URL before creating the channel', async () => {
       const dto = { input: 'https://www.youtube.com/@RickAstleyYT' }
       const entry = makeRssEntry()
@@ -290,7 +268,8 @@ describe('ChannelsService', () => {
         channelId: 'UCresolved123',
         avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
       })
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -314,6 +293,7 @@ describe('ChannelsService', () => {
           youtubeId: 'UCresolved123',
           avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
         }),
+        include: expect.anything(),
       })
     })
 
@@ -326,7 +306,8 @@ describe('ChannelsService', () => {
         channelId: 'UCresolved123',
         avatarUrl: null,
       })
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -353,7 +334,8 @@ describe('ChannelsService', () => {
         channelId: 'UCresolved123',
         avatarUrl: null,
       })
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -387,7 +369,8 @@ describe('ChannelsService', () => {
       const avatarUrl = 'https://yt3.ggpht.com/avatar.jpg'
       const channel = makeChannel({ avatarUrl })
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl })
       prisma.channel.create.mockResolvedValue(channel)
@@ -399,6 +382,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ avatarUrl }),
+        include: expect.anything(),
       })
       expect(result.avatarUrl).toBe(avatarUrl)
     })
@@ -409,7 +393,8 @@ describe('ChannelsService', () => {
       const existingEntry = makeRssEntry({ youtubeId: 'existingvid1' })
       const channel = makeChannel()
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([newEntry, existingEntry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -459,7 +444,8 @@ describe('ChannelsService', () => {
         channelId: 'UC123',
         avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
       })
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([existingEntry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -481,7 +467,6 @@ describe('ChannelsService', () => {
           description: 'Updated description',
           publishedAt: existingEntry.publishedAt,
           viewCount: 67890,
-          isShort: false,
         },
       })
     })
@@ -492,7 +477,8 @@ describe('ChannelsService', () => {
       const mutedChannel = makeChannel({ muted: true })
       const reenabledChannel = makeChannel({ muted: false })
 
-      prisma.channel.findUnique.mockResolvedValue(mutedChannel)
+      prisma.channel.findUnique.mockResolvedValueOnce(mutedChannel)
+      prisma.channel.findUnique.mockResolvedValue(reenabledChannel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.update.mockResolvedValue(reenabledChannel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -505,6 +491,7 @@ describe('ChannelsService', () => {
       expect(prisma.channel.update).toHaveBeenCalledWith({
         where: { id: mutedChannel.id },
         data: expect.objectContaining({ avatarUrl: null, muted: false }),
+        include: expect.anything(),
       })
       expect(result.muted).toBe(false)
     })
@@ -516,7 +503,8 @@ describe('ChannelsService', () => {
       const mutedChannel = makeChannel({ muted: true, avatarUrl: existingAvatarUrl })
       const reenabledChannel = makeChannel({ muted: false, avatarUrl: existingAvatarUrl })
 
-      prisma.channel.findUnique.mockResolvedValue(mutedChannel)
+      prisma.channel.findUnique.mockResolvedValueOnce(mutedChannel)
+      prisma.channel.findUnique.mockResolvedValue(reenabledChannel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl: null })
       prisma.channel.update.mockResolvedValue(reenabledChannel)
@@ -529,6 +517,7 @@ describe('ChannelsService', () => {
       expect(prisma.channel.update).toHaveBeenCalledWith({
         where: { id: mutedChannel.id },
         data: expect.objectContaining({ avatarUrl: existingAvatarUrl }),
+        include: expect.anything(),
       })
       expect(result.avatarUrl).toBe(existingAvatarUrl)
     })
@@ -537,7 +526,8 @@ describe('ChannelsService', () => {
       const dto = { input: 'UC123' }
       const channel = makeChannel({ name: 'Unknown Channel' })
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -546,6 +536,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ name: 'Unknown Channel' }),
+        include: expect.anything(),
       })
       expect(prisma.video.findMany).not.toHaveBeenCalled()
       expect(prisma.video.createMany).not.toHaveBeenCalled()
@@ -557,7 +548,8 @@ describe('ChannelsService', () => {
       const oldEntry = makeRssEntry({ publishedAt: new Date('2020-01-01') })
       const channel = makeChannel()
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([oldEntry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
@@ -568,27 +560,31 @@ describe('ChannelsService', () => {
       expect(prisma.video.createMany).not.toHaveBeenCalled()
     })
 
-    it('should forward categoryId when creating a new channel', async () => {
+    it('should assign categoryIds when creating a new channel', async () => {
       const dto = {
         input: 'UC123',
-        categoryId: 5,
+        categoryIds: [5],
       }
       const entry = makeRssEntry()
-      const channel = makeChannel({ categoryId: 5 })
+      const channel = makeChannel({ categories: [{ categoryId: 5 }] })
 
-      prisma.channel.findUnique.mockResolvedValue(null)
+      prisma.channel.findUnique.mockResolvedValueOnce(null)
+      prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
+      prisma.category.findMany.mockResolvedValue([{ id: 5 }])
+      prisma.channelCategory.createMany.mockResolvedValue({ count: 1 })
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
       prisma.video.findMany.mockResolvedValue([])
       prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       const result = await service.create(dto)
 
-      expect(prisma.channel.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ categoryId: 5 }),
+      expect(prisma.channelCategory.createMany).toHaveBeenCalledWith({
+        data: [{ channelId: channel.id, categoryId: 5 }],
+        skipDuplicates: true,
       })
-      expect(result.categoryId).toBe(5)
+      expect(result.categoryIds).toEqual([5])
     })
 
     it('should throw BadRequestException when the input does not contain a resolvable channel id', async () => {
@@ -620,58 +616,17 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findMany).toHaveBeenCalledWith({
         orderBy: { name: 'asc' },
-        where: undefined,
-        include: {
-          filters: {
+        include: expect.objectContaining({
+          categories: true,
+          filters: expect.objectContaining({
             orderBy: { createdAt: 'asc' },
             take: 3,
-          },
-        },
+          }),
+        }),
       })
       expect(result).toHaveLength(2)
       expect(result[0].name).toBe('Alpha')
       expect(result[1].name).toBe('Beta')
-    })
-
-    it('should filter channels by name when search is provided', async () => {
-      const channels = [makeChannel({ id: 1, name: 'Alpha' })]
-      prisma.channel.findMany.mockResolvedValue(channels)
-
-      const result = await service.findAll({ limit: 15, search: 'alp' })
-
-      expect(prisma.channel.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { name: { contains: 'alp', mode: 'insensitive' } },
-        }),
-      )
-      expect(result).toHaveLength(1)
-    })
-
-    it('should apply search filter to paginated count', async () => {
-      prisma.channel.count.mockResolvedValue(1)
-      prisma.channel.findMany.mockResolvedValue([makeChannel({ id: 1, name: 'Alpha' })])
-
-      await service.findAll({ page: 1, limit: 15, search: 'alp' })
-
-      expect(prisma.channel.count).toHaveBeenCalledWith({
-        where: { name: { contains: 'alp', mode: 'insensitive' } },
-      })
-      expect(prisma.channel.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { name: { contains: 'alp', mode: 'insensitive' } },
-        }),
-      )
-    })
-
-    it('should ignore whitespace-only search', async () => {
-      const channels = [makeChannel({ id: 1, name: 'Alpha' })]
-      prisma.channel.findMany.mockResolvedValue(channels)
-
-      await service.findAll({ limit: 15, search: '' })
-
-      expect(prisma.channel.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: undefined }),
-      )
     })
 
     it('should embed up to three filters for channel row previews', async () => {
@@ -724,7 +679,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.count).toHaveBeenCalledOnce()
       expect(prisma.channel.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ skip: 30, take: 30, where: undefined }),
+        expect.objectContaining({ skip: 30, take: 30 }),
       )
       expect(result).toMatchObject({
         page: 2,
@@ -757,8 +712,10 @@ describe('ChannelsService', () => {
     it('should update channel fields (happy path)', async () => {
       const channel = makeChannel()
       const updated = makeChannel({ name: 'Renamed Channel', filterShorts: true })
-      prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.channel.findUnique.mockResolvedValueOnce(channel)
+      prisma.channel.findUnique.mockResolvedValue(updated)
       prisma.channel.update.mockResolvedValue(updated)
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma))
 
       const result = await service.update(1, { name: 'Renamed Channel', filterShorts: true })
 
@@ -773,8 +730,10 @@ describe('ChannelsService', () => {
     it('should pass single-field DTO through without mutation', async () => {
       const channel = makeChannel()
       const updated = makeChannel({ filterLive: true })
-      prisma.channel.findUnique.mockResolvedValue(channel)
+      prisma.channel.findUnique.mockResolvedValueOnce(channel)
+      prisma.channel.findUnique.mockResolvedValue(updated)
       prisma.channel.update.mockResolvedValue(updated)
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma))
 
       const result = await service.update(1, { filterLive: true })
 
@@ -826,6 +785,7 @@ describe('ChannelsService', () => {
           name: 'Fresh Name',
           avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
         },
+        include: expect.anything(),
       })
       expect(prisma.video.createMany).not.toHaveBeenCalled()
       expect(result.name).toBe('Fresh Name')
@@ -851,6 +811,7 @@ describe('ChannelsService', () => {
           name: 'Existing Name',
           avatarUrl: 'https://old.example/avatar.jpg',
         },
+        include: expect.anything(),
       })
     })
 
@@ -963,6 +924,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findUnique).toHaveBeenCalledWith({
         where: { youtubeId: 'UC123' },
+        include: { categories: true, filters: true },
       })
       expect(result.id).toBe(1)
       expect(result.youtubeChannelId).toBe('UC123')

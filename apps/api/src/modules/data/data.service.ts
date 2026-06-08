@@ -30,7 +30,12 @@ export class DataService {
     const [categories, channels, globalFilters, playlists, videos, watchSessions, settings] =
       await Promise.all([
         this.prisma.category.findMany({ orderBy: { position: 'asc' } }),
-        this.prisma.channel.findMany({ include: { filters: true } }),
+        this.prisma.channel.findMany({
+          include: {
+            filters: true,
+            categories: { include: { category: { select: { name: true } } } },
+          },
+        }),
         this.prisma.globalFilter.findMany(),
         this.prisma.playlist.findMany({
           include: {
@@ -54,8 +59,6 @@ export class DataService {
         this.settingsService.findOne(),
       ])
 
-    const categoryMap = new Map(categories.map((c) => [c.id, c.name]))
-
     return {
       version: '1',
       exportedAt: new Date().toISOString(),
@@ -69,7 +72,7 @@ export class DataService {
         name: ch.name,
         youtubeId: ch.youtubeId ?? '',
         avatarUrl: ch.avatarUrl,
-        categoryName: ch.categoryId !== null ? (categoryMap.get(ch.categoryId) ?? null) : null,
+        categoryNames: ch.categories.map((cc) => cc.category.name),
         muted: ch.muted,
         filterShorts: ch.filterShorts,
         filterLive: ch.filterLive,
@@ -280,26 +283,28 @@ export class DataService {
                   index,
                   name: ch.name,
                   youtubeId: ch.youtubeId,
-                  categoryName: ch.categoryName,
                 })
-                let categoryId: number | null = null
-                if (ch.categoryName !== null) {
-                  const resolved = categoryNameToId.get(ch.categoryName)
-                  if (resolved === undefined) {
-                    throw new BadRequestException(`Unknown category: ${ch.categoryName}`)
-                  }
-                  categoryId = resolved
-                }
                 const youtubeId = ch.youtubeId.trim()
                 if (!youtubeId) {
                   throw new BadRequestException('Invalid YouTube channel id')
                 }
+                const categoryNamesToAssign =
+                  ch.categoryNames && ch.categoryNames.length > 0
+                    ? ch.categoryNames
+                    : ch.categoryName
+                      ? [ch.categoryName]
+                      : []
+                for (const catName of categoryNamesToAssign) {
+                  if (!categoryNameToId.has(catName)) {
+                    throw new BadRequestException(`Unknown category: ${catName}`)
+                  }
+                }
+
                 const created = await tx.channel.create({
                   data: {
                     name: ch.name,
                     youtubeId,
                     avatarUrl: ch.avatarUrl,
-                    categoryId,
                     muted: ch.muted,
                     filterShorts: ch.filterShorts,
                     filterLive: ch.filterLive,
@@ -308,6 +313,12 @@ export class DataService {
                 })
                 channelYoutubeIdToId.set(youtubeId, created.id)
                 summary.channels.created++
+
+                for (const catName of categoryNamesToAssign) {
+                  await tx.channelCategory.create({
+                    data: { channelId: created.id, categoryId: categoryNameToId.get(catName)! },
+                  })
+                }
 
                 for (const [filterIndex, filter] of ch.filters.entries()) {
                   setImportContext('channelFilter', {
@@ -367,18 +378,12 @@ export class DataService {
                     index,
                     name: ch.name,
                     youtubeId,
-                    categoryName: ch.categoryName,
                   })
-                  let categoryId: number | null = null
-                  if (ch.categoryName !== null) {
-                    categoryId = categoryNameToId.get(ch.categoryName) ?? null
-                  }
                   const created = await tx.channel.create({
                     data: {
                       name: ch.name,
                       youtubeId,
                       avatarUrl: ch.avatarUrl,
-                      categoryId,
                       muted: ch.muted,
                       filterShorts: ch.filterShorts,
                       filterLive: ch.filterLive,
@@ -387,6 +392,22 @@ export class DataService {
                   })
                   channelYoutubeIdToId.set(youtubeId, created.id)
                   summary.channels.created++
+
+                  const categoryNamesToAssign =
+                    ch.categoryNames && ch.categoryNames.length > 0
+                      ? ch.categoryNames
+                      : ch.categoryName
+                        ? [ch.categoryName]
+                        : []
+                  for (const catName of categoryNamesToAssign) {
+                    const catId = categoryNameToId.get(catName)
+                    if (catId === undefined) {
+                      throw new BadRequestException(`Unknown category: ${catName}`)
+                    }
+                    await tx.channelCategory.create({
+                      data: { channelId: created.id, categoryId: catId },
+                    })
+                  }
 
                   for (const [filterIndex, filter] of ch.filters.entries()) {
                     setImportContext('channelFilter', {

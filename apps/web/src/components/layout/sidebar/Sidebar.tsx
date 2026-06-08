@@ -108,7 +108,7 @@ export function Sidebar({
 
   const filteredChannels =
     activeCategoryId !== null
-      ? channels.filter((c: Channel) => c.categoryId === activeCategoryId)
+      ? channels.filter((c: Channel) => c.categoryIds.includes(activeCategoryId))
       : channels
 
   const visibleChannels = showAllChannels
@@ -181,8 +181,7 @@ export function Sidebar({
           {!channelsError &&
             visibleChannels.map((channel: Channel) => {
               const isMuted =
-                channel.muted ||
-                (channel.categoryId !== null && mutedCategoryIds.has(channel.categoryId))
+                channel.muted || channel.categoryIds.some((cid) => mutedCategoryIds.has(cid))
               return (
                 <button
                   key={channel.id}

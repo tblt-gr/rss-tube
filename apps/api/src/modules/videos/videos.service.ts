@@ -124,7 +124,7 @@ export class VideosService {
     const where = Prisma.sql`
       WHERE (${includeHidden}::boolean IS TRUE OR v.is_hidden = false)
         AND (${includeMuted}::boolean IS TRUE OR c.id IS NULL OR c.muted = false)
-        AND (${categoryId}::int IS NULL OR c.category_id = ${categoryId})
+        AND (${categoryId}::int IS NULL OR EXISTS (SELECT 1 FROM channel_categories cc WHERE cc.channel_id = c.id AND cc.category_id = ${categoryId}))
         AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
         AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
         AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
@@ -186,8 +186,8 @@ export class VideosService {
 
     if (query.categoryId) {
       where.channel = query.includeMuted
-        ? { categoryId: query.categoryId }
-        : { categoryId: query.categoryId, muted: false }
+        ? { categories: { some: { categoryId: query.categoryId } } }
+        : { categories: { some: { categoryId: query.categoryId } }, muted: false }
     }
 
     if (query.channelId) {
@@ -353,12 +353,11 @@ export class VideosService {
   async findSuggestions(videoId: number): Promise<VideoSuggestionsResponse> {
     const source = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { id: true, categoryId: true } } },
+      include: { channel: { select: { id: true } } },
     })
     if (!source) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
 
     const sourceChannelId = source.channel?.id ?? null
-    const sourceCategoryId = source.channel?.categoryId ?? null
 
     const rows = await this.prisma.$queryRaw<RawSuggestionRow[]>(
       Prisma.sql`
@@ -370,7 +369,13 @@ export class VideosService {
           v.is_live, v.watched_at, v.saved_position, v.created_at,
           CASE
             WHEN ${sourceChannelId}::int IS NOT NULL AND v.channel_id = ${sourceChannelId}::int THEN 3
-            WHEN ${sourceCategoryId}::int IS NOT NULL AND c.category_id = ${sourceCategoryId}::int THEN 2
+            WHEN ${sourceChannelId}::int IS NOT NULL AND EXISTS (
+              SELECT 1 FROM channel_categories cc
+              WHERE cc.channel_id = c.id
+              AND cc.category_id IN (
+                SELECT cc2.category_id FROM channel_categories cc2 WHERE cc2.channel_id = ${sourceChannelId}::int
+              )
+            ) THEN 2
             ELSE 1
           END AS weight
         FROM videos v

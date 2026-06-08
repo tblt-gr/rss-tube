@@ -20,6 +20,9 @@ function createMockPrisma() {
       create: vi.fn(),
       deleteMany: vi.fn(),
     },
+    channelCategory: {
+      create: vi.fn(),
+    },
     channelFilter: {
       create: vi.fn(),
       deleteMany: vi.fn(),
@@ -59,6 +62,11 @@ function createMockPrisma() {
     },
     settings: {
       upsert: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    watchSession: {
+      findMany: vi.fn(),
+      create: vi.fn(),
       deleteMany: vi.fn(),
     },
     $transaction: vi.fn(),
@@ -248,7 +256,6 @@ describe('DataService', () => {
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.video.findMany.mockResolvedValue([])
       prisma.watchSession.findMany.mockResolvedValue([])
-
       const result = await service.exportAll()
 
       expect(result.version).toBe('1')
@@ -256,19 +263,16 @@ describe('DataService', () => {
       expect(result.settings).toBe(settings)
     })
 
-    it('should map categoryId to categoryName on channels', async () => {
+    it('should map categoryNames on channels from junction table', async () => {
       settingsService.findOne.mockResolvedValue(makeSettings())
-      prisma.category.findMany.mockResolvedValue([
-        { id: 1, name: 'Tech', position: 0, muted: false, createdAt: new Date() },
-        { id: 2, name: 'News', position: 1, muted: false, createdAt: new Date() },
-      ])
+      prisma.category.findMany.mockResolvedValue([])
       prisma.channel.findMany.mockResolvedValue([
         {
           id: 10,
           name: 'Channel A',
           youtubeId: 'UCchannelA',
           avatarUrl: null,
-          categoryId: 1,
+          categories: [{ category: { name: 'Tech' } }],
           muted: false,
           filterShorts: false,
           filterLive: false,
@@ -280,7 +284,7 @@ describe('DataService', () => {
           name: 'Channel B',
           youtubeId: 'UCchannelB',
           avatarUrl: null,
-          categoryId: null,
+          categories: [],
           muted: true,
           filterShorts: true,
           filterLive: false,
@@ -292,12 +296,11 @@ describe('DataService', () => {
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.video.findMany.mockResolvedValue([])
       prisma.watchSession.findMany.mockResolvedValue([])
-
       const result = await service.exportAll()
 
       expect(result.channels).toHaveLength(2)
-      expect(result.channels[0].categoryName).toBe('Tech')
-      expect(result.channels[1].categoryName).toBeNull()
+      expect(result.channels[0].categoryNames).toEqual(['Tech'])
+      expect(result.channels[1].categoryNames).toEqual([])
       expect(result.channels[0].filterShorts).toBe(false)
       expect(result.channels[0].filterLive).toBe(false)
       expect(result.channels[1].filterShorts).toBe(true)
@@ -340,7 +343,6 @@ describe('DataService', () => {
       ])
       prisma.video.findMany.mockResolvedValue([])
       prisma.watchSession.findMany.mockResolvedValue([])
-
       const result = await service.exportAll()
 
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
@@ -371,7 +373,6 @@ describe('DataService', () => {
         }),
       ])
       prisma.watchSession.findMany.mockResolvedValue([])
-
       const result = await service.exportAll()
 
       expect(result.videos).toHaveLength(1)
@@ -425,7 +426,6 @@ describe('DataService', () => {
         }),
       ])
       prisma.watchSession.findMany.mockResolvedValue([])
-
       const result = await service.exportAll()
 
       expect(result.markers).toHaveLength(2)
@@ -514,7 +514,7 @@ describe('DataService', () => {
       expect(calls.indexOf('marker.deleteMany')).toBeLessThan(calls.indexOf('video.deleteMany'))
     })
 
-    it('should create categories and resolve categoryId for channels', async () => {
+    it('should create categories and assign channelCategory for channels', async () => {
       const dump = makeDump({
         categories: [{ name: 'Tech', position: 0, muted: false }],
         channels: [
@@ -522,7 +522,7 @@ describe('DataService', () => {
             name: 'Channel A',
             youtubeId: 'UCchannelA',
             avatarUrl: null,
-            categoryName: 'Tech',
+            categoryNames: ['Tech'],
             muted: false,
             filterShorts: false,
             filterLive: false,
@@ -539,6 +539,7 @@ describe('DataService', () => {
       prisma.playlist.findFirst.mockResolvedValue(null)
       prisma.category.create.mockResolvedValue({ id: 42, name: 'Tech', position: 0, muted: false })
       prisma.channel.create.mockResolvedValue({ id: 10, name: 'Channel A' })
+      prisma.channelCategory.create.mockResolvedValue({})
       prisma.settings.upsert.mockResolvedValue({})
 
       await service.importAll(dump)
@@ -547,7 +548,10 @@ describe('DataService', () => {
         data: { name: 'Tech', position: 0, muted: false },
       })
       expect(prisma.channel.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ categoryId: 42, name: 'Channel A' }),
+        data: expect.objectContaining({ name: 'Channel A' }),
+      })
+      expect(prisma.channelCategory.create).toHaveBeenCalledWith({
+        data: { channelId: 10, categoryId: 42 },
       })
     })
 
@@ -699,14 +703,45 @@ describe('DataService', () => {
       await expect(service.importAll(dump)).rejects.toThrow('Unknown category: NonExistent')
     })
 
-    it('should set categoryId to null when categoryName is null', async () => {
+    it('should throw BadRequestException when categoryName does not exist in merge mode', async () => {
+      const mergeOptions: ImportOptions = { mode: 'merge', types: ['categoriesAndChannels'] }
+      const dump = makeDump({
+        categories: [],
+        channels: [
+          {
+            name: 'Orphan Channel',
+            youtubeId: 'UCorphan',
+            avatarUrl: null,
+            categoryNames: ['NonExistent'],
+            muted: false,
+            filterShorts: false,
+            filterLive: false,
+            lastFetchedAt: null,
+            filters: [],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.category.findMany.mockResolvedValue([])
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.channel.create.mockResolvedValue({ id: 1, name: 'Orphan Channel' })
+
+      await expect(service.importAll(dump, mergeOptions)).rejects.toThrow('Unknown category: NonExistent')
+    })
+
+    it('should skip channelCategory when no categories assigned', async () => {
       const dump = makeDump({
         channels: [
           {
             name: 'No Category',
             youtubeId: 'UCnoCategory',
             avatarUrl: null,
-            categoryName: null,
+            categoryNames: [],
             muted: false,
             filterShorts: false,
             filterLive: false,
@@ -726,9 +761,7 @@ describe('DataService', () => {
 
       await service.importAll(dump)
 
-      expect(prisma.channel.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({ categoryId: null }),
-      })
+      expect(prisma.channelCategory.create).not.toHaveBeenCalled()
     })
 
     it('should reject imported channels without a YouTube id', async () => {

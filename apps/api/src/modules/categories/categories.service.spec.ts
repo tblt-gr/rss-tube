@@ -14,7 +14,12 @@ function createMockPrisma() {
       aggregate: vi.fn(),
     },
     channel: {
+      findMany: vi.fn(),
       updateMany: vi.fn(),
+    },
+    channelCategory: {
+      deleteMany: vi.fn(),
+      createMany: vi.fn(),
     },
     $transaction: vi.fn(),
   }
@@ -26,8 +31,8 @@ function makeCategory(overrides: Partial<{
   position: number
   muted: boolean
   createdAt: Date
-  _count: { channels: number }
-  channels: Array<{ _count: { videos: number } }>
+  _count: { channelCategories: number }
+  channelCategories: Array<{ channel: { _count: { videos: number } } }>
 }> = {}) {
   return {
     id: 1,
@@ -35,8 +40,8 @@ function makeCategory(overrides: Partial<{
     position: 0,
     muted: false,
     createdAt: new Date('2024-01-01'),
-    _count: { channels: 2 },
-    channels: [] as Array<{ _count: { videos: number } }>,
+    _count: { channelCategories: 2 },
+    channelCategories: [] as Array<{ channel: { _count: { videos: number } } }>,
     ...overrides,
   }
 }
@@ -54,12 +59,15 @@ describe('CategoriesService', () => {
     it('should return categories ordered by position with channelCount and videoCount', async () => {
       const categories = [
         makeCategory({
-          id: 1, name: 'Alpha', position: 0, _count: { channels: 3 },
-          channels: [{ _count: { videos: 5 } }, { _count: { videos: 2 } }],
+          id: 1, name: 'Alpha', position: 0, _count: { channelCategories: 3 },
+          channelCategories: [
+            { channel: { _count: { videos: 5 } } },
+            { channel: { _count: { videos: 2 } } },
+          ],
         }),
         makeCategory({
-          id: 2, name: 'Beta', position: 1, _count: { channels: 1 },
-          channels: [{ _count: { videos: 10 } }],
+          id: 2, name: 'Beta', position: 1, _count: { channelCategories: 1 },
+          channelCategories: [{ channel: { _count: { videos: 10 } } }],
         }),
       ]
       prisma.category.findMany.mockResolvedValue(categories)
@@ -69,11 +77,15 @@ describe('CategoriesService', () => {
       expect(prisma.category.findMany).toHaveBeenCalledWith({
         orderBy: { position: 'asc' },
         include: {
-          _count: { select: { channels: true } },
-          channels: {
-            where: { muted: false },
+          _count: { select: { channelCategories: true } },
+          channelCategories: {
+            where: { channel: { muted: false } },
             select: {
-              _count: { select: { videos: { where: { isHidden: false } } } },
+              channel: {
+                select: {
+                  _count: { select: { videos: { where: { isHidden: false } } } },
+                },
+              },
             },
           },
         },
@@ -103,7 +115,7 @@ describe('CategoriesService', () => {
 
       expect(prisma.category.create).toHaveBeenCalledWith({
         data: { name: 'New Category', position: 3 },
-        include: { _count: { select: { channels: true } } },
+        include: { _count: { select: { channelCategories: true } } },
       })
       expect(result.position).toBe(3)
     })
@@ -116,13 +128,13 @@ describe('CategoriesService', () => {
 
       expect(prisma.category.create).toHaveBeenCalledWith({
         data: { name: 'First', position: 0 },
-        include: { _count: { select: { channels: true } } },
+        include: { _count: { select: { channelCategories: true } } },
       })
     })
 
-    it('should map _count.channels to channelCount in DTO', async () => {
+    it('should map _count.channelCategories to channelCount in DTO', async () => {
       prisma.category.aggregate.mockResolvedValue({ _max: { position: null } })
-      prisma.category.create.mockResolvedValue(makeCategory({ _count: { channels: 0 } }))
+      prisma.category.create.mockResolvedValue(makeCategory({ _count: { channelCategories: 0 } }))
 
       const result = await service.create({ name: 'Empty' })
 
@@ -140,7 +152,7 @@ describe('CategoriesService', () => {
       expect(prisma.category.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { name: 'Renamed' },
-        include: { _count: { select: { channels: true } } },
+        include: { _count: { select: { channelCategories: true } } },
       })
       expect(result.name).toBe('Renamed')
     })
@@ -187,10 +199,10 @@ describe('CategoriesService', () => {
       expect(prisma.category.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { muted: true },
-        include: { _count: { select: { channels: true } } },
+        include: { _count: { select: { channelCategories: true } } },
       })
       expect(prisma.channel.updateMany).toHaveBeenCalledWith({
-        where: { categoryId: 1 },
+        where: { categories: { some: { categoryId: 1 } } },
         data: { muted: true },
       })
       expect(result.muted).toBe(true)
@@ -206,7 +218,7 @@ describe('CategoriesService', () => {
       const result = await service.setMuted(1, { muted: false })
 
       expect(prisma.channel.updateMany).toHaveBeenCalledWith({
-        where: { categoryId: 1 },
+        where: { categories: { some: { categoryId: 1 } } },
         data: { muted: false },
       })
       expect(result.muted).toBe(false)
@@ -260,36 +272,41 @@ describe('CategoriesService', () => {
   })
 
   describe('setChannels', () => {
-    it('should reassign channels to the category', async () => {
+    it('should reassign channels to the category using channelCategory junction', async () => {
       prisma.category.findUnique.mockResolvedValue(makeCategory())
-      prisma.channel.updateMany.mockReturnValue({ count: 1 })
-      prisma.$transaction.mockResolvedValue([{ count: 2 }, { count: 1 }])
+      prisma.channel.findMany.mockResolvedValue([{ id: 5 }, { id: 6 }])
+      prisma.channelCategory.deleteMany.mockReturnValue({ count: 2 })
+      prisma.channelCategory.createMany.mockReturnValue({ count: 2 })
+      prisma.$transaction.mockResolvedValue([{ count: 2 }, { count: 2 }])
 
       await expect(service.setChannels(1, { channelIds: [5, 6] })).resolves.toBeUndefined()
 
       expect(prisma.$transaction).toHaveBeenCalledTimes(1)
       const ops = prisma.$transaction.mock.calls[0][0] as unknown[]
       expect(ops).toHaveLength(2)
-      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
+      expect(prisma.channelCategory.deleteMany).toHaveBeenCalledWith({
         where: { categoryId: 1 },
-        data: { categoryId: null },
       })
-      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
-        where: { id: { in: [5, 6] } },
-        data: { categoryId: 1 },
+      expect(prisma.channelCategory.createMany).toHaveBeenCalledWith({
+        data: [
+          { channelId: 5, categoryId: 1 },
+          { channelId: 6, categoryId: 1 },
+        ],
+        skipDuplicates: true,
       })
     })
 
     it('should work with empty channelIds (clear all channels from category)', async () => {
       prisma.category.findUnique.mockResolvedValue(makeCategory())
-      prisma.channel.updateMany.mockReturnValue({ count: 0 })
+      prisma.channelCategory.deleteMany.mockReturnValue({ count: 3 })
+      prisma.channelCategory.createMany.mockReturnValue({ count: 0 })
       prisma.$transaction.mockResolvedValue([{ count: 3 }, { count: 0 }])
 
       await expect(service.setChannels(1, { channelIds: [] })).resolves.toBeUndefined()
 
-      expect(prisma.channel.updateMany).toHaveBeenCalledWith({
-        where: { id: { in: [] } },
-        data: { categoryId: 1 },
+      expect(prisma.channelCategory.createMany).toHaveBeenCalledWith({
+        data: [],
+        skipDuplicates: true,
       })
     })
 

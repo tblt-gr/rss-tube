@@ -68,8 +68,9 @@ export function CategoriesTab() {
   const channelsByCategoryId = useMemo(() => {
     const grouped = new Map<number, typeof channels>()
     channels.forEach((channel) => {
-      if (channel.categoryId === null) return
-      grouped.set(channel.categoryId, [...(grouped.get(channel.categoryId) ?? []), channel])
+      channel.categoryIds.forEach((cid) => {
+        grouped.set(cid, [...(grouped.get(cid) ?? []), channel])
+      })
     })
     return grouped
   }, [channels])
