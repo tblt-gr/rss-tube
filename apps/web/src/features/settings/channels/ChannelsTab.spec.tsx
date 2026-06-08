@@ -49,7 +49,7 @@ const channels: Channel[] = [
     youtubeChannelId: 'alpha-id',
     name: 'Alpha Channel',
     avatarUrl: null,
-    categoryId: null,
+    categoryIds: [],
     muted: false,
     filterShorts: false,
     filterLive: false,

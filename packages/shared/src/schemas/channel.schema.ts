@@ -6,7 +6,7 @@ export const ChannelSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().min(1).max(255),
   avatarUrl: z.string().url().nullable(),
-  categoryId: z.number().int().positive().nullable(),
+  categoryIds: z.array(z.number().int().positive()),
   muted: z.boolean(),
   filterShorts: z.boolean(),
   filterLive: z.boolean(),
@@ -31,7 +31,7 @@ export const ChannelListResponseSchema = z.object({
 
 export const CreateChannelSchema = z.object({
   input: z.string().trim().min(1).max(500),
-  categoryId: z.number().int().positive().optional(),
+  categoryIds: z.array(z.number().int().positive()).optional().default([]),
 })
 
 export const UpdateChannelSchema = z.object({
@@ -42,7 +42,7 @@ export const UpdateChannelSchema = z.object({
     .refine((u) => u.startsWith('https://'), { message: 'Avatar URL must use HTTPS' })
     .nullable()
     .optional(),
-  categoryId: z.number().int().positive().nullable().optional(),
+  categoryIds: z.array(z.number().int().positive()).optional(),
   muted: z.boolean().optional(),
   filterShorts: z.boolean().optional(),
   filterLive: z.boolean().optional(),

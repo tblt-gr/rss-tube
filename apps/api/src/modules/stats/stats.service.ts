@@ -186,7 +186,8 @@ export class StatsService {
           FROM watch_sessions ws
           INNER JOIN videos v ON v.id = ws.video_id
           LEFT JOIN channels c ON c.id = v.channel_id
-          LEFT JOIN categories cat ON cat.id = c.category_id
+          LEFT JOIN channel_categories cc ON cc.channel_id = c.id
+          LEFT JOIN categories cat ON cat.id = cc.category_id
           WHERE 1=1 ${cutoffFilter}
           GROUP BY channel_identity
         )
@@ -220,7 +221,8 @@ export class StatsService {
         FROM watch_sessions ws
         INNER JOIN videos v ON v.id = ws.video_id
         LEFT JOIN channels c ON c.id = v.channel_id
-        LEFT JOIN categories cat ON cat.id = c.category_id
+        LEFT JOIN channel_categories cc ON cc.channel_id = c.id
+        LEFT JOIN categories cat ON cat.id = cc.category_id
         WHERE 1=1 ${cutoffFilter}
         GROUP BY cat.name
         ORDER BY watch_time_seconds DESC

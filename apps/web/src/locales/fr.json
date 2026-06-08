@@ -307,6 +307,7 @@
     "nameLabel": "Nom",
     "avatarLabel": "URL de l'avatar (optionnel)",
     "avatarPlaceholder": "https://...",
+    "categoriesLabel": "Catégories",
     "saveButton": "Enregistrer",
     "saving": "Enregistrement...",
     "categoryLabel": "Catégorie",

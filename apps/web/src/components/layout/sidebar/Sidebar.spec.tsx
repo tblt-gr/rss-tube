@@ -278,9 +278,9 @@ describe('Sidebar — playlist icons', () => {
 
 describe('Sidebar — channel filtering by category', () => {
   const channels = [
-    { id: 1, name: 'Tech Channel', avatarUrl: null, muted: false, categoryId: 10 },
-    { id: 2, name: 'Music Channel', avatarUrl: null, muted: false, categoryId: 20 },
-    { id: 3, name: 'No Category', avatarUrl: null, muted: false, categoryId: null },
+    { id: 1, name: 'Tech Channel', avatarUrl: null, muted: false, categoryIds: [10] },
+    { id: 2, name: 'Music Channel', avatarUrl: null, muted: false, categoryIds: [20] },
+    { id: 3, name: 'No Category', avatarUrl: null, muted: false, categoryIds: [] },
   ]
 
   beforeEach(() => {

@@ -81,7 +81,7 @@ function makeChannel(overrides: Partial<Channel> = {}): Channel {
     id: 42,
     name: 'Old Channel',
     avatarUrl: 'https://old.example/avatar.jpg',
-    categoryId: null,
+    categoryIds: [],
     muted: false,
     filterShorts: false,
     filterLive: false,

@@ -18,7 +18,7 @@ const mockChannels = Array.from({ length: 12 }, (_, index) => ({
   id: index + 1,
   name: `Channel ${index + 1}`,
   avatarUrl: `https://example.com/channel-${index + 1}.jpg`,
-  categoryId: index < 11 ? 1 : 2,
+  categoryIds: index < 11 ? [1] : [2],
   muted: false,
   filterShorts: false,
   filterLive: false,
