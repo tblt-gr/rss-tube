@@ -15,7 +15,7 @@ interface AddChannelDialogProps {
 export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
   const { t } = useTranslation()
   const [input, setInput] = useState('')
-  const [categoryId, setCategoryId] = useState<number | null>(null)
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<Set<number>>(new Set())
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const { mutate, isPending } = useCreateChannel()
   const push = useToastStore((s) => s.push)
@@ -32,7 +32,7 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
     }
 
     mutate(
-      { input: normalizedInput, categoryIds: categoryId !== null ? [categoryId] : [] },
+      { input: normalizedInput, categoryIds: Array.from(selectedCategoryIds) },
       {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))
@@ -44,6 +44,18 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
         },
       },
     )
+  }
+
+  const toggleCategory = (id: number) => {
+    setSelectedCategoryIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) {
+        next.delete(id)
+      } else {
+        next.add(id)
+      }
+      return next
+    })
   }
 
   const hasCategories = categories && categories.length > 0
@@ -79,28 +91,26 @@ export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
           autoFocus
         />
         <div className={styles.hint}>{t('addChannelDialog.hint')}</div>
-        <label className={styles.label} htmlFor="add-channel-category">
-          {t('addChannelDialog.categoryLabel')}
-        </label>
-        <select
-          id="add-channel-category"
-          className={styles.select}
-          value={categoryId ?? ''}
-          disabled={!hasCategories || categoriesLoading}
-          onChange={(e) => {
-            const val = parseInt(e.target.value, 10)
-            setCategoryId(isNaN(val) ? null : val)
-          }}
-        >
-          <option value="">
-            {hasCategories ? t('addChannelDialog.noCategory') : t('addChannelDialog.noCategoriesYet')}
-          </option>
-          {categories?.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
+        {hasCategories && !categoriesLoading && (
+          <>
+            <span className={styles.label}>{t('addChannelDialog.categoriesLabel')}</span>
+            <ul className={styles.categoryList} role="list">
+              {categories.map((category) => (
+                <li key={category.id} className={styles.categoryRow}>
+                  <label className={styles.categoryLabel}>
+                    <input
+                      type="checkbox"
+                      className={styles.checkbox}
+                      checked={selectedCategoryIds.has(category.id)}
+                      onChange={() => toggleCategory(category.id)}
+                    />
+                    <span>{category.name}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {errorMessage && <div className={styles.error}>{errorMessage}</div>}
       </form>
     </Dialog>
