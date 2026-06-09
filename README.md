@@ -26,15 +26,17 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 
 ## Screenshots
 
-| Feed | Player |
-| ---- | ------ |
-| <img src=".github/assets/screenshots/feed.png" alt="Feed view" width="100%"> | <img src=".github/assets/screenshots/player.png" alt="Player view" width="100%"> |
-| Channels | Filters |
-| <img src=".github/assets/screenshots/channel.png" alt="Channels view" width="100%"> | <img src=".github/assets/screenshots/filters.png" alt="Filters view" width="100%"> |
-| Playlists | Playlist |
-| <img src=".github/assets/screenshots/playlists.png" alt="Playlists view" width="100%"> | <img src=".github/assets/screenshots/playlist.png" alt="Playlist view" width="100%"> |
-| Markers | Settings |
-| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%"> | <img src=".github/assets/screenshots/parameters.png" alt="Settings view" width="100%"> |
+| Feed                                                                                   | Player                                                                                   |
+|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| <img src=".github/assets/screenshots/feed.png" alt="Feed view" width="100%">           | <img src=".github/assets/screenshots/player.png" alt="Player view" width="100%">         |
+| Channels                                                                               | Filters                                                                                  |
+| <img src=".github/assets/screenshots/channel.png" alt="Channels view" width="100%">    | <img src=".github/assets/screenshots/filters.png" alt="Filters view" width="100%">       |
+| Playlists                                                                              | Playlist                                                                                 |
+| <img src=".github/assets/screenshots/playlists.png" alt="Playlists view" width="100%"> | <img src=".github/assets/screenshots/playlist.png" alt="Playlist view" width="100%">     |
+| Markers                                                                                | Settings                                                                                 |
+| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%">     | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%">     |
+| History                                                                                | Statistics                                                                               |
+| <img src=".github/assets/screenshots/history.png" alt="History view" width="100%">     | <img src=".github/assets/screenshots/statistics.png" alt="Statistics view" width="100%"> |
 
 ## Features
 
