@@ -42,6 +42,16 @@ const queryClient = new QueryClient({
   },
 })
 
+function AppShell() {
+  return (
+    <>
+      <AuthDisabledBanner />
+      <AppLayout />
+      <Player />
+    </>
+  )
+}
+
 function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
@@ -114,8 +124,6 @@ function AppLayout() {
         onClose={closeSidebar}
       />
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/setup" element={<SetupPage />} />
         <Route path="/" element={<Home sidebarOpen={sidebarOpen} />} />
         <Route
           path="/subscriptions"
@@ -152,9 +160,11 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
-          <AuthDisabledBanner />
-          <AppLayout />
-          <Player />
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/setup" element={<SetupPage />} />
+            <Route path="*" element={<AppShell />} />
+          </Routes>
         </AuthProvider>
       </BrowserRouter>
       <ToastContainer />
