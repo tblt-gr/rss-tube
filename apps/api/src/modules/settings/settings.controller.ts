@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   UpdateSettingsSchema,
@@ -9,7 +9,7 @@ import {
 import { SettingsService } from './settings.service.js'
 
 @Controller('settings')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 

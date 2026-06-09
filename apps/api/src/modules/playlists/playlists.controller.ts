@@ -12,7 +12,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import { ParseSlugPipe } from '../../common/pipes/parse-slug.pipe.js'
 import {
@@ -43,7 +43,7 @@ import {
 import { PlaylistsService } from './playlists.service.js'
 
 @Controller('playlists')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class PlaylistsController {
   constructor(private readonly playlistsService: PlaylistsService) {}
 

@@ -25,6 +25,10 @@ import { StatsPage } from '@/features/stats/StatsPage.js'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
+import { AuthProvider } from '@/features/auth/AuthProvider'
+import { AuthDisabledBanner } from '@/features/auth/AuthDisabledBanner'
+import { LoginPage } from '@/features/auth/LoginPage'
+import { SetupPage } from '@/features/auth/SetupPage'
 import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import '@/styles/global.css'
@@ -110,6 +114,8 @@ function AppLayout() {
         onClose={closeSidebar}
       />
       <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/setup" element={<SetupPage />} />
         <Route path="/" element={<Home sidebarOpen={sidebarOpen} />} />
         <Route
           path="/subscriptions"
@@ -145,8 +151,11 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <AppLayout />
-        <Player />
+        <AuthProvider>
+          <AuthDisabledBanner />
+          <AppLayout />
+          <Player />
+        </AuthProvider>
       </BrowserRouter>
       <ToastContainer />
       {import.meta.env.DEV && <ReactQueryDevtools />}

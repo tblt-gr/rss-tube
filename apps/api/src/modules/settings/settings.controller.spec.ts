@@ -12,8 +12,8 @@ vi.mock('@nestjs/common', async (importOriginal) => {
   }
 })
 
-vi.mock('../../common/guards/auth.guard.js', () => ({
-  AuthGuard: class AuthGuard {},
+vi.mock('../../common/guards/jwt-auth.guard.js', () => ({
+  JwtAuthGuard: class JwtAuthGuard {},
 }))
 
 vi.mock('../../common/pipes/zod-validation.pipe.js', () => ({

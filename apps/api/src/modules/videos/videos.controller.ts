@@ -12,7 +12,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   VideoListQuerySchema,
@@ -28,7 +28,7 @@ import {
 import { VideosService } from './videos.service.js'
 
 @Controller('videos')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class VideosController {
   constructor(private readonly videosService: VideosService) {}
 

@@ -1,0 +1,71 @@
+import { create } from 'zustand'
+import type { AuthStatusResponse } from '@shared/schemas/auth.schema'
+import { refreshToken as apiRefreshToken, logout as apiLogout } from '@/api/auth'
+
+interface AuthStore {
+  accessToken: string | null
+  authEnabled: boolean
+  setupRequired: boolean
+  isInitialized: boolean
+  isRefreshing: boolean
+  pendingRefresh: Promise<string | null> | null
+
+  setAuthStatus: (status: AuthStatusResponse) => void
+  setAccessToken: (token: string | null) => void
+  logout: () => Promise<void>
+  refreshAccessToken: () => Promise<string | null>
+  initialize: (status: AuthStatusResponse) => void
+}
+
+export const useAuthStore = create<AuthStore>((set, get) => ({
+  accessToken: null,
+  authEnabled: true,
+  setupRequired: false,
+  isInitialized: false,
+  isRefreshing: false,
+  pendingRefresh: null,
+
+  setAuthStatus: (status) => {
+    set({ authEnabled: status.authEnabled, setupRequired: status.setupRequired })
+  },
+
+  setAccessToken: (token) => {
+    set({ accessToken: token })
+  },
+
+  initialize: (status) => {
+    set({
+      authEnabled: status.authEnabled,
+      setupRequired: status.setupRequired,
+      isInitialized: true,
+    })
+  },
+
+  logout: async () => {
+    try {
+      await apiLogout()
+    } catch {}
+    set({ accessToken: null })
+  },
+
+  refreshAccessToken: (): Promise<string | null> => {
+    const state = get()
+
+    if (state.pendingRefresh) {
+      return state.pendingRefresh
+    }
+
+    const refresh = apiRefreshToken()
+      .then((res) => {
+        set({ accessToken: res.accessToken, pendingRefresh: null })
+        return res.accessToken
+      })
+      .catch(() => {
+        set({ accessToken: null, pendingRefresh: null })
+        return null
+      })
+
+    set({ pendingRefresh: refresh })
+    return refresh
+  },
+}))

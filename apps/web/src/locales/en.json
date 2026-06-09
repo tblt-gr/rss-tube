@@ -651,5 +651,31 @@
     "importSuccessWatchSessions": "Watch sessions: {{created}} created, {{upserted}} progress updated",
     "importSuccessSettings": "Settings applied",
     "requiresVideos": "requires Videos"
+  },
+  "loginPage": {
+    "title": "Sign in",
+    "usernameLabel": "Username",
+    "passwordLabel": "Password",
+    "submitButton": "Sign in",
+    "invalidCredentials": "Invalid username or password."
+  },
+  "setupPage": {
+    "title": "Create account",
+    "subtitle": "Set up your admin account to get started.",
+    "usernameLabel": "Username",
+    "passwordLabel": "Password",
+    "confirmPasswordLabel": "Confirm password",
+    "submitButton": "Create account",
+    "usernameRequired": "Username is required.",
+    "passwordTooShort": "Password must be at least 8 characters.",
+    "passwordTooLong": "Password must be at most 72 characters.",
+    "passwordMismatch": "Passwords do not match.",
+    "error": "An error occurred. Please try again."
+  },
+  "authPage": {
+    "logoutButton": "Sign out"
+  },
+  "authDisabledBanner": {
+    "message": "Authentication is disabled. Do not expose this instance to the internet."
   }
 }

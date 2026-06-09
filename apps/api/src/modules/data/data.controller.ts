@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Res, UseGuards } from '@nestjs/common'
 import type { FastifyReply } from 'fastify'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   AppDumpSchema,
@@ -19,7 +19,7 @@ const ImportAllBodySchema = z
   .passthrough()
 
 @Controller('data')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class DataController {
   constructor(private readonly dataService: DataService) {}
 

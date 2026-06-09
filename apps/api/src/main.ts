@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
+import cookie from '@fastify/cookie'
 import { AppModule } from './app.module.js'
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js'
 
@@ -15,6 +16,7 @@ async function bootstrap() {
   )
 
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
+  await app.register(cookie as unknown as Parameters<typeof app.register>[0])
 
   await app.register(rateLimit as unknown as Parameters<typeof app.register>[0], {
     global: true,

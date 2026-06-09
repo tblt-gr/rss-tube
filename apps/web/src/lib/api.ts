@@ -1,5 +1,4 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api'
-const API_TOKEN = import.meta.env.VITE_API_TOKEN ?? ''
 
 export class ApiError extends Error {
   constructor(
@@ -12,17 +11,41 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const headers = {
+type TokenProvider = {
+  getToken: () => string | null
+  refreshToken: () => Promise<string | null>
+}
+
+let tokenProvider: TokenProvider | null = null
+
+export function setTokenProvider(provider: TokenProvider) {
+  tokenProvider = provider
+}
+
+async function request<T>(path: string, options: RequestInit = {}, retried = false): Promise<T> {
+  const token = tokenProvider?.getToken() ?? null
+
+  const headers: Record<string, string> = {
     ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    Authorization: `Bearer ${API_TOKEN}`,
-    ...options.headers,
+    ...(options.headers as Record<string, string>),
+  }
+
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`
   }
 
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers,
+    credentials: 'include',
   })
+
+  if (response.status === 401 && !retried && tokenProvider) {
+    const newToken = await tokenProvider.refreshToken()
+    if (newToken) {
+      return request<T>(path, options, true)
+    }
+  }
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({ message: response.statusText }))
@@ -51,7 +74,8 @@ export const api = {
   postRaw: (path: string, body: unknown) =>
     fetch(`${BASE_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${API_TOKEN}` },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      credentials: 'include',
     }),
 }
