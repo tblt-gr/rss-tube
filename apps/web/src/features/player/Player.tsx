@@ -89,6 +89,7 @@ export function Player() {
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
+  const [editingMarker, setEditingMarker] = useState<Marker | null>(null)
   const [showMiniQueue, setShowMiniQueue] = useState(false)
   const [isMiniQueueTransitioning, setIsMiniQueueTransitioning] = useState(false)
   const [videoError, setVideoError] = useState(false)
@@ -418,6 +419,12 @@ export function Player() {
 
   const handleSuggestionAddToQueue = useCallback((video: Video) => {
     usePlayerStore.getState().addToQueue(video)
+  }, [])
+  const handleEditMarker = useCallback((marker: Marker) => {
+    if (usePlayerStore.getState().isPlaying) {
+      usePlayerStore.getState().togglePlayback()
+    }
+    setEditingMarker(marker)
   }, [])
 
   const chapters = useMemo(
@@ -758,6 +765,7 @@ export function Player() {
           markers={markersQuery.data ?? []}
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}
+          onEditMarker={handleEditMarker}
           onDeleteMarker={handleDeleteMarker}
           onPlayVideo={handleSuggestionPlay}
           onAddToQueue={handleSuggestionAddToQueue}
@@ -769,6 +777,14 @@ export function Player() {
 
       {showAddMarker && currentVideo && (
         <MarkerDialog videoId={currentVideo.id} onClose={() => setShowAddMarker(false)} />
+      )}
+
+      {editingMarker && currentVideo && (
+        <MarkerDialog
+          videoId={currentVideo.id}
+          marker={editingMarker}
+          onClose={() => setEditingMarker(null)}
+        />
       )}
 
       {playlistSelectorDialog}
