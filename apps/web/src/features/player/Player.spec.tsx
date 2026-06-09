@@ -136,8 +136,8 @@ vi.mock('./queue/QueuePanel', () => ({
   ),
 }))
 
-vi.mock('./markers/AddMarkerDialog', () => ({
-  AddMarkerDialog: () => null,
+vi.mock('./markers/MarkerDialog', () => ({
+  MarkerDialog: () => null,
 }))
 
 vi.mock('@/components/ui/channel-name-link/ChannelNameLink', () => ({

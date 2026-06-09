@@ -5,6 +5,7 @@ import type {
   Marker,
   MarkerListQuery,
   MarkerListResponse,
+  UpdateMarkerDto,
 } from '@shared/schemas/marker.schema'
 import { ErrorCode } from '@shared/errors'
 import { DEFAULT_PAGE_LIMIT, LIKES_SLUG } from '@shared/constants'
@@ -108,6 +109,18 @@ export class MarkersService {
       throw new NotFoundException({ code: ErrorCode.MARKER_NOT_FOUND })
     }
     await this.prisma.marker.delete({ where: { id: markerId } })
+  }
+
+  async updateMarker(videoId: number, markerId: number, dto: UpdateMarkerDto): Promise<Marker> {
+    const marker = await this.prisma.marker.findFirst({ where: { id: markerId, videoId } })
+    if (!marker) {
+      throw new NotFoundException({ code: ErrorCode.MARKER_NOT_FOUND })
+    }
+    const updated = await this.prisma.marker.update({
+      where: { id: markerId },
+      data: { note: dto.note ?? null },
+    })
+    return this.markerToDto(updated)
   }
 
   private markerToDto(marker: {

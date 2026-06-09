@@ -25,7 +25,7 @@ import videoDescriptionStyles from './video-description/VideoDescription.module.
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
 import { QueuePanel } from './queue/QueuePanel'
-import { AddMarkerDialog } from './markers/AddMarkerDialog'
+import { MarkerDialog } from './markers/MarkerDialog'
 import { DeleteVideoDialog } from './DeleteVideoDialog'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
@@ -768,7 +768,7 @@ export function Player() {
       </div>
 
       {showAddMarker && currentVideo && (
-        <AddMarkerDialog videoId={currentVideo.id} onClose={() => setShowAddMarker(false)} />
+        <MarkerDialog videoId={currentVideo.id} onClose={() => setShowAddMarker(false)} />
       )}
 
       {playlistSelectorDialog}

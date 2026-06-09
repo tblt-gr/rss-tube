@@ -135,11 +135,16 @@
   },
   "addMarkerDialog": {
     "ariaLabel": "Add marker",
-    "title": "Marker at {{time}}",
+    "title": "Add marker at {{time}}",
     "notePlaceholder": "Note (optional)",
     "noteLabel": "Note",
     "confirm": "Add",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "editMarkerDialog": {
+    "title": "Edit marker at {{time}}",
+    "confirm": "Save"
   },
   "videoCard": {
     "playTitle": "Play {{title}}",
@@ -461,6 +466,7 @@
     "thumbnailReset": "Thumbnail reset",
     "settingsSaved": "Settings saved",
     "markerSaved": "Marker added at {{time}}",
+    "markerUpdated": "Marker updated at {{time}}",
     "markerDeleted": "Marker deleted",
     "filterCreated": "Filter created",
     "filterUpdated": "Filter updated",
@@ -545,6 +551,7 @@
     "contextMenu": {
       "addToQueue": "Add to queue",
       "saveToPlaylist": "Save to playlist",
+      "editMarker": "Edit marker",
       "deleteMarker": "Delete marker"
     },
     "emptyStateDescription": "Add markers from the player.",

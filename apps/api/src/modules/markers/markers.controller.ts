@@ -13,9 +13,11 @@ import {
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
+  type CreateMarkerDto,
   CreateMarkerSchema,
   type Marker,
-  type CreateMarkerDto,
+  type UpdateMarkerDto,
+  UpdateMarkerSchema,
 } from '@shared/schemas/marker.schema'
 import { MarkersService } from './markers.service.js'
 
@@ -45,5 +47,15 @@ export class MarkersController {
     @Param('markerId', ParseIntPipe) markerId: number,
   ): Promise<void> {
     return this.markersService.deleteMarker(videoId, markerId)
+  }
+
+  @Post(':markerId')
+  @HttpCode(HttpStatus.OK)
+  async updateMarker(
+    @Param('videoId', ParseIntPipe) videoId: number,
+    @Param('markerId', ParseIntPipe) markerId: number,
+    @Body(new ZodValidationPipe(UpdateMarkerSchema)) body: UpdateMarkerDto,
+  ): Promise<Marker> {
+    return this.markersService.updateMarker(videoId, markerId, body)
   }
 }

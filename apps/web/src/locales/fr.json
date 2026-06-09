@@ -135,11 +135,16 @@
   },
   "addMarkerDialog": {
     "ariaLabel": "Ajouter un marqueur",
-    "title": "Marqueur à {{time}}",
+    "title": "Ajouter un marqueur à {{time}}",
     "notePlaceholder": "Note (optionnelle)",
     "noteLabel": "Note",
     "confirm": "Ajouter",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "save": "Enregistrer"
+  },
+  "editMarkerDialog": {
+    "title": "Modifier le marqueur à {{time}}",
+    "confirm": "Enregistrer"
   },
   "videoCard": {
     "playTitle": "Lire {{title}}",
@@ -461,6 +466,7 @@
     "thumbnailReset": "Miniature réinitialisée",
     "settingsSaved": "Paramètres enregistrés",
     "markerSaved": "Marqueur ajouté à {{time}}",
+    "markerUpdated": "Marqueur mis à jour à {{time}}",
     "markerDeleted": "Marqueur supprimé",
     "filterCreated": "Filtre créé",
     "filterUpdated": "Filtre mis à jour",
@@ -545,6 +551,7 @@
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "saveToPlaylist": "Enregistrer dans une playlist",
+      "editMarker": "Modifier le marqueur",
       "deleteMarker": "Supprimer le marqueur"
     },
     "emptyStateDescription": "Ajoutez des marqueurs depuis le lecteur.",
