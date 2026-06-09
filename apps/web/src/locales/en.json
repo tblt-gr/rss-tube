@@ -273,7 +273,7 @@
     "actionsMenuLabel": "{{name}} actions",
     "filterPreviewBlacklistAction": "blocks",
     "filterPreviewWhitelistAction": "keeps",
-"refreshMetadataButton": "Refresh information",
+    "refreshMetadataButton": "Refresh information",
     "refreshMetadataLoading": "Refreshing...",
     "refreshMetadataSuccess": "Channel information updated",
     "refreshMetadataError": "Unable to refresh channel information",
@@ -427,7 +427,8 @@
     "resetAllError": "Failed to reset data",
     "skipShortsOnImportLabel": "Do not import Shorts",
     "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
-    "saveError": "Failed to save settings"
+    "saveError": "Failed to save settings",
+    "sectionAccount": "Account"
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
@@ -496,7 +497,11 @@
     "FILTER_NOT_FOUND": "Filter not found.",
     "MARKER_NOT_FOUND": "Marker not found.",
     "YOUTUBE_VIDEO_NOT_FOUND": "Unable to fetch metadata for this YouTube video.",
-    "UNAUTHORIZED": "Unauthorized access."
+    "UNAUTHORIZED": "Unauthorized access.",
+    "SETUP_ALREADY_DONE": "Account setup has already been completed.",
+    "SETUP_REQUIRED": "Account setup is required.",
+    "INVALID_CREDENTIALS": "Invalid username or password.",
+    "INVALID_REFRESH_TOKEN": "Your session has expired. Please sign in again."
   },
   "playlist": {
     "watchLaterName": "Watch Later",

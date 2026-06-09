@@ -1,0 +1,15 @@
+.button {
+  height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-secondary);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition-hover);
+}
+
+.button:hover {
+  background: var(--hover-color);
+}

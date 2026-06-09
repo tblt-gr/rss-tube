@@ -18,9 +18,12 @@ async function bootstrap() {
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
   await app.register(cookie as unknown as Parameters<typeof app.register>[0])
 
+  const AUTH_STRICT_PATHS = ['/api/auth/login', '/api/auth/setup', '/api/auth/refresh']
+  const isAuthStrictPath = (url: string) => AUTH_STRICT_PATHS.some((p) => url.startsWith(p))
+
   await app.register(rateLimit as unknown as Parameters<typeof app.register>[0], {
     global: true,
-    max: 300,
+    max: async (request: { url: string }) => (isAuthStrictPath(request.url) ? 10 : 300),
     timeWindow: '1 minute',
     errorResponseBuilder: () => ({ statusCode: 429, message: 'Too Many Requests' }),
   })

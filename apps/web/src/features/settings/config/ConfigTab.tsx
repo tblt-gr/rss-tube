@@ -23,6 +23,7 @@ import type {
   ImportOptions,
   ImportSummary,
 } from '@shared/schemas/data.schema'
+import { LogoutButton } from '@/features/auth/LogoutButton'
 import { ImportOptionsDialog } from './ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
 
@@ -674,6 +675,13 @@ export function ConfigTab() {
           onCancel={() => setDialogDump(null)}
         />
       )}
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>{t('configTab.sectionAccount')}</h2>
+        <div className={styles.accountSection}>
+          <LogoutButton />
+        </div>
+      </section>
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{t('configTab.sectionDangerZone')}</h2>

@@ -273,7 +273,7 @@
     "actionsMenuLabel": "Actions pour {{name}}",
     "filterPreviewBlacklistAction": "bloque",
     "filterPreviewWhitelistAction": "garde",
-"refreshMetadataButton": "Rafraîchir les informations",
+    "refreshMetadataButton": "Rafraîchir les informations",
     "refreshMetadataLoading": "Rafraîchissement...",
     "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
     "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
@@ -427,7 +427,8 @@
     "resetAllError": "La réinitialisation des données a échoué",
     "skipShortsOnImportLabel": "Ne pas importer les Shorts",
     "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
-    "saveError": "Erreur lors de l'enregistrement"
+    "saveError": "Erreur lors de l'enregistrement",
+    "sectionAccount": "Compte"
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",
@@ -496,7 +497,11 @@
     "FILTER_NOT_FOUND": "Filtre introuvable.",
     "MARKER_NOT_FOUND": "Marqueur introuvable.",
     "YOUTUBE_VIDEO_NOT_FOUND": "Impossible de récupérer les métadonnées de cette vidéo YouTube.",
-    "UNAUTHORIZED": "Accès non autorisé."
+    "UNAUTHORIZED": "Accès non autorisé.",
+    "SETUP_ALREADY_DONE": "La configuration du compte a déjà été effectuée.",
+    "SETUP_REQUIRED": "La configuration du compte est requise.",
+    "INVALID_CREDENTIALS": "Nom d'utilisateur ou mot de passe invalide.",
+    "INVALID_REFRESH_TOKEN": "Votre session a expiré. Veuillez vous reconnecter."
   },
   "playlist": {
     "watchLaterName": "À regarder plus tard",

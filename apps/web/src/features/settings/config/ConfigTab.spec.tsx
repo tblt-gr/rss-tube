@@ -36,6 +36,10 @@ vi.mock('@/stores/toast-store', () => ({
     selector({ push: mockPush }),
 }))
 
+vi.mock('@/features/auth/LogoutButton', () => ({
+  LogoutButton: () => null,
+}))
+
 function renderConfigTab() {
   const queryClient = new QueryClient()
   return render(

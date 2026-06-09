@@ -241,3 +241,7 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.accountSection {
+  padding: var(--spacing-md) 0;
+}
