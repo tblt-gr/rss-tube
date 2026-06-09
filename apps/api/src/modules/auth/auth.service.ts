@@ -1,12 +1,14 @@
-import { randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'crypto'
 import {
   ForbiddenException,
   Injectable,
+  Logger,
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
+import { Cron, CronExpression } from '@nestjs/schedule'
 import { hash, compare } from 'bcryptjs'
 import { ErrorCode } from '@shared/errors'
 import type { AuthStatusResponse, MeResponse } from '@shared/schemas/auth.schema'
@@ -14,6 +16,11 @@ import type { Env } from '../../config/env.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 
 const BCRYPT_ROUNDS = 12
+const REVOKED_TOKEN_RETENTION_DAYS = 30
+
+function sha256(value: string): string {
+  return createHash('sha256').update(value).digest('hex')
+}
 
 export interface JwtPayload {
   sub: number
@@ -23,6 +30,7 @@ export interface JwtPayload {
 
 @Injectable()
 export class AuthService implements OnModuleInit {
+  private readonly logger = new Logger(AuthService.name)
   private authEnabled: boolean
 
   constructor(
@@ -35,8 +43,8 @@ export class AuthService implements OnModuleInit {
 
   onModuleInit() {
     if (!this.authEnabled) {
-      console.warn(
-        '[WARNING] Authentication is disabled — do not expose this instance to the internet',
+      this.logger.warn(
+        'Authentication is disabled — do not expose this instance to the internet',
       )
     }
   }
@@ -88,54 +96,39 @@ export class AuthService implements OnModuleInit {
     )
 
     const rawRefreshToken = randomBytes(32).toString('hex')
-    const refreshTokenHash = await hash(rawRefreshToken, BCRYPT_ROUNDS)
-
-    const refreshExpiryDays = this.parseRefreshExpiry(
-      this.configService.get('JWT_REFRESH_EXPIRY') ?? '30d',
-    )
-    const expiresAt = new Date(Date.now() + refreshExpiryDays * 24 * 60 * 60 * 1000)
+    const expiresAt = this.refreshExpiresAt()
 
     await this.prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        tokenHash: refreshTokenHash,
-        expiresAt,
-      },
+      data: { userId: user.id, tokenHash: sha256(rawRefreshToken), expiresAt },
     })
 
     return { accessToken, refreshToken: rawRefreshToken }
   }
 
   async refresh(rawRefreshToken: string): Promise<{ accessToken: string; refreshToken: string }> {
-    const tokens = await this.prisma.refreshToken.findMany({
-      where: {
-        revokedAt: null,
-        expiresAt: { gt: new Date() },
-      },
+    const tokenHash = sha256(rawRefreshToken)
+
+    const existing = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
       include: { user: true },
     })
 
-    let matchedToken: (typeof tokens)[0] | undefined
-
-    for (const token of tokens) {
-      const matches = await compare(rawRefreshToken, token.tokenHash)
-      if (matches) {
-        matchedToken = token
-        break
-      }
+    if (!existing) {
+      await this.detectReuseAndInvalidate(tokenHash)
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
 
-    if (!matchedToken) {
-      await this.detectReuseAndInvalidate(rawRefreshToken)
+    if (existing.revokedAt !== null || existing.expiresAt <= new Date()) {
+      await this.prisma.refreshToken.deleteMany({ where: { userId: existing.userId } })
       throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
 
     await this.prisma.refreshToken.update({
-      where: { id: matchedToken.id },
+      where: { id: existing.id },
       data: { revokedAt: new Date() },
     })
 
-    const user = matchedToken.user
+    const user = existing.user
     const jti = randomBytes(16).toString('hex')
     const accessToken = this.jwtService.sign(
       { sub: user.id, username: user.username, jti },
@@ -143,42 +136,19 @@ export class AuthService implements OnModuleInit {
     )
 
     const rawNewRefreshToken = randomBytes(32).toString('hex')
-    const refreshTokenHash = await hash(rawNewRefreshToken, BCRYPT_ROUNDS)
-
-    const refreshExpiryDays = this.parseRefreshExpiry(
-      this.configService.get('JWT_REFRESH_EXPIRY') ?? '30d',
-    )
-    const expiresAt = new Date(Date.now() + refreshExpiryDays * 24 * 60 * 60 * 1000)
-
     await this.prisma.refreshToken.create({
-      data: {
-        userId: user.id,
-        tokenHash: refreshTokenHash,
-        expiresAt,
-      },
+      data: { userId: user.id, tokenHash: sha256(rawNewRefreshToken), expiresAt: this.refreshExpiresAt() },
     })
 
     return { accessToken, refreshToken: rawNewRefreshToken }
   }
 
   async logout(rawRefreshToken: string): Promise<void> {
-    const tokens = await this.prisma.refreshToken.findMany({
-      where: {
-        revokedAt: null,
-        expiresAt: { gt: new Date() },
-      },
+    const tokenHash = sha256(rawRefreshToken)
+    await this.prisma.refreshToken.updateMany({
+      where: { tokenHash, revokedAt: null },
+      data: { revokedAt: new Date() },
     })
-
-    for (const token of tokens) {
-      const matches = await compare(rawRefreshToken, token.tokenHash)
-      if (matches) {
-        await this.prisma.refreshToken.update({
-          where: { id: token.id },
-          data: { revokedAt: new Date() },
-        })
-        return
-      }
-    }
   }
 
   async getMe(userId: number): Promise<MeResponse> {
@@ -194,20 +164,34 @@ export class AuthService implements OnModuleInit {
     return !!user
   }
 
-  private async detectReuseAndInvalidate(rawToken: string): Promise<void> {
-    const revokedTokens = await this.prisma.refreshToken.findMany({
-      where: { revokedAt: { not: null } },
+  private async detectReuseAndInvalidate(tokenHash: string): Promise<void> {
+    const revoked = await this.prisma.refreshToken.findFirst({
+      where: { tokenHash, revokedAt: { not: null } },
     })
-
-    for (const token of revokedTokens) {
-      const matches = await compare(rawToken, token.tokenHash)
-      if (matches) {
-        await this.prisma.refreshToken.deleteMany({
-          where: { userId: token.userId },
-        })
-        return
-      }
+    if (revoked) {
+      await this.prisma.refreshToken.deleteMany({ where: { userId: revoked.userId } })
     }
+  }
+
+  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
+  async cleanupExpiredTokens(): Promise<void> {
+    const cutoff = new Date(Date.now() - REVOKED_TOKEN_RETENTION_DAYS * 24 * 60 * 60 * 1000)
+    const { count } = await this.prisma.refreshToken.deleteMany({
+      where: {
+        OR: [
+          { expiresAt: { lt: new Date() } },
+          { revokedAt: { lt: cutoff } },
+        ],
+      },
+    })
+    if (count > 0) {
+      this.logger.log(`Cleaned up ${count} expired/revoked refresh tokens`)
+    }
+  }
+
+  private refreshExpiresAt(): Date {
+    const days = this.parseRefreshExpiry(this.configService.get('JWT_REFRESH_EXPIRY') ?? '30d')
+    return new Date(Date.now() + days * 24 * 60 * 60 * 1000)
   }
 
   private parseRefreshExpiry(expiry: string): number {

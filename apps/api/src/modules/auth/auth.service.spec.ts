@@ -1,5 +1,10 @@
+import { createHash } from 'crypto'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ForbiddenException, UnauthorizedException } from '@nestjs/common'
+
+function sha256(value: string): string {
+  return createHash('sha256').update(value).digest('hex')
+}
 
 vi.mock('bcryptjs', () => ({
   hash: vi.fn((value: string) => Promise.resolve(`hashed:${value}`)),
@@ -26,6 +31,8 @@ function createMockPrisma() {
     refreshToken: {
       create: vi.fn(),
       findMany: vi.fn(),
+      findUnique: vi.fn(),
+      findFirst: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
       deleteMany: vi.fn(),
@@ -155,34 +162,25 @@ describe('AuthService', () => {
   })
 
   describe('logout', () => {
-    it('revokes matched refresh token', async () => {
-      prisma.refreshToken.findMany.mockResolvedValue([
-        {
-          id: 1,
-          userId: 1,
-          tokenHash: 'hashed:mytoken',
-          expiresAt: new Date(Date.now() + 1000000),
-          revokedAt: null,
-        },
-      ])
-      prisma.refreshToken.update.mockResolvedValue({})
+    it('revokes matched refresh token via updateMany', async () => {
+      prisma.refreshToken.updateMany.mockResolvedValue({ count: 1 })
 
       await service.logout('mytoken')
 
-      expect(prisma.refreshToken.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: 1 },
-          data: expect.objectContaining({ revokedAt: expect.any(Date) }),
-        }),
-      )
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: { tokenHash: sha256('mytoken'), revokedAt: null },
+        data: expect.objectContaining({ revokedAt: expect.any(Date) }),
+      })
     })
 
-    it('does nothing when refresh token not found', async () => {
-      prisma.refreshToken.findMany.mockResolvedValue([])
+    it('does nothing when refresh token not found (updateMany count 0)', async () => {
+      prisma.refreshToken.updateMany.mockResolvedValue({ count: 0 })
 
       await service.logout('unknowntoken')
 
-      expect(prisma.refreshToken.update).not.toHaveBeenCalled()
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { tokenHash: sha256('unknowntoken'), revokedAt: null } }),
+      )
     })
   })
 
