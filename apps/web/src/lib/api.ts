@@ -40,7 +40,7 @@ async function request<T>(path: string, options: RequestInit = {}, retried = fal
     credentials: 'include',
   })
 
-  if (response.status === 401 && !retried && tokenProvider) {
+  if (response.status === 401 && !retried && tokenProvider && !path.startsWith('/auth/')) {
     const newToken = await tokenProvider.refreshToken()
     if (newToken) {
       return request<T>(path, options, true)

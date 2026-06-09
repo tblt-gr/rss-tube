@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { hash, compare } from 'bcryptjs'
 import { ErrorCode } from '@shared/errors'
-import type { AuthStatusResponse, LoginResponse, MeResponse } from '@shared/schemas/auth.schema'
+import type { AuthStatusResponse, MeResponse } from '@shared/schemas/auth.schema'
 import type { Env } from '../../config/env.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 
@@ -208,17 +208,6 @@ export class AuthService implements OnModuleInit {
         return
       }
     }
-  }
-
-  async getLoginResponse(userId: number): Promise<LoginResponse> {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } })
-    if (!user) throw new UnauthorizedException()
-    const jti = randomBytes(16).toString('hex')
-    const accessToken = this.jwtService.sign(
-      { sub: user.id, username: user.username, jti },
-      { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
-    )
-    return { accessToken }
   }
 
   private parseRefreshExpiry(expiry: string): number {

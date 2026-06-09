@@ -18,7 +18,7 @@ async function bootstrap() {
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
   await app.register(cookie as unknown as Parameters<typeof app.register>[0])
 
-  const AUTH_STRICT_PATHS = ['/api/auth/login', '/api/auth/setup', '/api/auth/refresh']
+  const AUTH_STRICT_PATHS = ['/auth/login', '/auth/setup', '/auth/refresh']
   const isAuthStrictPath = (url: string) => AUTH_STRICT_PATHS.some((p) => url.startsWith(p))
 
   await app.register(rateLimit as unknown as Parameters<typeof app.register>[0], {
@@ -31,6 +31,7 @@ async function bootstrap() {
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    credentials: true,
   })
 
   app.useGlobalFilters(new GlobalExceptionFilter())
