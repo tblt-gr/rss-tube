@@ -10,20 +10,7 @@ export function refreshAppData(queryClient: QueryClient) {
   usePlayerStore.getState().close()
   useSearchStore.getState().reset()
 
-  const queryKeysToRefresh = [
-    queryKeys.settings.all,
-    queryKeys.channels.all,
-    queryKeys.categories.all,
-    queryKeys.globalFilters.all,
-    queryKeys.playlists.all,
-    queryKeys.videos.all,
-    queryKeys.markers.all,
-  ] as const
-
-  queryKeysToRefresh.forEach((queryKey) => {
-    queryClient.resetQueries({ queryKey })
-    queryClient.refetchQueries({ queryKey, type: 'inactive' })
-  })
+  queryClient.clear()
 }
 
 export async function exportSettings(): Promise<Settings> {
