@@ -68,6 +68,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const seekTo = usePlayerStore((s) => s.seekTo)
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
+
   const push = useToastStore((s) => s.push)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
@@ -75,16 +76,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const resetSearch = useSearchStore((s) => s.reset)
   const menu = useContextMenuState<MarkerWithVideo>()
   const [editingMarker, setEditingMarker] = useState<MarkerWithVideo | null>(null)
-  const [pendingSeek, setPendingSeek] = useState<{ videoId: number; position: number } | null>(null)
   const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
-
-  useEffect(() => {
-    if (!pendingSeek) return
-    if (currentVideoId === pendingSeek.videoId) {
-      seekTo(pendingSeek.position)
-      setPendingSeek(null)
-    }
-  }, [currentVideoId, pendingSeek, seekTo])
 
   useEffect(() => {
     return () => resetSearch()
@@ -96,8 +88,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         seekTo(marker.position)
         return
       }
-      play(marker.video)
-      setPendingSeek({ videoId: marker.video.id, position: marker.position })
+      play(marker.video, marker.position)
     },
     [currentVideoId, play, seekTo],
   )

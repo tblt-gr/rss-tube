@@ -182,20 +182,30 @@ export function Player() {
         usePlayerStore.getState().togglePlayback()
         if (restoredForVideoRef.current !== currentVideo?.id) {
           restoredForVideoRef.current = currentVideo?.id ?? null
-          const savedPos = currentVideo?.savedPosition ?? 0
-          const isAlreadyWatched = currentVideo?.watchedAt != null
-          if (!isAlreadyWatched && savedPos > 0) {
-            usePlayerStore.getState().seekTo(savedPos)
+          const startPos = usePlayerStore.getState().consumePendingStart()
+          if (startPos !== null) {
+            usePlayerStore.getState().seekTo(startPos)
+          } else {
+            const savedPos = currentVideo?.savedPosition ?? 0
+            const isAlreadyWatched = currentVideo?.watchedAt != null
+            if (!isAlreadyWatched && savedPos > 0) {
+              usePlayerStore.getState().seekTo(savedPos)
+            }
           }
         }
         return
       }
       if (state === 1 && restoredForVideoRef.current !== currentVideo?.id) {
         restoredForVideoRef.current = currentVideo?.id ?? null
-        const savedPos = currentVideo?.savedPosition ?? 0
-        const isAlreadyWatched = currentVideo?.watchedAt != null
-        if (!isAlreadyWatched && savedPos > 0) {
-          usePlayerStore.getState().seekTo(savedPos)
+        const startPos = usePlayerStore.getState().consumePendingStart()
+        if (startPos !== null) {
+          usePlayerStore.getState().seekTo(startPos)
+        } else {
+          const savedPos = currentVideo?.savedPosition ?? 0
+          const isAlreadyWatched = currentVideo?.watchedAt != null
+          if (!isAlreadyWatched && savedPos > 0) {
+            usePlayerStore.getState().seekTo(savedPos)
+          }
         }
       }
     },
