@@ -60,13 +60,10 @@ export function MarkerDialog({ videoId, marker, onClose }: MarkerDialogProps) {
     }
   }
 
-  const title = isEditing
-    ? t('editMarkerDialog.title', { time: formatSeconds(position) })
-    : t('addMarkerDialog.title', { time: formatSeconds(position) })
-
-  const ariaLabel = isEditing ? title : t('addMarkerDialog.ariaLabel')
-
-  const confirmLabel = isEditing ? t('editMarkerDialog.confirm') : t('addMarkerDialog.confirm')
+  const titleKey = isEditing ? 'markerDialog.editTitle' : 'markerDialog.addTitle'
+  const title = t(titleKey, { time: formatSeconds(position) })
+  const ariaLabel = isEditing ? title : t('markerDialog.addAriaLabel')
+  const confirmLabel = isEditing ? t('markerDialog.editConfirm') : t('markerDialog.addConfirm')
 
   return (
     <Dialog
@@ -74,7 +71,7 @@ export function MarkerDialog({ videoId, marker, onClose }: MarkerDialogProps) {
       onClose={onClose}
       dialogClassName={styles.dialog}
       buttons={[
-        { label: t('addMarkerDialog.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('markerDialog.cancel'), onClick: onClose, variant: 'ghost' },
         {
           label: confirmLabel,
           onClick: handleConfirm,
@@ -85,12 +82,12 @@ export function MarkerDialog({ videoId, marker, onClose }: MarkerDialogProps) {
       ariaLabel={ariaLabel}
     >
       <label className={styles.label} htmlFor="marker-note">
-        {t('addMarkerDialog.noteLabel')}
+        {t('markerDialog.noteLabel')}
       </label>
       <textarea
         id="marker-note"
         className={styles.textarea}
-        placeholder={t('addMarkerDialog.notePlaceholder')}
+        placeholder={t('markerDialog.notePlaceholder')}
         value={note}
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}

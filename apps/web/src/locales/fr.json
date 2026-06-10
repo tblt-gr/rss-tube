@@ -133,17 +133,15 @@
     "description": "Description",
     "goToChannel": "Voir la chaîne {{name}}"
   },
-  "addMarkerDialog": {
-    "ariaLabel": "Ajouter un marqueur",
-    "title": "Ajouter un marqueur à {{time}}",
+  "markerDialog": {
+    "addAriaLabel": "Ajouter un marqueur",
+    "addTitle": "Ajouter un marqueur à {{time}}",
+    "editTitle": "Modifier le marqueur à {{time}}",
     "notePlaceholder": "Note (optionnelle)",
     "noteLabel": "Note",
-    "confirm": "Ajouter",
+    "addConfirm": "Ajouter",
+    "editConfirm": "Enregistrer",
     "cancel": "Annuler"
-  },
-  "editMarkerDialog": {
-    "title": "Modifier le marqueur à {{time}}",
-    "confirm": "Enregistrer"
   },
   "videoCard": {
     "playTitle": "Lire {{title}}",

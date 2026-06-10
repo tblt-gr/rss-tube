@@ -133,17 +133,15 @@
     "description": "Description",
     "goToChannel": "View channel {{name}}"
   },
-  "addMarkerDialog": {
-    "ariaLabel": "Add marker",
-    "title": "Add marker at {{time}}",
+  "markerDialog": {
+    "addAriaLabel": "Add marker",
+    "addTitle": "Add marker at {{time}}",
+    "editTitle": "Edit marker at {{time}}",
     "notePlaceholder": "Note (optional)",
     "noteLabel": "Note",
-    "confirm": "Add",
+    "addConfirm": "Add",
+    "editConfirm": "Save",
     "cancel": "Cancel"
-  },
-  "editMarkerDialog": {
-    "title": "Edit marker at {{time}}",
-    "confirm": "Save"
   },
   "videoCard": {
     "playTitle": "Play {{title}}",
