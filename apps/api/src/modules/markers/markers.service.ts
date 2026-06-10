@@ -118,7 +118,7 @@ export class MarkersService {
     }
     const updated = await this.prisma.marker.update({
       where: { id: markerId },
-      data: { note: dto.note ?? null },
+      data: { ...(dto.note !== undefined ? { note: dto.note } : {}) },
     })
     return this.markerToDto(updated)
   }

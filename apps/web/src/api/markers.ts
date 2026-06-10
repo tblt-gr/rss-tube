@@ -83,7 +83,7 @@ export function useUpdateMarker() {
       videoId: number
       markerId: number
       dto: UpdateMarkerDto
-    }) => api.post<Marker>(`/videos/${videoId}/markers/${markerId}`, dto),
+    }) => api.patch<Marker>(`/videos/${videoId}/markers/${markerId}`, dto),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.paginated() })

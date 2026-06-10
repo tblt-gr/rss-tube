@@ -139,8 +139,7 @@
     "notePlaceholder": "Note (optional)",
     "noteLabel": "Note",
     "confirm": "Add",
-    "cancel": "Cancel",
-    "save": "Save"
+    "cancel": "Cancel"
   },
   "editMarkerDialog": {
     "title": "Edit marker at {{time}}",

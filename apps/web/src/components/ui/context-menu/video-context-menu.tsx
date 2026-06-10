@@ -19,14 +19,12 @@ export interface VideoContextMenuAction {
   tone?: 'default' | 'danger'
 }
 
-const VIDEO_ACTIONS: Partial<
-  Record<
-    VideoContextMenuActionType,
-    {
-      icon: IconName
-      labelKey: string
-    }
-  >
+const VIDEO_ACTIONS: Record<
+  VideoContextMenuActionType,
+  {
+    icon: IconName
+    labelKey: string
+  }
 > = {
   addToQueue: {
     icon: 'queue-add',
@@ -67,8 +65,8 @@ export function createVideoContextMenuItems(
     const definition = VIDEO_ACTIONS[action.type]
 
     return {
-      icon: <Icon name={definition?.icon ?? 'more-vert'} aria-hidden />,
-      label: action.label ?? (definition ? t(definition.labelKey) : ''),
+      icon: <Icon name={definition.icon} aria-hidden />,
+      label: action.label ?? t(definition.labelKey),
       tone: action.tone,
       onClick: () => action.onSelect(video),
     }

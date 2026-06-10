@@ -94,7 +94,7 @@ export function MarkerDialog({ videoId, marker, onClose }: MarkerDialogProps) {
         value={note}
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}
-        autoFocus={isEditing}
+        autoFocus
       />
     </Dialog>
   )

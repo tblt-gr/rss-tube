@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common'
@@ -49,7 +50,7 @@ export class MarkersController {
     return this.markersService.deleteMarker(videoId, markerId)
   }
 
-  @Post(':markerId')
+  @Patch(':markerId')
   @HttpCode(HttpStatus.OK)
   async updateMarker(
     @Param('videoId', ParseIntPipe) videoId: number,
