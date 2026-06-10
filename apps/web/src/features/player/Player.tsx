@@ -777,12 +777,17 @@ export function Player() {
       </div>
 
       {showAddMarker && currentVideo && (
-        <MarkerDialog videoId={currentVideo.id} onClose={() => setShowAddMarker(false)} />
+        <MarkerDialog
+          videoId={currentVideo.id}
+          thumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
+          onClose={() => setShowAddMarker(false)}
+        />
       )}
 
       {editingMarker && currentVideo && (
         <MarkerDialog
           videoId={currentVideo.id}
+          thumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
           marker={editingMarker}
           onClose={() => setEditingMarker(null)}
         />

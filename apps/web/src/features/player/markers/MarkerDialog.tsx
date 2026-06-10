@@ -10,11 +10,12 @@ import styles from './MarkerDialog.module.css'
 
 interface MarkerDialogProps {
   videoId: number
+  thumbnailUrl?: string
   marker?: Marker
   onClose: () => void
 }
 
-export function MarkerDialog({ videoId, marker, onClose }: MarkerDialogProps) {
+export function MarkerDialog({ videoId, thumbnailUrl, marker, onClose }: MarkerDialogProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const isEditing = !!marker
@@ -42,7 +43,7 @@ export function MarkerDialog({ videoId, marker, onClose }: MarkerDialogProps) {
         },
         {
           onSuccess: () => {
-            push(t('toast.markerUpdated', { time: formatSeconds(position) }))
+            push(t('toast.markerUpdated', { time: formatSeconds(position) }), 'success', thumbnailUrl)
             onClose()
           },
         },
@@ -52,7 +53,7 @@ export function MarkerDialog({ videoId, marker, onClose }: MarkerDialogProps) {
         { videoId, dto: { position, note: trimmedNote } },
         {
           onSuccess: () => {
-            push(t('toast.markerSaved', { time: formatSeconds(position) }))
+            push(t('toast.markerSaved', { time: formatSeconds(position) }), 'success', thumbnailUrl)
             onClose()
           },
         },

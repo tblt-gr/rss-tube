@@ -322,6 +322,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
       {editingMarker && (
         <MarkerDialog
           videoId={editingMarker.videoId}
+          thumbnailUrl={editingMarker.video.thumbnailUrl ?? undefined}
           marker={editingMarker}
           onClose={() => setEditingMarker(null)}
         />
