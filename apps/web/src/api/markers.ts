@@ -2,7 +2,12 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
-import type { CreateMarkerDto, Marker, MarkerListResponse } from '@shared/schemas/marker.schema'
+import type {
+  CreateMarkerDto,
+  Marker,
+  MarkerListResponse,
+  UpdateMarkerDto,
+} from '@shared/schemas/marker.schema'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 
 type MarkerPaginatedParams = {
@@ -60,6 +65,25 @@ export function useDeleteMarker() {
   return useMutation({
     mutationFn: ({ videoId, markerId }: { videoId: number; markerId: number }) =>
       api.delete<void>(`/videos/${videoId}/markers/${markerId}`),
+    onSuccess: (_, { videoId }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
+      queryClient.invalidateQueries({ queryKey: queryKeys.markers.paginated() })
+    },
+  })
+}
+
+export function useUpdateMarker() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      videoId,
+      markerId,
+      dto,
+    }: {
+      videoId: number
+      markerId: number
+      dto: UpdateMarkerDto
+    }) => api.patch<Marker>(`/videos/${videoId}/markers/${markerId}`, dto),
     onSuccess: (_, { videoId }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.list(videoId) })
       queryClient.invalidateQueries({ queryKey: queryKeys.markers.paginated() })

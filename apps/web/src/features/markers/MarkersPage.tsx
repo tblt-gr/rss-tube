@@ -9,6 +9,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
 import { useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
+import { MarkerDialog } from '../player/markers/MarkerDialog'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
@@ -73,6 +74,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { mutate: deleteMarker } = useDeleteMarker()
   const resetSearch = useSearchStore((s) => s.reset)
   const menu = useContextMenuState<MarkerWithVideo>()
+  const [editingMarker, setEditingMarker] = useState<MarkerWithVideo | null>(null)
   const [pendingSeek, setPendingSeek] = useState<{ videoId: number; position: number } | null>(null)
   const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
 
@@ -148,6 +150,10 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
       ]),
       { separator: true as const },
       ...createVideoContextMenuItems(marker.video, t, [
+        {
+          type: 'editMarker',
+          onSelect: () => setEditingMarker(marker),
+        },
         {
           type: 'deleteMarker',
           tone: 'danger',
@@ -310,6 +316,15 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           channelName={pendingChannel.name}
           channelYoutubeId={pendingChannel.youtubeId}
           onClose={clearPendingChannel}
+        />
+      )}
+
+      {editingMarker && (
+        <MarkerDialog
+          videoId={editingMarker.videoId}
+          thumbnailUrl={editingMarker.video.thumbnailUrl ?? undefined}
+          marker={editingMarker}
+          onClose={() => setEditingMarker(null)}
         />
       )}
     </div>

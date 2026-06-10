@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { ErrorCode } from '@shared/errors'
 import type { Video } from '@shared/schemas/video.schema'
+import type { Marker } from '@shared/schemas/marker.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
 import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
@@ -25,7 +26,7 @@ import videoDescriptionStyles from './video-description/VideoDescription.module.
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from './PlayerSidePanel'
 import { QueuePanel } from './queue/QueuePanel'
-import { AddMarkerDialog } from './markers/AddMarkerDialog'
+import { MarkerDialog } from './markers/MarkerDialog'
 import { DeleteVideoDialog } from './DeleteVideoDialog'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
@@ -89,6 +90,7 @@ export function Player() {
 
   const [showCloseConfirm, setShowCloseConfirm] = useState(false)
   const [showAddMarker, setShowAddMarker] = useState(false)
+  const [editingMarker, setEditingMarker] = useState<Marker | null>(null)
   const [showMiniQueue, setShowMiniQueue] = useState(false)
   const [isMiniQueueTransitioning, setIsMiniQueueTransitioning] = useState(false)
   const [videoError, setVideoError] = useState(false)
@@ -418,6 +420,12 @@ export function Player() {
 
   const handleSuggestionAddToQueue = useCallback((video: Video) => {
     usePlayerStore.getState().addToQueue(video)
+  }, [])
+  const handleEditMarker = useCallback((marker: Marker) => {
+    if (usePlayerStore.getState().isPlaying) {
+      usePlayerStore.getState().togglePlayback()
+    }
+    setEditingMarker(marker)
   }, [])
 
   const chapters = useMemo(
@@ -758,6 +766,7 @@ export function Player() {
           markers={markersQuery.data ?? []}
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}
+          onEditMarker={handleEditMarker}
           onDeleteMarker={handleDeleteMarker}
           onPlayVideo={handleSuggestionPlay}
           onAddToQueue={handleSuggestionAddToQueue}
@@ -768,7 +777,20 @@ export function Player() {
       </div>
 
       {showAddMarker && currentVideo && (
-        <AddMarkerDialog videoId={currentVideo.id} onClose={() => setShowAddMarker(false)} />
+        <MarkerDialog
+          videoId={currentVideo.id}
+          thumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
+          onClose={() => setShowAddMarker(false)}
+        />
+      )}
+
+      {editingMarker && currentVideo && (
+        <MarkerDialog
+          videoId={currentVideo.id}
+          thumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
+          marker={editingMarker}
+          onClose={() => setEditingMarker(null)}
+        />
       )}
 
       {playlistSelectorDialog}

@@ -10,6 +10,7 @@ export type VideoContextMenuActionType =
   | 'hideVideo'
   | 'removeFromPlaylist'
   | 'deleteMarker'
+  | 'editMarker'
 
 export interface VideoContextMenuAction {
   type: VideoContextMenuActionType
@@ -48,6 +49,10 @@ const VIDEO_ACTIONS: Record<
   deleteMarker: {
     icon: 'delete',
     labelKey: 'markersPage.contextMenu.deleteMarker',
+  },
+  editMarker: {
+    icon: 'edit',
+    labelKey: 'markersPage.contextMenu.editMarker',
   },
 }
 

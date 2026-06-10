@@ -17,6 +17,7 @@ interface PlayerSidePanelProps {
   markers: Marker[]
   onChapterClick: (seconds: number) => void
   onMarkerClick: (seconds: number) => void
+  onEditMarker: (marker: Marker) => void
   onDeleteMarker: (markerId: number) => void
   onPlayVideo: (video: Video) => void
   onAddToQueue: (video: Video) => void
@@ -32,6 +33,7 @@ export function PlayerSidePanel({
   markers,
   onChapterClick,
   onMarkerClick,
+  onEditMarker,
   onDeleteMarker,
   onPlayVideo,
   onAddToQueue,
@@ -55,6 +57,7 @@ export function PlayerSidePanel({
       <MarkersPanel
         markers={markers}
         onMarkerClick={onMarkerClick}
+        onEditMarker={onEditMarker}
         onDeleteMarker={onDeleteMarker}
         defaultExpanded={!isMobile}
       />
