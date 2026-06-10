@@ -22,6 +22,7 @@ export function refreshAppData(queryClient: QueryClient) {
 
   queryKeysToRefresh.forEach((queryKey) => {
     queryClient.resetQueries({ queryKey })
+    queryClient.refetchQueries({ queryKey, type: 'inactive' })
   })
 }
 
