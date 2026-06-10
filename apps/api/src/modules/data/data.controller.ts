@@ -3,12 +3,16 @@ import type { FastifyReply } from 'fastify'
 import { AuthGuard } from '../../common/guards/auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
-  AppDumpSchema,
-  ImportOptionsSchema,
   type AppDump,
+  AppDumpSchema,
   type ImportOptions,
+  ImportOptionsSchema,
 } from '@shared/schemas/data.schema'
-import { UpdateSettingsSchema, type Settings, type UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import {
+  type Settings,
+  type UpdateSettingsDto,
+  UpdateSettingsSchema,
+} from '@shared/schemas/settings.schema'
 import { z } from 'zod'
 import { DataService } from './data.service.js'
 
@@ -49,9 +53,7 @@ export class DataController {
 
   private parseImportBody(
     rawBody: unknown,
-  ):
-    | { ok: true; dump: AppDump; importOptions: ImportOptions }
-    | { ok: false; message: string } {
+  ): { ok: true; dump: AppDump; importOptions: ImportOptions } | { ok: false; message: string } {
     const bodyParsed = ImportAllBodySchema.safeParse(rawBody)
     if (!bodyParsed.success) {
       return { ok: false, message: 'Invalid import options' }
@@ -78,11 +80,22 @@ export class DataController {
     res.raw.setHeader('Cache-Control', 'no-cache')
     res.raw.setHeader('Connection', 'keep-alive')
     res.raw.setHeader('X-Accel-Buffering', 'no')
+    res.raw.setHeader(
+      'Access-Control-Allow-Origin',
+      process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+    )
+    res.raw.setHeader('Vary', 'Origin')
     res.raw.flushHeaders()
 
     const sendEvent = (event: string, data: unknown) => {
       res.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
     }
+
+    const keepalive = setInterval(() => {
+      if (!res.raw.writableEnded) {
+        res.raw.write(': keepalive\n\n')
+      }
+    }, 15000)
 
     try {
       const summary = await this.dataService.importAll(dump, importOptions, (type, data) =>
@@ -92,6 +105,7 @@ export class DataController {
     } catch (error) {
       sendEvent('error', { message: error instanceof Error ? error.message : 'Import failed' })
     } finally {
+      clearInterval(keepalive)
       res.raw.end()
     }
   }

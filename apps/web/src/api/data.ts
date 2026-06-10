@@ -10,19 +10,17 @@ export function refreshAppData(queryClient: QueryClient) {
   usePlayerStore.getState().close()
   useSearchStore.getState().reset()
 
-  const queryKeysToRefresh = [
-    queryKeys.settings.all,
-    queryKeys.channels.all,
-    queryKeys.categories.all,
-    queryKeys.globalFilters.all,
-    queryKeys.playlists.all,
-    queryKeys.videos.all,
-    queryKeys.markers.all,
-  ] as const
-
-  queryKeysToRefresh.forEach((queryKey) => {
-    queryClient.resetQueries({ queryKey })
-  })
+  return Promise.all([
+    queryClient.resetQueries({ queryKey: queryKeys.videos.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.channels.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.categories.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.playlists.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.markers.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.globalFilters.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.history.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.stats.all }),
+    queryClient.resetQueries({ queryKey: queryKeys.settings.all }),
+  ])
 }
 
 export async function exportSettings(): Promise<Settings> {
@@ -89,7 +87,7 @@ export async function importAllStream(
           onProgress?.(type as string, partial as Partial<ImportSummary>)
         }
       }
-      if (done) break
+      if (summary || done) break
     }
   } finally {
     reader.cancel()
