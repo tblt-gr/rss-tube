@@ -683,6 +683,7 @@
     "logoutButton": "Sign out"
   },
   "authDisabledBanner": {
-    "message": "Authentication is disabled. Do not expose this instance to the internet."
+    "message": "Authentication is disabled. Do not expose this instance to the internet.",
+    "close": "Dismiss banner"
   }
 }

@@ -683,6 +683,7 @@
     "logoutButton": "Se déconnecter"
   },
   "authDisabledBanner": {
-    "message": "L'authentification est désactivée. N'exposez pas cette instance sur internet."
+    "message": "L'authentification est désactivée. N'exposez pas cette instance sur internet.",
+    "close": "Fermer le bandeau"
   }
 }
