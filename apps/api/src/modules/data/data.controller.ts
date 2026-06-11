@@ -84,6 +84,7 @@ export class DataController {
       'Access-Control-Allow-Origin',
       process.env.CORS_ORIGIN ?? 'http://localhost:5173',
     )
+    res.raw.setHeader('Access-Control-Allow-Credentials', 'true')
     res.raw.setHeader('Vary', 'Origin')
     res.raw.flushHeaders()
 
