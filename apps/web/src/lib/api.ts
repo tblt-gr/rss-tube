@@ -71,11 +71,15 @@ export const api = {
       method: 'DELETE',
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     }),
-  postRaw: (path: string, body: unknown) =>
-    fetch(`${BASE_URL}${path}`, {
+  postRaw: (path: string, body: unknown) => {
+    const token = tokenProvider?.getToken() ?? null
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (token) headers['Authorization'] = `Bearer ${token}`
+    return fetch(`${BASE_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(body),
       credentials: 'include',
-    }),
+    })
+  },
 }

@@ -14,7 +14,6 @@ export const envSchema = z
       .transform((v) => v !== 'false' && v !== '0')
       .default('true'),
     JWT_SECRET: z.string().optional(),
-    JWT_REFRESH_SECRET: z.string().optional(),
     JWT_EXPIRY: z.string().default('15m'),
     JWT_REFRESH_EXPIRY: z.string().default('30d'),
   })
@@ -25,13 +24,6 @@ export const envSchema = z
           code: z.ZodIssueCode.custom,
           message: 'JWT_SECRET must be at least 32 characters when AUTH_ENABLED=true',
           path: ['JWT_SECRET'],
-        })
-      }
-      if (!data.JWT_REFRESH_SECRET || data.JWT_REFRESH_SECRET.length < 32) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'JWT_REFRESH_SECRET must be at least 32 characters when AUTH_ENABLED=true',
-          path: ['JWT_REFRESH_SECRET'],
         })
       }
     }

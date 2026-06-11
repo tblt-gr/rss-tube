@@ -15,14 +15,14 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import type { JwtPayload } from './auth.service.js'
 import { AuthService } from './auth.service.js'
 import {
-  LoginBodySchema,
-  SetupBodySchema,
   type LoginBody,
+  LoginBodySchema,
   type SetupBody,
+  SetupBodySchema,
 } from '@shared/schemas/auth.schema'
 
 const REFRESH_COOKIE = 'refresh_token'
-const COOKIE_PATH = '/auth'
+const COOKIE_PATH = '/'
 
 @Controller('auth')
 export class AuthController {
@@ -55,7 +55,7 @@ export class AuthController {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       path: COOKIE_PATH,
-      maxAge: 30 * 24 * 60 * 60,
+      maxAge: this.authService.getRefreshMaxAgeSeconds(),
     })
 
     return { accessToken }
@@ -63,10 +63,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  async refresh(
-    @Req() request: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply,
-  ) {
+  async refresh(@Req() request: FastifyRequest, @Res({ passthrough: true }) reply: FastifyReply) {
     const rawToken = (request as FastifyRequest & { cookies?: Record<string, string> }).cookies?.[
       REFRESH_COOKIE
     ]
@@ -83,7 +80,7 @@ export class AuthController {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
       path: COOKIE_PATH,
-      maxAge: 30 * 24 * 60 * 60,
+      maxAge: this.authService.getRefreshMaxAgeSeconds(),
     })
 
     return { accessToken }
@@ -91,10 +88,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async logout(
-    @Req() request: FastifyRequest,
-    @Res({ passthrough: true }) reply: FastifyReply,
-  ) {
+  async logout(@Req() request: FastifyRequest, @Res({ passthrough: true }) reply: FastifyReply) {
     const rawToken = (request as FastifyRequest & { cookies?: Record<string, string> }).cookies?.[
       REFRESH_COOKIE
     ]

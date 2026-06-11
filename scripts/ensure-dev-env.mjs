@@ -35,13 +35,10 @@ export async function ensureDevEnv(projectDir = process.cwd()) {
   let content = await readFile(templatePath, 'utf8')
 
   const jwtSecret = generateSecret()
-  const jwtRefreshSecret = generateSecret()
 
   content = setEnvValue(content, 'API_TOKEN', apiToken)
-  content = setEnvValue(content, 'VITE_API_TOKEN', apiToken)
   content = setEnvValue(content, 'POSTGRES_PASSWORD', postgresPassword)
   content = setEnvValue(content, 'JWT_SECRET', jwtSecret)
-  content = setEnvValue(content, 'JWT_REFRESH_SECRET', jwtRefreshSecret)
   content = setEnvValue(
     content,
     'DATABASE_URL',

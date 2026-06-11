@@ -9,6 +9,16 @@ const mockCompleteMinimize = vi.fn()
 let mockPlayerState = 'hidden'
 let mockIsMinimizing = false
 
+vi.mock('@/api/auth', () => ({
+  getAuthStatus: vi.fn().mockResolvedValue({ authEnabled: false, setupRequired: false }),
+  refreshToken: vi.fn().mockRejectedValue(new Error()),
+  logout: vi.fn().mockResolvedValue(undefined),
+}))
+
+vi.mock('@/lib/socket', () => ({
+  socket: { connect: vi.fn(), disconnect: vi.fn() },
+}))
+
 vi.mock('@/hooks/use-media-query', () => ({
   useMediaQuery: (query: string) => mockUseMediaQuery(query),
 }))

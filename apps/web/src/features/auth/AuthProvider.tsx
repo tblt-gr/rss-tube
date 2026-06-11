@@ -1,14 +1,18 @@
-import { useEffect } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { getAuthStatus } from '@/api/auth'
 import { useAuthStore } from '@/stores/auth-store'
 import { setTokenProvider } from '@/lib/api'
+import { socket } from '@/lib/socket'
 
 interface AuthProviderProps {
   children: React.ReactNode
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const { t } = useTranslation()
+  const [initError, setInitError] = useState(false)
   const initialize = useAuthStore((s) => s.initialize)
   const isInitialized = useAuthStore((s) => s.isInitialized)
   const accessToken = useAuthStore((s) => s.accessToken)
@@ -53,7 +57,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           }
         }
       } catch {
-        initialize({ setupRequired: false, authEnabled: false })
+        setInitError(true)
       }
     }
 
@@ -82,6 +86,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
       navigate('/login', { replace: true })
     }
   }, [isInitialized, authEnabled, setupRequired, accessToken, location.pathname, navigate])
+
+  useEffect(() => {
+    if (!isInitialized) return
+    if (!authEnabled || accessToken) {
+      socket.connect()
+    } else {
+      socket.disconnect()
+    }
+  }, [isInitialized, authEnabled, accessToken])
+
+  if (initError) return <p>{t('common.error')}</p>
 
   if (!isInitialized) {
     return null

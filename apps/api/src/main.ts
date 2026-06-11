@@ -19,8 +19,8 @@ async function bootstrap() {
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
   await app.register(cookie as unknown as Parameters<typeof app.register>[0])
 
-  const AUTH_STRICT_PATHS = ['/auth/login', '/auth/setup', '/auth/refresh']
-  const isAuthStrictPath = (url: string) => AUTH_STRICT_PATHS.some((p) => url.startsWith(p))
+  const AUTH_STRICT_PATHS = new Set(['/auth/login', '/auth/setup', '/auth/refresh'])
+  const isAuthStrictPath = (url: string) => AUTH_STRICT_PATHS.has(url.split('?')[0])
 
   await app.register(rateLimit as unknown as Parameters<typeof app.register>[0], {
     global: true,
