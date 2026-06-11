@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { AuthStatusResponse } from '@shared/schemas/auth.schema'
-import { refreshToken as apiRefreshToken, logout as apiLogout } from '@/api/auth'
+import { logout as apiLogout, refreshToken as apiRefreshToken } from '@/api/auth'
 
 interface AuthStore {
   accessToken: string | null
@@ -16,6 +16,7 @@ interface AuthStore {
   logout: () => Promise<void>
   refreshAccessToken: () => Promise<string | null>
   initialize: (status: AuthStatusResponse) => void
+  setInitialized: () => void
 }
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
@@ -42,8 +43,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     set({
       authEnabled: status.authEnabled,
       setupRequired: status.setupRequired,
-      isInitialized: true,
     })
+  },
+
+  setInitialized: () => {
+    set({ isInitialized: true })
   },
 
   logout: async () => {

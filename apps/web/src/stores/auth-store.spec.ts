@@ -1,12 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useAuthStore } from './auth-store'
+import * as authApi from '@/api/auth'
 
 vi.mock('@/api/auth', () => ({
   refreshToken: vi.fn(),
   logout: vi.fn(),
 }))
-
-import { useAuthStore } from './auth-store'
-import * as authApi from '@/api/auth'
 
 const mockRefreshToken = vi.mocked(authApi.refreshToken)
 const mockLogout = vi.mocked(authApi.logout)
@@ -29,19 +28,26 @@ describe('auth-store', () => {
   })
 
   describe('initialize', () => {
-    it('sets authEnabled and setupRequired from status', () => {
+    it('sets authEnabled and setupRequired from status without marking initialized', () => {
       useAuthStore.getState().initialize({ authEnabled: true, setupRequired: true })
 
       const state = useAuthStore.getState()
       expect(state.authEnabled).toBe(true)
       expect(state.setupRequired).toBe(true)
-      expect(state.isInitialized).toBe(true)
+      expect(state.isInitialized).toBe(false)
     })
 
     it('sets authEnabled: false when auth is disabled', () => {
       useAuthStore.getState().initialize({ authEnabled: false, setupRequired: false })
 
       expect(useAuthStore.getState().authEnabled).toBe(false)
+    })
+  })
+
+  describe('setInitialized', () => {
+    it('marks store as initialized', () => {
+      useAuthStore.getState().setInitialized()
+      expect(useAuthStore.getState().isInitialized).toBe(true)
     })
   })
 

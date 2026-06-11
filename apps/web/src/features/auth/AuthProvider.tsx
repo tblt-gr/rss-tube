@@ -14,6 +14,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const { t } = useTranslation()
   const [initError, setInitError] = useState(false)
   const initialize = useAuthStore((s) => s.initialize)
+  const setInitialized = useAuthStore((s) => s.setInitialized)
   const isInitialized = useAuthStore((s) => s.isInitialized)
   const accessToken = useAuthStore((s) => s.accessToken)
   const refreshAccessToken = useAuthStore((s) => s.refreshAccessToken)
@@ -41,9 +42,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const status = await getAuthStatus()
         initialize(status)
 
-        if (!status.authEnabled) return
+        if (!status.authEnabled) {
+          setInitialized()
+          return
+        }
 
         if (status.setupRequired) {
+          setInitialized()
           if (location.pathname !== '/setup') {
             navigate('/setup', { replace: true })
           }
@@ -51,6 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         }
 
         const token = await refreshAccessToken()
+        setInitialized()
         if (!token) {
           if (location.pathname !== '/login') {
             navigate('/login', { replace: true })
@@ -64,7 +70,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!isInitialized) {
       init()
     }
-  }, [isInitialized, initialize, navigate, location.pathname, refreshAccessToken])
+  }, [isInitialized, initialize, setInitialized, navigate, location.pathname, refreshAccessToken])
 
   useEffect(() => {
     if (!isInitialized) return

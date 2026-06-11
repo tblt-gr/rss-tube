@@ -19,14 +19,24 @@ async function bootstrap() {
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
   await app.register(cookie as unknown as Parameters<typeof app.register>[0])
 
-  const AUTH_STRICT_PATHS = new Set(['/auth/login', '/auth/setup', '/auth/refresh'])
-  const isAuthStrictPath = (url: string) => AUTH_STRICT_PATHS.has(url.split('?')[0])
+  const AUTH_STRICT_PATHS = new Set(['/auth/login', '/auth/setup'])
+  const REFRESH_PATH = '/auth/refresh'
+  const pathOf = (url: string) => url.split('?')[0]
 
   await app.register(rateLimit as unknown as Parameters<typeof app.register>[0], {
     global: true,
-    max: async (request: { url: string }) => (isAuthStrictPath(request.url) ? 10 : 300),
-    keyGenerator: (request: { url: string; ip: string }) =>
-      isAuthStrictPath(request.url) ? `auth:${request.ip}` : request.ip,
+    max: async (request: { url: string }) => {
+      const path = pathOf(request.url)
+      if (AUTH_STRICT_PATHS.has(path)) return 10
+      if (path === REFRESH_PATH) return 60
+      return 300
+    },
+    keyGenerator: (request: { url: string; ip: string }) => {
+      const path = pathOf(request.url)
+      if (AUTH_STRICT_PATHS.has(path)) return `auth:${request.ip}`
+      if (path === REFRESH_PATH) return `refresh:${request.ip}`
+      return request.ip
+    },
     timeWindow: '1 minute',
     errorResponseBuilder: () =>
       new HttpException('Too Many Requests', HttpStatus.TOO_MANY_REQUESTS),
