@@ -58,6 +58,16 @@ describe('auth-store', () => {
     })
   })
 
+  describe('setSetupComplete', () => {
+    it('clears setupRequired', () => {
+      useAuthStore.setState({ setupRequired: true })
+
+      useAuthStore.getState().setSetupComplete()
+
+      expect(useAuthStore.getState().setupRequired).toBe(false)
+    })
+  })
+
   describe('logout', () => {
     it('calls logout API and clears access token', async () => {
       mockLogout.mockResolvedValue(undefined)

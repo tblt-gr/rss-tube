@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { login } from '@/api/auth'
+import { ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 import styles from './LoginPage.module.css'
 
@@ -24,8 +25,14 @@ export function LoginPage() {
       const res = await login({ username, password })
       setAccessToken(res.accessToken)
       navigate('/', { replace: true })
-    } catch {
-      setError(t('loginPage.invalidCredentials'))
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setError(t('loginPage.invalidCredentials'))
+      } else if (err instanceof ApiError && err.status === 429) {
+        setError(t('loginPage.tooManyAttempts'))
+      } else {
+        setError(t('loginPage.error'))
+      }
     } finally {
       setIsLoading(false)
     }

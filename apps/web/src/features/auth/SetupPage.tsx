@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { setupAccount } from '@/api/auth'
+import { useAuthStore } from '@/stores/auth-store'
 import styles from './SetupPage.module.css'
 
 export function SetupPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const setSetupComplete = useAuthStore((s) => s.setSetupComplete)
 
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -44,6 +46,7 @@ export function SetupPage() {
 
     try {
       await setupAccount({ username: username.trim(), password })
+      setSetupComplete()
       navigate('/login', { replace: true })
     } catch {
       setError(t('setupPage.error'))

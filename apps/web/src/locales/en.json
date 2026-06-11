@@ -662,7 +662,9 @@
     "usernameLabel": "Username",
     "passwordLabel": "Password",
     "submitButton": "Sign in",
-    "invalidCredentials": "Invalid username or password."
+    "invalidCredentials": "Invalid username or password.",
+    "tooManyAttempts": "Too many attempts. Please try again in a minute.",
+    "error": "An error occurred. Please try again."
   },
   "setupPage": {
     "title": "Create account",

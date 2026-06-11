@@ -12,6 +12,7 @@ interface AuthStore {
 
   setAuthStatus: (status: AuthStatusResponse) => void
   setAccessToken: (token: string | null) => void
+  setSetupComplete: () => void
   logout: () => Promise<void>
   refreshAccessToken: () => Promise<string | null>
   initialize: (status: AuthStatusResponse) => void
@@ -31,6 +32,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   setAccessToken: (token) => {
     set({ accessToken: token })
+  },
+
+  setSetupComplete: () => {
+    set({ setupRequired: false })
   },
 
   initialize: (status) => {
