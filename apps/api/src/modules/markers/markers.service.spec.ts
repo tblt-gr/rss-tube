@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NotFoundException } from '@nestjs/common'
 import { MarkersService } from './markers.service.js'
 
@@ -13,6 +13,7 @@ function createMockPrisma() {
       count: vi.fn(),
       create: vi.fn(),
       delete: vi.fn(),
+      update: vi.fn(),
     },
     playlist: {
       findUnique: vi.fn(),
@@ -174,6 +175,29 @@ describe('MarkersService', () => {
       prisma.marker.findFirst.mockResolvedValue(null)
 
       await expect(service.deleteMarker(1, 999)).rejects.toThrow(NotFoundException)
+    })
+  })
+
+  describe('updateMarker', () => {
+    it('should update a marker note', async () => {
+      prisma.marker.findFirst.mockResolvedValue(makeMarker({ id: 10, videoId: 1 }))
+      prisma.marker.update.mockResolvedValue(makeMarker({ id: 10, note: 'Updated note' }))
+
+      const result = await service.updateMarker(1, 10, { note: 'Updated note' })
+
+      expect(result.note).toBe('Updated note')
+      expect(prisma.marker.update).toHaveBeenCalledWith({
+        where: { id: 10 },
+        data: { note: 'Updated note' },
+      })
+    })
+
+    it('should throw NotFoundException if marker does not exist or belong to video', async () => {
+      prisma.marker.findFirst.mockResolvedValue(null)
+
+      await expect(service.updateMarker(1, 999, { note: 'New note' })).rejects.toThrow(
+        NotFoundException,
+      )
     })
   })
 })

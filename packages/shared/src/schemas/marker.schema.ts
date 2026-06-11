@@ -33,8 +33,13 @@ export const CreateMarkerSchema = z.object({
   note: z.string().max(500).optional(),
 })
 
+export const UpdateMarkerSchema = z.object({
+  note: z.string().max(500).optional(),
+})
+
 export type Marker = z.infer<typeof MarkerSchema>
 export type MarkerWithVideo = z.infer<typeof MarkerWithVideoSchema>
 export type MarkerListQuery = z.infer<typeof MarkerListQuerySchema>
 export type MarkerListResponse = z.infer<typeof MarkerListResponseSchema>
 export type CreateMarkerDto = z.infer<typeof CreateMarkerSchema>
+export type UpdateMarkerDto = z.infer<typeof UpdateMarkerSchema>

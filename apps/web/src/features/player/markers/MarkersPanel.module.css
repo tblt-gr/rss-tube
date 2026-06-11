@@ -51,6 +51,7 @@
   white-space: nowrap;
 }
 
+.editButton,
 .deleteButton {
   flex-shrink: 0;
   color: var(--text-secondary);
@@ -61,11 +62,14 @@
   transition: opacity var(--transition-hover);
 }
 
+.item:hover .editButton,
+.item:focus-within .editButton,
 .item:hover .deleteButton,
 .item:focus-within .deleteButton {
   opacity: 1;
 }
 
+.editButton:hover,
 .deleteButton:hover {
   color: var(--text-primary);
 }

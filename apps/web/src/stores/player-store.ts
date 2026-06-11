@@ -35,7 +35,8 @@ interface PlayerStore {
   queueSourceName: string | null
   currentPosition: number
   isPlaying: boolean
-  play: (video: Video) => void
+  pendingStart: number | null
+  play: (video: Video, startPosition?: number) => void
   queueNext: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
   setMiniCorner: (corner: Corner) => void
@@ -60,6 +61,7 @@ interface PlayerStore {
   setGetCurrentTime: (fn: (() => number) | null) => void
   getDuration: () => number
   setGetDuration: (fn: (() => number) | null) => void
+  consumePendingStart: () => number | null
 }
 
 export const usePlayerStore = create<PlayerStore>()(
@@ -73,13 +75,19 @@ export const usePlayerStore = create<PlayerStore>()(
       queueSourceName: null,
       currentPosition: 0,
       isPlaying: false,
+      pendingStart: null,
 
-      play: (video) => {
+      play: (video, startPosition) => {
         const { queue, playerState } = get()
         const idx = queue.findIndex((v) => v.id === video.id)
         const newState = playerState === PLAYER_STATE.HIDDEN ? PLAYER_STATE.MINI : playerState
         if (idx >= 0) {
-          set({ currentVideo: video, playerState: newState, currentPosition: idx })
+          set({
+            currentVideo: video,
+            playerState: newState,
+            currentPosition: idx,
+            pendingStart: startPosition ?? null,
+          })
         } else {
           set({
             currentVideo: video,
@@ -87,6 +95,7 @@ export const usePlayerStore = create<PlayerStore>()(
             queue: [video],
             currentPosition: 0,
             queueSourceName: null,
+            pendingStart: startPosition ?? null,
           })
         }
       },
@@ -118,12 +127,19 @@ export const usePlayerStore = create<PlayerStore>()(
         const nextCurrentPosition = nextQueue.findIndex(
           (queuedItem) => queuedItem.id === currentVideo.id,
         )
-        const nextVideoPosition = nextQueue.findIndex((queuedItem) => queuedItem.id === queuedVideo.id)
+        const nextVideoPosition = nextQueue.findIndex(
+          (queuedItem) => queuedItem.id === queuedVideo.id,
+        )
 
         set({
           queue: nextQueue,
           currentVideo: nextVideoPosition >= 0 ? nextQueue[nextVideoPosition] : currentVideo,
-          currentPosition: nextVideoPosition >= 0 ? nextVideoPosition : nextCurrentPosition >= 0 ? nextCurrentPosition : 0,
+          currentPosition:
+            nextVideoPosition >= 0
+              ? nextVideoPosition
+              : nextCurrentPosition >= 0
+                ? nextCurrentPosition
+                : 0,
           queueSourceName: null,
         })
       },
@@ -275,6 +291,11 @@ export const usePlayerStore = create<PlayerStore>()(
         _getDuration = fn
       },
       getDuration: () => _getDuration?.() ?? 0,
+      consumePendingStart: () => {
+        const { pendingStart } = get()
+        if (pendingStart !== null) set({ pendingStart: null })
+        return pendingStart
+      },
     }),
     {
       name: 'player-store',

@@ -2,7 +2,7 @@
   "name": "rss-tube",
   "license": "MIT",
   "author": "tblt-gr",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "dev:db": "node scripts/ensure-dev-env.mjs && docker compose --env-file .env.dev -f docker-compose.dev.yml up",

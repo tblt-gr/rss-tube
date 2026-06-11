@@ -8,11 +8,18 @@ import styles from './MarkersPanel.module.css'
 interface MarkersPanelProps {
   markers: Marker[]
   onMarkerClick: (seconds: number) => void
+  onEditMarker: (marker: Marker) => void
   onDeleteMarker: (markerId: number) => void
   defaultExpanded?: boolean
 }
 
-export function MarkersPanel({ markers, onMarkerClick, onDeleteMarker, defaultExpanded }: MarkersPanelProps) {
+export function MarkersPanel({
+  markers,
+  onMarkerClick,
+  onEditMarker,
+  onDeleteMarker,
+  defaultExpanded,
+}: MarkersPanelProps) {
   const { t } = useTranslation()
 
   if (markers.length === 0) return null
@@ -29,6 +36,13 @@ export function MarkersPanel({ markers, onMarkerClick, onDeleteMarker, defaultEx
             >
               <span className={styles.timecode}>{formatSeconds(marker.position)}</span>
               <span className={styles.note}>{marker.note}</span>
+            </button>
+            <button
+              className={styles.editButton}
+              onClick={() => onEditMarker(marker)}
+              aria-label={t('markersPage.contextMenu.editMarker')}
+            >
+              <Icon name="edit" aria-hidden />
             </button>
             <button
               className={styles.deleteButton}

@@ -11,7 +11,7 @@ async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter({
-      bodyLimit: 25 * 1024 * 1024,
+      bodyLimit: 50 * 1024 * 1024,
       logger: process.env.NODE_ENV !== 'production',
     }),
   )

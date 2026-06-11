@@ -2,7 +2,7 @@
   "name": "api",
   "license": "MIT",
   "author": "tblt-gr",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "build": "nest build",

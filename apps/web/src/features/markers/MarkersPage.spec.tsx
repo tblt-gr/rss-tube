@@ -204,7 +204,7 @@ describe('MarkersPage', () => {
 
     await user.click(screen.getByText('My note').closest('li') as HTMLElement)
 
-    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video, 60)
   })
 
   it('clicking marker row calls seekTo() when video is already playing', async () => {
@@ -309,35 +309,17 @@ describe('MarkersPage', () => {
     expect(mockPush).toHaveBeenCalledWith('common.error', 'error')
   })
 
-  it('seeks to position after play completes for a different video (pendingSeek flow)', async () => {
+  it('passes marker position to play() when video is not currently playing', async () => {
     const user = userEvent.setup()
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    const { rerender } = render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <MarkersPage sidebarOpen={true} />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    )
+    renderWithProviders()
 
     const buttons = screen.getAllByRole('button', {
       name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
     })
     await user.click(buttons[1])
 
-    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video, 60)
     expect(mockSeekTo).not.toHaveBeenCalled()
-
-    mockCurrentVideo = { id: 10 }
-    rerender(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <MarkersPage sidebarOpen={true} />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    )
-
-    expect(mockSeekTo).toHaveBeenCalledWith(60)
   })
 
   it('clicking video title area calls play() when video is not currently playing', async () => {
@@ -349,7 +331,7 @@ describe('MarkersPage', () => {
     })
     await user.click(videoButtons[0])
 
-    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video, 60)
   })
 
   it('clicking video title area calls seekTo() when video is already playing', async () => {
@@ -373,7 +355,7 @@ describe('MarkersPage', () => {
     const titleButton = screen.getByRole('button', { name: 'Video 10' })
     await user.click(titleButton)
 
-    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video)
+    expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video, 60)
   })
 
   it('clicking channel name with channelYoutubeId navigates to channel', async () => {
