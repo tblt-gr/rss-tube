@@ -44,7 +44,8 @@ if [ ! -f "$env_file" ]; then
   cp "$template_file" "$env_file"
   set_env_value "API_TOKEN" "$(generate_secret)" "$env_file"
   set_env_value "POSTGRES_PASSWORD" "$(generate_secret)" "$env_file"
-  printf '%s\n' "Created .env.docker with generated API_TOKEN and POSTGRES_PASSWORD."
+  set_env_value "JWT_SECRET" "$(generate_secret)" "$env_file"
+  printf '%s\n' "Created .env.docker with generated API_TOKEN, POSTGRES_PASSWORD and JWT_SECRET."
 else
   printf '%s\n' ".env.docker already exists; keeping existing values."
 fi
