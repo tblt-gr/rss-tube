@@ -64,6 +64,9 @@ export class AuthService implements OnModuleInit {
   }
 
   async setup(username: string, password: string): Promise<void> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
     const count = await this.prisma.user.count()
     if (count > 0) {
       throw new ForbiddenException({ code: ErrorCode.SETUP_ALREADY_DONE })
@@ -87,12 +90,17 @@ export class AuthService implements OnModuleInit {
     username: string,
     password: string,
   ): Promise<{ accessToken: string; refreshToken: string }> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
+
     const user = await this.prisma.user.findFirst()
 
     const candidateHash = user?.passwordHash ?? this.dummyHash
     const passwordMatch = await compare(password, candidateHash)
 
     if (!user || user.username !== username || !passwordMatch) {
+      this.logger.warn(`Failed login attempt for username "${username}"`)
       throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
     }
 

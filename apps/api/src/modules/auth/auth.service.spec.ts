@@ -118,6 +118,14 @@ describe('AuthService', () => {
 
       await expect(service.setup('admin', 'password123')).rejects.toThrow(ForbiddenException)
     })
+
+    it('throws ForbiddenException when auth is disabled', async () => {
+      configService = createMockConfigService({ AUTH_ENABLED: false })
+      service = new AuthService(prisma as never, jwtService as never, configService as never)
+
+      await expect(service.setup('admin', 'password123')).rejects.toThrow(ForbiddenException)
+      expect(prisma.user.count).not.toHaveBeenCalled()
+    })
   })
 
   describe('login', () => {
@@ -162,6 +170,27 @@ describe('AuthService', () => {
       prisma.user.findFirst.mockResolvedValue(null)
 
       await expect(service.login('admin', 'anything')).rejects.toThrow(UnauthorizedException)
+    })
+
+    it('throws ForbiddenException when auth is disabled', async () => {
+      configService = createMockConfigService({ AUTH_ENABLED: false })
+      service = new AuthService(prisma as never, jwtService as never, configService as never)
+
+      await expect(service.login('admin', 'pass')).rejects.toThrow(ForbiddenException)
+      expect(prisma.user.findFirst).not.toHaveBeenCalled()
+    })
+
+    it('logs a warning on failed login attempt', async () => {
+      const warnSpy = vi.spyOn(service['logger'], 'warn')
+      prisma.user.findFirst.mockResolvedValue({
+        id: 1,
+        username: 'admin',
+        passwordHash: 'hashed:correctpassword',
+        tokenVersion: 0,
+      })
+
+      await expect(service.login('admin', 'wrongpassword')).rejects.toThrow(UnauthorizedException)
+      expect(warnSpy).toHaveBeenCalled()
     })
   })
 
