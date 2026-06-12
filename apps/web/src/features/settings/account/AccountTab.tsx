@@ -77,117 +77,119 @@ export function AccountTab() {
 
   return (
     <div className={styles.container}>
-      <section className={styles.section}>
-        <h3 className={styles.subsectionTitle}>{t('accountTab.changeUsernameTitle')}</h3>
-        <form className={styles.form} onSubmit={handleUsernameSubmit} noValidate>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="current-username">
-              {t('accountTab.currentUsernameLabel')}
-            </label>
-            <input
-              id="current-username"
-              type="text"
-              className={styles.input}
-              value={me?.username ?? ''}
-              autoComplete="username"
-              disabled
-              readOnly
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="new-username">
-              {t('accountTab.newUsernameLabel')}
-            </label>
-            <input
-              id="new-username"
-              type="text"
-              className={styles.input}
-              value={newUsername}
-              onChange={(e) => setNewUsername(e.target.value)}
-              autoComplete="username"
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="username-current-password">
-              {t('accountTab.usernameCurrentPasswordLabel')}
-            </label>
-            <input
-              id="username-current-password"
-              type="password"
-              className={styles.input}
-              value={usernameCurrentPassword}
-              onChange={(e) => setUsernameCurrentPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-          </div>
-          <button type="submit" className={styles.submitButton} disabled={usernameSubmitDisabled}>
-            {t('accountTab.changeUsernameButton')}
-          </button>
-        </form>
-      </section>
+      <div className={styles.cardsRow}>
+        <section className={styles.card}>
+          <h3 className={styles.subsectionTitle}>{t('accountTab.changeUsernameTitle')}</h3>
+          <form className={styles.form} onSubmit={handleUsernameSubmit} noValidate>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="current-username">
+                {t('accountTab.currentUsernameLabel')}
+              </label>
+              <input
+                id="current-username"
+                type="text"
+                className={styles.input}
+                value={me?.username ?? ''}
+                autoComplete="username"
+                disabled
+                readOnly
+              />
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="new-username">
+                {t('accountTab.newUsernameLabel')}
+              </label>
+              <input
+                id="new-username"
+                type="text"
+                className={styles.input}
+                value={newUsername}
+                onChange={(e) => setNewUsername(e.target.value)}
+                autoComplete="username"
+              />
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="username-current-password">
+                {t('accountTab.usernameCurrentPasswordLabel')}
+              </label>
+              <input
+                id="username-current-password"
+                type="password"
+                className={styles.input}
+                value={usernameCurrentPassword}
+                onChange={(e) => setUsernameCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
+            <button type="submit" className={styles.submitButton} disabled={usernameSubmitDisabled}>
+              {t('accountTab.changeUsernameButton')}
+            </button>
+          </form>
+        </section>
 
-      <section className={styles.section}>
-        <h3 className={styles.subsectionTitle}>{t('accountTab.changePasswordTitle')}</h3>
-        <form className={styles.form} onSubmit={handlePasswordSubmit} noValidate>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="password-current-password">
-              {t('accountTab.passwordCurrentPasswordLabel')}
-            </label>
-            <input
-              id="password-current-password"
-              type="password"
-              className={styles.input}
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="new-password">
-              {t('accountTab.newPasswordLabel')}
-            </label>
-            <input
-              id="new-password"
-              type="password"
-              className={styles.input}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              autoComplete="new-password"
-            />
-            {newPasswordTooShort && (
-              <span className={styles.fieldError} role="alert">
-                {t('accountTab.passwordTooShort')}
-              </span>
-            )}
-            {newPasswordTooLong && (
-              <span className={styles.fieldError} role="alert">
-                {t('accountTab.passwordTooLong')}
-              </span>
-            )}
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="confirm-password">
-              {t('accountTab.confirmPasswordLabel')}
-            </label>
-            <input
-              id="confirm-password"
-              type="password"
-              className={styles.input}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              autoComplete="new-password"
-            />
-            {passwordMismatch && (
-              <span className={styles.fieldError} role="alert">
-                {t('accountTab.passwordMismatch')}
-              </span>
-            )}
-          </div>
-          <button type="submit" className={styles.submitButton} disabled={passwordSubmitDisabled}>
-            {t('accountTab.changePasswordButton')}
-          </button>
-        </form>
-      </section>
+        <section className={styles.card}>
+          <h3 className={styles.subsectionTitle}>{t('accountTab.changePasswordTitle')}</h3>
+          <form className={styles.form} onSubmit={handlePasswordSubmit} noValidate>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="password-current-password">
+                {t('accountTab.passwordCurrentPasswordLabel')}
+              </label>
+              <input
+                id="password-current-password"
+                type="password"
+                className={styles.input}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                autoComplete="current-password"
+              />
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="new-password">
+                {t('accountTab.newPasswordLabel')}
+              </label>
+              <input
+                id="new-password"
+                type="password"
+                className={styles.input}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+              {newPasswordTooShort && (
+                <span className={styles.fieldError} role="alert">
+                  {t('accountTab.passwordTooShort')}
+                </span>
+              )}
+              {newPasswordTooLong && (
+                <span className={styles.fieldError} role="alert">
+                  {t('accountTab.passwordTooLong')}
+                </span>
+              )}
+            </div>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="confirm-password">
+                {t('accountTab.confirmPasswordLabel')}
+              </label>
+              <input
+                id="confirm-password"
+                type="password"
+                className={styles.input}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+              />
+              {passwordMismatch && (
+                <span className={styles.fieldError} role="alert">
+                  {t('accountTab.passwordMismatch')}
+                </span>
+              )}
+            </div>
+            <button type="submit" className={styles.submitButton} disabled={passwordSubmitDisabled}>
+              {t('accountTab.changePasswordButton')}
+            </button>
+          </form>
+        </section>
+      </div>
 
       <section className={styles.section}>
         <div className={styles.accountSection}>
