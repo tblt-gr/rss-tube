@@ -173,6 +173,56 @@ export class AuthService implements OnModuleInit {
     return { username: user.username }
   }
 
+  async changeUsername(
+    userId: number,
+    newUsername: string,
+    currentPassword: string,
+  ): Promise<MeResponse> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    })
+    const passwordMatch = await compare(currentPassword, user?.passwordHash ?? this.dummyHash)
+
+    if (!user || !passwordMatch) {
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
+    }
+
+    await this.prisma.user.update({ where: { id: userId }, data: { username: newUsername } })
+
+    return { username: newUsername }
+  }
+
+  async changePassword(
+    userId: number,
+    currentPassword: string,
+    newPassword: string,
+    currentRefreshToken?: string,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    })
+    const passwordMatch = await compare(currentPassword, user?.passwordHash ?? this.dummyHash)
+
+    if (!user || !passwordMatch) {
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
+    }
+
+    const passwordHash = await hash(newPassword, BCRYPT_ROUNDS)
+    await this.prisma.user.update({ where: { id: userId }, data: { passwordHash } })
+
+    const currentTokenHash = currentRefreshToken ? sha256(currentRefreshToken) : null
+    await this.prisma.refreshToken.updateMany({
+      where: {
+        userId,
+        revokedAt: null,
+        ...(currentTokenHash ? { NOT: { tokenHash: currentTokenHash } } : {}),
+      },
+      data: { revokedAt: new Date() },
+    })
+  }
+
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
   async cleanupExpiredTokens(): Promise<void> {
     const cutoff = new Date(Date.now() - REVOKED_TOKEN_RETENTION_DAYS * 24 * 60 * 60 * 1000)

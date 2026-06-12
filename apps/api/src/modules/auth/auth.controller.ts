@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Req,
   Res,
@@ -21,6 +22,10 @@ import {
   LoginBodySchema,
   type SetupBody,
   SetupBodySchema,
+  type UpdatePasswordBody,
+  UpdatePasswordBodySchema,
+  type UpdateUsernameBody,
+  UpdateUsernameBodySchema,
 } from '@shared/schemas/auth.schema'
 
 const REFRESH_COOKIE = 'refresh_token'
@@ -106,5 +111,35 @@ export class AuthController {
   async getMe(@Req() request: FastifyRequest) {
     const user = (request as FastifyRequest & { user: JwtPayload }).user
     return this.authService.getMe(user.sub)
+  }
+
+  @Patch('account/username')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async changeUsername(
+    @Req() request: FastifyRequest,
+    @Body(new ZodValidationPipe(UpdateUsernameBodySchema)) body: UpdateUsernameBody,
+  ) {
+    const user = (request as FastifyRequest & { user: JwtPayload }).user
+    return this.authService.changeUsername(user.sub, body.username, body.currentPassword)
+  }
+
+  @Patch('account/password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard)
+  async changePassword(
+    @Req() request: FastifyRequest,
+    @Body(new ZodValidationPipe(UpdatePasswordBodySchema)) body: UpdatePasswordBody,
+  ) {
+    const user = (request as FastifyRequest & { user: JwtPayload }).user
+    const rawToken = (request as FastifyRequest & { cookies?: Record<string, string> }).cookies?.[
+      REFRESH_COOKIE
+    ]
+    await this.authService.changePassword(
+      user.sub,
+      body.currentPassword,
+      body.newPassword,
+      rawToken,
+    )
   }
 }

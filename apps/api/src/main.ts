@@ -19,7 +19,12 @@ async function bootstrap() {
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
   await app.register(cookie as unknown as Parameters<typeof app.register>[0])
 
-  const AUTH_STRICT_PATHS = new Set(['/auth/login', '/auth/setup'])
+  const AUTH_STRICT_PATHS = new Set([
+    '/auth/login',
+    '/auth/setup',
+    '/auth/account/username',
+    '/auth/account/password',
+  ])
   const REFRESH_PATH = '/auth/refresh'
   const pathOf = (url: string) => url.split('?')[0]
 

@@ -1,11 +1,15 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   AuthStatusResponse,
   LoginBody,
   LoginResponse,
   MeResponse,
   SetupBody,
+  UpdatePasswordBody,
+  UpdateUsernameBody,
 } from '@shared/schemas/auth.schema'
 import { api } from '@/lib/api'
+import { queryKeys } from '@/lib/query-keys'
 
 export async function getAuthStatus(): Promise<AuthStatusResponse> {
   return api.get<AuthStatusResponse>('/auth/status')
@@ -29,4 +33,36 @@ export async function refreshToken(): Promise<LoginResponse> {
 
 export async function getMe(): Promise<MeResponse> {
   return api.get<MeResponse>('/auth/me')
+}
+
+export async function changeUsername(body: UpdateUsernameBody): Promise<MeResponse> {
+  return api.patch<MeResponse>('/auth/account/username', body)
+}
+
+export async function changePassword(body: UpdatePasswordBody): Promise<void> {
+  return api.patch<void>('/auth/account/password', body)
+}
+
+export function useMe(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.auth.me(),
+    queryFn: getMe,
+    enabled,
+  })
+}
+
+export function useChangeUsername() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: changeUsername,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() })
+    },
+  })
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: changePassword,
+  })
 }

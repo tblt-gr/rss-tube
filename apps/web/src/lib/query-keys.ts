@@ -1,4 +1,8 @@
 export const queryKeys = {
+  auth: {
+    all: ['auth'] as const,
+    me: () => ['auth', 'me'] as const,
+  },
   videos: {
     all: ['videos'] as const,
     list: (params: Record<string, unknown>) => ['videos', 'list', params] as const,
@@ -9,7 +13,9 @@ export const queryKeys = {
     all: ['channels'] as const,
     list: () => ['channels', 'list'] as const,
     paginated: (search?: string) =>
-      search ? (['channels', 'paginated', { search }] as const) : (['channels', 'paginated'] as const),
+      search
+        ? (['channels', 'paginated', { search }] as const)
+        : (['channels', 'paginated'] as const),
     detail: (id: number) => ['channels', id] as const,
     byYoutubeIdAll: () => ['channels', 'by-youtube-id'] as const,
     byYoutubeId: (youtubeId: string) => ['channels', 'by-youtube-id', youtubeId] as const,
