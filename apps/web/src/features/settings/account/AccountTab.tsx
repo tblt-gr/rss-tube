@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ErrorCode } from '@shared/errors'
 import { useChangePassword, useChangeUsername, useMe } from '@/api/auth'
+import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
 import { LogoutButton } from '@/features/auth/LogoutButton'
 import styles from './AccountTab.module.css'
@@ -48,8 +50,12 @@ export function AccountTab() {
           setNewUsername('')
           setUsernameCurrentPassword('')
         },
-        onError: () => {
-          push(t('accountTab.changeError'), 'error')
+        onError: (error) => {
+          if (error instanceof ApiError && error.code === ErrorCode.USERNAME_TAKEN) {
+            push(t('accountTab.usernameTaken'), 'error')
+          } else {
+            push(t('accountTab.changeError'), 'error')
+          }
         },
       },
     )

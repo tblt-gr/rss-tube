@@ -446,6 +446,7 @@
     "usernameChangeSuccess": "Username updated.",
     "passwordChangeSuccess": "Password updated.",
     "changeError": "An error occurred. Please check your current password and try again.",
+    "usernameTaken": "This username is already taken.",
     "passwordTooShort": "Password must be at least 8 characters.",
     "passwordTooLong": "Password must be at most 72 characters.",
     "passwordMismatch": "Passwords do not match."

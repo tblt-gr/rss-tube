@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto'
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -188,7 +189,14 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
     }
 
-    await this.prisma.user.update({ where: { id: userId }, data: { username: newUsername } })
+    try {
+      await this.prisma.user.update({ where: { id: userId }, data: { username: newUsername } })
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ConflictException({ code: ErrorCode.USERNAME_TAKEN })
+      }
+      throw e
+    }
 
     return { username: newUsername }
   }
