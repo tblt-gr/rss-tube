@@ -1,5 +1,5 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   MarkerListQuerySchema,
@@ -9,7 +9,7 @@ import {
 import { MarkersService } from './markers.service.js'
 
 @Controller('markers')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class MarkersListController {
   constructor(private readonly markersService: MarkersService) {}
 

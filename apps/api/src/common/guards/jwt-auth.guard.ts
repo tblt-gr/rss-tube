@@ -1,14 +1,22 @@
-import { timingSafeEqual } from 'crypto'
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
+import { JwtService } from '@nestjs/jwt'
 import { FastifyRequest } from 'fastify'
 import { ErrorCode } from '@shared/errors'
+import type { Env } from '../../config/env.schema.js'
+import type { JwtPayload } from '../../modules/auth/auth.service.js'
 
 @Injectable()
-export class AuthGuard implements CanActivate {
-  constructor(private readonly configService: ConfigService) {}
+export class JwtAuthGuard implements CanActivate {
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService<Env>,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
+    const authEnabled = this.configService.get('AUTH_ENABLED') as unknown as boolean
+    if (!authEnabled) return true
+
     const request = context.switchToHttp().getRequest<FastifyRequest>()
     const authHeader = request.headers.authorization
 
@@ -17,14 +25,13 @@ export class AuthGuard implements CanActivate {
     }
 
     const token = authHeader.slice(7)
-    const apiToken = this.configService.get<string>('API_TOKEN')
 
-    const a = Buffer.from(token)
-    const b = Buffer.from(apiToken ?? '')
-    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+    try {
+      const payload = this.jwtService.verify<JwtPayload>(token)
+      ;(request as FastifyRequest & { user: JwtPayload }).user = payload
+      return true
+    } catch {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }
-
-    return true
   }
 }

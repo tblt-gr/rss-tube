@@ -1,3 +1,4 @@
+export * from './schemas/auth.schema.js'
 export * from './schemas/channel.schema.js'
 export * from './schemas/category.schema.js'
 export * from './schemas/channel-filter.schema.js'

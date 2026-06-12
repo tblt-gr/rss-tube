@@ -11,7 +11,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   CreateGlobalFilterSchema,
@@ -23,7 +23,7 @@ import {
 import { GlobalFiltersService } from './global-filters.service.js'
 
 @Controller('global-filters')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class GlobalFiltersController {
   constructor(private readonly globalFiltersService: GlobalFiltersService) {}
 

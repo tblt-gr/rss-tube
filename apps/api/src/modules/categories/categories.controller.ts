@@ -11,7 +11,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   CreateCategorySchema,
@@ -29,7 +29,7 @@ import {
 import { CategoriesService } from './categories.service.js'
 
 @Controller('categories')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 

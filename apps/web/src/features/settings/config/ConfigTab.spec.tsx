@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, act } from '@testing-library/react'
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ConfigTab } from './ConfigTab'
 
@@ -120,10 +120,7 @@ describe('ConfigTab', () => {
     act(() => vi.advanceTimersByTime(500))
 
     expect(mockMutate).toHaveBeenCalledTimes(1)
-    expect(mockMutate).toHaveBeenCalledWith(
-      { refreshIntervalMinutes: 30 },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ refreshIntervalMinutes: 30 }, expect.any(Object))
   })
 
   it('debounces feed period changes and calls mutate with only that field', () => {
@@ -134,10 +131,7 @@ describe('ConfigTab', () => {
 
     act(() => vi.advanceTimersByTime(500))
 
-    expect(mockMutate).toHaveBeenCalledWith(
-      { feedPeriodDays: 14 },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ feedPeriodDays: 14 }, expect.any(Object))
   })
 
   it('debounces feed columns changes and calls mutate with only that field', () => {
@@ -148,10 +142,7 @@ describe('ConfigTab', () => {
 
     act(() => vi.advanceTimersByTime(500))
 
-    expect(mockMutate).toHaveBeenCalledWith(
-      { feedColumns: 6 },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ feedColumns: 6 }, expect.any(Object))
   })
 
   it('debounces playback speed changes and calls mutate with only that field', () => {
@@ -162,10 +153,7 @@ describe('ConfigTab', () => {
 
     act(() => vi.advanceTimersByTime(500))
 
-    expect(mockMutate).toHaveBeenCalledWith(
-      { defaultPlaybackSpeed: 1.5 },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ defaultPlaybackSpeed: 1.5 }, expect.any(Object))
   })
 
   it('saves skip shorts import immediately on checkbox change', () => {
@@ -174,10 +162,7 @@ describe('ConfigTab', () => {
     const checkbox = screen.getByLabelText(/configTab.skipShortsOnImportLabel/)
     fireEvent.click(checkbox)
 
-    expect(mockMutate).toHaveBeenCalledWith(
-      { skipShortsOnImport: false },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ skipShortsOnImport: false }, expect.any(Object))
   })
 
   it('saves hide no description immediately on checkbox change', () => {
@@ -186,10 +171,7 @@ describe('ConfigTab', () => {
     const checkbox = screen.getByLabelText(/configTab.hideNoDescriptionLabel/)
     fireEvent.click(checkbox)
 
-    expect(mockMutate).toHaveBeenCalledWith(
-      { hideNoDescriptionGlobal: true },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ hideNoDescriptionGlobal: true }, expect.any(Object))
   })
 
   it('saves hide watched videos immediately on checkbox change', () => {
@@ -197,10 +179,7 @@ describe('ConfigTab', () => {
 
     fireEvent.click(screen.getByLabelText(/configTab.hideWatchedLabel/))
 
-    expect(mockMutate).toHaveBeenCalledWith(
-      { hideWatchedGlobal: true },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ hideWatchedGlobal: true }, expect.any(Object))
   })
 
   it('saves auto delete immediately on checkbox change', () => {
@@ -208,10 +187,7 @@ describe('ConfigTab', () => {
 
     fireEvent.click(screen.getByLabelText(/configTab.autoDeleteLabel/))
 
-    expect(mockMutate).toHaveBeenCalledWith(
-      { autoDeleteEnabled: true },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ autoDeleteEnabled: true }, expect.any(Object))
   })
 
   it('shows saving indicator while mutate is in flight and hides it on success', () => {
@@ -245,10 +221,7 @@ describe('ConfigTab', () => {
     act(() => vi.advanceTimersByTime(500))
 
     expect(mockMutate).toHaveBeenCalledTimes(1)
-    expect(mockMutate).toHaveBeenCalledWith(
-      { refreshIntervalMinutes: 25 },
-      expect.any(Object),
-    )
+    expect(mockMutate).toHaveBeenCalledWith({ refreshIntervalMinutes: 25 }, expect.any(Object))
   })
 
   it('shows error toast and reverts form on save failure', () => {

@@ -261,7 +261,8 @@
     "tabChannels": "Channels & Filters",
     "tabCategories": "Categories",
     "tabConfig": "Configurations",
-    "tabFilters": "Global Filters"
+    "tabFilters": "Global Filters",
+    "tabAccount": "Account"
   },
   "channelsTab": {
     "addButton": "Add channel",
@@ -275,7 +276,7 @@
     "actionsMenuLabel": "{{name}} actions",
     "filterPreviewBlacklistAction": "blocks",
     "filterPreviewWhitelistAction": "keeps",
-"refreshMetadataButton": "Refresh information",
+    "refreshMetadataButton": "Refresh information",
     "refreshMetadataLoading": "Refreshing...",
     "refreshMetadataSuccess": "Channel information updated",
     "refreshMetadataError": "Unable to refresh channel information",
@@ -431,6 +432,9 @@
     "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
     "saveError": "Failed to save settings"
   },
+  "accountTab": {
+    "title": "Account"
+  },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
     "removedFromPlaylist": "Removed from {{name}}",
@@ -499,7 +503,11 @@
     "FILTER_NOT_FOUND": "Filter not found.",
     "MARKER_NOT_FOUND": "Marker not found.",
     "YOUTUBE_VIDEO_NOT_FOUND": "Unable to fetch metadata for this YouTube video.",
-    "UNAUTHORIZED": "Unauthorized access."
+    "UNAUTHORIZED": "Unauthorized access.",
+    "SETUP_ALREADY_DONE": "Account setup has already been completed.",
+    "SETUP_REQUIRED": "Account setup is required.",
+    "INVALID_CREDENTIALS": "Invalid username or password.",
+    "INVALID_REFRESH_TOKEN": "Your session has expired. Please sign in again."
   },
   "playlist": {
     "watchLaterName": "Watch Later",
@@ -655,5 +663,34 @@
     "importSuccessWatchSessions": "Watch sessions: {{created}} created, {{upserted}} progress updated",
     "importSuccessSettings": "Settings applied",
     "requiresVideos": "requires Videos"
+  },
+  "loginPage": {
+    "title": "Sign in",
+    "usernameLabel": "Username",
+    "passwordLabel": "Password",
+    "submitButton": "Sign in",
+    "invalidCredentials": "Invalid username or password.",
+    "tooManyAttempts": "Too many attempts. Please try again in a minute.",
+    "error": "An error occurred. Please try again."
+  },
+  "setupPage": {
+    "title": "Create account",
+    "subtitle": "Set up your admin account to get started.",
+    "usernameLabel": "Username",
+    "passwordLabel": "Password",
+    "confirmPasswordLabel": "Confirm password",
+    "submitButton": "Create account",
+    "usernameRequired": "Username is required.",
+    "passwordTooShort": "Password must be at least 8 characters.",
+    "passwordTooLong": "Password must be at most 72 characters.",
+    "passwordMismatch": "Passwords do not match.",
+    "error": "An error occurred. Please try again."
+  },
+  "authPage": {
+    "logoutButton": "Sign out"
+  },
+  "authDisabledBanner": {
+    "message": "Authentication is disabled. Do not expose this instance to the internet.",
+    "close": "Dismiss banner"
   }
 }

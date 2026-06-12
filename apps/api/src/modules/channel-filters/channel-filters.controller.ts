@@ -11,7 +11,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common'
-import { AuthGuard } from '../../common/guards/auth.guard.js'
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   CreateChannelFilterSchema,
@@ -23,7 +23,7 @@ import {
 import { ChannelFiltersService } from './channel-filters.service.js'
 
 @Controller('channels/:channelId/filters')
-@UseGuards(AuthGuard)
+@UseGuards(JwtAuthGuard)
 export class ChannelFiltersController {
   constructor(private readonly channelFiltersService: ChannelFiltersService) {}
 

@@ -37,7 +37,6 @@ test('creates .env.dev with matching API and Vite tokens', async () => {
         'POSTGRES_DB=rsstube',
         'DATABASE_URL=postgresql://rsstube:devpassword@localhost:5432/rsstube',
         'API_TOKEN=changeme',
-        'VITE_API_TOKEN=changeme',
         'GOOGLE_API_KEY=',
       ].join('\n'),
     )
@@ -47,7 +46,6 @@ test('creates .env.dev with matching API and Vite tokens', async () => {
 
     assert.equal(result.created, true)
     assert.match(values.API_TOKEN, tokenPattern)
-    assert.equal(values.VITE_API_TOKEN, values.API_TOKEN)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
     assert.equal(
       values.DATABASE_URL,

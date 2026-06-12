@@ -8,6 +8,7 @@ import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
+import { useAuthStore } from '@/stores/auth-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
 import { Home } from '@/features/home/Home'
@@ -17,6 +18,7 @@ import { PlaylistsMosaicView } from '@/features/playlists/PlaylistsMosaicView'
 import { CategoriesTab } from '@/features/settings/categories/CategoriesTab'
 import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 import { ConfigTab } from '@/features/settings/config/ConfigTab'
+import { AccountTab } from '@/features/settings/account/AccountTab'
 import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFiltersTab'
 import { ChannelPage } from '@/features/channel/ChannelPage'
 import { MarkersPage } from '@/features/markers/MarkersPage'
@@ -25,6 +27,10 @@ import { StatsPage } from '@/features/stats/StatsPage.js'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
+import { AuthProvider } from '@/features/auth/AuthProvider'
+import { AuthDisabledBanner } from '@/features/auth/AuthDisabledBanner'
+import { LoginPage } from '@/features/auth/LoginPage'
+import { SetupPage } from '@/features/auth/SetupPage'
 import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import '@/styles/global.css'
@@ -38,6 +44,16 @@ const queryClient = new QueryClient({
   },
 })
 
+function AppShell() {
+  return (
+    <>
+      <AuthDisabledBanner />
+      <AppLayout />
+      <Player />
+    </>
+  )
+}
+
 function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
@@ -47,6 +63,7 @@ function AppLayout() {
   const isMinimizing = usePlayerStore((s) => s.isMinimizing)
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
   const resetSearch = useSearchStore((s) => s.reset)
+  const authEnabled = useAuthStore((s) => s.authEnabled)
   const isMobile = useMediaQuery('(max-width: 900px)')
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
@@ -133,6 +150,7 @@ function AppLayout() {
           <Route path="categories" element={<CategoriesTab />} />
           <Route path="configurations" element={<ConfigTab />} />
           <Route path="filters" element={<GlobalFiltersTab />} />
+          {authEnabled && <Route path="account" element={<AccountTab />} />}
         </Route>
       </Routes>
       {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
@@ -145,8 +163,13 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <AppLayout />
-        <Player />
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/setup" element={<SetupPage />} />
+            <Route path="*" element={<AppShell />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
       <ToastContainer />
       {import.meta.env.DEV && <ReactQueryDevtools />}

@@ -4,6 +4,7 @@ import { ScheduleModule } from '@nestjs/schedule'
 import { validateEnv } from './config/env.schema.js'
 import { PrismaModule } from './database/prisma.module.js'
 import { HealthController } from './health.controller.js'
+import { AuthModule } from './modules/auth/auth.module.js'
 import { CategoriesModule } from './modules/categories/categories.module.js'
 import { ChannelFiltersModule } from './modules/channel-filters/channel-filters.module.js'
 import { ChannelsModule } from './modules/channels/channels.module.js'
@@ -27,6 +28,7 @@ import { StatsModule } from './modules/stats/stats.module.js'
     }),
     ScheduleModule.forRoot(),
     PrismaModule,
+    AuthModule,
     CategoriesModule,
     ChannelFiltersModule,
     ChannelsModule,

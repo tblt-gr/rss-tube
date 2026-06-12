@@ -1,0 +1,31 @@
+.banner {
+  background-color: #7c4a00;
+  color: #fff;
+  font-size: var(--font-size-sm);
+  padding: var(--spacing-xs) var(--spacing-xl);
+  text-align: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+}
+
+.close {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0 var(--spacing-xs);
+  opacity: 0.8;
+}
+
+.close:hover {
+  opacity: 1;
+}

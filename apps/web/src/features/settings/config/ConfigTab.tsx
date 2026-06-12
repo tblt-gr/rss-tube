@@ -14,15 +14,15 @@ import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
 import { Icon } from '@/components/ui/icon/Icon'
-import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
-import { AppDumpSchema } from '@shared/schemas/data.schema'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'
 import type {
   AppDump,
   ImportDataType,
   ImportOptions,
   ImportSummary,
 } from '@shared/schemas/data.schema'
+import { AppDumpSchema } from '@shared/schemas/data.schema'
 import { ImportOptionsDialog } from './ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
 
@@ -170,12 +170,18 @@ export function ConfigTab() {
     setFeedForm((prev) => ({ ...prev, refreshIntervalMinutes: value }))
     const num = parseInt(value, 10)
     if (isNaN(num) || num < 5) {
-      setFeedErrors((prev) => ({ ...prev, refreshIntervalMinutes: t('configTab.validationMinRefresh') }))
+      setFeedErrors((prev) => ({
+        ...prev,
+        refreshIntervalMinutes: t('configTab.validationMinRefresh'),
+      }))
       clearTimeout(debounceTimersRef.current['refreshIntervalMinutes'])
       return
     }
     if (num > 1440) {
-      setFeedErrors((prev) => ({ ...prev, refreshIntervalMinutes: t('configTab.validationMaxRefresh') }))
+      setFeedErrors((prev) => ({
+        ...prev,
+        refreshIntervalMinutes: t('configTab.validationMaxRefresh'),
+      }))
       clearTimeout(debounceTimersRef.current['refreshIntervalMinutes'])
       return
     }
@@ -204,12 +210,18 @@ export function ConfigTab() {
     setInterfaceForm((prev) => ({ ...prev, feedColumns: value }))
     const num = parseInt(value, 10)
     if (isNaN(num) || num < 1) {
-      setInterfaceErrors((prev) => ({ ...prev, feedColumns: t('configTab.validationMinFeedColumns') }))
+      setInterfaceErrors((prev) => ({
+        ...prev,
+        feedColumns: t('configTab.validationMinFeedColumns'),
+      }))
       clearTimeout(debounceTimersRef.current['feedColumns'])
       return
     }
     if (num > 8) {
-      setInterfaceErrors((prev) => ({ ...prev, feedColumns: t('configTab.validationMaxFeedColumns') }))
+      setInterfaceErrors((prev) => ({
+        ...prev,
+        feedColumns: t('configTab.validationMaxFeedColumns'),
+      }))
       clearTimeout(debounceTimersRef.current['feedColumns'])
       return
     }
@@ -615,7 +627,9 @@ export function ConfigTab() {
             disabled={isExportingSettings}
           >
             <Icon name="settings" aria-hidden="true" width={16} height={16} />
-            {isExportingSettings ? t('configTab.exportSettingsLoading') : t('configTab.exportSettingsButton')}
+            {isExportingSettings
+              ? t('configTab.exportSettingsLoading')
+              : t('configTab.exportSettingsButton')}
           </button>
           <button
             type="button"
@@ -633,7 +647,9 @@ export function ConfigTab() {
             disabled={isImportingSettings}
           >
             <Icon name="settings" aria-hidden="true" width={16} height={16} />
-            {isImportingSettings ? t('configTab.importSettingsLoading') : t('configTab.importSettingsButton')}
+            {isImportingSettings
+              ? t('configTab.importSettingsLoading')
+              : t('configTab.importSettingsButton')}
           </button>
           <div>
             <button

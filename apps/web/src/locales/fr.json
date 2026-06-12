@@ -261,7 +261,8 @@
     "tabChannels": "Chaînes et filtres",
     "tabCategories": "Catégories",
     "tabConfig": "Configurations",
-    "tabFilters": "Filtres globaux"
+    "tabFilters": "Filtres globaux",
+    "tabAccount": "Compte"
   },
   "channelsTab": {
     "addButton": "Ajouter une chaîne",
@@ -275,7 +276,7 @@
     "actionsMenuLabel": "Actions pour {{name}}",
     "filterPreviewBlacklistAction": "bloque",
     "filterPreviewWhitelistAction": "garde",
-"refreshMetadataButton": "Rafraîchir les informations",
+    "refreshMetadataButton": "Rafraîchir les informations",
     "refreshMetadataLoading": "Rafraîchissement...",
     "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
     "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
@@ -431,6 +432,9 @@
     "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
     "saveError": "Erreur lors de l'enregistrement"
   },
+  "accountTab": {
+    "title": "Compte"
+  },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",
     "removedFromPlaylist": "Supprimée de {{name}}",
@@ -499,7 +503,11 @@
     "FILTER_NOT_FOUND": "Filtre introuvable.",
     "MARKER_NOT_FOUND": "Marqueur introuvable.",
     "YOUTUBE_VIDEO_NOT_FOUND": "Impossible de récupérer les métadonnées de cette vidéo YouTube.",
-    "UNAUTHORIZED": "Accès non autorisé."
+    "UNAUTHORIZED": "Accès non autorisé.",
+    "SETUP_ALREADY_DONE": "La configuration du compte a déjà été effectuée.",
+    "SETUP_REQUIRED": "La configuration du compte est requise.",
+    "INVALID_CREDENTIALS": "Nom d'utilisateur ou mot de passe invalide.",
+    "INVALID_REFRESH_TOKEN": "Votre session a expiré. Veuillez vous reconnecter."
   },
   "playlist": {
     "watchLaterName": "À regarder plus tard",
@@ -655,5 +663,34 @@
     "importSuccessWatchSessions": "Sessions : {{created}} créées, {{upserted}} progressions mises à jour",
     "importSuccessSettings": "Paramètres appliqués",
     "requiresVideos": "nécessite Vidéos"
+  },
+  "loginPage": {
+    "title": "Connexion",
+    "usernameLabel": "Nom d'utilisateur",
+    "passwordLabel": "Mot de passe",
+    "submitButton": "Se connecter",
+    "invalidCredentials": "Nom d'utilisateur ou mot de passe invalide.",
+    "tooManyAttempts": "Trop de tentatives. Veuillez réessayer dans une minute.",
+    "error": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "setupPage": {
+    "title": "Créer un compte",
+    "subtitle": "Configurez votre compte administrateur pour commencer.",
+    "usernameLabel": "Nom d'utilisateur",
+    "passwordLabel": "Mot de passe",
+    "confirmPasswordLabel": "Confirmer le mot de passe",
+    "submitButton": "Créer le compte",
+    "usernameRequired": "Le nom d'utilisateur est requis.",
+    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "passwordTooLong": "Le mot de passe ne doit pas dépasser 72 caractères.",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "error": "Une erreur est survenue. Veuillez réessayer."
+  },
+  "authPage": {
+    "logoutButton": "Se déconnecter"
+  },
+  "authDisabledBanner": {
+    "message": "L'authentification est désactivée. N'exposez pas cette instance sur internet.",
+    "close": "Fermer le bandeau"
   }
 }

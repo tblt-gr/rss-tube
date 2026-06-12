@@ -1,6 +1,6 @@
-import { timingSafeEqual } from 'crypto'
 import { Logger } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
+import { JwtService } from '@nestjs/jwt'
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -20,24 +20,33 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server
 
-  constructor(private readonly configService: ConfigService) {}
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   handleConnection(client: Socket) {
+    const authEnabled = this.configService.get<unknown>('AUTH_ENABLED')
+    if (!authEnabled) {
+      this.logger.debug(`Client connected (auth disabled): ${client.id}`)
+      return
+    }
+
     const auth = client.handshake.auth?.token as string | undefined
     const header = client.handshake.headers?.authorization?.replace('Bearer ', '')
     const token = auth ?? header
-    const apiToken = this.configService.get<string>('API_TOKEN') ?? ''
-    if (!token || !this.isTokenValid(token, apiToken)) {
+
+    if (!token) {
       client.disconnect(true)
       return
     }
-    this.logger.debug(`Client connected: ${client.id}`)
-  }
 
-  private isTokenValid(token: string, expected: string): boolean {
-    const a = Buffer.from(token)
-    const b = Buffer.from(expected)
-    return a.length === b.length && timingSafeEqual(a, b)
+    try {
+      this.jwtService.verify(token)
+      this.logger.debug(`Client connected: ${client.id}`)
+    } catch {
+      client.disconnect(true)
+    }
   }
 
   handleDisconnect(client: Socket) {
@@ -51,5 +60,4 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   emitRefreshComplete(newVideos: number) {
     this.server.emit('refresh:complete', { newVideos })
   }
-
 }
