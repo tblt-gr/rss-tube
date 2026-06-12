@@ -261,7 +261,8 @@
     "tabChannels": "Chaînes et filtres",
     "tabCategories": "Catégories",
     "tabConfig": "Configurations",
-    "tabFilters": "Filtres globaux"
+    "tabFilters": "Filtres globaux",
+    "tabAccount": "Compte"
   },
   "channelsTab": {
     "addButton": "Ajouter une chaîne",
@@ -429,8 +430,10 @@
     "resetAllError": "La réinitialisation des données a échoué",
     "skipShortsOnImportLabel": "Ne pas importer les Shorts",
     "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
-    "saveError": "Erreur lors de l'enregistrement",
-    "sectionAccount": "Compte"
+    "saveError": "Erreur lors de l'enregistrement"
+  },
+  "accountTab": {
+    "title": "Compte"
   },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",

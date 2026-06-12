@@ -8,6 +8,7 @@ import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
+import { useAuthStore } from '@/stores/auth-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
 import { Feed } from '@/features/feed/Feed'
 import { Home } from '@/features/home/Home'
@@ -17,6 +18,7 @@ import { PlaylistsMosaicView } from '@/features/playlists/PlaylistsMosaicView'
 import { CategoriesTab } from '@/features/settings/categories/CategoriesTab'
 import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 import { ConfigTab } from '@/features/settings/config/ConfigTab'
+import { AccountTab } from '@/features/settings/account/AccountTab'
 import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFiltersTab'
 import { ChannelPage } from '@/features/channel/ChannelPage'
 import { MarkersPage } from '@/features/markers/MarkersPage'
@@ -61,6 +63,7 @@ function AppLayout() {
   const isMinimizing = usePlayerStore((s) => s.isMinimizing)
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
   const resetSearch = useSearchStore((s) => s.reset)
+  const authEnabled = useAuthStore((s) => s.authEnabled)
   const isMobile = useMediaQuery('(max-width: 900px)')
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeMobile = useRef(true)
@@ -147,6 +150,7 @@ function AppLayout() {
           <Route path="categories" element={<CategoriesTab />} />
           <Route path="configurations" element={<ConfigTab />} />
           <Route path="filters" element={<GlobalFiltersTab />} />
+          {authEnabled && <Route path="account" element={<AccountTab />} />}
         </Route>
       </Routes>
       {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}

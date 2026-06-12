@@ -261,7 +261,8 @@
     "tabChannels": "Channels & Filters",
     "tabCategories": "Categories",
     "tabConfig": "Configurations",
-    "tabFilters": "Global Filters"
+    "tabFilters": "Global Filters",
+    "tabAccount": "Account"
   },
   "channelsTab": {
     "addButton": "Add channel",
@@ -429,8 +430,10 @@
     "resetAllError": "Failed to reset data",
     "skipShortsOnImportLabel": "Do not import Shorts",
     "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
-    "saveError": "Failed to save settings",
-    "sectionAccount": "Account"
+    "saveError": "Failed to save settings"
+  },
+  "accountTab": {
+    "title": "Account"
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
