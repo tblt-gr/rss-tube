@@ -5,7 +5,6 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     PORT: z.coerce.number().int().positive().default(3000),
     DATABASE_URL: z.string().url(),
-    API_TOKEN: z.string().min(32).optional(),
     CORS_ORIGIN: z.string().default('http://localhost:5173'),
     GOOGLE_API_KEY: z.string().optional(),
     RSS_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(1),

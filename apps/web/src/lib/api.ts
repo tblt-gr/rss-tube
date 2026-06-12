@@ -71,15 +71,25 @@ export const api = {
       method: 'DELETE',
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     }),
-  postRaw: (path: string, body: unknown) => {
-    const token = tokenProvider?.getToken() ?? null
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-    if (token) headers['Authorization'] = `Bearer ${token}`
-    return fetch(`${BASE_URL}${path}`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-      credentials: 'include',
-    })
+  postRaw: async (path: string, body: unknown): Promise<Response> => {
+    const send = (token: string | null) => {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (token) headers['Authorization'] = `Bearer ${token}`
+      return fetch(`${BASE_URL}${path}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        credentials: 'include',
+      })
+    }
+
+    const response = await send(tokenProvider?.getToken() ?? null)
+
+    if (response.status === 401 && tokenProvider) {
+      const newToken = await tokenProvider.refreshToken()
+      if (newToken) return send(newToken)
+    }
+
+    return response
   },
 }

@@ -1,4 +1,3 @@
-import { HttpException, HttpStatus } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
 import helmet from '@fastify/helmet'
@@ -13,6 +12,7 @@ async function bootstrap() {
     new FastifyAdapter({
       bodyLimit: 50 * 1024 * 1024,
       logger: process.env.NODE_ENV !== 'production',
+      trustProxy: true,
     }),
   )
 
@@ -38,8 +38,7 @@ async function bootstrap() {
       return request.ip
     },
     timeWindow: '1 minute',
-    errorResponseBuilder: () =>
-      new HttpException('Too Many Requests', HttpStatus.TOO_MANY_REQUESTS),
+    errorResponseBuilder: () => ({ statusCode: 429, message: 'Too Many Requests' }),
   })
 
   app.enableCors({

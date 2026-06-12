@@ -5,7 +5,10 @@ export const SetupBodySchema = z.object({
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .max(72, 'Password must be at most 72 characters'),
+    .refine(
+      (v) => new TextEncoder().encode(v).length <= 72,
+      'Password must be at most 72 bytes',
+    ),
 })
 
 export type SetupBody = z.infer<typeof SetupBodySchema>

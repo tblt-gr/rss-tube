@@ -123,15 +123,20 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
 
-    if (existing.revokedAt !== null || existing.expiresAt <= new Date()) {
+    if (existing.expiresAt <= new Date()) {
       await this.prisma.refreshToken.deleteMany({ where: { userId: existing.userId } })
       throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
 
-    await this.prisma.refreshToken.update({
-      where: { id: existing.id },
+    const claimed = await this.prisma.refreshToken.updateMany({
+      where: { id: existing.id, revokedAt: null },
       data: { revokedAt: new Date() },
     })
+
+    if (claimed.count === 0) {
+      await this.prisma.refreshToken.deleteMany({ where: { userId: existing.userId } })
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
+    }
 
     const user = existing.user
     const jti = randomBytes(16).toString('hex')
@@ -166,11 +171,6 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }
     return { username: user.username }
-  }
-
-  async validateJwtPayload(payload: JwtPayload): Promise<boolean> {
-    const user = await this.prisma.user.findUnique({ where: { id: payload.sub } })
-    return !!user
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)

@@ -51,7 +51,6 @@ function createMockConfigService(overrides: Record<string, unknown> = {}) {
   const config: Record<string, unknown> = {
     AUTH_ENABLED: true,
     JWT_SECRET: 'test-secret-at-least-32-chars-long-here',
-    JWT_REFRESH_SECRET: 'test-refresh-secret-at-least-32-chars',
     JWT_EXPIRY: '15m',
     JWT_REFRESH_EXPIRY: '30d',
     ...overrides,

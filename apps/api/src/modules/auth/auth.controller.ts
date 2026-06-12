@@ -7,9 +7,11 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common'
 import { FastifyReply, FastifyRequest } from 'fastify'
+import { ErrorCode } from '@shared/errors'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import type { JwtPayload } from './auth.service.js'
@@ -69,8 +71,7 @@ export class AuthController {
     ]
 
     if (!rawToken) {
-      reply.status(HttpStatus.UNAUTHORIZED).send({ message: { code: 'INVALID_REFRESH_TOKEN' } })
-      return
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
 
     const { accessToken, refreshToken } = await this.authService.refresh(rawToken)
