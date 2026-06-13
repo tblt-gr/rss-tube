@@ -191,10 +191,13 @@ export class AuthService implements OnModuleInit {
           throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
         }
         const remainingCodes = user.totpRecoveryCodes.filter((_, i) => i !== matchIndex)
-        await this.prisma.user.update({
-          where: { id: user.id },
+        const claimed = await this.prisma.user.updateMany({
+          where: { id: user.id, totpRecoveryCodes: { equals: user.totpRecoveryCodes } },
           data: { totpRecoveryCodes: remainingCodes },
         })
+        if (claimed.count === 0) {
+          throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
+        }
         recoveryUsed = true
       } else if (TOTP_CODE_REGEX.test(otp)) {
         if (!user.totpSecret) {

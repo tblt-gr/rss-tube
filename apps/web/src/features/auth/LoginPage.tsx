@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ErrorCode } from '@shared/errors'
@@ -22,6 +22,10 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const otpInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (otpRequired) otpInputRef.current?.focus()
+  }, [otpRequired])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -119,7 +123,6 @@ export function LoginPage() {
                 }
                 inputMode={recoveryMode ? 'text' : 'numeric'}
                 autoComplete="off"
-                autoFocus
                 required
               />
               <button type="button" className={styles.linkButton} onClick={toggleRecoveryMode}>

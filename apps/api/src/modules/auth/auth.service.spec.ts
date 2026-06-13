@@ -414,14 +414,23 @@ describe('AuthService', () => {
     it('logs in with a recovery code, consuming only that code and keeping TOTP enabled', async () => {
       prisma.user.findFirst.mockResolvedValue({ ...enabledUser })
       prisma.refreshToken.create.mockResolvedValue({})
-      prisma.user.update.mockResolvedValue({})
+      prisma.user.updateMany.mockResolvedValue({ count: 1 })
 
       const result = await service.login('admin', 'correctpassword', 'AAAA-BBBB')
 
       expect(result.recoveryUsed).toBe(true)
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 1 },
+      expect(prisma.user.updateMany).toHaveBeenCalledWith({
+        where: { id: 1, totpRecoveryCodes: { equals: enabledUser.totpRecoveryCodes } },
         data: { totpRecoveryCodes: ['hashed:CCCC-DDDD'] },
+      })
+    })
+
+    it('rejects a recovery code already consumed concurrently', async () => {
+      prisma.user.findFirst.mockResolvedValue({ ...enabledUser })
+      prisma.user.updateMany.mockResolvedValue({ count: 0 })
+
+      await expect(service.login('admin', 'correctpassword', 'AAAA-BBBB')).rejects.toMatchObject({
+        response: { code: 'OTP_INVALID' },
       })
     })
 

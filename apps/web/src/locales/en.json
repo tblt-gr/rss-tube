@@ -465,7 +465,7 @@
       "confirmButton": "Confirm",
       "otpInvalid": "Invalid verification code. Please try again.",
       "recoveryCodesTitle": "Recovery codes",
-      "recoveryCodesHelp": "Store these recovery codes in a safe place. Each code can be used once to sign in if you lose access to your authenticator. Using one will disable two-factor authentication.",
+      "recoveryCodesHelp": "Store these recovery codes in a safe place. Each code can be used once to sign in if you lose access to your authenticator. A used code is consumed permanently, but two-factor authentication stays enabled.",
       "copy": "Copy",
       "download": "Download .txt",
       "codesCopied": "Recovery codes copied to clipboard.",

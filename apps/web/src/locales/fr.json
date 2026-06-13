@@ -465,7 +465,7 @@
       "confirmButton": "Confirmer",
       "otpInvalid": "Code de vérification invalide. Veuillez réessayer.",
       "recoveryCodesTitle": "Codes de récupération",
-      "recoveryCodesHelp": "Conservez ces codes de récupération en lieu sûr. Chaque code est utilisable une seule fois pour vous connecter si vous perdez l'accès à votre application d'authentification. L'utilisation d'un code désactivera l'authentification à deux facteurs.",
+      "recoveryCodesHelp": "Conservez ces codes de récupération en lieu sûr. Chaque code est utilisable une seule fois pour vous connecter si vous perdez l'accès à votre application d'authentification. Un code utilisé est définitivement consommé, mais l'authentification à deux facteurs reste activée.",
       "copy": "Copier",
       "download": "Télécharger .txt",
       "codesCopied": "Codes de récupération copiés dans le presse-papiers.",
