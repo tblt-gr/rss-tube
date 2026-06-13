@@ -104,7 +104,6 @@ export function AccountTab() {
                 value={me?.username ?? ''}
                 autoComplete="username"
                 disabled
-                readOnly
               />
             </div>
             <div className={styles.field}>

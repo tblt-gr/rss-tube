@@ -99,7 +99,7 @@ export class AuthService implements OnModuleInit {
     const passwordMatch = await compare(password, candidateHash)
 
     if (!user || user.username !== username || !passwordMatch) {
-      this.logger.warn(`Failed login attempt for username "${username}"`)
+      this.logger.warn(`Failed login attempt for username ${JSON.stringify(username)}`)
       throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
     }
 
@@ -172,6 +172,9 @@ export class AuthService implements OnModuleInit {
   }
 
   async getMe(userId: number): Promise<MeResponse> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user) {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
@@ -184,6 +187,9 @@ export class AuthService implements OnModuleInit {
     newUsername: string,
     currentPassword: string,
   ): Promise<MeResponse> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true },
@@ -207,6 +213,9 @@ export class AuthService implements OnModuleInit {
   }
 
   async changePassword(userId: number, currentPassword: string, newPassword: string): Promise<void> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true },

@@ -67,6 +67,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       client.disconnect(true)
       return
     }
+    if (delay > 2147483647) return
     this.expiryTimers.set(
       client.id,
       setTimeout(() => {

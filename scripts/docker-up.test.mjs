@@ -98,14 +98,21 @@ test('creates .env.docker from template with generated secrets and starts compos
   })
 })
 
-test('does not overwrite an existing .env.docker', async () => {
+test('keeps existing values and backfills only missing secrets', async () => {
   await withTempProject(async (projectDir) => {
     await writeFile(join(projectDir, '.env.docker.example'), 'API_TOKEN=generated_by_docker_up\n')
-    await writeFile(join(projectDir, '.env.docker'), 'API_TOKEN=existing\n')
+    await writeFile(
+      join(projectDir, '.env.docker'),
+      ['API_TOKEN=existing', 'POSTGRES_PASSWORD=kept'].join('\n'),
+    )
 
     await runDockerUp(projectDir)
 
-    assert.equal(await readFile(join(projectDir, '.env.docker'), 'utf8'), 'API_TOKEN=existing\n')
+    const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
+
+    assert.equal(values.API_TOKEN, 'existing')
+    assert.equal(values.POSTGRES_PASSWORD, 'kept')
+    assert.match(values.JWT_SECRET, tokenPattern)
   })
 })
 
