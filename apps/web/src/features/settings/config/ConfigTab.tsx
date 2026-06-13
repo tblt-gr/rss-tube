@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSettings, useUpdateSettings } from '@/api/settings'
@@ -82,15 +82,18 @@ export function ConfigTab() {
   const importSettingsInputRef = useRef<HTMLInputElement>(null)
   const importAllInputRef = useRef<HTMLInputElement>(null)
 
-  const importTypeLabels: Record<ImportDataType, string> = {
-    categoriesAndChannels: t('importOptionsDialog.typeChannels'),
-    globalFilters: t('importOptionsDialog.typeGlobalFilters'),
-    playlists: t('importOptionsDialog.typePlaylists'),
-    videos: t('importOptionsDialog.typeVideos'),
-    markers: t('importOptionsDialog.typeMarkers'),
-    watchSessionsAndProgress: t('importOptionsDialog.typeWatchSessions'),
-    settings: t('importOptionsDialog.typeSettings'),
-  }
+  const importTypeLabels = useMemo<Record<ImportDataType, string>>(
+    () => ({
+      categoriesAndChannels: t('importOptionsDialog.typeChannels'),
+      globalFilters: t('importOptionsDialog.typeGlobalFilters'),
+      playlists: t('importOptionsDialog.typePlaylists'),
+      videos: t('importOptionsDialog.typeVideos'),
+      markers: t('importOptionsDialog.typeMarkers'),
+      watchSessionsAndProgress: t('importOptionsDialog.typeWatchSessions'),
+      settings: t('importOptionsDialog.typeSettings'),
+    }),
+    [t],
+  )
 
   const [feedForm, setFeedForm] = useState<FeedFormValues>({
     refreshIntervalMinutes: '15',
@@ -446,16 +449,17 @@ export function ConfigTab() {
     const ordered = IMPORT_PROCESS_ORDER.filter((tp) => options.types.includes(tp))
     setImportProgress({ done: 0, total: ordered.length, label: importTypeLabels[ordered[0]] ?? '' })
     const acc = createEmptySummary()
-    let done = 0
+    const completed = new Set<ImportDataType>()
     try {
       await importAllStream(dialogDump, options, (type, partial) => {
         Object.assign(acc, partial)
         pushTypeToast(type as ImportDataType, acc)
-        done++
+        completed.add(type as ImportDataType)
+        const next = ordered.find((tp) => !completed.has(tp))
         setImportProgress({
-          done,
+          done: completed.size,
           total: ordered.length,
-          label: done < ordered.length ? (importTypeLabels[ordered[done]] ?? '') : '',
+          label: next ? importTypeLabels[next] : '',
         })
       })
       setDialogDump(null)
