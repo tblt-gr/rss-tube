@@ -24,7 +24,6 @@ export type LoginBody = z.infer<typeof LoginBodySchema>
 export const AuthStatusResponseSchema = z.object({
   setupRequired: z.boolean(),
   authEnabled: z.boolean(),
-  totpEnabled: z.boolean(),
 })
 
 export type AuthStatusResponse = z.infer<typeof AuthStatusResponseSchema>
@@ -38,6 +37,7 @@ export type LoginResponse = z.infer<typeof LoginResponseSchema>
 
 export const MeResponseSchema = z.object({
   username: z.string(),
+  totpEnabled: z.boolean(),
 })
 
 export type MeResponse = z.infer<typeof MeResponseSchema>

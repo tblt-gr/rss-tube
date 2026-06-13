@@ -108,7 +108,7 @@ export function useTotpVerify() {
   return useMutation({
     mutationFn: totpVerify,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.status() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() })
     },
   })
 }
@@ -118,7 +118,7 @@ export function useTotpDisable() {
   return useMutation({
     mutationFn: totpDisable,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.status() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() })
     },
   })
 }
@@ -128,7 +128,7 @@ export function useRegenerateRecoveryCodes() {
   return useMutation({
     mutationFn: regenerateRecoveryCodes,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.status() })
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() })
     },
   })
 }
