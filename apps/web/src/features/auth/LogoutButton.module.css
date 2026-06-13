@@ -1,15 +1,17 @@
 .button {
   height: 40px;
+  max-width: fit-content;
   padding: 0 20px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--accent-red);
   border-radius: var(--border-radius-sm);
-  background: var(--bg-secondary);
+  background: transparent;
   font-size: var(--font-size-base);
-  color: var(--text-primary);
+  font-weight: 500;
+  color: var(--accent-red);
   cursor: pointer;
   transition: background var(--transition-hover);
 }
 
 .button:hover {
-  background: var(--hover-color);
+  background: color-mix(in srgb, var(--accent-red) 10%, transparent);
 }

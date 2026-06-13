@@ -6,20 +6,40 @@ import cookie from '@fastify/cookie'
 import { AppModule } from './app.module.js'
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js'
 
+const NORMAL_BODY_LIMIT = 1 * 1024 * 1024
+const IMPORT_BODY_LIMIT = 100 * 1024 * 1024
+const IMPORT_PATHS = new Set(['/data/import-all-stream', '/data/import-settings'])
+
 async function bootstrap() {
+  const trustProxy = process.env.TRUST_PROXY === 'true' || process.env.TRUST_PROXY === '1'
+
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter({
-      bodyLimit: 50 * 1024 * 1024,
+      bodyLimit: NORMAL_BODY_LIMIT,
       logger: process.env.NODE_ENV !== 'production',
-      trustProxy: true,
+      trustProxy,
     }),
   )
+
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addHook('onRoute', (routeOptions: { url: string; bodyLimit?: number }) => {
+      if (IMPORT_PATHS.has(routeOptions.url)) {
+        routeOptions.bodyLimit = IMPORT_BODY_LIMIT
+      }
+    })
 
   await app.register(helmet as unknown as Parameters<typeof app.register>[0])
   await app.register(cookie as unknown as Parameters<typeof app.register>[0])
 
-  const AUTH_STRICT_PATHS = new Set(['/auth/login', '/auth/setup'])
+  const AUTH_STRICT_PATHS = new Set([
+    '/auth/login',
+    '/auth/setup',
+    '/auth/account/username',
+    '/auth/account/password',
+  ])
   const REFRESH_PATH = '/auth/refresh'
   const pathOf = (url: string) => url.split('?')[0]
 

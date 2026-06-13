@@ -433,7 +433,23 @@
     "saveError": "Failed to save settings"
   },
   "accountTab": {
-    "title": "Account"
+    "changeUsernameTitle": "Change username",
+    "changePasswordTitle": "Change password",
+    "currentUsernameLabel": "Current username",
+    "newUsernameLabel": "New username",
+    "usernameCurrentPasswordLabel": "Current password",
+    "passwordCurrentPasswordLabel": "Current password",
+    "newPasswordLabel": "New password",
+    "confirmPasswordLabel": "Confirm new password",
+    "changeUsernameButton": "Change username",
+    "changePasswordButton": "Change password",
+    "usernameChangeSuccess": "Username updated.",
+    "passwordChangeSuccess": "Password updated. Please log in again.",
+    "changeError": "An error occurred. Please check your current password and try again.",
+    "usernameTaken": "This username is already taken.",
+    "passwordTooShort": "Password must be at least 8 characters.",
+    "passwordTooLong": "Password must be at most 72 characters.",
+    "passwordMismatch": "Passwords do not match."
   },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",

@@ -16,6 +16,7 @@ import { Server, Socket } from 'socket.io'
 })
 export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger = new Logger(EventsGateway.name)
+  private readonly expiryTimers = new Map<string, NodeJS.Timeout>()
 
   @WebSocketServer()
   server!: Server
@@ -42,7 +43,8 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     }
 
     try {
-      this.jwtService.verify(token)
+      const payload = this.jwtService.verify<{ exp?: number }>(token)
+      this.scheduleExpiryDisconnect(client, payload.exp)
       this.logger.debug(`Client connected: ${client.id}`)
     } catch {
       client.disconnect(true)
@@ -50,7 +52,29 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   handleDisconnect(client: Socket) {
+    const timer = this.expiryTimers.get(client.id)
+    if (timer) {
+      clearTimeout(timer)
+      this.expiryTimers.delete(client.id)
+    }
     this.logger.debug(`Client disconnected: ${client.id}`)
+  }
+
+  private scheduleExpiryDisconnect(client: Socket, exp?: number) {
+    if (!exp) return
+    const delay = exp * 1000 - Date.now()
+    if (delay <= 0) {
+      client.disconnect(true)
+      return
+    }
+    if (delay > 2147483647) return
+    this.expiryTimers.set(
+      client.id,
+      setTimeout(() => {
+        this.expiryTimers.delete(client.id)
+        client.disconnect(true)
+      }, delay),
+    )
   }
 
   emitRefreshProgress(current: number, total: number) {

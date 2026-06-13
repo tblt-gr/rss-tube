@@ -25,6 +25,7 @@ export const ErrorCode = {
   SETUP_REQUIRED: 'SETUP_REQUIRED',
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   INVALID_REFRESH_TOKEN: 'INVALID_REFRESH_TOKEN',
+  USERNAME_TAKEN: 'USERNAME_TAKEN',
 } as const
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode]

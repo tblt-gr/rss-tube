@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Req,
   Res,
@@ -12,8 +13,10 @@ import {
 } from '@nestjs/common'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { ErrorCode } from '@shared/errors'
+import { ConfigService } from '@nestjs/config'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
+import type { Env } from '../../config/env.schema.js'
 import type { JwtPayload } from './auth.service.js'
 import { AuthService } from './auth.service.js'
 import {
@@ -21,14 +24,24 @@ import {
   LoginBodySchema,
   type SetupBody,
   SetupBodySchema,
+  type UpdatePasswordBody,
+  UpdatePasswordBodySchema,
+  type UpdateUsernameBody,
+  UpdateUsernameBodySchema,
 } from '@shared/schemas/auth.schema'
 
 const REFRESH_COOKIE = 'refresh_token'
-const COOKIE_PATH = '/'
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  private readonly cookiePath: string
+
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService<Env>,
+  ) {
+    this.cookiePath = this.configService.get('REFRESH_COOKIE_PATH') ?? '/'
+  }
 
   @Get('status')
   async getStatus() {
@@ -56,7 +69,7 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      path: COOKIE_PATH,
+      path: this.cookiePath,
       maxAge: this.authService.getRefreshMaxAgeSeconds(),
     })
 
@@ -80,7 +93,7 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      path: COOKIE_PATH,
+      path: this.cookiePath,
       maxAge: this.authService.getRefreshMaxAgeSeconds(),
     })
 
@@ -98,13 +111,37 @@ export class AuthController {
       await this.authService.logout(rawToken)
     }
 
-    reply.clearCookie(REFRESH_COOKIE, { path: COOKIE_PATH })
+    reply.clearCookie(REFRESH_COOKIE, { path: this.cookiePath })
   }
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
   async getMe(@Req() request: FastifyRequest) {
-    const user = (request as FastifyRequest & { user: JwtPayload }).user
-    return this.authService.getMe(user.sub)
+    const user = (request as FastifyRequest & { user?: JwtPayload }).user
+    return this.authService.getMe(user?.sub ?? 0)
+  }
+
+  @Patch('account/username')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async changeUsername(
+    @Req() request: FastifyRequest,
+    @Body(new ZodValidationPipe(UpdateUsernameBodySchema)) body: UpdateUsernameBody,
+  ) {
+    const user = (request as FastifyRequest & { user?: JwtPayload }).user
+    return this.authService.changeUsername(user?.sub ?? 0, body.username, body.currentPassword)
+  }
+
+  @Patch('account/password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard)
+  async changePassword(
+    @Req() request: FastifyRequest,
+    @Body(new ZodValidationPipe(UpdatePasswordBodySchema)) body: UpdatePasswordBody,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const user = (request as FastifyRequest & { user?: JwtPayload }).user
+    await this.authService.changePassword(user?.sub ?? 0, body.currentPassword, body.newPassword)
+    reply.clearCookie(REFRESH_COOKIE, { path: this.cookiePath })
   }
 }

@@ -213,6 +213,7 @@ model User {
   id            Int            @id @default(1)
   username      String         @unique @db.VarChar(100)
   passwordHash  String         @map("password_hash") @db.VarChar(255)
+  tokenVersion  Int            @default(0) @map("token_version")
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
   refreshTokens RefreshToken[]

@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto'
 import {
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -10,7 +11,7 @@ import { Prisma } from '@prisma/client'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Cron, CronExpression } from '@nestjs/schedule'
-import { compare, hash } from 'bcryptjs'
+import { compare, hash, hashSync } from 'bcryptjs'
 import { ErrorCode } from '@shared/errors'
 import type { AuthStatusResponse, MeResponse } from '@shared/schemas/auth.schema'
 import type { Env } from '../../config/env.schema.js'
@@ -25,15 +26,14 @@ function sha256(value: string): string {
 
 export interface JwtPayload {
   sub: number
-  username: string
-  jti: string
+  ver: number
 }
 
 @Injectable()
 export class AuthService implements OnModuleInit {
   private readonly logger = new Logger(AuthService.name)
   private authEnabled: boolean
-  private dummyHash = ''
+  private readonly dummyHash: string
 
   constructor(
     private readonly prisma: PrismaService,
@@ -41,10 +41,10 @@ export class AuthService implements OnModuleInit {
     private readonly configService: ConfigService<Env>,
   ) {
     this.authEnabled = this.configService.get('AUTH_ENABLED') as unknown as boolean
+    this.dummyHash = hashSync(randomBytes(16).toString('hex'), BCRYPT_ROUNDS)
   }
 
-  async onModuleInit() {
-    this.dummyHash = await hash(randomBytes(16).toString('hex'), BCRYPT_ROUNDS)
+  onModuleInit() {
     if (!this.authEnabled) {
       this.logger.warn('Authentication is disabled — do not expose this instance to the internet')
     }
@@ -63,6 +63,9 @@ export class AuthService implements OnModuleInit {
   }
 
   async setup(username: string, password: string): Promise<void> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
     const count = await this.prisma.user.count()
     if (count > 0) {
       throw new ForbiddenException({ code: ErrorCode.SETUP_ALREADY_DONE })
@@ -86,18 +89,22 @@ export class AuthService implements OnModuleInit {
     username: string,
     password: string,
   ): Promise<{ accessToken: string; refreshToken: string }> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
+
     const user = await this.prisma.user.findFirst()
 
     const candidateHash = user?.passwordHash ?? this.dummyHash
     const passwordMatch = await compare(password, candidateHash)
 
     if (!user || user.username !== username || !passwordMatch) {
+      this.logger.warn(`Failed login attempt for username ${JSON.stringify(username)}`)
       throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
     }
 
-    const jti = randomBytes(16).toString('hex')
     const accessToken = this.jwtService.sign(
-      { sub: user.id, username: user.username, jti },
+      { sub: user.id, ver: user.tokenVersion },
       { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
     )
 
@@ -124,7 +131,7 @@ export class AuthService implements OnModuleInit {
     }
 
     if (existing.expiresAt <= new Date()) {
-      await this.prisma.refreshToken.deleteMany({ where: { userId: existing.userId } })
+      await this.prisma.refreshToken.delete({ where: { id: existing.id } })
       throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
 
@@ -139,9 +146,8 @@ export class AuthService implements OnModuleInit {
     }
 
     const user = existing.user
-    const jti = randomBytes(16).toString('hex')
     const accessToken = this.jwtService.sign(
-      { sub: user.id, username: user.username, jti },
+      { sub: user.id, ver: user.tokenVersion },
       { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
     )
 
@@ -166,11 +172,70 @@ export class AuthService implements OnModuleInit {
   }
 
   async getMe(userId: number): Promise<MeResponse> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user) {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }
     return { username: user.username }
+  }
+
+  async changeUsername(
+    userId: number,
+    newUsername: string,
+    currentPassword: string,
+  ): Promise<MeResponse> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    })
+    const passwordMatch = await compare(currentPassword, user?.passwordHash ?? this.dummyHash)
+
+    if (!user || !passwordMatch) {
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
+    }
+
+    try {
+      await this.prisma.user.update({ where: { id: userId }, data: { username: newUsername } })
+    } catch (e) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        throw new ConflictException({ code: ErrorCode.USERNAME_TAKEN })
+      }
+      throw e
+    }
+
+    return { username: newUsername }
+  }
+
+  async changePassword(userId: number, currentPassword: string, newPassword: string): Promise<void> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, passwordHash: true },
+    })
+    const passwordMatch = await compare(currentPassword, user?.passwordHash ?? this.dummyHash)
+
+    if (!user || !passwordMatch) {
+      throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
+    }
+
+    const passwordHash = await hash(newPassword, BCRYPT_ROUNDS)
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
+    })
+
+    await this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    })
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
@@ -198,12 +263,13 @@ export class AuthService implements OnModuleInit {
 
   private parseRefreshExpiry(expiry: string): number {
     const match = expiry.match(/^(\d+)([dhm])$/)
-    if (!match) return 30
+    if (!match) {
+      throw new Error(`Invalid JWT_REFRESH_EXPIRY format: ${expiry}`)
+    }
     const value = parseInt(match[1], 10)
     const unit = match[2]
-    if (unit === 'd') return value
     if (unit === 'h') return value / 24
     if (unit === 'm') return value / (24 * 60)
-    return 30
+    return value
   }
 }

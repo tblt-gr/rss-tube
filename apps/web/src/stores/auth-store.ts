@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { AuthStatusResponse } from '@shared/schemas/auth.schema'
 import { logout as apiLogout, refreshToken as apiRefreshToken } from '@/api/auth'
+import { ApiError } from '@/lib/api'
 
 interface AuthStore {
   accessToken: string | null
@@ -69,8 +70,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         set({ accessToken: res.accessToken, pendingRefresh: null })
         return res.accessToken
       })
-      .catch(() => {
-        set({ accessToken: null, pendingRefresh: null })
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 401) {
+          set({ accessToken: null, pendingRefresh: null })
+        } else {
+          set({ pendingRefresh: null })
+        }
         return null
       })
 

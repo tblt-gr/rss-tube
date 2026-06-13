@@ -24,6 +24,21 @@ generate_secret() {
   printf '\n'
 }
 
+has_value() {
+  key="$1"
+  file="$2"
+  grep -q "^$key=." "$file"
+}
+
+ensure_secret() {
+  key="$1"
+  file="$2"
+  if ! has_value "$key" "$file"; then
+    set_env_value "$key" "$(generate_secret)" "$file"
+    printf '%s\n' "Generated missing $key in .env.docker."
+  fi
+}
+
 set_env_value() {
   key="$1"
   value="$2"
@@ -33,9 +48,13 @@ set_env_value() {
   awk -v key="$key" -v value="$value" '
     index($0, key "=") == 1 {
       print key "=" value
+      found = 1
       next
     }
     { print }
+    END {
+      if (!found) print key "=" value
+    }
   ' "$file" > "$tmp_file"
   mv "$tmp_file" "$file"
 }
@@ -48,6 +67,9 @@ if [ ! -f "$env_file" ]; then
   printf '%s\n' "Created .env.docker with generated API_TOKEN, POSTGRES_PASSWORD and JWT_SECRET."
 else
   printf '%s\n' ".env.docker already exists; keeping existing values."
+  ensure_secret "API_TOKEN" "$env_file"
+  ensure_secret "POSTGRES_PASSWORD" "$env_file"
+  ensure_secret "JWT_SECRET" "$env_file"
 fi
 
 cd "$project_dir"

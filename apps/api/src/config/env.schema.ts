@@ -13,8 +13,19 @@ export const envSchema = z
       .transform((v) => v !== 'false' && v !== '0')
       .default('true'),
     JWT_SECRET: z.string().optional(),
-    JWT_EXPIRY: z.string().default('15m'),
-    JWT_REFRESH_EXPIRY: z.string().default('30d'),
+    JWT_EXPIRY: z
+      .string()
+      .regex(/^\d+[dhm]$/, 'JWT_EXPIRY must match <number>[d|h|m] (e.g. 15m)')
+      .default('15m'),
+    JWT_REFRESH_EXPIRY: z
+      .string()
+      .regex(/^\d+[dhm]$/, 'JWT_REFRESH_EXPIRY must match <number>[d|h|m] (e.g. 30d)')
+      .default('30d'),
+    TRUST_PROXY: z
+      .string()
+      .transform((v) => v === 'true' || v === '1')
+      .default('false'),
+    REFRESH_COOKIE_PATH: z.string().default('/'),
   })
   .superRefine((data, ctx) => {
     if (data.AUTH_ENABLED) {
