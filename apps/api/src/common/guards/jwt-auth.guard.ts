@@ -5,15 +5,17 @@ import { FastifyRequest } from 'fastify'
 import { ErrorCode } from '@shared/errors'
 import type { Env } from '../../config/env.schema.js'
 import type { JwtPayload } from '../../modules/auth/auth.service.js'
+import { PrismaService } from '../../database/prisma.service.js'
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService<Env>,
+    private readonly prisma: PrismaService,
   ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const authEnabled = this.configService.get('AUTH_ENABLED') as unknown as boolean
     if (!authEnabled) return true
 
@@ -26,12 +28,23 @@ export class JwtAuthGuard implements CanActivate {
 
     const token = authHeader.slice(7)
 
+    let payload: JwtPayload
     try {
-      const payload = this.jwtService.verify<JwtPayload>(token)
-      ;(request as FastifyRequest & { user: JwtPayload }).user = payload
-      return true
+      payload = this.jwtService.verify<JwtPayload>(token)
     } catch {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { tokenVersion: true },
+    })
+
+    if (!user || user.tokenVersion !== payload.ver) {
+      throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
+    }
+
+    ;(request as FastifyRequest & { user: JwtPayload }).user = payload
+    return true
   }
 }

@@ -288,7 +288,7 @@ describe('AuthService', () => {
 
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: 1 },
-        data: { passwordHash: 'hashed:newpassword' },
+        data: { passwordHash: 'hashed:newpassword', tokenVersion: { increment: 1 } },
       })
       expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
         where: {

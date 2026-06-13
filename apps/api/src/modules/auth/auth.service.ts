@@ -27,7 +27,7 @@ function sha256(value: string): string {
 export interface JwtPayload {
   sub: number
   username: string
-  jti: string
+  ver: number
 }
 
 @Injectable()
@@ -104,9 +104,8 @@ export class AuthService implements OnModuleInit {
       throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
     }
 
-    const jti = randomBytes(16).toString('hex')
     const accessToken = this.jwtService.sign(
-      { sub: user.id, username: user.username, jti },
+      { sub: user.id, username: user.username, ver: user.tokenVersion },
       { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
     )
 
@@ -148,9 +147,8 @@ export class AuthService implements OnModuleInit {
     }
 
     const user = existing.user
-    const jti = randomBytes(16).toString('hex')
     const accessToken = this.jwtService.sign(
-      { sub: user.id, username: user.username, jti },
+      { sub: user.id, username: user.username, ver: user.tokenVersion },
       { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
     )
 
@@ -226,7 +224,10 @@ export class AuthService implements OnModuleInit {
     }
 
     const passwordHash = await hash(newPassword, BCRYPT_ROUNDS)
-    await this.prisma.user.update({ where: { id: userId }, data: { passwordHash } })
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
+    })
 
     const currentTokenHash = currentRefreshToken ? sha256(currentRefreshToken) : null
     await this.prisma.refreshToken.updateMany({
