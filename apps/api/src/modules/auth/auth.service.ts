@@ -12,7 +12,6 @@ import { Prisma } from '@prisma/client'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Cron, CronExpression } from '@nestjs/schedule'
-import { authenticator } from 'otplib'
 import { compare, hash, hashSync } from 'bcryptjs'
 import { ErrorCode } from '@shared/errors'
 import type {
@@ -23,6 +22,7 @@ import type {
 import type { Env } from '../../config/env.schema.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { decrypt, encrypt } from './totp-crypto.js'
+import { TOTP_STEP_SIZE, buildOtpauthUri, generateTotpSecret, verifyTotp } from './totp.js'
 
 const BCRYPT_ROUNDS = 12
 const REVOKED_TOKEN_RETENTION_DAYS = 30
@@ -30,8 +30,6 @@ const RECOVERY_CODE_COUNT = 8
 const RECOVERY_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const RECOVERY_CODE_REGEX = /^[A-Z0-9]{4}-[A-Z0-9]{4}$/i
 const TOTP_CODE_REGEX = /^\d{6}$/
-
-authenticator.options = { window: 1 }
 
 function sha256(value: string): string {
   return createHash('sha256').update(value).digest('hex')
@@ -96,7 +94,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async getStatus(): Promise<AuthStatusResponse> {
-    const user = await this.prisma.user.findFirst()
+    const user = await this.prisma.user.findFirst({ select: { totpEnabled: true } })
     return {
       setupRequired: user === null,
       authEnabled: this.authEnabled,
@@ -174,7 +172,7 @@ export class AuthService implements OnModuleInit {
     }
 
     let recoveryUsed = false
-    let tokenVersion = user.tokenVersion
+    const tokenVersion = user.tokenVersion
 
     if (user.totpEnabled) {
       if (!otp) {
@@ -186,41 +184,36 @@ export class AuthService implements OnModuleInit {
         const matches = await Promise.all(
           user.totpRecoveryCodes.map((stored) => compare(normalized, stored)),
         )
-        if (!matches.some(Boolean)) {
+        const matchIndex = matches.findIndex(Boolean)
+        if (matchIndex === -1) {
           throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
         }
+        const remainingCodes = user.totpRecoveryCodes.filter((_, i) => i !== matchIndex)
         await this.prisma.user.update({
           where: { id: user.id },
-          data: {
-            totpSecret: null,
-            totpPendingSecret: null,
-            totpEnabled: false,
-            totpRecoveryCodes: [],
-            totpLastUsedStep: null,
-            tokenVersion: { increment: 1 },
-          },
+          data: { totpRecoveryCodes: remainingCodes },
         })
-        await this.prisma.refreshToken.deleteMany({ where: { userId: user.id } })
-        tokenVersion = user.tokenVersion + 1
         recoveryUsed = true
       } else if (TOTP_CODE_REGEX.test(otp)) {
         if (!user.totpSecret) {
           throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
         }
         const secret = this.decryptSecret(user.totpSecret)
-        const delta = authenticator.checkDelta(otp, secret)
+        const delta = verifyTotp(otp, secret)
         if (delta === null) {
           throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
         }
-        const stepSize = authenticator.options.step ?? 30
-        const step = Math.floor(Date.now() / 1000 / stepSize) + delta
-        if (user.totpLastUsedStep !== null && step <= user.totpLastUsedStep) {
-          throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
-        }
-        await this.prisma.user.update({
-          where: { id: user.id },
+        const step = Math.floor(Date.now() / 1000 / TOTP_STEP_SIZE) + delta
+        const claimed = await this.prisma.user.updateMany({
+          where: {
+            id: user.id,
+            OR: [{ totpLastUsedStep: null }, { totpLastUsedStep: { lt: step } }],
+          },
           data: { totpLastUsedStep: step },
         })
+        if (claimed.count === 0) {
+          throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
+        }
       } else {
         throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
       }
@@ -252,8 +245,8 @@ export class AuthService implements OnModuleInit {
     if (user.totpEnabled) {
       throw new ConflictException({ code: ErrorCode.TOTP_ALREADY_ENABLED })
     }
-    const secret = authenticator.generateSecret()
-    const otpauthUri = authenticator.keyuri(user.username, 'rss-tube', secret)
+    const secret = generateTotpSecret()
+    const otpauthUri = buildOtpauthUri(user.username, secret)
     await this.prisma.user.update({
       where: { id: user.id },
       data: { totpPendingSecret: encrypt(secret, this.totpEncryptionKey) },
@@ -276,12 +269,11 @@ export class AuthService implements OnModuleInit {
       throw new BadRequestException({ code: ErrorCode.TOTP_SETUP_REQUIRED })
     }
     const secret = this.decryptSecret(user.totpPendingSecret)
-    const delta = authenticator.checkDelta(otp, secret)
+    const delta = verifyTotp(otp, secret)
     if (delta === null) {
       throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
     }
-    const stepSize = authenticator.options.step ?? 30
-    const step = Math.floor(Date.now() / 1000 / stepSize) + delta
+    const step = Math.floor(Date.now() / 1000 / TOTP_STEP_SIZE) + delta
     const recoveryCodes = this.generateRecoveryCodes()
     const recoveryCodeHashes = await this.hashRecoveryCodes(recoveryCodes)
     await this.prisma.user.update({

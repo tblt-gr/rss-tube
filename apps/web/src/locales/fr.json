@@ -726,7 +726,7 @@
     "useRecoveryCode": "Utiliser un code de récupération",
     "useTotp": "Utiliser un code de vérification",
     "otpInvalid": "Code invalide. Veuillez réessayer.",
-    "recoveryUsedNotice": "Vous vous êtes connecté avec un code de récupération. L'authentification à deux facteurs a été désactivée — veuillez la reconfigurer."
+    "recoveryUsedNotice": "Vous vous êtes connecté avec un code de récupération. Ce code est désormais utilisé — pensez à régénérer vos codes de récupération depuis les paramètres de votre compte."
   },
   "setupPage": {
     "title": "Créer un compte",

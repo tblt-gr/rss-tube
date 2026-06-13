@@ -726,7 +726,7 @@
     "useRecoveryCode": "Use a recovery code",
     "useTotp": "Use a verification code",
     "otpInvalid": "Invalid code. Please try again.",
-    "recoveryUsedNotice": "You signed in with a recovery code. Two-factor authentication has been disabled — please set it up again."
+    "recoveryUsedNotice": "You signed in with a recovery code. That code is now used — consider regenerating your recovery codes from your account settings."
   },
   "setupPage": {
     "title": "Create account",

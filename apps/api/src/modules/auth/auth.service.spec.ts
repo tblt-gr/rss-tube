@@ -24,19 +24,19 @@ vi.mock('@nestjs/jwt', () => ({
   },
 }))
 
-const authenticatorMock = vi.hoisted(() => ({
-  options: { window: 1, step: 30 } as { window: number; step?: number },
-  generateSecret: vi.fn(() => 'GENERATEDSECRET'),
-  keyuri: vi.fn(
-    (user: string, service: string, secret: string) =>
-      `otpauth://totp/${service}:${user}?secret=${secret}`,
+const totpMock = vi.hoisted(() => ({
+  generateTotpSecret: vi.fn(() => 'GENERATEDSECRET'),
+  buildOtpauthUri: vi.fn(
+    (label: string, secret: string) => `otpauth://totp/rss-tube:${label}?secret=${secret}`,
   ),
-  check: vi.fn(() => true),
-  checkDelta: vi.fn(() => 0 as number | null),
+  verifyTotp: vi.fn(() => 0 as number | null),
 }))
 
-vi.mock('otplib', () => ({
-  authenticator: authenticatorMock,
+vi.mock('./totp.js', () => ({
+  TOTP_STEP_SIZE: 30,
+  generateTotpSecret: totpMock.generateTotpSecret,
+  buildOtpauthUri: totpMock.buildOtpauthUri,
+  verifyTotp: totpMock.verifyTotp,
 }))
 
 vi.mock('./totp-crypto.js', () => ({
@@ -54,6 +54,7 @@ function createMockPrisma() {
       findFirst: vi.fn(),
       findUnique: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
     },
     refreshToken: {
       create: vi.fn(),
@@ -99,10 +100,8 @@ describe('AuthService', () => {
     jwtService = createMockJwtService()
     configService = createMockConfigService()
     service = new AuthService(prisma as never, jwtService as never, configService as never)
-    authenticatorMock.options = { window: 1, step: 30 }
-    authenticatorMock.generateSecret.mockReturnValue('GENERATEDSECRET')
-    authenticatorMock.check.mockReturnValue(true)
-    authenticatorMock.checkDelta.mockReturnValue(0)
+    totpMock.generateTotpSecret.mockReturnValue('GENERATEDSECRET')
+    totpMock.verifyTotp.mockReturnValue(0)
   })
 
   describe('getStatus', () => {
@@ -382,21 +381,21 @@ describe('AuthService', () => {
     it('logs in with a valid TOTP code and persists the used step', async () => {
       prisma.user.findFirst.mockResolvedValue({ ...enabledUser })
       prisma.refreshToken.create.mockResolvedValue({})
-      prisma.user.update.mockResolvedValue({})
-      authenticatorMock.checkDelta.mockReturnValue(0)
+      prisma.user.updateMany.mockResolvedValue({ count: 1 })
+      totpMock.verifyTotp.mockReturnValue(0)
 
       const result = await service.login('admin', 'correctpassword', '123456')
 
       expect(result.accessToken).toBe('mock.jwt.token')
-      expect(prisma.user.update).toHaveBeenCalledWith(
+      expect(prisma.user.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ totpLastUsedStep: expect.any(Number) }) }),
       )
     })
 
     it('rejects a replayed TOTP step', async () => {
-      const futureStep = Math.floor(Date.now() / 1000 / 30) + 999999
-      prisma.user.findFirst.mockResolvedValue({ ...enabledUser, totpLastUsedStep: futureStep })
-      authenticatorMock.checkDelta.mockReturnValue(0)
+      prisma.user.findFirst.mockResolvedValue({ ...enabledUser })
+      prisma.user.updateMany.mockResolvedValue({ count: 0 })
+      totpMock.verifyTotp.mockReturnValue(0)
 
       await expect(service.login('admin', 'correctpassword', '123456')).rejects.toMatchObject({
         response: { code: 'OTP_INVALID' },
@@ -405,14 +404,14 @@ describe('AuthService', () => {
 
     it('rejects an invalid TOTP code', async () => {
       prisma.user.findFirst.mockResolvedValue({ ...enabledUser })
-      authenticatorMock.checkDelta.mockReturnValue(null)
+      totpMock.verifyTotp.mockReturnValue(null)
 
       await expect(service.login('admin', 'correctpassword', '000000')).rejects.toMatchObject({
         response: { code: 'OTP_INVALID' },
       })
     })
 
-    it('logs in with a recovery code and disables TOTP', async () => {
+    it('logs in with a recovery code, consuming only that code and keeping TOTP enabled', async () => {
       prisma.user.findFirst.mockResolvedValue({ ...enabledUser })
       prisma.refreshToken.create.mockResolvedValue({})
       prisma.user.update.mockResolvedValue({})
@@ -420,9 +419,10 @@ describe('AuthService', () => {
       const result = await service.login('admin', 'correctpassword', 'AAAA-BBBB')
 
       expect(result.recoveryUsed).toBe(true)
-      expect(prisma.user.update).toHaveBeenCalledWith(
-        expect.objectContaining({ data: expect.objectContaining({ totpEnabled: false, totpRecoveryCodes: [] }) }),
-      )
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { totpRecoveryCodes: ['hashed:CCCC-DDDD'] },
+      })
     })
 
     it('rejects an unknown recovery code', async () => {
@@ -459,7 +459,7 @@ describe('AuthService', () => {
         totpPendingSecret: 'enc:GENERATEDSECRET',
       })
       prisma.user.update.mockResolvedValue({})
-      authenticatorMock.check.mockReturnValue(true)
+      totpMock.verifyTotp.mockReturnValue(0)
 
       const result = await service.totpVerify(1, '123456')
 
@@ -492,7 +492,7 @@ describe('AuthService', () => {
         totpEnabled: false,
         totpPendingSecret: 'enc:GENERATEDSECRET',
       })
-      authenticatorMock.checkDelta.mockReturnValue(null)
+      totpMock.verifyTotp.mockReturnValue(null)
       await expect(service.totpVerify(1, '000000')).rejects.toBeInstanceOf(UnauthorizedException)
     })
   })
