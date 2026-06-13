@@ -90,6 +90,8 @@ test('creates .env.docker from template with generated secrets and starts compos
 
     assert.match(values.API_TOKEN, tokenPattern)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
+    assert.match(values.JWT_SECRET, tokenPattern)
+    assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
     assert.equal(values.POSTGRES_USER, 'rsstube')
     assert.equal(values.POSTGRES_DB, 'rsstube')
     assert.equal(values.GOOGLE_API_KEY, '')
@@ -113,6 +115,7 @@ test('keeps existing values and backfills only missing secrets', async () => {
     assert.equal(values.API_TOKEN, 'existing')
     assert.equal(values.POSTGRES_PASSWORD, 'kept')
     assert.match(values.JWT_SECRET, tokenPattern)
+    assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
   })
 })
 
@@ -133,6 +136,37 @@ test('does not duplicate a secret that is already present', async () => {
     assert.equal(occurrences('POSTGRES_PASSWORD'), 1)
     assert.equal(occurrences('JWT_SECRET'), 1)
     assert.equal(parseEnv(content).JWT_SECRET, 'mysecret')
+  })
+})
+
+test('regenerates placeholder JWT_SECRET and TOTP_ENCRYPTION_KEY but keeps DB and token values', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      [
+        'API_TOKEN=generated_by_docker_up',
+        'POSTGRES_PASSWORD=generated_by_docker_up',
+        'JWT_SECRET=generated_by_docker_up_at_least_32_chars',
+        'TOTP_ENCRYPTION_KEY=generated_by_docker_up_at_least_32_chars',
+      ].join('\n'),
+    )
+    await writeFile(
+      join(projectDir, '.env.docker'),
+      [
+        'API_TOKEN=existing',
+        'POSTGRES_PASSWORD=generated_by_docker_up',
+        'JWT_SECRET=generated_by_docker_up_at_least_32_chars',
+        'TOTP_ENCRYPTION_KEY=generated_by_docker_up_at_least_32_chars',
+      ].join('\n'),
+    )
+
+    await runDockerUp(projectDir)
+    const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
+
+    assert.match(values.JWT_SECRET, tokenPattern)
+    assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
+    assert.equal(values.API_TOKEN, 'existing')
+    assert.equal(values.POSTGRES_PASSWORD, 'generated_by_docker_up')
   })
 })
 

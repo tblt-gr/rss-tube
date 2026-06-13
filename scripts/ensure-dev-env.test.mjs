@@ -47,6 +47,8 @@ test('creates .env.dev with matching API and Vite tokens', async () => {
     assert.equal(result.created, true)
     assert.match(values.API_TOKEN, tokenPattern)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
+    assert.match(values.JWT_SECRET, tokenPattern)
+    assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
     assert.equal(
       values.DATABASE_URL,
       `postgresql://rsstube:${values.POSTGRES_PASSWORD}@localhost:5432/rsstube`,

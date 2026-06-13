@@ -30,12 +30,29 @@ has_value() {
   grep -q "^$key=." "$file"
 }
 
+get_value() {
+  key="$1"
+  file="$2"
+  sed -n "s/^$key=//p" "$file" | head -n1
+}
+
 ensure_secret() {
   key="$1"
   file="$2"
   if ! has_value "$key" "$file"; then
     set_env_value "$key" "$(generate_secret)" "$file"
     printf '%s\n' "Generated missing $key in .env.docker."
+  fi
+}
+
+ensure_strong_secret() {
+  key="$1"
+  file="$2"
+  current=$(get_value "$key" "$file")
+  placeholder=$(get_value "$key" "$template_file")
+  if [ -z "$current" ] || { [ -n "$placeholder" ] && [ "$current" = "$placeholder" ]; }; then
+    set_env_value "$key" "$(generate_secret)" "$file"
+    printf '%s\n' "Generated $key in .env.docker (was missing or placeholder)."
   fi
 }
 
@@ -64,12 +81,14 @@ if [ ! -f "$env_file" ]; then
   set_env_value "API_TOKEN" "$(generate_secret)" "$env_file"
   set_env_value "POSTGRES_PASSWORD" "$(generate_secret)" "$env_file"
   set_env_value "JWT_SECRET" "$(generate_secret)" "$env_file"
-  printf '%s\n' "Created .env.docker with generated API_TOKEN, POSTGRES_PASSWORD and JWT_SECRET."
+  set_env_value "TOTP_ENCRYPTION_KEY" "$(generate_secret)" "$env_file"
+  printf '%s\n' "Created .env.docker with generated API_TOKEN, POSTGRES_PASSWORD, JWT_SECRET and TOTP_ENCRYPTION_KEY."
 else
   printf '%s\n' ".env.docker already exists; keeping existing values."
   ensure_secret "API_TOKEN" "$env_file"
   ensure_secret "POSTGRES_PASSWORD" "$env_file"
-  ensure_secret "JWT_SECRET" "$env_file"
+  ensure_strong_secret "JWT_SECRET" "$env_file"
+  ensure_strong_secret "TOTP_ENCRYPTION_KEY" "$env_file"
 fi
 
 cd "$project_dir"
