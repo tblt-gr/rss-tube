@@ -57,7 +57,7 @@ async function bootstrap() {
     },
     keyGenerator: (request: { url: string; ip: string }) => {
       const path = pathOf(request.url)
-      if (AUTH_STRICT_PATHS.has(path)) return `auth:${request.ip}`
+      if (AUTH_STRICT_PATHS.has(path)) return `auth:${path}:${request.ip}`
       if (path === REFRESH_PATH) return `refresh:${request.ip}`
       return request.ip
     },

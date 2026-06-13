@@ -73,7 +73,7 @@ export const TotpSetupResponseSchema = z.object({
 export type TotpSetupResponse = z.infer<typeof TotpSetupResponseSchema>
 
 export const TotpVerifyBodySchema = z.object({
-  otp: z.string().min(6).max(10),
+  otp: z.string().regex(/^\d{6}$/),
 })
 
 export type TotpVerifyBody = z.infer<typeof TotpVerifyBodySchema>

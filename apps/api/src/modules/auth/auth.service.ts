@@ -125,6 +125,9 @@ export class AuthService implements OnModuleInit {
     try {
       return decrypt(payload, this.totpEncryptionKey)
     } catch {
+      this.logger.error(
+        'Failed to decrypt a stored TOTP secret — TOTP_ENCRYPTION_KEY may have changed or the value is corrupted',
+      )
       throw new UnauthorizedException({ code: ErrorCode.OTP_INVALID })
     }
   }
@@ -172,7 +175,6 @@ export class AuthService implements OnModuleInit {
     }
 
     let recoveryUsed = false
-    const tokenVersion = user.tokenVersion
 
     if (user.totpEnabled) {
       if (!otp) {
@@ -220,7 +222,7 @@ export class AuthService implements OnModuleInit {
     }
 
     const accessToken = this.jwtService.sign(
-      { sub: user.id, ver: tokenVersion },
+      { sub: user.id, ver: user.tokenVersion },
       { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
     )
 
