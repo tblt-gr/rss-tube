@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAuthStore } from './auth-store'
 import * as authApi from '@/api/auth'
+import { ApiError } from '@/lib/api'
 
 vi.mock('@/api/auth', () => ({
   refreshToken: vi.fn(),
@@ -105,13 +106,24 @@ describe('auth-store', () => {
       expect(useAuthStore.getState().accessToken).toBe('new.jwt.token')
     })
 
-    it('returns null and clears token on failure', async () => {
-      mockRefreshToken.mockRejectedValue(new Error('Unauthorized'))
+    it('returns null and clears token on 401', async () => {
+      useAuthStore.setState({ accessToken: 'stale.token' })
+      mockRefreshToken.mockRejectedValue(new ApiError('Unauthorized', 401))
 
       const token = await useAuthStore.getState().refreshAccessToken()
 
       expect(token).toBeNull()
       expect(useAuthStore.getState().accessToken).toBeNull()
+    })
+
+    it('returns null but keeps the token on a network error', async () => {
+      useAuthStore.setState({ accessToken: 'current.token' })
+      mockRefreshToken.mockRejectedValue(new Error('Network error'))
+
+      const token = await useAuthStore.getState().refreshAccessToken()
+
+      expect(token).toBeNull()
+      expect(useAuthStore.getState().accessToken).toBe('current.token')
     })
 
     it('deduplicates concurrent refresh calls', async () => {
