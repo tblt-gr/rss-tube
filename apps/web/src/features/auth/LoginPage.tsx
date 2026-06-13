@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ErrorCode } from '@shared/errors'
@@ -21,6 +21,7 @@ export function LoginPage() {
   const [recoveryMode, setRecoveryMode] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
+  const otpInputRef = useRef<HTMLInputElement>(null)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -60,6 +61,7 @@ export function LoginPage() {
     setRecoveryMode((prev) => !prev)
     setOtp('')
     setError(null)
+    otpInputRef.current?.focus()
   }
 
   return (
@@ -105,6 +107,7 @@ export function LoginPage() {
               </label>
               <input
                 id="otp"
+                ref={otpInputRef}
                 type="text"
                 className={styles.input}
                 value={otp}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import QRCode from 'qrcode'
 import { ErrorCode } from '@shared/errors'
@@ -36,6 +36,8 @@ export function TwoFactorSection() {
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([])
   const [codesSaved, setCodesSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const secretLabelId = useId()
+  const codesSavedId = useId()
 
   useEffect(() => {
     if (!otpauthUri) {
@@ -191,8 +193,9 @@ export function TwoFactorSection() {
           {t('accountTab.twoFactor.download')}
         </button>
       </div>
-      <label className={styles.checkboxRow}>
+      <label className={styles.checkboxRow} htmlFor={codesSavedId}>
         <input
+          id={codesSavedId}
           type="checkbox"
           checked={codesSaved}
           onChange={(e) => setCodesSaved(e.target.checked)}
@@ -260,8 +263,10 @@ export function TwoFactorSection() {
             {qrDataUrl && (
               <img className={styles.qr} src={qrDataUrl} alt={t('accountTab.twoFactor.qrAlt')} />
             )}
-            <div className={styles.field}>
-              <span className={styles.label}>{t('accountTab.twoFactor.secretLabel')}</span>
+            <div className={styles.field} role="group" aria-labelledby={secretLabelId}>
+              <span id={secretLabelId} className={styles.label}>
+                {t('accountTab.twoFactor.secretLabel')}
+              </span>
               <code className={styles.secret}>{secret}</code>
             </div>
             <div className={styles.field}>
