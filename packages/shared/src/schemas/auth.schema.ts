@@ -13,6 +13,10 @@ export type SetupBody = z.infer<typeof SetupBodySchema>
 export const LoginBodySchema = z.object({
   username: z.string().min(1).max(100),
   password: z.string().min(1).max(1024),
+  otp: z
+    .string()
+    .regex(/^(\d{6}|[A-Za-z0-9]{4}-[A-Za-z0-9]{4})$/)
+    .optional(),
 })
 
 export type LoginBody = z.infer<typeof LoginBodySchema>
@@ -20,12 +24,14 @@ export type LoginBody = z.infer<typeof LoginBodySchema>
 export const AuthStatusResponseSchema = z.object({
   setupRequired: z.boolean(),
   authEnabled: z.boolean(),
+  totpEnabled: z.boolean(),
 })
 
 export type AuthStatusResponse = z.infer<typeof AuthStatusResponseSchema>
 
 export const LoginResponseSchema = z.object({
   accessToken: z.string(),
+  recoveryUsed: z.boolean().optional(),
 })
 
 export type LoginResponse = z.infer<typeof LoginResponseSchema>
@@ -58,3 +64,34 @@ export const UpdatePasswordBodySchema = z
   })
 
 export type UpdatePasswordBody = z.infer<typeof UpdatePasswordBodySchema>
+
+export const TotpSetupResponseSchema = z.object({
+  otpauthUri: z.string(),
+  secret: z.string(),
+})
+
+export type TotpSetupResponse = z.infer<typeof TotpSetupResponseSchema>
+
+export const TotpVerifyBodySchema = z.object({
+  otp: z.string().regex(/^\d{6}$/),
+})
+
+export type TotpVerifyBody = z.infer<typeof TotpVerifyBodySchema>
+
+export const TotpVerifyResponseSchema = z.object({
+  recoveryCodes: z.array(z.string()),
+})
+
+export type TotpVerifyResponse = z.infer<typeof TotpVerifyResponseSchema>
+
+export const TotpDisableBodySchema = z.object({
+  currentPassword: z.string().min(1),
+})
+
+export type TotpDisableBody = z.infer<typeof TotpDisableBodySchema>
+
+export const TotpRegenerateBodySchema = z.object({
+  currentPassword: z.string().min(1),
+})
+
+export type TotpRegenerateBody = z.infer<typeof TotpRegenerateBodySchema>

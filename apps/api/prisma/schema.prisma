@@ -210,13 +210,19 @@ model WatchSession {
 }
 
 model User {
-  id            Int            @id @default(1)
-  username      String         @unique @db.VarChar(100)
-  passwordHash  String         @map("password_hash") @db.VarChar(255)
-  tokenVersion  Int            @default(0) @map("token_version")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
-  refreshTokens RefreshToken[]
+  id                 Int            @id @default(1)
+  username           String         @unique @db.VarChar(100)
+  passwordHash       String         @map("password_hash") @db.VarChar(255)
+  tokenVersion       Int            @default(0) @map("token_version")
+  totpSecret         String?        @map("totp_secret")
+  totpPendingSecret  String?        @map("totp_pending_secret")
+  totpEnabled        Boolean        @default(false) @map("totp_enabled")
+  totpRecoveryCodes  String[]       @map("totp_recovery_codes")
+  totpLastUsedStep   Int?           @map("totp_last_used_step")
+  totpResetApplied   Boolean        @default(false) @map("totp_reset_applied")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+  refreshTokens      RefreshToken[]
 
   @@map("users")
 }

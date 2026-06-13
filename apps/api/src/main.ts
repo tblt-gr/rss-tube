@@ -39,6 +39,10 @@ async function bootstrap() {
     '/auth/setup',
     '/auth/account/username',
     '/auth/account/password',
+    '/auth/totp/setup',
+    '/auth/totp/verify',
+    '/auth/totp/disable',
+    '/auth/totp/regenerate-recovery-codes',
   ])
   const REFRESH_PATH = '/auth/refresh'
   const pathOf = (url: string) => url.split('?')[0]
@@ -53,7 +57,7 @@ async function bootstrap() {
     },
     keyGenerator: (request: { url: string; ip: string }) => {
       const path = pathOf(request.url)
-      if (AUTH_STRICT_PATHS.has(path)) return `auth:${request.ip}`
+      if (AUTH_STRICT_PATHS.has(path)) return `auth:${path}:${request.ip}`
       if (path === REFRESH_PATH) return `refresh:${request.ip}`
       return request.ip
     },

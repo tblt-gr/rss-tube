@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
 import { useAuthStore } from '@/stores/auth-store'
 import { LogoutButton } from '@/features/auth/LogoutButton'
+import { TwoFactorSection } from './two-factor/TwoFactorSection'
 import styles from './AccountTab.module.css'
 
 export function AccountTab() {
@@ -201,6 +202,8 @@ export function AccountTab() {
           </form>
         </section>
       </div>
+
+      <TwoFactorSection />
 
       <section className={styles.section}>
         <div className={styles.accountSection}>

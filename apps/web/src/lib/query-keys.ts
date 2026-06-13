@@ -2,6 +2,7 @@ export const queryKeys = {
   auth: {
     all: ['auth'] as const,
     me: () => ['auth', 'me'] as const,
+    status: () => ['auth', 'status'] as const,
   },
   videos: {
     all: ['videos'] as const,
