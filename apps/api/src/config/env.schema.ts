@@ -15,6 +15,10 @@ export const envSchema = z
     JWT_SECRET: z.string().optional(),
     JWT_EXPIRY: z.string().default('15m'),
     JWT_REFRESH_EXPIRY: z.string().default('30d'),
+    TRUST_PROXY: z
+      .string()
+      .transform((v) => v === 'true' || v === '1')
+      .default('false'),
   })
   .superRefine((data, ctx) => {
     if (data.AUTH_ENABLED) {

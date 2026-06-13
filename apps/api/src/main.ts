@@ -7,12 +7,14 @@ import { AppModule } from './app.module.js'
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js'
 
 async function bootstrap() {
+  const trustProxy = process.env.TRUST_PROXY === 'true' || process.env.TRUST_PROXY === '1'
+
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter({
       bodyLimit: 50 * 1024 * 1024,
       logger: process.env.NODE_ENV !== 'production',
-      trustProxy: true,
+      trustProxy,
     }),
   )
 
