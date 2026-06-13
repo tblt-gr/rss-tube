@@ -671,6 +671,8 @@
     "deselectAll": "Tout désélectionner",
     "importButton": "Importer",
     "cancelButton": "Annuler",
+    "importing": "Import en cours…",
+    "importingType": "Import : {{type}}…",
     "importSuccessChannels": "Chaînes & catégories : {{created}} créées, {{skipped}} ignorées",
     "importSuccessGlobalFilters": "Filtres globaux : {{created}} créés, {{skipped}} ignorés",
     "importSuccessPlaylists": "Playlists : {{created}} créées, {{skipped}} ignorées, {{renamed}} renommées",

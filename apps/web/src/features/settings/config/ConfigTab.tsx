@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSettings, useUpdateSettings } from '@/api/settings'
@@ -25,6 +25,16 @@ import type {
 import { AppDumpSchema } from '@shared/schemas/data.schema'
 import { ImportOptionsDialog } from './ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
+
+const IMPORT_PROCESS_ORDER: ImportDataType[] = [
+  'categoriesAndChannels',
+  'globalFilters',
+  'videos',
+  'markers',
+  'watchSessionsAndProgress',
+  'playlists',
+  'settings',
+]
 
 interface FeedFormValues {
   refreshIntervalMinutes: string
@@ -58,6 +68,11 @@ export function ConfigTab() {
   const queryClient = useQueryClient()
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
   const [isImportingAll, setIsImportingAll] = useState(false)
+  const [importProgress, setImportProgress] = useState<{
+    done: number
+    total: number
+    label: string
+  } | null>(null)
   const { mutate: resetAll, isPending: isResetting } = useResetAll()
   const [showResetConfirm, setShowResetConfirm] = useState(false)
   const [dialogDump, setDialogDump] = useState<AppDump | null>(null)
@@ -66,6 +81,19 @@ export function ConfigTab() {
 
   const importSettingsInputRef = useRef<HTMLInputElement>(null)
   const importAllInputRef = useRef<HTMLInputElement>(null)
+
+  const importTypeLabels = useMemo<Record<ImportDataType, string>>(
+    () => ({
+      categoriesAndChannels: t('importOptionsDialog.typeChannels'),
+      globalFilters: t('importOptionsDialog.typeGlobalFilters'),
+      playlists: t('importOptionsDialog.typePlaylists'),
+      videos: t('importOptionsDialog.typeVideos'),
+      markers: t('importOptionsDialog.typeMarkers'),
+      watchSessionsAndProgress: t('importOptionsDialog.typeWatchSessions'),
+      settings: t('importOptionsDialog.typeSettings'),
+    }),
+    [t],
+  )
 
   const [feedForm, setFeedForm] = useState<FeedFormValues>({
     refreshIntervalMinutes: '15',
@@ -343,70 +371,99 @@ export function ConfigTab() {
     reader.readAsText(file)
   }
 
-  function pushImportSummaryToasts(summary: ImportSummary, types: ImportOptions['types']) {
-    const selected = new Set(types)
-    const toasts: { type: ImportDataType; key: string; params: Record<string, number> }[] = [
-      {
-        type: 'categoriesAndChannels',
-        key: 'importOptionsDialog.importSuccessChannels',
-        params: {
+  function createEmptySummary(): ImportSummary {
+    return {
+      categories: { created: 0, skipped: 0 },
+      channels: { created: 0, skipped: 0 },
+      globalFilters: { created: 0, skipped: 0 },
+      playlists: { created: 0, skipped: 0, renamed: 0 },
+      videos: { created: 0, skipped: 0 },
+      markers: { created: 0, skipped: 0 },
+      watchSessions: { created: 0 },
+      videoProgress: { upserted: 0 },
+      settings: { applied: false },
+    }
+  }
+
+  function pushTypeToast(type: ImportDataType, summary: ImportSummary) {
+    switch (type) {
+      case 'categoriesAndChannels': {
+        const params = {
           created: summary.channels.created + summary.categories.created,
           skipped: summary.channels.skipped + summary.categories.skipped,
-        },
-      },
-      {
-        type: 'globalFilters',
-        key: 'importOptionsDialog.importSuccessGlobalFilters',
-        params: { created: summary.globalFilters.created, skipped: summary.globalFilters.skipped },
-      },
-      {
-        type: 'videos',
-        key: 'importOptionsDialog.importSuccessVideos',
-        params: { created: summary.videos.created, skipped: summary.videos.skipped },
-      },
-      {
-        type: 'markers',
-        key: 'importOptionsDialog.importSuccessMarkers',
-        params: { created: summary.markers.created, skipped: summary.markers.skipped },
-      },
-      {
-        type: 'watchSessionsAndProgress',
-        key: 'importOptionsDialog.importSuccessWatchSessions',
-        params: {
+        }
+        if (params.created + params.skipped > 0)
+          push(t('importOptionsDialog.importSuccessChannels', params))
+        break
+      }
+      case 'globalFilters': {
+        const params = {
+          created: summary.globalFilters.created,
+          skipped: summary.globalFilters.skipped,
+        }
+        if (params.created + params.skipped > 0)
+          push(t('importOptionsDialog.importSuccessGlobalFilters', params))
+        break
+      }
+      case 'videos': {
+        const params = { created: summary.videos.created, skipped: summary.videos.skipped }
+        if (params.created + params.skipped > 0)
+          push(t('importOptionsDialog.importSuccessVideos', params))
+        break
+      }
+      case 'markers': {
+        const params = { created: summary.markers.created, skipped: summary.markers.skipped }
+        if (params.created + params.skipped > 0)
+          push(t('importOptionsDialog.importSuccessMarkers', params))
+        break
+      }
+      case 'watchSessionsAndProgress': {
+        const params = {
           created: summary.watchSessions.created,
           upserted: summary.videoProgress.upserted,
-        },
-      },
-      {
-        type: 'playlists',
-        key: 'importOptionsDialog.importSuccessPlaylists',
-        params: {
+        }
+        if (params.created + params.upserted > 0)
+          push(t('importOptionsDialog.importSuccessWatchSessions', params))
+        break
+      }
+      case 'playlists': {
+        const params = {
           created: summary.playlists.created,
           skipped: summary.playlists.skipped,
           renamed: summary.playlists.renamed,
-        },
-      },
-    ]
-
-    for (const toast of toasts) {
-      if (!selected.has(toast.type)) continue
-      const total = Object.values(toast.params).reduce((acc, n) => acc + n, 0)
-      if (total > 0) push(t(toast.key, toast.params))
-    }
-
-    if (selected.has('settings') && summary.settings.applied) {
-      push(t('importOptionsDialog.importSuccessSettings'))
+        }
+        if (params.created + params.skipped + params.renamed > 0)
+          push(t('importOptionsDialog.importSuccessPlaylists', params))
+        break
+      }
+      case 'settings': {
+        if (summary.settings.applied) push(t('importOptionsDialog.importSuccessSettings'))
+        break
+      }
     }
   }
 
   async function handleImportConfirm(options: ImportOptions) {
     if (!dialogDump) return
     setIsImportingAll(true)
+    const ordered = IMPORT_PROCESS_ORDER.filter((tp) => options.types.includes(tp))
+    setImportProgress({ done: 0, total: ordered.length, label: importTypeLabels[ordered[0]] ?? '' })
+    const acc = createEmptySummary()
+    const completed = new Set<ImportDataType>()
     try {
-      const summary = await importAllStream(dialogDump, options)
+      await importAllStream(dialogDump, options, (type, partial) => {
+        Object.assign(acc, partial)
+        pushTypeToast(type as ImportDataType, acc)
+        completed.add(type as ImportDataType)
+        const next = ordered.find((tp) => !completed.has(tp))
+        setImportProgress({
+          done: completed.size,
+          total: ordered.length,
+          label: next ? importTypeLabels[next] : '',
+        })
+      })
       setDialogDump(null)
       refreshAppData(queryClient)
-      pushImportSummaryToasts(summary, options.types)
     } catch (err) {
       console.error('[importAll] stream error:', err)
       setDialogDump(null)
@@ -414,6 +471,7 @@ export function ConfigTab() {
       push(t('configTab.importError'), 'error')
     } finally {
       setIsImportingAll(false)
+      setImportProgress(null)
     }
   }
 
@@ -686,6 +744,7 @@ export function ConfigTab() {
       {dialogDump && (
         <ImportOptionsDialog
           isPending={isImportingAll}
+          progress={importProgress}
           onConfirm={handleImportConfirm}
           onCancel={() => setDialogDump(null)}
         />
