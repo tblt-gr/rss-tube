@@ -11,6 +11,11 @@ vi.mock('@/api/auth', () => ({
   useMe: () => ({ data: { username: 'admin' } }),
   useChangeUsername: () => ({ mutate: mockChangeUsername, isPending: false }),
   useChangePassword: () => ({ mutate: mockChangePassword, isPending: false }),
+  useAuthStatus: () => ({ data: { totpEnabled: false } }),
+  useTotpSetup: () => ({ mutate: vi.fn(), isPending: false }),
+  useTotpVerify: () => ({ mutate: vi.fn(), isPending: false }),
+  useTotpDisable: () => ({ mutate: vi.fn(), isPending: false }),
+  useRegenerateRecoveryCodes: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
 vi.mock('react-router-dom', () => ({

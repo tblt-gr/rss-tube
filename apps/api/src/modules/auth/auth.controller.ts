@@ -24,6 +24,12 @@ import {
   LoginBodySchema,
   type SetupBody,
   SetupBodySchema,
+  type TotpDisableBody,
+  TotpDisableBodySchema,
+  type TotpRegenerateBody,
+  TotpRegenerateBodySchema,
+  type TotpVerifyBody,
+  TotpVerifyBodySchema,
   type UpdatePasswordBody,
   UpdatePasswordBodySchema,
   type UpdateUsernameBody,
@@ -63,7 +69,11 @@ export class AuthController {
     @Body(new ZodValidationPipe(LoginBodySchema)) body: LoginBody,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    const { accessToken, refreshToken } = await this.authService.login(body.username, body.password)
+    const { accessToken, refreshToken, recoveryUsed } = await this.authService.login(
+      body.username,
+      body.password,
+      body.otp,
+    )
 
     reply.setCookie(REFRESH_COOKIE, refreshToken, {
       httpOnly: true,
@@ -73,7 +83,7 @@ export class AuthController {
       maxAge: this.authService.getRefreshMaxAgeSeconds(),
     })
 
-    return { accessToken }
+    return recoveryUsed ? { accessToken, recoveryUsed } : { accessToken }
   }
 
   @Post('refresh')
@@ -143,5 +153,46 @@ export class AuthController {
     const user = (request as FastifyRequest & { user?: JwtPayload }).user
     await this.authService.changePassword(user?.sub ?? 0, body.currentPassword, body.newPassword)
     reply.clearCookie(REFRESH_COOKIE, { path: this.cookiePath })
+  }
+
+  @Post('totp/setup')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async totpSetup(@Req() request: FastifyRequest) {
+    const user = (request as FastifyRequest & { user?: JwtPayload }).user
+    return this.authService.totpSetup(user?.sub ?? 0)
+  }
+
+  @Post('totp/verify')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async totpVerify(
+    @Req() request: FastifyRequest,
+    @Body(new ZodValidationPipe(TotpVerifyBodySchema)) body: TotpVerifyBody,
+  ) {
+    const user = (request as FastifyRequest & { user?: JwtPayload }).user
+    return this.authService.totpVerify(user?.sub ?? 0, body.otp)
+  }
+
+  @Post('totp/disable')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard)
+  async totpDisable(
+    @Req() request: FastifyRequest,
+    @Body(new ZodValidationPipe(TotpDisableBodySchema)) body: TotpDisableBody,
+  ) {
+    const user = (request as FastifyRequest & { user?: JwtPayload }).user
+    await this.authService.totpDisable(user?.sub ?? 0, body.currentPassword)
+  }
+
+  @Post('totp/regenerate-recovery-codes')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async regenerateRecoveryCodes(
+    @Req() request: FastifyRequest,
+    @Body(new ZodValidationPipe(TotpRegenerateBodySchema)) body: TotpRegenerateBody,
+  ) {
+    const user = (request as FastifyRequest & { user?: JwtPayload }).user
+    return this.authService.regenerateRecoveryCodes(user?.sub ?? 0, body.currentPassword)
   }
 }

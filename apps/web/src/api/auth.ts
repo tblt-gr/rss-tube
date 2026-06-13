@@ -5,6 +5,11 @@ import type {
   LoginResponse,
   MeResponse,
   SetupBody,
+  TotpDisableBody,
+  TotpRegenerateBody,
+  TotpSetupResponse,
+  TotpVerifyBody,
+  TotpVerifyResponse,
   UpdatePasswordBody,
   UpdateUsernameBody,
 } from '@shared/schemas/auth.schema'
@@ -64,5 +69,66 @@ export function useChangeUsername() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: changePassword,
+  })
+}
+
+export async function totpSetup(): Promise<TotpSetupResponse> {
+  return api.post<TotpSetupResponse>('/auth/totp/setup', {})
+}
+
+export async function totpVerify(body: TotpVerifyBody): Promise<TotpVerifyResponse> {
+  return api.post<TotpVerifyResponse>('/auth/totp/verify', body)
+}
+
+export async function totpDisable(body: TotpDisableBody): Promise<void> {
+  return api.post<void>('/auth/totp/disable', body)
+}
+
+export async function regenerateRecoveryCodes(
+  body: TotpRegenerateBody,
+): Promise<TotpVerifyResponse> {
+  return api.post<TotpVerifyResponse>('/auth/totp/regenerate-recovery-codes', body)
+}
+
+export function useAuthStatus() {
+  return useQuery({
+    queryKey: queryKeys.auth.status(),
+    queryFn: getAuthStatus,
+  })
+}
+
+export function useTotpSetup() {
+  return useMutation({
+    mutationFn: totpSetup,
+  })
+}
+
+export function useTotpVerify() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: totpVerify,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.status() })
+    },
+  })
+}
+
+export function useTotpDisable() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: totpDisable,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.status() })
+    },
+  })
+}
+
+export function useRegenerateRecoveryCodes() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: regenerateRecoveryCodes,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.auth.status() })
+    },
   })
 }

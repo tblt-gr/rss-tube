@@ -30,7 +30,7 @@ describe('auth-store', () => {
 
   describe('initialize', () => {
     it('sets authEnabled and setupRequired from status without marking initialized', () => {
-      useAuthStore.getState().initialize({ authEnabled: true, setupRequired: true })
+      useAuthStore.getState().initialize({ authEnabled: true, setupRequired: true, totpEnabled: false })
 
       const state = useAuthStore.getState()
       expect(state.authEnabled).toBe(true)
@@ -39,7 +39,7 @@ describe('auth-store', () => {
     })
 
     it('sets authEnabled: false when auth is disabled', () => {
-      useAuthStore.getState().initialize({ authEnabled: false, setupRequired: false })
+      useAuthStore.getState().initialize({ authEnabled: false, setupRequired: false, totpEnabled: false })
 
       expect(useAuthStore.getState().authEnabled).toBe(false)
     })

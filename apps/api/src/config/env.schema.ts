@@ -26,6 +26,11 @@ export const envSchema = z
       .transform((v) => v === 'true' || v === '1')
       .default('false'),
     REFRESH_COOKIE_PATH: z.string().default('/'),
+    TOTP_ENCRYPTION_KEY: z.string().optional(),
+    TOTP_RESET: z
+      .string()
+      .transform((v) => v === 'true' || v === '1')
+      .default('false'),
   })
   .superRefine((data, ctx) => {
     if (data.AUTH_ENABLED) {
@@ -34,6 +39,13 @@ export const envSchema = z
           code: z.ZodIssueCode.custom,
           message: 'JWT_SECRET must be at least 32 characters when AUTH_ENABLED=true',
           path: ['JWT_SECRET'],
+        })
+      }
+      if (!data.TOTP_ENCRYPTION_KEY || data.TOTP_ENCRYPTION_KEY.length < 32) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'TOTP_ENCRYPTION_KEY must be at least 32 characters when AUTH_ENABLED=true',
+          path: ['TOTP_ENCRYPTION_KEY'],
         })
       }
     }

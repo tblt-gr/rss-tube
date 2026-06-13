@@ -58,6 +58,20 @@
   border-color: var(--accent-blue);
 }
 
+.linkButton {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent-blue);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
 .error {
   font-size: var(--font-size-sm);
   color: var(--accent-red);

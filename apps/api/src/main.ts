@@ -39,6 +39,9 @@ async function bootstrap() {
     '/auth/setup',
     '/auth/account/username',
     '/auth/account/password',
+    '/auth/totp/verify',
+    '/auth/totp/disable',
+    '/auth/totp/regenerate-recovery-codes',
   ])
   const REFRESH_PATH = '/auth/refresh'
   const pathOf = (url: string) => url.split('?')[0]
