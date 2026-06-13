@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import QRCode from 'qrcode'
 import { ErrorCode } from '@shared/errors'
 import {
-  useAuthStatus,
+  useMe,
   useRegenerateRecoveryCodes,
   useTotpDisable,
   useTotpSetup,
@@ -20,7 +20,7 @@ type EnableStep = 'confirm' | 'recovery'
 export function TwoFactorSection() {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
-  const { data: status } = useAuthStatus()
+  const { data: me } = useMe()
   const totpSetup = useTotpSetup()
   const totpVerify = useTotpVerify()
   const totpDisable = useTotpDisable()
@@ -209,12 +209,12 @@ export function TwoFactorSection() {
     <section className={styles.card}>
       <h3 className={styles.subsectionTitle}>{t('accountTab.twoFactor.title')}</h3>
       <p className={styles.statusText}>
-        {status?.totpEnabled
+        {me?.totpEnabled
           ? t('accountTab.twoFactor.statusEnabled')
           : t('accountTab.twoFactor.statusDisabled')}
       </p>
       <div className={styles.buttonRow}>
-        {status?.totpEnabled ? (
+        {me?.totpEnabled ? (
           <>
             <button
               type="button"

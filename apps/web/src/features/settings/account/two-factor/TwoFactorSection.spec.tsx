@@ -9,7 +9,7 @@ vi.mock('qrcode', () => ({
 }))
 
 vi.mock('@/api/auth', () => ({
-  useAuthStatus: () => ({ data: { totpEnabled: false } }),
+  useMe: () => ({ data: { username: 'admin', totpEnabled: false } }),
   useTotpSetup: () => ({ mutate: mockTotpSetup, isPending: false }),
   useTotpVerify: () => ({ mutate: mockTotpVerify, isPending: false }),
   useTotpDisable: () => ({ mutate: vi.fn(), isPending: false }),

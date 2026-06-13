@@ -110,19 +110,12 @@ describe('AuthService', () => {
       const status = await service.getStatus()
       expect(status.setupRequired).toBe(true)
       expect(status.authEnabled).toBe(true)
-      expect(status.totpEnabled).toBe(false)
     })
 
     it('returns setupRequired: false when user exists', async () => {
-      prisma.user.findFirst.mockResolvedValue({ id: 1, totpEnabled: false })
+      prisma.user.findFirst.mockResolvedValue({ id: 1 })
       const status = await service.getStatus()
       expect(status.setupRequired).toBe(false)
-    })
-
-    it('returns totpEnabled: true when the user has TOTP enabled', async () => {
-      prisma.user.findFirst.mockResolvedValue({ id: 1, totpEnabled: true })
-      const status = await service.getStatus()
-      expect(status.totpEnabled).toBe(true)
     })
 
     it('returns authEnabled: false when AUTH_ENABLED=false', async () => {
@@ -257,12 +250,13 @@ describe('AuthService', () => {
   })
 
   describe('getMe', () => {
-    it('returns username for existing user', async () => {
-      prisma.user.findUnique.mockResolvedValue({ id: 1, username: 'admin' })
+    it('returns username and totpEnabled for existing user', async () => {
+      prisma.user.findUnique.mockResolvedValue({ id: 1, username: 'admin', totpEnabled: true })
 
       const result = await service.getMe(1)
 
       expect(result.username).toBe('admin')
+      expect(result.totpEnabled).toBe(true)
     })
 
     it('throws UnauthorizedException if user not found', async () => {
@@ -278,6 +272,7 @@ describe('AuthService', () => {
         id: 1,
         username: 'admin',
         passwordHash: 'hashed:correctpassword',
+        totpEnabled: false,
       })
       prisma.user.update.mockResolvedValue({ id: 1, username: 'newname' })
 
@@ -288,6 +283,7 @@ describe('AuthService', () => {
         data: { username: 'newname' },
       })
       expect(result.username).toBe('newname')
+      expect(result.totpEnabled).toBe(false)
     })
 
     it('throws UnauthorizedException when the current password is wrong', async () => {

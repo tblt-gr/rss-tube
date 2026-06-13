@@ -8,10 +8,9 @@ const mockNavigate = vi.fn()
 const mockLogout = vi.fn()
 
 vi.mock('@/api/auth', () => ({
-  useMe: () => ({ data: { username: 'admin' } }),
+  useMe: () => ({ data: { username: 'admin', totpEnabled: false } }),
   useChangeUsername: () => ({ mutate: mockChangeUsername, isPending: false }),
   useChangePassword: () => ({ mutate: mockChangePassword, isPending: false }),
-  useAuthStatus: () => ({ data: { totpEnabled: false } }),
   useTotpSetup: () => ({ mutate: vi.fn(), isPending: false }),
   useTotpVerify: () => ({ mutate: vi.fn(), isPending: false }),
   useTotpDisable: () => ({ mutate: vi.fn(), isPending: false }),

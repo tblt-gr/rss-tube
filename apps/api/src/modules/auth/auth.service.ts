@@ -94,11 +94,10 @@ export class AuthService implements OnModuleInit {
   }
 
   async getStatus(): Promise<AuthStatusResponse> {
-    const user = await this.prisma.user.findFirst({ select: { totpEnabled: true } })
+    const user = await this.prisma.user.findFirst({ select: { id: true } })
     return {
       setupRequired: user === null,
       authEnabled: this.authEnabled,
-      totpEnabled: user?.totpEnabled ?? false,
     }
   }
 
@@ -403,7 +402,7 @@ export class AuthService implements OnModuleInit {
     if (!user) {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }
-    return { username: user.username }
+    return { username: user.username, totpEnabled: user.totpEnabled }
   }
 
   async changeUsername(
@@ -416,7 +415,7 @@ export class AuthService implements OnModuleInit {
     }
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, passwordHash: true },
+      select: { id: true, passwordHash: true, totpEnabled: true },
     })
     const passwordMatch = await compare(currentPassword, user?.passwordHash ?? this.dummyHash)
 
@@ -433,7 +432,7 @@ export class AuthService implements OnModuleInit {
       throw e
     }
 
-    return { username: newUsername }
+    return { username: newUsername, totpEnabled: user.totpEnabled }
   }
 
   async changePassword(userId: number, currentPassword: string, newPassword: string): Promise<void> {
