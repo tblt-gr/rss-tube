@@ -457,6 +457,7 @@ describe('Home', () => {
         label: 'toast.undo',
         onClick: expect.any(Function),
       }),
+      expect.any(Number),
     )
 
     const undoAction = mockPush.mock.calls[0][3].onClick
