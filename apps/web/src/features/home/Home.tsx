@@ -16,6 +16,7 @@ import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './Home.module.css'
 
 const SECTION_LIMIT = 10
+const HIDE_TOAST_DURATION = 8000
 
 interface HomeProps {
   sidebarOpen?: boolean
@@ -69,10 +70,16 @@ export function Home({ sidebarOpen = true }: HomeProps) {
         { id: video.id, isHidden: true },
         {
           onSuccess: () =>
-            push(t('toast.videoHidden'), 'success', undefined, {
-              label: t('toast.undo'),
-              onClick: () => hideVideo({ id: video.id, isHidden: false }),
-            }),
+            push(
+              t('toast.videoHidden', { title: video.title }),
+              'success',
+              video.thumbnailUrl ?? undefined,
+              {
+                label: t('toast.undo'),
+                onClick: () => hideVideo({ id: video.id, isHidden: false }),
+              },
+              HIDE_TOAST_DURATION,
+            ),
         },
       ),
     [hideVideo, push, t],

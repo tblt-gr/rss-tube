@@ -21,6 +21,7 @@ interface ToastStore {
     type?: 'success' | 'error',
     thumbnailUrl?: string,
     action?: ToastAction,
+    duration?: number,
   ) => void
   dismiss: (id: string) => void
 }
@@ -28,10 +29,12 @@ interface ToastStore {
 let counter = 0
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
+const DEFAULT_DURATION = 4300
+
 export const useToastStore = create<ToastStore>((set, get) => ({
   toasts: [],
 
-  push: (message, type = 'success', thumbnailUrl, action) => {
+  push: (message, type = 'success', thumbnailUrl, action, duration = DEFAULT_DURATION) => {
     const id = `toast-${++counter}`
     set((state) => ({
       toasts: [...state.toasts, { id, message, type, isExiting: false, thumbnailUrl, action }],
@@ -40,7 +43,7 @@ export const useToastStore = create<ToastStore>((set, get) => ({
     const exitTimer = setTimeout(() => {
       timers.delete(id)
       get().dismiss(id)
-    }, 4300)
+    }, duration)
     timers.set(id, exitTimer)
   },
 

@@ -21,6 +21,8 @@ import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './Feed.module.css'
 
+const HIDE_TOAST_DURATION = 8000
+
 interface FeedProps {
   sidebarOpen?: boolean
   activeCategoryId: number | null
@@ -85,10 +87,16 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         { id: video.id, isHidden: true },
         {
           onSuccess: () =>
-            push(t('toast.videoHidden'), 'success', undefined, {
-              label: t('toast.undo'),
-              onClick: () => hideVideo({ id: video.id, isHidden: false }),
-            }),
+            push(
+              t('toast.videoHidden', { title: video.title }),
+              'success',
+              video.thumbnailUrl ?? undefined,
+              {
+                label: t('toast.undo'),
+                onClick: () => hideVideo({ id: video.id, isHidden: false }),
+              },
+              HIDE_TOAST_DURATION,
+            ),
         },
       ),
     [hideVideo, push, t],
