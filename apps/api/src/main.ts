@@ -39,6 +39,7 @@ async function bootstrap() {
     '/auth/setup',
     '/auth/account/username',
     '/auth/account/password',
+    '/auth/totp/setup',
     '/auth/totp/verify',
     '/auth/totp/disable',
     '/auth/totp/regenerate-recovery-codes',

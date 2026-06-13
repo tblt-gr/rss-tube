@@ -13,7 +13,10 @@ export type SetupBody = z.infer<typeof SetupBodySchema>
 export const LoginBodySchema = z.object({
   username: z.string().min(1).max(100),
   password: z.string().min(1).max(1024),
-  otp: z.string().min(1).max(32).optional(),
+  otp: z
+    .string()
+    .regex(/^(\d{6}|[A-Za-z0-9]{4}-[A-Za-z0-9]{4})$/)
+    .optional(),
 })
 
 export type LoginBody = z.infer<typeof LoginBodySchema>

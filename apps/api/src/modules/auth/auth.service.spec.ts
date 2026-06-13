@@ -492,7 +492,7 @@ describe('AuthService', () => {
         totpEnabled: false,
         totpPendingSecret: 'enc:GENERATEDSECRET',
       })
-      authenticatorMock.check.mockReturnValue(false)
+      authenticatorMock.checkDelta.mockReturnValue(null)
       await expect(service.totpVerify(1, '000000')).rejects.toBeInstanceOf(UnauthorizedException)
     })
   })

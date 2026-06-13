@@ -163,8 +163,10 @@ export function TwoFactorSection() {
     anchor.download = 'rss-tube-recovery-codes.txt'
     document.body.appendChild(anchor)
     anchor.click()
-    document.body.removeChild(anchor)
-    URL.revokeObjectURL(url)
+    setTimeout(() => {
+      document.body.removeChild(anchor)
+      URL.revokeObjectURL(url)
+    }, 100)
   }
 
   const showingRecoveryCodes =
@@ -289,7 +291,8 @@ export function TwoFactorSection() {
       {flow === 'enable' && enableStep === 'recovery' && (
         <Dialog
           title={t('accountTab.twoFactor.recoveryCodesTitle')}
-          onClose={codesSaved ? resetState : () => undefined}
+          onClose={resetState}
+          disableEscapeWhenPending={!codesSaved}
           disableOverlayClose
           buttons={[
             {
@@ -397,7 +400,8 @@ export function TwoFactorSection() {
       {flow === 'regenerate' && showingRecoveryCodes && (
         <Dialog
           title={t('accountTab.twoFactor.recoveryCodesTitle')}
-          onClose={codesSaved ? resetState : () => undefined}
+          onClose={resetState}
+          disableEscapeWhenPending={!codesSaved}
           disableOverlayClose
           buttons={[
             {
