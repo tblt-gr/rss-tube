@@ -90,6 +90,8 @@ test('creates .env.docker from template with generated secrets and starts compos
 
     assert.match(values.API_TOKEN, tokenPattern)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
+    assert.match(values.JWT_SECRET, tokenPattern)
+    assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
     assert.equal(values.POSTGRES_USER, 'rsstube')
     assert.equal(values.POSTGRES_DB, 'rsstube')
     assert.equal(values.GOOGLE_API_KEY, '')
@@ -113,6 +115,7 @@ test('keeps existing values and backfills only missing secrets', async () => {
     assert.equal(values.API_TOKEN, 'existing')
     assert.equal(values.POSTGRES_PASSWORD, 'kept')
     assert.match(values.JWT_SECRET, tokenPattern)
+    assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
   })
 })
 
