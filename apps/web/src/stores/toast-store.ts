@@ -30,6 +30,7 @@ let counter = 0
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
 const DEFAULT_DURATION = 4300
+export const HIDE_TOAST_DURATION = 8000
 
 export const useToastStore = create<ToastStore>((set, get) => ({
   toasts: [],

@@ -7,7 +7,7 @@ import { usePlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
 import { EmptyState } from '@/features/feed/empty-state/EmptyState'
-import { useToastStore } from '@/stores/toast-store'
+import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { LIKES_SLUG, WATCH_LATER_SLUG } from '@/lib/constants'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -16,7 +16,6 @@ import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './Home.module.css'
 
 const SECTION_LIMIT = 10
-const HIDE_TOAST_DURATION = 8000
 
 interface HomeProps {
   sidebarOpen?: boolean

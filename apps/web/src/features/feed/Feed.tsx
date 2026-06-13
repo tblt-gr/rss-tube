@@ -5,7 +5,7 @@ import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useCategories } from '@/api/categories'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
-import { useToastStore } from '@/stores/toast-store'
+import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -20,8 +20,6 @@ import { useVideoActions } from '@/hooks/use-video-actions'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './Feed.module.css'
-
-const HIDE_TOAST_DURATION = 8000
 
 interface FeedProps {
   sidebarOpen?: boolean
