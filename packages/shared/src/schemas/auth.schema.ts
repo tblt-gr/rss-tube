@@ -11,8 +11,8 @@ export const SetupBodySchema = z.object({
 export type SetupBody = z.infer<typeof SetupBodySchema>
 
 export const LoginBodySchema = z.object({
-  username: z.string().min(1),
-  password: z.string().min(1),
+  username: z.string().min(1).max(100),
+  password: z.string().min(1).max(1024),
 })
 
 export type LoginBody = z.infer<typeof LoginBodySchema>
