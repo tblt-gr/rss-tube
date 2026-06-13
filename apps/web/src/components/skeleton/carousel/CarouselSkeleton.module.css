@@ -1,6 +1,6 @@
 .track {
   display: flex;
-  gap: 16px;
+  gap: var(--spacing-lg);
   overflow: hidden;
 }
 
@@ -12,7 +12,25 @@
   flex-direction: column;
 }
 
-@media (max-width: 1200px) {
+@media (min-width: 2001px) {
+  .card {
+    flex-basis: calc(
+      (100% - (var(--feed-grid-columns-xl) - 1) * var(--spacing-lg)) /
+        var(--feed-grid-columns-xl)
+    );
+  }
+}
+
+@media (min-width: 2201px) {
+  .card {
+    flex-basis: calc(
+      (100% - (var(--feed-grid-columns-2xl) - 1) * var(--spacing-lg)) /
+        var(--feed-grid-columns-2xl)
+    );
+  }
+}
+
+@media (max-width: 1400px) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-md) - 1) * var(--spacing-lg)) /
