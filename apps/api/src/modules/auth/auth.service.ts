@@ -206,12 +206,7 @@ export class AuthService implements OnModuleInit {
     return { username: newUsername }
   }
 
-  async changePassword(
-    userId: number,
-    currentPassword: string,
-    newPassword: string,
-    currentRefreshToken?: string,
-  ): Promise<void> {
+  async changePassword(userId: number, currentPassword: string, newPassword: string): Promise<void> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true },
@@ -228,13 +223,8 @@ export class AuthService implements OnModuleInit {
       data: { passwordHash, tokenVersion: { increment: 1 } },
     })
 
-    const currentTokenHash = currentRefreshToken ? sha256(currentRefreshToken) : null
     await this.prisma.refreshToken.updateMany({
-      where: {
-        userId,
-        revokedAt: null,
-        ...(currentTokenHash ? { NOT: { tokenHash: currentTokenHash } } : {}),
-      },
+      where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     })
   }

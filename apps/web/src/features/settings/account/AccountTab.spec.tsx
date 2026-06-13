@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const mockChangeUsername = vi.fn()
 const mockChangePassword = vi.fn()
 const mockPush = vi.fn()
+const mockNavigate = vi.fn()
+const mockLogout = vi.fn()
 
 vi.mock('@/api/auth', () => ({
   useMe: () => ({ data: { username: 'admin' } }),
@@ -11,9 +13,18 @@ vi.mock('@/api/auth', () => ({
   useChangePassword: () => ({ mutate: mockChangePassword, isPending: false }),
 }))
 
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => mockNavigate,
+}))
+
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
+}))
+
+vi.mock('@/stores/auth-store', () => ({
+  useAuthStore: (selector: (s: { logout: typeof mockLogout }) => unknown) =>
+    selector({ logout: mockLogout }),
 }))
 
 vi.mock('@/features/auth/LogoutButton', () => ({
@@ -27,6 +38,9 @@ describe('AccountTab', () => {
     mockChangeUsername.mockReset()
     mockChangePassword.mockReset()
     mockPush.mockReset()
+    mockNavigate.mockReset()
+    mockLogout.mockReset()
+    mockLogout.mockResolvedValue(undefined)
   })
 
   it('shows the current username', () => {

@@ -138,16 +138,10 @@ export class AuthController {
   async changePassword(
     @Req() request: FastifyRequest,
     @Body(new ZodValidationPipe(UpdatePasswordBodySchema)) body: UpdatePasswordBody,
+    @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const user = (request as FastifyRequest & { user: JwtPayload }).user
-    const rawToken = (request as FastifyRequest & { cookies?: Record<string, string> }).cookies?.[
-      REFRESH_COOKIE
-    ]
-    await this.authService.changePassword(
-      user.sub,
-      body.currentPassword,
-      body.newPassword,
-      rawToken,
-    )
+    await this.authService.changePassword(user.sub, body.currentPassword, body.newPassword)
+    reply.clearCookie(REFRESH_COOKIE, { path: this.cookiePath })
   }
 }

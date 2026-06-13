@@ -444,7 +444,7 @@
     "changeUsernameButton": "Change username",
     "changePasswordButton": "Change password",
     "usernameChangeSuccess": "Username updated.",
-    "passwordChangeSuccess": "Password updated.",
+    "passwordChangeSuccess": "Password updated. Please log in again.",
     "changeError": "An error occurred. Please check your current password and try again.",
     "usernameTaken": "This username is already taken.",
     "passwordTooShort": "Password must be at least 8 characters.",

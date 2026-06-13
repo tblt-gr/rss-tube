@@ -444,7 +444,7 @@
     "changeUsernameButton": "Changer le nom d'utilisateur",
     "changePasswordButton": "Changer le mot de passe",
     "usernameChangeSuccess": "Nom d'utilisateur mis à jour.",
-    "passwordChangeSuccess": "Mot de passe mis à jour.",
+    "passwordChangeSuccess": "Mot de passe mis à jour. Veuillez vous reconnecter.",
     "changeError": "Une erreur est survenue. Vérifiez votre mot de passe actuel et réessayez.",
     "usernameTaken": "Ce nom d'utilisateur est déjà pris.",
     "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",

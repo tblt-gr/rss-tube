@@ -277,7 +277,7 @@ describe('AuthService', () => {
   })
 
   describe('changePassword', () => {
-    it('rehashes the password and revokes other sessions while keeping the current one', async () => {
+    it('rehashes the password, bumps the token version and revokes all sessions', async () => {
       prisma.user.findUnique.mockResolvedValue({
         id: 1,
         username: 'admin',
@@ -286,33 +286,12 @@ describe('AuthService', () => {
       prisma.user.update.mockResolvedValue({})
       prisma.refreshToken.updateMany.mockResolvedValue({ count: 2 })
 
-      await service.changePassword(1, 'correctpassword', 'newpassword', 'currenttoken')
+      await service.changePassword(1, 'correctpassword', 'newpassword')
 
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { passwordHash: 'hashed:newpassword', tokenVersion: { increment: 1 } },
       })
-      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
-        where: {
-          userId: 1,
-          revokedAt: null,
-          NOT: { tokenHash: sha256('currenttoken') },
-        },
-        data: { revokedAt: expect.any(Date) },
-      })
-    })
-
-    it('revokes all sessions when no current refresh token is provided', async () => {
-      prisma.user.findUnique.mockResolvedValue({
-        id: 1,
-        username: 'admin',
-        passwordHash: 'hashed:correctpassword',
-      })
-      prisma.user.update.mockResolvedValue({})
-      prisma.refreshToken.updateMany.mockResolvedValue({ count: 3 })
-
-      await service.changePassword(1, 'correctpassword', 'newpassword')
-
       expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
         where: { userId: 1, revokedAt: null },
         data: { revokedAt: expect.any(Date) },
@@ -326,9 +305,9 @@ describe('AuthService', () => {
         passwordHash: 'hashed:correctpassword',
       })
 
-      await expect(
-        service.changePassword(1, 'wrongpassword', 'newpassword', 'currenttoken'),
-      ).rejects.toThrow(UnauthorizedException)
+      await expect(service.changePassword(1, 'wrongpassword', 'newpassword')).rejects.toThrow(
+        UnauthorizedException,
+      )
       expect(prisma.user.update).not.toHaveBeenCalled()
       expect(prisma.refreshToken.updateMany).not.toHaveBeenCalled()
     })
@@ -336,9 +315,9 @@ describe('AuthService', () => {
     it('throws UnauthorizedException when the user does not exist', async () => {
       prisma.user.findUnique.mockResolvedValue(null)
 
-      await expect(
-        service.changePassword(999, 'anything', 'newpassword', 'currenttoken'),
-      ).rejects.toThrow(UnauthorizedException)
+      await expect(service.changePassword(999, 'anything', 'newpassword')).rejects.toThrow(
+        UnauthorizedException,
+      )
       expect(prisma.user.update).not.toHaveBeenCalled()
     })
   })

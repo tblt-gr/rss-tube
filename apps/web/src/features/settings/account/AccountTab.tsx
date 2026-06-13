@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { ErrorCode } from '@shared/errors'
 import { useChangePassword, useChangeUsername, useMe } from '@/api/auth'
 import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
+import { useAuthStore } from '@/stores/auth-store'
 import { LogoutButton } from '@/features/auth/LogoutButton'
 import styles from './AccountTab.module.css'
 
 export function AccountTab() {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
+  const navigate = useNavigate()
+  const logout = useAuthStore((s) => s.logout)
   const { data: me } = useMe()
   const changeUsername = useChangeUsername()
   const changePassword = useChangePassword()
@@ -68,11 +72,13 @@ export function AccountTab() {
     changePassword.mutate(
       { currentPassword, newPassword, confirmPassword },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           push(t('accountTab.passwordChangeSuccess'), 'success')
           setCurrentPassword('')
           setNewPassword('')
           setConfirmPassword('')
+          await logout()
+          navigate('/login', { replace: true })
         },
         onError: () => {
           push(t('accountTab.changeError'), 'error')
