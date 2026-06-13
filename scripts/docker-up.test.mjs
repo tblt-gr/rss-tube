@@ -116,6 +116,26 @@ test('keeps existing values and backfills only missing secrets', async () => {
   })
 })
 
+test('does not duplicate a secret that is already present', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(join(projectDir, '.env.docker.example'), 'API_TOKEN=generated_by_docker_up\n')
+    await writeFile(
+      join(projectDir, '.env.docker'),
+      ['API_TOKEN=existing', 'POSTGRES_PASSWORD=kept', 'JWT_SECRET=mysecret'].join('\n'),
+    )
+
+    await runDockerUp(projectDir)
+
+    const content = await readFile(join(projectDir, '.env.docker'), 'utf8')
+    const occurrences = (key) => content.split('\n').filter((l) => l.startsWith(`${key}=`)).length
+
+    assert.equal(occurrences('API_TOKEN'), 1)
+    assert.equal(occurrences('POSTGRES_PASSWORD'), 1)
+    assert.equal(occurrences('JWT_SECRET'), 1)
+    assert.equal(parseEnv(content).JWT_SECRET, 'mysecret')
+  })
+})
+
 test('falls back to /dev/urandom when openssl fails', async () => {
   await withTempProject(async (projectDir) => {
     await writeFile(
