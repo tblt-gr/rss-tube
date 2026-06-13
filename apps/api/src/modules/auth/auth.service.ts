@@ -132,7 +132,7 @@ export class AuthService implements OnModuleInit {
     }
 
     if (existing.expiresAt <= new Date()) {
-      await this.prisma.refreshToken.deleteMany({ where: { userId: existing.userId } })
+      await this.prisma.refreshToken.delete({ where: { id: existing.id } })
       throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
 
