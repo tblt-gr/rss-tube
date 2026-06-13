@@ -265,12 +265,13 @@ export class AuthService implements OnModuleInit {
 
   private parseRefreshExpiry(expiry: string): number {
     const match = expiry.match(/^(\d+)([dhm])$/)
-    if (!match) return 30
+    if (!match) {
+      throw new Error(`Invalid JWT_REFRESH_EXPIRY format: ${expiry}`)
+    }
     const value = parseInt(match[1], 10)
     const unit = match[2]
-    if (unit === 'd') return value
     if (unit === 'h') return value / 24
     if (unit === 'm') return value / (24 * 60)
-    return 30
+    return value
   }
 }
