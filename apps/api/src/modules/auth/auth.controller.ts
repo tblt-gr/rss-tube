@@ -13,8 +13,10 @@ import {
 } from '@nestjs/common'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { ErrorCode } from '@shared/errors'
+import { ConfigService } from '@nestjs/config'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
+import type { Env } from '../../config/env.schema.js'
 import type { JwtPayload } from './auth.service.js'
 import { AuthService } from './auth.service.js'
 import {
@@ -29,11 +31,17 @@ import {
 } from '@shared/schemas/auth.schema'
 
 const REFRESH_COOKIE = 'refresh_token'
-const COOKIE_PATH = '/'
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  private readonly cookiePath: string
+
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService<Env>,
+  ) {
+    this.cookiePath = this.configService.get('REFRESH_COOKIE_PATH') ?? '/'
+  }
 
   @Get('status')
   async getStatus() {
@@ -61,7 +69,7 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      path: COOKIE_PATH,
+      path: this.cookiePath,
       maxAge: this.authService.getRefreshMaxAgeSeconds(),
     })
 
@@ -85,7 +93,7 @@ export class AuthController {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      path: COOKIE_PATH,
+      path: this.cookiePath,
       maxAge: this.authService.getRefreshMaxAgeSeconds(),
     })
 
@@ -103,7 +111,7 @@ export class AuthController {
       await this.authService.logout(rawToken)
     }
 
-    reply.clearCookie(REFRESH_COOKIE, { path: COOKIE_PATH })
+    reply.clearCookie(REFRESH_COOKIE, { path: this.cookiePath })
   }
 
   @Get('me')

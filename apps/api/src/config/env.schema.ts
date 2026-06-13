@@ -19,6 +19,7 @@ export const envSchema = z
       .string()
       .transform((v) => v === 'true' || v === '1')
       .default('false'),
+    REFRESH_COOKIE_PATH: z.string().default('/'),
   })
   .superRefine((data, ctx) => {
     if (data.AUTH_ENABLED) {
