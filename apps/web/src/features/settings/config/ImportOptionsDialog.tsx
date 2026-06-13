@@ -16,14 +16,22 @@ const DATA_TYPES: ImportDataType[] = [
 
 const VIDEO_DEPENDENTS = new Set<ImportDataType>(['markers', 'watchSessionsAndProgress', 'playlists'])
 
+interface ImportProgress {
+  done: number
+  total: number
+  label: string
+}
+
 interface ImportOptionsDialogProps {
   isPending: boolean
+  progress: ImportProgress | null
   onConfirm: (options: ImportOptions) => void
   onCancel: () => void
 }
 
 export function ImportOptionsDialog({
   isPending,
+  progress,
   onConfirm,
   onCancel,
 }: ImportOptionsDialogProps) {
@@ -99,6 +107,32 @@ export function ImportOptionsDialog({
       ]}
     >
       <div className={styles.content}>
+        {progress && (
+          <div className={styles.progress} role="status" aria-live="polite">
+            <div className={styles.progressHeader}>
+              <span>
+                {progress.label
+                  ? t('importOptionsDialog.importingType', { type: progress.label })
+                  : t('importOptionsDialog.importing')}
+              </span>
+              <span>
+                {progress.done}/{progress.total}
+              </span>
+            </div>
+            <div
+              className={styles.progressTrack}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={progress.total}
+              aria-valuenow={progress.done}
+            >
+              <div
+                className={styles.progressBar}
+                style={{ width: `${(progress.done / progress.total) * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
         <div className={styles.modeSection}>
           <label className={styles.modeOption}>
             <input
