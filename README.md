@@ -185,7 +185,7 @@ docker compose --env-file .env.docker down
 
 You can install [uBlock Origin](https://github.com/gorhill/uBlock) to block ads and trackers and [SponsorBlock](https://github.com/ajayyy/SponsorBlock) to block ads on YouTube.
 
-You can add the following line in Ublock Origin's "My filters" tab to adjust player disposition:
+You can add the following line in uBlock Origin's "My filters" tab to adjust player disposition:
 
 ```
 www.youtube.com##.ytmVideoInfoHost

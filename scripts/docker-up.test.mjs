@@ -139,6 +139,37 @@ test('does not duplicate a secret that is already present', async () => {
   })
 })
 
+test('regenerates placeholder JWT_SECRET and TOTP_ENCRYPTION_KEY but keeps DB and token values', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      [
+        'API_TOKEN=generated_by_docker_up',
+        'POSTGRES_PASSWORD=generated_by_docker_up',
+        'JWT_SECRET=generated_by_docker_up_at_least_32_chars',
+        'TOTP_ENCRYPTION_KEY=generated_by_docker_up_at_least_32_chars',
+      ].join('\n'),
+    )
+    await writeFile(
+      join(projectDir, '.env.docker'),
+      [
+        'API_TOKEN=existing',
+        'POSTGRES_PASSWORD=generated_by_docker_up',
+        'JWT_SECRET=generated_by_docker_up_at_least_32_chars',
+        'TOTP_ENCRYPTION_KEY=generated_by_docker_up_at_least_32_chars',
+      ].join('\n'),
+    )
+
+    await runDockerUp(projectDir)
+    const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
+
+    assert.match(values.JWT_SECRET, tokenPattern)
+    assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
+    assert.equal(values.API_TOKEN, 'existing')
+    assert.equal(values.POSTGRES_PASSWORD, 'generated_by_docker_up')
+  })
+})
+
 test('falls back to /dev/urandom when openssl fails', async () => {
   await withTempProject(async (projectDir) => {
     await writeFile(

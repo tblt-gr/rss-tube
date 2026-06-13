@@ -30,12 +30,29 @@ has_value() {
   grep -q "^$key=." "$file"
 }
 
+get_value() {
+  key="$1"
+  file="$2"
+  sed -n "s/^$key=//p" "$file" | head -n1
+}
+
 ensure_secret() {
   key="$1"
   file="$2"
   if ! has_value "$key" "$file"; then
     set_env_value "$key" "$(generate_secret)" "$file"
     printf '%s\n' "Generated missing $key in .env.docker."
+  fi
+}
+
+ensure_strong_secret() {
+  key="$1"
+  file="$2"
+  current=$(get_value "$key" "$file")
+  placeholder=$(get_value "$key" "$template_file")
+  if [ -z "$current" ] || { [ -n "$placeholder" ] && [ "$current" = "$placeholder" ]; }; then
+    set_env_value "$key" "$(generate_secret)" "$file"
+    printf '%s\n' "Generated $key in .env.docker (was missing or placeholder)."
   fi
 }
 
@@ -70,8 +87,8 @@ else
   printf '%s\n' ".env.docker already exists; keeping existing values."
   ensure_secret "API_TOKEN" "$env_file"
   ensure_secret "POSTGRES_PASSWORD" "$env_file"
-  ensure_secret "JWT_SECRET" "$env_file"
-  ensure_secret "TOTP_ENCRYPTION_KEY" "$env_file"
+  ensure_strong_secret "JWT_SECRET" "$env_file"
+  ensure_strong_secret "TOTP_ENCRYPTION_KEY" "$env_file"
 fi
 
 cd "$project_dir"
