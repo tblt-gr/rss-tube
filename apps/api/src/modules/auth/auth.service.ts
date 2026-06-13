@@ -26,7 +26,6 @@ function sha256(value: string): string {
 
 export interface JwtPayload {
   sub: number
-  username: string
   ver: number
 }
 
@@ -105,7 +104,7 @@ export class AuthService implements OnModuleInit {
     }
 
     const accessToken = this.jwtService.sign(
-      { sub: user.id, username: user.username, ver: user.tokenVersion },
+      { sub: user.id, ver: user.tokenVersion },
       { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
     )
 
@@ -148,7 +147,7 @@ export class AuthService implements OnModuleInit {
 
     const user = existing.user
     const accessToken = this.jwtService.sign(
-      { sub: user.id, username: user.username, ver: user.tokenVersion },
+      { sub: user.id, ver: user.tokenVersion },
       { expiresIn: this.configService.get('JWT_EXPIRY') ?? '15m' },
     )
 
