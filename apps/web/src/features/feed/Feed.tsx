@@ -5,7 +5,7 @@ import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useCategories } from '@/api/categories'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
-import { useToastStore } from '@/stores/toast-store'
+import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -85,10 +85,16 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         { id: video.id, isHidden: true },
         {
           onSuccess: () =>
-            push(t('toast.videoHidden'), 'success', undefined, {
-              label: t('toast.undo'),
-              onClick: () => hideVideo({ id: video.id, isHidden: false }),
-            }),
+            push(
+              t('toast.videoHidden', { title: video.title }),
+              'success',
+              video.thumbnailUrl ?? undefined,
+              {
+                label: t('toast.undo'),
+                onClick: () => hideVideo({ id: video.id, isHidden: false }),
+              },
+              HIDE_TOAST_DURATION,
+            ),
         },
       ),
     [hideVideo, push, t],

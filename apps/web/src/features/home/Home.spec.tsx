@@ -34,6 +34,7 @@ vi.mock('@/stores/player-store', () => ({
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
+  HIDE_TOAST_DURATION: 8000,
 }))
 
 vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
@@ -457,6 +458,7 @@ describe('Home', () => {
         label: 'toast.undo',
         onClick: expect.any(Function),
       }),
+      expect.any(Number),
     )
 
     const undoAction = mockPush.mock.calls[0][3].onClick

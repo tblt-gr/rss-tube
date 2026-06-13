@@ -18,13 +18,14 @@
 
 .toast {
   display: grid;
-  grid-template-columns: auto 74px;
+  grid-template-columns: minmax(0, 1fr) 74px;
   align-items: center;
   background: var(--bg-tertiary);
   border-radius: 3px;
   padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-xl);
   height: 37px;
   min-width: 280px;
+  max-width: min(420px, 90vw);
   font-size: var(--font-size-base);
   color: var(--text-primary);
   animation: fadein 350ms linear;
@@ -32,7 +33,7 @@
 }
 
 .toastWithThumb {
-  grid-template-columns: 52px auto 74px;
+  grid-template-columns: 52px minmax(0, 1fr) 74px;
   padding-left: 0;
   gap: 0 12px;
 }
@@ -49,6 +50,7 @@
 }
 
 .message {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
