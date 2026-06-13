@@ -93,7 +93,9 @@ required unless you use the development commands below.
 Developer wrapper:
 
 ```bash
-pnpm docker:up   # same script, requires Node and pnpm
+pnpm docker:up    # same script, requires Node and pnpm
+pnpm docker:down  # stop and remove containers
+pnpm docker:logs  # follow container logs
 pnpm docker:clear # destructive cleanup: containers, project volumes, .env.docker and unused Docker data
 ```
 
