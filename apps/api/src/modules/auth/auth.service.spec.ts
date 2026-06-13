@@ -8,6 +8,7 @@ function sha256(value: string): string {
 
 vi.mock('bcryptjs', () => ({
   hash: vi.fn((value: string) => Promise.resolve(`hashed:${value}`)),
+  hashSync: vi.fn((value: string) => `hashed:${value}`),
   compare: vi.fn((plain: string, hashed: string) => Promise.resolve(hashed === `hashed:${plain}`)),
 }))
 

@@ -11,7 +11,7 @@ import { Prisma } from '@prisma/client'
 import { ConfigService } from '@nestjs/config'
 import { JwtService } from '@nestjs/jwt'
 import { Cron, CronExpression } from '@nestjs/schedule'
-import { compare, hash } from 'bcryptjs'
+import { compare, hash, hashSync } from 'bcryptjs'
 import { ErrorCode } from '@shared/errors'
 import type { AuthStatusResponse, MeResponse } from '@shared/schemas/auth.schema'
 import type { Env } from '../../config/env.schema.js'
@@ -34,7 +34,7 @@ export interface JwtPayload {
 export class AuthService implements OnModuleInit {
   private readonly logger = new Logger(AuthService.name)
   private authEnabled: boolean
-  private dummyHash = ''
+  private readonly dummyHash: string
 
   constructor(
     private readonly prisma: PrismaService,
@@ -42,10 +42,10 @@ export class AuthService implements OnModuleInit {
     private readonly configService: ConfigService<Env>,
   ) {
     this.authEnabled = this.configService.get('AUTH_ENABLED') as unknown as boolean
+    this.dummyHash = hashSync(randomBytes(16).toString('hex'), BCRYPT_ROUNDS)
   }
 
-  async onModuleInit() {
-    this.dummyHash = await hash(randomBytes(16).toString('hex'), BCRYPT_ROUNDS)
+  onModuleInit() {
     if (!this.authEnabled) {
       this.logger.warn('Authentication is disabled — do not expose this instance to the internet')
     }
