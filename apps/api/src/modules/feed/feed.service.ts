@@ -31,14 +31,18 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     const intervalMinutes = settings?.refreshIntervalMinutes ?? DEFAULT_REFRESH_INTERVAL_MINUTES
     this.logger.log(`Scheduling RSS refresh every ${intervalMinutes} minutes`)
 
+    this.scheduleRefresh(intervalMinutes)
+
+    void this.refreshAll()
+  }
+
+  private scheduleRefresh(intervalMinutes: number): void {
     if (this.scheduler.doesExist('interval', 'rss-refresh')) {
       this.scheduler.deleteInterval('rss-refresh')
     }
     const interval = setInterval(() => void this.refreshAll(), intervalMinutes * 60 * 1000)
     interval.unref()
     this.scheduler.addInterval('rss-refresh', interval)
-
-    void this.refreshAll()
   }
 
   async refreshAll(force = false): Promise<{ newVideos: number }> {
@@ -128,12 +132,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
   }
 
   updateSchedule(intervalMinutes: number): void {
-    if (this.scheduler.doesExist('interval', 'rss-refresh')) {
-      this.scheduler.deleteInterval('rss-refresh')
-    }
-    const interval = setInterval(() => void this.refreshAll(), intervalMinutes * 60 * 1000)
-    interval.unref()
-    this.scheduler.addInterval('rss-refresh', interval)
+    this.scheduleRefresh(intervalMinutes)
     this.logger.log(`RSS refresh interval updated to ${intervalMinutes} minutes`)
   }
 
