@@ -23,9 +23,7 @@ COPY packages/shared ./packages/shared
 WORKDIR /app/apps/web
 # Les variables VITE_ sont injectées au build
 ARG VITE_API_URL
-ARG VITE_API_TOKEN
 ENV VITE_API_URL=$VITE_API_URL
-ENV VITE_API_TOKEN=$VITE_API_TOKEN
 RUN pnpm build
 
 # ---- Runner (Nginx) ----

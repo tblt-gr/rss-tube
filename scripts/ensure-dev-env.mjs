@@ -30,14 +30,12 @@ export async function ensureDevEnv(projectDir = process.cwd()) {
     if (error.code !== 'ENOENT') throw error
   }
 
-  const apiToken = generateSecret()
   const postgresPassword = generateSecret()
   let content = await readFile(templatePath, 'utf8')
 
   const jwtSecret = generateSecret()
   const totpEncryptionKey = generateSecret()
 
-  content = setEnvValue(content, 'API_TOKEN', apiToken)
   content = setEnvValue(content, 'POSTGRES_PASSWORD', postgresPassword)
   content = setEnvValue(content, 'JWT_SECRET', jwtSecret)
   content = setEnvValue(content, 'TOTP_ENCRYPTION_KEY', totpEncryptionKey)
@@ -64,7 +62,7 @@ async function main() {
 
   if (result.created) {
     console.log(
-      'Created .env.dev with generated API_TOKEN, POSTGRES_PASSWORD, JWT_SECRET and TOTP_ENCRYPTION_KEY.',
+      'Created .env.dev with generated POSTGRES_PASSWORD, JWT_SECRET and TOTP_ENCRYPTION_KEY.',
     )
     return
   }

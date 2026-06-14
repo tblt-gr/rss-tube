@@ -27,7 +27,7 @@ function parseEnv(content) {
   )
 }
 
-test('creates .env.dev with matching API and Vite tokens', async () => {
+test('creates .env.dev with generated secrets', async () => {
   await withTempProject(async (projectDir) => {
     await writeFile(
       join(projectDir, '.env.dev.example'),
@@ -36,7 +36,6 @@ test('creates .env.dev with matching API and Vite tokens', async () => {
         'POSTGRES_PASSWORD=devpassword',
         'POSTGRES_DB=rsstube',
         'DATABASE_URL=postgresql://rsstube:devpassword@localhost:5432/rsstube',
-        'API_TOKEN=changeme',
         'GOOGLE_API_KEY=',
       ].join('\n'),
     )
@@ -45,7 +44,6 @@ test('creates .env.dev with matching API and Vite tokens', async () => {
     const values = parseEnv(await readFile(join(projectDir, '.env.dev'), 'utf8'))
 
     assert.equal(result.created, true)
-    assert.match(values.API_TOKEN, tokenPattern)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
     assert.match(values.JWT_SECRET, tokenPattern)
     assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
@@ -59,12 +57,15 @@ test('creates .env.dev with matching API and Vite tokens', async () => {
 
 test('does not overwrite an existing .env.dev', async () => {
   await withTempProject(async (projectDir) => {
-    await writeFile(join(projectDir, '.env.dev.example'), 'API_TOKEN=changeme\n')
-    await writeFile(join(projectDir, '.env.dev'), 'API_TOKEN=existing\n')
+    await writeFile(join(projectDir, '.env.dev.example'), 'POSTGRES_PASSWORD=changeme\n')
+    await writeFile(join(projectDir, '.env.dev'), 'POSTGRES_PASSWORD=existing\n')
 
     const result = await ensureDevEnv(projectDir)
 
     assert.equal(result.created, false)
-    assert.equal(await readFile(join(projectDir, '.env.dev'), 'utf8'), 'API_TOKEN=existing\n')
+    assert.equal(
+      await readFile(join(projectDir, '.env.dev'), 'utf8'),
+      'POSTGRES_PASSWORD=existing\n',
+    )
   })
 })

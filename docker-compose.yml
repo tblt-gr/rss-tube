@@ -28,7 +28,6 @@ services:
       NODE_ENV: production
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      API_TOKEN: ${API_TOKEN}
       AUTH_ENABLED: ${AUTH_ENABLED:-true}
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRY: ${JWT_EXPIRY:-15m}
@@ -59,7 +58,6 @@ services:
       target: runner
       args:
         VITE_API_URL: ${VITE_API_URL:-/api}
-        VITE_API_TOKEN: ${API_TOKEN}
     container_name: rsstube_web
     restart: unless-stopped
     ports:
