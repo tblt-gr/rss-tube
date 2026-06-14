@@ -36,8 +36,6 @@ services:
       REFRESH_COOKIE_PATH: ${REFRESH_COOKIE_PATH:-/api/auth}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
       GOOGLE_API_KEY: ${GOOGLE_API_KEY}
-      REFRESH_INTERVAL_MINUTES: ${REFRESH_INTERVAL_MINUTES:-15}
-      FEED_PERIOD_DAYS: ${FEED_PERIOD_DAYS:-7}
     depends_on:
       postgres:
         condition: service_healthy
