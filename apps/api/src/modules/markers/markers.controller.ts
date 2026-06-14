@@ -9,9 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  UseGuards,
 } from '@nestjs/common'
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   type CreateMarkerDto,
@@ -23,7 +21,6 @@ import {
 import { MarkersService } from './markers.service.js'
 
 @Controller('videos/:videoId/markers')
-@UseGuards(JwtAuthGuard)
 export class MarkersController {
   constructor(private readonly markersService: MarkersService) {}
 
