@@ -27,6 +27,7 @@ function createMockPrisma() {
     },
     channelFilter: {
       create: vi.fn(),
+      createMany: mockCreateMany(),
       deleteMany: vi.fn(),
     },
     globalFilter: {
@@ -45,21 +46,20 @@ function createMockPrisma() {
       findMany: vi.fn(),
       findUnique: vi.fn(),
       create: vi.fn(),
+      createMany: mockCreateMany(),
       update: vi.fn(),
       deleteMany: vi.fn(),
     },
     marker: {
       findMany: vi.fn(),
       create: vi.fn(),
+      createMany: mockCreateMany(),
       deleteMany: vi.fn(),
     },
     playlistItem: {
-      create: vi.fn(),
-      deleteMany: vi.fn(),
-    },
-    watchSession: {
       findMany: vi.fn(),
-      createMany: vi.fn(),
+      create: vi.fn(),
+      createMany: mockCreateMany(),
       deleteMany: vi.fn(),
     },
     settings: {
@@ -69,10 +69,17 @@ function createMockPrisma() {
     watchSession: {
       findMany: vi.fn(),
       create: vi.fn(),
+      createMany: mockCreateMany(),
       deleteMany: vi.fn(),
     },
     $transaction: vi.fn(),
   }
+}
+
+function mockCreateMany() {
+  return vi.fn((args: { data: unknown[] }) =>
+    Promise.resolve({ count: Array.isArray(args?.data) ? args.data.length : 0 }),
+  )
 }
 
 function createMockSettingsService() {
@@ -350,7 +357,10 @@ describe('DataService', () => {
       const result = await service.exportAll()
 
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ include: expect.objectContaining({ items: expect.anything() }) }),
+        expect.objectContaining({
+          orderBy: { createdAt: 'asc' },
+          include: expect.objectContaining({ items: expect.anything() }),
+        }),
       )
       expect(result.playlists).toHaveLength(3)
       expect(result.playlists[0].type).toBe(PlaylistType.DEFAULT)
@@ -582,18 +592,19 @@ describe('DataService', () => {
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.playlist.findFirst.mockResolvedValue(null)
       prisma.channel.create.mockResolvedValue({ id: 7, name: 'Channel A' })
-      prisma.channelFilter.create.mockResolvedValue({})
       prisma.settings.upsert.mockResolvedValue({})
 
       await service.importAll(dump)
 
-      expect(prisma.channelFilter.create).toHaveBeenCalledWith({
-        data: {
-          channelId: 7,
-          field: 'TITLE',
-          mode: 'BLACKLIST',
-          expressions: ['ads'],
-        },
+      expect(prisma.channelFilter.createMany).toHaveBeenCalledWith({
+        data: [
+          {
+            channelId: 7,
+            field: 'TITLE',
+            mode: 'BLACKLIST',
+            expressions: ['ads'],
+          },
+        ],
       })
     })
 
@@ -824,20 +835,65 @@ describe('DataService', () => {
       })
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.playlist.findFirst.mockResolvedValue(null)
-      prisma.video.create.mockResolvedValue({ id: 10, youtubeId: 'vid1' })
+      prisma.video.findMany.mockResolvedValue([{ id: 10, youtubeId: 'vid1' }])
       prisma.settings.upsert.mockResolvedValue({})
 
       await service.importAll(dump)
 
-      expect(prisma.video.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          youtubeId: 'vid1',
-          channelId: null,
-          channelName: 'Test Channel',
-          publishedAt: new Date('2024-01-01T00:00:00.000Z'),
-        }),
+      expect(prisma.video.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({
+            youtubeId: 'vid1',
+            channelId: null,
+            channelName: 'Test Channel',
+            publishedAt: new Date('2024-01-01T00:00:00.000Z'),
+          }),
+        ],
+        skipDuplicates: true,
       })
-      expect(prisma.video.create.mock.calls[0][0].data).not.toHaveProperty('thumbnailUrl')
+      expect(prisma.video.createMany.mock.calls[0][0].data[0]).not.toHaveProperty('thumbnailUrl')
+    })
+
+    it('batches video createMany and the id reload in chunks of 1000', async () => {
+      const videos = Array.from({ length: 2500 }, (_, i) => ({
+        youtubeId: `vid${i}`,
+        channelYoutubeId: null,
+        channelName: 'Test',
+        channelAvatarUrl: null,
+        channelYoutubeUrl: null,
+        title: `Video ${i}`,
+        description: null,
+        thumbnailUrl: null,
+        publishedAt: '2024-01-01T00:00:00.000Z',
+        duration: null,
+        viewCount: null,
+        isHidden: false,
+        isShort: false,
+        isLive: false,
+        watchedAt: null,
+        savedPosition: null,
+      }))
+      const dump = makeDump({ videos })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.settings.upsert.mockResolvedValue({})
+
+      const result = await service.importAll(dump)
+
+      expect(prisma.video.createMany).toHaveBeenCalledTimes(3)
+      expect(prisma.video.createMany.mock.calls.map((c) => c[0].data.length)).toEqual([
+        1000, 1000, 500,
+      ])
+      expect(prisma.video.findMany).toHaveBeenCalledTimes(3)
+      for (const call of prisma.video.findMany.mock.calls) {
+        expect(call[0].where.youtubeId.in.length).toBeLessThanOrEqual(1000)
+      }
+      expect(result.videos.created).toBe(2500)
     })
 
     it('imports legacy playlist thumbnailUrl as a custom thumbnail video id', async () => {
@@ -879,7 +935,7 @@ describe('DataService', () => {
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.playlist.findFirst.mockResolvedValue(null)
       prisma.playlist.create.mockResolvedValue({ id: 40, slug: 'my-list' })
-      prisma.video.create.mockResolvedValue({ id: 10, youtubeId: 'abc12345678' })
+      prisma.video.findMany.mockResolvedValue([{ id: 10, youtubeId: 'abc12345678' }])
       prisma.settings.upsert.mockResolvedValue({})
 
       await service.importAll(dump)
@@ -945,13 +1001,13 @@ describe('DataService', () => {
       })
       prisma.playlist.findMany.mockResolvedValue([])
       prisma.playlist.findFirst.mockResolvedValue(null)
-      prisma.video.create.mockResolvedValue({ id: 99, youtubeId: 'vid1' })
+      prisma.video.findMany.mockResolvedValue([{ id: 99, youtubeId: 'vid1' }])
       prisma.settings.upsert.mockResolvedValue({})
 
       await service.importAll(dump)
 
-      expect(prisma.marker.create).toHaveBeenCalledWith({
-        data: { videoId: 99, position: 42, note: 'my note' },
+      expect(prisma.marker.createMany).toHaveBeenCalledWith({
+        data: [{ videoId: 99, position: 42, note: 'my note' }],
       })
     })
 
@@ -970,7 +1026,7 @@ describe('DataService', () => {
 
       await service.importAll(dump)
 
-      expect(prisma.marker.create).not.toHaveBeenCalled()
+      expect(prisma.marker.createMany).not.toHaveBeenCalled()
     })
 
     it('should add items to WATCH_LATER playlist from dump', async () => {
@@ -1012,13 +1068,13 @@ describe('DataService', () => {
       prisma.playlist.findFirst
         .mockResolvedValueOnce({ id: 20, type: PlaylistType.WATCH_LATER })
         .mockResolvedValueOnce(null)
-      prisma.video.create.mockResolvedValue({ id: 5, youtubeId: 'vid1' })
+      prisma.video.findMany.mockResolvedValue([{ id: 5, youtubeId: 'vid1' }])
       prisma.settings.upsert.mockResolvedValue({})
 
       await service.importAll(dump)
 
-      expect(prisma.playlistItem.create).toHaveBeenCalledWith({
-        data: { playlistId: 20, videoId: 5, position: 0 },
+      expect(prisma.playlistItem.createMany).toHaveBeenCalledWith({
+        data: [{ playlistId: 20, videoId: 5, position: 0, addedAt: expect.any(Date) }],
       })
     })
 
@@ -1061,14 +1117,69 @@ describe('DataService', () => {
       prisma.playlist.findFirst
         .mockResolvedValueOnce(null)
         .mockResolvedValueOnce({ id: 30, type: PlaylistType.LIKES })
-      prisma.video.create.mockResolvedValue({ id: 7, youtubeId: 'liked1' })
+      prisma.video.findMany.mockResolvedValue([{ id: 7, youtubeId: 'liked1' }])
       prisma.settings.upsert.mockResolvedValue({})
 
       await service.importAll(dump)
 
-      expect(prisma.playlistItem.create).toHaveBeenCalledWith({
-        data: { playlistId: 30, videoId: 7, position: 0 },
+      expect(prisma.playlistItem.createMany).toHaveBeenCalledWith({
+        data: [{ playlistId: 30, videoId: 7, position: 0, addedAt: expect.any(Date) }],
       })
+    })
+
+    it('assigns increasing addedAt to preserve playlist item order under date-added sort', async () => {
+      const dump = makeDump({
+        videos: ['a', 'b', 'c'].map((id) => ({
+          youtubeId: id,
+          channelYoutubeId: null,
+          channelName: 'Test',
+          channelAvatarUrl: null,
+          channelYoutubeUrl: null,
+          title: id,
+          description: null,
+          thumbnailUrl: null,
+          publishedAt: '2024-01-01T00:00:00.000Z',
+          duration: null,
+          viewCount: null,
+          isHidden: false,
+          isShort: false,
+          isLive: false,
+          watchedAt: null,
+          savedPosition: null,
+        })),
+        playlists: [
+          {
+            name: 'My List',
+            slug: 'my-list',
+            type: 'DEFAULT',
+            items: [
+              { videoYoutubeId: 'a', position: 0 },
+              { videoYoutubeId: 'b', position: 1 },
+              { videoYoutubeId: 'c', position: 2 },
+            ],
+          },
+        ],
+      })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.playlist.create.mockResolvedValue({ id: 40, slug: 'my-list' })
+      prisma.video.findMany.mockResolvedValue([
+        { id: 1, youtubeId: 'a' },
+        { id: 2, youtubeId: 'b' },
+        { id: 3, youtubeId: 'c' },
+      ])
+      prisma.settings.upsert.mockResolvedValue({})
+
+      await service.importAll(dump)
+
+      const { data } = prisma.playlistItem.createMany.mock.calls[0][0]
+      expect(data.map((d: { videoId: number }) => d.videoId)).toEqual([1, 2, 3])
+      expect(data[0].addedAt.getTime()).toBeLessThan(data[1].addedAt.getTime())
+      expect(data[1].addedAt.getTime()).toBeLessThan(data[2].addedAt.getTime())
     })
 
     it('should skip playlist items for videos not in dump', async () => {
@@ -1094,7 +1205,7 @@ describe('DataService', () => {
 
       await service.importAll(dump)
 
-      expect(prisma.playlistItem.create).not.toHaveBeenCalled()
+      expect(prisma.playlistItem.createMany).not.toHaveBeenCalled()
     })
 
     it('should clear WATCH_LATER and LIKES items before importing', async () => {
@@ -1279,11 +1390,13 @@ describe('DataService', () => {
       prisma.channel.findMany.mockResolvedValue([])
       prisma.video.findMany.mockResolvedValue([{ id: 10, youtubeId: 'vid1' }])
       prisma.marker.findMany.mockResolvedValue([{ videoId: 10, position: 30 }])
-      prisma.marker.create.mockResolvedValue({ id: 5 })
 
       const result = await service.importAll(dump, mergeOptions)
 
-      expect(prisma.marker.create).toHaveBeenCalledTimes(1)
+      expect(prisma.marker.createMany).toHaveBeenCalledTimes(1)
+      expect(prisma.marker.createMany).toHaveBeenCalledWith({
+        data: [{ videoId: 10, position: 60, note: 'new' }],
+      })
       expect(result.markers.skipped).toBe(1)
       expect(result.markers.created).toBe(1)
     })

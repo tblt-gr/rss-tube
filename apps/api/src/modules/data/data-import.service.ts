@@ -6,6 +6,8 @@ import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 
+const IMPORT_BATCH_SIZE = 1000
+
 type ImportTx = Prisma.TransactionClient
 type ImportType = ImportOptions['types'][number]
 type ProgressCallback = (type: string, data: Partial<ImportSummary>) => void
@@ -304,23 +306,21 @@ export class DataImportService {
       })
     }
 
-    for (const [filterIndex, filter] of ch.filters.entries()) {
+    if (ch.filters.length > 0) {
       ctx.setContext('channelFilter', {
         channelIndex: index,
-        filterIndex,
         youtubeId,
+        filterCount: ch.filters.length,
+      })
+      const filterData = ch.filters.map((filter) => ({
+        channelId: created.id,
         field: filter.field,
         mode: filter.mode,
-        expressionCount: filter.expressions.length,
-      })
-      await tx.channelFilter.create({
-        data: {
-          channelId: created.id,
-          field: filter.field,
-          mode: filter.mode,
-          expressions: filter.expressions,
-        },
-      })
+        expressions: filter.expressions,
+      }))
+      for (const batch of this.chunk(filterData)) {
+        await tx.channelFilter.createMany({ data: batch })
+      }
     }
   }
 
@@ -393,9 +393,7 @@ export class DataImportService {
   private async importVideos(ctx: ImportContext, dump: AppDump): Promise<void> {
     if (ctx.types.has('videos')) {
       if (ctx.isReplace) {
-        for (const [index, v] of (dump.videos ?? []).entries()) {
-          await this.createVideo(ctx, v, index)
-        }
+        await this.createVideos(ctx, dump.videos ?? [])
       } else {
         await this.importVideosMerge(ctx, dump)
       }
@@ -424,7 +422,8 @@ export class DataImportService {
       youtubeIdToVideoId.set(youtubeId, ev.id)
     }
 
-    for (const [index, v] of (dump.videos ?? []).entries()) {
+    const toCreate: NonNullable<AppDump['videos']>[number][] = []
+    for (const v of dump.videos ?? []) {
       if (youtubeIdToVideoId.has(v.youtubeId)) {
         const existingVideo = existingVideoMap.get(v.youtubeId)
         if (
@@ -439,47 +438,67 @@ export class DataImportService {
         }
         summary.videos.skipped++
       } else {
-        await this.createVideo(ctx, v, index)
+        toCreate.push(v)
       }
     }
+
+    await this.createVideos(ctx, toCreate)
   }
 
-  private async createVideo(
+  private async createVideos(
+    ctx: ImportContext,
+    videos: NonNullable<AppDump['videos']>[number][],
+  ): Promise<void> {
+    if (videos.length === 0) return
+    ctx.setContext('videos', { count: videos.length })
+    const data = videos.map((v) => this.buildVideoData(ctx, v))
+    for (const batch of this.chunk(data)) {
+      const { count } = await ctx.tx.video.createMany({ data: batch, skipDuplicates: true })
+      ctx.summary.videos.created += count
+    }
+    await this.mapVideoIds(
+      ctx,
+      videos.map((v) => v.youtubeId),
+    )
+  }
+
+  private buildVideoData(
     ctx: ImportContext,
     v: NonNullable<AppDump['videos']>[number],
-    index: number,
-  ): Promise<void> {
-    ctx.setContext('video', {
-      index,
-      youtubeId: v.youtubeId,
-      title: v.title,
-      channelYoutubeId: v.channelYoutubeId,
-    })
+  ): Prisma.VideoCreateManyInput {
     const channelId =
       v.channelYoutubeId !== null
         ? (ctx.channelYoutubeIdToId.get(v.channelYoutubeId) ?? null)
         : null
-    const created = await ctx.tx.video.create({
-      data: {
-        youtubeId: v.youtubeId,
-        channelId,
-        channelYoutubeId: v.channelYoutubeId,
-        channelName: v.channelName,
-        channelAvatarUrl: v.channelAvatarUrl,
-        title: v.title,
-        description: v.description,
-        publishedAt: new Date(v.publishedAt),
-        duration: v.duration,
-        viewCount: v.viewCount,
-        isHidden: v.isHidden,
-        isShort: v.isShort,
-        isLive: v.isLive,
-        watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
-        savedPosition: v.savedPosition,
-      },
-    })
-    ctx.youtubeIdToVideoId.set(v.youtubeId, created.id)
-    ctx.summary.videos.created++
+    return {
+      youtubeId: v.youtubeId,
+      channelId,
+      channelYoutubeId: v.channelYoutubeId,
+      channelName: v.channelName,
+      channelAvatarUrl: v.channelAvatarUrl,
+      title: v.title,
+      description: v.description,
+      publishedAt: new Date(v.publishedAt),
+      duration: v.duration,
+      viewCount: v.viewCount,
+      isHidden: v.isHidden,
+      isShort: v.isShort,
+      isLive: v.isLive,
+      watchedAt: v.watchedAt ? new Date(v.watchedAt) : null,
+      savedPosition: v.savedPosition,
+    }
+  }
+
+  private async mapVideoIds(ctx: ImportContext, youtubeIds: string[]): Promise<void> {
+    for (const batch of this.chunk(youtubeIds)) {
+      const rows = await ctx.tx.video.findMany({
+        where: { youtubeId: { in: batch } },
+        select: { id: true, youtubeId: true },
+      })
+      for (const r of rows) {
+        ctx.youtubeIdToVideoId.set(r.youtubeId, r.id)
+      }
+    }
   }
 
   private async loadExistingVideoMap(ctx: ImportContext): Promise<void> {
@@ -493,33 +512,32 @@ export class DataImportService {
     if (ctx.types.has('markers')) {
       const { tx, summary, youtubeIdToVideoId } = ctx
 
-      if (ctx.isReplace) {
-        for (const [index, m] of (dump.markers ?? []).entries()) {
-          ctx.setContext('marker', { index, videoYoutubeId: m.videoYoutubeId, position: m.position })
-          const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
-          if (videoId === undefined) continue
-          await tx.marker.create({ data: { videoId, position: m.position, note: m.note } })
-          summary.markers.created++
-        }
-      } else {
+      let existingMarkerKeys: Set<string> | null = null
+      if (!ctx.isReplace) {
         const existingMarkers = await tx.marker.findMany({
           select: { videoId: true, position: true },
         })
-        const existingMarkerKeys = new Set(existingMarkers.map((m) => `${m.videoId}:${m.position}`))
+        existingMarkerKeys = new Set(existingMarkers.map((m) => `${m.videoId}:${m.position}`))
+      }
 
-        for (const [index, m] of (dump.markers ?? []).entries()) {
-          ctx.setContext('marker', { index, videoYoutubeId: m.videoYoutubeId, position: m.position })
-          const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
-          if (videoId === undefined) continue
-          const key = `${videoId}:${m.position}`
-          if (existingMarkerKeys.has(key)) {
-            summary.markers.skipped++
-          } else {
-            await tx.marker.create({ data: { videoId, position: m.position, note: m.note } })
-            summary.markers.created++
-          }
+      const data: Prisma.MarkerCreateManyInput[] = []
+      for (const m of dump.markers ?? []) {
+        const videoId = youtubeIdToVideoId.get(m.videoYoutubeId)
+        if (videoId === undefined) continue
+        if (existingMarkerKeys?.has(`${videoId}:${m.position}`)) {
+          summary.markers.skipped++
+          continue
+        }
+        data.push({ videoId, position: m.position, note: m.note })
+      }
+
+      if (data.length > 0) {
+        ctx.setContext('markers', { count: data.length })
+        for (const batch of this.chunk(data)) {
+          await tx.marker.createMany({ data: batch })
         }
       }
+      summary.markers.created += data.length
     }
 
     this.logger.log(
@@ -636,21 +654,9 @@ export class DataImportService {
       })
       const playlistId = createdDefaultPlaylists.get(pl.slug)
       if (playlistId === undefined) continue
-      const seenVideoIds = new Set<number>()
-      for (const [itemIndex, item] of (pl.items ?? []).entries()) {
-        ctx.setContext('playlistItem', {
-          playlistIndex,
-          itemIndex,
-          playlistName: pl.name,
-          videoYoutubeId: item.videoYoutubeId,
-        })
-        const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
-        if (videoId === undefined) continue
-        if (seenVideoIds.has(videoId)) continue
-        seenVideoIds.add(videoId)
-        await tx.playlistItem.create({
-          data: { playlistId, videoId, position: item.position },
-        })
+      const data = this.buildPlaylistItemsData(ctx, playlistId, pl.items ?? [])
+      for (const batch of this.chunk(data)) {
+        await tx.playlistItem.createMany({ data: batch })
       }
       const thumbnailVideoId = this.resolveDumpThumbnailVideoId(pl, youtubeIdToVideoId)
       if (thumbnailVideoId !== null) {
@@ -674,7 +680,7 @@ export class DataImportService {
     if (!playlist) return
 
     const playlistDump = dump.playlists.find((p) => p.type === type)
-    const seenVideoIds = ctx.isReplace
+    const existingVideoIds = ctx.isReplace
       ? new Set<number>()
       : new Set(
           (
@@ -685,15 +691,15 @@ export class DataImportService {
           ).map((it) => it.videoId),
         )
 
-    for (const [itemIndex, item] of (playlistDump?.items ?? []).entries()) {
-      ctx.setContext(step, { itemIndex, videoYoutubeId: item.videoYoutubeId })
-      const videoId = youtubeIdToVideoId.get(item.videoYoutubeId)
-      if (videoId === undefined) continue
-      if (seenVideoIds.has(videoId)) continue
-      seenVideoIds.add(videoId)
-      await tx.playlistItem.create({
-        data: { playlistId: playlist.id, videoId, position: item.position },
-      })
+    ctx.setContext(step, { count: playlistDump?.items?.length ?? 0 })
+    const data = this.buildPlaylistItemsData(
+      ctx,
+      playlist.id,
+      playlistDump?.items ?? [],
+      existingVideoIds,
+    )
+    for (const batch of this.chunk(data)) {
+      await tx.playlistItem.createMany({ data: batch })
     }
 
     const thumbnailVideoId = this.resolveDumpThumbnailVideoId(playlistDump, youtubeIdToVideoId)
@@ -713,6 +719,38 @@ export class DataImportService {
       update: { ...dump.settings },
     })
     ctx.summary.settings.applied = true
+  }
+
+  private buildPlaylistItemsData(
+    ctx: ImportContext,
+    playlistId: number,
+    items: NonNullable<AppDump['playlists'][number]['items']>,
+    existingVideoIds?: Set<number>,
+  ): Prisma.PlaylistItemCreateManyInput[] {
+    const seenVideoIds = new Set<number>(existingVideoIds ?? [])
+    const data: Prisma.PlaylistItemCreateManyInput[] = []
+    const baseAddedAt = Date.now()
+    for (const item of items) {
+      const videoId = ctx.youtubeIdToVideoId.get(item.videoYoutubeId)
+      if (videoId === undefined) continue
+      if (seenVideoIds.has(videoId)) continue
+      seenVideoIds.add(videoId)
+      data.push({
+        playlistId,
+        videoId,
+        position: item.position,
+        addedAt: new Date(baseAddedAt + data.length),
+      })
+    }
+    return data
+  }
+
+  private chunk<T>(items: T[], size = IMPORT_BATCH_SIZE): T[][] {
+    const chunks: T[][] = []
+    for (let i = 0; i < items.length; i += size) {
+      chunks.push(items.slice(i, i + size))
+    }
+    return chunks
   }
 
   private resolveDumpThumbnailVideoId(
