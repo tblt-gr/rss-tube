@@ -13,7 +13,7 @@ import { FastifyReply } from 'fastify'
 import { ErrorCode } from '@shared/errors'
 import { ConfigService } from '@nestjs/config'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
-import { Cookies } from '../../common/decorators/cookies.decorator.js'
+import { Cookie } from '../../common/decorators/cookie.decorator.js'
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js'
 import { Public } from '../../common/decorators/public.decorator.js'
 import type { Env } from '../../config/env.schema.js'
@@ -93,11 +93,9 @@ export class AuthController {
   @Public()
   @HttpCode(HttpStatus.OK)
   async refresh(
-    @Cookies() cookies: Record<string, string> | undefined,
+    @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    const rawToken = cookies?.[REFRESH_COOKIE]
-
     if (!rawToken) {
       throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
@@ -119,11 +117,9 @@ export class AuthController {
   @Public()
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
-    @Cookies() cookies: Record<string, string> | undefined,
+    @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    const rawToken = cookies?.[REFRESH_COOKIE]
-
     if (rawToken) {
       await this.authService.logout(rawToken)
     }
