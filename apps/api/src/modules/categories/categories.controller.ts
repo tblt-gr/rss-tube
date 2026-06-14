@@ -9,9 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
-  UseGuards,
 } from '@nestjs/common'
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   CreateCategorySchema,
@@ -29,7 +27,6 @@ import {
 import { CategoriesService } from './categories.service.js'
 
 @Controller('categories')
-@UseGuards(JwtAuthGuard)
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 

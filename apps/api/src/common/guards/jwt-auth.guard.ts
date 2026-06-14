@@ -1,11 +1,13 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
+import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
 import { FastifyRequest } from 'fastify'
 import { ErrorCode } from '@shared/errors'
 import type { Env } from '../../config/env.schema.js'
 import type { JwtPayload } from '../../modules/auth/auth.service.js'
 import { PrismaService } from '../../database/prisma.service.js'
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js'
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -13,9 +15,16 @@ export class JwtAuthGuard implements CanActivate {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService<Env>,
     private readonly prisma: PrismaService,
+    private readonly reflector: Reflector,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ])
+    if (isPublic) return true
+
     const authEnabled = this.configService.get('AUTH_ENABLED') as unknown as boolean
     if (!authEnabled) return true
 

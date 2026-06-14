@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
+import { APP_GUARD } from '@nestjs/core'
 import { ScheduleModule } from '@nestjs/schedule'
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard.js'
 import { validateEnv } from './config/env.schema.js'
 import { PrismaModule } from './database/prisma.module.js'
 import { HealthController } from './health.controller.js'
@@ -44,5 +46,6 @@ import { StatsModule } from './modules/stats/stats.module.js'
     StatsModule,
   ],
   controllers: [HealthController],
+  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
 export class AppModule {}

@@ -10,9 +10,7 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common'
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
 import {
   CloseSessionSchema,
@@ -29,7 +27,6 @@ import {
 import { HistoryService } from './history.service.js'
 
 @Controller('history')
-@UseGuards(JwtAuthGuard)
 export class HistoryController {
   constructor(private readonly historyService: HistoryService) {}
 
