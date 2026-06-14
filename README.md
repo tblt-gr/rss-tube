@@ -147,8 +147,11 @@ create `.env.dev` automatically if it is missing. Adjust the generated files as 
 | Shared | `JWT_REFRESH_EXPIRY` | Refresh token lifetime (cookie TTL) | `30d` |
 | Shared | `TOTP_ENCRYPTION_KEY` | Secret key for encrypting TOTP secrets at rest (32+ chars, required when `AUTH_ENABLED=true`) | — |
 | Shared | `TOTP_RESET` | One-shot emergency 2FA reset on startup. Remove after use | `false` |
+| Shared | `TRUST_PROXY` | Derive the client IP from `X-Forwarded-For`. Enable only behind a trusted reverse proxy that overwrites that header | `true` |
 | Shared | `GOOGLE_API_KEY` | Optional YouTube Data API v3 key for richer external video metadata, including descriptions | — |
 | Shared | `CORS_ORIGIN` | Allowed origin for CORS | `http://localhost:5173` in dev, `http://localhost:8080` in Docker |
+
+> **Security — `TRUST_PROXY`:** the login rate limiter keys on the client IP. With `TRUST_PROXY=true` that IP comes from the `X-Forwarded-For` header, which is safe only behind a reverse proxy that **overwrites** it (the bundled nginx does, and the API exposes no port outside the Docker network). Never expose the API directly with `TRUST_PROXY=true`, and never place it behind a proxy that **appends** to `X-Forwarded-For` instead of replacing it — a client could otherwise spoof the header, rotate the rate-limit key indefinitely, and brute-force the login. Set `TRUST_PROXY=false` when the API is reachable directly.
 
 ```bash
 openssl rand -hex 32   # generate a token manually
