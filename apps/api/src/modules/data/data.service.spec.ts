@@ -851,6 +851,48 @@ describe('DataService', () => {
       expect(prisma.video.createMany.mock.calls[0][0].data[0]).not.toHaveProperty('thumbnailUrl')
     })
 
+    it('batches video createMany and the id reload in chunks of 1000', async () => {
+      const videos = Array.from({ length: 2500 }, (_, i) => ({
+        youtubeId: `vid${i}`,
+        channelYoutubeId: null,
+        channelName: 'Test',
+        channelAvatarUrl: null,
+        channelYoutubeUrl: null,
+        title: `Video ${i}`,
+        description: null,
+        thumbnailUrl: null,
+        publishedAt: '2024-01-01T00:00:00.000Z',
+        duration: null,
+        viewCount: null,
+        isHidden: false,
+        isShort: false,
+        isLive: false,
+        watchedAt: null,
+        savedPosition: null,
+      }))
+      const dump = makeDump({ videos })
+
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.settings.upsert.mockResolvedValue({})
+
+      const result = await service.importAll(dump)
+
+      expect(prisma.video.createMany).toHaveBeenCalledTimes(3)
+      expect(prisma.video.createMany.mock.calls.map((c) => c[0].data.length)).toEqual([
+        1000, 1000, 500,
+      ])
+      expect(prisma.video.findMany).toHaveBeenCalledTimes(3)
+      for (const call of prisma.video.findMany.mock.calls) {
+        expect(call[0].where.youtubeId.in.length).toBeLessThanOrEqual(1000)
+      }
+      expect(result.videos.created).toBe(2500)
+    })
+
     it('imports legacy playlist thumbnailUrl as a custom thumbnail video id', async () => {
       const dump = makeDump({
         videos: [

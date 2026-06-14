@@ -6,6 +6,8 @@ import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 
+const IMPORT_BATCH_SIZE = 1000
+
 type ImportTx = Prisma.TransactionClient
 type ImportType = ImportOptions['types'][number]
 type ProgressCallback = (type: string, data: Partial<ImportSummary>) => void
@@ -310,14 +312,15 @@ export class DataImportService {
         youtubeId,
         filterCount: ch.filters.length,
       })
-      await tx.channelFilter.createMany({
-        data: ch.filters.map((filter) => ({
-          channelId: created.id,
-          field: filter.field,
-          mode: filter.mode,
-          expressions: filter.expressions,
-        })),
-      })
+      const filterData = ch.filters.map((filter) => ({
+        channelId: created.id,
+        field: filter.field,
+        mode: filter.mode,
+        expressions: filter.expressions,
+      }))
+      for (const batch of this.chunk(filterData)) {
+        await tx.channelFilter.createMany({ data: batch })
+      }
     }
   }
 
@@ -448,15 +451,15 @@ export class DataImportService {
   ): Promise<void> {
     if (videos.length === 0) return
     ctx.setContext('videos', { count: videos.length })
-    const { count } = await ctx.tx.video.createMany({
-      data: videos.map((v) => this.buildVideoData(ctx, v)),
-      skipDuplicates: true,
-    })
+    const data = videos.map((v) => this.buildVideoData(ctx, v))
+    for (const batch of this.chunk(data)) {
+      const { count } = await ctx.tx.video.createMany({ data: batch, skipDuplicates: true })
+      ctx.summary.videos.created += count
+    }
     await this.mapVideoIds(
       ctx,
       videos.map((v) => v.youtubeId),
     )
-    ctx.summary.videos.created += count
   }
 
   private buildVideoData(
@@ -487,13 +490,14 @@ export class DataImportService {
   }
 
   private async mapVideoIds(ctx: ImportContext, youtubeIds: string[]): Promise<void> {
-    if (youtubeIds.length === 0) return
-    const rows = await ctx.tx.video.findMany({
-      where: { youtubeId: { in: youtubeIds } },
-      select: { id: true, youtubeId: true },
-    })
-    for (const r of rows) {
-      ctx.youtubeIdToVideoId.set(r.youtubeId, r.id)
+    for (const batch of this.chunk(youtubeIds)) {
+      const rows = await ctx.tx.video.findMany({
+        where: { youtubeId: { in: batch } },
+        select: { id: true, youtubeId: true },
+      })
+      for (const r of rows) {
+        ctx.youtubeIdToVideoId.set(r.youtubeId, r.id)
+      }
     }
   }
 
@@ -529,7 +533,9 @@ export class DataImportService {
 
       if (data.length > 0) {
         ctx.setContext('markers', { count: data.length })
-        await tx.marker.createMany({ data })
+        for (const batch of this.chunk(data)) {
+          await tx.marker.createMany({ data: batch })
+        }
       }
       summary.markers.created += data.length
     }
@@ -649,8 +655,8 @@ export class DataImportService {
       const playlistId = createdDefaultPlaylists.get(pl.slug)
       if (playlistId === undefined) continue
       const data = this.buildPlaylistItemsData(ctx, playlistId, pl.items ?? [])
-      if (data.length > 0) {
-        await tx.playlistItem.createMany({ data })
+      for (const batch of this.chunk(data)) {
+        await tx.playlistItem.createMany({ data: batch })
       }
       const thumbnailVideoId = this.resolveDumpThumbnailVideoId(pl, youtubeIdToVideoId)
       if (thumbnailVideoId !== null) {
@@ -692,8 +698,8 @@ export class DataImportService {
       playlistDump?.items ?? [],
       existingVideoIds,
     )
-    if (data.length > 0) {
-      await tx.playlistItem.createMany({ data })
+    for (const batch of this.chunk(data)) {
+      await tx.playlistItem.createMany({ data: batch })
     }
 
     const thumbnailVideoId = this.resolveDumpThumbnailVideoId(playlistDump, youtubeIdToVideoId)
@@ -731,6 +737,14 @@ export class DataImportService {
       data.push({ playlistId, videoId, position: item.position })
     }
     return data
+  }
+
+  private chunk<T>(items: T[], size = IMPORT_BATCH_SIZE): T[][] {
+    const chunks: T[][] = []
+    for (let i = 0; i < items.length; i += size) {
+      chunks.push(items.slice(i, i + size))
+    }
+    return chunks
   }
 
   private resolveDumpThumbnailVideoId(
