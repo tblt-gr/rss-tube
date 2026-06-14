@@ -357,7 +357,10 @@ describe('DataService', () => {
       const result = await service.exportAll()
 
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ include: expect.objectContaining({ items: expect.anything() }) }),
+        expect.objectContaining({
+          orderBy: { createdAt: 'asc' },
+          include: expect.objectContaining({ items: expect.anything() }),
+        }),
       )
       expect(result.playlists).toHaveLength(3)
       expect(result.playlists[0].type).toBe(PlaylistType.DEFAULT)

@@ -26,6 +26,7 @@ export class DataExportService {
         }),
         this.prisma.globalFilter.findMany(),
         this.prisma.playlist.findMany({
+          orderBy: { createdAt: 'asc' },
           include: {
             thumbnailVideo: { select: { youtubeId: true } },
             items: {
