@@ -78,14 +78,12 @@ set_env_value() {
 
 if [ ! -f "$env_file" ]; then
   cp "$template_file" "$env_file"
-  set_env_value "API_TOKEN" "$(generate_secret)" "$env_file"
   set_env_value "POSTGRES_PASSWORD" "$(generate_secret)" "$env_file"
   set_env_value "JWT_SECRET" "$(generate_secret)" "$env_file"
   set_env_value "TOTP_ENCRYPTION_KEY" "$(generate_secret)" "$env_file"
-  printf '%s\n' "Created .env.docker with generated API_TOKEN, POSTGRES_PASSWORD, JWT_SECRET and TOTP_ENCRYPTION_KEY."
+  printf '%s\n' "Created .env.docker with generated POSTGRES_PASSWORD, JWT_SECRET and TOTP_ENCRYPTION_KEY."
 else
   printf '%s\n' ".env.docker already exists; keeping existing values."
-  ensure_secret "API_TOKEN" "$env_file"
   ensure_secret "POSTGRES_PASSWORD" "$env_file"
   ensure_strong_secret "JWT_SECRET" "$env_file"
   ensure_strong_secret "TOTP_ENCRYPTION_KEY" "$env_file"

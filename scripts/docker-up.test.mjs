@@ -79,7 +79,6 @@ test('creates .env.docker from template with generated secrets and starts compos
         'POSTGRES_USER=rsstube',
         'POSTGRES_PASSWORD=generated_by_docker_up',
         'POSTGRES_DB=rsstube',
-        'API_TOKEN=generated_by_docker_up',
         'GOOGLE_API_KEY=',
         'CORS_ORIGIN=http://localhost:8080',
       ].join('\n'),
@@ -88,7 +87,6 @@ test('creates .env.docker from template with generated secrets and starts compos
     const dockerArgs = await runDockerUp(projectDir)
     const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
 
-    assert.match(values.API_TOKEN, tokenPattern)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
     assert.match(values.JWT_SECRET, tokenPattern)
     assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
@@ -102,17 +100,16 @@ test('creates .env.docker from template with generated secrets and starts compos
 
 test('keeps existing values and backfills only missing secrets', async () => {
   await withTempProject(async (projectDir) => {
-    await writeFile(join(projectDir, '.env.docker.example'), 'API_TOKEN=generated_by_docker_up\n')
     await writeFile(
-      join(projectDir, '.env.docker'),
-      ['API_TOKEN=existing', 'POSTGRES_PASSWORD=kept'].join('\n'),
+      join(projectDir, '.env.docker.example'),
+      'POSTGRES_PASSWORD=generated_by_docker_up\n',
     )
+    await writeFile(join(projectDir, '.env.docker'), 'POSTGRES_PASSWORD=kept\n')
 
     await runDockerUp(projectDir)
 
     const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
 
-    assert.equal(values.API_TOKEN, 'existing')
     assert.equal(values.POSTGRES_PASSWORD, 'kept')
     assert.match(values.JWT_SECRET, tokenPattern)
     assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
@@ -121,10 +118,13 @@ test('keeps existing values and backfills only missing secrets', async () => {
 
 test('does not duplicate a secret that is already present', async () => {
   await withTempProject(async (projectDir) => {
-    await writeFile(join(projectDir, '.env.docker.example'), 'API_TOKEN=generated_by_docker_up\n')
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      'POSTGRES_PASSWORD=generated_by_docker_up\n',
+    )
     await writeFile(
       join(projectDir, '.env.docker'),
-      ['API_TOKEN=existing', 'POSTGRES_PASSWORD=kept', 'JWT_SECRET=mysecret'].join('\n'),
+      ['POSTGRES_PASSWORD=kept', 'JWT_SECRET=mysecret'].join('\n'),
     )
 
     await runDockerUp(projectDir)
@@ -132,7 +132,6 @@ test('does not duplicate a secret that is already present', async () => {
     const content = await readFile(join(projectDir, '.env.docker'), 'utf8')
     const occurrences = (key) => content.split('\n').filter((l) => l.startsWith(`${key}=`)).length
 
-    assert.equal(occurrences('API_TOKEN'), 1)
     assert.equal(occurrences('POSTGRES_PASSWORD'), 1)
     assert.equal(occurrences('JWT_SECRET'), 1)
     assert.equal(parseEnv(content).JWT_SECRET, 'mysecret')
@@ -144,7 +143,6 @@ test('regenerates placeholder JWT_SECRET and TOTP_ENCRYPTION_KEY but keeps DB an
     await writeFile(
       join(projectDir, '.env.docker.example'),
       [
-        'API_TOKEN=generated_by_docker_up',
         'POSTGRES_PASSWORD=generated_by_docker_up',
         'JWT_SECRET=generated_by_docker_up_at_least_32_chars',
         'TOTP_ENCRYPTION_KEY=generated_by_docker_up_at_least_32_chars',
@@ -153,8 +151,7 @@ test('regenerates placeholder JWT_SECRET and TOTP_ENCRYPTION_KEY but keeps DB an
     await writeFile(
       join(projectDir, '.env.docker'),
       [
-        'API_TOKEN=existing',
-        'POSTGRES_PASSWORD=generated_by_docker_up',
+        'POSTGRES_PASSWORD=kept',
         'JWT_SECRET=generated_by_docker_up_at_least_32_chars',
         'TOTP_ENCRYPTION_KEY=generated_by_docker_up_at_least_32_chars',
       ].join('\n'),
@@ -165,8 +162,7 @@ test('regenerates placeholder JWT_SECRET and TOTP_ENCRYPTION_KEY but keeps DB an
 
     assert.match(values.JWT_SECRET, tokenPattern)
     assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
-    assert.equal(values.API_TOKEN, 'existing')
-    assert.equal(values.POSTGRES_PASSWORD, 'generated_by_docker_up')
+    assert.equal(values.POSTGRES_PASSWORD, 'kept')
   })
 })
 
@@ -174,7 +170,7 @@ test('falls back to /dev/urandom when openssl fails', async () => {
   await withTempProject(async (projectDir) => {
     await writeFile(
       join(projectDir, '.env.docker.example'),
-      ['POSTGRES_PASSWORD=generated_by_docker_up', 'API_TOKEN=generated_by_docker_up'].join('\n'),
+      'POSTGRES_PASSWORD=generated_by_docker_up\n',
     )
 
     await createFailingOpenSsl(projectDir)
@@ -182,7 +178,6 @@ test('falls back to /dev/urandom when openssl fails', async () => {
 
     const values = parseEnv(await readFile(join(projectDir, '.env.docker'), 'utf8'))
 
-    assert.match(values.API_TOKEN, tokenPattern)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
   })
 })
