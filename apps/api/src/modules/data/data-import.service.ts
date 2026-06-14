@@ -729,12 +729,18 @@ export class DataImportService {
   ): Prisma.PlaylistItemCreateManyInput[] {
     const seenVideoIds = new Set<number>(existingVideoIds ?? [])
     const data: Prisma.PlaylistItemCreateManyInput[] = []
+    const baseAddedAt = Date.now()
     for (const item of items) {
       const videoId = ctx.youtubeIdToVideoId.get(item.videoYoutubeId)
       if (videoId === undefined) continue
       if (seenVideoIds.has(videoId)) continue
       seenVideoIds.add(videoId)
-      data.push({ playlistId, videoId, position: item.position })
+      data.push({
+        playlistId,
+        videoId,
+        position: item.position,
+        addedAt: new Date(baseAddedAt + data.length),
+      })
     }
     return data
   }
