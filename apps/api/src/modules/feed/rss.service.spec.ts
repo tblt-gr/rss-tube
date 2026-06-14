@@ -116,6 +116,17 @@ describe('RssService', () => {
     expect(videos[1].isShort).toBe(true)
   })
 
+  it('should not follow redirects when fetching the feed', async () => {
+    mockedAxiosGet.mockResolvedValueOnce({ data: EMPTY_RSS_XML })
+
+    await service.fetchChannelVideos('https://example.com/feed')
+
+    expect(mockedAxiosGet).toHaveBeenCalledWith(
+      'https://example.com/feed',
+      expect.objectContaining({ maxRedirects: 0 }),
+    )
+  })
+
   it('should detect shorts from alternate link arrays', async () => {
     mockedAxiosGet.mockResolvedValueOnce({
       data: `<?xml version="1.0" encoding="UTF-8"?>

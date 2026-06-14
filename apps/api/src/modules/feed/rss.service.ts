@@ -63,6 +63,7 @@ export class RssService {
     try {
       response = await axios.get<string>(rssUrl, {
         timeout: 15_000,
+        maxRedirects: 0,
         maxContentLength: 5 * 1024 * 1024,
         maxBodyLength: 5 * 1024 * 1024,
         headers: {
