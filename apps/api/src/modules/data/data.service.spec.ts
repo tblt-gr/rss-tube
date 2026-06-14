@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppDump, ImportOptions } from '@shared/schemas/data.schema'
+import { DataImportService } from './data-import.service.js'
 import { DataService } from './data.service.js'
 
 const PlaylistType = {
@@ -160,7 +161,8 @@ describe('DataService', () => {
   beforeEach(() => {
     prisma = createMockPrisma()
     settingsService = createMockSettingsService()
-    service = new DataService(prisma as never, settingsService as never)
+    const importService = new DataImportService(prisma as never, settingsService as never)
+    service = new DataService(prisma as never, settingsService as never, importService)
   })
 
   describe('resetAll', () => {
