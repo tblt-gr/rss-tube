@@ -8,6 +8,8 @@ import {
   OnGatewayDisconnect,
 } from '@nestjs/websockets'
 import { Server, Socket } from 'socket.io'
+import type { JwtPayload } from '../modules/auth/auth.service.js'
+import { PrismaService } from '../database/prisma.service.js'
 
 @WebSocketGateway({
   cors: {
@@ -24,9 +26,10 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   constructor(
     private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
-  handleConnection(client: Socket) {
+  async handleConnection(client: Socket) {
     const authEnabled = this.configService.get<unknown>('AUTH_ENABLED')
     if (!authEnabled) {
       this.logger.debug(`Client connected (auth disabled): ${client.id}`)
@@ -42,13 +45,31 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       return
     }
 
+    let payload: JwtPayload & { exp?: number }
     try {
-      const payload = this.jwtService.verify<{ exp?: number }>(token)
-      this.scheduleExpiryDisconnect(client, payload.exp)
-      this.logger.debug(`Client connected: ${client.id}`)
+      payload = this.jwtService.verify<JwtPayload & { exp?: number }>(token)
     } catch {
       client.disconnect(true)
+      return
     }
+
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
+        select: { tokenVersion: true },
+      })
+
+      if (!user || user.tokenVersion !== payload.ver) {
+        client.disconnect(true)
+        return
+      }
+    } catch {
+      client.disconnect(true)
+      return
+    }
+
+    this.scheduleExpiryDisconnect(client, payload.exp)
+    this.logger.debug(`Client connected: ${client.id}`)
   }
 
   handleDisconnect(client: Socket) {
