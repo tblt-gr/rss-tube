@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
+import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '../../database/prisma.service.js'
 import { SettingsService } from '../settings/settings.service.js'
@@ -29,6 +30,10 @@ export class DataImportService {
     private readonly prisma: PrismaService,
     private readonly settingsService: SettingsService,
   ) {}
+
+  async importSettings(dto: UpdateSettingsDto) {
+    return this.settingsService.update(dto)
+  }
 
   async importAll(
     dump: AppDump,

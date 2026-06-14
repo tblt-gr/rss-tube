@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '../../database/prisma.service.js'
-import { SettingsService } from '../settings/settings.service.js'
+import { DataExportService } from './data-export.service.js'
 import { DataImportService } from './data-import.service.js'
 
 type ProgressCallback = (type: string, data: Partial<ImportSummary>) => void
@@ -11,121 +11,28 @@ type ProgressCallback = (type: string, data: Partial<ImportSummary>) => void
 export class DataService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly settingsService: SettingsService,
     private readonly importService: DataImportService,
+    private readonly exportService: DataExportService,
   ) {}
 
   async exportSettings() {
-    return this.settingsService.findOne()
-  }
-
-  async importSettings(dto: UpdateSettingsDto) {
-    return this.settingsService.update(dto)
+    return this.exportService.exportSettings()
   }
 
   async exportAll(): Promise<AppDump> {
-    const [categories, channels, globalFilters, playlists, videos, watchSessions, settings] =
-      await Promise.all([
-        this.prisma.category.findMany({ orderBy: { position: 'asc' } }),
-        this.prisma.channel.findMany({
-          include: {
-            filters: true,
-            categories: { include: { category: { select: { name: true } } } },
-          },
-        }),
-        this.prisma.globalFilter.findMany(),
-        this.prisma.playlist.findMany({
-          include: {
-            thumbnailVideo: { select: { youtubeId: true } },
-            items: {
-              include: { video: { select: { youtubeId: true } } },
-              orderBy: { position: 'asc' },
-            },
-          },
-        }),
-        this.prisma.video.findMany({
-          include: {
-            channel: { select: { youtubeId: true } },
-            markers: { orderBy: { position: 'asc' } },
-          },
-        }),
-        this.prisma.watchSession.findMany({
-          include: { video: { select: { youtubeId: true } } },
-          orderBy: { startedAt: 'asc' },
-        }),
-        this.settingsService.findOne(),
-      ])
+    return this.exportService.exportAll()
+  }
 
-    return {
-      version: '1',
-      exportedAt: new Date().toISOString(),
-      settings,
-      categories: categories.map((c) => ({
-        name: c.name,
-        position: c.position,
-        muted: c.muted,
-      })),
-      channels: channels.map((ch) => ({
-        name: ch.name,
-        youtubeId: ch.youtubeId ?? '',
-        avatarUrl: ch.avatarUrl,
-        categoryNames: ch.categories.map((cc) => cc.category.name),
-        muted: ch.muted,
-        filterShorts: ch.filterShorts,
-        filterLive: ch.filterLive,
-        lastFetchedAt: ch.lastFetchedAt ? ch.lastFetchedAt.toISOString() : null,
-        filters: ch.filters.map((f) => ({
-          field: f.field,
-          mode: f.mode,
-          expressions: f.expressions,
-        })),
-      })),
-      globalFilters: globalFilters.map((f) => ({
-        field: f.field,
-        expressions: f.expressions,
-      })),
-      playlists: playlists.map((p) => ({
-        name: p.name,
-        slug: p.slug,
-        type: p.type,
-        thumbnailVideoYoutubeId: p.thumbnailVideo?.youtubeId ?? null,
-        items: p.items.map((item) => ({
-          videoYoutubeId: item.video.youtubeId,
-          position: item.position,
-        })),
-      })),
-      videos: videos.map((v) => ({
-        youtubeId: v.youtubeId,
-        channelYoutubeId: v.channelYoutubeId ?? v.channel?.youtubeId ?? null,
-        channelName: v.channelName,
-        channelAvatarUrl: v.channelAvatarUrl,
-        title: v.title,
-        description: v.description ?? null,
-        publishedAt: v.publishedAt.toISOString(),
-        duration: v.duration ?? null,
-        viewCount: v.viewCount ?? null,
-        isHidden: v.isHidden,
-        isShort: v.isShort,
-        isLive: v.isLive,
-        watchedAt: v.watchedAt ? v.watchedAt.toISOString() : null,
-        savedPosition: v.savedPosition ?? null,
-      })),
-      markers: videos.flatMap((v) =>
-        v.markers.map((m) => ({
-          videoYoutubeId: v.youtubeId,
-          position: m.position,
-          note: m.note ?? null,
-        })),
-      ),
-      watchSessions: watchSessions.map((ws) => ({
-        videoYoutubeId: ws.video.youtubeId,
-        startedAt: ws.startedAt.toISOString(),
-        endedAt: ws.endedAt ? ws.endedAt.toISOString() : null,
-        watchedDuration: ws.watchedDuration,
-        maxPosition: ws.maxPosition,
-        completionState: ws.completionState,
-      })),
-    }
+  async importSettings(dto: UpdateSettingsDto) {
+    return this.importService.importSettings(dto)
+  }
+
+  async importAll(
+    dump: AppDump,
+    options?: ImportOptions,
+    onProgress?: ProgressCallback,
+  ): Promise<ImportSummary> {
+    return this.importService.importAll(dump, options, onProgress)
   }
 
   async resetAll(): Promise<void> {
@@ -159,13 +66,5 @@ export class DataService {
       await tx.category.deleteMany()
       await tx.globalFilter.deleteMany()
     })
-  }
-
-  async importAll(
-    dump: AppDump,
-    options?: ImportOptions,
-    onProgress?: ProgressCallback,
-  ): Promise<ImportSummary> {
-    return this.importService.importAll(dump, options, onProgress)
   }
 }

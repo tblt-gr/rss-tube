@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppDump, ImportOptions } from '@shared/schemas/data.schema'
+import { DataExportService } from './data-export.service.js'
 import { DataImportService } from './data-import.service.js'
 import { DataService } from './data.service.js'
 
@@ -162,7 +163,8 @@ describe('DataService', () => {
     prisma = createMockPrisma()
     settingsService = createMockSettingsService()
     const importService = new DataImportService(prisma as never, settingsService as never)
-    service = new DataService(prisma as never, settingsService as never, importService)
+    const exportService = new DataExportService(prisma as never, settingsService as never)
+    service = new DataService(prisma as never, importService, exportService)
   })
 
   describe('resetAll', () => {
