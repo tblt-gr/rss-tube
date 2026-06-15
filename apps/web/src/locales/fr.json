@@ -627,7 +627,7 @@
     "addPlaylist": "Nouvelle playlist",
     "sortAriaLabel": "Trier",
     "sort": {
-      "default": "Par défaut",
+      "default": "Récemment modifiées",
       "az": "A-Z",
       "recentlyAdded": "Récemment ajoutées"
     },
