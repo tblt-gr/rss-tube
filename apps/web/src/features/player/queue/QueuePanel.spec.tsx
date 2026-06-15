@@ -15,6 +15,14 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   }),
 }))
 
+const mockPush = vi.fn()
+
+vi.mock('@/stores/toast-store', () => ({
+  useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
+    selector({ push: mockPush }),
+  HIDE_TOAST_DURATION: 8000,
+}))
+
 const mockUseDominantColor = vi.fn()
 
 vi.mock('@/hooks/use-dominant-color', () => ({
@@ -69,6 +77,7 @@ function renderPanel(props?: {
 
 describe('QueuePanel', () => {
   beforeEach(() => {
+    mockPush.mockReset()
     usePlayerStore.setState({
       queue: [],
       currentPosition: 0,
@@ -622,5 +631,52 @@ describe('QueuePanel', () => {
     })
     const { container } = renderPanel()
     expect(container).toBeEmptyDOMElement()
+  })
+
+  it('pushes removedFromQueue toast with undo action when removing via context menu', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('player.removeFromQueue'))
+
+    expect(mockPush).toHaveBeenCalledWith(
+      'toast.removedFromQueue',
+      'success',
+      undefined,
+      'Video 1',
+      { label: 'toast.undo', onClick: expect.any(Function) },
+      8000,
+    )
+  })
+
+  it('undo on removedFromQueue toast re-adds video to queue', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+    })
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('player.removeFromQueue'))
+
+    const undoFn = mockPush.mock.calls[0][4].onClick
+    act(() => undoFn())
+
+    const { queue } = usePlayerStore.getState()
+    expect(queue.some((v) => v.id === v1.id)).toBe(true)
   })
 })

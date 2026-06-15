@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { Video } from '@shared/schemas/video.schema'
 import {
   playlistDetailQueryOptions,
+  useAddVideoToPlaylist,
   useInfinitePlaylist,
   useMoveVideoInPlaylist,
   usePlaylistVideoIds,
@@ -17,7 +18,7 @@ import {
   useSetPlaylistThumbnail,
 } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
-import { useToastStore } from '@/stores/toast-store'
+import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -69,6 +70,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()
+  const { mutate: addVideo } = useAddVideoToPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
   const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
@@ -312,11 +314,21 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         { playlistSlug: slug, videoId: video.id },
         {
           onSuccess: () =>
-            push(t('toast.removedFromPlaylist', { name: displayName }), 'success', video.thumbnailUrl ?? undefined, video.title),
+            push(
+              t('toast.removedFromPlaylist', { name: displayName }),
+              'success',
+              video.thumbnailUrl ?? undefined,
+              video.title,
+              {
+                label: t('toast.undo'),
+                onClick: () => addVideo({ playlistSlug: slug, videoId: video.id }),
+              },
+              HIDE_TOAST_DURATION,
+            ),
         },
       )
     },
-    [slug, removeVideo, push, t, displayName],
+    [slug, removeVideo, addVideo, push, t, displayName],
   )
 
   const menuItems: ContextMenuEntry[] = useMemo(() => {

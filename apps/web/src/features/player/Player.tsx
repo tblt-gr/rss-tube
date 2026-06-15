@@ -11,9 +11,9 @@ import type { Marker } from '@shared/schemas/marker.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
 import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
-import { useDeleteMarker, useMarkers } from '@/api/markers'
+import { useCreateMarker, useDeleteMarker, useMarkers } from '@/api/markers'
 import { useCloseWatchSession, useHeartbeatSession, useOpenWatchSession } from '@/api/history'
-import { useToastStore } from '@/stores/toast-store'
+import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { ApiError } from '@/lib/api'
 import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
@@ -304,19 +304,38 @@ export function Player() {
 
   const markersQuery = useMarkers(currentVideo?.id ?? null)
   const deleteMarkerMutation = useDeleteMarker()
+  const { mutate: createMarker } = useCreateMarker()
 
   const handleDeleteMarker = useCallback(
     (markerId: number) => {
       if (!currentVideo) return
+      const marker = markersQuery.data?.find((m) => m.id === markerId)
       deleteMarkerMutation.mutate(
         { videoId: currentVideo.id, markerId },
         {
-          onSuccess: () => push(t('toast.markerDeleted'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title),
+          onSuccess: () =>
+            push(
+              t('toast.markerDeleted'),
+              'success',
+              currentVideo.thumbnailUrl ?? undefined,
+              currentVideo.title,
+              marker
+                ? {
+                    label: t('toast.undo'),
+                    onClick: () =>
+                      createMarker({
+                        videoId: currentVideo.id,
+                        dto: { position: marker.position, note: marker.note ?? undefined },
+                      }),
+                  }
+                : undefined,
+              HIDE_TOAST_DURATION,
+            ),
           onError: () => push(t('common.error'), 'error'),
         },
       )
     },
-    [currentVideo, deleteMarkerMutation, push, t],
+    [currentVideo, deleteMarkerMutation, markersQuery.data, createMarker, push, t],
   )
 
   const handleClose = useCallback(() => {

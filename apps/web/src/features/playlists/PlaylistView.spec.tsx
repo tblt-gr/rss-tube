@@ -10,6 +10,7 @@ const mockPush = vi.fn()
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
+  HIDE_TOAST_DURATION: 8000,
 }))
 
 const mockPlay = vi.fn()
@@ -59,6 +60,7 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
 
 const mockResetThumbnail = vi.fn()
 const mockRemoveVideo = vi.fn()
+const mockAddVideo = vi.fn()
 const mockMoveVideo = vi.fn()
 const mockSetThumbnail = vi.fn()
 const mockReorderVideos = vi.fn()
@@ -161,6 +163,7 @@ vi.mock('@/api/playlists', () => ({
   }),
   usePlaylist: () => ({ data: undefined }),
   useRemoveVideoFromPlaylist: () => ({ mutate: mockRemoveVideo }),
+  useAddVideoToPlaylist: () => ({ mutate: mockAddVideo }),
   useMoveVideoInPlaylist: () => ({ mutate: mockMoveVideo }),
   useSetPlaylistThumbnail: () => ({ mutate: mockSetThumbnail }),
   useResetPlaylistThumbnail: () => ({ mutate: mockResetThumbnail }),
@@ -200,6 +203,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockQueueLength = 0
     mockResetThumbnail.mockReset()
     mockReorderVideos.mockReset()
+    mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
     mockUseInfinitePlaylistReturn = {
@@ -299,6 +303,7 @@ describe('PlaylistView — Sort', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
     capturedInfinitePlaylistSort = undefined
@@ -441,6 +446,7 @@ describe('PlaylistView — Reorder', () => {
     mockPlayerState = 'hidden'
     mockQueueLength = 0
     mockReorderVideos.mockReset()
+    mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
     mockUseInfinitePlaylistReturn = {
@@ -612,6 +618,7 @@ describe('PlaylistView — Error handling', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockUseInfinitePlaylistReturn = {
       videos: [],
@@ -644,6 +651,7 @@ describe('PlaylistView — Move video', () => {
   beforeEach(() => {
     mockPush.mockReset()
     mockMoveVideo.mockReset()
+    mockAddVideo.mockReset()
     mockCurrentVideo = null
     mockIsPlaying = false
     mockPlayerState = 'hidden'
@@ -742,6 +750,7 @@ describe('PlaylistView — Playback', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockFetchQuery.mockReset()
     mockFetchQuery.mockResolvedValue({
@@ -899,5 +908,70 @@ describe('PlaylistView — Playback', () => {
     expect(meta.textContent?.startsWith('•')).toBe(false)
     expect(meta).toBeInTheDocument()
     expect(screen.queryByText(/ · /)).not.toBeInTheDocument()
+  })
+})
+
+describe('PlaylistView — Remove from playlist', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockRemoveVideo.mockReset()
+    mockAddVideo.mockReset()
+    mockCurrentVideo = null
+    mockIsPlaying = false
+    mockPlayerState = 'hidden'
+    mockQueueLength = 0
+    mockVideoIdsFetching = false
+    mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
+    mockUseInfinitePlaylistReturn = {
+      videos: mockVideos,
+      playlist: mockPlaylistMeta,
+      isLoading: false,
+      error: null,
+      hasNextPage: false,
+      fetchNextPage: vi.fn(),
+      isFetchingNextPage: false,
+    }
+  })
+
+  async function openContextMenuForFirstVideo() {
+    const user = userEvent.setup()
+    renderWithProviders()
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('playlistView.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+    return user
+  }
+
+  it('pushes removedFromPlaylist toast with undo action on successful remove', async () => {
+    const user = await openContextMenuForFirstVideo()
+    await user.click(await screen.findByText(/playlistView\.contextMenu\.removeFromPlaylist/))
+
+    const [, options] = mockRemoveVideo.mock.calls[0]
+    act(() => options.onSuccess())
+
+    expect(mockPush).toHaveBeenCalledWith(
+      'toast.removedFromPlaylist',
+      'success',
+      expect.anything(),
+      expect.any(String),
+      { label: 'toast.undo', onClick: expect.any(Function) },
+      8000,
+    )
+  })
+
+  it('undo on removedFromPlaylist toast re-adds video to playlist', async () => {
+    const user = await openContextMenuForFirstVideo()
+    await user.click(await screen.findByText(/playlistView\.contextMenu\.removeFromPlaylist/))
+
+    const [, options] = mockRemoveVideo.mock.calls[0]
+    act(() => options.onSuccess())
+
+    const undoFn = mockPush.mock.calls[0][4].onClick
+    act(() => undoFn())
+
+    expect(mockAddVideo).toHaveBeenCalledWith(
+      expect.objectContaining({ playlistSlug: 'test-playlist' }),
+    )
   })
 })

@@ -11,6 +11,7 @@ const mockPush = vi.fn()
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
+  HIDE_TOAST_DURATION: 8000,
 }))
 
 const mockNavigateToChannel = vi.fn()
@@ -49,6 +50,7 @@ vi.mock('@/stores/player-store', () => ({
 }))
 
 const mockDeleteMarker = vi.fn()
+const mockCreateMarker = vi.fn()
 const mockResetSearch = vi.fn()
 const mockSetSearchPlaceholder = vi.fn()
 let mockSearchQuery = ''
@@ -79,6 +81,7 @@ vi.mock('@/api/markers', () => ({
     error: mockMarkersError,
   }),
   useDeleteMarker: () => ({ mutate: mockDeleteMarker }),
+  useCreateMarker: () => ({ mutate: mockCreateMarker }),
 }))
 
 vi.mock('@/hooks/use-debounce', () => ({
@@ -155,6 +158,7 @@ describe('MarkersPage', () => {
     mockAddToQueue.mockReset()
     mockSeekTo.mockReset()
     mockDeleteMarker.mockReset()
+    mockCreateMarker.mockReset()
     mockResetSearch.mockReset()
     mockNavigateToChannel.mockReset()
     mockCurrentVideo = null
@@ -277,7 +281,7 @@ describe('MarkersPage', () => {
     )
   })
 
-  it('pushes markerDeleted toast on delete success', async () => {
+  it('pushes markerDeleted toast with undo action on delete success', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
@@ -290,7 +294,37 @@ describe('MarkersPage', () => {
     const [, options] = mockDeleteMarker.mock.calls[0]
     act(() => options.onSuccess())
 
-    expect(mockPush).toHaveBeenCalledWith('toast.markerDeleted', 'success', 'https://i3.ytimg.com/vi/vid10/mqdefault.jpg', 'Video 10')
+    expect(mockPush).toHaveBeenCalledWith(
+      'toast.markerDeleted',
+      'success',
+      'https://i3.ytimg.com/vi/vid10/mqdefault.jpg',
+      'Video 10',
+      { label: 'toast.undo', onClick: expect.any(Function) },
+      8000,
+    )
+  })
+
+  it('undo on markerDeleted toast calls createMarker with original position and note', async () => {
+    mockMarkersData = [makeMarker(1, 10, 120, 'my note')]
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const menuButtons = screen.getAllByRole('button', {
+      name: (name) => name.startsWith('markersPage.videoOptionsAriaLabel'),
+    })
+    await user.click(menuButtons[0])
+    await user.click(await screen.findByText('markersPage.contextMenu.deleteMarker'))
+
+    const [, options] = mockDeleteMarker.mock.calls[0]
+    act(() => options.onSuccess())
+
+    const undoFn = mockPush.mock.calls[0][4].onClick
+    act(() => undoFn())
+
+    expect(mockCreateMarker).toHaveBeenCalledWith({
+      videoId: 10,
+      dto: { position: 120, note: 'my note' },
+    })
   })
 
   it('pushes error toast on delete failure', async () => {

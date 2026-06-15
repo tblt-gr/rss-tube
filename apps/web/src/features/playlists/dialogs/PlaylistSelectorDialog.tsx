@@ -6,7 +6,7 @@ import {
   useRemoveVideoFromPlaylist,
   usePlaylistsContainingVideo,
 } from '@/api/playlists'
-import { useToastStore } from '@/stores/toast-store'
+import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -92,6 +92,11 @@ export function PlaylistSelectorDialog({
                 'success',
                 videoThumbnailUrl,
                 videoTitle,
+                {
+                  label: t('toast.undo'),
+                  onClick: () => addVideo({ playlistSlug, videoId }),
+                },
+                HIDE_TOAST_DURATION,
               )
           },
           onError: (err) => {
