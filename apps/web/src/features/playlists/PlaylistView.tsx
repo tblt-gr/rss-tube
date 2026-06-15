@@ -312,7 +312,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         { playlistSlug: slug, videoId: video.id },
         {
           onSuccess: () =>
-            push(t('toast.removedFromPlaylist', { name: displayName }), 'success', video.thumbnailUrl, video.title),
+            push(t('toast.removedFromPlaylist', { name: displayName }), 'success', video.thumbnailUrl ?? undefined, video.title),
         },
       )
     },
