@@ -8,10 +8,10 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
-import { useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
+import { useCreateMarker, useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
 import { MarkerDialog } from '../player/markers/MarkerDialog'
 import { usePlayerStore } from '@/stores/player-store'
-import { useToastStore } from '@/stores/toast-store'
+import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
@@ -74,6 +74,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
   const { mutate: deleteMarker } = useDeleteMarker()
+  const { mutate: createMarker } = useCreateMarker()
   const resetSearch = useSearchStore((s) => s.reset)
   const menu = useContextMenuState<MarkerWithVideo>()
   const [editingMarker, setEditingMarker] = useState<MarkerWithVideo | null>(null)
@@ -153,7 +154,22 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
             deleteMarker(
               { videoId: marker.videoId, markerId: marker.id },
               {
-                onSuccess: () => push(t('toast.markerDeleted'), 'success', marker.video.thumbnailUrl ?? undefined, marker.video.title),
+                onSuccess: () =>
+                  push(
+                    t('toast.markerDeleted'),
+                    'success',
+                    marker.video.thumbnailUrl ?? undefined,
+                    marker.video.title,
+                    {
+                      label: t('toast.undo'),
+                      onClick: () =>
+                        createMarker({
+                          videoId: marker.videoId,
+                          dto: { position: marker.position, note: marker.note ?? undefined },
+                        }),
+                    },
+                    HIDE_TOAST_DURATION,
+                  ),
                 onError: () => push(t('common.error'), 'error'),
               },
             )
@@ -161,7 +177,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         },
       ]),
     ]
-  }, [menu.data, addToQueue, deleteMarker, push, t, openPlaylistSelector])
+  }, [menu.data, addToQueue, deleteMarker, createMarker, push, t, openPlaylistSelector])
 
   const sortMenuItems = useMemo<ContextMenuEntry[]>(
     () =>
