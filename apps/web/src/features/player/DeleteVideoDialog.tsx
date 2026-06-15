@@ -5,11 +5,13 @@ import { useToastStore } from '@/stores/toast-store'
 
 interface DeleteVideoDialogProps {
   videoId: number
+  videoTitle?: string
+  videoThumbnailUrl?: string
   onClose: () => void
   onSuccess: () => void
 }
 
-export function DeleteVideoDialog({ videoId, onClose, onSuccess }: DeleteVideoDialogProps) {
+export function DeleteVideoDialog({ videoId, videoTitle, videoThumbnailUrl, onClose, onSuccess }: DeleteVideoDialogProps) {
   const { t } = useTranslation()
   const { mutate, isPending } = useDeleteVideo()
   const push = useToastStore((s) => s.push)
@@ -17,7 +19,7 @@ export function DeleteVideoDialog({ videoId, onClose, onSuccess }: DeleteVideoDi
   const handleConfirm = () => {
     mutate(videoId, {
       onSuccess: () => {
-        push(t('toast.videoDeleted'))
+        push(t('toast.videoDeleted'), 'success', videoThumbnailUrl, videoTitle)
         onSuccess()
       },
       onError: () => push(t('common.error'), 'error'),

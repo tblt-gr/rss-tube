@@ -311,7 +311,8 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       removeVideo(
         { playlistSlug: slug, videoId: video.id },
         {
-          onSuccess: () => push(t('toast.removedFromPlaylist', { name: displayName })),
+          onSuccess: () =>
+            push(t('toast.removedFromPlaylist', { name: displayName }), 'success', video.thumbnailUrl, video.title),
         },
       )
     },
@@ -330,7 +331,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           label: t('playlistView.contextMenu.addToQueue'),
           onSelect: (video) => {
             addToQueue(video)
-            push(t('toast.addedToQueue'))
+            push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
           },
         },
         {
@@ -362,7 +363,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       moveVideo(
                         { playlistSlug: slug, videoId: video.id, direction: 'last' },
                         {
-                          onSuccess: () => push(t('toast.movedToFirst')),
+                          onSuccess: () => push(t('toast.movedToFirst'), 'success', video.thumbnailUrl ?? undefined, video.title),
                           onError: () => push(t('common.error'), 'error'),
                         },
                       ),
@@ -374,7 +375,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       moveVideo(
                         { playlistSlug: slug, videoId: video.id, direction: 'first' },
                         {
-                          onSuccess: () => push(t('toast.movedToLast')),
+                          onSuccess: () => push(t('toast.movedToLast'), 'success', video.thumbnailUrl ?? undefined, video.title),
                           onError: () => push(t('common.error'), 'error'),
                         },
                       ),
@@ -388,7 +389,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 setThumbnail(
                   { playlistSlug: slug, videoId: video.id },
                   {
-                    onSuccess: () => push(t('toast.thumbnailSet')),
+                    onSuccess: () => push(t('toast.thumbnailSet'), 'success', video.thumbnailUrl ?? undefined, video.title),
                     onError: () => push(t('common.error'), 'error'),
                   },
                 ),

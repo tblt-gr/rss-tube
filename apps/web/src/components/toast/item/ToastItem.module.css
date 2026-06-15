@@ -24,8 +24,7 @@
   border-radius: 3px;
   padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-xl);
   height: 37px;
-  min-width: 280px;
-  max-width: min(420px, 90vw);
+  width: min(420px, 90vw);
   font-size: var(--font-size-base);
   color: var(--text-primary);
   animation: fadein 350ms linear;
@@ -33,13 +32,13 @@
 }
 
 .toastWithThumb {
-  grid-template-columns: 52px minmax(0, 1fr) 74px;
+  grid-template-columns: 66px minmax(0, 1fr) 74px;
   padding-left: 0;
   gap: 0 12px;
 }
 
 .thumb {
-  width: 52px;
+  width: 66px;
   height: 37px;
   object-fit: cover;
   border-radius: 3px 0 0 3px;
@@ -49,8 +48,37 @@
   flex-shrink: 0;
 }
 
-.message {
+.toastWithTitle {
+  height: 52px;
+}
+
+.toastWithTitle .thumb {
+  width: 92px;
+  height: 52px;
+}
+
+.toastWithTitle.toastWithThumb {
+  grid-template-columns: 92px minmax(0, 1fr) 74px;
+}
+
+.textContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
   min-width: 0;
+  overflow: hidden;
+}
+
+.title {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.message {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
