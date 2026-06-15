@@ -43,6 +43,16 @@
   border-bottom-color: var(--text-primary);
 }
 
+.tabCount {
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-left: var(--spacing-xs);
+}
+
+.tabActive .tabCount {
+  color: var(--text-secondary);
+}
+
 .tabContent {}
 
 @media (max-width: 900px) {

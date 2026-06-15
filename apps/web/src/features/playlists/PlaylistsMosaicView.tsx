@@ -42,6 +42,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
+    total,
   } = usePlaylistsPaginated({
     q: debouncedSearch.trim() || undefined,
     sort: sortOrder,
@@ -74,7 +75,10 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   return (
     <main className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       <div className={styles.header}>
-        <h1 className={styles.title}>{t('playlistsMosaicView.title')}</h1>
+        <h1 className={styles.title}>
+          {t('playlistsMosaicView.title')}
+          {total !== undefined && <span className={styles.count}>({total})</span>}
+        </h1>
         <IconButton
           icon="add-circle"
           label={t('playlistsMosaicView.addPlaylist')}

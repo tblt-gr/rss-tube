@@ -61,6 +61,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
+    total,
   } = useMarkersWithVideos({ q: debouncedSearch.trim() || undefined, sortBy })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const play = usePlayerStore((s) => s.play)
@@ -176,7 +177,10 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       <div className={styles.pageHeader}>
-        <h1 className={styles.title}>{t('markersPage.title')}</h1>
+        <h1 className={styles.title}>
+          {t('markersPage.title')}
+          {total !== undefined && <span className={styles.count}>({total})</span>}
+        </h1>
       </div>
 
       <div className={styles.toolbar}>

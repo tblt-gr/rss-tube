@@ -28,6 +28,12 @@
   margin: 0;
 }
 
+.count {
+  color: var(--text-secondary);
+  font-weight: 400;
+  margin-left: var(--spacing-xs);
+}
+
 .toolbar {
   display: flex;
   margin-bottom: var(--spacing-xl);

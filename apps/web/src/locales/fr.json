@@ -280,7 +280,9 @@
     "refreshMetadataLoading": "Rafraîchissement...",
     "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
     "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
-    "searchPlaceholder": "Rechercher une chaîne…"
+    "searchPlaceholder": "Rechercher une chaîne…",
+    "count_one": "{{count}} chaîne",
+    "count_other": "{{count}} chaînes"
   },
   "channelFiltersDialog": {
     "title": "Filtres de {{name}}",
@@ -335,7 +337,9 @@
     "dragHandleAriaLabel": "Déplacer {{name}}",
     "moveUpButton": "Monter {{name}}",
     "moveDownButton": "Descendre {{name}}",
-    "actionsMenuLabel": "Actions pour {{name}}"
+    "actionsMenuLabel": "Actions pour {{name}}",
+    "count_one": "{{count}} catégorie",
+    "count_other": "{{count}} catégories"
   },
   "createCategoryDialog": {
     "title": "Ajouter une catégorie",
@@ -610,7 +614,9 @@
       "recent": "Par défaut",
       "video-az": "A-Z vidéo",
       "marker-az": "A-Z marqueur"
-    }
+    },
+    "count_one": "{{count}} marqueur",
+    "count_other": "{{count}} marqueurs"
   },
   "playlistsMosaicView": {
     "title": "Playlists",
@@ -624,7 +630,9 @@
       "default": "Par défaut",
       "az": "A-Z",
       "recentlyAdded": "Récemment ajoutées"
-    }
+    },
+    "count_one": "{{count}} playlist",
+    "count_other": "{{count}} playlists"
   },
   "playlistMosaicCard": {
     "thumbnailAlt": "Miniature de {{name}}",

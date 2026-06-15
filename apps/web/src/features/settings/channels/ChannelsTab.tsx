@@ -73,6 +73,7 @@ export function ChannelsTab() {
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
+    total,
   } = useChannelsPaginated(undefined, debouncedSearch)
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const { mutate: updateChannel } = useUpdateChannel()
@@ -153,7 +154,9 @@ export function ChannelsTab() {
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <span />
+        <span className={styles.count}>
+          {total !== undefined && t('channelsTab.count', { count: total })}
+        </span>
         <button
           type="button"
           className={styles.createButton}

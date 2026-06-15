@@ -10,6 +10,11 @@
   margin-bottom: var(--spacing-md);
 }
 
+.count {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
 .createButton {
   height: 40px;
   border: none;

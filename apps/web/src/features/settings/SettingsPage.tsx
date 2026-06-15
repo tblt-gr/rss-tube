@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router-dom'
+import { useCategories } from '@/api/categories'
+import { useChannels } from '@/api/channels'
+import { useGlobalFilters } from '@/api/global-filters'
 import { Icon } from '@/components/ui/icon/Icon'
 import { useAuthStore } from '@/stores/auth-store'
 import styles from './SettingsPage.module.css'
@@ -11,6 +14,9 @@ interface SettingsPageProps {
 export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
   const { t } = useTranslation()
   const authEnabled = useAuthStore((s) => s.authEnabled)
+  const { data: channels } = useChannels()
+  const { data: categories } = useCategories()
+  const { data: globalFilters } = useGlobalFilters()
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab
@@ -24,7 +30,10 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           className={tabClass}
         >
           <Icon name="tune" aria-hidden />
-          <span className={styles.tabLabel}>{t('settingsPage.tabChannels')}</span>
+          <span className={styles.tabLabel}>
+            {t('settingsPage.tabChannels')}
+            {channels && <span className={styles.tabCount}>({channels.length})</span>}
+          </span>
         </NavLink>
         <NavLink
           to="/settings/categories"
@@ -32,7 +41,10 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           className={tabClass}
         >
           <Icon name="category" aria-hidden />
-          <span className={styles.tabLabel}>{t('settingsPage.tabCategories')}</span>
+          <span className={styles.tabLabel}>
+            {t('settingsPage.tabCategories')}
+            {categories && <span className={styles.tabCount}>({categories.length})</span>}
+          </span>
         </NavLink>
         <NavLink
           to="/settings/filters"
@@ -40,7 +52,10 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           className={tabClass}
         >
           <Icon name="sort" aria-hidden />
-          <span className={styles.tabLabel}>{t('settingsPage.tabFilters')}</span>
+          <span className={styles.tabLabel}>
+            {t('settingsPage.tabFilters')}
+            {globalFilters && <span className={styles.tabCount}>({globalFilters.length})</span>}
+          </span>
         </NavLink>
         <NavLink
           to="/settings/configurations"
