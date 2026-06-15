@@ -16,6 +16,10 @@
   display: flex;
   height: 40px;
   border-bottom: 1px solid var(--border-color);
+  position: sticky;
+  top: var(--header-height);
+  background: var(--bg-primary);
+  z-index: 1;
 }
 
 .tab {
