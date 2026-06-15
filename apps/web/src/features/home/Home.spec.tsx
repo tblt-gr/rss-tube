@@ -54,6 +54,7 @@ vi.mock('@/api/playlists', () => ({
   usePlaylist: vi.fn(),
   usePlaylists: () => ({ data: [] }),
   useAddVideoToPlaylist: () => ({ mutate: vi.fn() }),
+  useRemoveVideoFromPlaylist: () => ({ mutate: vi.fn() }),
 }))
 
 vi.mock('@/api/settings', () => ({
@@ -454,6 +455,7 @@ describe('Home', () => {
       'toast.videoHidden',
       'success',
       undefined,
+      expect.any(String),
       expect.objectContaining({
         label: 'toast.undo',
         onClick: expect.any(Function),
@@ -461,7 +463,7 @@ describe('Home', () => {
       expect.any(Number),
     )
 
-    const undoAction = mockPush.mock.calls[0][3].onClick
+    const undoAction = mockPush.mock.calls[0][4].onClick
     undoAction()
 
     expect(mockHideVideo).toHaveBeenCalledWith({ id: 1, isHidden: false })

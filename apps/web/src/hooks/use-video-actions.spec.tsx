@@ -7,6 +7,7 @@ import { useVideoActions } from './use-video-actions'
 const mockAddToQueue = vi.fn()
 const mockPush = vi.fn()
 const mockAddVideoToPlaylist = vi.fn()
+const mockRemoveVideoFromPlaylist = vi.fn()
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (selector: (state: { addToQueue: typeof mockAddToQueue }) => unknown) =>
@@ -23,6 +24,7 @@ vi.mock('@/api/playlists', () => ({
     data: [{ slug: 'watch-later', name: 'Watch Later', type: 'WATCH_LATER' }],
   }),
   useAddVideoToPlaylist: () => ({ mutate: mockAddVideoToPlaylist }),
+  useRemoveVideoFromPlaylist: () => ({ mutate: mockRemoveVideoFromPlaylist }),
 }))
 
 vi.mock('react-i18next', () => ({
@@ -67,7 +69,7 @@ describe('useVideoActions', () => {
     act(() => result.current.handleAddToQueue(video))
 
     expect(mockAddToQueue).toHaveBeenCalledWith(video)
-    expect(mockPush).toHaveBeenCalledWith('toast.addedToQueue')
+    expect(mockPush).toHaveBeenCalledWith('toast.addedToQueue', 'success', 'https://example.com/thumb.jpg', 'Video')
   })
 
   it('adds a video to Watch Later and handles duplicate responses', () => {
@@ -90,6 +92,8 @@ describe('useVideoActions', () => {
       'toast.addedToWatchLater',
       'success',
       'https://example.com/thumb.jpg',
+      'Video',
+      { label: 'toast.undo', onClick: expect.any(Function) },
     )
 
     act(() => options.onError(new ApiError('Duplicate', 409)))
@@ -97,6 +101,7 @@ describe('useVideoActions', () => {
       'toast.alreadyInWatchLater',
       'success',
       'https://example.com/thumb.jpg',
+      'Video',
     )
   })
 

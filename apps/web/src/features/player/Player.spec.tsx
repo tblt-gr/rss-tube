@@ -399,6 +399,6 @@ describe('Player', () => {
     await user.click(screen.getByRole('button', { name: 'player.unlike' }))
 
     expect(usePlayerStore.getState().currentVideo?.isLiked).toBe(false)
-    expect(mockState.pushToast).toHaveBeenCalledWith('toast.unliked', 'success', undefined)
+    expect(mockState.pushToast).toHaveBeenCalledWith('toast.unliked', 'success', undefined, 'Video 1')
   })
 })

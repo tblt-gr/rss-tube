@@ -290,7 +290,7 @@ describe('MarkersPage', () => {
     const [, options] = mockDeleteMarker.mock.calls[0]
     act(() => options.onSuccess())
 
-    expect(mockPush).toHaveBeenCalledWith('toast.markerDeleted')
+    expect(mockPush).toHaveBeenCalledWith('toast.markerDeleted', 'success', 'https://i3.ytimg.com/vi/vid10/mqdefault.jpg', 'Video 10')
   })
 
   it('pushes error toast on delete failure', async () => {
