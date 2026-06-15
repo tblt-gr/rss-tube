@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
-import { useToastStore } from '@/stores/toast-store'
+import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -79,6 +79,7 @@ export function QueuePanel({
     isPlaying,
     play,
     removeFromQueue,
+    addToQueue,
     clearQueue,
     reorderQueueItem,
     queueSourceName,
@@ -90,6 +91,7 @@ export function QueuePanel({
       isPlaying: s.isPlaying,
       play: s.play,
       removeFromQueue: s.removeFromQueue,
+      addToQueue: s.addToQueue,
       clearQueue: s.clearQueue,
       reorderQueueItem: s.reorderQueueItem,
       queueSourceName: s.queueSourceName,
@@ -137,11 +139,18 @@ export function QueuePanel({
         tone: 'danger',
         onClick: () => {
           removeFromQueue(video.id)
-          push(t('toast.removedFromQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
+          push(
+            t('toast.removedFromQueue'),
+            'success',
+            video.thumbnailUrl ?? undefined,
+            video.title,
+            { label: t('toast.undo'), onClick: () => addToQueue(video) },
+            HIDE_TOAST_DURATION,
+          )
         },
       },
     ]
-  }, [menu.data, onWatchLater, onSaveToPlaylist, removeFromQueue, push, t])
+  }, [menu.data, onWatchLater, onSaveToPlaylist, removeFromQueue, addToQueue, push, t])
 
   const commitPendingDrop = () => {
     if (dragCommittedRef.current) return false
