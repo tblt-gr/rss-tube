@@ -494,7 +494,7 @@
     "playlistDeleted": "Playlist deleted",
     "playlistRenamed": "Playlist renamed to {{name}}",
     "externalVideoAdded": "{{title}} added to {{playlistName}}",
-    "videoHidden": "Hidden: {{title}}",
+    "videoHidden": "Hidden",
     "undo": "Undo",
     "channelAdded": "Channel {{name}} added",
     "channelUpdated": "Channel {{name}} updated",

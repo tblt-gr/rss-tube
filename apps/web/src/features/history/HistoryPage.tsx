@@ -112,7 +112,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
           label: t('historyPage.contextMenu.addToQueue'),
           onSelect: (video) => {
             addToQueue(video)
-            push(t('toast.addedToQueue'))
+            push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
           },
         },
         {
@@ -128,7 +128,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
         tone: 'danger' as const,
         onClick: () => {
           removeFromHistory(item.video.id, {
-            onSuccess: () => push(t('toast.historyEntryRemoved')),
+            onSuccess: () => push(t('toast.historyEntryRemoved'), 'success', item.video.thumbnailUrl ?? undefined, item.video.title),
             onError: () => push(t('common.error'), 'error'),
           })
         },

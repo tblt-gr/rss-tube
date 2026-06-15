@@ -131,7 +131,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           label: t('markersPage.contextMenu.addToQueue'),
           onSelect: (video) => {
             addToQueue(video)
-            push(t('toast.addedToQueue'))
+            push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
           },
         },
         {
@@ -153,7 +153,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
             deleteMarker(
               { videoId: marker.videoId, markerId: marker.id },
               {
-                onSuccess: () => push(t('toast.markerDeleted')),
+                onSuccess: () => push(t('toast.markerDeleted'), 'success', marker.video.thumbnailUrl ?? undefined, marker.video.title),
                 onError: () => push(t('common.error'), 'error'),
               },
             )

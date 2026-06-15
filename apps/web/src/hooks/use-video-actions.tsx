@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { useAddVideoToPlaylist, usePlaylists } from '@/api/playlists'
+import { useAddVideoToPlaylist, useRemoveVideoFromPlaylist, usePlaylists } from '@/api/playlists'
 import { ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { ApiError } from '@/lib/api'
@@ -22,12 +22,13 @@ export function useVideoActions() {
   const push = useToastStore((s) => s.push)
   const { data: playlists = [] } = usePlaylists()
   const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
+  const { mutate: removeVideoFromPlaylist } = useRemoveVideoFromPlaylist()
   const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
 
   const handleAddToQueue = useCallback(
     (video: Video) => {
       addToQueue(video)
-      push(t('toast.addedToQueue'))
+      push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
     },
     [addToQueue, push, t],
   )
@@ -43,10 +44,13 @@ export function useVideoActions() {
         { playlistSlug: watchLater.slug, videoId: video.id },
         {
           onSuccess: () =>
-            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined),
+            push(t('toast.addedToWatchLater'), 'success', video.thumbnailUrl ?? undefined, video.title, {
+              label: t('toast.undo'),
+              onClick: () => removeVideoFromPlaylist({ playlistSlug: watchLater.slug, videoId: video.id }),
+            }),
           onError: (error: Error) => {
             if (error instanceof ApiError && error.status === 409) {
-              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined)
+              push(t('toast.alreadyInWatchLater'), 'success', video.thumbnailUrl ?? undefined, video.title)
             } else {
               push(t('common.error'), 'error')
             }
@@ -54,7 +58,7 @@ export function useVideoActions() {
         },
       )
     },
-    [playlists, addVideoToPlaylist, push, t],
+    [playlists, addVideoToPlaylist, removeVideoFromPlaylist, push, t],
   )
 
   const createStandardVideoMenuItems = useCallback(

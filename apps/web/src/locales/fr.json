@@ -494,7 +494,7 @@
     "playlistDeleted": "Playlist supprimée",
     "playlistRenamed": "Playlist renommée en {{name}}",
     "externalVideoAdded": "{{title}} ajouté dans {{playlistName}}",
-    "videoHidden": "Masquée : {{title}}",
+    "videoHidden": "Masquée",
     "undo": "Annuler",
     "channelAdded": "La chaîne {{name}} a été ajoutée",
     "channelUpdated": "Chaîne {{name}} mise à jour",

@@ -311,7 +311,7 @@ export function Player() {
       deleteMarkerMutation.mutate(
         { videoId: currentVideo.id, markerId },
         {
-          onSuccess: () => push(t('toast.markerDeleted'), 'success'),
+          onSuccess: () => push(t('toast.markerDeleted'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title),
           onError: () => push(t('common.error'), 'error'),
         },
       )
@@ -384,13 +384,13 @@ export function Player() {
     if (wasLiked) {
       unlikeVideo(currentVideo.id, {
         onSuccess: () =>
-          push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined),
+          push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title),
         onError: (error: Error) => {
           if (
             error instanceof ApiError &&
             (error.status === 404 || error.code === ErrorCode.PLAYLIST_VIDEO_NOT_FOUND)
           ) {
-            push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined)
+            push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title)
           } else {
             patchCurrentVideo({ isLiked: wasLiked })
             push(t('common.error'), 'error')
@@ -399,10 +399,10 @@ export function Player() {
       })
     } else {
       likeVideo(currentVideo.id, {
-        onSuccess: () => push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined),
+        onSuccess: () => push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title),
         onError: (error: Error) => {
           if (error instanceof ApiError && error.status === 409) {
-            push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined)
+            push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title)
           } else {
             patchCurrentVideo({ isLiked: wasLiked })
             push(t('common.error'), 'error')
@@ -428,9 +428,13 @@ export function Player() {
     usePlayerStore.getState().queueNext(video)
   }, [])
 
-  const handleSuggestionAddToQueue = useCallback((video: Video) => {
-    usePlayerStore.getState().addToQueue(video)
-  }, [])
+  const handleSuggestionAddToQueue = useCallback(
+    (video: Video) => {
+      usePlayerStore.getState().addToQueue(video)
+      push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
+    },
+    [push, t],
+  )
   const handleEditMarker = useCallback((marker: Marker) => {
     if (usePlayerStore.getState().isPlaying) {
       usePlayerStore.getState().togglePlayback()
@@ -592,6 +596,8 @@ export function Player() {
           {showDeleteConfirm && currentVideo && (
             <DeleteVideoDialog
               videoId={currentVideo.id}
+              videoTitle={currentVideo.title}
+              videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
               onClose={() => setShowDeleteConfirm(false)}
               onSuccess={handleDeleteSuccess}
             />
@@ -790,6 +796,7 @@ export function Player() {
         <MarkerDialog
           videoId={currentVideo.id}
           thumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
+          videoTitle={currentVideo.title}
           onClose={() => setShowAddMarker(false)}
         />
       )}

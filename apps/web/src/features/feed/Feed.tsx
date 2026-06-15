@@ -86,9 +86,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
         {
           onSuccess: () =>
             push(
-              t('toast.videoHidden', { title: video.title }),
+              t('toast.videoHidden'),
               'success',
               video.thumbnailUrl ?? undefined,
+              video.title,
               {
                 label: t('toast.undo'),
                 onClick: () => hideVideo({ id: video.id, isHidden: false }),

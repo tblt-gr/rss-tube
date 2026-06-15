@@ -11,6 +11,7 @@ export interface Toast {
   type: 'success' | 'error'
   isExiting: boolean
   thumbnailUrl?: string
+  title?: string
   action?: ToastAction
 }
 
@@ -20,6 +21,7 @@ interface ToastStore {
     message: string,
     type?: 'success' | 'error',
     thumbnailUrl?: string,
+    title?: string,
     action?: ToastAction,
     duration?: number,
   ) => void
@@ -35,10 +37,10 @@ export const HIDE_TOAST_DURATION = 8000
 export const useToastStore = create<ToastStore>((set, get) => ({
   toasts: [],
 
-  push: (message, type = 'success', thumbnailUrl, action, duration = DEFAULT_DURATION) => {
+  push: (message, type = 'success', thumbnailUrl, title, action, duration = DEFAULT_DURATION) => {
     const id = `toast-${++counter}`
     set((state) => ({
-      toasts: [...state.toasts, { id, message, type, isExiting: false, thumbnailUrl, action }],
+      toasts: [...state.toasts, { id, message, type, isExiting: false, thumbnailUrl, title, action }],
     }))
 
     const exitTimer = setTimeout(() => {

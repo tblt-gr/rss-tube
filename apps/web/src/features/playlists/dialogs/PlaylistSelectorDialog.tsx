@@ -87,7 +87,12 @@ export function PlaylistSelectorDialog({
               return next
             })
             if (playlist)
-              push(t('toast.removedFromPlaylist', { name: getPlaylistDisplayName(playlist, t) }))
+              push(
+                t('toast.removedFromPlaylist', { name: getPlaylistDisplayName(playlist, t) }),
+                'success',
+                videoThumbnailUrl,
+                videoTitle,
+              )
           },
           onError: (err) => {
             const code = extractErrorCode(err)
@@ -108,6 +113,7 @@ export function PlaylistSelectorDialog({
                 t('toast.addedToPlaylist', { name: getPlaylistDisplayName(playlist, t) }),
                 'success',
                 videoThumbnailUrl,
+                videoTitle,
               )
           },
           onError: (error) => {
@@ -119,6 +125,7 @@ export function PlaylistSelectorDialog({
                   t('toast.alreadyInPlaylist', { name: getPlaylistDisplayName(playlist, t) }),
                   'success',
                   videoThumbnailUrl,
+                  videoTitle,
                 )
             } else {
               setErrorMessage(

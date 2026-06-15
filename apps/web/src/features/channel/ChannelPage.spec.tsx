@@ -37,6 +37,7 @@ vi.mock('@/api/feed', () => ({
 vi.mock('@/api/playlists', () => ({
   usePlaylists: () => ({ data: [] }),
   useAddVideoToPlaylist: () => ({ mutate: vi.fn() }),
+  useRemoveVideoFromPlaylist: () => ({ mutate: vi.fn() }),
 }))
 
 vi.mock('@/api/settings', () => ({

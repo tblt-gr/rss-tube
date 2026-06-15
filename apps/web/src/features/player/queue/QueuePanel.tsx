@@ -137,7 +137,7 @@ export function QueuePanel({
         tone: 'danger',
         onClick: () => {
           removeFromQueue(video.id)
-          push(t('toast.removedFromQueue'))
+          push(t('toast.removedFromQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
         },
       },
     ]
