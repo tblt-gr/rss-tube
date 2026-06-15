@@ -52,6 +52,7 @@ vi.mock('@/api/videos', () => ({
 vi.mock('@/api/markers', () => ({
   useDeleteMarker: () => ({ mutate: vi.fn() }),
   useMarkers: () => ({ data: [] }),
+  useCreateMarker: () => ({ mutate: vi.fn() }),
 }))
 
 vi.mock('@/api/history', () => ({
