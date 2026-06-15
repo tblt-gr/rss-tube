@@ -42,6 +42,7 @@ export function useChannelsPaginated(limit = DEFAULT_PAGE_LIMIT, search?: string
   return {
     ...query,
     channels: query.data?.pages.flatMap((page) => page.channels) ?? [],
+    total: query.data?.pages[0]?.total,
   }
 }
 

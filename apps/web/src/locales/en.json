@@ -280,7 +280,9 @@
     "refreshMetadataLoading": "Refreshing...",
     "refreshMetadataSuccess": "Channel information updated",
     "refreshMetadataError": "Unable to refresh channel information",
-    "searchPlaceholder": "Search channels…"
+    "searchPlaceholder": "Search channels…",
+    "count_one": "{{count}} channel",
+    "count_other": "{{count}} channels"
   },
   "channelFiltersDialog": {
     "title": "{{name}} filters",
@@ -335,7 +337,9 @@
     "dragHandleAriaLabel": "Move {{name}}",
     "moveUpButton": "Move {{name}} up",
     "moveDownButton": "Move {{name}} down",
-    "actionsMenuLabel": "Actions for {{name}}"
+    "actionsMenuLabel": "Actions for {{name}}",
+    "count_one": "{{count}} category",
+    "count_other": "{{count}} categories"
   },
   "createCategoryDialog": {
     "title": "Add category",
@@ -610,7 +614,9 @@
       "recent": "Default",
       "video-az": "A-Z video",
       "marker-az": "A-Z marker"
-    }
+    },
+    "count_one": "{{count}} marker",
+    "count_other": "{{count}} markers"
   },
   "playlistsMosaicView": {
     "title": "Playlists",
@@ -624,7 +630,9 @@
       "default": "Default",
       "az": "A-Z",
       "recentlyAdded": "Recently added"
-    }
+    },
+    "count_one": "{{count}} playlist",
+    "count_other": "{{count}} playlists"
   },
   "playlistMosaicCard": {
     "thumbnailAlt": "{{name}} thumbnail",

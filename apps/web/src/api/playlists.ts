@@ -104,6 +104,7 @@ export function usePlaylistsPaginated(params: PlaylistPaginatedParams = {}) {
   return {
     ...query,
     playlists: query.data?.pages.flatMap((page) => page.playlists) ?? [],
+    total: query.data?.pages[0]?.total,
   }
 }
 

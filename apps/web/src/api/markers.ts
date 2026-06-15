@@ -36,6 +36,7 @@ export function useMarkersWithVideos(params: MarkerPaginatedParams = {}) {
   return {
     ...query,
     markers: query.data?.pages.flatMap((page) => page.markers) ?? [],
+    total: query.data?.pages[0]?.total,
   }
 }
 
