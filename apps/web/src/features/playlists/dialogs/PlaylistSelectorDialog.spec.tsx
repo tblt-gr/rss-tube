@@ -10,6 +10,7 @@ const mockPush = vi.fn()
 vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: typeof mockPush }) => unknown) =>
     selector({ push: mockPush }),
+  HIDE_TOAST_DURATION: 8000,
 }))
 
 const mockPlaylists = [
@@ -183,7 +184,7 @@ describe('PlaylistSelectorDialog', () => {
     expect(mockPush).toHaveBeenCalledWith('toast.addedToPlaylist', 'success', undefined, 'Test Video')
   })
 
-  it('pushes removedFromPlaylist toast on successful remove', async () => {
+  it('pushes removedFromPlaylist toast with undo action on successful remove', async () => {
     mockUsePlaylistsContainingVideo.mockReturnValue({ data: ['watch-later'], isSuccess: true })
     const user = userEvent.setup()
     renderWithProviders(
@@ -196,7 +197,14 @@ describe('PlaylistSelectorDialog', () => {
     const [, options] = mockRemoveVideo.mock.calls[0]
     act(() => options.onSuccess())
 
-    expect(mockPush).toHaveBeenCalledWith('toast.removedFromPlaylist', 'success', undefined, 'Test Video')
+    expect(mockPush).toHaveBeenCalledWith(
+      'toast.removedFromPlaylist',
+      'success',
+      undefined,
+      'Test Video',
+      { label: 'toast.undo', onClick: expect.any(Function) },
+      8000,
+    )
   })
 
   it('pushes alreadyInPlaylist toast on add error with "already" message', async () => {
