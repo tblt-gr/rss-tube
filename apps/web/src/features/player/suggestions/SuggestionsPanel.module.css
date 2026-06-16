@@ -14,11 +14,17 @@
 
 .skeletonItem {
   display: grid;
-  grid-template-columns: 160px auto;
-  min-height: 90px;
+  grid-template-columns: clamp(180px, 14vw, 270px) auto;
   padding: 4px 0;
   align-items: center;
   gap: 8px;
+}
+
+.skeletonThumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
 }
 
 .skeletonInfo {

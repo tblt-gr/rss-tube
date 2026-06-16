@@ -35,6 +35,11 @@
   height: 90px;
 }
 
+.large {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
 .queue {
   width: 100px;
   height: 56px;
@@ -42,6 +47,7 @@
 
 .default .wrapper,
 .compact .wrapper,
+.large .wrapper,
 .queue .wrapper {
   border-radius: var(--border-radius-md);
 }

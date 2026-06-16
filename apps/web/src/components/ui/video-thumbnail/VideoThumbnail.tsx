@@ -13,7 +13,7 @@ interface VideoThumbnailProps {
   alt?: string
   ariaHidden?: boolean
   tabIndex?: number
-  variant?: 'feed' | 'default' | 'compact' | 'queue'
+  variant?: 'feed' | 'default' | 'compact' | 'large' | 'queue'
 }
 
 export function VideoThumbnail({

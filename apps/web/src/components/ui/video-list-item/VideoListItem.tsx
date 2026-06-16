@@ -25,6 +25,7 @@ interface VideoListItemProps {
   thumbnailTabIndex?: number
   menuExpanded?: boolean
   surfacePlayable?: boolean
+  largeThumbnail?: boolean
 }
 
 export function VideoListItem({
@@ -46,10 +47,12 @@ export function VideoListItem({
   thumbnailTabIndex,
   menuExpanded,
   surfacePlayable = false,
+  largeThumbnail = false,
 }: VideoListItemProps) {
   const itemClassName = [
     styles.item,
     compact ? styles.compact : '',
+    largeThumbnail ? styles.largeThumbnail : '',
     leading ? styles.withLeading : '',
     surfacePlayable ? styles.surfacePlayable : '',
     className ?? '',
@@ -76,7 +79,7 @@ export function VideoListItem({
         alt={thumbnailAlt}
         ariaHidden={thumbnailAriaHidden}
         tabIndex={thumbnailTabIndex}
-        variant={compact ? 'compact' : 'default'}
+        variant={largeThumbnail ? 'large' : compact ? 'compact' : 'default'}
       />
       <VideoTextContent
         video={video}

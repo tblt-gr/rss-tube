@@ -46,7 +46,9 @@ export function SuggestionsPanel({
       <div>
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className={styles.skeletonItem} aria-hidden="true">
-            <Skeleton width={160} height={90} />
+            <div className={styles.skeletonThumb}>
+              <Skeleton width="100%" height="100%" />
+            </div>
             <div className={styles.skeletonInfo}>
               <Skeleton width="80%" height={13} />
               <Skeleton width="50%" height={12} />
@@ -75,6 +77,7 @@ export function SuggestionsPanel({
                 onNavigateToChannel={navigateToChannel}
                 surfacePlayable
                 compact
+                largeThumbnail
                 thumbnailAriaHidden
                 thumbnailTabIndex={-1}
                 menuExpanded={activeMenuVideoId === video.id}

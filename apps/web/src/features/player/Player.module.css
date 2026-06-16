@@ -95,9 +95,12 @@
 /* Main column: video + metadata below */
 .container[data-state='fullscreen'] .videoSection {
   flex: 1;
-  max-width: min(125vh, calc(100% - var(--player-queue-width)));
+  max-width: min(
+    calc((100dvh - var(--header-height)) * 16 / 9),
+    calc(100% - var(--player-queue-width))
+  );
   min-width: min(640px, calc(100% - var(--player-queue-width)));
-  padding: var(--spacing-xl) var(--border-radius-xl) 0 var(--border-radius-xl);
+  padding: var(--spacing-xl) var(--spacing-xl) 0 var(--spacing-xl);
   display: flex;
   flex-direction: column;
   overflow-y: visible;
@@ -517,12 +520,8 @@
     overflow-y: visible;
   }
 
-  .container[data-state='fullscreen'] .videoInfo {
-    padding: 0;
-  }
-
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
-    padding: 0 var(--border-radius-xl) 0 var(--border-radius-xl);
+    padding: 0 var(--spacing-xl) 0 var(--spacing-xl);
   }
 }

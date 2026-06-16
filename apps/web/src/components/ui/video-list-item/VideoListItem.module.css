@@ -20,6 +20,15 @@
   grid-template-columns: 36px 160px minmax(0, 1fr) 40px;
 }
 
+.largeThumbnail {
+  grid-template-columns: clamp(180px, 14vw, 270px) minmax(0, 1fr) 40px;
+  align-items: start;
+}
+
+.largeThumbnail.withLeading {
+  grid-template-columns: 36px clamp(180px, 14vw, 270px) minmax(0, 1fr) 40px;
+}
+
 .surfacePlayable {
   cursor: pointer;
 }
