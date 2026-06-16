@@ -128,7 +128,13 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
         tone: 'danger' as const,
         onClick: () => {
           removeFromHistory(item.video.id, {
-            onSuccess: () => push(t('toast.historyEntryRemoved'), 'success', item.video.thumbnailUrl ?? undefined, item.video.title),
+            onSuccess: () =>
+              push(
+                t('toast.historyEntryRemoved'),
+                'success',
+                item.video.thumbnailUrl ?? undefined,
+                item.video.title,
+              ),
             onError: () => push(t('common.error'), 'error'),
           })
         },
@@ -191,6 +197,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
             className={styles.clearButton}
             onClick={() => setShowClearDialog(true)}
           >
+            <Icon name="delete" aria-hidden />
             {t('historyPage.clearAll')}
           </button>
         )}
