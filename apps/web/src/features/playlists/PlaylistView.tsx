@@ -76,12 +76,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
   const { mutate: reorderVideos } = useReorderPlaylistVideos()
   const play = usePlayerStore((s) => s.play)
-  const queueNext = usePlayerStore((s) => s.queueNext)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const setQueue = usePlayerStore((s) => s.setQueue)
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
   const playerState = usePlayerStore((s) => s.playerState)
-  const queueLength = usePlayerStore((s) => s.queue.length)
   const storeIsPlaying = usePlayerStore((s) => s.isPlaying)
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const push = useToastStore((s) => s.push)
@@ -115,6 +113,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     toIndex: number
   } | null>(null)
   const dragCommittedRef = useRef(false)
+  const queueBuiltRef = useRef<{ slug: string; sort: SortOrder | null } | null>(null)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
   const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
@@ -187,14 +186,22 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         togglePlayback()
         return
       }
-      if (playerState !== 'hidden' && queueLength > 0) {
-        queueNext(video)
+      const queueMatchesView =
+        playerState !== 'hidden' &&
+        queueBuiltRef.current?.slug === slug &&
+        queueBuiltRef.current?.sort === sortOrder &&
+        usePlayerStore.getState().queue.some((v) => v.id === video.id)
+      if (queueMatchesView) {
+        play(video)
         return
       }
       try {
-        const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
+        const full = await queryClient.fetchQuery(
+          playlistDetailQueryOptions(slug, { sort: sortOrder }),
+        )
         const allVideos = full.videos.map((item) => item.video)
         setQueue(allVideos, displayName)
+        queueBuiltRef.current = { slug, sort: sortOrder }
         play(video)
       } catch {
         push(t('common.error'), 'error')
@@ -204,10 +211,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       currentVideoId,
       togglePlayback,
       playerState,
-      queueLength,
-      queueNext,
       queryClient,
       slug,
+      sortOrder,
       setQueue,
       play,
       displayName,
@@ -233,16 +239,19 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     if (!slug || (playlist?.videoCount ?? 0) === 0) return
     setIsFetchingAll(true)
     try {
-      const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
+      const full = await queryClient.fetchQuery(
+        playlistDetailQueryOptions(slug, { sort: sortOrder }),
+      )
       const allVideos = full.videos.map((item) => item.video)
       setQueue(allVideos, displayName)
+      queueBuiltRef.current = { slug, sort: sortOrder }
       play(allVideos[0])
     } catch {
       push(t('common.error'), 'error')
     } finally {
       setIsFetchingAll(false)
     }
-  }, [slug, playlist, queryClient, setQueue, play, displayName, push, t])
+  }, [slug, playlist, queryClient, sortOrder, setQueue, play, displayName, push, t])
 
   const handleShuffle = useCallback(async () => {
     if (!slug || (playlist?.videoCount ?? 0) === 0) return
@@ -252,6 +261,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       const shuffled = [...full.videos].sort(() => Math.random() - 0.5)
       const allVideos = shuffled.map((item) => item.video)
       setQueue(allVideos, displayName)
+      queueBuiltRef.current = { slug, sort: null }
       play(allVideos[0])
     } catch {
       push(t('common.error'), 'error')
