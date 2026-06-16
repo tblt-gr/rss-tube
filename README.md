@@ -37,6 +37,8 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 | <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%">     | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%">     |
 | History                                                                                | Statistics                                                                               |
 | <img src=".github/assets/screenshots/history.png" alt="History view" width="100%">     | <img src=".github/assets/screenshots/statistics.png" alt="Statistics view" width="100%"> |
+| Account                                                                                | Categories                                                                               |
+| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">     | <img src=".github/assets/screenshots/categories.png" alt="Categories view" width="100%"> |
 
 ## Features
 
