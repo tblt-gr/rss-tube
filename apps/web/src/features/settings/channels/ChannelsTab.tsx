@@ -162,6 +162,7 @@ export function ChannelsTab() {
           className={styles.createButton}
           onClick={() => setAddingChannel(true)}
         >
+          <Icon name="add-circle" aria-hidden />
           {t('channelsTab.addButton')}
         </button>
       </div>

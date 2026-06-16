@@ -344,6 +344,7 @@ export function CategoriesTab() {
       <div className={styles.header}>
         <span className={styles.count}>{t('categoriesTab.count', { count: sorted.length })}</span>
         <button type="button" className={styles.createButton} onClick={() => openDialog('create')}>
+          <Icon name="add-circle" aria-hidden />
           {t('categoriesTab.createButton')}
         </button>
       </div>
