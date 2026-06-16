@@ -75,6 +75,7 @@
   padding: 8px 0;
   align-items: center;
   overflow: hidden;
+  cursor: pointer;
   transition:
     background var(--transition-hover),
     transform 0.15s ease;
