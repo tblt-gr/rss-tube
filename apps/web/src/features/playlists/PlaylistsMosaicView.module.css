@@ -27,6 +27,27 @@
   margin-left: var(--spacing-xs);
 }
 
+.createButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  height: 40px;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  padding: 0 var(--spacing-lg);
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
+  color: var(--accent-blue);
+}
+
+.createButton:hover {
+  background: var(--hover-color);
+}
+
 .toolbar {
   display: flex;
   margin-bottom: var(--spacing-xl);

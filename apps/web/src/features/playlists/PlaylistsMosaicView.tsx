@@ -9,7 +9,6 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
-import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { compareTextInsensitive } from '@/lib/text-sort'
 import { CreatePlaylistDialog } from './dialogs/CreatePlaylistDialog'
@@ -79,11 +78,10 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
           {t('playlistsMosaicView.title')}
           {total !== undefined && <span className={styles.count}>({total})</span>}
         </h1>
-        <IconButton
-          icon="add-circle"
-          label={t('playlistsMosaicView.addPlaylist')}
-          onClick={() => setShowCreate(true)}
-        />
+        <button type="button" className={styles.createButton} onClick={() => setShowCreate(true)}>
+          <Icon name="add-circle" aria-hidden />
+          {t('playlistsMosaicView.addPlaylist')}
+        </button>
       </div>
       <div className={styles.toolbar}>
         <button
@@ -104,7 +102,9 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
       {!isLoading && !error && displayedPlaylists.length === 0 && (
         <EmptyState
           icon="playlist"
-          title={debouncedSearch.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')}
+          title={
+            debouncedSearch.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')
+          }
         />
       )}
       {displayedPlaylists.length > 0 && (
