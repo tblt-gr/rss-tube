@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
+import { useAddVideoToPlaylist } from '@/api/playlists'
+import { useSortedPlaylists } from '@/hooks/use-sorted-playlists'
 import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
-import { compareTextInsensitive } from '@/lib/text-sort'
 import { Icon } from '@/components/ui/icon/Icon'
 import type { Video } from '@shared/schemas/video.schema'
 import { Dialog } from '@/components/ui/dialog/Dialog'
@@ -18,14 +18,7 @@ interface QueuePlaylistSelectorDialogProps {
 
 export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSelectorDialogProps) {
   const { t } = useTranslation()
-  const { data: rawPlaylists = [] } = usePlaylists()
-  const playlists = useMemo(
-    () =>
-      [...rawPlaylists].sort((a, b) =>
-        compareTextInsensitive(getPlaylistDisplayName(a, t), getPlaylistDisplayName(b, t)),
-      ),
-    [rawPlaylists, t],
-  )
+  const { playlists } = useSortedPlaylists()
   const { mutateAsync: addVideo } = useAddVideoToPlaylist()
   const push = useToastStore((s) => s.push)
   const [pendingSlug, setPendingSlug] = useState<string | null>(null)
