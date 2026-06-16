@@ -112,7 +112,7 @@ export function QueuePanel({
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
       const item = activeItemRef.current
-      if (!item) return
+      if (!item || item.offsetParent === null) return
       let container = item.parentElement
       while (container) {
         const overflowY = window.getComputedStyle(container).overflowY
