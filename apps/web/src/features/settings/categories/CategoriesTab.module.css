@@ -18,13 +18,16 @@
 }
 
 .createButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
   height: 40px;
   border: none;
   cursor: pointer;
   font-size: var(--font-size-base);
   border-radius: var(--border-radius-sm);
   background: transparent;
-  padding: 0 20px;
+  padding: 0 var(--spacing-lg);
   font-weight: 500;
   transition: background var(--transition-hover);
   max-width: fit-content;
@@ -59,7 +62,6 @@
   gap: var(--spacing-md);
   height: 44px;
   border-radius: var(--border-radius-md);
-  padding: 0 0 0 var(--spacing-sm);
   transition: transform 0.15s ease;
 }
 
