@@ -96,6 +96,10 @@
 .container[data-state='fullscreen'] .videoSection {
   flex: 1;
   max-width: min(
+    calc((100vh - var(--header-height)) * 16 / 9),
+    calc(100% - var(--player-queue-width))
+  );
+  max-width: min(
     calc((100dvh - var(--header-height)) * 16 / 9),
     calc(100% - var(--player-queue-width))
   );

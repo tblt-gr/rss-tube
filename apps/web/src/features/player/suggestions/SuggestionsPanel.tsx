@@ -76,7 +76,6 @@ export function SuggestionsPanel({
                 onMenuClick={(item, anchor) => menu.open(anchor, item)}
                 onNavigateToChannel={navigateToChannel}
                 surfacePlayable
-                compact
                 largeThumbnail
                 thumbnailAriaHidden
                 thumbnailTabIndex={-1}

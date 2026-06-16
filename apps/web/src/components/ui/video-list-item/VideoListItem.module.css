@@ -21,12 +21,13 @@
 }
 
 .largeThumbnail {
-  grid-template-columns: clamp(180px, 14vw, 270px) minmax(0, 1fr) 40px;
+  grid-template-columns: var(--large-thumbnail-width) minmax(0, 1fr) 40px;
   align-items: start;
+  gap: 8px;
 }
 
 .largeThumbnail.withLeading {
-  grid-template-columns: 36px clamp(180px, 14vw, 270px) minmax(0, 1fr) 40px;
+  grid-template-columns: 36px var(--large-thumbnail-width) minmax(0, 1fr) 40px;
 }
 
 .surfacePlayable {
@@ -41,7 +42,8 @@
   line-height: 16px;
 }
 
-.compact .title {
+.compact .title,
+.largeThumbnail .title {
   font-size: var(--font-size-base);
 }
 

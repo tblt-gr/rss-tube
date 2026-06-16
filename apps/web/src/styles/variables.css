@@ -63,6 +63,7 @@
   --player-mini-extended-height: 574px;
   --player-queue-width: clamp(380px, 33vw, 580px);
   --player-pop-in-duration: 366ms;
+  --large-thumbnail-width: clamp(180px, 14vw, 270px);
 
   /* Playlist */
   --playlist-side-panel-width: 360px;
