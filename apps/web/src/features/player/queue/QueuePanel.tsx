@@ -125,7 +125,8 @@ export function QueuePanel({
         container = container.parentElement
       }
       if (!container) return
-      container.scrollTop += item.getBoundingClientRect().top - container.getBoundingClientRect().top
+      const offset = item.getBoundingClientRect().top - container.getBoundingClientRect().top
+      container.scrollTop += offset - (container.clientHeight - item.clientHeight) / 2
     })
     return () => window.cancelAnimationFrame(id)
   }, [currentPosition, queue.length, playerState])
