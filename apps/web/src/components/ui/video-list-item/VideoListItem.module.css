@@ -20,6 +20,16 @@
   grid-template-columns: 36px 160px minmax(0, 1fr) 40px;
 }
 
+.largeThumbnail {
+  grid-template-columns: var(--large-thumbnail-width) minmax(0, 1fr) 40px;
+  align-items: start;
+  gap: 8px;
+}
+
+.largeThumbnail.withLeading {
+  grid-template-columns: 36px var(--large-thumbnail-width) minmax(0, 1fr) 40px;
+}
+
 .surfacePlayable {
   cursor: pointer;
 }
@@ -32,7 +42,8 @@
   line-height: 16px;
 }
 
-.compact .title {
+.compact .title,
+.largeThumbnail .title {
   font-size: var(--font-size-base);
 }
 
