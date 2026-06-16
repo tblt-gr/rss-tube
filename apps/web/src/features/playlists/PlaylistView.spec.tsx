@@ -22,9 +22,11 @@ let mockCurrentVideo: { id: number } | null = null
 let mockIsPlaying = false
 let mockPlayerState = 'hidden'
 let mockQueueLength = 0
+let mockQueueItems: { id: number }[] = []
+let mockQueueSourceName: string | null = null
 
-vi.mock('@/stores/player-store', () => ({
-  usePlayerStore: (
+vi.mock('@/stores/player-store', () => {
+  const usePlayerStore = (
     selector: (s: {
       play: typeof mockPlay
       queueNext: typeof mockQueueNext
@@ -47,8 +49,18 @@ vi.mock('@/stores/player-store', () => ({
       queue: { length: mockQueueLength },
       isPlaying: mockIsPlaying,
       togglePlayback: mockTogglePlayback,
-    }),
-}))
+    })
+  usePlayerStore.getState = () => ({
+    play: mockPlay,
+    queueNext: mockQueueNext,
+    setQueue: mockSetQueue,
+    currentVideo: mockCurrentVideo,
+    playerState: mockPlayerState,
+    queue: mockQueueItems,
+    queueSourceName: mockQueueSourceName,
+  })
+  return { usePlayerStore }
+})
 
 vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   useChannelNavigateWithSubscribeCheck: () => ({
@@ -140,6 +152,7 @@ let mockUseInfinitePlaylistReturn: {
 }
 
 let mockVideoIdsFetching = false
+let capturedDetailSort: string | undefined = undefined
 
 const mockFetchQuery = vi.fn()
 
@@ -168,7 +181,10 @@ vi.mock('@/api/playlists', () => ({
   useSetPlaylistThumbnail: () => ({ mutate: mockSetThumbnail }),
   useResetPlaylistThumbnail: () => ({ mutate: mockResetThumbnail }),
   useReorderPlaylistVideos: () => ({ mutate: mockReorderVideos }),
-  playlistDetailQueryOptions: (slug: string) => ({ queryKey: ['playlists', slug] }),
+  playlistDetailQueryOptions: (slug: string, params?: { sort?: string }) => {
+    capturedDetailSort = params?.sort
+    return { queryKey: ['playlists', slug] }
+  },
 }))
 
 function renderWithProviders() {
@@ -201,6 +217,8 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockQueueItems = []
+    mockQueueSourceName = null
     mockResetThumbnail.mockReset()
     mockReorderVideos.mockReset()
     mockAddVideo.mockReset()
@@ -275,20 +293,26 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     expect(mockPush).toHaveBeenCalledWith('toast.thumbnailReset')
   })
 
-  it('queues the clicked video next when another queue is already active', async () => {
+  it('rebuilds the queue in the current sort when a different queue is active', async () => {
     const user = userEvent.setup()
     mockPlayerState = 'mini'
-    mockQueueLength = 3
+    mockQueueItems = [{ id: 999 }]
+    mockQueueSourceName = 'Other Playlist'
+    mockFetchQuery.mockResolvedValue({ videos: mockFullVideos })
     renderWithProviders()
 
     await user.click(
       screen.getAllByRole('button', { name: 'playlistView.playVideoAriaLabel' })[0],
     )
 
-    expect(mockQueueNext).toHaveBeenCalledWith(mockVideos[0].video)
-    expect(mockFetchQuery).not.toHaveBeenCalled()
-    expect(mockSetQueue).not.toHaveBeenCalled()
-    expect(mockPlay).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(mockSetQueue).toHaveBeenCalledWith(
+        mockFullVideos.map((item) => item.video),
+        'Test Playlist',
+      )
+      expect(mockPlay).toHaveBeenCalledWith(mockVideos[0].video)
+    })
+    expect(mockQueueNext).not.toHaveBeenCalled()
   })
 })
 
@@ -303,6 +327,8 @@ describe('PlaylistView — Sort', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockQueueItems = []
+    mockQueueSourceName = null
     mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
@@ -445,6 +471,8 @@ describe('PlaylistView — Reorder', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockQueueItems = []
+    mockQueueSourceName = null
     mockReorderVideos.mockReset()
     mockAddVideo.mockReset()
     mockVideoIdsFetching = false
@@ -618,6 +646,8 @@ describe('PlaylistView — Error handling', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockQueueItems = []
+    mockQueueSourceName = null
     mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockUseInfinitePlaylistReturn = {
@@ -656,6 +686,8 @@ describe('PlaylistView — Move video', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockQueueItems = []
+    mockQueueSourceName = null
     mockVideoIdsFetching = false
     mockUseInfinitePlaylistReturn = {
       videos: mockVideos,
@@ -750,6 +782,8 @@ describe('PlaylistView — Playback', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockQueueItems = []
+    mockQueueSourceName = null
     mockAddVideo.mockReset()
     mockVideoIdsFetching = false
     mockFetchQuery.mockReset()
@@ -838,6 +872,7 @@ describe('PlaylistView — Playback', () => {
     expect(mockFetchQuery).toHaveBeenCalledWith(
       expect.objectContaining({ queryKey: ['playlists', 'test-playlist'] }),
     )
+    expect(capturedDetailSort).toBe('dateAddedNewest')
     expect(mockSetQueue).toHaveBeenCalledWith(
       mockFullVideos.map((item) => item.video),
       'Test Playlist',
@@ -920,6 +955,8 @@ describe('PlaylistView — Remove from playlist', () => {
     mockIsPlaying = false
     mockPlayerState = 'hidden'
     mockQueueLength = 0
+    mockQueueItems = []
+    mockQueueSourceName = null
     mockVideoIdsFetching = false
     mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
     mockUseInfinitePlaylistReturn = {
