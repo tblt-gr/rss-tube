@@ -113,7 +113,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     toIndex: number
   } | null>(null)
   const dragCommittedRef = useRef(false)
-  const queueBuiltSortRef = useRef<SortOrder | null>(null)
+  const queueBuiltRef = useRef<{ slug: string; sort: SortOrder | null } | null>(null)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedPlaylistSearch = useDebounce(searchQuery, 200)
   const { openPlaylistSelector, playlistSelectorDialog } = usePlaylistSelectorDialog()
@@ -186,12 +186,11 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         togglePlayback()
         return
       }
-      const store = usePlayerStore.getState()
       const queueMatchesView =
         playerState !== 'hidden' &&
-        store.queueSourceName === displayName &&
-        queueBuiltSortRef.current === sortOrder &&
-        store.queue.some((v) => v.id === video.id)
+        queueBuiltRef.current?.slug === slug &&
+        queueBuiltRef.current?.sort === sortOrder &&
+        usePlayerStore.getState().queue.some((v) => v.id === video.id)
       if (queueMatchesView) {
         play(video)
         return
@@ -202,7 +201,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         )
         const allVideos = full.videos.map((item) => item.video)
         setQueue(allVideos, displayName)
-        queueBuiltSortRef.current = sortOrder
+        queueBuiltRef.current = { slug, sort: sortOrder }
         play(video)
       } catch {
         push(t('common.error'), 'error')
@@ -245,7 +244,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       )
       const allVideos = full.videos.map((item) => item.video)
       setQueue(allVideos, displayName)
-      queueBuiltSortRef.current = sortOrder
+      queueBuiltRef.current = { slug, sort: sortOrder }
       play(allVideos[0])
     } catch {
       push(t('common.error'), 'error')
@@ -262,7 +261,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       const shuffled = [...full.videos].sort(() => Math.random() - 0.5)
       const allVideos = shuffled.map((item) => item.video)
       setQueue(allVideos, displayName)
-      queueBuiltSortRef.current = null
+      queueBuiltRef.current = { slug, sort: null }
       play(allVideos[0])
     } catch {
       push(t('common.error'), 'error')

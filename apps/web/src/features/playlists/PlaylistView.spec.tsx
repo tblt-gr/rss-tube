@@ -880,6 +880,52 @@ describe('PlaylistView — Playback', () => {
     expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
   })
 
+  it('rebuilds the queue when the sort order changes between launches', async () => {
+    const user = userEvent.setup()
+    renderWithProviders()
+
+    const playButtons = () =>
+      screen.getAllByRole('button', {
+        name: (name) => name.startsWith('playlistView.playVideoAriaLabel'),
+      })
+
+    await user.click(playButtons()[0])
+    await waitFor(() => expect(mockSetQueue).toHaveBeenCalledTimes(1))
+    expect(capturedDetailSort).toBe('dateAddedNewest')
+
+    mockPlayerState = 'mini'
+    mockQueueItems = mockFullVideos.map((item) => ({ id: item.video.id }))
+
+    await user.click(screen.getByRole('button', { name: 'playlistView.sortAriaLabel' }))
+    await user.click(screen.getByText('playlistView.sort.publishedNewest'))
+
+    await user.click(playButtons()[0])
+    await waitFor(() => expect(mockSetQueue).toHaveBeenCalledTimes(2))
+    expect(capturedDetailSort).toBe('publishedNewest')
+  })
+
+  it('jumps in place without rebuilding when the active queue matches the view', async () => {
+    const user = userEvent.setup()
+    mockPlayerState = 'mini'
+    renderWithProviders()
+
+    const playButtons = () =>
+      screen.getAllByRole('button', {
+        name: (name) => name.startsWith('playlistView.playVideoAriaLabel'),
+      })
+
+    await user.click(playButtons()[0])
+    await waitFor(() => expect(mockSetQueue).toHaveBeenCalledTimes(1))
+
+    mockQueueItems = mockFullVideos.map((item) => ({ id: item.video.id }))
+    mockPlay.mockClear()
+
+    await user.click(playButtons()[1])
+
+    expect(mockSetQueue).toHaveBeenCalledTimes(1)
+    expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
+  })
+
   it('shows the now playing overlay on the active video thumbnail', () => {
     mockCurrentVideo = mockVideos[1].video
     mockIsPlaying = true
