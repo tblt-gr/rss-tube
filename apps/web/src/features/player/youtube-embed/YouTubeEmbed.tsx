@@ -65,6 +65,7 @@ export function YouTubeEmbed({
 
   const retryCountRef = useRef(0)
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const maxRetriesFiredRef = useRef(false)
 
   const initPlayer = useCallback(() => {
     if (!containerRef.current) return
@@ -105,6 +106,8 @@ export function YouTubeEmbed({
         onError: (e: YT.OnErrorEvent) => {
           const fatalCodes = [2, 100, 101, 150]
           if (fatalCodes.includes(e.data) || retryCountRef.current >= MAX_RETRIES) {
+            if (maxRetriesFiredRef.current) return
+            maxRetriesFiredRef.current = true
             callbacksRef.current.onMaxRetriesReached?.()
             return
           }
@@ -141,6 +144,7 @@ export function YouTubeEmbed({
 
   useEffect(() => {
     retryCountRef.current = 0
+    maxRetriesFiredRef.current = false
     if (retryTimeoutRef.current !== null) {
       clearTimeout(retryTimeoutRef.current)
       retryTimeoutRef.current = null
