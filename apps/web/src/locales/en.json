@@ -627,9 +627,9 @@
     "addPlaylist": "New playlist",
     "sortAriaLabel": "Sort",
     "sort": {
-      "default": "Default",
+      "default": "Recently updated",
       "az": "A-Z",
-      "recentlyAdded": "Recently added"
+      "recentlyAdded": "Recently created"
     },
     "count_one": "{{count}} playlist",
     "count_other": "{{count}} playlists"

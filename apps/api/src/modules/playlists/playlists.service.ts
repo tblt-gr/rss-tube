@@ -93,7 +93,7 @@ export class PlaylistsService implements OnModuleInit {
   async findAll(query?: PlaylistListQuery): Promise<Playlist[] | PlaylistListResponse> {
     if (!query || query.page === undefined) {
       const playlists = await this.prisma.playlist.findMany({
-        orderBy: { createdAt: 'asc' },
+        orderBy: { updatedAt: 'desc' },
         include: {
           _count: { select: { items: true } },
           thumbnailVideo: { select: { youtubeId: true } },
@@ -153,7 +153,7 @@ export class PlaylistsService implements OnModuleInit {
     const orderBy =
       query.sort === 'recentlyAdded'
         ? { createdAt: 'desc' as const }
-        : { createdAt: 'asc' as const }
+        : { updatedAt: 'desc' as const }
 
     const [playlists, total] = await Promise.all([
       this.prisma.playlist.findMany({
