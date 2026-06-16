@@ -63,6 +63,7 @@ export function QueuePanel({
   } | null>(null)
   const [pendingFocusVideoId, setPendingFocusVideoId] = useState<number | null>(null)
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
+  const activeItemRef = useRef<HTMLLIElement | null>(null)
   const keyboardPreviewTimeoutRef = useRef<number | null>(null)
   const dragCleanupTimeoutRef = useRef<number | null>(null)
   const reorderTransitionTimeoutRef = useRef<number | null>(null)
@@ -77,6 +78,7 @@ export function QueuePanel({
     currentPosition,
     currentVideoId,
     isPlaying,
+    playerState,
     play,
     removeFromQueue,
     addToQueue,
@@ -89,6 +91,7 @@ export function QueuePanel({
       currentPosition: s.currentPosition,
       currentVideoId: s.currentVideo?.id ?? null,
       isPlaying: s.isPlaying,
+      playerState: s.playerState,
       play: s.play,
       removeFromQueue: s.removeFromQueue,
       addToQueue: s.addToQueue,
@@ -105,6 +108,27 @@ export function QueuePanel({
     handleRefs.current[pendingFocusVideoId]?.focus()
     setPendingFocusVideoId(null)
   }, [pendingFocusVideoId, queue])
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      const item = activeItemRef.current
+      if (!item) return
+      let container = item.parentElement
+      while (container) {
+        const overflowY = window.getComputedStyle(container).overflowY
+        if (
+          (overflowY === 'auto' || overflowY === 'scroll') &&
+          container.scrollHeight > container.clientHeight
+        ) {
+          break
+        }
+        container = container.parentElement
+      }
+      if (!container) return
+      container.scrollTop += item.getBoundingClientRect().top - container.getBoundingClientRect().top
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [currentPosition, queue.length, playerState])
 
   useEffect(
     () => () => {
@@ -203,6 +227,7 @@ export function QueuePanel({
         return (
           <li
             key={video.id}
+            ref={isActive ? activeItemRef : undefined}
             data-reorder-item="true"
             data-drag-origin={draggingVideoId === video.id ? 'true' : undefined}
             className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingVideoId === video.id ? ` ${styles.itemDragging}` : ''}${justDroppedVideoId === video.id ? ` ${styles.itemDropped}` : ''}`}
