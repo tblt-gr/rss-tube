@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  usePlaylists,
   useAddVideoToPlaylist,
   useRemoveVideoFromPlaylist,
   usePlaylistsContainingVideo,
 } from '@/api/playlists'
+import { useSortedPlaylists } from '@/hooks/use-sorted-playlists'
 import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
@@ -28,7 +28,7 @@ export function PlaylistSelectorDialog({
   onClose,
 }: PlaylistSelectorDialogProps) {
   const { t } = useTranslation()
-  const { data: playlists = [] } = usePlaylists()
+  const { playlists } = useSortedPlaylists()
   const { data: alreadyInSlugs, isSuccess } = usePlaylistsContainingVideo(videoId)
   const { mutate: addVideo } = useAddVideoToPlaylist()
   const { mutate: removeVideo } = useRemoveVideoFromPlaylist()

@@ -46,7 +46,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   } = useVideoActions()
   const columnCount = getPreferredFeedColumns(settings?.feedColumns)
 
-  const sortedCategories = [...categories].sort((a, b) => a.position - b.position)
   const activeCategory =
     activeCategoryId == null
       ? null
@@ -127,7 +126,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
   )
 
   const showCategorySkeleton = isLoading || error
-  const showCategoryBar = !showCategorySkeleton && sortedCategories.length > 0
+  const showCategoryBar = !showCategorySkeleton && categories.length > 0
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
@@ -154,7 +153,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
           >
             {t('feed.chipAll')}
           </button>
-          {sortedCategories.map((category) => (
+          {categories.map((category) => (
             <button
               key={category.id}
               type="button"
