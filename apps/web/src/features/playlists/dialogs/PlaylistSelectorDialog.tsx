@@ -9,6 +9,7 @@ import {
 import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { compareTextInsensitive } from '@/lib/text-sort'
 import { Icon } from '@/components/ui/icon/Icon'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
@@ -42,9 +43,13 @@ export function PlaylistSelectorDialog({
 
   const filteredPlaylists = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase()
-    if (!normalizedQuery) return playlists
-    return playlists.filter((playlist) =>
-      getPlaylistDisplayName(playlist, t).toLowerCase().includes(normalizedQuery),
+    const filtered = normalizedQuery
+      ? playlists.filter((playlist) =>
+          getPlaylistDisplayName(playlist, t).toLowerCase().includes(normalizedQuery),
+        )
+      : [...playlists]
+    return filtered.sort((a, b) =>
+      compareTextInsensitive(getPlaylistDisplayName(a, t), getPlaylistDisplayName(b, t)),
     )
   }, [playlists, searchQuery, t])
 

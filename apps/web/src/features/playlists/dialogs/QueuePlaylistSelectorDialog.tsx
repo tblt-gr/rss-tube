@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylists, useAddVideoToPlaylist } from '@/api/playlists'
 import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { compareTextInsensitive } from '@/lib/text-sort'
 import { Icon } from '@/components/ui/icon/Icon'
 import type { Video } from '@shared/schemas/video.schema'
 import { Dialog } from '@/components/ui/dialog/Dialog'
@@ -16,7 +18,14 @@ interface QueuePlaylistSelectorDialogProps {
 
 export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSelectorDialogProps) {
   const { t } = useTranslation()
-  const { data: playlists = [] } = usePlaylists()
+  const { data: rawPlaylists = [] } = usePlaylists()
+  const playlists = useMemo(
+    () =>
+      [...rawPlaylists].sort((a, b) =>
+        compareTextInsensitive(getPlaylistDisplayName(a, t), getPlaylistDisplayName(b, t)),
+      ),
+    [rawPlaylists, t],
+  )
   const { mutateAsync: addVideo } = useAddVideoToPlaylist()
   const push = useToastStore((s) => s.push)
   const [pendingSlug, setPendingSlug] = useState<string | null>(null)
@@ -35,7 +44,8 @@ export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSel
           }),
         ),
       )
-      if (playlist) push(t('toast.queueSavedToPlaylist', { name: playlist.name }))
+      if (playlist)
+        push(t('toast.queueSavedToPlaylist', { name: getPlaylistDisplayName(playlist, t) }))
       onClose()
     } finally {
       setPendingSlug(null)
@@ -64,10 +74,10 @@ export function QueuePlaylistSelectorDialog({ queue, onClose }: QueuePlaylistSel
             disabled={pendingSlug !== null}
             aria-label={t('playlistSelectorDialog.addAriaLabel', {
               title: t('player.queue'),
-              name: playlist.name,
+              name: getPlaylistDisplayName(playlist, t),
             })}
           >
-            <span className={styles.playlistName}>{playlist.name}</span>
+            <span className={styles.playlistName}>{getPlaylistDisplayName(playlist, t)}</span>
           </button>
         ))}
       </div>
