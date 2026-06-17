@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 import { usePlaylistsPaginated, usePrefetchPlaylist } from '@/api/playlists'
 import { PlaylistMosaicCard } from '@/components/ui/playlist-mosaic-card/PlaylistMosaicCard'
 import { useSearchStore } from '@/stores/search-store'
@@ -10,6 +11,7 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { Icon } from '@/components/ui/icon/Icon'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
 import { compareTextInsensitive } from '@/lib/text-sort'
 import { CreatePlaylistDialog } from './dialogs/CreatePlaylistDialog'
 import { PlaylistsMosaicViewSkeleton } from '@/components/skeleton/playlist/PlaylistsMosaicViewSkeleton'
@@ -109,7 +111,10 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
       )}
       {displayedPlaylists.length > 0 && (
         <>
-          <div className={styles.grid}>
+          <div
+            className={styles.grid}
+            style={getResponsiveFeedColumnVars(DEFAULT_FEED_COLUMNS)}
+          >
             {displayedPlaylists.map((playlist) => (
               <PlaylistMosaicCard
                 key={playlist.slug}

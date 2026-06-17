@@ -1,7 +1,37 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--feed-card-width), 1fr));
+  grid-template-columns: repeat(var(--feed-grid-columns-lg), minmax(0, 1fr));
   gap: var(--spacing-lg);
+}
+
+@media (min-width: 2001px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-xl), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 2201px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-2xl), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1400px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-md), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-sm), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-xs), minmax(0, 1fr));
+  }
 }
 
 .card {
@@ -57,7 +87,7 @@
 }
 
 .info {
-  margin-top: 10px;
+  margin-top: var(--spacing-md);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);

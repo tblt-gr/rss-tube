@@ -32,10 +32,10 @@
   align-items: center;
   gap: var(--spacing-sm);
   height: 40px;
-  border: none;
+  border: solid 1px var(--hover-primary-color);
+  border-radius: var(--border-radius-2xl);
   cursor: pointer;
   font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
   background: transparent;
   padding: 0 var(--spacing-lg);
   font-weight: 500;
@@ -45,12 +45,12 @@
 }
 
 .createButton:hover {
-  background: var(--hover-color);
+  background: var(--hover-primary-color);
 }
 
 .toolbar {
   display: flex;
-  margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-md);
 }
 
 .title {
@@ -65,6 +65,7 @@
   border-radius: var(--border-radius-md);
   padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
   font-size: var(--font-size-lg);
+  font-weight: 500;
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -77,8 +78,38 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--feed-card-width), 1fr));
+  grid-template-columns: repeat(var(--feed-grid-columns-lg), minmax(0, 1fr));
   gap: var(--spacing-lg);
+}
+
+@media (min-width: 2001px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-xl), minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 2201px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-2xl), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1400px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-md), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-sm), minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(var(--feed-grid-columns-xs), minmax(0, 1fr));
+  }
 }
 
 .message {
