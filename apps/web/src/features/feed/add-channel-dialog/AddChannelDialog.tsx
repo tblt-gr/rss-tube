@@ -10,12 +10,15 @@ import styles from './AddChannelDialog.module.css'
 
 interface AddChannelDialogProps {
   onClose: () => void
+  initialCategoryId?: number | null
 }
 
-export function AddChannelDialog({ onClose }: AddChannelDialogProps) {
+export function AddChannelDialog({ onClose, initialCategoryId }: AddChannelDialogProps) {
   const { t } = useTranslation()
   const [input, setInput] = useState('')
-  const [selectedCategoryIds, setSelectedCategoryIds] = useState<Set<number>>(new Set())
+  const [selectedCategoryIds, setSelectedCategoryIds] = useState<Set<number>>(() =>
+    initialCategoryId != null ? new Set([initialCategoryId]) : new Set(),
+  )
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const { mutate, isPending } = useCreateChannel()
   const push = useToastStore((s) => s.push)
