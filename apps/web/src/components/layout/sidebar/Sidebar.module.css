@@ -40,7 +40,7 @@
   height: 40px;
   line-height: 40px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: var(--border-radius-md);
   color: var(--text-primary);
   font-size: var(--font-size-base);
   text-align: left;
