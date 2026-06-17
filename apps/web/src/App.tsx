@@ -155,7 +155,12 @@ function AppLayout() {
         </Route>
         <Route path="*" element={<NotFound sidebarOpen={sidebarOpen} />} />
       </Routes>
-      {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
+      {showAddChannel && (
+        <AddChannelDialog
+          onClose={() => setShowAddChannel(false)}
+          initialCategoryId={activeCategoryId}
+        />
+      )}
       {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
     </>
   )
