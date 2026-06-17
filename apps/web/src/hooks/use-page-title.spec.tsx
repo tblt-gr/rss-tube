@@ -61,6 +61,11 @@ describe('usePageTitle', () => {
     expect(document.title).toBe('pageTitle.feed - RssTube')
   })
 
+  it('sets the not found title for unknown routes', () => {
+    renderRoute('/truc')
+    expect(document.title).toBe('pageTitle.notFound - RssTube')
+  })
+
   it('uses the channel name for channel pages', () => {
     mockUseChannelByYoutubeId.mockReturnValue({
       data: { name: 'Kurzgesagt' },

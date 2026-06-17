@@ -21,6 +21,7 @@ import { ConfigTab } from '@/features/settings/config/ConfigTab'
 import { AccountTab } from '@/features/settings/account/AccountTab'
 import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFiltersTab'
 import { ChannelPage } from '@/features/channel/ChannelPage'
+import { NotFound } from '@/features/not-found/NotFound'
 import { MarkersPage } from '@/features/markers/MarkersPage'
 import { HistoryPage } from '@/features/history/HistoryPage'
 import { StatsPage } from '@/features/stats/StatsPage.js'
@@ -152,6 +153,7 @@ function AppLayout() {
           <Route path="filters" element={<GlobalFiltersTab />} />
           {authEnabled && <Route path="account" element={<AccountTab />} />}
         </Route>
+        <Route path="*" element={<NotFound sidebarOpen={sidebarOpen} />} />
       </Routes>
       {showAddChannel && <AddChannelDialog onClose={() => setShowAddChannel(false)} />}
       {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}

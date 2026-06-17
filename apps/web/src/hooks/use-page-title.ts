@@ -32,7 +32,8 @@ export function usePageTitle() {
     if (location.pathname === '/markers') return t('pageTitle.markers')
     if (location.pathname === '/history') return t('pageTitle.history')
     if (location.pathname === '/statistics') return t('pageTitle.stats')
-    return APP_TITLE
+    if (location.pathname === '/playlists') return APP_TITLE
+    return t('pageTitle.notFound')
   }, [
     channelMatch,
     channel?.name,
