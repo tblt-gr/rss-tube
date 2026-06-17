@@ -676,70 +676,71 @@ export function ConfigTab() {
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{t('configTab.sectionData')}</h2>
-        <div className={styles.dataGrid}>
-          <button
-            type="button"
-            className={styles.dataButton}
-            onClick={handleExportSettings}
-            disabled={isExportingSettings}
-          >
-            <Icon name="settings" aria-hidden="true" width={16} height={16} />
-            {isExportingSettings
-              ? t('configTab.exportSettingsLoading')
-              : t('configTab.exportSettingsButton')}
-          </button>
-          <button
-            type="button"
-            className={styles.dataButton}
-            onClick={handleExportAll}
-            disabled={isExportingAll}
-          >
-            <Icon name="database" aria-hidden="true" width={16} height={16} />
-            {isExportingAll ? t('configTab.exportAllLoading') : t('configTab.exportAllButton')}
-          </button>
-          <button
-            type="button"
-            className={styles.dataButton}
-            onClick={() => importSettingsInputRef.current?.click()}
-            disabled={isImportingSettings}
-          >
-            <Icon name="settings" aria-hidden="true" width={16} height={16} />
-            {isImportingSettings
-              ? t('configTab.importSettingsLoading')
-              : t('configTab.importSettingsButton')}
-          </button>
-          <div>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>{t('configTab.sectionData')}</h2>
+        </div>
+        <div className={styles.fields}>
+          <div className={styles.dataGrid}>
             <button
               type="button"
               className={styles.dataButton}
-              onClick={() => importAllInputRef.current?.click()}
-              disabled={isImportingAll}
+              onClick={handleExportSettings}
+              disabled={isExportingSettings}
+            >
+              <Icon name="settings" aria-hidden="true" width={16} height={16} />
+              {isExportingSettings
+                ? t('configTab.exportSettingsLoading')
+                : t('configTab.exportSettingsButton')}
+            </button>
+            <button
+              type="button"
+              className={styles.dataButton}
+              onClick={handleExportAll}
+              disabled={isExportingAll}
             >
               <Icon name="database" aria-hidden="true" width={16} height={16} />
-              {isImportingAll ? t('configTab.importAllLoading') : t('configTab.importAllButton')}
+              {isExportingAll ? t('configTab.exportAllLoading') : t('configTab.exportAllButton')}
             </button>
-            <p className={styles.fieldHint}>{t('configTab.importAllWarning')}</p>
+            <button
+              type="button"
+              className={styles.dataButton}
+              onClick={() => importSettingsInputRef.current?.click()}
+              disabled={isImportingSettings}
+            >
+              <Icon name="settings" aria-hidden="true" width={16} height={16} />
+              {isImportingSettings
+                ? t('configTab.importSettingsLoading')
+                : t('configTab.importSettingsButton')}
+            </button>
+              <button
+                type="button"
+                className={styles.dataButton}
+                onClick={() => importAllInputRef.current?.click()}
+                disabled={isImportingAll}
+              >
+                <Icon name="database" aria-hidden="true" width={16} height={16} />
+                {isImportingAll ? t('configTab.importAllLoading') : t('configTab.importAllButton')}
+              </button>
           </div>
+          <input
+            ref={importSettingsInputRef}
+            type="file"
+            accept=".json"
+            aria-hidden="true"
+            tabIndex={-1}
+            className={styles.hiddenInput}
+            onChange={handleImportSettingsFile}
+          />
+          <input
+            ref={importAllInputRef}
+            type="file"
+            accept=".json"
+            aria-hidden="true"
+            tabIndex={-1}
+            className={styles.hiddenInput}
+            onChange={handleImportAllFile}
+          />
         </div>
-        <input
-          ref={importSettingsInputRef}
-          type="file"
-          accept=".json"
-          aria-hidden="true"
-          tabIndex={-1}
-          className={styles.hiddenInput}
-          onChange={handleImportSettingsFile}
-        />
-        <input
-          ref={importAllInputRef}
-          type="file"
-          accept=".json"
-          aria-hidden="true"
-          tabIndex={-1}
-          className={styles.hiddenInput}
-          onChange={handleImportAllFile}
-        />
       </section>
       {dialogDump && (
         <ImportOptionsDialog
@@ -751,52 +752,56 @@ export function ConfigTab() {
       )}
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{t('configTab.sectionDangerZone')}</h2>
-        <div className={styles.dangerZone}>
-          {!showResetConfirm ? (
-            <button
-              type="button"
-              className={styles.dangerButton}
-              onClick={() => setShowResetConfirm(true)}
-            >
-              {t('configTab.resetAllButton')}
-            </button>
-          ) : (
-            <div className={styles.confirmRow}>
-              <p className={styles.dangerWarning}>{t('configTab.resetAllWarning')}</p>
-              <div className={styles.confirmActions}>
-                <button
-                  type="button"
-                  className={styles.dangerButton}
-                  onClick={() => {
-                    resetAll(undefined, {
-                      onSuccess: () => {
-                        hasInitialized.current = false
-                        savedSettingsRef.current = undefined
-                        push(t('configTab.resetAllSuccess'))
-                        setShowResetConfirm(false)
-                      },
-                      onError: () => {
-                        push(t('configTab.resetAllError'), 'error')
-                        setShowResetConfirm(false)
-                      },
-                    })
-                  }}
-                  disabled={isResetting}
-                >
-                  {t('configTab.resetAllConfirm')}
-                </button>
-                <button
-                  type="button"
-                  className={styles.cancelButton}
-                  onClick={() => setShowResetConfirm(false)}
-                  disabled={isResetting}
-                >
-                  {t('configTab.resetAllCancel')}
-                </button>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>{t('configTab.sectionDangerZone')}</h2>
+        </div>
+        <div className={styles.fields}>
+          <div className={styles.dangerZone}>
+            {!showResetConfirm ? (
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={() => setShowResetConfirm(true)}
+              >
+                {t('configTab.resetAllButton')}
+              </button>
+            ) : (
+              <div className={styles.confirmRow}>
+                <p className={styles.dangerWarning}>{t('configTab.resetAllWarning')}</p>
+                <div className={styles.confirmActions}>
+                  <button
+                    type="button"
+                    className={styles.dangerButton}
+                    onClick={() => {
+                      resetAll(undefined, {
+                        onSuccess: () => {
+                          hasInitialized.current = false
+                          savedSettingsRef.current = undefined
+                          push(t('configTab.resetAllSuccess'))
+                          setShowResetConfirm(false)
+                        },
+                        onError: () => {
+                          push(t('configTab.resetAllError'), 'error')
+                          setShowResetConfirm(false)
+                        },
+                      })
+                    }}
+                    disabled={isResetting}
+                  >
+                    {t('configTab.resetAllConfirm')}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.cancelButton}
+                    onClick={() => setShowResetConfirm(false)}
+                    disabled={isResetting}
+                  >
+                    {t('configTab.resetAllCancel')}
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </section>
     </div>

@@ -1,17 +1,23 @@
 .container {
   --_padding: 48px;
   background: var(--bg-primary);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-xl);
+  align-items: stretch;
+  padding-top: var(--spacing-xl);
+}
+
+@media (max-width: 900px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
 }
 
 .section {
-  padding: var(--spacing-xl) 0;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.section:last-child {
-  border-bottom: none;
+  padding: var(--spacing-xl);
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
 }
 
 .sectionHeader {
@@ -44,23 +50,24 @@
 }
 
 .dataButton {
-  width: fit-content;
-  height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  background: var(--bg-secondary);
-  font-size: var(--font-size-base);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: background var(--transition-hover);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
+  height: 40px;
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  border: solid 1px var(--border-color);
+  border-radius: var(--border-radius-2xl);
+  background: transparent;
+  padding: 0 var(--spacing-lg);
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
+  color: var(--text-secondary);
 }
 
-.dataButton:hover:not(:disabled) {
-  background: var(--hover-color);
+.dataButton:hover {
+  background: var(--bg-elevated);
 }
 
 .dataButton:disabled {
@@ -182,22 +189,29 @@
   gap: 12px;
 }
 
+.cancelButton,
 .dangerButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
   height: 40px;
-  max-width: fit-content;
-  padding: 0 20px;
-  border: 1px solid var(--accent-red);
-  border-radius: var(--border-radius-sm);
-  background: transparent;
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  color: var(--accent-red);
   cursor: pointer;
+  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-2xl);
+  background: transparent;
+  padding: 0 var(--spacing-lg);
+  font-weight: 500;
   transition: background var(--transition-hover);
+  max-width: fit-content;
 }
 
-.dangerButton:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-red) 10%, transparent);
+.dangerButton {
+  border: solid 1px var(--hover-danger-color);
+  color: var(--accent-red);
+}
+
+.dangerButton:hover {
+  background: var(--hover-danger-color);
 }
 
 .dangerButton:disabled {
@@ -222,20 +236,12 @@
   gap: var(--spacing-sm);
 }
 
-.cancelButton {
-  height: 40px;
-  padding: 0 20px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  background: var(--bg-secondary);
-  font-size: var(--font-size-base);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: background var(--transition-hover);
+.cancelButton{
+  border: solid 1px var(--border-color);
 }
 
-.cancelButton:hover:not(:disabled) {
-  background: var(--hover-color);
+.cancelButton:hover {
+  background: var(--bg-elevated);
 }
 
 .cancelButton:disabled {
