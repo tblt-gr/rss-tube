@@ -46,7 +46,6 @@
   align-items: center;
   min-height: 40px;
   padding: 0 var(--spacing-xs);
-  border-radius: var(--border-radius-sm);
 }
 
 .channelRow:hover {

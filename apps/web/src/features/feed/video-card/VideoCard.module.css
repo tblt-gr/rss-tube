@@ -49,11 +49,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
-  margin-top: 10px;
+  margin-top: var(--spacing-md);
+  margin-bottom: var(--spacing-2xl);
 }
 
 .info {
-  margin: 0 var(--spacing-xl) 6px 0;
+  margin: 0 var(--spacing-xl) 0 0;
   min-width: 0;
 }
 
@@ -62,8 +63,8 @@
 }
 
 .title {
-  font-size: var(--font-size-base);
-  font-weight: 600;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
   line-height: 20px;
   min-height: 40px;
 }

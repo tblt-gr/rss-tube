@@ -67,7 +67,7 @@
 
 .title {
   margin: 0 0 var(--spacing-xs);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-lg);
   font-weight: 600;
   line-height: 20px;
   color: var(--text-primary);
@@ -127,13 +127,12 @@
 }
 
 .updatedAt {
-  margin: 0 0 var(--spacing-sm);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
 .viewLink {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   font-weight: 600;
   text-decoration: none;

@@ -13,7 +13,7 @@
 }
 
 .title {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -28,7 +28,7 @@
   background: var(--bg-elevated);
   border: none;
   color: var(--text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   padding: 4px 10px;
   border-radius: var(--border-radius-sm);
   cursor: pointer;
@@ -67,7 +67,7 @@
 }
 
 .rank {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   text-align: right;
   font-weight: 600;
@@ -105,7 +105,7 @@
 }
 
 .name {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-lg);
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -115,7 +115,6 @@
   border: none;
   padding: 0;
   cursor: pointer;
-  font: inherit;
   text-align: left;
 }
 
