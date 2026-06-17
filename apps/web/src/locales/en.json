@@ -309,7 +309,8 @@
     "cancelFilter": "Cancel",
     "deleteFilter": "Delete filter",
     "editFilter": "Edit",
-    "applyOnRefreshHint": "Filters apply on the next refresh."
+    "applyOnRefreshHint": "Filters apply on the next refresh.",
+    "actionsMenuLabel": "Filter actions"
   },
   "editChannelDialog": {
     "title": "Edit channel",
@@ -391,7 +392,8 @@
     "saving": "Saving...",
     "cancelFilter": "Cancel",
     "deleteFilter": "Delete filter",
-    "editFilter": "Edit"
+    "editFilter": "Edit",
+    "actionsMenuLabel": "Filter actions"
   },
   "configTab": {
     "refreshIntervalLabel": "Auto-refresh interval",

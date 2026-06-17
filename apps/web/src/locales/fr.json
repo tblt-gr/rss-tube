@@ -309,7 +309,8 @@
     "cancelFilter": "Annuler",
     "deleteFilter": "Supprimer ce filtre",
     "editFilter": "Modifier",
-    "applyOnRefreshHint": "Les filtres s'appliquent au prochain rafraîchissement."
+    "applyOnRefreshHint": "Les filtres s'appliquent au prochain rafraîchissement.",
+    "actionsMenuLabel": "Actions du filtre"
   },
   "editChannelDialog": {
     "title": "Modifier la chaîne",
@@ -391,7 +392,8 @@
     "saving": "Enregistrement...",
     "cancelFilter": "Annuler",
     "deleteFilter": "Supprimer ce filtre",
-    "editFilter": "Modifier"
+    "editFilter": "Modifier",
+    "actionsMenuLabel": "Actions du filtre"
   },
   "configTab": {
     "refreshIntervalLabel": "Intervalle de rafraîchissement automatique",

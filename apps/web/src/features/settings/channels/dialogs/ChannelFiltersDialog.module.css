@@ -51,28 +51,6 @@
   gap: var(--spacing-xs);
 }
 
-.filterActionButton {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
-}
-
-.filterActionButton:hover {
-  background: var(--hover-color);
-  color: var(--text-primary);
-}
-
-.deleteFilterButton:hover {
-  color: var(--accent-red);
-}
-
-button.filterActionButton.deleteFilterButton:hover {
-  color: var(--accent-red);
-}
-
 .expressionList {
   display: flex;
   flex-wrap: wrap;
@@ -190,6 +168,7 @@ button.filterActionButton.deleteFilterButton:hover {
 
 .formActions {
   display: flex;
+  justify-content: end;
   margin-top: var(--spacing-xs);
 }
 
@@ -200,12 +179,13 @@ button.filterActionButton.deleteFilterButton:hover {
   border: none;
   cursor: pointer;
   font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-2xl);
   background: transparent;
-}
-
-.cancelButton {
-  color: var(--text-secondary);
+  padding: 0 20px;
+  font-weight: 500;
+  transition: background var(--transition-hover);
+  max-width: fit-content;
+  margin-left: var(--spacing-sm);
 }
 
 .cancelButton:hover {
@@ -218,7 +198,7 @@ button.filterActionButton.deleteFilterButton:hover {
 }
 
 .submitButton:hover:not(:disabled) {
-  background: var(--hover-color);
+  background: var(--hover-primary-color);
 }
 
 .submitButton:disabled {

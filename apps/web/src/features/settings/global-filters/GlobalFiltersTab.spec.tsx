@@ -39,7 +39,8 @@ describe('GlobalFiltersTab', () => {
     render(<GlobalFiltersTab />)
 
     const row = screen.getByRole('listitem')
-    fireEvent.click(within(row).getByRole('button', { name: 'globalFiltersTab.deleteFilter' }))
+    fireEvent.click(within(row).getByRole('button', { name: 'common.moreOptions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'globalFiltersTab.deleteFilter' }))
 
     expect(deleteGlobalFilterMock).not.toHaveBeenCalled()
     expect(
