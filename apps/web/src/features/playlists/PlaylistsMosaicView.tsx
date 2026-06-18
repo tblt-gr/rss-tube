@@ -49,6 +49,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
     sort: sortOrder,
     systemTypes,
   })
+  const columnCount = DEFAULT_FEED_COLUMNS
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const prefetchPlaylist = usePrefetchPlaylist()
   const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
@@ -100,7 +101,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
           <Icon name="chevron-down" aria-hidden />
         </button>
       </div>
-      {(isLoading || error) && <PlaylistsMosaicViewSkeleton />}
+      {(isLoading || error) && <PlaylistsMosaicViewSkeleton columnCount={columnCount} />}
       {!isLoading && !error && displayedPlaylists.length === 0 && (
         <EmptyState
           icon="playlist"
@@ -113,7 +114,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
         <>
           <div
             className={styles.grid}
-            style={getResponsiveFeedColumnVars(DEFAULT_FEED_COLUMNS)}
+            style={getResponsiveFeedColumnVars(columnCount)}
           >
             {displayedPlaylists.map((playlist) => (
               <PlaylistMosaicCard
