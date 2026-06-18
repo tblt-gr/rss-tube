@@ -1,13 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
-import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { Icon } from '@/components/ui/icon/Icon'
-import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
+import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { GlobalFilterForm } from './GlobalFilterForm'
 import styles from './GlobalFiltersTab.module.css'
 
@@ -20,8 +18,6 @@ export function GlobalFiltersTab() {
   const [addingFilter, setAddingFilter] = useState(false)
   const [editingFilter, setEditingFilter] = useState<GlobalFilter | null>(null)
   const [deletingFilter, setDeletingFilter] = useState<GlobalFilter | null>(null)
-  const actionsMenu = useContextMenuState<GlobalFilter>()
-  const actionsFilter = actionsMenu.data
 
   const handleDelete = () => {
     if (!deletingFilter) return
@@ -36,23 +32,6 @@ export function GlobalFiltersTab() {
 
   const fieldLabel = (field: GlobalFilter['field']) =>
     field === 'TITLE' ? t('globalFiltersTab.fieldTitle') : t('globalFiltersTab.fieldDescription')
-
-  const actionMenuItems = useMemo<ContextMenuEntry[]>(() => {
-    if (!actionsFilter) return []
-    return [
-      {
-        icon: <Icon name="edit" aria-hidden />,
-        label: t('globalFiltersTab.editFilter'),
-        onClick: () => setEditingFilter(actionsFilter),
-      },
-      {
-        icon: <Icon name="delete" aria-hidden />,
-        label: t('globalFiltersTab.deleteFilter'),
-        tone: 'danger',
-        onClick: () => setDeletingFilter(actionsFilter),
-      },
-    ]
-  }, [actionsFilter, t])
 
   return (
     <div className={styles.container}>
@@ -88,12 +67,12 @@ export function GlobalFiltersTab() {
                   <div className={styles.filterRowHeader}>
                     <span className={styles.filterMeta}>{fieldLabel(filter.field)}</span>
                     <div className={styles.filterActions}>
-                      <IconButton
-                        icon="more-vert"
-                        label={t('common.moreOptions')}
-                        aria-haspopup="menu"
-                        aria-expanded={actionsFilter?.id === filter.id}
-                        onClick={(e) => actionsMenu.open(e.currentTarget, filter)}
+                      <FilterRowActions
+                        onEdit={() => setEditingFilter(filter)}
+                        onDelete={() => setDeletingFilter(filter)}
+                        editLabel={t('globalFiltersTab.editFilter')}
+                        deleteLabel={t('globalFiltersTab.deleteFilter')}
+                        menuLabel={t('globalFiltersTab.actionsMenuLabel')}
                       />
                     </div>
                   </div>
@@ -117,16 +96,6 @@ export function GlobalFiltersTab() {
             </li>
           )}
         </ul>
-      )}
-
-      {actionsMenu.anchor && actionsFilter && (
-        <ContextMenu
-          anchor={actionsMenu.anchor}
-          items={actionMenuItems}
-          onClose={actionsMenu.close}
-          label={t('globalFiltersTab.actionsMenuLabel')}
-          placement="bottom-end"
-        />
       )}
 
       {deletingFilter && (

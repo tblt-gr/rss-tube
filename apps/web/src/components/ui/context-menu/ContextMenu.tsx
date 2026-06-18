@@ -27,6 +27,7 @@ interface ContextMenuProps {
   anchor: HTMLElement
   items: ContextMenuEntry[]
   onClose: () => void
+  id?: string
   label?: string
   placement?: ContextMenuPlacement
   offset?: number
@@ -49,6 +50,7 @@ export function ContextMenu({
   anchor,
   items,
   onClose,
+  id,
   label,
   placement = 'bottom-start',
   offset = 4,
@@ -152,6 +154,7 @@ export function ContextMenu({
       <div className={styles.overlay} onClick={handleClose} />
       <div
         ref={menuRef}
+        id={id}
         className={styles.menu}
         role="menu"
         aria-label={label}

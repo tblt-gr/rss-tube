@@ -1,15 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannelFilters, useDeleteChannelFilter } from '@/api/channel-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
+import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { Dialog } from '@/components/ui/dialog/Dialog'
-import { IconButton } from '@/components/ui/icon-button/IconButton'
-import { Icon } from '@/components/ui/icon/Icon'
-import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ChannelFilterForm } from './ChannelFilterForm'
 import styles from './ChannelFiltersDialog.module.css'
 
@@ -27,8 +24,6 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
   const [addingFilter, setAddingFilter] = useState(false)
   const [editingFilter, setEditingFilter] = useState<ChannelFilter | null>(null)
   const [deletingFilter, setDeletingFilter] = useState<ChannelFilter | null>(null)
-  const actionsMenu = useContextMenuState<ChannelFilter>()
-  const actionsFilter = actionsMenu.data
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -71,23 +66,6 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
     mode === 'WHITELIST'
       ? t('channelFiltersDialog.modeWhitelist')
       : t('channelFiltersDialog.modeBlacklist')
-
-  const actionMenuItems = useMemo<ContextMenuEntry[]>(() => {
-    if (!actionsFilter) return []
-    return [
-      {
-        icon: <Icon name="edit" aria-hidden />,
-        label: t('channelFiltersDialog.editFilter'),
-        onClick: () => setEditingFilter(actionsFilter),
-      },
-      {
-        icon: <Icon name="delete" aria-hidden />,
-        label: t('channelFiltersDialog.deleteFilter'),
-        tone: 'danger',
-        onClick: () => setDeletingFilter(actionsFilter),
-      },
-    ]
-  }, [actionsFilter, t])
 
   const footerButtons =
     !addingFilter && !editingFilter
@@ -134,12 +112,12 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
                         {fieldLabel(filter.field)} — {modeLabel(filter.mode)}
                       </span>
                       <div className={styles.filterActions}>
-                        <IconButton
-                          icon="more-vert"
-                          label={t('common.moreOptions')}
-                          aria-haspopup="menu"
-                          aria-expanded={actionsFilter?.id === filter.id}
-                          onClick={(e) => actionsMenu.open(e.currentTarget, filter)}
+                        <FilterRowActions
+                          onEdit={() => setEditingFilter(filter)}
+                          onDelete={() => setDeletingFilter(filter)}
+                          editLabel={t('channelFiltersDialog.editFilter')}
+                          deleteLabel={t('channelFiltersDialog.deleteFilter')}
+                          menuLabel={t('channelFiltersDialog.actionsMenuLabel')}
                         />
                       </div>
                     </div>
@@ -167,15 +145,6 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
           </div>
         )}
 
-        {actionsMenu.anchor && actionsFilter && (
-          <ContextMenu
-            anchor={actionsMenu.anchor}
-            items={actionMenuItems}
-            onClose={actionsMenu.close}
-            label={t('channelFiltersDialog.actionsMenuLabel')}
-            placement="bottom-end"
-          />
-        )}
       </Dialog>
 
       {deletingFilter && (
