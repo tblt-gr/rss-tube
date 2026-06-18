@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 import { usePlaylistsPaginated, usePrefetchPlaylist } from '@/api/playlists'
+import { useSettings } from '@/api/settings'
+import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import { PlaylistMosaicCard } from '@/components/ui/playlist-mosaic-card/PlaylistMosaicCard'
 import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
@@ -49,7 +50,8 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
     sort: sortOrder,
     systemTypes,
   })
-  const columnCount = DEFAULT_FEED_COLUMNS
+  const { data: settings } = useSettings()
+  const columnCount = getPreferredFeedColumns(settings?.feedColumns)
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const prefetchPlaylist = usePrefetchPlaylist()
   const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)

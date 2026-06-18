@@ -29,6 +29,15 @@ describe('PlaylistsMosaicViewSkeleton', () => {
     expect(thumbnails).toHaveLength(4)
   })
 
+  it('applies the configured number of columns to the skeleton grid', () => {
+    const { container } = render(<PlaylistsMosaicViewSkeleton columnCount={5} />)
+    const grid = (container.firstChild as HTMLElement).firstElementChild as HTMLElement
+    expect(grid.style.getPropertyValue('--feed-grid-columns-lg')).toBe('5')
+    expect(grid.style.getPropertyValue('--feed-grid-columns-md')).toBe('4')
+    expect(grid.style.getPropertyValue('--feed-grid-columns-sm')).toBe('3')
+    expect(grid.style.getPropertyValue('--feed-grid-columns-xs')).toBe('1')
+  })
+
   it('is hidden from accessibility tree', () => {
     const { container } = render(<PlaylistsMosaicViewSkeleton />)
     const root = container.firstChild as HTMLElement
