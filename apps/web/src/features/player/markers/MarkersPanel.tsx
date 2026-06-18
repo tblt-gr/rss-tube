@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { Marker } from '@shared/schemas/marker.schema'
 import { formatSeconds } from '@/lib/description-parser'
-import { Icon } from '@/components/ui/icon/Icon'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import styles from './MarkersPanel.module.css'
+import { IconButton } from '@/components/ui/icon-button/IconButton.tsx'
 
 interface MarkersPanelProps {
   markers: Marker[]
@@ -37,20 +37,18 @@ export function MarkersPanel({
               <span className={styles.timecode}>{formatSeconds(marker.position)}</span>
               <span className={styles.note}>{marker.note}</span>
             </button>
-            <button
+            <IconButton
               className={styles.editButton}
               onClick={() => onEditMarker(marker)}
-              aria-label={t('markersPage.contextMenu.editMarker')}
-            >
-              <Icon name="edit" aria-hidden />
-            </button>
-            <button
+              label={t('markersPage.contextMenu.editMarker')}
+              icon="edit"
+            />
+            <IconButton
               className={styles.deleteButton}
               onClick={() => onDeleteMarker(marker.id)}
-              aria-label={t('player.deleteMarker')}
-            >
-              <Icon name="close" aria-hidden />
-            </button>
+              label={t('player.deleteMarker')}
+              icon="close"
+            />
           </li>
         ))}
       </ul>
