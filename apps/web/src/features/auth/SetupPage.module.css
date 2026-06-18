@@ -43,7 +43,7 @@
 }
 
 .label {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-lg);
   color: var(--text-secondary);
   font-weight: 500;
 }
