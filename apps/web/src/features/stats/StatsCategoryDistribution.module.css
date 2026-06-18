@@ -5,7 +5,7 @@
 }
 
 .title {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0 0 var(--spacing-md) 0;
@@ -28,7 +28,7 @@
 }
 
 .name {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-lg);
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -50,7 +50,7 @@
 }
 
 .valueLabel {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   white-space: nowrap;
   text-align: right;

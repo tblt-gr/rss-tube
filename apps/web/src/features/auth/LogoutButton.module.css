@@ -1,17 +1,20 @@
 .button {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
   height: 40px;
-  max-width: fit-content;
-  padding: 0 20px;
-  border: 1px solid var(--accent-red);
-  border-radius: var(--border-radius-sm);
-  background: transparent;
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  color: var(--accent-red);
   cursor: pointer;
+  font-size: var(--font-size-base);
+  border: solid 1px var(--hover-danger-color);
+  border-radius: var(--border-radius-2xl);
+  background: transparent;
+  padding: 0 var(--spacing-lg);
+  font-weight: 500;
   transition: background var(--transition-hover);
+  max-width: fit-content;
+  color: var(--accent-red);
 }
 
 .button:hover {
-  background: color-mix(in srgb, var(--accent-red) 10%, transparent);
+  background: var(--hover-danger-color);
 }

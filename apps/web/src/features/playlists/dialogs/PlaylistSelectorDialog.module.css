@@ -97,10 +97,10 @@
 .createLink {
   display: flex;
   align-items: center;
-  width: 100%;
+  width: fit-content;
   padding: 0 var(--spacing-lg);
   height: 40px;
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-lg);
   color: var(--accent-blue);
   font-size: var(--font-size-base);
   cursor: pointer;
@@ -108,7 +108,7 @@
 }
 
 .createLink:hover {
-  background: var(--hover-color);
+  background: var(--hover-primary-color);
 }
 
 .createLink svg {
@@ -137,7 +137,7 @@
 
 .closeButton {
   padding: var(--spacing-sm) var(--spacing-lg);
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-lg);
   color: var(--text-secondary);
 }
 

@@ -33,6 +33,7 @@
   line-height: 32px;
   border-radius: var(--border-radius-md);
   font-size: var(--font-size-base);
+  font-weight: 500;
   padding: 0 var(--font-size-sm);
   white-space: nowrap;
   cursor: pointer;

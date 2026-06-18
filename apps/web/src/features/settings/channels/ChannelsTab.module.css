@@ -11,7 +11,7 @@
 }
 
 .count {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
@@ -20,10 +20,10 @@
   align-items: center;
   gap: var(--spacing-sm);
   height: 40px;
-  border: none;
+  border: solid 1px var(--hover-primary-color);
+  border-radius: var(--border-radius-2xl);
   cursor: pointer;
   font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
   background: transparent;
   padding: 0 var(--spacing-lg);
   font-weight: 500;
@@ -33,7 +33,7 @@
 }
 
 .createButton:hover {
-  background: var(--hover-color);
+  background: var(--hover-primary-color);
 }
 
 .loading,
@@ -117,11 +117,11 @@ button.name:hover {
   gap: 4px;
   height: 24px;
   line-height: 24px;
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-md);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
-  padding: 0 var(--spacing-sm);
-  font-size: var(--font-size-sm);
+  padding: 0 var(--spacing-md);
+  font-size: var(--font-size-base);
   white-space: nowrap;
 }
 

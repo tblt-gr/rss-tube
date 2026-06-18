@@ -99,12 +99,8 @@
     calc((100vh - var(--header-height)) * 16 / 9),
     calc(100% - var(--player-queue-width))
   );
-  max-width: min(
-    calc((100dvh - var(--header-height)) * 16 / 9),
-    calc(100% - var(--player-queue-width))
-  );
   min-width: min(640px, calc(100% - var(--player-queue-width)));
-  padding: var(--spacing-xl) var(--spacing-xl) 0 var(--spacing-xl);
+  padding: var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg);
   display: flex;
   flex-direction: column;
   overflow-y: visible;
@@ -136,7 +132,7 @@
 .container[data-state='fullscreen'] .sideColumn {
   width: var(--player-queue-width);
   min-width: 0;
-  padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-xl) 0;
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg) 0;
   display: flex;
   flex-direction: column;
 }
@@ -334,9 +330,8 @@
 }
 
 .videoTitle {
-  font-size: var(--font-size-xl);
-  font-weight: 500;
-  line-height: 25px;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
   margin-bottom: var(--spacing-sm);
 }
 
@@ -370,7 +365,7 @@
 }
 
 .channelName {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-lg);
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -380,7 +375,7 @@
 }
 
 .descriptionMeta {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--text-primary);
   font-weight: 700;
 }
@@ -526,6 +521,6 @@
 
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
-    padding: 0 var(--spacing-xl) 0 var(--spacing-xl);
+    padding: 0 var(--spacing-lg) 0 var(--spacing-lg);
   }
 }

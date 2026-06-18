@@ -24,8 +24,8 @@
 }
 
 .avatar {
-  width: 56px;
-  height: 56px;
+  width: 100px;
+  height: 100px;
   border-radius: var(--border-radius-round);
   object-fit: cover;
   background: var(--bg-secondary);
@@ -47,7 +47,7 @@
 }
 
 .channelName {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-3xl);
   font-weight: 600;
   color: var(--text-primary);
 }

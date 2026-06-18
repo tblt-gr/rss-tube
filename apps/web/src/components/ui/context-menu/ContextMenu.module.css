@@ -40,7 +40,7 @@
 }
 
 .itemDanger:hover {
-  background: rgba(255, 0, 0, 0.12);
+  background: var(--hover-danger-color);
 }
 
 .icon {

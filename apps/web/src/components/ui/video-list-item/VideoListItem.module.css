@@ -40,6 +40,8 @@
 
 .title {
   line-height: 16px;
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--spacing-sm);
 }
 
 .compact .title,
