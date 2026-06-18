@@ -5,6 +5,7 @@ import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannelFilters, useDeleteChannelFilter } from '@/api/channel-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
+import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { ChannelFilterForm } from './ChannelFilterForm'
 import styles from './ChannelFiltersDialog.module.css'
@@ -111,22 +112,13 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
                         {fieldLabel(filter.field)} — {modeLabel(filter.mode)}
                       </span>
                       <div className={styles.filterActions}>
-                        <button
-                          type="button"
-                          className={styles.filterActionButton}
-                          onClick={() => setEditingFilter(filter)}
-                          aria-label={t('channelFiltersDialog.editFilter')}
-                        >
-                          {t('channelFiltersDialog.editFilter')}
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles.filterActionButton} ${styles.deleteFilterButton}`}
-                          onClick={() => setDeletingFilter(filter)}
-                          aria-label={t('channelFiltersDialog.deleteFilter')}
-                        >
-                          {t('channelFiltersDialog.deleteFilter')}
-                        </button>
+                        <FilterRowActions
+                          onEdit={() => setEditingFilter(filter)}
+                          onDelete={() => setDeletingFilter(filter)}
+                          editLabel={t('channelFiltersDialog.editFilter')}
+                          deleteLabel={t('channelFiltersDialog.deleteFilter')}
+                          menuLabel={t('channelFiltersDialog.actionsMenuLabel')}
+                        />
                       </div>
                     </div>
                     <div className={styles.expressionList}>
@@ -152,6 +144,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
             />
           </div>
         )}
+
       </Dialog>
 
       {deletingFilter && (

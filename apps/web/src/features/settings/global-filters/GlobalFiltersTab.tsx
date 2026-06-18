@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
-import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { Icon } from '@/components/ui/icon/Icon'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
+import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { GlobalFilterForm } from './GlobalFilterForm'
 import styles from './GlobalFiltersTab.module.css'
 
@@ -67,16 +67,12 @@ export function GlobalFiltersTab() {
                   <div className={styles.filterRowHeader}>
                     <span className={styles.filterMeta}>{fieldLabel(filter.field)}</span>
                     <div className={styles.filterActions}>
-                      <IconButton
-                        icon="edit"
-                        label={t('globalFiltersTab.editFilter')}
-                        onClick={() => setEditingFilter(filter)}
-                      />
-                      <IconButton
-                        icon="delete"
-                        label={t('globalFiltersTab.deleteFilter')}
-                        variant="danger"
-                        onClick={() => setDeletingFilter(filter)}
+                      <FilterRowActions
+                        onEdit={() => setEditingFilter(filter)}
+                        onDelete={() => setDeletingFilter(filter)}
+                        editLabel={t('globalFiltersTab.editFilter')}
+                        deleteLabel={t('globalFiltersTab.deleteFilter')}
+                        menuLabel={t('globalFiltersTab.actionsMenuLabel')}
                       />
                     </div>
                   </div>
@@ -91,16 +87,15 @@ export function GlobalFiltersTab() {
               )}
             </li>
           ))}
+          {addingFilter && (
+            <li className={styles.filterRow}>
+              <GlobalFilterForm
+                onDone={() => setAddingFilter(false)}
+                onCancel={() => setAddingFilter(false)}
+              />
+            </li>
+          )}
         </ul>
-      )}
-
-      {addingFilter && (
-        <div className={styles.addFilterSection}>
-          <GlobalFilterForm
-            onDone={() => setAddingFilter(false)}
-            onCancel={() => setAddingFilter(false)}
-          />
-        </div>
       )}
 
       {deletingFilter && (

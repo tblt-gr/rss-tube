@@ -61,7 +61,8 @@ describe('ChannelFiltersDialog', () => {
     render(<ChannelFiltersDialog channel={channel} onClose={vi.fn()} />)
 
     const row = screen.getByRole('listitem')
-    await user.click(within(row).getByRole('button', { name: 'channelFiltersDialog.deleteFilter' }))
+    await user.click(within(row).getByRole('button', { name: 'common.moreOptions' }))
+    await user.click(screen.getByRole('menuitem', { name: 'channelFiltersDialog.deleteFilter' }))
 
     expect(deleteChannelFilterMock).not.toHaveBeenCalled()
     expect(

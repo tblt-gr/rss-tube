@@ -19,7 +19,8 @@
   border: none;
   cursor: pointer;
   font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
+  border: solid 1px var(--hover-primary-color);
+  border-radius: var(--border-radius-2xl);
   background: transparent;
   padding: 0 var(--spacing-lg);
   font-weight: 500;
@@ -31,7 +32,7 @@
 }
 
 .addButton:hover:not(:disabled) {
-  background: var(--hover-color);
+  background: var(--hover-primary-color);
 }
 
 .addButton:disabled {
@@ -45,20 +46,32 @@
 }
 
 .filterList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-xl);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+@media (max-width: 1015px) {
+  .filterList {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .filterList {
+    grid-template-columns: 1fr;
+  }
+}
+
 .filterRow {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-color);
 }
 
@@ -71,6 +84,7 @@
 
 .filterMeta {
   font-weight: 500;
+  font-size: var(--font-size-lg);
   color: var(--text-primary);
 }
 
@@ -86,13 +100,18 @@
 }
 
 .expressionChip {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--hover-color);
+  background: var(--bg-elevated);
+  height: 32px;
+  line-height: 32px;
   border-radius: var(--border-radius-md);
-  padding: 2px 8px;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  padding: 0 var(--font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
   color: var(--text-primary);
+  transition: background 0.2s;
 }
 
 .chipRemoveButton {
@@ -109,13 +128,6 @@
 .chipRemoveButton:hover {
   color: var(--accent-red);
 }
-
-.addFilterSection {
-  margin-top: var(--spacing-md);
-  border-top: 1px solid var(--border-color);
-  padding-top: var(--spacing-md);
-}
-
 
 .filterForm {
   display: flex;
@@ -188,6 +200,7 @@
 
 .formActions {
   display: flex;
+  justify-content: end;
   margin-top: var(--spacing-xs);
 }
 
@@ -198,16 +211,13 @@
   border: none;
   cursor: pointer;
   font-size: var(--font-size-base);
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-2xl);
   background: transparent;
   padding: 0 20px;
   font-weight: 500;
   transition: background var(--transition-hover);
   max-width: fit-content;
-}
-
-.cancelButton {
-  color: var(--text-secondary);
+  margin-left: var(--spacing-sm);
 }
 
 .cancelButton:hover {
@@ -220,7 +230,7 @@
 }
 
 .submitButton:hover:not(:disabled) {
-  background: var(--hover-color);
+  background: var(--hover-primary-color);
 }
 
 .submitButton:disabled {
