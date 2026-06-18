@@ -104,7 +104,7 @@ describe('MarkersService', () => {
   })
 
   describe('findMarkers', () => {
-    it('should return markers for a video ordered by position', async () => {
+    it('should return markers for a video ordered by creation date', async () => {
       prisma.video.findUnique.mockResolvedValue({ id: 1 })
       prisma.marker.findMany.mockResolvedValue([
         makeMarker({ id: 1, position: 60 }),
@@ -118,7 +118,7 @@ describe('MarkersService', () => {
       expect(result[0].createdAt).toBe('2024-01-01T00:00:00.000Z')
       expect(prisma.marker.findMany).toHaveBeenCalledWith({
         where: { videoId: 1 },
-        orderBy: { position: 'asc' },
+        orderBy: { createdAt: 'desc' },
       })
     })
 

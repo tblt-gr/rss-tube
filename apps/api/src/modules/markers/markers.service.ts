@@ -84,7 +84,7 @@ export class MarkersService {
     }
     const markers = await this.prisma.marker.findMany({
       where: { videoId },
-      orderBy: { position: 'asc' },
+      orderBy: { createdAt: 'desc' },
     })
     return markers.map((m) => this.markerToDto(m))
   }
