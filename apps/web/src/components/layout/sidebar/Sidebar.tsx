@@ -182,11 +182,14 @@ export function Sidebar({
             visibleChannels.map((channel: Channel) => {
               const isMuted =
                 channel.muted || channel.categoryIds.some((cid) => mutedCategoryIds.has(cid))
+              const isActive =
+                channel.youtubeChannelId != null &&
+                location.pathname === `/channel/${channel.youtubeChannelId}`
               return (
                 <button
                   key={channel.id}
                   type="button"
-                  className={`${styles.listItem}${isMuted ? ` ${styles.muted}` : ''}`}
+                  className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}${isMuted ? ` ${styles.muted}` : ''}`}
                   onClick={() => {
                     if (channel.youtubeChannelId != null)
                       navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
