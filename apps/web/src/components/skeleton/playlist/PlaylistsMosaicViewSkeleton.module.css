@@ -1,7 +1,5 @@
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--feed-card-width), 1fr));
-  gap: var(--spacing-lg);
+  composes: responsiveGrid from '@/styles/responsive-feed-grid.module.css';
 }
 
 .card {
@@ -57,7 +55,7 @@
 }
 
 .info {
-  margin-top: 10px;
+  margin-top: var(--spacing-md);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);

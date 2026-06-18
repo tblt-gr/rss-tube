@@ -1,14 +1,20 @@
 import { Skeleton } from '../Skeleton'
 import styles from './PlaylistsMosaicViewSkeleton.module.css'
+import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
+import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
 
 interface PlaylistsMosaicViewSkeletonProps {
   count?: number
+  columnCount?: number
 }
 
-export function PlaylistsMosaicViewSkeleton({ count = 10 }: PlaylistsMosaicViewSkeletonProps) {
+export function PlaylistsMosaicViewSkeleton({
+  count = 10,
+  columnCount = DEFAULT_FEED_COLUMNS,
+}: PlaylistsMosaicViewSkeletonProps) {
   return (
     <div aria-hidden="true">
-      <div className={styles.grid}>
+      <div className={styles.grid} style={getResponsiveFeedColumnVars(columnCount)}>
         {Array.from({ length: count }, (_, i) => (
           <div key={i} className={styles.card} data-testid="playlist-mosaic-skeleton-card">
             <div className={styles.stackWrapper}>
