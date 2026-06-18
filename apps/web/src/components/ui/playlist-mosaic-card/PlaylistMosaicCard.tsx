@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -23,12 +23,18 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
   const setPlayerState = usePlayerStore((s) => s.setPlayerState)
   const displayName = getPlaylistDisplayName(playlist, t)
   const [dominantColor, setDominantColor] = useState<{ r: number; g: number; b: number } | null>(null)
+  const probeRef = useRef<HTMLImageElement | null>(null)
 
   function handleImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
     const src = e.currentTarget.src
     const probe = new Image()
+    probeRef.current = probe
     probe.crossOrigin = 'anonymous'
+    probe.onerror = () => {
+      probeRef.current = null
+    }
     probe.onload = () => {
+      probeRef.current = null
       try {
         const canvas = document.createElement('canvas')
         canvas.width = 16
@@ -45,7 +51,7 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
         const count = 16 * 16
         setDominantColor({ r: Math.round(r / count), g: Math.round(g / count), b: Math.round(b / count) })
       } catch {
-        // canvas tainted or CORS blocked
+        // canvas tainted
       }
     }
     probe.src = src
