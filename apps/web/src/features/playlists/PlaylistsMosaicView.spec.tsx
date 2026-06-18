@@ -36,6 +36,10 @@ let mockPlaylistsError: Error | null = null
 
 let capturedSort: string | undefined = undefined
 
+vi.mock('@/api/settings', () => ({
+  useSettings: () => ({ data: undefined }),
+}))
+
 vi.mock('@/api/playlists', () => ({
   usePlaylistsPaginated: (params: { sort?: string }) => {
     capturedSort = params.sort
