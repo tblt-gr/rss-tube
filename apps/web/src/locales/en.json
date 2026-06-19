@@ -211,7 +211,7 @@
     "addAriaLabel": "Add {{title}} to playlist {{name}}",
     "removeAriaLabel": "Remove {{title}} from playlist {{name}}",
     "createLinkAriaLabel": "Create a new playlist",
-    "createLinkText": "Create playlist"
+    "createLinkText": "New playlist"
   },
   "addExternalVideoDialog": {
     "ariaLabel": "Add video to {{playlistName}}",
