@@ -1,18 +1,86 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { Playlist } from '@shared/schemas/playlist.schema'
+import { useDominantColor } from '@/hooks/use-dominant-color'
 import {
   useAddVideoToPlaylist,
-  useRemoveVideoFromPlaylist,
   usePlaylistsContainingVideo,
+  useRemoveVideoFromPlaylist,
 } from '@/api/playlists'
 import { useSortedPlaylists } from '@/hooks/use-sorted-playlists'
-import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
+import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { Icon } from '@/components/ui/icon/Icon'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
+import { Button } from '@/components/ui/button/Button.tsx'
+
+interface PlaylistItemProps {
+  playlist: Playlist
+  isChecked: boolean
+  isPending: boolean
+  pendingSlug: string | null
+  videoTitle: string
+  onToggle: (slug: string) => void
+}
+
+function PlaylistItem({
+  playlist,
+  isChecked,
+  isPending,
+  pendingSlug,
+  videoTitle,
+  onToggle,
+}: PlaylistItemProps) {
+  const { t } = useTranslation()
+  const dominantColor = useDominantColor(playlist.thumbnailUrl ?? undefined)
+
+  const stackStyle = {
+    '--stack-color': `rgba(${dominantColor}, 0.7)`,
+  } as React.CSSProperties
+
+  return (
+    <button
+      className={styles.playlistItem}
+      onClick={() => onToggle(playlist.slug)}
+      disabled={isPending || pendingSlug !== null}
+      aria-label={
+        isChecked
+          ? t('playlistSelectorDialog.removeAriaLabel', {
+              title: videoTitle,
+              name: getPlaylistDisplayName(playlist, t),
+            })
+          : t('playlistSelectorDialog.addAriaLabel', {
+              title: videoTitle,
+              name: getPlaylistDisplayName(playlist, t),
+            })
+      }
+      aria-pressed={isChecked}
+    >
+      <div className={styles.thumbnailWrapper} style={stackStyle}>
+        <div className={styles.thumbnailStack} />
+        {playlist.thumbnailUrl ? (
+          <img
+            className={styles.thumbnail}
+            src={playlist.thumbnailUrl}
+            alt=""
+            loading="lazy"
+          />
+        ) : (
+          <span className={styles.thumbnailPlaceholder} />
+        )}
+      </div>
+      <span className={styles.playlistName}>{getPlaylistDisplayName(playlist, t)}</span>
+      <Icon
+        name={isChecked ? 'save-to-playlist-filled' : 'save-to-playlist'}
+        className={styles.saveIcon}
+        aria-hidden
+      />
+    </button>
+  )
+}
 
 interface PlaylistSelectorDialogProps {
   videoId: number
@@ -173,57 +241,31 @@ export function PlaylistSelectorDialog({
         {playlists.length > 0 && filteredPlaylists.length === 0 && (
           <div className={styles.emptyMessage}>{t('playlistSelectorDialog.noSearchResults')}</div>
         )}
-        {filteredPlaylists.map((playlist) => {
-          const isChecked = checkedSlugs.has(playlist.slug)
-          const isPending = pendingSlug === playlist.slug
-          return (
-            <button
-              key={playlist.slug}
-              className={styles.playlistItem}
-              onClick={() => handleToggle(playlist.slug)}
-              disabled={isPending || pendingSlug !== null}
-              aria-label={
-                isChecked
-                  ? t('playlistSelectorDialog.removeAriaLabel', {
-                      title: videoTitle,
-                      name: getPlaylistDisplayName(playlist, t),
-                    })
-                  : t('playlistSelectorDialog.addAriaLabel', {
-                      title: videoTitle,
-                      name: getPlaylistDisplayName(playlist, t),
-                    })
-              }
-              aria-pressed={isChecked}
-            >
-              <span
-                className={`${styles.checkbox}${isChecked ? ` ${styles.checkboxChecked}` : ''}`}
-              >
-                {isChecked && <Icon name="check" aria-hidden />}
-              </span>
-              <span className={styles.playlistName}>{getPlaylistDisplayName(playlist, t)}</span>
-            </button>
-          )
-        })}
+        {filteredPlaylists.map((playlist) => (
+          <PlaylistItem
+            key={playlist.slug}
+            playlist={playlist}
+            isChecked={checkedSlugs.has(playlist.slug)}
+            isPending={pendingSlug === playlist.slug}
+            pendingSlug={pendingSlug}
+            videoTitle={videoTitle}
+            onToggle={handleToggle}
+          />
+        ))}
       </div>
 
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
 
       <div className={styles.separator} />
 
-      <button
-        className={styles.createLink}
+      <Button
+        className={styles.createPlaylist}
+        variant="secondary"
+        icon="add"
         onClick={() => setShowCreate(true)}
-        aria-label={t('playlistSelectorDialog.createLinkAriaLabel')}
       >
-        <Icon name="add-circle" aria-hidden />
         {t('playlistSelectorDialog.createLinkText')}
-      </button>
-
-      <div className={styles.actions}>
-        <button className={styles.closeButton} onClick={onClose}>
-          {t('common.close')}
-        </button>
-      </div>
+      </Button>
     </Dialog>
   )
 }

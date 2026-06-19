@@ -1,4 +1,3 @@
-import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -7,6 +6,7 @@ import { playlistDetailQueryOptions } from '@/api/playlists'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
+import { useDominantColor } from '@/hooks/use-dominant-color'
 import { Icon } from '@/components/ui/icon/Icon'
 import styles from './PlaylistMosaicCard.module.css'
 
@@ -22,48 +22,7 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
   const setQueue = usePlayerStore((s) => s.setQueue)
   const setPlayerState = usePlayerStore((s) => s.setPlayerState)
   const displayName = getPlaylistDisplayName(playlist, t)
-  const [dominantColor, setDominantColor] = useState<{ r: number; g: number; b: number } | null>(
-    null,
-  )
-  const probeRef = useRef<HTMLImageElement | null>(null)
-
-  function handleImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
-    const src = e.currentTarget.src
-    const probe = new Image()
-    probeRef.current = probe
-    probe.crossOrigin = 'anonymous'
-    probe.onerror = () => {
-      probeRef.current = null
-    }
-    probe.onload = () => {
-      probeRef.current = null
-      try {
-        const canvas = document.createElement('canvas')
-        canvas.width = 16
-        canvas.height = 16
-        const ctx = canvas.getContext('2d')!
-        ctx.drawImage(probe, 0, 0, 16, 16)
-        const data = ctx.getImageData(0, 0, 16, 16).data
-        let r = 0,
-          g = 0,
-          b = 0
-        for (let i = 0; i < data.length; i += 4) {
-          r += data[i]
-          g += data[i + 1]
-          b += data[i + 2]
-        }
-        const count = 16 * 16
-        setDominantColor({
-          r: Math.round(r / count),
-          g: Math.round(g / count),
-          b: Math.round(b / count),
-        })
-      } catch {
-        // canvas tainted
-      }
-    }
-    probe.src = src
-  }
+  const dominantColor = useDominantColor(playlist.thumbnailUrl ?? undefined)
 
   async function handlePlay() {
     const data = await queryClient.fetchQuery(playlistDetailQueryOptions(playlist.slug))
@@ -74,12 +33,10 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
     setPlayerState(PLAYER_STATE.FULLSCREEN)
   }
 
-  const stackStyle = dominantColor
-    ? ({
-        '--stack-color-far': `rgba(${dominantColor.r}, ${dominantColor.g}, ${dominantColor.b}, 0.6)`,
-        '--stack-color-near': `rgba(${dominantColor.r}, ${dominantColor.g}, ${dominantColor.b}, 0.8)`,
-      } as React.CSSProperties)
-    : undefined
+  const stackStyle = {
+    '--stack-color-far': `rgba(${dominantColor}, 0.6)`,
+    '--stack-color-near': `rgba(${dominantColor}, 0.8)`,
+  } as React.CSSProperties
 
   return (
     <div className={styles.card}>
@@ -102,7 +59,6 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
               src={playlist.thumbnailUrl}
               alt=""
               loading="lazy"
-              onLoad={handleImageLoad}
             />
           ) : (
             <span className={styles.placeholder} />
