@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
-import { formatRelativeDate } from '@/lib/relative-date.js'
-import { formatViewCount } from '@/lib/format-view-count.js'
-import { joinMetadata } from '@/lib/metadata.js'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { formatRelativeDate } from '@/lib/relative-date'
+import { formatViewCount } from '@/lib/format-view-count'
+import { joinMetadata } from '@/lib/metadata'
 import styles from './VideoTextContent.module.css'
 
 interface VideoTextContentProps {

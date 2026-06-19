@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
-import { useCreateChannel } from '@/api/channels'
-import { useToastStore } from '@/stores/toast-store'
-import { Dialog } from '@/components/ui/dialog/Dialog'
+import { useCreateChannel } from '@/api/channels.ts'
+import { useToastStore } from '@/stores/toast-store.ts'
+import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
 import styles from './SubscribeConfirmDialog.module.css'
 
 interface SubscribeConfirmDialogProps {
@@ -11,7 +11,11 @@ interface SubscribeConfirmDialogProps {
   onClose: () => void
 }
 
-export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose }: SubscribeConfirmDialogProps) {
+export function SubscribeConfirmDialog({
+  channelName,
+  channelYoutubeId,
+  onClose,
+}: SubscribeConfirmDialogProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { mutate, isPending } = useCreateChannel()
@@ -39,7 +43,12 @@ export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose 
       disableEscapeWhenPending={isPending}
       disableOverlayClose={isPending}
       buttons={[
-        { label: t('subscribeConfirmDialog.cancel'), onClick: onClose, variant: 'ghost', disabled: isPending },
+        {
+          label: t('subscribeConfirmDialog.cancel'),
+          onClick: onClose,
+          variant: 'ghost',
+          disabled: isPending,
+        },
         {
           label: t('subscribeConfirmDialog.confirm'),
           onClick: handleConfirm,

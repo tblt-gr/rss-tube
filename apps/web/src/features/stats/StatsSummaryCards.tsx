@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { formatWatchTime } from '@/lib/format-duration.js'
+import { formatWatchTime } from '@/lib/format-duration'
 import type { StatsSummary } from '@shared/schemas/stats.schema'
 import styles from './StatsSummaryCards.module.css'
 

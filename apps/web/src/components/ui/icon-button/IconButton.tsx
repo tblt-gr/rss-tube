@@ -1,5 +1,5 @@
 import { ButtonHTMLAttributes } from 'react'
-import { Icon, IconName } from '../icon/Icon.js'
+import { Icon, IconName } from '@/components/ui/icon/Icon'
 import styles from './IconButton.module.css'
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

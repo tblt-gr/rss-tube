@@ -1,4 +1,4 @@
-import { Skeleton } from '../Skeleton'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
 import styles from './CarouselSkeleton.module.css'
@@ -13,7 +13,11 @@ export function CarouselSkeleton({
   columnCount = count,
 }: CarouselSkeletonProps) {
   return (
-    <div aria-hidden="true" className={styles.track} style={getResponsiveFeedColumnVars(columnCount)}>
+    <div
+      aria-hidden="true"
+      className={styles.track}
+      style={getResponsiveFeedColumnVars(columnCount)}
+    >
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className={styles.card} data-testid="carousel-skeleton-card">
           <div className={styles.thumbnailWrapper}>

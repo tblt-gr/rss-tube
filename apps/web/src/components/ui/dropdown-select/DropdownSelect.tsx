@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { ContextMenu } from '@/components/ui/context-menu/ContextMenu.js'
-import { Icon } from '@/components/ui/icon/Icon.js'
+import { ContextMenu } from '@/components/ui/context-menu/ContextMenu'
+import { Icon } from '@/components/ui/icon/Icon'
 import styles from './DropdownSelect.module.css'
 
 interface Option<T extends string> {

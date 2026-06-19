@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylistsPaginated, usePrefetchPlaylist } from '@/api/playlists'
 import { useSettings } from '@/api/settings'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
-import { PlaylistMosaicCard } from '@/components/ui/playlist-mosaic-card/PlaylistMosaicCard'
+import { PlaylistMosaicCard } from '@/features/playlists/playlist-mosaic-card/PlaylistMosaicCard'
 import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { Button } from '@/components/ui/button/Button'
-import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect.js'
+import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
@@ -98,10 +98,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
       )}
       {displayedPlaylists.length > 0 && (
         <>
-          <div
-            className={styles.grid}
-            style={getResponsiveFeedColumnVars(columnCount)}
-          >
+          <div className={styles.grid} style={getResponsiveFeedColumnVars(columnCount)}>
             {displayedPlaylists.map((playlist) => (
               <PlaylistMosaicCard
                 key={playlist.slug}

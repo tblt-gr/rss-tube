@@ -35,7 +35,7 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   }),
 }))
 
-vi.mock('@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog', () => ({
+vi.mock('@/components/subscribe-confirm-dialog/SubscribeConfirmDialog', () => ({
   SubscribeConfirmDialog: () => null,
 }))
 
@@ -73,15 +73,15 @@ vi.mock('@/lib/relative-date', () => ({
   formatRelativeDate: () => 'relative-date',
 }))
 
-vi.mock('@/lib/format-view-count.js', () => ({
+vi.mock('@/lib/format-view-count', () => ({
   formatViewCount: () => '1 view',
 }))
 
-vi.mock('@/lib/metadata.js', () => ({
+vi.mock('@/lib/metadata', () => ({
   joinMetadata: (parts: Array<string | null>) => parts.filter(Boolean).join(' • '),
 }))
 
-vi.mock('@/components/ui/icon-button/IconButton.js', () => ({
+vi.mock('@/components/ui/icon-button/IconButton', () => ({
   IconButton: ({
     className,
     label,
@@ -97,7 +97,7 @@ vi.mock('@/components/ui/icon-button/IconButton.js', () => ({
   ),
 }))
 
-vi.mock('./youtube-embed/YouTubeEmbed.js', () => ({
+vi.mock('./youtube-embed/YouTubeEmbed', () => ({
   YouTubeEmbed: (props: { onEnd?: () => void }) => {
     mockState.youtubeEmbedProps = props
     return <div data-testid="youtube-embed" />
@@ -400,6 +400,11 @@ describe('Player', () => {
     await user.click(screen.getByRole('button', { name: 'player.unlike' }))
 
     expect(usePlayerStore.getState().currentVideo?.isLiked).toBe(false)
-    expect(mockState.pushToast).toHaveBeenCalledWith('toast.unliked', 'success', undefined, 'Video 1')
+    expect(mockState.pushToast).toHaveBeenCalledWith(
+      'toast.unliked',
+      'success',
+      undefined,
+      'Video 1',
+    )
   })
 })

@@ -1,4 +1,4 @@
-import { Skeleton } from '../Skeleton'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import styles from './PlaylistsMosaicViewSkeleton.module.css'
 import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'

@@ -2,12 +2,12 @@ import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { Playlist } from '@shared/schemas/playlist.schema'
-import { playlistDetailQueryOptions } from '@/api/playlists'
-import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
-import { formatRelativeDate } from '@/lib/relative-date'
-import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
-import { Icon } from '@/components/ui/icon/Icon'
+import type { Playlist } from '@shared/schemas/playlist.schema.ts'
+import { playlistDetailQueryOptions } from '@/api/playlists.ts'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name.ts'
+import { formatRelativeDate } from '@/lib/relative-date.ts'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store.ts'
+import { Icon } from '@/components/ui/icon/Icon.tsx'
 import styles from './PlaylistMosaicCard.module.css'
 
 interface PlaylistMosaicCardProps {
@@ -22,7 +22,9 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
   const setQueue = usePlayerStore((s) => s.setQueue)
   const setPlayerState = usePlayerStore((s) => s.setPlayerState)
   const displayName = getPlaylistDisplayName(playlist, t)
-  const [dominantColor, setDominantColor] = useState<{ r: number; g: number; b: number } | null>(null)
+  const [dominantColor, setDominantColor] = useState<{ r: number; g: number; b: number } | null>(
+    null,
+  )
   const probeRef = useRef<HTMLImageElement | null>(null)
 
   function handleImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
@@ -42,14 +44,20 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
         const ctx = canvas.getContext('2d')!
         ctx.drawImage(probe, 0, 0, 16, 16)
         const data = ctx.getImageData(0, 0, 16, 16).data
-        let r = 0, g = 0, b = 0
+        let r = 0,
+          g = 0,
+          b = 0
         for (let i = 0; i < data.length; i += 4) {
           r += data[i]
           g += data[i + 1]
           b += data[i + 2]
         }
         const count = 16 * 16
-        setDominantColor({ r: Math.round(r / count), g: Math.round(g / count), b: Math.round(b / count) })
+        setDominantColor({
+          r: Math.round(r / count),
+          g: Math.round(g / count),
+          b: Math.round(b / count),
+        })
       } catch {
         // canvas tainted
       }
@@ -75,7 +83,11 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
 
   return (
     <div className={styles.card}>
-      <div className={styles.stackWrapper} style={stackStyle} onPointerEnter={() => onPrefetch(playlist.slug)}>
+      <div
+        className={styles.stackWrapper}
+        style={stackStyle}
+        onPointerEnter={() => onPrefetch(playlist.slug)}
+      >
         <div className={styles.stackLayer} />
         <div className={styles.stackLayer} />
         <button
@@ -85,7 +97,13 @@ export function PlaylistMosaicCard({ playlist, onPrefetch }: PlaylistMosaicCardP
           aria-label={t('playlistMosaicCard.playAriaLabel', { name: displayName })}
         >
           {playlist.thumbnailUrl ? (
-            <img className={styles.thumbnail} src={playlist.thumbnailUrl} alt="" loading="lazy" onLoad={handleImageLoad} />
+            <img
+              className={styles.thumbnail}
+              src={playlist.thumbnailUrl}
+              alt=""
+              loading="lazy"
+              onLoad={handleImageLoad}
+            />
           ) : (
             <span className={styles.placeholder} />
           )}

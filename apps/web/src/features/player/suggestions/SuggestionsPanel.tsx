@@ -6,8 +6,8 @@ import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Skeleton } from '@/components/skeleton/Skeleton'
-import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog.js'
-import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem.js'
+import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
+import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem'
 import styles from './SuggestionsPanel.module.css'
 
 interface SuggestionsPanelProps {

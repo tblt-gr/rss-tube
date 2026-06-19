@@ -55,7 +55,7 @@ vi.mock('@/api/playlists', () => ({
   usePrefetchPlaylist: () => vi.fn(),
 }))
 
-vi.mock('@/components/ui/playlist-mosaic-card/PlaylistMosaicCard', () => ({
+vi.mock('@/features/playlists/playlist-mosaic-card/PlaylistMosaicCard', () => ({
   PlaylistMosaicCard: ({ playlist }: { playlist: Playlist }) => {
     const displayName =
       playlist.type === 'WATCH_LATER'
