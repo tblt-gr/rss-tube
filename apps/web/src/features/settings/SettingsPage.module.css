@@ -32,19 +32,20 @@
   height: 100%;
   color: var(--text-secondary);
   text-decoration: none;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
   border-bottom: 2px solid transparent;
   transition: background var(--transition-hover);
   white-space: nowrap;
 }
 
 .tab:hover {
-  border-bottom-color: var(--hover-color);
+  border-bottom-color: var(--scrollbar-color);
 }
 
 .tabActive {
   color: var(--text-primary);
-  border-bottom-color: var(--text-primary);
+  border-bottom-color: var(--scrollbar-color);
 }
 
 .tabCount {
