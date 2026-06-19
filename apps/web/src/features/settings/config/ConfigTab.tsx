@@ -683,43 +683,39 @@ export function ConfigTab() {
         <div className={styles.fields}>
           <div className={styles.dataGrid}>
             <Button
-              type="button"
               variant="secondary"
+              icon="settings"
               onClick={handleExportSettings}
               disabled={isExportingSettings}
             >
-              <Icon name="settings" aria-hidden="true" width={16} height={16} />
               {isExportingSettings
                 ? t('configTab.exportSettingsLoading')
                 : t('configTab.exportSettingsButton')}
             </Button>
             <Button
-              type="button"
               variant="secondary"
+              icon="database"
               onClick={handleExportAll}
               disabled={isExportingAll}
             >
-              <Icon name="database" aria-hidden="true" width={16} height={16} />
               {isExportingAll ? t('configTab.exportAllLoading') : t('configTab.exportAllButton')}
             </Button>
             <Button
-              type="button"
               variant="secondary"
+              icon="settings"
               onClick={() => importSettingsInputRef.current?.click()}
               disabled={isImportingSettings}
             >
-              <Icon name="settings" aria-hidden="true" width={16} height={16} />
               {isImportingSettings
                 ? t('configTab.importSettingsLoading')
                 : t('configTab.importSettingsButton')}
             </Button>
             <Button
-              type="button"
               variant="secondary"
+              icon="database"
               onClick={() => importAllInputRef.current?.click()}
               disabled={isImportingAll}
             >
-              <Icon name="database" aria-hidden="true" width={16} height={16} />
               {isImportingAll ? t('configTab.importAllLoading') : t('configTab.importAllButton')}
             </Button>
           </div>
@@ -759,11 +755,7 @@ export function ConfigTab() {
         <div className={styles.fields}>
           <div className={styles.dangerZone}>
             {!showResetConfirm ? (
-              <Button
-                type="button"
-                variant="danger"
-                onClick={() => setShowResetConfirm(true)}
-              >
+              <Button variant="danger" onClick={() => setShowResetConfirm(true)}>
                 {t('configTab.resetAllButton')}
               </Button>
             ) : (
@@ -771,7 +763,6 @@ export function ConfigTab() {
                 <p className={styles.dangerWarning}>{t('configTab.resetAllWarning')}</p>
                 <div className={styles.confirmActions}>
                   <Button
-                    type="button"
                     variant="danger"
                     onClick={() => {
                       resetAll(undefined, {
@@ -792,7 +783,6 @@ export function ConfigTab() {
                     {t('configTab.resetAllConfirm')}
                   </Button>
                   <Button
-                    type="button"
                     variant="secondary"
                     onClick={() => setShowResetConfirm(false)}
                     disabled={isResetting}

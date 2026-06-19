@@ -217,15 +217,15 @@ export function TwoFactorSection() {
       <div className={styles.buttonRow}>
         {me?.totpEnabled ? (
           <>
-            <Button type="button" variant="danger" onClick={() => setFlow('disable')}>
+            <Button variant="danger" onClick={() => setFlow('disable')}>
               {t('accountTab.twoFactor.disableButton')}
             </Button>
-            <Button type="button" onClick={() => setFlow('regenerate')}>
+            <Button onClick={() => setFlow('regenerate')}>
               {t('accountTab.twoFactor.regenerateButton')}
             </Button>
           </>
         ) : (
-          <Button type="button" onClick={startEnable} disabled={totpSetup.isPending}>
+          <Button onClick={startEnable} disabled={totpSetup.isPending}>
             {t('accountTab.twoFactor.enableButton')}
           </Button>
         )}

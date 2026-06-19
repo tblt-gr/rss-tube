@@ -194,8 +194,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>{t('historyPage.title')}</h1>
         {items.length > 0 && (
-          <Button type="button" onClick={() => setShowClearDialog(true)}>
-            <Icon name="delete" aria-hidden />
+          <Button icon="delete" onClick={() => setShowClearDialog(true)}>
             {t('historyPage.clearAll')}
           </Button>
         )}

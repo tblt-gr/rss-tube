@@ -10,7 +10,6 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { Button } from '@/components/ui/button/Button'
 import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect.js'
-import { Icon } from '@/components/ui/icon/Icon'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
@@ -72,8 +71,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
           {t('playlistsMosaicView.title')}
           {total !== undefined && <span className={styles.count}>({total})</span>}
         </h1>
-        <Button type="button" onClick={() => setShowCreate(true)}>
-          <Icon name="add-circle" aria-hidden />
+        <Button icon="add-circle" onClick={() => setShowCreate(true)}>
           {t('playlistsMosaicView.addPlaylist')}
         </Button>
       </div>

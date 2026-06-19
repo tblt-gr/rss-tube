@@ -4,7 +4,6 @@ import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { Button } from '@/components/ui/button/Button'
-import { Icon } from '@/components/ui/icon/Icon'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { GlobalFilterForm } from './GlobalFilterForm'
@@ -39,12 +38,11 @@ export function GlobalFiltersTab() {
       <div className={styles.header}>
         <p className={styles.hint}>{t('globalFiltersTab.hint')}</p>
         <Button
-          type="button"
+          icon="add-circle"
           className={styles.addButton}
           onClick={() => setAddingFilter(true)}
           disabled={addingFilter || !!editingFilter}
         >
-          <Icon name="add-circle" aria-hidden />
           {t('globalFiltersTab.addFilter')}
         </Button>
       </div>

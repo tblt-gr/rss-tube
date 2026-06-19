@@ -158,8 +158,7 @@ export function ChannelsTab() {
         <span className={styles.count}>
           {total !== undefined && t('channelsTab.count', { count: total })}
         </span>
-        <Button type="button" onClick={() => setAddingChannel(true)}>
-          <Icon name="add-circle" aria-hidden />
+        <Button icon="add-circle" onClick={() => setAddingChannel(true)}>
           {t('channelsTab.addButton')}
         </Button>
       </div>
