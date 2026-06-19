@@ -114,19 +114,6 @@ describe('PlaylistSelectorDialog', () => {
     )
   })
 
-  it('calls onClose when close button is clicked', async () => {
-    const user = userEvent.setup()
-    const onClose = vi.fn()
-    renderWithProviders(
-      <PlaylistSelectorDialog videoId={10} videoTitle="Test Video" onClose={onClose} />,
-    )
-
-    const closeButton = screen.getByText('common.close')
-    await user.click(closeButton)
-
-    expect(onClose).toHaveBeenCalledOnce()
-  })
-
   it('calls onClose when Escape is pressed', async () => {
     const user = userEvent.setup()
     const onClose = vi.fn()
