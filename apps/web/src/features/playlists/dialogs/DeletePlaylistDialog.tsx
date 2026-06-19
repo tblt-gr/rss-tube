@@ -31,7 +31,6 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
     <Dialog
       title={t('deletePlaylistDialog.title')}
       onClose={onClose}
-      dialogClassName={styles.playlistDialog}
       disableEscapeWhenPending={isPending}
       buttons={[
         { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
