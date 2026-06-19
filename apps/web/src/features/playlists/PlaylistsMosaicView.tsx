@@ -8,7 +8,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
-import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect.js'
 import { Icon } from '@/components/ui/icon/Icon'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
@@ -54,21 +54,9 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   const columnCount = getPreferredFeedColumns(settings?.feedColumns)
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const prefetchPlaylist = usePrefetchPlaylist()
-  const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
   const [showCreate, setShowCreate] = useState(false)
 
   useSetSearchPlaceholder(t('playlistsMosaicView.searchPlaceholder'))
-
-  const sortMenuItems: ContextMenuEntry[] = useMemo(
-    () =>
-      (['default', 'az', 'recentlyAdded'] as const).map((option) => ({
-        label: t(`playlistsMosaicView.sort.${option}`),
-        role: 'menuitemradio' as const,
-        checked: sortOrder === option,
-        onClick: () => setSortOrder(option),
-      })),
-    [sortOrder, t],
-  )
   const displayedPlaylists = useMemo(() => {
     if (sortOrder !== 'az') return playlists
     return [...playlists].sort((a, b) =>
@@ -89,19 +77,16 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
         </button>
       </div>
       <div className={styles.toolbar}>
-        <button
-          className={styles.sortButton}
-          onClick={(e) => {
-            const anchor = e.currentTarget
-            setSortMenuAnchor((current) => (current === anchor ? null : anchor))
-          }}
-          aria-expanded={sortMenuAnchor !== null}
-          aria-haspopup="menu"
-          aria-label={t('playlistsMosaicView.sortAriaLabel')}
-        >
-          {t(`playlistsMosaicView.sort.${sortOrder}`)}
-          <Icon name="chevron-down" aria-hidden />
-        </button>
+        <DropdownSelect
+          value={sortOrder}
+          options={[
+            { value: 'default', label: t('playlistsMosaicView.sort.default') },
+            { value: 'az', label: t('playlistsMosaicView.sort.az') },
+            { value: 'recentlyAdded', label: t('playlistsMosaicView.sort.recentlyAdded') },
+          ]}
+          onChange={setSortOrder}
+          ariaLabel={t('playlistsMosaicView.sortAriaLabel')}
+        />
       </div>
       {(isLoading || error) && <PlaylistsMosaicViewSkeleton columnCount={columnCount} />}
       {!isLoading && !error && displayedPlaylists.length === 0 && (
@@ -133,14 +118,6 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
             </p>
           )}
         </>
-      )}
-      {sortMenuAnchor && (
-        <ContextMenu
-          anchor={sortMenuAnchor}
-          items={sortMenuItems}
-          label={t('playlistsMosaicView.sortAriaLabel')}
-          onClose={() => setSortMenuAnchor(null)}
-        />
       )}
       {showCreate && <CreatePlaylistDialog onClose={() => setShowCreate(false)} />}
     </main>
