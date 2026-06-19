@@ -6,6 +6,7 @@ import { useChangePassword, useChangeUsername, useMe } from '@/api/auth'
 import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
 import { useAuthStore } from '@/stores/auth-store'
+import { Button } from '@/components/ui/button/Button'
 import { LogoutButton } from '@/features/auth/LogoutButton'
 import { TwoFactorSection } from './two-factor/TwoFactorSection'
 import styles from './AccountTab.module.css'
@@ -133,9 +134,9 @@ export function AccountTab() {
                 autoComplete="current-password"
               />
             </div>
-            <button type="submit" className={styles.submitButton} disabled={usernameSubmitDisabled}>
+            <Button type="submit" disabled={usernameSubmitDisabled}>
               {t('accountTab.changeUsernameButton')}
-            </button>
+            </Button>
           </form>
         </section>
 
@@ -196,9 +197,9 @@ export function AccountTab() {
                 </span>
               )}
             </div>
-            <button type="submit" className={styles.submitButton} disabled={passwordSubmitDisabled}>
+            <Button type="submit" disabled={passwordSubmitDisabled}>
               {t('accountTab.changePasswordButton')}
-            </button>
+            </Button>
           </form>
         </section>
       </div>

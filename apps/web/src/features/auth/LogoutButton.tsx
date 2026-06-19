@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '@/stores/auth-store'
-import styles from './LogoutButton.module.css'
+import { Button } from '@/components/ui/button/Button'
 
 export function LogoutButton() {
   const { t } = useTranslation()
@@ -17,8 +17,8 @@ export function LogoutButton() {
   }
 
   return (
-    <button type="button" className={styles.button} onClick={handleLogout}>
+    <Button type="button" variant="danger" onClick={handleLogout}>
       {t('authPage.logoutButton')}
-    </button>
+    </Button>
   )
 }

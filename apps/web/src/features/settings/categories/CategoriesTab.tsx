@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
+import { Button } from '@/components/ui/button/Button'
 import {
   cleanupDragPreviewImage,
   getDragSourceNumber,
@@ -343,10 +344,10 @@ export function CategoriesTab() {
     <div className={styles.container}>
       <div className={styles.header}>
         <span className={styles.count}>{t('categoriesTab.count', { count: sorted.length })}</span>
-        <button type="button" className={styles.createButton} onClick={() => openDialog('create')}>
+        <Button type="button" onClick={() => openDialog('create')}>
           <Icon name="add-circle" aria-hidden />
           {t('categoriesTab.createButton')}
-        </button>
+        </Button>
       </div>
 
       {sorted.length === 0 ? (

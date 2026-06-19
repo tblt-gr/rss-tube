@@ -23,52 +23,6 @@
   flex-wrap: wrap;
 }
 
-.submitButton {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  height: 40px;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border: solid 1px var(--hover-primary-color);
-  border-radius: var(--border-radius-2xl);
-  background: transparent;
-  padding: 0 var(--spacing-lg);
-  font-weight: 500;
-  transition: background var(--transition-hover);
-  max-width: fit-content;
-  color: var(--accent-blue);
-}
-
-.submitButton:hover {
-  background: var(--hover-primary-color);
-}
-
-.submitButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.dangerButton {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  height: 40px;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border: solid 1px var(--hover-danger-color);
-  border-radius: var(--border-radius-2xl);
-  background: transparent;
-  padding: 0 var(--spacing-lg);
-  font-weight: 500;
-  transition: background var(--transition-hover);
-  max-width: fit-content;
-  color: var(--accent-red);
-}
-
-.dangerButton:hover {
-  background: var(--hover-danger-color);
-}
 
 .dialogBody {
   display: flex;

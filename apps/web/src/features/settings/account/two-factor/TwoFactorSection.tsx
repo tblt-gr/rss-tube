@@ -10,6 +10,7 @@ import {
   useTotpVerify,
 } from '@/api/auth'
 import { ApiError } from '@/lib/api'
+import { Button } from '@/components/ui/button/Button'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { useToastStore } from '@/stores/toast-store'
 import styles from './TwoFactorSection.module.css'
@@ -216,30 +217,17 @@ export function TwoFactorSection() {
       <div className={styles.buttonRow}>
         {me?.totpEnabled ? (
           <>
-            <button
-              type="button"
-              className={styles.dangerButton}
-              onClick={() => setFlow('disable')}
-            >
+            <Button type="button" variant="danger" onClick={() => setFlow('disable')}>
               {t('accountTab.twoFactor.disableButton')}
-            </button>
-            <button
-              type="button"
-              className={styles.submitButton}
-              onClick={() => setFlow('regenerate')}
-            >
+            </Button>
+            <Button type="button" onClick={() => setFlow('regenerate')}>
               {t('accountTab.twoFactor.regenerateButton')}
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            type="button"
-            className={styles.submitButton}
-            onClick={startEnable}
-            disabled={totpSetup.isPending}
-          >
+          <Button type="button" onClick={startEnable} disabled={totpSetup.isPending}>
             {t('accountTab.twoFactor.enableButton')}
-          </button>
+          </Button>
         )}
       </div>
 

@@ -8,6 +8,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
+import { Button } from '@/components/ui/button/Button'
 import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect.js'
 import { Icon } from '@/components/ui/icon/Icon'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
@@ -71,10 +72,10 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
           {t('playlistsMosaicView.title')}
           {total !== undefined && <span className={styles.count}>({total})</span>}
         </h1>
-        <button type="button" className={styles.createButton} onClick={() => setShowCreate(true)}>
+        <Button type="button" onClick={() => setShowCreate(true)}>
           <Icon name="add-circle" aria-hidden />
           {t('playlistsMosaicView.addPlaylist')}
-        </button>
+        </Button>
       </div>
       <div className={styles.toolbar}>
         <DropdownSelect
