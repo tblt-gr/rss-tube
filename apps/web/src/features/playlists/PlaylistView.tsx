@@ -534,7 +534,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     label={t('playlistView.optionsAriaLabel')}
                     onClick={(e) => {
                       const anchor = e.currentTarget
-                      setSortMenuAnchor(null)
                       setPlaylistMenuAnchor((current) => (current === anchor ? null : anchor))
                     }}
                     aria-expanded={playlistMenuAnchor !== null}
