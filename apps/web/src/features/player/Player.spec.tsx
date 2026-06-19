@@ -35,7 +35,7 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   }),
 }))
 
-vi.mock('@/components/subscribe-confirm-dialog/SubscribeConfirmDialog', () => ({
+vi.mock('@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog', () => ({
   SubscribeConfirmDialog: () => null,
 }))
 

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { useThemeStore } from '@/stores/theme-store.ts'
-import { Icon } from '@/components/ui/icon/Icon.tsx'
+import { useThemeStore } from '@/stores/theme-store'
+import { Icon } from '@/components/ui/icon/Icon'
 import styles from './ThemeToggle.module.css'
 
 export function ThemeToggle() {

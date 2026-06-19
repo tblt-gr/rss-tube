@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
-import { useCreateChannel } from '@/api/channels.ts'
-import { useToastStore } from '@/stores/toast-store.ts'
-import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
+import { useCreateChannel } from '@/api/channels'
+import { useToastStore } from '@/stores/toast-store'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './SubscribeConfirmDialog.module.css'
 
 interface SubscribeConfirmDialogProps {
