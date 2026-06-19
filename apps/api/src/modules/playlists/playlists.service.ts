@@ -98,7 +98,7 @@ export class PlaylistsService implements OnModuleInit {
           _count: { select: { items: true } },
           thumbnailVideo: { select: { youtubeId: true } },
           items: {
-            orderBy: { position: 'desc' },
+            orderBy: { addedAt: 'desc' },
             take: 1,
             select: { video: { select: { youtubeId: true } } },
           },
@@ -122,7 +122,7 @@ export class PlaylistsService implements OnModuleInit {
       _count: { select: { items: true } },
       thumbnailVideo: { select: { youtubeId: true } },
       items: {
-        orderBy: { position: 'desc' as const },
+        orderBy: { addedAt: 'desc' as const },
         take: 1,
         select: { video: { select: { youtubeId: true } } },
       },
@@ -264,7 +264,7 @@ export class PlaylistsService implements OnModuleInit {
         _count: { select: { items: true } },
         thumbnailVideo: { select: { youtubeId: true } },
         items: {
-          orderBy: { position: 'desc' },
+          orderBy: { addedAt: 'desc' },
           take: 1,
           select: { video: { select: { youtubeId: true } } },
         },
