@@ -39,22 +39,6 @@
   margin-bottom: var(--spacing-xl);
 }
 
-.sortButton {
-  background: var(--bg-elevated);
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
-  font-size: var(--font-size-lg);
-  font-weight: 500;
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-}
-
-.sortButton:hover {
-  background: var(--hover-color);
-}
-
 .videoList {
   list-style: none;
   padding: 0;

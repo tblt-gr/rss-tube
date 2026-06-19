@@ -168,8 +168,7 @@
   margin-top: var(--spacing-lg);
 }
 
-.playbackActionButton,
-.sortButton {
+.playbackActionButton {
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
@@ -177,9 +176,6 @@
   font-size: var(--font-size-base);
   font-weight: 500;
   color: var(--text-primary);
-}
-
-.playbackActionButton {
   flex: 1 1 0;
   justify-content: center;
   min-width: 0;
@@ -214,10 +210,7 @@
 }
 
 .sortButton {
-  background: var(--bg-elevated);
   margin-left: 43px;
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
 }
 
 .playbackActionButton svg {

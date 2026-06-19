@@ -1,0 +1,15 @@
+.button {
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.button:hover {
+  background: var(--hover-color);
+}

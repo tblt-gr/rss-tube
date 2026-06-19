@@ -22,6 +22,7 @@ import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
+import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect.js'
 import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
@@ -86,7 +87,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const menu = useContextMenuState<Video>()
   const [showAddExternal, setShowAddExternal] = useState(false)
   const [playlistMenuAnchor, setPlaylistMenuAnchor] = useState<HTMLElement | null>(null)
-  const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
   const [sortOrder, setSortOrder] = useState<SortOrder>('dateAddedNewest')
   const [showRename, setShowRename] = useState(false)
   const [showDelete, setShowDelete] = useState(false)
@@ -479,25 +479,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     [isProtected, playlist, push, resetThumbnail, slug, t],
   )
 
-  const sortMenuItems: ContextMenuEntry[] = useMemo(
-    () =>
-      (
-        [
-          'position',
-          'dateAddedNewest',
-          'dateAddedOldest',
-          'publishedNewest',
-          'publishedOldest',
-        ] as const
-      ).map((option) => ({
-        label: t(`playlistView.sort.${option}`),
-        role: 'menuitemradio' as const,
-        checked: sortOrder === option,
-        onClick: () => setSortOrder(option),
-      })),
-    [sortOrder, t],
-  )
-
   const firstThumbnail = playlist?.thumbnailUrl ?? videos[0]?.video.thumbnailUrl ?? undefined
   const dominantColor = useDominantColor(firstThumbnail)
 
@@ -553,7 +534,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                     label={t('playlistView.optionsAriaLabel')}
                     onClick={(e) => {
                       const anchor = e.currentTarget
-                      setSortMenuAnchor(null)
                       setPlaylistMenuAnchor((current) => (current === anchor ? null : anchor))
                     }}
                     aria-expanded={playlistMenuAnchor !== null}
@@ -587,20 +567,31 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
           <div className={styles.content}>
             <div className={styles.sortBar}>
-              <button
+              <DropdownSelect
+                value={sortOrder}
+                options={[
+                  { value: 'position', label: t('playlistView.sort.position') },
+                  {
+                    value: 'dateAddedNewest',
+                    label: t('playlistView.sort.dateAddedNewest'),
+                  },
+                  {
+                    value: 'dateAddedOldest',
+                    label: t('playlistView.sort.dateAddedOldest'),
+                  },
+                  {
+                    value: 'publishedNewest',
+                    label: t('playlistView.sort.publishedNewest'),
+                  },
+                  {
+                    value: 'publishedOldest',
+                    label: t('playlistView.sort.publishedOldest'),
+                  },
+                ]}
+                onChange={setSortOrder}
+                ariaLabel={t('playlistView.sortAriaLabel')}
                 className={styles.sortButton}
-                onClick={(e) => {
-                  const anchor = e.currentTarget
-                  setPlaylistMenuAnchor(null)
-                  setSortMenuAnchor((current) => (current === anchor ? null : anchor))
-                }}
-                aria-expanded={sortMenuAnchor !== null}
-                aria-haspopup="menu"
-                aria-label={t('playlistView.sortAriaLabel')}
-              >
-                {t(`playlistView.sort.${sortOrder}`)}
-                <Icon name="chevron-down" aria-hidden />
-              </button>
+              />
             </div>
             {(playlist.videoCount ?? 0) === 0 && (
               <EmptyState
@@ -852,15 +843,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           label={t('playlistView.optionsAriaLabel')}
           placement="bottom-start"
           onClose={() => setPlaylistMenuAnchor(null)}
-        />
-      )}
-
-      {sortMenuAnchor && (
-        <ContextMenu
-          anchor={sortMenuAnchor}
-          items={sortMenuItems}
-          label={t('playlistView.sortAriaLabel')}
-          onClose={() => setSortMenuAnchor(null)}
         />
       )}
 
