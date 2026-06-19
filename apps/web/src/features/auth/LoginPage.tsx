@@ -6,6 +6,7 @@ import { login } from '@/api/auth'
 import { ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 import { useToastStore } from '@/stores/toast-store'
+import { Button } from '@/components/ui/button/Button'
 import styles from './LoginPage.module.css'
 
 export function LoginPage() {
@@ -135,9 +136,9 @@ export function LoginPage() {
               {error}
             </p>
           )}
-          <button type="submit" className={styles.submitButton} disabled={isLoading}>
+          <Button type="submit" className={styles.submitButton} disabled={isLoading}>
             {isLoading ? t('common.loading') : t('loginPage.submitButton')}
-          </button>
+          </Button>
         </form>
       </div>
     </main>

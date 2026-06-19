@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { setupAccount } from '@/api/auth'
 import { useAuthStore } from '@/stores/auth-store'
+import { Button } from '@/components/ui/button/Button'
 import styles from './SetupPage.module.css'
 
 export function SetupPage() {
@@ -124,9 +125,9 @@ export function SetupPage() {
               {error}
             </p>
           )}
-          <button type="submit" className={styles.submitButton} disabled={isLoading}>
+          <Button type="submit" className={styles.submitButton} disabled={isLoading}>
             {isLoading ? t('common.loading') : t('setupPage.submitButton')}
-          </button>
+          </Button>
         </form>
       </div>
     </main>

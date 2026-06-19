@@ -16,6 +16,7 @@ import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-
 import { Icon } from '@/components/ui/icon/Icon'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
+import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
@@ -193,14 +194,9 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>{t('historyPage.title')}</h1>
         {items.length > 0 && (
-          <button
-            type="button"
-            className={styles.clearButton}
-            onClick={() => setShowClearDialog(true)}
-          >
-            <Icon name="delete" aria-hidden />
+          <Button icon="delete" onClick={() => setShowClearDialog(true)}>
             {t('historyPage.clearAll')}
-          </button>
+          </Button>
         )}
       </div>
 

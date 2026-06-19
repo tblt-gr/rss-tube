@@ -7,6 +7,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useToastStore } from '@/stores/toast-store'
 import { AddChannelDialog } from '@/features/feed/add-channel-dialog/AddChannelDialog'
+import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { useChannelNavigate } from '@/hooks/use-channel-navigate'
@@ -157,14 +158,9 @@ export function ChannelsTab() {
         <span className={styles.count}>
           {total !== undefined && t('channelsTab.count', { count: total })}
         </span>
-        <button
-          type="button"
-          className={styles.createButton}
-          onClick={() => setAddingChannel(true)}
-        >
-          <Icon name="add-circle" aria-hidden />
+        <Button icon="add-circle" onClick={() => setAddingChannel(true)}>
           {t('channelsTab.addButton')}
-        </button>
+        </Button>
       </div>
 
       {isLoading ? (

@@ -28,26 +28,6 @@
   margin: 0;
 }
 
-.clearButton {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  height: 40px;
-  border: solid 1px var(--hover-primary-color);
-  border-radius: var(--border-radius-2xl);
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  background: transparent;
-  padding: 0 var(--spacing-lg);
-  font-weight: 500;
-  transition: background var(--transition-hover);
-  max-width: fit-content;
-  color: var(--accent-blue);
-}
-
-.clearButton:hover {
-  background: var(--hover-primary-color);
-}
 
 .periodFilters {
   display: flex;

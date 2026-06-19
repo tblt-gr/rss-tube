@@ -49,31 +49,6 @@
   gap: 12px;
 }
 
-.dataButton {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  height: 40px;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border: solid 1px var(--border-color);
-  border-radius: var(--border-radius-2xl);
-  background: transparent;
-  padding: 0 var(--spacing-lg);
-  font-weight: 500;
-  transition: background var(--transition-hover);
-  max-width: fit-content;
-  color: var(--text-secondary);
-}
-
-.dataButton:hover {
-  background: var(--bg-elevated);
-}
-
-.dataButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .hiddenInput {
   display: none;
@@ -189,36 +164,6 @@
   gap: 12px;
 }
 
-.cancelButton,
-.dangerButton {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  height: 40px;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border-radius: var(--border-radius-2xl);
-  background: transparent;
-  padding: 0 var(--spacing-lg);
-  font-weight: 500;
-  transition: background var(--transition-hover);
-  max-width: fit-content;
-}
-
-.dangerButton {
-  border: solid 1px var(--hover-danger-color);
-  color: var(--accent-red);
-}
-
-.dangerButton:hover {
-  background: var(--hover-danger-color);
-}
-
-.dangerButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .dangerWarning {
   font-size: var(--font-size-sm);
   color: var(--accent-red);
@@ -234,19 +179,6 @@
 .confirmActions {
   display: flex;
   gap: var(--spacing-sm);
-}
-
-.cancelButton{
-  border: solid 1px var(--border-color);
-}
-
-.cancelButton:hover {
-  background: var(--bg-elevated);
-}
-
-.cancelButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .accountSection {

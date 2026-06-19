@@ -81,28 +81,7 @@
 }
 
 .submitButton {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  gap: var(--spacing-sm);
-  height: 40px;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border: solid 1px var(--hover-primary-color);
-  border-radius: var(--border-radius-2xl);
-  background: transparent;
-  padding: 0 var(--spacing-lg);
-  font-weight: 600;
-  transition: background var(--transition-hover);
   max-width: 100%;
-  color: var(--accent-blue);
-}
-
-.submitButton:hover {
-  background: var(--hover-primary-color);
-}
-
-.submitButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
+  font-weight: 600;
 }

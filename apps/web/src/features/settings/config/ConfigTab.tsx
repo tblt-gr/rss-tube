@@ -12,6 +12,7 @@ import {
 } from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
+import { Button } from '@/components/ui/button/Button'
 import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
 import { Icon } from '@/components/ui/icon/Icon'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
@@ -681,46 +682,42 @@ export function ConfigTab() {
         </div>
         <div className={styles.fields}>
           <div className={styles.dataGrid}>
-            <button
-              type="button"
-              className={styles.dataButton}
+            <Button
+              variant="secondary"
+              icon="settings"
               onClick={handleExportSettings}
               disabled={isExportingSettings}
             >
-              <Icon name="settings" aria-hidden="true" width={16} height={16} />
               {isExportingSettings
                 ? t('configTab.exportSettingsLoading')
                 : t('configTab.exportSettingsButton')}
-            </button>
-            <button
-              type="button"
-              className={styles.dataButton}
+            </Button>
+            <Button
+              variant="secondary"
+              icon="database"
               onClick={handleExportAll}
               disabled={isExportingAll}
             >
-              <Icon name="database" aria-hidden="true" width={16} height={16} />
               {isExportingAll ? t('configTab.exportAllLoading') : t('configTab.exportAllButton')}
-            </button>
-            <button
-              type="button"
-              className={styles.dataButton}
+            </Button>
+            <Button
+              variant="secondary"
+              icon="settings"
               onClick={() => importSettingsInputRef.current?.click()}
               disabled={isImportingSettings}
             >
-              <Icon name="settings" aria-hidden="true" width={16} height={16} />
               {isImportingSettings
                 ? t('configTab.importSettingsLoading')
                 : t('configTab.importSettingsButton')}
-            </button>
-              <button
-                type="button"
-                className={styles.dataButton}
-                onClick={() => importAllInputRef.current?.click()}
-                disabled={isImportingAll}
-              >
-                <Icon name="database" aria-hidden="true" width={16} height={16} />
-                {isImportingAll ? t('configTab.importAllLoading') : t('configTab.importAllButton')}
-              </button>
+            </Button>
+            <Button
+              variant="secondary"
+              icon="database"
+              onClick={() => importAllInputRef.current?.click()}
+              disabled={isImportingAll}
+            >
+              {isImportingAll ? t('configTab.importAllLoading') : t('configTab.importAllButton')}
+            </Button>
           </div>
           <input
             ref={importSettingsInputRef}
@@ -758,20 +755,15 @@ export function ConfigTab() {
         <div className={styles.fields}>
           <div className={styles.dangerZone}>
             {!showResetConfirm ? (
-              <button
-                type="button"
-                className={styles.dangerButton}
-                onClick={() => setShowResetConfirm(true)}
-              >
+              <Button variant="danger" onClick={() => setShowResetConfirm(true)}>
                 {t('configTab.resetAllButton')}
-              </button>
+              </Button>
             ) : (
               <div className={styles.confirmRow}>
                 <p className={styles.dangerWarning}>{t('configTab.resetAllWarning')}</p>
                 <div className={styles.confirmActions}>
-                  <button
-                    type="button"
-                    className={styles.dangerButton}
+                  <Button
+                    variant="danger"
                     onClick={() => {
                       resetAll(undefined, {
                         onSuccess: () => {
@@ -789,15 +781,14 @@ export function ConfigTab() {
                     disabled={isResetting}
                   >
                     {t('configTab.resetAllConfirm')}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.cancelButton}
+                  </Button>
+                  <Button
+                    variant="secondary"
                     onClick={() => setShowResetConfirm(false)}
                     disabled={isResetting}
                   >
                     {t('configTab.resetAllCancel')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
