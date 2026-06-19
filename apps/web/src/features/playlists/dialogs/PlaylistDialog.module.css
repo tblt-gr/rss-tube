@@ -1,16 +1,5 @@
 .input {
-  width: 100%;
-  padding: var(--spacing-sm);
-  background: var(--bg-secondary);
-  border: 1px solid var(--bg-tertiary);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  outline: none;
-}
-
-.input:focus {
-  border-color: var(--accent-blue);
+  composes: formInput from '../../../styles/forms.module.css';
 }
 
 .error {

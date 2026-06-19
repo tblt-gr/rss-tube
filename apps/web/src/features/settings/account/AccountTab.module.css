@@ -48,31 +48,11 @@
 }
 
 .label {
-  font-size: var(--font-size-base);
-  color: var(--text-secondary);
-  font-weight: 500;
+  composes: formLabel from '../../../styles/forms.module.css';
 }
 
 .input {
-  background-color: var(--bg-tertiary);
-  border: 1px solid var(--border-light);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-base);
-  padding: var(--spacing-sm) var(--spacing-md);
-  width: 100%;
-  box-sizing: border-box;
-  transition: border-color var(--transition-fast);
-}
-
-.input:focus {
-  outline: none;
-  border-color: var(--accent-blue);
-}
-
-.input:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  composes: formInput from '../../../styles/forms.module.css';
 }
 
 .fieldError {

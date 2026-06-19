@@ -113,16 +113,7 @@
 }
 
 .select {
-  padding: var(--spacing-sm) 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  outline: none;
-}
-
-.select:focus {
-  border-color: var(--accent-blue);
+  composes: formSelect from '../../../../styles/forms.module.css';
 }
 
 .addExpressionRow {
@@ -132,18 +123,9 @@
 }
 
 .expressionInput {
+  composes: formInput from '../../../../styles/forms.module.css';
   flex: 1;
   min-width: 0;
-  padding: var(--spacing-sm) 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  outline: none;
-}
-
-.expressionInput:focus {
-  border-color: var(--accent-blue);
 }
 
 .addExpressionButton {

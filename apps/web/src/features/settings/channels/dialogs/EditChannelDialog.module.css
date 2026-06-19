@@ -1,7 +1,5 @@
 .label {
-  display: block;
-  font-size: var(--font-size-base);
-  color: var(--text-secondary);
+  composes: formLabel from '../../../../styles/forms.module.css';
   margin-bottom: var(--spacing-xs);
   margin-top: var(--spacing-md);
 }
@@ -11,18 +9,7 @@ label.label:first-of-type {
 }
 
 .input {
-  width: 100%;
-  padding: 10px var(--spacing-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  outline: none;
-}
-
-.input:focus {
-  border-color: var(--accent-blue);
+  composes: formInput from '../../../../styles/forms.module.css';
 }
 
 .categoryList {

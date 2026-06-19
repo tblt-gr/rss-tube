@@ -7,9 +7,7 @@
 }
 
 .label {
-  display: block;
-  font-size: var(--font-size-base);
-  color: var(--text-secondary);
+  composes: formLabel from '../../../styles/forms.module.css';
   margin-bottom: var(--spacing-xs);
 }
 

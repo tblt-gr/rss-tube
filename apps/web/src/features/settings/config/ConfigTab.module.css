@@ -67,19 +67,8 @@
 }
 
 .select {
+  composes: formSelect from '../../../styles/forms.module.css';
   width: 160px;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  outline: none;
-  cursor: pointer;
-}
-
-.select:focus {
-  border-color: var(--accent-blue);
 }
 
 .form {
@@ -121,18 +110,8 @@
 }
 
 .input {
+  composes: formInput from '../../../styles/forms.module.css';
   width: 100px;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  outline: none;
-}
-
-.input:focus {
-  border-color: var(--accent-blue);
 }
 
 .unit {
