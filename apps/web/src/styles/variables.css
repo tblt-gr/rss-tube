@@ -5,14 +5,14 @@
   --bg-primary: #0f0f0f;
   --bg-secondary: #202020;
   --bg-tertiary: #222222;
-  --bg-elevated: #272727;
+  --bg-elevated: #282828;
   --border-color: #353535;
   --border-light: #2e2e2e;
-  --text-primary: #ececec;
+  --text-primary: #f1f1f1;
   --text-secondary: #aaa;
   --accent-blue: #338cff;
   --accent-red: #f03000;
-  --hover-color: #383838;
+  --hover-color: rgba(255,255,255,0.1);
   --hover-primary-color: rgba(51, 140, 255, 0.12);
   --hover-danger-color: rgba(255, 0, 0, 0.12);
   --overlay-dark: rgba(0, 0, 0, 0.8);

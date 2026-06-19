@@ -81,7 +81,7 @@
     "chipAll": "Toutes",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
-      "watchLater": "Enregistrer dans À regarder plus tard",
+      "watchLater": "Enregistrer dans \"À regarder plus tard\"",
       "saveToPlaylist": "Enregistrer dans une playlist",
       "hideVideo": "Masquer la vidéo"
     }

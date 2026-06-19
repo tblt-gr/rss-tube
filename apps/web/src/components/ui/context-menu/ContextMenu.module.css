@@ -6,10 +6,11 @@
 
 .menu {
   position: fixed;
-  background: var(--bg-secondary);
+  background: var(--bg-elevated);
   border-radius: var(--border-radius-lg);
-  padding: 8px 0;
-  width: 315px;
+  padding: 0;
+  overflow: hidden;
+  width: fit-content;
   box-shadow:
     0 2px 2px 0 rgba(0, 0, 0, 0.14),
     0 1px 5px 0 rgba(0, 0, 0, 0.12),
@@ -20,10 +21,10 @@
 .item {
   display: flex;
   align-items: center;
-  height: 36px;
-  line-height: 36px;
+  height: 40px;
+  line-height: 40px;
   font-size: var(--font-size-base);
-  padding: 0 16px;
+  padding: 2px var(--spacing-lg);
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -46,13 +47,13 @@
 .icon {
   display: inline-flex;
   align-items: center;
-  margin-right: 16px;
+  margin-right: var(--spacing-md);
   flex-shrink: 0;
 }
 
 .icon svg {
-  width: 18px;
-  height: 18px;
+  width: var(--icons-size);
+  height: var(--icons-size);
 }
 
 .label {
@@ -63,7 +64,7 @@
 
 .separator {
   border-top: 1px solid var(--border-color);
-  margin: 8px 0;
+  margin: var(--spacing-sm) 0;
 }
 
 .item:disabled {

@@ -15,7 +15,7 @@
   box-sizing: border-box;
   background: var(--bg-elevated);
   border: none;
-  border-radius: var(--border-radius-xl);
+  border-radius: var(--border-radius-lg);
   padding: var(--spacing-xl);
   width: var(--popup-width);
   max-width: 90vw;

@@ -81,7 +81,7 @@
     "chipAll": "All",
     "contextMenu": {
       "addToQueue": "Add to queue",
-      "watchLater": "Save to Watch Later",
+      "watchLater": "Save to \"Watch Later\"",
       "saveToPlaylist": "Save to playlist",
       "hideVideo": "Hide video"
     }
