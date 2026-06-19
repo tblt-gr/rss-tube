@@ -9,6 +9,7 @@ import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store.js'
 import { StatsSummaryCards } from './StatsSummaryCards.js'
 import { StatsRankingSection } from './StatsRankingSection.js'
 import { StatsCategoryDistribution } from './StatsCategoryDistribution.js'
+import { Chip } from '@/components/ui/chip/Chip'
 import styles from './StatsPage.module.css'
 
 type Metric = 'watchTime' | 'views'
@@ -84,15 +85,9 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
 
       <div className={styles.periodSelector} role="group" aria-label={t('statsPage.title')}>
         {periods.map((p) => (
-          <button
-            key={p.value}
-            type="button"
-            className={`${styles.periodChip}${period === p.value ? ` ${styles.periodChipActive}` : ''}`}
-            onClick={() => setPeriod(p.value)}
-            aria-pressed={period === p.value}
-          >
+          <Chip key={p.value} active={period === p.value} onClick={() => setPeriod(p.value)}>
             {p.label}
-          </button>
+          </Chip>
         ))}
       </div>
 
