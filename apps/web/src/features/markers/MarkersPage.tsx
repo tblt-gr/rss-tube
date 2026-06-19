@@ -21,7 +21,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
-import { Icon } from '@/components/ui/icon/Icon'
+import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect.js'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { IconButton } from '@/components/ui/icon-button/IconButton.js'
@@ -53,7 +53,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 300)
   const [sortBy, setSortBy] = useState<SortBy>('recent')
-  const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
   const {
     markers = [],
     isLoading,
@@ -179,17 +178,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     ]
   }, [menu.data, addToQueue, deleteMarker, createMarker, push, t, openPlaylistSelector])
 
-  const sortMenuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      (['recent', 'video-az', 'marker-az'] as const).map((option) => ({
-        label: t(`markersPage.sort.${option}`),
-        role: 'menuitemradio' as const,
-        checked: sortBy === option,
-        onClick: () => setSortBy(option),
-      })),
-    [sortBy, t],
-  )
-
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       <div className={styles.pageHeader}>
@@ -200,20 +188,16 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
       </div>
 
       <div className={styles.toolbar}>
-        <button
-          type="button"
-          className={styles.sortButton}
-          onClick={(e) => {
-            const anchor = e.currentTarget
-            setSortMenuAnchor((current) => (current === anchor ? null : anchor))
-          }}
-          aria-expanded={sortMenuAnchor !== null}
-          aria-haspopup="menu"
-          aria-label={t('markersPage.sortAriaLabel')}
-        >
-          {t(`markersPage.sort.${sortBy}`)}
-          <Icon name="chevron-down" aria-hidden />
-        </button>
+        <DropdownSelect
+          value={sortBy}
+          options={[
+            { value: 'recent', label: t('markersPage.sort.recent') },
+            { value: 'video-az', label: t('markersPage.sort.video-az') },
+            { value: 'marker-az', label: t('markersPage.sort.marker-az') },
+          ]}
+          onChange={setSortBy}
+          ariaLabel={t('markersPage.sortAriaLabel')}
+        />
       </div>
 
       {markers.length === 0 &&
@@ -308,15 +292,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           items={menuItems}
           placement="bottom-end"
           onClose={menu.close}
-        />
-      )}
-
-      {sortMenuAnchor && (
-        <ContextMenu
-          anchor={sortMenuAnchor}
-          items={sortMenuItems}
-          label={t('markersPage.sortAriaLabel')}
-          onClose={() => setSortMenuAnchor(null)}
         />
       )}
 
