@@ -122,7 +122,7 @@ vi.mock('@/features/settings/SettingsPage', () => ({
   SettingsPage: () => <main>settings</main>,
 }))
 
-vi.mock('@/components/toast/container/ToastContainer', () => ({
+vi.mock('@/components/ui/toast/container/ToastContainer', () => ({
   ToastContainer: () => null,
 }))
 

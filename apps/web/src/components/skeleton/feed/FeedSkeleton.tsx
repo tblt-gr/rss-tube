@@ -1,4 +1,4 @@
-import { Skeleton } from '../Skeleton'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import styles from './FeedSkeleton.module.css'
 import { DEFAULT_FEED_COLUMNS, DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'

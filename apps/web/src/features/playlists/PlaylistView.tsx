@@ -18,11 +18,11 @@ import {
   useSetPlaylistThumbnail,
 } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
-import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
+import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
-import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect.js'
+import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
 import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
@@ -30,10 +30,10 @@ import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
-import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
-import { getPlaylistDisplayName } from '@/lib/playlist-display-name.js'
-import { IconButton } from '@/components/ui/icon-button/IconButton.js'
-import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
+import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
+import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import {
   cleanupDragPreviewImage,
@@ -48,7 +48,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { useDominantColor } from '@/hooks/use-dominant-color'
 import { formatRelativeDate } from '@/lib/relative-date'
-import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem.js'
+import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import styles from './PlaylistView.module.css'
 
@@ -385,7 +385,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       moveVideo(
                         { playlistSlug: slug, videoId: video.id, direction: 'last' },
                         {
-                          onSuccess: () => push(t('toast.movedToFirst'), 'success', video.thumbnailUrl ?? undefined, video.title),
+                          onSuccess: () =>
+                            push(
+                              t('toast.movedToFirst'),
+                              'success',
+                              video.thumbnailUrl ?? undefined,
+                              video.title,
+                            ),
                           onError: () => push(t('common.error'), 'error'),
                         },
                       ),
@@ -397,7 +403,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                       moveVideo(
                         { playlistSlug: slug, videoId: video.id, direction: 'first' },
                         {
-                          onSuccess: () => push(t('toast.movedToLast'), 'success', video.thumbnailUrl ?? undefined, video.title),
+                          onSuccess: () =>
+                            push(
+                              t('toast.movedToLast'),
+                              'success',
+                              video.thumbnailUrl ?? undefined,
+                              video.title,
+                            ),
                           onError: () => push(t('common.error'), 'error'),
                         },
                       ),
@@ -411,7 +423,13 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                 setThumbnail(
                   { playlistSlug: slug, videoId: video.id },
                   {
-                    onSuccess: () => push(t('toast.thumbnailSet'), 'success', video.thumbnailUrl ?? undefined, video.title),
+                    onSuccess: () =>
+                      push(
+                        t('toast.thumbnailSet'),
+                        'success',
+                        video.thumbnailUrl ?? undefined,
+                        video.title,
+                      ),
                     onError: () => push(t('common.error'), 'error'),
                   },
                 ),

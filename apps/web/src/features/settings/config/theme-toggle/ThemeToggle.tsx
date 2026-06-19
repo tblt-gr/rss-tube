@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useThemeStore } from '@/stores/theme-store'
-import { Icon } from '../icon/Icon'
+import { Icon } from '@/components/ui/icon/Icon'
 import styles from './ThemeToggle.module.css'
 
 export function ThemeToggle() {
@@ -13,7 +13,11 @@ export function ThemeToggle() {
       aria-label={t(theme === 'dark' ? 'themeToggle.switchToLight' : 'themeToggle.switchToDark')}
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
     >
-      {theme === 'dark' ? <Icon name="light-mode" aria-hidden /> : <Icon name="dark-mode" aria-hidden />}
+      {theme === 'dark' ? (
+        <Icon name="light-mode" aria-hidden />
+      ) : (
+        <Icon name="dark-mode" aria-hidden />
+      )}
     </button>
   )
 }

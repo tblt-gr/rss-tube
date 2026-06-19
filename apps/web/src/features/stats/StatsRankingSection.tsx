@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar.js'
-import { formatWatchTime } from '@/lib/format-duration.js'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { formatWatchTime } from '@/lib/format-duration'
 import type { TopChannelItem, TopVideoItem } from '@shared/schemas/stats.schema'
 import styles from './StatsRankingSection.module.css'
 

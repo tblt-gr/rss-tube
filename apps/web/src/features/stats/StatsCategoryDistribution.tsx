@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatWatchTime } from '@/lib/format-duration.js'
+import { formatWatchTime } from '@/lib/format-duration'
 import type { CategoryDistributionItem } from '@shared/schemas/stats.schema'
 import styles from './StatsCategoryDistribution.module.css'
 

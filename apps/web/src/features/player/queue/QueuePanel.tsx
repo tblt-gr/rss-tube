@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
-import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
+import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueuePlaylistSelectorDialog'
-import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
+import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import {
   cleanupDragPreviewImage,
@@ -20,12 +20,12 @@ import {
   REORDER_PREVIEW_DELAY_MS,
   setDragPreviewImage,
   shouldDropAfter,
-} from '@/lib/drag-utils.js'
-import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink.js'
-import { IconButton } from '@/components/ui/icon-button/IconButton.js'
-import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
-import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay.js'
-import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
+} from '@/lib/drag-utils'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
+import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
+import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt'
 import { useDominantColor } from '@/hooks/use-dominant-color'
 import styles from './QueuePanel.module.css'
 

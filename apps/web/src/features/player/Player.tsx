@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
-import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
+import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -13,14 +13,14 @@ import { useSettings } from '@/api/settings'
 import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
 import { useCreateMarker, useDeleteMarker, useMarkers } from '@/api/markers'
 import { useCloseWatchSession, useHeartbeatSession, useOpenWatchSession } from '@/api/history'
-import { useToastStore, HIDE_TOAST_DURATION } from '@/stores/toast-store'
+import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { ApiError } from '@/lib/api'
 import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
-import { formatViewCount } from '@/lib/format-view-count.js'
-import { joinMetadata } from '@/lib/metadata.js'
-import { IconButton } from '@/components/ui/icon-button/IconButton.js'
-import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed.js'
+import { formatViewCount } from '@/lib/format-view-count'
+import { joinMetadata } from '@/lib/metadata'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed'
 import { VideoDescription } from './video-description/VideoDescription'
 import videoDescriptionStyles from './video-description/VideoDescription.module.css'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
@@ -403,13 +403,23 @@ export function Player() {
     if (wasLiked) {
       unlikeVideo(currentVideo.id, {
         onSuccess: () =>
-          push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title),
+          push(
+            t('toast.unliked'),
+            'success',
+            currentVideo.thumbnailUrl ?? undefined,
+            currentVideo.title,
+          ),
         onError: (error: Error) => {
           if (
             error instanceof ApiError &&
             (error.status === 404 || error.code === ErrorCode.PLAYLIST_VIDEO_NOT_FOUND)
           ) {
-            push(t('toast.unliked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title)
+            push(
+              t('toast.unliked'),
+              'success',
+              currentVideo.thumbnailUrl ?? undefined,
+              currentVideo.title,
+            )
           } else {
             patchCurrentVideo({ isLiked: wasLiked })
             push(t('common.error'), 'error')
@@ -418,10 +428,21 @@ export function Player() {
       })
     } else {
       likeVideo(currentVideo.id, {
-        onSuccess: () => push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title),
+        onSuccess: () =>
+          push(
+            t('toast.liked'),
+            'success',
+            currentVideo.thumbnailUrl ?? undefined,
+            currentVideo.title,
+          ),
         onError: (error: Error) => {
           if (error instanceof ApiError && error.status === 409) {
-            push(t('toast.liked'), 'success', currentVideo.thumbnailUrl ?? undefined, currentVideo.title)
+            push(
+              t('toast.liked'),
+              'success',
+              currentVideo.thumbnailUrl ?? undefined,
+              currentVideo.title,
+            )
           } else {
             patchCurrentVideo({ isLiked: wasLiked })
             push(t('common.error'), 'error')

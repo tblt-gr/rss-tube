@@ -13,7 +13,7 @@ import {
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { Button } from '@/components/ui/button/Button'
-import { ThemeToggle } from '@/components/ui/theme-toggle/ThemeToggle'
+import { ThemeToggle } from '@/features/settings/config/theme-toggle/ThemeToggle'
 import { Icon } from '@/components/ui/icon/Icon'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { UpdateSettingsSchema } from '@shared/schemas/settings.schema'

@@ -1,9 +1,9 @@
 import type { MouseEvent, ReactNode } from 'react'
 import type { Video } from '@shared/schemas/video.schema'
-import { IconButton } from '@/components/ui/icon-button/IconButton.js'
-import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
-import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
-import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
+import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt'
 import styles from './VideoListItem.module.css'
 
 interface VideoListItemProps {

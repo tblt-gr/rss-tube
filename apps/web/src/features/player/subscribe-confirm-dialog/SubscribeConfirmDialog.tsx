@@ -11,7 +11,11 @@ interface SubscribeConfirmDialogProps {
   onClose: () => void
 }
 
-export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose }: SubscribeConfirmDialogProps) {
+export function SubscribeConfirmDialog({
+  channelName,
+  channelYoutubeId,
+  onClose,
+}: SubscribeConfirmDialogProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { mutate, isPending } = useCreateChannel()
@@ -39,7 +43,12 @@ export function SubscribeConfirmDialog({ channelName, channelYoutubeId, onClose 
       disableEscapeWhenPending={isPending}
       disableOverlayClose={isPending}
       buttons={[
-        { label: t('subscribeConfirmDialog.cancel'), onClick: onClose, variant: 'ghost', disabled: isPending },
+        {
+          label: t('subscribeConfirmDialog.cancel'),
+          onClick: onClose,
+          variant: 'ghost',
+          disabled: isPending,
+        },
         {
           label: t('subscribeConfirmDialog.confirm'),
           onClick: handleConfirm,

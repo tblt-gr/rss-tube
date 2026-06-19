@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback } from 'react'
-import { IconButton } from '@/components/ui/icon-button/IconButton.js'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import styles from './SearchBar.module.css'
 
 interface SearchBarProps {

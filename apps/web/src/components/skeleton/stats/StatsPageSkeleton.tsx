@@ -1,4 +1,4 @@
-import { Skeleton } from '../Skeleton.js'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import styles from './StatsPageSkeleton.module.css'
 
 const RANKING_ITEMS = 5

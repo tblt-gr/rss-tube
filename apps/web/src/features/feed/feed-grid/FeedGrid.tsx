@@ -1,7 +1,7 @@
 import type { Video } from '@shared/schemas/video.schema'
 import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
-import { VideoCard } from '../video-card/VideoCard'
+import { VideoCard } from '@/features/feed/video-card/VideoCard'
 import styles from './FeedGrid.module.css'
 
 interface FeedGridProps {

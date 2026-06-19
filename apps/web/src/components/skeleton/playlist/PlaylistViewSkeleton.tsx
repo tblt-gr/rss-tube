@@ -1,4 +1,4 @@
-import { Skeleton } from '../Skeleton'
+import { Skeleton } from '@/components/skeleton/Skeleton'
 import styles from './PlaylistViewSkeleton.module.css'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 

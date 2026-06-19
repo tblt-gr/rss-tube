@@ -1,8 +1,12 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
+import { useChannels } from '@/api/channels'
+import { usePlaylists } from '@/api/playlists'
+import { useCategories } from '@/api/categories'
+import type { Playlist } from '@shared/schemas/playlist.schema'
 
 const mockPush = vi.fn()
 const mockPrefetchPlaylist = vi.fn()
@@ -24,11 +28,6 @@ vi.mock('@/api/playlists', () => ({
 vi.mock('@/api/categories', () => ({
   useCategories: vi.fn(),
 }))
-
-import { useChannels } from '@/api/channels'
-import { usePlaylists } from '@/api/playlists'
-import { useCategories } from '@/api/categories'
-import type { Playlist } from '@shared/schemas/playlist.schema.js'
 
 const mockUseChannels = vi.mocked(useChannels)
 const mockUsePlaylists = vi.mocked(usePlaylists)
