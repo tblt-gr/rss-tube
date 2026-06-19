@@ -1,5 +1,5 @@
 .selectorDialog {
-  height: min(520px, 80vh);
+  max-height: min(520px, 80vh);
   display: flex;
   flex-direction: column;
 }
@@ -126,6 +126,7 @@
   justify-content: center;
   min-width: 100%;
   background: rgba(255,255,255,0.1) !important;
+  margin-top: var(--spacing-sm);
 }
 
 .createPlaylist:hover {
