@@ -19,6 +19,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
+import { Chip } from '@/components/ui/chip/Chip'
 import styles from './Feed.module.css'
 
 interface FeedProps {
@@ -145,30 +146,18 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
       )}
       {showCategoryBar && (
         <div className={styles.chipBar} role="toolbar" aria-label={t('categoriesTab.title')}>
-          <button
-            type="button"
-            className={`${styles.chip}${activeCategoryId === null ? ` ${styles.chipActive}` : ''}`}
-            aria-pressed={activeCategoryId === null}
-            onClick={() => handleCategoryChange(null)}
-          >
+          <Chip active={activeCategoryId === null} onClick={() => handleCategoryChange(null)}>
             {t('feed.chipAll')}
-          </button>
+          </Chip>
           {categories.map((category) => (
-            <button
+            <Chip
               key={category.id}
-              type="button"
-              className={[
-                styles.chip,
-                activeCategoryId === category.id ? styles.chipActive : '',
-                category.muted ? styles.chipMuted : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              aria-pressed={activeCategoryId === category.id}
+              active={activeCategoryId === category.id}
+              muted={category.muted}
               onClick={() => handleCategoryChange(category.id)}
             >
               {category.name} ({category.videoCount})
-            </button>
+            </Chip>
           ))}
         </div>
       )}

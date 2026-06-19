@@ -20,6 +20,7 @@ import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
+import { Chip } from '@/components/ui/chip/Chip'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
 import { ClearHistoryDialog } from './ClearHistoryDialog'
 import styles from './HistoryPage.module.css'
@@ -205,15 +206,9 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
 
       <div className={styles.periodFilters} role="group" aria-label={t('historyPage.title')}>
         {periods.map((p) => (
-          <button
-            key={p.value}
-            type="button"
-            className={`${styles.periodChip}${period === p.value ? ` ${styles.periodChipActive}` : ''}`}
-            onClick={() => setPeriod(p.value)}
-            aria-pressed={period === p.value}
-          >
+          <Chip key={p.value} active={period === p.value} onClick={() => setPeriod(p.value)}>
             {p.label}
-          </button>
+          </Chip>
         ))}
       </div>
 
