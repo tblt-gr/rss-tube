@@ -31,6 +31,7 @@ import { Player } from '@/features/player/Player'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { AuthDisabledBanner } from '@/features/auth/AuthDisabledBanner'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { LogoutPage } from '@/features/auth/LogoutPage'
 import { SetupPage } from '@/features/auth/SetupPage'
 import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
@@ -173,6 +174,7 @@ export default function App() {
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/logout" element={<LogoutPage />} />
             <Route path="/setup" element={<SetupPage />} />
             <Route path="*" element={<AppShell />} />
           </Routes>
