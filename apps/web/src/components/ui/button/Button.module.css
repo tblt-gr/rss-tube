@@ -39,7 +39,7 @@
 
 .secondary {
   border: solid 1px var(--border-color);
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .secondary:hover:not(:disabled) {
