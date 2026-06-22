@@ -114,12 +114,15 @@ export class VideosService {
     const hideLive = query.hideLive ?? false
     const limit = query.limit
     const offset = (query.page - 1) * query.limit
+    const direction = query.order === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`
     const orderBy =
       query.sort === 'createdAt'
-        ? Prisma.sql`v.created_at DESC`
-        : query.sort === 'publishedAt'
-          ? Prisma.sql`v.published_at DESC`
-          : Prisma.sql`rank DESC`
+        ? Prisma.sql`v.created_at ${direction}`
+        : query.sort === 'viewCount'
+          ? Prisma.sql`v.view_count ${direction} NULLS LAST`
+          : query.sort === 'publishedAt'
+            ? Prisma.sql`v.published_at ${direction}`
+            : Prisma.sql`rank DESC`
 
     const where = Prisma.sql`
       WHERE (${includeHidden}::boolean IS TRUE OR v.is_hidden = false)
@@ -209,7 +212,10 @@ export class VideosService {
     const [videos, total] = await Promise.all([
       this.prisma.video.findMany({
         where,
-        orderBy: { [query.sort ?? 'publishedAt']: 'desc' },
+        orderBy:
+          query.sort === 'viewCount'
+            ? { viewCount: { sort: query.order ?? 'desc', nulls: 'last' } }
+            : { [query.sort ?? 'publishedAt']: query.order ?? 'desc' },
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         include: {

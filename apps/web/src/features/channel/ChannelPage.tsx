@@ -16,6 +16,7 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
+import { Chip } from '@/components/ui/chip/Chip'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { EditChannelDialog } from '@/features/settings/channels/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/settings/channels/dialogs/DeleteChannelDialog'
@@ -26,6 +27,15 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import styles from './ChannelPage.module.css'
+
+type SortOption = 'recent' | 'popular' | 'oldest'
+
+const SORT_QUERY: Record<SortOption, { sort: 'publishedAt' | 'viewCount'; order: 'asc' | 'desc' }> =
+  {
+    recent: { sort: 'publishedAt', order: 'desc' },
+    popular: { sort: 'viewCount', order: 'desc' },
+    oldest: { sort: 'publishedAt', order: 'asc' },
+  }
 
 interface ChannelPageProps {
   sidebarOpen?: boolean
@@ -44,6 +54,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [sortBy, setSortBy] = useState<SortOption>('recent')
 
   const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
@@ -80,6 +91,8 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       includeHidden: true,
       includeMuted: true,
       q: debouncedSearch || undefined,
+      sort: SORT_QUERY[sortBy].sort,
+      order: SORT_QUERY[sortBy].order,
     },
     { enabled: channel !== undefined },
   )
@@ -259,6 +272,20 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
           </>
         )}
       </div>
+
+      {channel && (
+        <div className={styles.chipBar} role="toolbar" aria-label={t('channelPage.sortLabel')}>
+          <Chip active={sortBy === 'recent'} onClick={() => setSortBy('recent')}>
+            {t('channelPage.sortRecent')}
+          </Chip>
+          <Chip active={sortBy === 'popular'} onClick={() => setSortBy('popular')}>
+            {t('channelPage.sortPopular')}
+          </Chip>
+          <Chip active={sortBy === 'oldest'} onClick={() => setSortBy('oldest')}>
+            {t('channelPage.sortOldest')}
+          </Chip>
+        </div>
+      )}
 
       {isLoading && <FeedSkeleton columnCount={columnCount} />}
 

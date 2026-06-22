@@ -40,7 +40,8 @@ export const VideoListQuerySchema = z.object({
   hideShorts: QueryBooleanSchema.optional(),
   hideLive: QueryBooleanSchema.optional(),
   q: z.string().trim().min(1).max(200).optional(),
-  sort: z.enum(['publishedAt', 'createdAt']).optional(),
+  sort: z.enum(['publishedAt', 'createdAt', 'viewCount']).optional(),
+  order: z.enum(['asc', 'desc']).optional(),
 })
 
 export const VideoListResponseSchema = z.object({

@@ -30,6 +30,14 @@
   gap: var(--spacing-lg);
   padding-bottom: var(--spacing-xl);
   border-bottom: 1px solid var(--border-color);
+  margin-bottom: var(--spacing-lg);
+}
+
+.chipBar {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  padding: 0 2px;
   margin-bottom: var(--spacing-xl);
 }
 
