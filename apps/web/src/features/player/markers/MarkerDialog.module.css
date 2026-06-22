@@ -6,26 +6,3 @@
   box-shadow: 0 16px 24px 2px rgba(0, 0, 0, 0.14);
 }
 
-.label {
-  composes: formLabel from '../../../styles/forms.module.css';
-  margin-bottom: var(--spacing-xs);
-}
-
-.textarea {
-  width: 100%;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-md);
-  padding: var(--spacing-sm);
-  font-size: var(--font-size-lg);
-  color: var(--text-primary);
-  resize: vertical;
-  min-height: 80px;
-  outline: none;
-  font-family: inherit;
-  box-sizing: border-box;
-}
-
-.textarea:focus {
-  border-color: var(--accent-blue);
-}

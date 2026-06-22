@@ -4,6 +4,7 @@ import { useCreatePlaylist } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { Input } from '@/components/ui/input/Input'
 import styles from './CreatePlaylistDialog.module.css'
 
 interface CreatePlaylistDialogProps {
@@ -46,16 +47,13 @@ export function CreatePlaylistDialog({ onClose }: CreatePlaylistDialogProps) {
       ]}
     >
       <form id="create-playlist-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="playlist-name">
-          {t('createPlaylistDialog.nameLabel')}
-        </label>
-        <input
+        <Input
           id="playlist-name"
-          className={styles.input}
+          label={t('createPlaylistDialog.nameLabel')}
           type="text"
-          placeholder={t('createPlaylistDialog.namePlaceholder')}
           value={name}
           onChange={(e) => setName(e.target.value)}
+          bg="var(--bg-elevated)"
           autoFocus
         />
         {error && (

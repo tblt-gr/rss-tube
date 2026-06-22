@@ -12,7 +12,7 @@
   --text-secondary: #aaa;
   --accent-blue: #338cff;
   --accent-red: #f03000;
-  --hover-color: rgba(255,255,255,0.1);
+  --hover-color: rgba(255, 255, 255, 0.1);
   --hover-primary-color: rgba(51, 140, 255, 0.12);
   --hover-danger-color: rgba(255, 0, 0, 0.12);
   --overlay-dark: rgba(0, 0, 0, 0.8);
@@ -54,6 +54,7 @@
   --border-radius-lg: 12px;
   --border-radius-xl: 16px;
   --border-radius-2xl: 18px;
+  --border-radius-3xl: 20px;
   --border-radius-round: 50%;
 
   /* Transitions */

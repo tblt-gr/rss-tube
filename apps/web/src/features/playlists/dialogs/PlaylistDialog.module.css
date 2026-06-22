@@ -1,7 +1,3 @@
-.input {
-  composes: formInput from '../../../styles/forms.module.css';
-}
-
 .error {
   font-size: var(--font-size-sm);
   color: var(--accent-red);

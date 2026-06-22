@@ -5,6 +5,7 @@ import { useChannels } from '@/api/channels'
 import { useSetCategoryChannels } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './ManageCategoryChannelsDialog.module.css'
 
@@ -97,21 +98,23 @@ export function ManageCategoryChannelsDialog({
         <ul className={styles.channelList} role="list">
           {filteredChannels.map((channel) => (
             <li key={channel.id} className={styles.channelRow}>
-              <label className={styles.channelLabel}>
-                <input
-                  type="checkbox"
-                  className={styles.checkbox}
-                  aria-label={channel.name}
-                  checked={checkedIds.has(channel.id)}
-                  onChange={() => toggle(channel.id)}
-                />
-                <ChannelAvatar
-                  name={channel.name}
-                  avatarUrl={channel.avatarUrl}
-                  className={styles.channelAvatar}
-                />
-                <span className={styles.channelName}>{channel.name}</span>
-              </label>
+              <Checkbox
+                aria-label={channel.name}
+                checked={checkedIds.has(channel.id)}
+                onChange={() => toggle(channel.id)}
+                containerClassName={styles.channelLabel}
+                labelClassName={styles.channelLabelContent}
+                label={
+                  <>
+                    <ChannelAvatar
+                      name={channel.name}
+                      avatarUrl={channel.avatarUrl}
+                      className={styles.channelAvatar}
+                    />
+                    <span className={styles.channelName}>{channel.name}</span>
+                  </>
+                }
+              />
             </li>
           ))}
         </ul>

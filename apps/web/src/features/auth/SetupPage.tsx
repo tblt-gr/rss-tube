@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { setupAccount } from '@/api/auth'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
+import { Input } from '@/components/ui/input/Input'
 import styles from './SetupPage.module.css'
 
 export function SetupPage() {
@@ -63,13 +64,10 @@ export function SetupPage() {
         <p className={styles.subtitle}>{t('setupPage.subtitle')}</p>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="username">
-              {t('setupPage.usernameLabel')}
-            </label>
-            <input
+            <Input
               id="username"
+              label={t('setupPage.usernameLabel')}
               type="text"
-              className={styles.input}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
@@ -83,13 +81,10 @@ export function SetupPage() {
             )}
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="password">
-              {t('setupPage.passwordLabel')}
-            </label>
-            <input
+            <Input
               id="password"
+              label={t('setupPage.passwordLabel')}
               type="password"
-              className={styles.input}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
@@ -102,13 +97,10 @@ export function SetupPage() {
             )}
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="confirm-password">
-              {t('setupPage.confirmPasswordLabel')}
-            </label>
-            <input
+            <Input
               id="confirm-password"
+              label={t('setupPage.confirmPasswordLabel')}
               type="password"
-              className={styles.input}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"

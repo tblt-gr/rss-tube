@@ -2,15 +2,6 @@
   width: 420px;
 }
 
-.label {
-  composes: formLabel from '../../../styles/forms.module.css';
-  margin-bottom: var(--spacing-xs);
-}
-
-.input {
-  composes: formInput from '../../../styles/forms.module.css';
-}
-
 .hint {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);

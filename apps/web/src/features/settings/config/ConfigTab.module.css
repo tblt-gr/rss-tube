@@ -66,9 +66,8 @@
   flex-direction: column;
 }
 
-.select {
-  composes: formSelect from '../../../styles/forms.module.css';
-  width: 160px;
+.languageSelect {
+  width: 200px;
 }
 
 .form {
@@ -109,20 +108,14 @@
   gap: var(--spacing-sm);
 }
 
-.input {
-  composes: formInput from '../../../styles/forms.module.css';
-  width: 100px;
-}
-
 .unit {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
 .slider {
+  composes: formRange from '../../../styles/forms.module.css';
   width: 300px;
-  accent-color: var(--accent-blue);
-  cursor: pointer;
 }
 
 .error {

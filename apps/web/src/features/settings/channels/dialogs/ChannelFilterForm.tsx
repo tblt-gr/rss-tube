@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ChannelFilter, CreateChannelFilterDto } from '@shared/schemas/channel-filter.schema'
 import { useCreateChannelFilter, useUpdateChannelFilter } from '@/api/channel-filters'
 import { useToastStore } from '@/stores/toast-store'
+import { Select } from '@/components/ui/select/Select'
 import styles from './ChannelFiltersDialog.module.css'
 
 interface ChannelFilterFormProps {
@@ -75,34 +76,28 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
   return (
     <form className={styles.filterForm} onSubmit={handleSubmit}>
       <div className={styles.filterFormRow}>
-        <div className={styles.filterFormField}>
-          <label className={styles.formLabel} htmlFor={`field-${filter?.id ?? 'new'}`}>
-            {t('channelFiltersDialog.fieldLabel')}
-          </label>
-          <select
-            id={`field-${filter?.id ?? 'new'}`}
-            className={styles.select}
-            value={field}
-            onChange={(e) => setField(e.target.value as 'TITLE' | 'DESCRIPTION')}
-          >
-            <option value="TITLE">{t('channelFiltersDialog.fieldTitle')}</option>
-            <option value="DESCRIPTION">{t('channelFiltersDialog.fieldDescription')}</option>
-          </select>
-        </div>
-        <div className={styles.filterFormField}>
-          <label className={styles.formLabel} htmlFor={`mode-${filter?.id ?? 'new'}`}>
-            {t('channelFiltersDialog.modeLabel')}
-          </label>
-          <select
-            id={`mode-${filter?.id ?? 'new'}`}
-            className={styles.select}
-            value={mode}
-            onChange={(e) => setMode(e.target.value as 'WHITELIST' | 'BLACKLIST')}
-          >
-            <option value="BLACKLIST">{t('channelFiltersDialog.modeBlacklist')}</option>
-            <option value="WHITELIST">{t('channelFiltersDialog.modeWhitelist')}</option>
-          </select>
-        </div>
+        <Select
+          id={`field-${filter?.id ?? 'new'}`}
+          label={t('channelFiltersDialog.fieldLabel')}
+          value={field}
+          onChange={(e) => setField(e.target.value as 'TITLE' | 'DESCRIPTION')}
+          containerClassName={styles.filterFormField}
+          bg="var(--bg-elevated)"
+        >
+          <option value="TITLE">{t('channelFiltersDialog.fieldTitle')}</option>
+          <option value="DESCRIPTION">{t('channelFiltersDialog.fieldDescription')}</option>
+        </Select>
+        <Select
+          id={`mode-${filter?.id ?? 'new'}`}
+          label={t('channelFiltersDialog.modeLabel')}
+          value={mode}
+          onChange={(e) => setMode(e.target.value as 'WHITELIST' | 'BLACKLIST')}
+          containerClassName={styles.filterFormField}
+          bg="var(--bg-elevated)"
+        >
+          <option value="BLACKLIST">{t('channelFiltersDialog.modeBlacklist')}</option>
+          <option value="WHITELIST">{t('channelFiltersDialog.modeWhitelist')}</option>
+        </Select>
       </div>
       <label htmlFor={`expr-input-${filter?.id ?? 'new'}`} className={styles.formLabel}>
         {t('channelFiltersDialog.expressionsLabel')}

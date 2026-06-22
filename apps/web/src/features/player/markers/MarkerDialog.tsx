@@ -5,6 +5,7 @@ import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { formatSeconds } from '@/lib/description-parser'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { Textarea } from '@/components/ui/textarea/Textarea'
 import type { Marker } from '@shared/schemas/marker.schema'
 import styles from './MarkerDialog.module.css'
 
@@ -83,16 +84,13 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
       ]}
       ariaLabel={ariaLabel}
     >
-      <label className={styles.label} htmlFor="marker-note">
-        {t('markerDialog.noteLabel')}
-      </label>
-      <textarea
+      <Textarea
         id="marker-note"
-        className={styles.textarea}
-        placeholder={t('markerDialog.notePlaceholder')}
+        label={t('markerDialog.noteLabel')}
         value={note}
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}
+        bg="var(--bg-elevated)"
         autoFocus
       />
     </Dialog>

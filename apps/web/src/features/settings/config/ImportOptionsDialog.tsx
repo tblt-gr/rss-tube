@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox'
+import { Radio } from '@/components/ui/radio/Radio'
 import type { ImportDataType, ImportOptions } from '@shared/schemas/data.schema'
 import styles from './ImportOptionsDialog.module.css'
 
@@ -134,42 +136,36 @@ export function ImportOptionsDialog({
           </div>
         )}
         <div className={styles.modeSection}>
-          <label className={styles.modeOption}>
-            <input
-              type="radio"
-              name="import-mode"
-              value="merge"
-              checked={mode === 'merge'}
-              onChange={() => {
-                setMode('merge')
-                setReplaceConfirmed(false)
-              }}
-            />
-            {t('importOptionsDialog.modeMerge')}
-          </label>
-          <label className={styles.modeOption}>
-            <input
-              type="radio"
-              name="import-mode"
-              value="replace"
-              checked={mode === 'replace'}
-              onChange={() => setMode('replace')}
-            />
-            {t('importOptionsDialog.modeReplace')}
-          </label>
+          <Radio
+            name="import-mode"
+            value="merge"
+            checked={mode === 'merge'}
+            onChange={() => {
+              setMode('merge')
+              setReplaceConfirmed(false)
+            }}
+            label={t('importOptionsDialog.modeMerge')}
+            containerClassName={styles.modeOption}
+          />
+          <Radio
+            name="import-mode"
+            value="replace"
+            checked={mode === 'replace'}
+            onChange={() => setMode('replace')}
+            label={t('importOptionsDialog.modeReplace')}
+            containerClassName={styles.modeOption}
+          />
         </div>
 
         {mode === 'replace' && (
           <div className={styles.warning} role="alert">
             <p className={styles.warningText}>{t('importOptionsDialog.replaceWarning')}</p>
-            <label className={styles.confirmLabel}>
-              <input
-                type="checkbox"
-                checked={replaceConfirmed}
-                onChange={(e) => setReplaceConfirmed(e.target.checked)}
-              />
-              {t('importOptionsDialog.replaceConfirmLabel')}
-            </label>
+            <Checkbox
+              checked={replaceConfirmed}
+              onChange={(e) => setReplaceConfirmed(e.target.checked)}
+              label={t('importOptionsDialog.replaceConfirmLabel')}
+              containerClassName={styles.confirmLabel}
+            />
           </div>
         )}
 
@@ -192,21 +188,21 @@ export function ImportOptionsDialog({
           <ul className={styles.typeList} role="list">
             {DATA_TYPES.map((type) => (
               <li key={type}>
-                <label className={styles.typeLabel}>
-                  <input
-                    type="checkbox"
-                    checked={selectedTypes.has(type)}
-                    onChange={() => toggleType(type)}
-                  />
-                  <span>
-                    {typeLabels[type]}
-                    {VIDEO_DEPENDENTS.has(type) && (
-                      <span className={styles.typeHint}>
-                        {t('importOptionsDialog.requiresVideos')}
-                      </span>
-                    )}
-                  </span>
-                </label>
+                <Checkbox
+                  checked={selectedTypes.has(type)}
+                  onChange={() => toggleType(type)}
+                  containerClassName={styles.typeLabel}
+                  label={
+                    <span>
+                      {typeLabels[type]}
+                      {VIDEO_DEPENDENTS.has(type) && (
+                        <span className={styles.typeHint}>
+                          {t('importOptionsDialog.requiresVideos')}
+                        </span>
+                      )}
+                    </span>
+                  }
+                />
               </li>
             ))}
           </ul>

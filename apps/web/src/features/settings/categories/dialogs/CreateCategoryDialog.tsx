@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useCreateCategory } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { Dialog } from '@/components/ui/dialog/Dialog'
-import styles from './CreateCategoryDialog.module.css'
+import { Input } from '@/components/ui/input/Input'
 
 interface CreateCategoryDialogProps {
   onClose: () => void
@@ -47,16 +47,13 @@ export function CreateCategoryDialog({ onClose }: CreateCategoryDialogProps) {
       ]}
     >
       <form id="create-category-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="create-category-name">
-          {t('createCategoryDialog.nameLabel')}
-        </label>
-        <input
+        <Input
           id="create-category-name"
-          className={styles.input}
+          label={t('createCategoryDialog.nameLabel')}
           type="text"
           value={name}
-          placeholder={t('createCategoryDialog.namePlaceholder')}
           onChange={(e) => setName(e.target.value)}
+          bg="var(--bg-elevated)"
           autoFocus
         />
       </form>

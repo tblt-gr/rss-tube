@@ -6,19 +6,27 @@
 
 .formInput {
   width: 100%;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--bg-secondary);
+  min-width: var(--field-min-width, 0);
+  padding: 13px 15px;
+  background-color: transparent;
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
+  border-radius: 4px;
   color: var(--text-primary);
   font-size: var(--font-size-base);
   outline: none;
   box-sizing: border-box;
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color 250ms,
+    box-shadow 250ms;
+}
+
+.formInput:hover:not(:focus):not(:disabled) {
+  border-color: var(--text-secondary);
 }
 
 .formInput:focus {
-  border-color: var(--accent-blue);
+  border-color: var(--form-field-accent, var(--accent-blue));
+  box-shadow: inset 0 0 0 1px var(--form-field-accent, var(--accent-blue));
 }
 
 .formInput:disabled {
@@ -27,17 +35,199 @@
 }
 
 .formSelect {
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--bg-secondary);
+  width: 100%;
+  min-width: var(--field-min-width, 0);
+  padding: 13px 15px;
+  background-color: transparent;
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
+  border-radius: 4px;
   color: var(--text-primary);
   font-size: var(--font-size-base);
   outline: none;
   cursor: pointer;
-  transition: border-color var(--transition-fast);
+  box-sizing: border-box;
+  transition:
+    border-color 250ms,
+    box-shadow 250ms;
+}
+
+.formSelect:hover:not(:focus):not(:disabled) {
+  border-color: var(--text-secondary);
 }
 
 .formSelect:focus {
-  border-color: var(--accent-blue);
+  border-color: var(--form-field-accent, var(--accent-blue));
+  box-shadow: inset 0 0 0 1px var(--form-field-accent, var(--accent-blue));
+}
+
+.formTextarea {
+  width: 100%;
+  min-width: var(--field-min-width, 0);
+  padding: 13px 15px;
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  line-height: 20px;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  box-sizing: border-box;
+  transition:
+    border-color 250ms,
+    box-shadow 250ms;
+}
+
+.formTextarea:hover:not(:focus):not(:disabled) {
+  border-color: var(--text-secondary);
+}
+
+.formTextarea:focus {
+  border-color: var(--form-field-accent, var(--accent-blue));
+  box-shadow: inset 0 0 0 1px var(--form-field-accent, var(--accent-blue));
+}
+
+.formField {
+  position: relative;
+  margin-top: 8px;
+}
+
+.floatingLabel {
+  position: absolute;
+  left: 8px;
+  top: 13px;
+  max-width: calc(100% - 16px);
+  padding: 0 8px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background-color: var(--form-field-bg, var(--bg-secondary));
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  transition: 250ms;
+}
+
+.formInput:focus ~ .floatingLabel,
+.formInput:not(:placeholder-shown) ~ .floatingLabel,
+.formSelect:focus ~ .floatingLabel,
+.formSelect ~ .floatingLabel,
+.formTextarea:focus ~ .floatingLabel,
+.formTextarea:not(:placeholder-shown) ~ .floatingLabel {
+  top: -8px;
+  font-size: 11px;
+}
+
+.formInput:focus ~ .floatingLabel,
+.formSelect:focus ~ .floatingLabel,
+.formTextarea:focus ~ .floatingLabel {
+  color: var(--form-field-accent, var(--accent-blue));
+}
+
+.formFieldError .formInput,
+.formFieldError .formSelect,
+.formFieldError .formTextarea,
+.formFieldError .formInput:focus,
+.formFieldError .formSelect:focus,
+.formFieldError .formTextarea:focus {
+  border-color: var(--accent-red);
+  box-shadow: inset 0 0 0 1px var(--accent-red);
+}
+
+.formFieldError .floatingLabel,
+.formFieldError .formInput:focus ~ .floatingLabel,
+.formFieldError .formSelect:focus ~ .floatingLabel,
+.formFieldError .formTextarea:focus ~ .floatingLabel {
+  color: var(--accent-red);
+}
+
+.formHelperText {
+  margin-top: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.formErrorText {
+  margin-top: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--accent-red);
+}
+
+.formRange {
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.formRange:focus {
+  outline: none;
+}
+
+.formRange::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--accent-blue) 0 var(--slider-progress, 0%),
+    var(--border-color) var(--slider-progress, 0%) 100%
+  );
+}
+
+.formRange::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-color);
+}
+
+.formRange::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent-blue);
+}
+
+.formRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  box-shadow: 0 0 0 0 var(--hover-primary-color);
+  transition: box-shadow var(--transition-fast);
+}
+
+.formRange::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-blue);
+  box-shadow: 0 0 0 0 var(--hover-primary-color);
+  transition: box-shadow var(--transition-fast);
+}
+
+.formRange:hover::-webkit-slider-thumb,
+.formRange:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 8px var(--hover-primary-color);
+}
+
+.formRange:hover::-moz-range-thumb,
+.formRange:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 8px var(--hover-primary-color);
+}
+
+.formRange:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

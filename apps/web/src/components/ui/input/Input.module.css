@@ -1,0 +1,23 @@
+.field {
+  composes: formField from '../../../styles/forms.module.css';
+}
+
+.fieldError {
+  composes: formField formFieldError from '../../../styles/forms.module.css';
+}
+
+.input {
+  composes: formInput from '../../../styles/forms.module.css';
+}
+
+.label {
+  composes: floatingLabel from '../../../styles/forms.module.css';
+}
+
+.helperText {
+  composes: formHelperText from '../../../styles/forms.module.css';
+}
+
+.errorText {
+  composes: formErrorText from '../../../styles/forms.module.css';
+}

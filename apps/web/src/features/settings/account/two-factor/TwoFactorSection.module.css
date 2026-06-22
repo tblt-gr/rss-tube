@@ -67,10 +67,6 @@
   word-break: break-all;
 }
 
-.input {
-  composes: formInput from '../../../../styles/forms.module.css';
-}
-
 .fieldError {
   font-size: var(--font-size-sm);
   color: var(--accent-red);

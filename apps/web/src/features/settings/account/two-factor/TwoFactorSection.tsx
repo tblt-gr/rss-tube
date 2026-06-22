@@ -12,6 +12,8 @@ import {
 import { ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button/Button'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { Input } from '@/components/ui/input/Input'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import { useToastStore } from '@/stores/toast-store'
 import styles from './TwoFactorSection.module.css'
 
@@ -194,15 +196,13 @@ export function TwoFactorSection() {
           {t('accountTab.twoFactor.download')}
         </button>
       </div>
-      <label className={styles.checkboxRow} htmlFor={codesSavedId}>
-        <input
-          id={codesSavedId}
-          type="checkbox"
-          checked={codesSaved}
-          onChange={(e) => setCodesSaved(e.target.checked)}
-        />
-        {t('accountTab.twoFactor.codesSavedConfirm')}
-      </label>
+      <Checkbox
+        id={codesSavedId}
+        checked={codesSaved}
+        onChange={(e) => setCodesSaved(e.target.checked)}
+        label={t('accountTab.twoFactor.codesSavedConfirm')}
+        containerClassName={styles.checkboxRow}
+      />
     </div>
   )
 
@@ -258,17 +258,15 @@ export function TwoFactorSection() {
               <code className={styles.secret}>{secret}</code>
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="totp-otp">
-                {t('accountTab.twoFactor.otpLabel')}
-              </label>
-              <input
+              <Input
                 id="totp-otp"
+                label={t('accountTab.twoFactor.otpLabel')}
                 type="text"
-                className={styles.input}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
                 inputMode="numeric"
                 autoComplete="off"
+                bg="var(--bg-elevated)"
                 autoFocus
               />
             </div>
@@ -323,16 +321,14 @@ export function TwoFactorSection() {
           >
             <p className={styles.helpText}>{t('accountTab.twoFactor.disableHelp')}</p>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="totp-disable-password">
-                {t('accountTab.twoFactor.currentPasswordLabel')}
-              </label>
-              <input
+              <Input
                 id="totp-disable-password"
+                label={t('accountTab.twoFactor.currentPasswordLabel')}
                 type="password"
-                className={styles.input}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
+                bg="var(--bg-elevated)"
                 autoFocus
               />
             </div>
@@ -368,16 +364,14 @@ export function TwoFactorSection() {
           >
             <p className={styles.helpText}>{t('accountTab.twoFactor.regenerateHelp')}</p>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="totp-regenerate-password">
-                {t('accountTab.twoFactor.currentPasswordLabel')}
-              </label>
-              <input
+              <Input
                 id="totp-regenerate-password"
+                label={t('accountTab.twoFactor.currentPasswordLabel')}
                 type="password"
-                className={styles.input}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
+                bg="var(--bg-elevated)"
                 autoFocus
               />
             </div>

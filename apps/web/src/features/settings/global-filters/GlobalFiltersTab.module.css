@@ -111,6 +111,7 @@
 }
 
 .filterFormField {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
@@ -119,10 +120,6 @@
 
 .formLabel {
   color: var(--text-secondary);
-}
-
-.select {
-  composes: formSelect from '../../../styles/forms.module.css';
 }
 
 .addExpressionRow {

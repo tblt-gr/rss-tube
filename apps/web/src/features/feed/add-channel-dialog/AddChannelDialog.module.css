@@ -8,14 +8,6 @@
   margin-top: var(--spacing-md);
 }
 
-.labelFirst {
-  margin-top: 0;
-}
-
-.input {
-  composes: formInput from '../../../styles/forms.module.css';
-}
-
 .categoryList {
   list-style: none;
   margin: 0;
@@ -43,14 +35,6 @@
   cursor: pointer;
   width: 100%;
   font-size: var(--font-size-base);
-}
-
-.checkbox {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  cursor: pointer;
-  accent-color: var(--accent-blue);
 }
 
 .hint {

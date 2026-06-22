@@ -6,6 +6,8 @@ import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import type { PlaylistVideoResponse } from '@shared/schemas/playlist.schema'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { Input } from '@/components/ui/input/Input'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import styles from './AddExternalVideoDialog.module.css'
 
 interface AddExternalVideoDialogProps {
@@ -86,29 +88,24 @@ export function AddExternalVideoDialog({
       ]}
     >
       <form id="add-external-video-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="youtube-url">
-          {t('addExternalVideoDialog.label')}
-        </label>
-        <input
+        <Input
           id="youtube-url"
-          className={styles.input}
+          label={t('addExternalVideoDialog.label')}
           type="text"
-          placeholder={t('addExternalVideoDialog.placeholder')}
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          bg="var(--bg-elevated)"
           autoFocus
         />
         <div className={styles.hint}>{t('addExternalVideoDialog.hint')}</div>
 
-        <label className={styles.checkboxLabel} htmlFor="subscribe-checkbox">
-          <input
-            id="subscribe-checkbox"
-            type="checkbox"
-            checked={subscribeChecked}
-            onChange={(e) => setSubscribeChecked(e.target.checked)}
-          />
-          {t('addExternalVideoDialog.subscribeCheckbox')}
-        </label>
+        <Checkbox
+          id="subscribe-checkbox"
+          checked={subscribeChecked}
+          onChange={(e) => setSubscribeChecked(e.target.checked)}
+          label={t('addExternalVideoDialog.subscribeCheckbox')}
+          containerClassName={styles.checkboxLabel}
+        />
 
         {error && (
           <div className={styles.error}>

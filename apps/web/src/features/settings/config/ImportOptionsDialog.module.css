@@ -90,6 +90,7 @@
   color: var(--accent-blue);
   cursor: pointer;
   text-decoration: underline;
+  margin-bottom: var(--spacing-md);
 }
 
 .helperLink:disabled {

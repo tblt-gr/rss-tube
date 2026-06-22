@@ -42,14 +42,6 @@
   gap: var(--spacing-xs);
 }
 
-.label {
-  composes: formLabel from '../../styles/forms.module.css';
-}
-
-.input {
-  composes: formInput from '../../styles/forms.module.css';
-}
-
 .fieldError {
   font-size: var(--font-size-sm);
   color: var(--accent-red);

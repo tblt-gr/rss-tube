@@ -36,14 +36,6 @@
   margin-bottom: var(--spacing-xl);
 }
 
-.label {
-  composes: formLabel from '../../styles/forms.module.css';
-}
-
-.input {
-  composes: formInput from '../../styles/forms.module.css';
-}
-
 .linkButton {
   align-self: flex-start;
   background: none;
