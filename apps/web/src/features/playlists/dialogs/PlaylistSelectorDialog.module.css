@@ -18,28 +18,6 @@
   scrollbar-color: var(--scrollbar-color) transparent;
 }
 
-.searchInput {
-  width: 100%;
-  height: 36px;
-  margin: 0 0 var(--spacing-md);
-  padding: 0 var(--spacing-md);
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  border: 1px solid var(--bg-tertiary);
-  border-radius: var(--border-radius-2xl);
-  font: inherit;
-  font-size: var(--font-size-base);
-  outline: none;
-}
-
-.searchInput:focus {
-  border-color: var(--accent-blue);
-}
-
-.searchInput::-webkit-search-cancel-button {
-  display: none;
-}
-
 .playlistItem {
   display: flex;
   align-items: center;
