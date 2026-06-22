@@ -51,6 +51,7 @@ export class ChannelsService {
       `https://www.youtube.com/channel/${youtubeId}`,
     )
     const avatarUrl = channelMeta.avatarUrl ?? existing?.avatarUrl ?? null
+    const bannerUrl = channelMeta.bannerUrl ?? existing?.bannerUrl ?? null
 
     const categoryIds = dto.categoryIds ?? []
     if (categoryIds.length > 0) {
@@ -70,6 +71,7 @@ export class ChannelsService {
             name: channelName,
             youtubeId,
             avatarUrl,
+            bannerUrl,
             muted: false,
             lastFetchedAt: new Date(),
           },
@@ -80,6 +82,7 @@ export class ChannelsService {
             name: channelName,
             youtubeId,
             avatarUrl,
+            bannerUrl,
             lastFetchedAt: new Date(),
           },
           include: { categories: true, filters: true },
@@ -333,12 +336,14 @@ export class ChannelsService {
     ])
     const name = entries[0]?.authorName ?? channel.name
     const avatarUrl = channelMeta.avatarUrl ?? channel.avatarUrl
+    const bannerUrl = channelMeta.bannerUrl ?? channel.bannerUrl
 
     const updated = await this.prisma.channel.update({
       where: { id },
       data: {
         name,
         avatarUrl,
+        bannerUrl,
       },
       include: { categories: true, filters: true },
     })
@@ -409,6 +414,7 @@ export class ChannelsService {
     name: string
     youtubeId: string | null
     avatarUrl: string | null
+    bannerUrl: string | null
     muted: boolean
     filterShorts: boolean
     filterLive: boolean
@@ -429,6 +435,7 @@ export class ChannelsService {
       id: channel.id,
       name: channel.name,
       avatarUrl: channel.avatarUrl,
+      bannerUrl: channel.bannerUrl,
       categoryIds: channel.categories?.map((c) => c.categoryId) ?? [],
       muted: channel.muted,
       filterShorts: channel.filterShorts,

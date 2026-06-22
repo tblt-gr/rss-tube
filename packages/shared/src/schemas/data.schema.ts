@@ -23,6 +23,7 @@ export const ChannelDumpSchema = z
     name: z.string().min(1).max(255),
     youtubeId: z.string().trim().min(1).max(50),
     avatarUrl: z.string().url().nullable(),
+    bannerUrl: z.string().url().nullable().optional(),
     categoryName: z.string().nullable().optional(),
     categoryNames: z.array(z.string()).optional().default([]),
     muted: z.boolean(),

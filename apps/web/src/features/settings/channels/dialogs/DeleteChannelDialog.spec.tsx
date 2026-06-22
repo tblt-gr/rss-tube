@@ -23,6 +23,7 @@ const channel: Channel = {
   id: 12,
   name: 'Test Channel',
   avatarUrl: null,
+  bannerUrl: null,
   categoryIds: [],
   muted: false,
   filterShorts: false,

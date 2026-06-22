@@ -574,6 +574,7 @@
     "videoCount_one": "{{count}} video",
     "videoCount_other": "{{count}} videos",
     "avatarAlt": "{{name}} avatar",
+    "bannerAlt": "{{name}} banner",
     "emptyState": "No videos for this channel.",
     "openOnYoutube": "Open on YouTube",
     "actions": "Channel actions",

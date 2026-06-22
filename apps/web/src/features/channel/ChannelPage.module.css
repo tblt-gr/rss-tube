@@ -14,6 +14,16 @@
   padding-bottom: var(--spacing-xl);
 }
 
+.banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 6 / 1;
+  object-fit: cover;
+  border-radius: var(--border-radius-xl);
+  background: var(--bg-secondary);
+  margin-bottom: var(--spacing-xl);
+}
+
 .header {
   display: flex;
   align-items: center;

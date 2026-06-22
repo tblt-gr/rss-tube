@@ -121,9 +121,9 @@ export class YoutubeMetadataService {
 
   async resolveChannelMeta(
     channelPageUrl: string,
-  ): Promise<{ channelId: string | null; avatarUrl: string | null }> {
+  ): Promise<{ channelId: string | null; avatarUrl: string | null; bannerUrl: string | null }> {
     if (!channelPageUrl.startsWith('https://www.youtube.com/')) {
-      return { channelId: null, avatarUrl: null }
+      return { channelId: null, avatarUrl: null, bannerUrl: null }
     }
 
     try {
@@ -144,9 +144,33 @@ export class YoutubeMetadataService {
       const avatarMatch = html.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)
       const rawAvatarUrl = avatarMatch?.[1] ?? null
       const avatarUrl = rawAvatarUrl?.startsWith('https://') ? rawAvatarUrl : null
-      return { channelId, avatarUrl }
+      const bannerUrl = this.extractBannerUrl(html)
+      return { channelId, avatarUrl, bannerUrl }
     } catch {
-      return { channelId: null, avatarUrl: null }
+      return { channelId: null, avatarUrl: null, bannerUrl: null }
     }
+  }
+
+  private extractBannerUrl(html: string): string | null {
+    const sourceRegex =
+      /"url":"(https?:\/\/[^"]+?)"\s*,\s*"width":(\d+)\s*,\s*"height":(\d+)/g
+    const candidates: Array<{ url: string; width: number }> = []
+    for (const match of html.matchAll(sourceRegex)) {
+      const url = match[1].replace(/\\\//g, '/').replace(/\\u0026/g, '&')
+      const width = Number(match[2])
+      const height = Number(match[3])
+      if (
+        Number.isFinite(width) &&
+        Number.isFinite(height) &&
+        url.startsWith('https://') &&
+        url.includes('googleusercontent.com') &&
+        (url.includes('fcrop64') || (width >= 1060 && width >= height * 3))
+      ) {
+        candidates.push({ url, width })
+      }
+    }
+    if (candidates.length === 0) return null
+    const best = candidates.reduce((a, b) => (b.width > a.width ? b : a))
+    return best.url
   }
 }

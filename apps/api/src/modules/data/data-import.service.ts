@@ -287,6 +287,7 @@ export class DataImportService {
         name: ch.name,
         youtubeId,
         avatarUrl: ch.avatarUrl,
+        bannerUrl: ch.bannerUrl ?? null,
         muted: ch.muted,
         filterShorts: ch.filterShorts,
         filterLive: ch.filterLive,

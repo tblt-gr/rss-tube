@@ -574,6 +574,7 @@
     "videoCount_one": "{{count}} vidéo",
     "videoCount_other": "{{count}} vidéos",
     "avatarAlt": "Avatar de {{name}}",
+    "bannerAlt": "Bannière de {{name}}",
     "emptyState": "Aucune vidéo pour cette chaîne.",
     "openOnYoutube": "Ouvrir sur YouTube",
     "actions": "Actions sur la chaîne",

@@ -50,6 +50,7 @@ const channel: Channel = {
   id: 7,
   name: 'My Channel',
   avatarUrl: null,
+  bannerUrl: null,
   categoryIds: [],
   muted: false,
   filterShorts: false,
