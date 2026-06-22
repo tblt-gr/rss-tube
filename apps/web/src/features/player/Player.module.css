@@ -406,6 +406,19 @@
   color: var(--accent-blue);
 }
 
+.saveToPlaylistButton {
+  height: 36px;
+  padding: 0 var(--spacing-md);
+  border-radius: var(--border-radius-2xl);
+  background: var(--bg-elevated);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.saveToPlaylistButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-elevated) 80%, var(--text-primary) 20%);
+}
+
 .description {
   font-size: var(--font-size-lg);
   line-height: 20px;
@@ -522,5 +535,10 @@
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
     padding: 0 var(--spacing-lg) 0 var(--spacing-lg);
+  }
+
+  .channelRow {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

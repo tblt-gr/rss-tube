@@ -3,7 +3,7 @@ import { Icon, type IconName } from '@/components/ui/icon/Icon'
 import styles from './Button.module.css'
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'danger' | 'secondary'
+  variant?: 'primary' | 'danger' | 'secondary' | 'transparent'
   icon?: IconName
 }
 
