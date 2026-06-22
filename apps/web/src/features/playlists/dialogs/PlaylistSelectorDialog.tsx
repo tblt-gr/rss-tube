@@ -13,6 +13,7 @@ import { extractErrorCode } from '@/lib/extract-error-code'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { Icon } from '@/components/ui/icon/Icon'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { SearchInput } from '@/components/ui/search-input/SearchInput'
 import { CreatePlaylistDialog } from './CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 import { Button } from '@/components/ui/button/Button.tsx'
@@ -224,13 +225,11 @@ export function PlaylistSelectorDialog({
       dialogClassName={styles.selectorDialog}
     >
       {playlists.length > 0 && (
-        <input
-          type="search"
-          className={styles.searchInput}
+        <SearchInput
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={setSearchQuery}
           placeholder={t('playlistSelectorDialog.searchPlaceholder')}
-          aria-label={t('playlistSelectorDialog.searchAriaLabel')}
+          ariaLabel={t('playlistSelectorDialog.searchAriaLabel')}
         />
       )}
 

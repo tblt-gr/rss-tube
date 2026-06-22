@@ -7,6 +7,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { SearchInput } from '@/components/ui/search-input/SearchInput'
 import styles from './ManageCategoryChannelsDialog.module.css'
 
 interface ManageCategoryChannelsDialogProps {
@@ -80,13 +81,11 @@ export function ManageCategoryChannelsDialog({
       ]}
     >
       {channels.length > 0 && (
-        <input
-          type="search"
-          className={styles.searchInput}
+        <SearchInput
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={setSearchQuery}
           placeholder={t('manageCategoryChannelsDialog.searchPlaceholder')}
-          aria-label={t('manageCategoryChannelsDialog.searchAriaLabel')}
+          ariaLabel={t('manageCategoryChannelsDialog.searchAriaLabel')}
         />
       )}
 
