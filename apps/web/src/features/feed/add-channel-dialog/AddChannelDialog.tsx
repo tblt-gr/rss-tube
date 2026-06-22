@@ -6,6 +6,8 @@ import { useToastStore } from '@/stores/toast-store'
 import { extractErrorCode } from '@/lib/extract-error-code'
 import { normalizeYoutubeChannelInput } from '@/lib/youtube'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { Input } from '@/components/ui/input/Input'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import styles from './AddChannelDialog.module.css'
 
 interface AddChannelDialogProps {
@@ -81,16 +83,13 @@ export function AddChannelDialog({ onClose, initialCategoryId }: AddChannelDialo
       ]}
     >
       <form id="add-channel-form" onSubmit={handleSubmit}>
-        <label className={`${styles.label} ${styles.labelFirst}`} htmlFor="channel-url">
-          {t('addChannelDialog.label')}
-        </label>
-        <input
+        <Input
           id="channel-url"
-          className={styles.input}
+          label={t('addChannelDialog.label')}
           type="text"
-          placeholder={t('addChannelDialog.placeholder')}
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          bg="var(--bg-elevated)"
           autoFocus
         />
         <div className={styles.hint}>{t('addChannelDialog.hint')}</div>
@@ -100,15 +99,12 @@ export function AddChannelDialog({ onClose, initialCategoryId }: AddChannelDialo
             <ul className={styles.categoryList} role="list">
               {categories.map((category) => (
                 <li key={category.id} className={styles.categoryRow}>
-                  <label className={styles.categoryLabel}>
-                    <input
-                      type="checkbox"
-                      className={styles.checkbox}
-                      checked={selectedCategoryIds.has(category.id)}
-                      onChange={() => toggleCategory(category.id)}
-                    />
-                    <span>{category.name}</span>
-                  </label>
+                  <Checkbox
+                    label={category.name}
+                    checked={selectedCategoryIds.has(category.id)}
+                    onChange={() => toggleCategory(category.id)}
+                    containerClassName={styles.categoryLabel}
+                  />
                 </li>
               ))}
             </ul>

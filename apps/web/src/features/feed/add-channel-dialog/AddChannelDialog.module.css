@@ -3,30 +3,9 @@
 }
 
 .label {
-  display: block;
-  font-size: var(--font-size-base);
-  color: var(--text-secondary);
+  composes: formLabel from '../../../styles/forms.module.css';
   margin-bottom: var(--spacing-xs);
   margin-top: var(--spacing-md);
-}
-
-.labelFirst {
-  margin-top: 0;
-}
-
-.input {
-  width: 100%;
-  padding: 10px var(--spacing-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  outline: none;
-}
-
-.input:focus {
-  border-color: var(--accent-blue);
 }
 
 .categoryList {
@@ -56,14 +35,6 @@
   cursor: pointer;
   width: 100%;
   font-size: var(--font-size-base);
-}
-
-.checkbox {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  cursor: pointer;
-  accent-color: var(--accent-blue);
 }
 
 .hint {

@@ -8,6 +8,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
 import { LogoutButton } from '@/features/auth/LogoutButton'
+import { Input } from '@/components/ui/input/Input'
 import { TwoFactorSection } from './two-factor/TwoFactorSection'
 import styles from './AccountTab.module.css'
 
@@ -96,42 +97,36 @@ export function AccountTab() {
           <h3 className={styles.subsectionTitle}>{t('accountTab.changeUsernameTitle')}</h3>
           <form className={styles.form} onSubmit={handleUsernameSubmit} noValidate>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="current-username">
-                {t('accountTab.currentUsernameLabel')}
-              </label>
-              <input
+              <Input
                 id="current-username"
+                label={t('accountTab.currentUsernameLabel')}
                 type="text"
-                className={styles.input}
                 value={me?.username ?? ''}
                 autoComplete="username"
+                bg="var(--bg-primary)"
                 disabled
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="new-username">
-                {t('accountTab.newUsernameLabel')}
-              </label>
-              <input
+              <Input
                 id="new-username"
+                label={t('accountTab.newUsernameLabel')}
                 type="text"
-                className={styles.input}
                 value={newUsername}
                 onChange={(e) => setNewUsername(e.target.value)}
                 autoComplete="username"
+                bg="var(--bg-primary)"
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="username-current-password">
-                {t('accountTab.usernameCurrentPasswordLabel')}
-              </label>
-              <input
+              <Input
                 id="username-current-password"
+                label={t('accountTab.usernameCurrentPasswordLabel')}
                 type="password"
-                className={styles.input}
                 value={usernameCurrentPassword}
                 onChange={(e) => setUsernameCurrentPassword(e.target.value)}
                 autoComplete="current-password"
+                bg="var(--bg-primary)"
               />
             </div>
             <Button type="submit" disabled={usernameSubmitDisabled}>
@@ -144,29 +139,25 @@ export function AccountTab() {
           <h3 className={styles.subsectionTitle}>{t('accountTab.changePasswordTitle')}</h3>
           <form className={styles.form} onSubmit={handlePasswordSubmit} noValidate>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="password-current-password">
-                {t('accountTab.passwordCurrentPasswordLabel')}
-              </label>
-              <input
+              <Input
                 id="password-current-password"
+                label={t('accountTab.passwordCurrentPasswordLabel')}
                 type="password"
-                className={styles.input}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
+                bg="var(--bg-primary)"
               />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="new-password">
-                {t('accountTab.newPasswordLabel')}
-              </label>
-              <input
+              <Input
                 id="new-password"
+                label={t('accountTab.newPasswordLabel')}
                 type="password"
-                className={styles.input}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
+                bg="var(--bg-primary)"
               />
               {newPasswordTooShort && (
                 <span className={styles.fieldError} role="alert">
@@ -180,16 +171,14 @@ export function AccountTab() {
               )}
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="confirm-password">
-                {t('accountTab.confirmPasswordLabel')}
-              </label>
-              <input
+              <Input
                 id="confirm-password"
+                label={t('accountTab.confirmPasswordLabel')}
                 type="password"
-                className={styles.input}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"
+                bg="var(--bg-primary)"
               />
               {passwordMismatch && (
                 <span className={styles.fieldError} role="alert">

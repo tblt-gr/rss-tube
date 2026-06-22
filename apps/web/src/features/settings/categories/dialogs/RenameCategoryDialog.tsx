@@ -4,7 +4,7 @@ import type { Category } from '@shared/schemas/category.schema'
 import { useUpdateCategory } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { Dialog } from '@/components/ui/dialog/Dialog'
-import styles from './RenameCategoryDialog.module.css'
+import { Input } from '@/components/ui/input/Input'
 
 interface RenameCategoryDialogProps {
   category: Category
@@ -49,15 +49,13 @@ export function RenameCategoryDialog({ category, onClose }: RenameCategoryDialog
       ]}
     >
       <form id="rename-category-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="rename-category-name">
-          {t('renameCategoryDialog.nameLabel')}
-        </label>
-        <input
+        <Input
           id="rename-category-name"
-          className={styles.input}
+          label={t('renameCategoryDialog.nameLabel')}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          bg="var(--bg-elevated)"
           autoFocus
         />
       </form>

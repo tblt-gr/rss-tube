@@ -15,16 +15,19 @@
 .sectionTitle {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-3xl);
-  font-weight: 600;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
   line-height: 25px;
 }
 
 .seeAll {
   background: var(--bg-elevated);
-  border-radius: var(--border-radius-xl);
-  padding: var(--spacing-xs) var(--spacing-md);
-  font-size: var(--font-size-lg);
+  height: 40px;
+  line-height: 40px;
+  border-radius: var(--border-radius-3xl);
+  padding: var(--spacing-xs) var(--spacing-lg);
+  font-size: var(--font-size-base);
+  font-weight: 500;
   color: var(--text-primary);
   display: flex;
   align-items: center;

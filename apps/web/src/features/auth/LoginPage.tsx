@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth-store'
 import { useToastStore } from '@/stores/toast-store'
 import { Button } from '@/components/ui/button/Button'
+import { Input } from '@/components/ui/input/Input'
 import styles from './LoginPage.module.css'
 
 export function LoginPage() {
@@ -75,13 +76,10 @@ export function LoginPage() {
         <h1 className={styles.title}>{t('loginPage.title')}</h1>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="username">
-              {t('loginPage.usernameLabel')}
-            </label>
-            <input
+            <Input
               id="username"
+              label={t('loginPage.usernameLabel')}
               type="text"
-              className={styles.input}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
@@ -91,13 +89,10 @@ export function LoginPage() {
             />
           </div>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="password">
-              {t('loginPage.passwordLabel')}
-            </label>
-            <input
+            <Input
               id="password"
+              label={t('loginPage.passwordLabel')}
               type="password"
-              className={styles.input}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
@@ -107,21 +102,13 @@ export function LoginPage() {
           </div>
           {otpRequired && (
             <div className={styles.field}>
-              <label className={styles.label} htmlFor="otp">
-                {recoveryMode ? t('loginPage.recoveryCodeLabel') : t('loginPage.otpLabel')}
-              </label>
-              <input
+              <Input
                 id="otp"
                 ref={otpInputRef}
+                label={recoveryMode ? t('loginPage.recoveryCodeLabel') : t('loginPage.otpLabel')}
                 type="text"
-                className={styles.input}
                 value={otp}
                 onChange={(e) => setOtp(e.target.value)}
-                placeholder={
-                  recoveryMode
-                    ? t('loginPage.recoveryCodePlaceholder')
-                    : t('loginPage.otpPlaceholder')
-                }
                 inputMode={recoveryMode ? 'text' : 'numeric'}
                 autoComplete="off"
                 required

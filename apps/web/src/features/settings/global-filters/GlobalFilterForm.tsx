@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useCreateGlobalFilter, useUpdateGlobalFilter } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
+import { Select } from '@/components/ui/select/Select'
 import styles from './GlobalFiltersTab.module.css'
 
 interface GlobalFilterFormProps {
@@ -73,20 +74,17 @@ export function GlobalFilterForm({ filter, onDone, onCancel }: GlobalFilterFormP
 
   return (
     <form className={styles.filterForm} onSubmit={handleSubmit}>
-      <div className={styles.filterFormField}>
-        <label className={styles.formLabel} htmlFor={`global-field-${filter?.id ?? 'new'}`}>
-          {t('globalFiltersTab.fieldLabel')}
-        </label>
-        <select
-          id={`global-field-${filter?.id ?? 'new'}`}
-          className={styles.select}
-          value={field}
-          onChange={(e) => setField(e.target.value as 'TITLE' | 'DESCRIPTION')}
-        >
-          <option value="TITLE">{t('globalFiltersTab.fieldTitle')}</option>
-          <option value="DESCRIPTION">{t('globalFiltersTab.fieldDescription')}</option>
-        </select>
-      </div>
+      <Select
+        id={`global-field-${filter?.id ?? 'new'}`}
+        label={t('globalFiltersTab.fieldLabel')}
+        value={field}
+        onChange={(e) => setField(e.target.value as 'TITLE' | 'DESCRIPTION')}
+        containerClassName={styles.filterFormField}
+        bg="var(--bg-primary)"
+      >
+        <option value="TITLE">{t('globalFiltersTab.fieldTitle')}</option>
+        <option value="DESCRIPTION">{t('globalFiltersTab.fieldDescription')}</option>
+      </Select>
       <label htmlFor={`global-expr-input-${filter?.id ?? 'new'}`} className={styles.formLabel}>
         {t('globalFiltersTab.expressionsLabel')}
       </label>

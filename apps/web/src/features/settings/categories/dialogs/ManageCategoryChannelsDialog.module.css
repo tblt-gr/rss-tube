@@ -61,12 +61,12 @@
   font-size: var(--font-size-base);
 }
 
-.checkbox {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  cursor: pointer;
-  accent-color: var(--accent-blue);
+.channelLabelContent {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  flex: 1;
 }
 
 .channelAvatar {

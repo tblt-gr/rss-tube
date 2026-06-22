@@ -5,6 +5,8 @@ import { useUpdateChannel } from '@/api/channels'
 import { useCategories } from '@/api/categories'
 import { useToastStore } from '@/stores/toast-store'
 import { Dialog } from '@/components/ui/dialog/Dialog'
+import { Input } from '@/components/ui/input/Input'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import styles from './EditChannelDialog.module.css'
 
 interface EditChannelDialogProps {
@@ -72,27 +74,22 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
       ]}
     >
       <form id="edit-channel-form" onSubmit={handleSubmit}>
-        <label className={styles.label} htmlFor="edit-channel-name">
-          {t('editChannelDialog.nameLabel')}
-        </label>
-        <input
+        <Input
           id="edit-channel-name"
-          className={styles.input}
+          label={t('editChannelDialog.nameLabel')}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          bg="var(--bg-elevated)"
           autoFocus
         />
-        <label className={styles.label} htmlFor="edit-channel-avatar">
-          {t('editChannelDialog.avatarLabel')}
-        </label>
-        <input
+        <Input
           id="edit-channel-avatar"
-          className={styles.input}
+          label={t('editChannelDialog.avatarLabel')}
           type="text"
-          placeholder={t('editChannelDialog.avatarPlaceholder')}
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
+          bg="var(--bg-elevated)"
         />
         {categories.length > 0 && (
           <>
@@ -100,15 +97,12 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
             <ul className={styles.categoryList} role="list">
               {categories.map((category) => (
                 <li key={category.id} className={styles.categoryRow}>
-                  <label className={styles.categoryLabel}>
-                    <input
-                      type="checkbox"
-                      className={styles.checkbox}
-                      checked={selectedCategoryIds.has(category.id)}
-                      onChange={() => toggleCategory(category.id)}
-                    />
-                    <span>{category.name}</span>
-                  </label>
+                  <Checkbox
+                    label={category.name}
+                    checked={selectedCategoryIds.has(category.id)}
+                    onChange={() => toggleCategory(category.id)}
+                    containerClassName={styles.categoryLabel}
+                  />
                 </li>
               ))}
             </ul>

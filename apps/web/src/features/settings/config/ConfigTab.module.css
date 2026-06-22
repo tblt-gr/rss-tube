@@ -66,20 +66,8 @@
   flex-direction: column;
 }
 
-.select {
-  width: 160px;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  outline: none;
-  cursor: pointer;
-}
-
-.select:focus {
-  border-color: var(--accent-blue);
+.languageSelect {
+  width: 200px;
 }
 
 .form {
@@ -120,30 +108,14 @@
   gap: var(--spacing-sm);
 }
 
-.input {
-  width: 100px;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  outline: none;
-}
-
-.input:focus {
-  border-color: var(--accent-blue);
-}
-
 .unit {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
 }
 
 .slider {
+  composes: formRange from '../../../styles/forms.module.css';
   width: 300px;
-  accent-color: var(--accent-blue);
-  cursor: pointer;
 }
 
 .error {

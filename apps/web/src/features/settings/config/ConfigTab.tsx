@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSettings, useUpdateSettings } from '@/api/settings'
@@ -13,6 +13,9 @@ import {
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { Button } from '@/components/ui/button/Button'
+import { Input } from '@/components/ui/input/Input'
+import { Select } from '@/components/ui/select/Select'
+import { Switch } from '@/components/ui/switch/Switch'
 import { ThemeToggle } from '@/features/settings/config/theme-toggle/ThemeToggle'
 import { Icon } from '@/components/ui/icon/Icon'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
@@ -492,18 +495,16 @@ export function ConfigTab() {
         </div>
         <div className={styles.fields}>
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="refresh-interval">
-              {t('configTab.refreshIntervalLabel')}
-            </label>
             <div className={styles.inputRow}>
-              <input
+              <Input
                 id="refresh-interval"
-                className={styles.input}
+                label={t('configTab.refreshIntervalLabel')}
                 type="number"
                 min={5}
                 max={1440}
                 value={feedForm.refreshIntervalMinutes}
                 onChange={(e) => handleRefreshIntervalChange(e.target.value)}
+                bg="var(--bg-primary)"
               />
               <span className={styles.unit}>{t('configTab.refreshIntervalUnit')}</span>
             </div>
@@ -515,18 +516,16 @@ export function ConfigTab() {
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="feed-period">
-              {t('configTab.feedPeriodLabel')}
-            </label>
             <div className={styles.inputRow}>
-              <input
+              <Input
                 id="feed-period"
-                className={styles.input}
+                label={t('configTab.feedPeriodLabel')}
                 type="number"
                 min={1}
                 max={365}
                 value={feedForm.feedPeriodDays}
                 onChange={(e) => handleFeedPeriodChange(e.target.value)}
+                bg="var(--bg-primary)"
               />
               <span className={styles.unit}>{t('configTab.feedPeriodUnit')}</span>
             </div>
@@ -538,65 +537,53 @@ export function ConfigTab() {
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="hide-no-description">
-              <input
-                id="hide-no-description"
-                type="checkbox"
-                checked={feedForm.hideNoDescriptionGlobal}
-                onChange={(e) => {
-                  setFeedForm((prev) => ({ ...prev, hideNoDescriptionGlobal: e.target.checked }))
-                  doSave({ hideNoDescriptionGlobal: e.target.checked }, 'feed')
-                }}
-              />
-              {t('configTab.hideNoDescriptionLabel')}
-            </label>
+            <Switch
+              id="hide-no-description"
+              label={t('configTab.hideNoDescriptionLabel')}
+              checked={feedForm.hideNoDescriptionGlobal}
+              onChange={(e) => {
+                setFeedForm((prev) => ({ ...prev, hideNoDescriptionGlobal: e.target.checked }))
+                doSave({ hideNoDescriptionGlobal: e.target.checked }, 'feed')
+              }}
+            />
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="hide-watched">
-              <input
-                id="hide-watched"
-                type="checkbox"
-                checked={feedForm.hideWatchedGlobal}
-                onChange={(e) => {
-                  setFeedForm((prev) => ({ ...prev, hideWatchedGlobal: e.target.checked }))
-                  doSave({ hideWatchedGlobal: e.target.checked }, 'feed')
-                }}
-              />
-              {t('configTab.hideWatchedLabel')}
-            </label>
+            <Switch
+              id="hide-watched"
+              label={t('configTab.hideWatchedLabel')}
+              checked={feedForm.hideWatchedGlobal}
+              onChange={(e) => {
+                setFeedForm((prev) => ({ ...prev, hideWatchedGlobal: e.target.checked }))
+                doSave({ hideWatchedGlobal: e.target.checked }, 'feed')
+              }}
+            />
             <p className={styles.fieldHint}>{t('configTab.hideWatchedHint')}</p>
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="skip-shorts-on-import">
-              <input
-                id="skip-shorts-on-import"
-                type="checkbox"
-                checked={feedForm.skipShortsOnImport}
-                onChange={(e) => {
-                  setFeedForm((prev) => ({ ...prev, skipShortsOnImport: e.target.checked }))
-                  doSave({ skipShortsOnImport: e.target.checked }, 'feed')
-                }}
-              />
-              {t('configTab.skipShortsOnImportLabel')}
-            </label>
+            <Switch
+              id="skip-shorts-on-import"
+              label={t('configTab.skipShortsOnImportLabel')}
+              checked={feedForm.skipShortsOnImport}
+              onChange={(e) => {
+                setFeedForm((prev) => ({ ...prev, skipShortsOnImport: e.target.checked }))
+                doSave({ skipShortsOnImport: e.target.checked }, 'feed')
+              }}
+            />
             <p className={styles.fieldHint}>{t('configTab.skipShortsOnImportHint')}</p>
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="auto-delete-enabled">
-              <input
-                id="auto-delete-enabled"
-                type="checkbox"
-                checked={feedForm.autoDeleteEnabled}
-                onChange={(e) => {
-                  setFeedForm((prev) => ({ ...prev, autoDeleteEnabled: e.target.checked }))
-                  doSave({ autoDeleteEnabled: e.target.checked }, 'feed')
-                }}
-              />
-              {t('configTab.autoDeleteLabel')}
-            </label>
+            <Switch
+              id="auto-delete-enabled"
+              label={t('configTab.autoDeleteLabel')}
+              checked={feedForm.autoDeleteEnabled}
+              onChange={(e) => {
+                setFeedForm((prev) => ({ ...prev, autoDeleteEnabled: e.target.checked }))
+                doSave({ autoDeleteEnabled: e.target.checked }, 'feed')
+              }}
+            />
             <p className={styles.fieldHint}>{t('configTab.autoDeleteHint')}</p>
           </div>
         </div>
@@ -620,33 +607,30 @@ export function ConfigTab() {
             <ThemeToggle />
           </div>
           <div className={styles.languageField}>
-            <label className={styles.label} htmlFor="language-select">
-              {t('configTab.languageLabel')}
-            </label>
-            <select
+            <Select
               id="language-select"
-              className={styles.select}
+              label={t('configTab.languageLabel')}
               value={i18n.resolvedLanguage}
               onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
+              containerClassName={styles.languageSelect}
+              bg="var(--bg-primary)"
             >
               <option value="fr">{t('configTab.languageOption_fr')}</option>
               <option value="en">{t('configTab.languageOption_en')}</option>
-            </select>
+            </Select>
           </div>
 
           <div className={styles.field}>
-            <label className={styles.label} htmlFor="feed-columns">
-              {t('configTab.feedColumnsLabel')}
-            </label>
             <div className={styles.inputRow}>
-              <input
+              <Input
                 id="feed-columns"
-                className={styles.input}
+                label={t('configTab.feedColumnsLabel')}
                 type="number"
                 min={1}
                 max={8}
                 value={interfaceForm.feedColumns}
                 onChange={(e) => handleFeedColumnsChange(e.target.value)}
+                bg="var(--bg-primary)"
               />
               <span className={styles.unit}>{t('configTab.feedColumnsUnit')}</span>
             </div>
@@ -668,9 +652,14 @@ export function ConfigTab() {
               type="range"
               min={0.25}
               max={2}
-              step={0.25}
+              step={0.01}
               value={interfaceForm.defaultPlaybackSpeed}
               onChange={(e) => handlePlaybackSpeedChange(parseFloat(e.target.value))}
+              style={
+                {
+                  '--slider-progress': `${((interfaceForm.defaultPlaybackSpeed - 0.25) / (2 - 0.25)) * 100}%`,
+                } as CSSProperties
+              }
             />
           </div>
         </div>

@@ -1,6 +1,6 @@
-import { render, screen, act } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PlaylistDialog } from './PlaylistDialog'
 
 const mockCreate = vi.fn()
@@ -49,7 +49,7 @@ describe('PlaylistDialog', () => {
     const onClose = vi.fn()
     render(<PlaylistDialog onClose={onClose} />)
 
-    const input = screen.getByPlaceholderText('playlistDialog.namePlaceholder')
+    const input = screen.getByLabelText('playlistDialog.namePlaceholder')
     await user.type(input, 'My Playlist')
     await user.click(screen.getByRole('button', { name: /common.create/i }))
 
@@ -61,9 +61,7 @@ describe('PlaylistDialog', () => {
 
   it('calls update mutation with slug on submit in rename mode', async () => {
     const user = userEvent.setup()
-    render(
-      <PlaylistDialog onClose={vi.fn()} playlist={{ slug: 'old', name: 'Old' }} />,
-    )
+    render(<PlaylistDialog onClose={vi.fn()} playlist={{ slug: 'old', name: 'Old' }} />)
 
     const input = screen.getByDisplayValue('Old')
     await user.clear(input)
@@ -94,7 +92,7 @@ describe('PlaylistDialog', () => {
     const user = userEvent.setup()
     render(<PlaylistDialog onClose={vi.fn()} />)
 
-    const input = screen.getByPlaceholderText('playlistDialog.namePlaceholder')
+    const input = screen.getByLabelText('playlistDialog.namePlaceholder')
     await user.type(input, 'My Playlist')
     await user.click(screen.getByRole('button', { name: /common.create/i }))
 
@@ -107,7 +105,13 @@ describe('PlaylistDialog', () => {
   it('pushes playlistRenamed toast on successful rename and calls onRenameSuccess', async () => {
     const user = userEvent.setup()
     const onRenameSuccess = vi.fn()
-    render(<PlaylistDialog onClose={vi.fn()} onRenameSuccess={onRenameSuccess} playlist={{ slug: 'old', name: 'Old' }} />)
+    render(
+      <PlaylistDialog
+        onClose={vi.fn()}
+        onRenameSuccess={onRenameSuccess}
+        playlist={{ slug: 'old', name: 'Old' }}
+      />,
+    )
 
     const input = screen.getByDisplayValue('Old')
     await user.clear(input)
