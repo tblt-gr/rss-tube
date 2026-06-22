@@ -50,7 +50,10 @@ export function VideoTextContent({
         onClick={() => onPlay(video)}
         aria-label={playButtonLabel}
       >
-        <span className={`${styles.title}${titleClassName ? ` ${titleClassName}` : ''}`}>
+        <span
+          className={`${styles.title}${titleClassName ? ` ${titleClassName}` : ''}`}
+          title={video.title}
+        >
           {titleContent ?? video.title}
         </span>
       </button>

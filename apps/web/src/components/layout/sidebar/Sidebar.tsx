@@ -144,6 +144,7 @@ export function Sidebar({
         <button
           type="button"
           className={`${styles.listItem}${isHome ? ` ${styles.listItemActive}` : ''}`}
+          title={t('sidebar.homeLink')}
           onClick={() => navigateMiniPlayer('/')}
         >
           <span className={styles.iconLeft}>
@@ -159,6 +160,7 @@ export function Sidebar({
         <button
           type="button"
           className={`${styles.listItem}${isSubscriptions ? ` ${styles.listItemActive}` : ''}`}
+          title={t('sidebar.subscriptionsLink')}
           onClick={() => navigateMiniPlayer('/subscriptions')}
         >
           <span className={styles.iconLeft}>
@@ -189,6 +191,7 @@ export function Sidebar({
                 <button
                   key={channel.id}
                   type="button"
+                  title={channel.name}
                   className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}${isMuted ? ` ${styles.muted}` : ''}`}
                   onClick={() => {
                     if (channel.youtubeChannelId != null)
@@ -209,6 +212,7 @@ export function Sidebar({
           <button
             type="button"
             className={styles.listItem}
+            title={showAllChannels ? t('common.showLess') : t('common.showMore')}
             onClick={() => setShowAllChannels((prev) => !prev)}
           >
             <span className={styles.iconLeft}>
@@ -223,6 +227,7 @@ export function Sidebar({
         <button
           type="button"
           className={styles.listItem}
+          title={t('sidebar.addChannel')}
           onClick={() => {
             onAddChannel()
             if (isOverlay) onClose?.()
@@ -243,6 +248,7 @@ export function Sidebar({
         <button
           type="button"
           className={`${styles.listItem}${isHistory ? ` ${styles.listItemActive}` : ''}`}
+          title={t('sidebar.historyLink')}
           onClick={() => navigateMiniPlayer('/history')}
         >
           <span className={styles.iconLeft}>
@@ -254,6 +260,7 @@ export function Sidebar({
         <button
           type="button"
           className={`${styles.listItem}${isStats ? ` ${styles.listItemActive}` : ''}`}
+          title={t('sidebar.stats')}
           onClick={() => navigateMiniPlayer('/statistics')}
         >
           <span className={styles.iconLeft}>
@@ -265,6 +272,7 @@ export function Sidebar({
         <button
           type="button"
           className={`${styles.listItem}${isMarkers ? ` ${styles.listItemActive}` : ''}`}
+          title={t('sidebar.markersLink')}
           onClick={() => navigateMiniPlayer('/markers')}
         >
           <span className={styles.iconLeft}>
@@ -276,6 +284,7 @@ export function Sidebar({
         <button
           type="button"
           className={`${styles.listItem}${isPlaylists ? ` ${styles.listItemActive}` : ''}`}
+          title={t('sidebar.playlistsLink')}
           onClick={() => navigateMiniPlayer('/playlists')}
         >
           <span className={styles.iconLeft}>
@@ -298,10 +307,12 @@ export function Sidebar({
           {!playlistsError &&
             visiblePlaylists.map((playlist) => {
               const isActive = location.pathname === `/playlists/${playlist.slug}`
+              const playlistName = getPlaylistDisplayName(playlist, t)
               return (
                 <button
                   key={playlist.slug}
                   type="button"
+                  title={playlistName}
                   className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
                   onFocus={() => void prefetchPlaylist(playlist.slug)}
                   onPointerEnter={() => void prefetchPlaylist(playlist.slug)}
@@ -310,7 +321,7 @@ export function Sidebar({
                   <span className={styles.iconLeft}>
                     <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
                   </span>
-                  <span className={styles.itemName}>{getPlaylistDisplayName(playlist, t)}</span>
+                  <span className={styles.itemName}>{playlistName}</span>
                 </button>
               )
             })}
@@ -319,6 +330,7 @@ export function Sidebar({
           <button
             type="button"
             className={styles.listItem}
+            title={showAllPlaylists ? t('common.showLess') : t('common.showMore')}
             onClick={() => setShowAllPlaylists((prev) => !prev)}
           >
             <span className={styles.iconLeft}>
@@ -332,6 +344,7 @@ export function Sidebar({
         <button
           type="button"
           className={styles.listItem}
+          title={t('sidebar.addPlaylist')}
           onClick={() => {
             onAddPlaylist()
             if (isOverlay) onClose?.()
