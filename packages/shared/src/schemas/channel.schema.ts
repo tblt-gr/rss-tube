@@ -6,6 +6,7 @@ export const ChannelSchema = z.object({
   id: z.number().int().positive(),
   name: z.string().min(1).max(255),
   avatarUrl: z.string().url().nullable(),
+  bannerUrl: z.string().url().nullable(),
   categoryIds: z.array(z.number().int().positive()),
   muted: z.boolean(),
   filterShorts: z.boolean(),
@@ -46,6 +47,12 @@ export const UpdateChannelSchema = z.object({
     .string()
     .url()
     .refine((u) => u.startsWith('https://'), { message: 'Avatar URL must use HTTPS' })
+    .nullable()
+    .optional(),
+  bannerUrl: z
+    .string()
+    .url()
+    .refine((u) => u.startsWith('https://'), { message: 'Banner URL must use HTTPS' })
     .nullable()
     .optional(),
   categoryIds: z

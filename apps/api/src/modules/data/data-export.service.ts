@@ -61,6 +61,7 @@ export class DataExportService {
         name: ch.name,
         youtubeId: ch.youtubeId ?? '',
         avatarUrl: ch.avatarUrl,
+        bannerUrl: ch.bannerUrl,
         categoryNames: ch.categories.map((cc) => cc.category.name),
         muted: ch.muted,
         filterShorts: ch.filterShorts,

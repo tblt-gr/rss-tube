@@ -182,9 +182,17 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   if (!youtubeChannelId) return null
 
   const avatarUrl = channel?.avatarUrl?.startsWith('https://') ? channel.avatarUrl : null
+  const bannerUrl = channel?.bannerUrl?.startsWith('https://') ? channel.bannerUrl : null
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
+      {bannerUrl && (
+        <img
+          className={styles.banner}
+          src={bannerUrl}
+          alt={t('channelPage.bannerAlt', { name: channel?.name ?? '' })}
+        />
+      )}
       <div className={styles.header}>
         {showChannelHeaderSkeleton ? (
           <>

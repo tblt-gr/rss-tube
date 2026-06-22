@@ -58,6 +58,7 @@ function makeChannel(
     name: string
     youtubeId: string | null
     avatarUrl: string | null
+    bannerUrl: string | null
     categories: { categoryId: number }[]
     muted: boolean
     filterShorts: boolean
@@ -71,6 +72,7 @@ function makeChannel(
     name: 'Test Channel',
     youtubeId: 'UC123',
     avatarUrl: null,
+    bannerUrl: null,
     categories: [] as { categoryId: number }[],
     muted: false,
     filterShorts: false,
@@ -753,14 +755,16 @@ describe('ChannelsService', () => {
   })
 
   describe('refreshMetadata', () => {
-    it('should refresh channel name and avatar without importing videos', async () => {
+    it('should refresh channel name, avatar and banner without importing videos', async () => {
       const existing = makeChannel({
         name: 'Old Name',
         avatarUrl: 'https://old.example/avatar.jpg',
+        bannerUrl: 'https://old.example/banner.jpg',
       })
       const updated = makeChannel({
         name: 'Fresh Name',
         avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
+        bannerUrl: 'https://yt3.ggpht.com/fresh-banner.jpg',
       })
 
       prisma.channel.findUnique.mockResolvedValue(existing)
@@ -768,6 +772,7 @@ describe('ChannelsService', () => {
       youtubeMetadata.resolveChannelMeta.mockResolvedValue({
         channelId: 'UC123',
         avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
+        bannerUrl: 'https://yt3.ggpht.com/fresh-banner.jpg',
       })
       prisma.channel.update.mockResolvedValue(updated)
 
@@ -784,23 +789,30 @@ describe('ChannelsService', () => {
         data: {
           name: 'Fresh Name',
           avatarUrl: 'https://yt3.ggpht.com/fresh.jpg',
+          bannerUrl: 'https://yt3.ggpht.com/fresh-banner.jpg',
         },
         include: expect.anything(),
       })
       expect(prisma.video.createMany).not.toHaveBeenCalled()
       expect(result.name).toBe('Fresh Name')
       expect(result.avatarUrl).toBe('https://yt3.ggpht.com/fresh.jpg')
+      expect(result.bannerUrl).toBe('https://yt3.ggpht.com/fresh-banner.jpg')
     })
 
     it('should preserve existing metadata when the source does not return replacements', async () => {
       const existing = makeChannel({
         name: 'Existing Name',
         avatarUrl: 'https://old.example/avatar.jpg',
+        bannerUrl: 'https://old.example/banner.jpg',
       })
 
       prisma.channel.findUnique.mockResolvedValue(existing)
       rss.fetchChannelVideos.mockResolvedValue([])
-      youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl: null })
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UC123',
+        avatarUrl: null,
+        bannerUrl: null,
+      })
       prisma.channel.update.mockResolvedValue(existing)
 
       await service.refreshMetadata(1)
@@ -810,6 +822,7 @@ describe('ChannelsService', () => {
         data: {
           name: 'Existing Name',
           avatarUrl: 'https://old.example/avatar.jpg',
+          bannerUrl: 'https://old.example/banner.jpg',
         },
         include: expect.anything(),
       })
