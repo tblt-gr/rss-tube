@@ -20,21 +20,41 @@
 }
 
 .primary {
-  border: solid 1px var(--hover-primary-color);
-  color: var(--accent-blue);
+  background: #fff;
+  color: #0f0f0f;
+  border: none;
 }
 
 .primary:hover:not(:disabled) {
+  background: #e6e6e6;
+}
+
+.accent-blue {
+  border: solid 1px var(--border-color);
+  color: var(--accent-blue);
+}
+
+.accent-blue:hover:not(:disabled) {
   background: var(--hover-primary-color);
 }
 
-.danger {
-  border: solid 1px var(--hover-danger-color);
+.accent-red {
+  border: solid 1px var(--border-color);
   color: var(--accent-red);
 }
 
-.danger:hover:not(:disabled) {
+.accent-red:hover:not(:disabled) {
   background: var(--hover-danger-color);
+}
+
+.blurred {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+  border: none;
+}
+
+.blurred:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .secondary {

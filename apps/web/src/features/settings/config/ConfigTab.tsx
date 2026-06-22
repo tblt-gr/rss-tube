@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSettings, useUpdateSettings } from '@/api/settings'
@@ -744,7 +744,7 @@ export function ConfigTab() {
         <div className={styles.fields}>
           <div className={styles.dangerZone}>
             {!showResetConfirm ? (
-              <Button variant="danger" onClick={() => setShowResetConfirm(true)}>
+              <Button variant="accent-red" onClick={() => setShowResetConfirm(true)}>
                 {t('configTab.resetAllButton')}
               </Button>
             ) : (
@@ -752,7 +752,7 @@ export function ConfigTab() {
                 <p className={styles.dangerWarning}>{t('configTab.resetAllWarning')}</p>
                 <div className={styles.confirmActions}>
                   <Button
-                    variant="danger"
+                    variant="accent-red"
                     onClick={() => {
                       resetAll(undefined, {
                         onSuccess: () => {

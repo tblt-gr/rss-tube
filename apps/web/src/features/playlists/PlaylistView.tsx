@@ -33,6 +33,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { Button } from '@/components/ui/button/Button'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import {
@@ -560,24 +561,26 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   />
                 </div>
                 <div className={styles.playbackActionRow}>
-                  <button
-                    className={`${styles.playbackActionButton} ${styles.playAllButton}`}
+                  <Button
+                    variant="primary"
+                    className={styles.playbackActionButton}
                     onClick={handlePlayAll}
                     aria-label={t('playlistView.playAllAriaLabel')}
                     disabled={isFetchingAll}
+                    icon="play"
                   >
-                    <Icon name="play" aria-hidden />
                     {t('playlistView.playAllText')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="blurred"
                     className={`${styles.playbackActionButton} ${styles.shuffleButton}`}
                     onClick={handleShuffle}
                     aria-label={t('playlistView.shuffleAriaLabel')}
                     disabled={isFetchingAll}
+                    icon="shuffle"
                   >
-                    <Icon name="shuffle" aria-hidden />
                     {t('playlistView.shuffleAriaLabel')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

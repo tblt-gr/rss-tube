@@ -217,7 +217,7 @@ export function TwoFactorSection() {
       <div className={styles.buttonRow}>
         {me?.totpEnabled ? (
           <>
-            <Button variant="danger" onClick={() => setFlow('disable')}>
+            <Button variant="accent-red" onClick={() => setFlow('disable')}>
               {t('accountTab.twoFactor.disableButton')}
             </Button>
             <Button onClick={() => setFlow('regenerate')}>
@@ -246,7 +246,12 @@ export function TwoFactorSection() {
             },
           ]}
         >
-          <form id="totp-verify-form" className={styles.dialogBody} onSubmit={handleVerify} noValidate>
+          <form
+            id="totp-verify-form"
+            className={styles.dialogBody}
+            onSubmit={handleVerify}
+            noValidate
+          >
             <p className={styles.helpText}>{t('accountTab.twoFactor.enableHelp')}</p>
             {qrDataUrl && (
               <img className={styles.qr} src={qrDataUrl} alt={t('accountTab.twoFactor.qrAlt')} />

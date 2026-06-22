@@ -175,38 +175,19 @@
   padding: 5px 12px;
   font-size: var(--font-size-base);
   font-weight: 500;
-  color: var(--text-primary);
   flex: 1 1 0;
+  max-width: none;
   justify-content: center;
   min-width: 0;
   height: 36px;
   border: 0;
   border-radius: var(--border-radius-2xl);
-  font-weight: 600;
   cursor: pointer;
 }
 
 .playbackActionButton:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.playAllButton {
-  background: #fff;
-  color: #0f0f0f;
-}
-
-.playAllButton:hover:not(:disabled) {
-  background: #e6e6e6;
-}
-
-.shuffleButton {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(4px);
-}
-
-.shuffleButton:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
 }
 
 .sortButton {

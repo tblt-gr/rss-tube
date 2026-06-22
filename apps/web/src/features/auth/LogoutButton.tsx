@@ -17,7 +17,7 @@ export function LogoutButton() {
   }
 
   return (
-    <Button type="button" variant="danger" onClick={handleLogout}>
+    <Button type="button" variant="accent-red" onClick={handleLogout}>
       {t('authPage.logoutButton')}
     </Button>
   )
