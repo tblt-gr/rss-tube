@@ -692,7 +692,9 @@ export function Player() {
         />
 
         <div className={styles.videoInfo}>
-          <div className={styles.videoTitle}>{currentVideo.title}</div>
+          <div className={styles.videoTitle} title={currentVideo.title}>
+            {currentVideo.title}
+          </div>
           <div className={styles.channelRow}>
             <div className={styles.channelInfo}>
               <ChannelAvatar
@@ -779,7 +781,9 @@ export function Player() {
       >
         <div className={styles.miniControlsHeader}>
           <div className={styles.miniInfo}>
-            <div className={styles.miniTitle}>{currentVideo.title}</div>
+            <div className={styles.miniTitle} title={currentVideo.title}>
+              {currentVideo.title}
+            </div>
             {queue.length > 1 && (
               <div className={styles.queueInfo}>
                 {queueSourceName || t('player.queue')}
