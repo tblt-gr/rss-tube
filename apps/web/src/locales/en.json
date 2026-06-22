@@ -587,7 +587,11 @@
     "filtersButton": "Filters",
     "editButton": "Edit",
     "deleteButton": "Delete",
-    "searchPlaceholder": "Search in {{name}}"
+    "searchPlaceholder": "Search in {{name}}",
+    "sortLabel": "Sort videos",
+    "sortRecent": "Most recent",
+    "sortPopular": "Popular",
+    "sortOldest": "Oldest"
   },
   "themeToggle": {
     "label": "Theme",
