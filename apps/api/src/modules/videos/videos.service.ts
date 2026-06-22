@@ -347,7 +347,7 @@ export class VideosService {
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
-    await this.prisma.video.update({ where: { id }, data: { isHidden: true } })
+    await this.prisma.video.delete({ where: { id } })
   }
 
   async findSuggestions(videoId: number): Promise<VideoSuggestionsResponse> {

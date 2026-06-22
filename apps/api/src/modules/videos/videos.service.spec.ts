@@ -10,6 +10,7 @@ function createMockPrisma() {
       count: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
+      delete: vi.fn(),
     },
     videoProgress: {
       upsert: vi.fn(),
@@ -604,6 +605,23 @@ describe('VideosService', () => {
       prisma.playlistItem.findUnique.mockResolvedValue(null)
 
       await expect(service.unlikeVideo(1)).rejects.toThrow(NotFoundException)
+    })
+  })
+
+  describe('delete', () => {
+    it('should delete the video from the database', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo())
+      prisma.video.delete.mockResolvedValue(makeVideo())
+
+      await service.delete(1)
+
+      expect(prisma.video.delete).toHaveBeenCalledWith({ where: { id: 1 } })
+    })
+
+    it('should throw NotFoundException when video does not exist', async () => {
+      prisma.video.findUnique.mockResolvedValue(null)
+
+      await expect(service.delete(1)).rejects.toThrow(NotFoundException)
     })
   })
 
