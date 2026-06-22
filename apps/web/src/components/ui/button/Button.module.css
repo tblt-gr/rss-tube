@@ -45,3 +45,12 @@
 .secondary:hover:not(:disabled) {
   background: var(--bg-elevated);
 }
+
+.transparent {
+  border: none;
+  color: var(--text-primary);
+}
+
+.transparent:hover:not(:disabled) {
+  background: var(--hover-color);
+}

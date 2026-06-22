@@ -19,6 +19,7 @@ import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { joinMetadata } from '@/lib/metadata'
+import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { YouTubeEmbed } from './youtube-embed/YouTubeEmbed'
 import { VideoDescription } from './video-description/VideoDescription'
@@ -692,7 +693,9 @@ export function Player() {
         />
 
         <div className={styles.videoInfo}>
-          <div className={styles.videoTitle}>{currentVideo.title}</div>
+          <div className={styles.videoTitle} title={currentVideo.title}>
+            {currentVideo.title}
+          </div>
           <div className={styles.channelRow}>
             <div className={styles.channelInfo}>
               <ChannelAvatar
@@ -712,6 +715,14 @@ export function Player() {
             <div className={styles.channelActions}>
               <IconButton
                 variant="transparent"
+                className={`${styles.iconButton}${currentVideo.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
+                label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
+                onClick={handleLike}
+                disabled={isLikePending || isUnlikePending}
+                icon={currentVideo.isLiked ? 'like-filled' : 'like'}
+              />
+              <IconButton
+                variant="transparent"
                 className={styles.iconButton}
                 label={t('player.addMarker')}
                 onClick={() => {
@@ -724,26 +735,19 @@ export function Player() {
               />
               <IconButton
                 variant="transparent"
-                className={`${styles.iconButton}${currentVideo.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
-                label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
-                onClick={handleLike}
-                disabled={isLikePending || isUnlikePending}
-                icon={currentVideo.isLiked ? 'like-filled' : 'like'}
-              />
-              <IconButton
-                variant="transparent"
                 className={styles.iconButton}
                 label={t('videoCard.watchLaterTitle')}
                 onClick={handleWatchLater}
                 icon="watch-later"
               />
-              <IconButton
+              <Button
                 variant="transparent"
-                className={styles.iconButton}
-                label={t('player.saveToPlaylist')}
+                className={styles.saveToPlaylistButton}
                 onClick={() => handleSaveToPlaylist(currentVideo)}
                 icon="save-to-playlist"
-              />
+              >
+                {t('player.saveToPlaylist')}
+              </Button>
             </div>
           </div>
           {isMobilePlayer ? (
@@ -779,7 +783,9 @@ export function Player() {
       >
         <div className={styles.miniControlsHeader}>
           <div className={styles.miniInfo}>
-            <div className={styles.miniTitle}>{currentVideo.title}</div>
+            <div className={styles.miniTitle} title={currentVideo.title}>
+              {currentVideo.title}
+            </div>
             {queue.length > 1 && (
               <div className={styles.queueInfo}>
                 {queueSourceName || t('player.queue')}

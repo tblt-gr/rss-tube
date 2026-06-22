@@ -59,6 +59,8 @@ const VIEW_BOXES: Partial<Record<IconName, string>> = {
   category: '0 0 27 24',
 }
 
+const STROKE_ICONS: Set<IconName> = new Set([])
+
 const PATHS: Record<IconName, string> = {
   menu: 'M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z',
   refresh:
@@ -111,7 +113,7 @@ const PATHS: Record<IconName, string> = {
     'M25,17 L17,17 L17,23 L25,23 L25,17 L25,17 Z M29,25 L29,10.98 C29,9.88 28.1,9 27,9 L9,9 C7.9,9 7,9.88 7,10.98 L7,25 C7,26.1 7.9,27 9,27 L27,27 C28.1,27 29,26.1 29,25 L29,25 Z M27,25.02 L9,25.02 L9,10.97 L27,10.97 L27,25.02 L27,25.02 Z',
   pip: 'M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16.01H3V4.99h18v14.02z',
   marker:
-    'M200-120v-665q0-24 18-42t42-18h290v60H260v574l220-93 220 93v-334h60v425L480-240 200-120Zm60-665h290-290Zm440 180v-90h-90v-60h90v-90h60v90h90v60h-90v90h-60Z',
+    'M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v268q-19-9-39-15.5t-41-9.5v-243H200v560h242q3 22 9.5 42t15.5 38H200Zm0-120v40-560 243-3 280Zm80-40h163q3-21 9.5-41t14.5-39H280v80Zm0-160h244q32-30 71.5-50t84.5-27v-3H280v80Zm0-160h400v-80H280v80ZM720-40q-83 0-141.5-58.5T520-240q0-83 58.5-141.5T720-440q83 0 141.5 58.5T920-240q0 83-58.5 141.5T720-40Zm-20-80h40v-100h100v-40H740v-100h-40v100H600v40h100v100Z',
   'skip-prev': 'M6 6h2v12H6zm3.5 6 8.5 6V6z',
   'skip-next': 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
   tune: 'M15,17h6v1h-6V17z M11,17H3v1h8v2h1v-2v-1v-2h-1V17z M14,8h1V6V5V3h-1v2H3v1h11V8z M18,5v1h3V5H18z M6,14h1v-2v-1V9H6v2H3v1 h3V14z M10,12h11v-1H10V12z',
@@ -167,10 +169,16 @@ export function Icon({
     .filter(Boolean)
     .join(' ')
 
+  const isStroke = STROKE_ICONS.has(name)
+
   return (
     <svg
       viewBox={VIEW_BOXES[name] ?? '0 0 24 24'}
-      fill="currentColor"
+      fill={isStroke ? 'none' : 'currentColor'}
+      stroke={isStroke ? 'currentColor' : undefined}
+      strokeWidth={isStroke ? 2 : undefined}
+      strokeLinecap={isStroke ? 'round' : undefined}
+      strokeLinejoin={isStroke ? 'round' : undefined}
       width={width}
       height={height}
       className={classes}
