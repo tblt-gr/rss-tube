@@ -239,6 +239,7 @@
     "resetThumbnail": "Reset thumbnail",
     "deletePlaylistMenuItem": "Delete playlist",
     "renameAriaLabel": "Rename playlist",
+    "addAllToMenuItem": "Add all to...",
     "emptyPlaylist": "This playlist is empty. Add videos to get started.",
     "playVideoAriaLabel": "Play {{title}}",
     "videoOptionsAriaLabel": "Options for {{title}}",
@@ -250,7 +251,8 @@
       "dateAddedNewest": "Date added (newest)",
       "dateAddedOldest": "Date added (oldest)",
       "publishedNewest": "Publish date (newest)",
-      "publishedOldest": "Publish date (oldest)"
+      "publishedOldest": "Publish date (oldest)",
+      "mostPopular": "Most popular"
     },
     "contextMenu": {
       "addToQueue": "Add to queue",
@@ -261,6 +263,14 @@
       "setAsThumbnail": "Set as thumbnail"
     },
     "emptyPlaylistDescription": "Add videos to get started."
+  },
+  "addAllToPlaylistDialog": {
+    "title": "Add all to...",
+    "searchPlaceholder": "Search playlists",
+    "searchAriaLabel": "Search playlists",
+    "noPlaylists": "No other playlists available.",
+    "noSearchResults": "No results.",
+    "selectAriaLabel": "Add all videos to {{name}}"
   },
   "settingsPage": {
     "ariaLabel": "Settings navigation",
@@ -535,7 +545,8 @@
     "unliked": "Video removed from Liked Videos",
     "historyEntryRemoved": "Removed from history",
     "historyCleared": "History cleared",
-    "videoDeleted": "Video deleted"
+    "videoDeleted": "Video deleted",
+    "addedAllToPlaylist": "Videos added to {{name}}"
   },
   "errors": {
     "UNKNOWN": "An error occurred",

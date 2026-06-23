@@ -56,7 +56,7 @@ export const PlaylistDetailQuerySchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
   sort: z
-    .enum(['position', 'dateAddedNewest', 'dateAddedOldest', 'publishedNewest', 'publishedOldest'])
+    .enum(['position', 'dateAddedNewest', 'dateAddedOldest', 'publishedNewest', 'publishedOldest', 'mostPopular'])
     .optional(),
   q: z.string().trim().min(1).max(200).optional(),
 })
