@@ -14,6 +14,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { Button } from '@/components/ui/button/Button'
 import { Input } from '@/components/ui/input/Input'
+import { Card } from '@/components/ui/card/Card'
 import { Select } from '@/components/ui/select/Select'
 import { Switch } from '@/components/ui/switch/Switch'
 import { ThemeToggle } from '@/features/settings/config/theme-toggle/ThemeToggle'
@@ -481,7 +482,7 @@ export function ConfigTab() {
 
   return (
     <div className={styles.container}>
-      <section className={styles.section}>
+      <Card>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionFeed')}</h2>
           <span className={styles.savingIndicator} aria-live="polite" aria-atomic="true">
@@ -587,9 +588,9 @@ export function ConfigTab() {
             <p className={styles.fieldHint}>{t('configTab.autoDeleteHint')}</p>
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className={styles.section}>
+      <Card>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionInterface')}</h2>
           <span className={styles.savingIndicator} aria-live="polite" aria-atomic="true">
@@ -663,9 +664,9 @@ export function ConfigTab() {
             />
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className={styles.section}>
+      <Card>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionData')}</h2>
         </div>
@@ -727,7 +728,7 @@ export function ConfigTab() {
             onChange={handleImportAllFile}
           />
         </div>
-      </section>
+      </Card>
       {dialogDump && (
         <ImportOptionsDialog
           isPending={isImportingAll}
@@ -737,7 +738,7 @@ export function ConfigTab() {
         />
       )}
 
-      <section className={styles.section}>
+      <Card>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>{t('configTab.sectionDangerZone')}</h2>
         </div>
@@ -783,7 +784,7 @@ export function ConfigTab() {
             )}
           </div>
         </div>
-      </section>
+      </Card>
     </div>
   )
 }

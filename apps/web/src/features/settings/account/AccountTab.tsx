@@ -7,6 +7,7 @@ import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
+import { Card } from '@/components/ui/card/Card'
 import { LogoutButton } from '@/features/auth/LogoutButton'
 import { Input } from '@/components/ui/input/Input'
 import { TwoFactorSection } from './two-factor/TwoFactorSection'
@@ -93,7 +94,7 @@ export function AccountTab() {
   return (
     <div className={styles.container}>
       <div className={styles.cardsRow}>
-        <section className={styles.card}>
+        <Card style={{ flex: 1 }}>
           <h3 className={styles.subsectionTitle}>{t('accountTab.changeUsernameTitle')}</h3>
           <form className={styles.form} onSubmit={handleUsernameSubmit} noValidate>
             <div className={styles.field}>
@@ -133,9 +134,9 @@ export function AccountTab() {
               {t('accountTab.changeUsernameButton')}
             </Button>
           </form>
-        </section>
+        </Card>
 
-        <section className={styles.card}>
+        <Card style={{ flex: 1 }}>
           <h3 className={styles.subsectionTitle}>{t('accountTab.changePasswordTitle')}</h3>
           <form className={styles.form} onSubmit={handlePasswordSubmit} noValidate>
             <div className={styles.field}>
@@ -190,7 +191,7 @@ export function AccountTab() {
               {t('accountTab.changePasswordButton')}
             </Button>
           </form>
-        </section>
+        </Card>
       </div>
 
       <TwoFactorSection />

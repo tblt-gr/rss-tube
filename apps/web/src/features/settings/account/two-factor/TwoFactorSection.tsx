@@ -11,6 +11,7 @@ import {
 } from '@/api/auth'
 import { ApiError } from '@/lib/api'
 import { Button } from '@/components/ui/button/Button'
+import { Card } from '@/components/ui/card/Card'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { Input } from '@/components/ui/input/Input'
 import { Checkbox } from '@/components/ui/checkbox/Checkbox'
@@ -207,7 +208,7 @@ export function TwoFactorSection() {
   )
 
   return (
-    <section className={styles.card}>
+    <Card>
       <h3 className={styles.subsectionTitle}>{t('accountTab.twoFactor.title')}</h3>
       <p className={styles.statusText}>
         {me?.totpEnabled
@@ -407,6 +408,6 @@ export function TwoFactorSection() {
           {recoveryCodesView}
         </Dialog>
       )}
-    </section>
+    </Card>
   )
 }

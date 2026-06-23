@@ -29,7 +29,7 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           aria-label={t('settingsPage.tabChannels')}
           className={tabClass}
         >
-          <Icon name="tune" aria-hidden />
+          <Icon name="subscriptions" aria-hidden />
           <span className={styles.tabLabel}>
             {t('settingsPage.tabChannels')}
             {channels && <span className={styles.tabCount}>({channels.length})</span>}
@@ -51,7 +51,7 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           aria-label={t('settingsPage.tabFilters')}
           className={tabClass}
         >
-          <Icon name="sort" aria-hidden />
+          <Icon name="tune" aria-hidden />
           <span className={styles.tabLabel}>
             {t('settingsPage.tabFilters')}
             {globalFilters && <span className={styles.tabCount}>({globalFilters.length})</span>}
@@ -62,7 +62,7 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
           aria-label={t('settingsPage.tabConfig')}
           className={tabClass}
         >
-          <Icon name="new-releases" aria-hidden />
+          <Icon name="settings" aria-hidden />
           <span className={styles.tabLabel}>{t('settingsPage.tabConfig')}</span>
         </NavLink>
         {authEnabled && (

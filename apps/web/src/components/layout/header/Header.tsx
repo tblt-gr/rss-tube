@@ -36,10 +36,11 @@ export function Header({ onMenuToggle }: HeaderProps) {
   const hideSearchBar =
     location.pathname === '/' ||
     location.pathname === '/settings' ||
-    (location.pathname.startsWith('/settings/') &&
-      location.pathname !== '/settings/channels')
+    (location.pathname.startsWith('/settings/') && location.pathname !== '/settings/channels')
 
   const isMarkersPage = location.pathname === '/markers'
+  const isSettingsPage =
+    location.pathname === '/settings' || location.pathname.startsWith('/settings/')
 
   useEffect(() => {
     if (!error) return
@@ -135,14 +136,16 @@ export function Header({ onMenuToggle }: HeaderProps) {
                   onClick={() => setMobileSearchOpen(true)}
                 />
               )}
-              <IconButton
-                icon="settings"
-                label={t('header.settingsButton')}
-                onClick={() => {
-                  if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
-                  navigate('/settings/channels')
-                }}
-              />
+              {!isSettingsPage && (
+                <IconButton
+                  icon="settings"
+                  label={t('header.settingsButton')}
+                  onClick={() => {
+                    if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
+                    navigate('/settings/channels')
+                  }}
+                />
+              )}
             </div>
           </>
         )}

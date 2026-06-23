@@ -11,12 +11,6 @@
   align-items: flex-start;
 }
 
-.card {
-  flex: 1;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-lg);
-  padding: var(--spacing-xl);
-}
 
 .section {
   padding: var(--spacing-xl) 0;
@@ -29,10 +23,11 @@
 }
 
 .subsectionTitle {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-3xl);
   font-weight: 600;
+  letter-spacing: 0.05em;
   color: var(--text-primary);
-  margin: 0 0 var(--spacing-lg);
+  margin: 0 0 var(--spacing-md);
 }
 
 .form {

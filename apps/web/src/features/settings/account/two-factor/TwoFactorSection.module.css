@@ -1,18 +1,14 @@
-.card {
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-lg);
-  padding: var(--spacing-xl);
-}
 
 .subsectionTitle {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-3xl);
   font-weight: 600;
+  letter-spacing: 0.05em;
   color: var(--text-primary);
   margin: 0 0 var(--spacing-md);
 }
 
 .statusText {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--text-secondary);
   margin: 0 0 var(--spacing-lg);
 }
