@@ -21,7 +21,6 @@
 }
 
 .seeAll {
-  background: var(--bg-elevated);
   height: 40px;
   line-height: 40px;
   border-radius: var(--border-radius-3xl);
