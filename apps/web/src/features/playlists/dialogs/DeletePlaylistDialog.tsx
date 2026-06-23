@@ -21,7 +21,7 @@ export function DeletePlaylistDialog({ playlist, onClose }: DeletePlaylistDialog
       onSuccess: () => {
         push(t('toast.playlistDeleted'))
         onClose()
-        navigate('/')
+        navigate('/playlists')
       },
       onError: () => push(t('common.error'), 'error'),
     })

@@ -280,7 +280,11 @@ export function Sidebar({
           </span>
           <span className={styles.itemName}>{t('sidebar.markersLink')}</span>
         </button>
+      </div>
 
+      <div className={styles.separator} />
+
+      <div className={styles.section}>
         <button
           type="button"
           className={`${styles.listItem}${isPlaylists ? ` ${styles.listItemActive}` : ''}`}
