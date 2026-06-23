@@ -82,14 +82,17 @@ export function AddAllToPlaylistDialog({
       const full = await queryClient.fetchQuery(playlistDetailQueryOptions(sourcePlaylistSlug))
       const videoIds = full.videos.map((item) => item.video.id)
 
-      const results = await Promise.allSettled(
-        videoIds.map((videoId) => mutateAsync({ playlistSlug: targetSlug, videoId })),
-      )
-
-      const hasCriticalError = results.some(
-        (r) =>
-          r.status === 'rejected' && extractErrorCode(r.reason) !== 'PLAYLIST_DUPLICATE_VIDEO',
-      )
+      let hasCriticalError = false
+      for (const videoId of videoIds) {
+        try {
+          await mutateAsync({ playlistSlug: targetSlug, videoId })
+        } catch (err) {
+          if (extractErrorCode(err) !== 'PLAYLIST_DUPLICATE_VIDEO') {
+            hasCriticalError = true
+            break
+          }
+        }
+      }
 
       if (hasCriticalError) {
         push(t('common.error'), 'error')
