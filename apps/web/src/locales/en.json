@@ -246,7 +246,7 @@
     "reorderVideoHint": "Use arrow keys to move",
     "searchPlaceholder": "Search in {{name}}",
     "sort": {
-      "position": "Custom order",
+      "position": "Manuel",
       "dateAddedNewest": "Date added (newest)",
       "dateAddedOldest": "Date added (oldest)",
       "publishedNewest": "Publish date (newest)",

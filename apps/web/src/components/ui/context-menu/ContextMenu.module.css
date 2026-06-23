@@ -8,7 +8,7 @@
   position: fixed;
   background: var(--bg-elevated);
   border-radius: var(--border-radius-lg);
-  padding: 0;
+  padding: var(--spacing-sm) 0;
   overflow: hidden;
   width: fit-content;
   box-shadow:
@@ -60,6 +60,7 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin-right: var(--spacing-xl);
 }
 
 .separator {
