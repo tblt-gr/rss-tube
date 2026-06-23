@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
 }
 
 .count {
@@ -30,14 +30,14 @@
 
 .toolbar {
   display: flex;
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
 }
 
 .title {
-  margin: 0;
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-4xl);
   font-weight: 600;
   color: var(--text-primary);
+  margin: 0;
 }
 
 .grid {
