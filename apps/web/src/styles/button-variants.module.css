@@ -1,0 +1,17 @@
+.primary {
+  color: var(--bg-primary);
+  background: var(--text-primary);
+  font-weight: 500;
+}
+
+.primary:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.ghost {
+  border: 1px solid var(--border-color);
+}
+
+.ghost:hover {
+  background: var(--border-color);
+}

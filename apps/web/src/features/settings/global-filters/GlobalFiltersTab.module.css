@@ -172,22 +172,12 @@
 }
 
 .cancelButton {
-  border: 1px solid var(--border-color);
+  composes: ghost from '../../../styles/button-variants.module.css';
   padding: 0 var(--spacing-xl);
 }
 
-.cancelButton:hover {
-  background: var(--border-color);
-}
-
 .submitButton {
-  color: var(--bg-primary);
-  background: var(--text-primary);
-  font-weight: 500;
-}
-
-.submitButton:hover:not(:disabled) {
-  opacity: 0.8;
+  composes: primary from '../../../styles/button-variants.module.css';
 }
 
 .submitButton:disabled {

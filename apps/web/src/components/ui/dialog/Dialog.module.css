@@ -51,22 +51,12 @@
 }
 
 .ghostButton {
-  border: 1px solid var(--border-color);
+  composes: ghost from '../../../styles/button-variants.module.css';
   padding: 0 var(--spacing-xl);
 }
 
-.ghostButton:hover {
-  background: var(--border-color);
-}
-
 .primaryButton {
-  color: var(--bg-primary);
-  background: var(--text-primary);
-  font-weight: 500;
-}
-
-.primaryButton:hover {
-  opacity: 0.8;
+  composes: primary from '../../../styles/button-variants.module.css';
 }
 
 .primaryButton:disabled {
