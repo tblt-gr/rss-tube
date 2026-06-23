@@ -103,12 +103,12 @@
   display: flex;
   justify-content: center;
   min-width: 100%;
-  background: rgba(255,255,255,0.1) !important;
+  background: var(--hover-color) !important;
   margin-top: var(--spacing-sm);
 }
 
 .createPlaylist:hover {
-  background: rgba(255,255,255,0.2) !important;
+  background: rgba(255, 255, 255 ,0.2) !important;
 }
 
 .error {

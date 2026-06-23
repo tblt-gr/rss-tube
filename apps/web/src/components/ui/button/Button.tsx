@@ -8,7 +8,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'accent-blue', icon, type = 'button', className, children, ...props }, ref) => (
+  ({ variant = 'blurred', icon, type = 'button', className, children, ...props }, ref) => (
     <button
       ref={ref}
       type={type}

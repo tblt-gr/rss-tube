@@ -673,7 +673,7 @@ export function ConfigTab() {
         <div className={styles.fields}>
           <div className={styles.dataGrid}>
             <Button
-              variant="secondary"
+              variant="blurred"
               icon="settings"
               onClick={handleExportSettings}
               disabled={isExportingSettings}
@@ -683,7 +683,7 @@ export function ConfigTab() {
                 : t('configTab.exportSettingsButton')}
             </Button>
             <Button
-              variant="secondary"
+              variant="blurred"
               icon="database"
               onClick={handleExportAll}
               disabled={isExportingAll}
@@ -691,7 +691,7 @@ export function ConfigTab() {
               {isExportingAll ? t('configTab.exportAllLoading') : t('configTab.exportAllButton')}
             </Button>
             <Button
-              variant="secondary"
+              variant="blurred"
               icon="settings"
               onClick={() => importSettingsInputRef.current?.click()}
               disabled={isImportingSettings}
@@ -701,7 +701,7 @@ export function ConfigTab() {
                 : t('configTab.importSettingsButton')}
             </Button>
             <Button
-              variant="secondary"
+              variant="blurred"
               icon="database"
               onClick={() => importAllInputRef.current?.click()}
               disabled={isImportingAll}

@@ -3,7 +3,7 @@
   align-items: center;
   gap: var(--spacing-sm);
   height: 40px;
-  border-radius: var(--border-radius-2xl);
+  border-radius: var(--border-radius-3xl);
   cursor: pointer;
   font-size: var(--font-size-base);
   background: transparent;
@@ -39,7 +39,7 @@
 }
 
 .accent-red {
-  border: solid 1px var(--border-color);
+  border: solid 1px var(--accent-red);
   color: var(--accent-red);
 }
 
@@ -54,11 +54,10 @@
 }
 
 .blurred:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .secondary {
-  border: solid 1px var(--border-color);
   color: var(--text-primary);
 }
 

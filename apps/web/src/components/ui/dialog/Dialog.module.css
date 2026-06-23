@@ -22,8 +22,8 @@
 }
 
 .title {
-  font-size: var(--font-size-xl);
-  font-weight: 600;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
   margin-bottom: var(--spacing-xl);
 }
 
@@ -39,28 +39,39 @@
 .dangerButton {
   flex: 1;
   height: 40px;
-  max-width: fit-content;
+  width: 100%;
   border: none;
   cursor: pointer;
   font-size: var(--font-size-base);
   font-weight: 500;
-  border-radius: var(--border-radius-2xl);
-  padding: 0 var(--spacing-lg);
+  border-radius: var(--border-radius-3xl);
+  padding: 0 var(--spacing-2xl);
   background: transparent;
   margin-left: var(--spacing-sm);
 }
 
+.ghostButton {
+  border: 1px solid var(--border-color);
+  padding: 0 var(--spacing-xl);
+}
+
 .ghostButton:hover {
-  background: var(--hover-color);
+  background: var(--border-color);
 }
 
 .primaryButton {
-  color: var(--accent-blue);
+  color: var(--bg-primary);
+  background: var(--text-primary);
   font-weight: 500;
 }
 
 .primaryButton:hover {
-  background: var(--hover-primary-color);
+  opacity: 0.8;
+}
+
+.primaryButton:disabled {
+  background: var(--hover-color);
+  color: var(--text-primary);
 }
 
 .dangerButton {
@@ -77,10 +88,4 @@
 .dangerButton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-.ghostButton:disabled:hover,
-.primaryButton:disabled:hover,
-.dangerButton:disabled:hover {
-  background: transparent;
 }

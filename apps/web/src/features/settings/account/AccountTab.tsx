@@ -130,7 +130,7 @@ export function AccountTab() {
                 bg="var(--bg-primary)"
               />
             </div>
-            <Button type="submit" disabled={usernameSubmitDisabled}>
+            <Button type="submit" disabled={usernameSubmitDisabled} variant="primary">
               {t('accountTab.changeUsernameButton')}
             </Button>
           </form>
@@ -187,7 +187,7 @@ export function AccountTab() {
                 </span>
               )}
             </div>
-            <Button type="submit" disabled={passwordSubmitDisabled}>
+            <Button type="submit" disabled={passwordSubmitDisabled} variant="primary">
               {t('accountTab.changePasswordButton')}
             </Button>
           </form>

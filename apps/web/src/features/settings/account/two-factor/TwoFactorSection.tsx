@@ -226,7 +226,7 @@ export function TwoFactorSection() {
             </Button>
           </>
         ) : (
-          <Button onClick={startEnable} disabled={totpSetup.isPending}>
+          <Button onClick={startEnable} disabled={totpSetup.isPending} variant="primary">
             {t('accountTab.twoFactor.enableButton')}
           </Button>
         )}
@@ -312,7 +312,7 @@ export function TwoFactorSection() {
             { label: t('common.cancel'), variant: 'ghost', onClick: resetState },
             {
               label: t('accountTab.twoFactor.disableButton'),
-              variant: 'danger',
+              variant: 'primary',
               type: 'submit',
               form: 'totp-disable-form',
               disabled: currentPassword.length === 0 || totpDisable.isPending,

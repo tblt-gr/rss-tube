@@ -56,7 +56,6 @@
   color: var(--text-secondary);
   background: transparent;
   padding: var(--spacing-xs);
-  border-radius: var(--border-radius-sm);
   opacity: 0;
   transition: opacity var(--transition-hover);
 }
