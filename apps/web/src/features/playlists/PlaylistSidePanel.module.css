@@ -1,0 +1,225 @@
+.sidePanelOuter {
+  position: sticky;
+  top: calc(var(--header-height) + var(--spacing-xl));
+  z-index: 20;
+  width: var(--playlist-side-panel-width);
+  flex-shrink: 0;
+  align-self: flex-start;
+  height: calc(100vh - var(--header-height) - var(--spacing-xl) * 2);
+  overflow: hidden;
+  border-radius: var(--border-radius-xl);
+}
+
+.sidePanel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: rgb(var(--dominant-color, 20, 20, 20));
+}
+
+.sidePanel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--dominant-color, 20, 20, 20), 0.8) 0%,
+    rgba(var(--dominant-color, 20, 20, 20), 0.298) 33.000001%,
+    rgba(15, 15, 15, 1) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+:global([data-theme='light']) .sidePanel::after {
+  background: none;
+}
+
+:global([data-theme='light']) .sidePanelContent {
+  color: #fff;
+}
+
+:global([data-theme='light']) .thumbnailOverlay {
+  color: #fff;
+}
+
+:global([data-theme='light']) .playlistTitle,
+:global([data-theme='light']) .playlistMeta,
+:global([data-theme='light']) .shuffleButton,
+:global([data-theme='light']) .iconButton {
+  color: #fff;
+}
+
+.sidePanelBlurBg {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  max-width: none !important;
+  transform: translateX(-25%);
+  opacity: 0.7;
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: 1;
+  -webkit-user-drag: none;
+}
+
+.sidePanelContent {
+  position: relative;
+  z-index: 2;
+  padding: var(--spacing-xl);
+}
+
+.thumbnail {
+  width: 100%;
+  border-radius: var(--border-radius-lg);
+  object-fit: cover;
+  background: var(--bg-secondary);
+  -webkit-user-drag: none;
+}
+
+.thumbnailButton {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  border-radius: var(--border-radius-lg);
+  overflow: hidden;
+}
+
+.thumbnailButton:focus-visible {
+  outline-offset: 3px;
+}
+
+.thumbnailOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  border-radius: var(--border-radius-lg);
+  background: rgba(0, 0, 0, 0.8);
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.thumbnailOverlay svg {
+  width: 24px;
+  height: 24px;
+}
+
+.thumbnailButton:hover .thumbnailOverlay,
+.thumbnailButton:focus-visible .thumbnailOverlay {
+  opacity: 1;
+}
+
+.playlistTitle {
+  font-size: var(--font-size-3xl);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: var(--spacing-lg) 0;
+  word-break: break-word;
+}
+
+.playlistMeta {
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  margin-top: var(--spacing-xs);
+}
+
+.optionsActionRow {
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+}
+
+.playbackActionRow {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+}
+
+.playlistActionsRow {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+  align-items: center;
+}
+
+.playAllFull {
+  flex: 1;
+  min-width: 0;
+}
+
+.playbackActionButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 5px 12px;
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  flex: 1 1 0;
+  max-width: none;
+  justify-content: center;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  border-radius: var(--border-radius-2xl);
+  cursor: pointer;
+}
+
+.playbackActionButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.playbackActionButton svg {
+  width: var(--icons-size);
+  height: var(--icons-size);
+  flex-shrink: 0;
+}
+
+.iconButton {
+  border-radius: var(--border-radius-round);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.iconButton:hover:not(:disabled) {
+  background: var(--hover-color);
+}
+
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.iconButton.glassIconButton {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+.iconButton.glassIconButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@media (max-width: 745px) {
+  .sidePanelOuter {
+    position: relative;
+    width: 100%;
+    height: auto;
+    top: auto;
+  }
+}

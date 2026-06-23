@@ -133,9 +133,11 @@ const mockFullVideos = [
 ]
 
 let capturedInfinitePlaylistSort: string | undefined = undefined
+type MockPlaylistMeta = Omit<typeof mockPlaylistMeta, 'type'> & { type: string }
+
 let mockUseInfinitePlaylistReturn: {
   videos: typeof mockVideos
-  playlist: typeof mockPlaylistMeta | undefined
+  playlist: MockPlaylistMeta | undefined
   isLoading: boolean
   error: Error | null
   hasNextPage: boolean
@@ -205,6 +207,8 @@ function renderWithProviders() {
   )
 }
 
+const mockProtectedPlaylistMeta = { ...mockPlaylistMeta, type: 'WATCH_LATER' as const }
+
 describe('PlaylistView — Reset thumbnail menu item', () => {
   beforeEach(() => {
     mockPush.mockReset()
@@ -226,7 +230,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockVideoIdsRefetch.mockResolvedValue({ data: { ids: [300, 200, 100] } })
     mockUseInfinitePlaylistReturn = {
       videos: mockVideos,
-      playlist: mockPlaylistMeta,
+      playlist: mockProtectedPlaylistMeta,
       isLoading: false,
       error: null,
       hasNextPage: false,
@@ -308,7 +312,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     await waitFor(() => {
       expect(mockSetQueue).toHaveBeenCalledWith(
         mockFullVideos.map((item) => item.video),
-        'Test Playlist',
+        'playlist.watchLaterName',
       )
       expect(mockPlay).toHaveBeenCalledWith(mockVideos[0].video)
     })
@@ -374,7 +378,7 @@ describe('PlaylistView — Sort', () => {
     expect(screen.getByRole('menu', { name: 'playlistView.sortAriaLabel' })).toBeInTheDocument()
   })
 
-  it('displays all 5 sort options', async () => {
+  it('displays all 6 sort options', async () => {
     const user = userEvent.setup()
     renderWithProviders()
 
@@ -395,6 +399,9 @@ describe('PlaylistView — Sort', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByRole('menuitemradio', { name: 'playlistView.sort.publishedOldest' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('menuitemradio', { name: 'playlistView.sort.mostPopular' }),
     ).toBeInTheDocument()
   })
 
@@ -819,23 +826,25 @@ describe('PlaylistView — Playback', () => {
     })
   })
 
-  it('renders playlist actions with options above equal play and shuffle buttons', () => {
+  it('renders playlist actions as a single row with play-all, add, edit, and options buttons', () => {
     renderWithProviders()
 
     const optionsButton = screen.getByRole('button', { name: 'playlistView.optionsAriaLabel' })
     expect(optionsButton.querySelector('[data-icon="more-vert"]')).toBeInTheDocument()
 
-    const shuffleButton = screen.getByRole('button', { name: 'playlistView.shuffleAriaLabel' })
-    expect(shuffleButton).toHaveTextContent('playlistView.shuffleAriaLabel')
-    expect(shuffleButton.querySelector('[data-icon="shuffle"]')).toBeInTheDocument()
+    const addButton = screen.getByRole('button', { name: 'playlistView.addVideoMenuItem' })
+    expect(addButton).toBeInTheDocument()
+
+    const editButton = screen.getByRole('button', { name: 'playlistView.renameAriaLabel' })
+    expect(editButton).toBeInTheDocument()
+
+    expect(screen.queryByRole('button', { name: 'playlistView.shuffleAriaLabel' })).not.toBeInTheDocument()
 
     const playAllButton = screen
       .getAllByRole('button', { name: 'playlistView.playAllAriaLabel' })
-      .find((button) => button.parentElement === shuffleButton.parentElement)
-
+      .find((button) => button.parentElement === optionsButton.parentElement)
     expect(playAllButton).toBeDefined()
     expect(playAllButton).toHaveTextContent('playlistView.playAllText')
-    expect(optionsButton.parentElement).not.toBe(shuffleButton.parentElement)
   })
 
   it('shows playlist update date next to the video count', () => {

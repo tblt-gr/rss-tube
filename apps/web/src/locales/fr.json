@@ -239,6 +239,7 @@
     "resetThumbnail": "Réinitialiser la miniature",
     "deletePlaylistMenuItem": "Supprimer la playlist",
     "renameAriaLabel": "Renommer la playlist",
+    "addAllToMenuItem": "Tout ajouter à...",
     "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
@@ -250,7 +251,8 @@
       "dateAddedNewest": "Date d'ajout (plus récent)",
       "dateAddedOldest": "Date d'ajout (plus ancien)",
       "publishedNewest": "Date de publication (plus récent)",
-      "publishedOldest": "Date de publication (plus ancien)"
+      "publishedOldest": "Date de publication (plus ancien)",
+      "mostPopular": "Les plus populaires"
     },
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
@@ -261,6 +263,15 @@
       "setAsThumbnail": "Définir comme miniature"
     },
     "emptyPlaylistDescription": "Ajoutez des vidéos pour commencer."
+  },
+  "addAllToPlaylistDialog": {
+    "title": "Tout ajouter à...",
+    "searchPlaceholder": "Rechercher une playlist",
+    "searchAriaLabel": "Rechercher une playlist",
+    "noPlaylists": "Aucune autre playlist disponible.",
+    "noSearchResults": "Aucun résultat.",
+    "selectAriaLabel": "Ajouter toutes les vidéos dans {{name}}",
+    "createLinkText": "Nouvelle playlist"
   },
   "settingsPage": {
     "ariaLabel": "Navigation des paramètres",
@@ -535,7 +546,9 @@
     "unliked": "Vidéo retirée des Vidéos \"J'aime\"",
     "historyEntryRemoved": "Supprimé de l'historique",
     "historyCleared": "Historique effacé",
-    "videoDeleted": "Vidéo supprimée"
+    "videoDeleted": "Vidéo supprimée",
+    "addedAllToPlaylist_one": "{{count}} vidéo ajoutée dans {{name}}",
+    "addedAllToPlaylist_other": "{{count}} vidéos ajoutées dans {{name}}"
   },
   "errors": {
     "UNKNOWN": "Une erreur est survenue",

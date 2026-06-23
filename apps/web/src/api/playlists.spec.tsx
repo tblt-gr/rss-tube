@@ -4,7 +4,9 @@ import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
+import { ApiError } from '@/lib/api'
 import {
+  useAddAllVideosToPlaylist,
   useAddVideoToPlaylist,
   useDeletePlaylist,
   usePlaylists,
@@ -27,6 +29,16 @@ vi.mock('@/lib/api', () => ({
     post: mocks.post,
     patch: mocks.patch,
     delete: mocks.delete,
+  },
+  ApiError: class ApiError extends Error {
+    constructor(
+      message: string,
+      public readonly status: number,
+      public readonly code: string | null = null,
+    ) {
+      super(message)
+      this.name = 'ApiError'
+    }
   },
 }))
 
@@ -273,6 +285,87 @@ describe('playlist query cache policy', () => {
 
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: queryKeys.playlists.containingVideoAll(),
+    })
+  })
+})
+
+describe('useAddAllVideosToPlaylist', () => {
+  beforeEach(() => {
+    mocks.get.mockReset()
+    mocks.post.mockReset()
+    mocks.patch.mockReset()
+    mocks.delete.mockReset()
+  })
+
+  it('posts every source video to the target and invalidates caches once', async () => {
+    mocks.get.mockResolvedValue({
+      videos: [{ video: { id: 1 } }, { video: { id: 2 } }],
+    })
+    mocks.post.mockResolvedValue(undefined)
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
+
+    const { result } = renderHook(() => useAddAllVideosToPlaylist(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    const added = await result.current.mutateAsync({ sourceSlug: 'source', targetSlug: 'target' })
+
+    expect(added).toEqual({ added: 2 })
+    expect(mocks.post).toHaveBeenCalledTimes(2)
+    expect(mocks.post).toHaveBeenNthCalledWith(1, '/playlists/target/videos', { videoId: 2 })
+    expect(mocks.post).toHaveBeenNthCalledWith(2, '/playlists/target/videos', { videoId: 1 })
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.playlists.list() })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.detailPrefix('target'),
+    })
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.containingVideoAll(),
+    })
+  })
+
+  it('skips duplicate videos without failing and counts only the added ones', async () => {
+    mocks.get.mockResolvedValue({
+      videos: [{ video: { id: 1 } }, { video: { id: 2 } }],
+    })
+    mocks.post
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new ApiError('duplicate', 409, 'PLAYLIST_DUPLICATE_VIDEO'))
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    const { result } = renderHook(() => useAddAllVideosToPlaylist(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    const added = await result.current.mutateAsync({ sourceSlug: 'source', targetSlug: 'target' })
+
+    expect(added).toEqual({ added: 1 })
+  })
+
+  it('rethrows non-duplicate errors but still invalidates caches', async () => {
+    mocks.get.mockResolvedValue({
+      videos: [{ video: { id: 1 } }],
+    })
+    mocks.post.mockRejectedValue(new ApiError('boom', 500, 'UNKNOWN'))
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries')
+
+    const { result } = renderHook(() => useAddAllVideosToPlaylist(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await expect(
+      result.current.mutateAsync({ sourceSlug: 'source', targetSlug: 'target' }),
+    ).rejects.toThrow('boom')
+
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: queryKeys.playlists.detailPrefix('target'),
     })
   })
 })

@@ -1,8 +1,7 @@
-import * as React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { highlightText } from '@/lib/highlight-text'
 import { useSearchStore } from '@/stores/search-store'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { Video } from '@shared/schemas/video.schema'
@@ -14,7 +13,6 @@ import {
   usePlaylistVideoIds,
   useRemoveVideoFromPlaylist,
   useReorderPlaylistVideos,
-  useResetPlaylistThumbnail,
   useSetPlaylistThumbnail,
 } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
@@ -23,17 +21,12 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 import { Icon } from '@/components/ui/icon/Icon'
 import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
-import { PlaylistDialog } from './dialogs/PlaylistDialog'
-import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
-import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
-import { IconButton } from '@/components/ui/icon-button/IconButton'
-import { Button } from '@/components/ui/button/Button'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import {
@@ -47,10 +40,9 @@ import {
 } from '@/lib/drag-utils'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
-import { useDominantColor } from '@/hooks/use-dominant-color'
-import { formatRelativeDate } from '@/lib/relative-date'
 import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
+import { PlaylistSidePanel } from './PlaylistSidePanel'
 import styles from './PlaylistView.module.css'
 
 type SortOrder =
@@ -59,6 +51,7 @@ type SortOrder =
   | 'dateAddedOldest'
   | 'publishedNewest'
   | 'publishedOldest'
+  | 'mostPopular'
 
 interface PlaylistViewProps {
   sidebarOpen?: boolean
@@ -67,7 +60,6 @@ interface PlaylistViewProps {
 export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { t } = useTranslation()
   const { slug } = useParams<{ slug: string }>()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
@@ -75,7 +67,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const { mutate: addVideo } = useAddVideoToPlaylist()
   const { mutate: moveVideo } = useMoveVideoInPlaylist()
   const { mutate: setThumbnail } = useSetPlaylistThumbnail()
-  const { mutate: resetThumbnail } = useResetPlaylistThumbnail()
   const { mutate: reorderVideos } = useReorderPlaylistVideos()
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
@@ -86,11 +77,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const togglePlayback = usePlayerStore((s) => s.togglePlayback)
   const push = useToastStore((s) => s.push)
   const menu = useContextMenuState<Video>()
-  const [showAddExternal, setShowAddExternal] = useState(false)
-  const [playlistMenuAnchor, setPlaylistMenuAnchor] = useState<HTMLElement | null>(null)
   const [sortOrder, setSortOrder] = useState<SortOrder>('dateAddedNewest')
-  const [showRename, setShowRename] = useState(false)
-  const [showDelete, setShowDelete] = useState(false)
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null)
   const [draggingVideoId, setDraggingVideoId] = useState<number | null>(null)
   const [justDroppedVideoId, setJustDroppedVideoId] = useState<number | null>(null)
@@ -453,138 +440,21 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     displayName,
   ])
 
-  const playlistMenuItems: ContextMenuEntry[] = useMemo(
-    () =>
-      playlist
-        ? [
-            ...(playlist.thumbnailUrl
-              ? [
-                  {
-                    icon: <Icon name="image" aria-hidden />,
-                    label: t('playlistView.resetThumbnail'),
-                    onClick: () =>
-                      resetThumbnail(
-                        { playlistSlug: slug! },
-                        {
-                          onSuccess: () => push(t('toast.thumbnailReset')),
-                          onError: () => push(t('common.error'), 'error'),
-                        },
-                      ),
-                  },
-                ]
-              : []),
-            {
-              icon: <Icon name="add" aria-hidden />,
-              label: t('playlistView.addVideoMenuItem'),
-              onClick: () => setShowAddExternal(true),
-            },
-            ...(!isProtected
-              ? [
-                  {
-                    icon: <Icon name="edit" aria-hidden />,
-                    label: t('playlistView.renameAriaLabel'),
-                    onClick: () => setShowRename(true),
-                  },
-                  {
-                    icon: <Icon name="delete" aria-hidden />,
-                    label: t('playlistView.deletePlaylistMenuItem'),
-                    tone: 'danger' as const,
-                    onClick: () => setShowDelete(true),
-                  },
-                ]
-              : []),
-          ]
-        : [],
-    [isProtected, playlist, push, resetThumbnail, slug, t],
-  )
-
-  const firstThumbnail = playlist?.thumbnailUrl ?? videos[0]?.video.thumbnailUrl ?? undefined
-  const dominantColor = useDominantColor(firstThumbnail)
-
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       {(isLoading || error) && <PlaylistViewSkeleton />}
 
       {!error && playlist && (
         <div className={styles.layout}>
-          <div
-            className={styles.sidePanelOuter}
-            style={{ '--dominant-color': dominantColor } as React.CSSProperties}
-          >
-            {firstThumbnail && (
-              <img
-                className={styles.sidePanelBlurBg}
-                src={firstThumbnail}
-                alt=""
-                aria-hidden="true"
-              />
-            )}
-            <div className={styles.sidePanel}>
-              <div className={styles.sidePanelContent}>
-                {firstThumbnail ? (
-                  <button
-                    type="button"
-                    className={styles.thumbnailButton}
-                    aria-label={t('playlistView.playAllAriaLabel')}
-                    onClick={handlePlayAll}
-                    disabled={isFetchingAll}
-                  >
-                    <img
-                      className={styles.thumbnail}
-                      src={firstThumbnail}
-                      alt={t('playlistView.thumbnailAlt', { name: displayName })}
-                    />
-                    <span className={styles.thumbnailOverlay} aria-hidden="true">
-                      <Icon name="play" aria-hidden />
-                      <span>{t('playlistView.playAllText')}</span>
-                    </span>
-                  </button>
-                ) : (
-                  <div className={styles.thumbnail} />
-                )}
-                <div className={styles.playlistTitle}>{displayName}</div>
-                <div className={styles.playlistMeta}>
-                  {t('playlistView.videoCount', { count: playlist.videoCount ?? 0 })}
-                  {playlist.updatedAt && ` • ${formatRelativeDate(playlist.updatedAt, t)}`}
-                </div>
-                <div className={styles.optionsActionRow}>
-                  <IconButton
-                    className={`${styles.iconButton} ${styles.glassIconButton}`}
-                    label={t('playlistView.optionsAriaLabel')}
-                    onClick={(e) => {
-                      const anchor = e.currentTarget
-                      setPlaylistMenuAnchor((current) => (current === anchor ? null : anchor))
-                    }}
-                    aria-expanded={playlistMenuAnchor !== null}
-                    aria-haspopup="menu"
-                    icon="more-vert"
-                  />
-                </div>
-                <div className={styles.playbackActionRow}>
-                  <Button
-                    variant="primary"
-                    className={styles.playbackActionButton}
-                    onClick={handlePlayAll}
-                    aria-label={t('playlistView.playAllAriaLabel')}
-                    disabled={isFetchingAll}
-                    icon="play"
-                  >
-                    {t('playlistView.playAllText')}
-                  </Button>
-                  <Button
-                    variant="blurred"
-                    className={`${styles.playbackActionButton} ${styles.shuffleButton}`}
-                    onClick={handleShuffle}
-                    aria-label={t('playlistView.shuffleAriaLabel')}
-                    disabled={isFetchingAll}
-                    icon="shuffle"
-                  >
-                    {t('playlistView.shuffleAriaLabel')}
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <PlaylistSidePanel
+            playlist={playlist}
+            displayName={displayName}
+            firstVideoThumbnail={videos[0]?.video.thumbnailUrl ?? null}
+            isProtected={isProtected}
+            isFetchingAll={isFetchingAll}
+            onPlayAll={handlePlayAll}
+            onShuffle={handleShuffle}
+          />
 
           <div className={styles.content}>
             <div className={styles.sortBar}>
@@ -599,6 +469,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   {
                     value: 'dateAddedOldest',
                     label: t('playlistView.sort.dateAddedOldest'),
+                  },
+                  {
+                    value: 'mostPopular',
+                    label: t('playlistView.sort.mostPopular'),
                   },
                   {
                     value: 'publishedNewest',
@@ -857,43 +731,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
         />
       )}
 
-      {playlistMenuAnchor && (
-        <ContextMenu
-          anchor={playlistMenuAnchor}
-          items={playlistMenuItems}
-          label={t('playlistView.optionsAriaLabel')}
-          placement="bottom-start"
-          onClose={() => setPlaylistMenuAnchor(null)}
-        />
-      )}
-
-      {showAddExternal && slug && playlist && (
-        <AddExternalVideoDialog
-          playlistSlug={slug}
-          playlistName={displayName}
-          onClose={() => setShowAddExternal(false)}
-        />
-      )}
-
       {playlistSelectorDialog}
-
-      {showRename && playlist && (
-        <PlaylistDialog
-          playlist={{ slug: playlist.slug, name: displayName }}
-          onClose={() => {
-            setShowRename(false)
-          }}
-          onRenameSuccess={(newSlug) => {
-            navigate(`/playlists/${newSlug}`, { replace: true })
-          }}
-        />
-      )}
-      {showDelete && playlist && (
-        <DeletePlaylistDialog
-          playlist={{ slug: playlist.slug, name: displayName }}
-          onClose={() => setShowDelete(false)}
-        />
-      )}
 
       {pendingChannel && (
         <SubscribeConfirmDialog

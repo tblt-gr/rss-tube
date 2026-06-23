@@ -23,6 +23,7 @@ import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
+import { extractErrorCode } from '@/lib/extract-error-code'
 
 export function playlistDetailQueryOptions(slug: string, params?: PlaylistDetailQuery) {
   return {
@@ -222,6 +223,34 @@ export function useAddVideoToPlaylist() {
       invalidatePlaylistList(queryClient)
       invalidatePlaylistDetails(queryClient, playlistSlug)
       invalidatePlaylistMembership(queryClient, videoId)
+    },
+  })
+}
+
+export function useAddAllVideosToPlaylist() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ sourceSlug, targetSlug }: { sourceSlug: string; targetSlug: string }) => {
+      const source = await queryClient.fetchQuery({
+        ...playlistDetailQueryOptions(sourceSlug),
+        staleTime: 0,
+      })
+      const videoIds = source.videos.map((item) => item.video.id).reverse()
+      let added = 0
+      for (const videoId of videoIds) {
+        try {
+          await api.post<PlaylistVideoResponse>(`/playlists/${targetSlug}/videos`, { videoId })
+          added += 1
+        } catch (err) {
+          if (extractErrorCode(err) !== 'PLAYLIST_DUPLICATE_VIDEO') throw err
+        }
+      }
+      return { added }
+    },
+    onSettled: (_data, _err, { targetSlug }) => {
+      invalidatePlaylistList(queryClient)
+      invalidatePlaylistDetails(queryClient, targetSlug)
+      invalidateAllPlaylistMemberships(queryClient)
     },
   })
 }
