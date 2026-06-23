@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ChannelFilter, CreateChannelFilterDto } from '@shared/schemas/channel-filter.schema'
-import { useCreateChannelFilter, useUpdateChannelFilter } from '@/api/channel-filters'
-import { useToastStore } from '@/stores/toast-store'
+import type { ChannelFilter, CreateChannelFilterDto } from '@shared/schemas/channel-filter.schema.ts'
+import { useCreateChannelFilter, useUpdateChannelFilter } from '@/api/channel-filters.ts'
+import { useToastStore } from '@/stores/toast-store.ts'
 import { Select } from '@/components/ui/select/Select'
 import styles from './ChannelFiltersDialog.module.css'
 

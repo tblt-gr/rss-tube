@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Category } from '@shared/schemas/category.schema'
-import type { Channel } from '@shared/schemas/channel.schema'
-import { EditChannelDialog } from './EditChannelDialog'
+import type { Category } from '@shared/schemas/category.schema.ts'
+import type { Channel } from '@shared/schemas/channel.schema.ts'
+import { EditChannelDialog } from './EditChannelDialog.tsx'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()

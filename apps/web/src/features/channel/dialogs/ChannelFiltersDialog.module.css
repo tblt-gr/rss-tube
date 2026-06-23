@@ -120,7 +120,7 @@
 }
 
 .expressionInput {
-  composes: formInput from '../../../../styles/forms.module.css';
+  composes: formInput from '../../../styles/forms.module.css';
   flex: 1;
   min-width: 0;
 }
@@ -129,7 +129,7 @@
   padding: var(--spacing-sm) var(--spacing-md);
   background: transparent;
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
+  border-radius: var(--border-radius-md);
   color: var(--text-secondary);
   cursor: pointer;
   white-space: nowrap;
@@ -158,26 +158,32 @@
   border: none;
   cursor: pointer;
   font-size: var(--font-size-base);
-  border-radius: var(--border-radius-2xl);
+  border-radius: var(--border-radius-3xl);
+  padding: 0 var(--spacing-2xl);
   background: transparent;
-  padding: 0 20px;
   font-weight: 500;
   transition: background var(--transition-hover);
   max-width: fit-content;
   margin-left: var(--spacing-sm);
 }
 
+.cancelButton {
+  border: 1px solid var(--border-color);
+  padding: 0 var(--spacing-xl);
+}
+
 .cancelButton:hover {
-  background: var(--hover-color);
+  background: var(--border-color);
 }
 
 .submitButton {
-  color: var(--accent-blue);
+  color: var(--bg-primary);
+  background: var(--text-primary);
   font-weight: 500;
 }
 
 .submitButton:hover:not(:disabled) {
-  background: var(--hover-primary-color);
+  opacity: 0.8;
 }
 
 .submitButton:disabled {

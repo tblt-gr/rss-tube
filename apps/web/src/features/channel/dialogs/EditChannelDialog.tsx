@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Channel } from '@shared/schemas/channel.schema'
-import { useUpdateChannel } from '@/api/channels'
-import { useCategories } from '@/api/categories'
-import { useToastStore } from '@/stores/toast-store'
-import { Dialog } from '@/components/ui/dialog/Dialog'
-import { Input } from '@/components/ui/input/Input'
-import { Checkbox } from '@/components/ui/checkbox/Checkbox'
-import styles from './EditChannelDialog.module.css'
+import type { Channel } from '@shared/schemas/channel.schema.ts'
+import { useUpdateChannel } from '@/api/channels.ts'
+import { useCategories } from '@/api/categories.ts'
+import { useToastStore } from '@/stores/toast-store.ts'
+import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
+import { Input } from '@/components/ui/input/Input.tsx'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox.tsx'
+import styles from '@/styles/ChannelDialog.module.css'
 
 interface EditChannelDialogProps {
   channel: Channel
@@ -73,7 +73,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
         },
       ]}
     >
-      <form id="edit-channel-form" onSubmit={handleSubmit}>
+      <form id="edit-channel-form" className={styles.form} onSubmit={handleSubmit}>
         <Input
           id="edit-channel-name"
           label={t('editChannelDialog.nameLabel')}

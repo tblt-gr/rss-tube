@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Channel } from '@shared/schemas/channel.schema'
-import { DeleteChannelDialog } from './DeleteChannelDialog'
+import type { Channel } from '@shared/schemas/channel.schema.ts'
+import { DeleteChannelDialog } from './DeleteChannelDialog.tsx'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()
