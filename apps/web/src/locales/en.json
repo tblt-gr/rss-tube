@@ -547,7 +547,8 @@
     "historyEntryRemoved": "Removed from history",
     "historyCleared": "History cleared",
     "videoDeleted": "Video deleted",
-    "addedAllToPlaylist": "Videos added to {{name}}"
+    "addedAllToPlaylist_one": "{{count}} video added to {{name}}",
+    "addedAllToPlaylist_other": "{{count}} videos added to {{name}}"
   },
   "errors": {
     "UNKNOWN": "An error occurred",

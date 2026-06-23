@@ -547,7 +547,8 @@
     "historyEntryRemoved": "Supprimé de l'historique",
     "historyCleared": "Historique effacé",
     "videoDeleted": "Vidéo supprimée",
-    "addedAllToPlaylist": "Vidéos ajoutées dans {{name}}"
+    "addedAllToPlaylist_one": "{{count}} vidéo ajoutée dans {{name}}",
+    "addedAllToPlaylist_other": "{{count}} vidéos ajoutées dans {{name}}"
   },
   "errors": {
     "UNKNOWN": "Une erreur est survenue",

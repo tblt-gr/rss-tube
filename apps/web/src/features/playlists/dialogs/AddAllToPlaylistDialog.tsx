@@ -76,10 +76,10 @@ export function AddAllToPlaylistDialog({
   const handleSelect = async (targetSlug: string) => {
     setIsPending(true)
     try {
-      await addAll({ sourceSlug: sourcePlaylistSlug, targetSlug })
+      const { added } = await addAll({ sourceSlug: sourcePlaylistSlug, targetSlug })
       const targetPlaylist = playlists.find((p) => p.slug === targetSlug)
       const targetName = targetPlaylist ? getPlaylistDisplayName(targetPlaylist, t) : targetSlug
-      push(t('toast.addedAllToPlaylist', { name: targetName }), 'success')
+      push(t('toast.addedAllToPlaylist', { count: added, name: targetName }), 'success')
       onClose()
     } catch {
       push(t('common.error'), 'error')

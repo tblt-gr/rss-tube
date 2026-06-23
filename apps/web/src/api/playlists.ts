@@ -231,7 +231,10 @@ export function useAddAllVideosToPlaylist() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async ({ sourceSlug, targetSlug }: { sourceSlug: string; targetSlug: string }) => {
-      const source = await queryClient.fetchQuery(playlistDetailQueryOptions(sourceSlug))
+      const source = await queryClient.fetchQuery({
+        ...playlistDetailQueryOptions(sourceSlug),
+        staleTime: 0,
+      })
       const videoIds = source.videos.map((item) => item.video.id)
       let added = 0
       for (const videoId of videoIds) {
