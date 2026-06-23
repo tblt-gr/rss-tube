@@ -246,7 +246,7 @@
     "reorderVideoHint": "Utilisez les flèches pour déplacer",
     "searchPlaceholder": "Rechercher dans {{name}}",
     "sort": {
-      "position": "Ordre personnalisé",
+      "position": "Manuel",
       "dateAddedNewest": "Date d'ajout (plus récent)",
       "dateAddedOldest": "Date d'ajout (plus ancien)",
       "publishedNewest": "Date de publication (plus récent)",
