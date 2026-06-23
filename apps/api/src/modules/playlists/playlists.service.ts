@@ -299,7 +299,7 @@ export class PlaylistsService implements OnModuleInit {
             : query.sort === 'publishedOldest'
               ? { video: { publishedAt: 'asc' } }
               : query.sort === 'mostPopular'
-                ? { video: { viewCount: 'desc' } }
+                ? { video: { viewCount: { sort: 'desc', nulls: 'last' } } }
                 : query.sort === 'position'
                   ? { position: 'desc' }
                   : { position: 'desc' }

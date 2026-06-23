@@ -1,13 +1,11 @@
 import * as React from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQueryClient } from '@tanstack/react-query'
 import type { Playlist } from '@shared/schemas/playlist.schema'
-import { playlistDetailQueryOptions, useAddVideoToPlaylist } from '@/api/playlists'
+import { useAddAllVideosToPlaylist } from '@/api/playlists'
 import { useSortedPlaylists } from '@/hooks/use-sorted-playlists'
 import { useDominantColor } from '@/hooks/use-dominant-color'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
-import { extractErrorCode } from '@/lib/extract-error-code'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { SearchInput } from '@/components/ui/search-input/SearchInput'
 import { Button } from '@/components/ui/button/Button'
@@ -60,9 +58,8 @@ export function AddAllToPlaylistDialog({
   onClose,
 }: AddAllToPlaylistDialogProps) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const { playlists } = useSortedPlaylists()
-  const { mutateAsync } = useAddVideoToPlaylist()
+  const { mutateAsync: addAll } = useAddAllVideosToPlaylist()
   const push = useToastStore((s) => s.push)
   const [isPending, setIsPending] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -79,27 +76,7 @@ export function AddAllToPlaylistDialog({
   const handleSelect = async (targetSlug: string) => {
     setIsPending(true)
     try {
-      const full = await queryClient.fetchQuery(playlistDetailQueryOptions(sourcePlaylistSlug))
-      const videoIds = full.videos.map((item) => item.video.id)
-
-      let hasCriticalError = false
-      for (const videoId of videoIds) {
-        try {
-          await mutateAsync({ playlistSlug: targetSlug, videoId })
-        } catch (err) {
-          if (extractErrorCode(err) !== 'PLAYLIST_DUPLICATE_VIDEO') {
-            hasCriticalError = true
-            break
-          }
-        }
-      }
-
-      if (hasCriticalError) {
-        push(t('common.error'), 'error')
-        setIsPending(false)
-        return
-      }
-
+      await addAll({ sourceSlug: sourcePlaylistSlug, targetSlug })
       const targetPlaylist = playlists.find((p) => p.slug === targetSlug)
       const targetName = targetPlaylist ? getPlaylistDisplayName(targetPlaylist, t) : targetSlug
       push(t('toast.addedAllToPlaylist', { name: targetName }), 'success')
@@ -153,7 +130,7 @@ export function AddAllToPlaylistDialog({
         icon="add"
         onClick={() => setShowCreate(true)}
       >
-        {t('playlistSelectorDialog.createLinkText')}
+        {t('addAllToPlaylistDialog.createLinkText')}
       </Button>
     </Dialog>
   )

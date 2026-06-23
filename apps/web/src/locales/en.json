@@ -270,7 +270,8 @@
     "searchAriaLabel": "Search playlists",
     "noPlaylists": "No other playlists available.",
     "noSearchResults": "No results.",
-    "selectAriaLabel": "Add all videos to {{name}}"
+    "selectAriaLabel": "Add all videos to {{name}}",
+    "createLinkText": "New playlist"
   },
   "settingsPage": {
     "ariaLabel": "Settings navigation",

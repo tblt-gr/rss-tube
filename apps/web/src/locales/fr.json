@@ -270,7 +270,8 @@
     "searchAriaLabel": "Rechercher une playlist",
     "noPlaylists": "Aucune autre playlist disponible.",
     "noSearchResults": "Aucun résultat.",
-    "selectAriaLabel": "Ajouter toutes les vidéos dans {{name}}"
+    "selectAriaLabel": "Ajouter toutes les vidéos dans {{name}}",
+    "createLinkText": "Nouvelle playlist"
   },
   "settingsPage": {
     "ariaLabel": "Navigation des paramètres",
