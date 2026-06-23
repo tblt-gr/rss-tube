@@ -65,15 +65,35 @@
 }
 
 .channelName {
+  display: flex;
+  align-items: center;
   font-size: var(--font-size-3xl);
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.iconMute {
+  margin-left: var(--spacing-sm);
 }
 
 .videoCount {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
   margin-top: var(--spacing-xs);
+}
+
+.bannerSkeleton {
+  width: 100%;
+  aspect-ratio: 6 / 1;
+  border-radius: var(--border-radius-xl);
+  background: var(--bg-secondary);
+  margin-bottom: var(--spacing-xl);
+}
+
+.channelNameSkeleton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
 }
 
 .headerTextSkeleton {

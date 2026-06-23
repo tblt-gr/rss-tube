@@ -199,6 +199,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   return (
     <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
+      {showChannelHeaderSkeleton && <div className={styles.bannerSkeleton} aria-hidden="true" />}
       {bannerUrl && (
         <img
           className={styles.banner}
@@ -213,8 +214,12 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
               <Skeleton width={56} height={56} borderRadius="var(--border-radius-round)" />
             </div>
             <div className={styles.headerTextSkeleton}>
-              <div data-testid="channel-header-skeleton-title">
+              <div
+                className={styles.channelNameSkeleton}
+                data-testid="channel-header-skeleton-title"
+              >
                 <Skeleton width={220} height={22} />
+                <Skeleton width={32} height={32} borderRadius="var(--border-radius-round)" />
               </div>
               <div data-testid="channel-header-skeleton-count">
                 <Skeleton width={90} height={14} />
@@ -243,7 +248,20 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
               </div>
             )}
             <div>
-              <div className={styles.channelName}>{channel?.name ?? ''}</div>
+              <div className={styles.channelName}>
+                {channel?.name ?? ''}
+                <IconButton
+                  className={styles.iconMute}
+                  icon={channel?.muted ? 'notifications-off' : 'notifications'}
+                  label={
+                    channel?.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton')
+                  }
+                  title={
+                    channel?.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton')
+                  }
+                  onClick={handleToggleMute}
+                />
+              </div>
               <div className={styles.videoCount}>
                 {t('channelPage.videoCount', { count: data?.total ?? 0 })}
               </div>
