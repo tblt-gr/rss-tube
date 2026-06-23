@@ -14,11 +14,6 @@
   }
 }
 
-.section {
-  padding: var(--spacing-xl);
-  border-radius: var(--border-radius-lg);
-  border: 1px solid var(--border-color);
-}
 
 .sectionHeader {
   display: flex;

@@ -4,6 +4,7 @@ import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { Button } from '@/components/ui/button/Button'
+import { Card } from '@/components/ui/card/Card'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { GlobalFilterForm } from './GlobalFilterForm'
@@ -54,7 +55,12 @@ export function GlobalFiltersTab() {
       ) : (
         <ul className={styles.filterList} role="list">
           {filters.map((filter) => (
-            <li key={filter.id} className={styles.filterRow}>
+            <Card
+              as="li"
+              key={filter.id}
+              className={styles.filterRow}
+              style={{ padding: 'var(--spacing-lg)' }}
+            >
               {editingFilter?.id === filter.id ? (
                 <GlobalFilterForm
                   filter={filter}
@@ -84,15 +90,15 @@ export function GlobalFiltersTab() {
                   </div>
                 </>
               )}
-            </li>
+            </Card>
           ))}
           {addingFilter && (
-            <li className={styles.filterRow}>
+            <Card as="li" className={styles.filterRow} style={{ padding: 'var(--spacing-lg)' }}>
               <GlobalFilterForm
                 onDone={() => setAddingFilter(false)}
                 onCancel={() => setAddingFilter(false)}
               />
-            </li>
+            </Card>
           )}
         </ul>
       )}
