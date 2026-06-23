@@ -235,7 +235,7 @@ export function useAddAllVideosToPlaylist() {
         ...playlistDetailQueryOptions(sourceSlug),
         staleTime: 0,
       })
-      const videoIds = source.videos.map((item) => item.video.id)
+      const videoIds = source.videos.map((item) => item.video.id).reverse()
       let added = 0
       for (const videoId of videoIds) {
         try {

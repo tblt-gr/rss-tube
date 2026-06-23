@@ -315,8 +315,8 @@ describe('useAddAllVideosToPlaylist', () => {
 
     expect(added).toEqual({ added: 2 })
     expect(mocks.post).toHaveBeenCalledTimes(2)
-    expect(mocks.post).toHaveBeenCalledWith('/playlists/target/videos', { videoId: 1 })
-    expect(mocks.post).toHaveBeenCalledWith('/playlists/target/videos', { videoId: 2 })
+    expect(mocks.post).toHaveBeenNthCalledWith(1, '/playlists/target/videos', { videoId: 2 })
+    expect(mocks.post).toHaveBeenNthCalledWith(2, '/playlists/target/videos', { videoId: 1 })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.playlists.list() })
     expect(invalidateQueries).toHaveBeenCalledWith({
       queryKey: queryKeys.playlists.detailPrefix('target'),
