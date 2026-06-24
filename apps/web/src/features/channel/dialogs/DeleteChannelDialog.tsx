@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Channel } from '@shared/schemas/channel.schema'
-import { useDeleteChannel } from '@/api/channels'
-import { useToastStore } from '@/stores/toast-store'
-import { Dialog } from '@/components/ui/dialog/Dialog'
+import type { Channel } from '@shared/schemas/channel.schema.ts'
+import { useDeleteChannel } from '@/api/channels.ts'
+import { useToastStore } from '@/stores/toast-store.ts'
+import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
 import styles from './DeleteChannelDialog.module.css'
 
 interface DeleteChannelDialogProps {

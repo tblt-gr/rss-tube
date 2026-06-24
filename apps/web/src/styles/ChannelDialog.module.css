@@ -2,10 +2,17 @@
   width: 420px;
 }
 
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
 .label {
-  composes: formLabel from '../../../styles/forms.module.css';
-  margin-bottom: var(--spacing-xs);
-  margin-top: var(--spacing-md);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin-bottom: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
 }
 
 .categoryList {
@@ -20,8 +27,8 @@
   display: flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 var(--spacing-xs);
-  border-radius: var(--border-radius-sm);
+  padding: 0 var(--spacing-sm);
+  border-radius: var(--border-radius-md);
 }
 
 .categoryRow:hover {
@@ -35,12 +42,15 @@
   cursor: pointer;
   width: 100%;
   font-size: var(--font-size-base);
+  height: stretch;
 }
 
 .hint {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
-  margin-top: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+  margin-right: var(--spacing-xs);
+  margin-left: var(--spacing-xs);
 }
 
 .error {

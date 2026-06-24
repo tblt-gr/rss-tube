@@ -120,7 +120,7 @@
 }
 
 .expressionInput {
-  composes: formInput from '../../../../styles/forms.module.css';
+  composes: formInput from '../../../styles/forms.module.css';
   flex: 1;
   min-width: 0;
 }

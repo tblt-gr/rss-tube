@@ -8,7 +8,7 @@ import { normalizeYoutubeChannelInput } from '@/lib/youtube'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { Input } from '@/components/ui/input/Input'
 import { Checkbox } from '@/components/ui/checkbox/Checkbox'
-import styles from './AddChannelDialog.module.css'
+import styles from '@/styles/ChannelDialog.module.css'
 
 interface AddChannelDialogProps {
   onClose: () => void
@@ -95,7 +95,7 @@ export function AddChannelDialog({ onClose, initialCategoryId }: AddChannelDialo
         <div className={styles.hint}>{t('addChannelDialog.hint')}</div>
         {hasCategories && !categoriesLoading && (
           <>
-            <span className={styles.label}>{t('addChannelDialog.categoriesLabel')}</span>
+            <div className={styles.label}>{t('addChannelDialog.categoriesLabel')}</div>
             <ul className={styles.categoryList} role="list">
               {categories.map((category) => (
                 <li key={category.id} className={styles.categoryRow}>

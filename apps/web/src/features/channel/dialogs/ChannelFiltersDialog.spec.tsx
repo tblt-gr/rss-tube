@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Channel } from '@shared/schemas/channel.schema'
-import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
-import { ChannelFiltersDialog } from './ChannelFiltersDialog'
+import type { Channel } from '@shared/schemas/channel.schema.ts'
+import type { ChannelFilter } from '@shared/schemas/channel-filter.schema.ts'
+import { ChannelFiltersDialog } from './ChannelFiltersDialog.tsx'
 
 const deleteChannelFilterMock = vi.fn()
 
