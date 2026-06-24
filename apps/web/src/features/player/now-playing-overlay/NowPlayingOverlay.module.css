@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.5);
-  color: var(--text-primary);
+  color: white;
   font-size: var(--font-size-base);
   font-weight: 600;
   z-index: 2;

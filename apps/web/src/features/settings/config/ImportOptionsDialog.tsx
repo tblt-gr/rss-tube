@@ -97,7 +97,6 @@ export function ImportOptionsDialog({
         {
           label: t('importOptionsDialog.cancelButton'),
           onClick: onCancel,
-          variant: 'ghost',
           disabled: isPending,
         },
         {

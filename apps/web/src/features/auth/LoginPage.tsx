@@ -123,7 +123,7 @@ export function LoginPage() {
               {error}
             </p>
           )}
-          <Button type="submit" className={styles.submitButton} disabled={isLoading}>
+          <Button type="submit" className={styles.submitButton} disabled={isLoading} variant="primary">
             {isLoading ? t('common.loading') : t('loginPage.submitButton')}
           </Button>
         </form>

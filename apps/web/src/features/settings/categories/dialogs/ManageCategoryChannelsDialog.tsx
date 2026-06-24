@@ -71,7 +71,7 @@ export function ManageCategoryChannelsDialog({
       disableEscapeWhenPending={isPending}
       dialogClassName={styles.manageDialog}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: t('manageCategoryChannelsDialog.saveButton'),
           onClick: handleSave,

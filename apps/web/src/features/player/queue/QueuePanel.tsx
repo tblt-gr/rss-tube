@@ -437,11 +437,11 @@ export function QueuePanel({
               {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
             </span>
             <div className={styles.actionsButtons}>
-              <button className={styles.ghostButton} onClick={() => setShowSaveDialog(true)}>
+              <button className={styles.secondaryButton} onClick={() => setShowSaveDialog(true)}>
                 <Icon name="save-to-playlist" aria-hidden />
                 {t('player.saveQueue')}
               </button>
-              <button className={styles.ghostButton} onClick={clearQueue}>
+              <button className={styles.secondaryButton} onClick={clearQueue}>
                 {t('player.clearQueue')}
               </button>
             </div>

@@ -741,7 +741,7 @@ export function Player() {
                 icon="watch-later"
               />
               <Button
-                variant="transparent"
+                variant="secondary"
                 className={styles.saveToPlaylistButton}
                 onClick={() => handleSaveToPlaylist(currentVideo)}
                 icon="save-to-playlist"
@@ -871,11 +871,7 @@ export function Player() {
           title={t('player.closeConfirm')}
           onClose={() => setShowCloseConfirm(false)}
           buttons={[
-            {
-              label: t('common.cancel'),
-              onClick: () => setShowCloseConfirm(false),
-              variant: 'ghost',
-            },
+            { label: t('common.cancel'), onClick: () => setShowCloseConfirm(false) },
             { label: t('common.confirm'), onClick: handleConfirmClose, variant: 'primary' },
           ]}
         />

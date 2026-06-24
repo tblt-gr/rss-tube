@@ -44,9 +44,7 @@
 }
 
 :global([data-theme='light']) .playlistTitle,
-:global([data-theme='light']) .playlistMeta,
-:global([data-theme='light']) .shuffleButton,
-:global([data-theme='light']) .iconButton {
+:global([data-theme='light']) .playlistMeta {
   color: #fff;
 }
 
@@ -186,11 +184,15 @@
   height: var(--icons-size);
   flex-shrink: 0;
 }
+.playAllButton {
+  background: white;
+  color: #0f0f0f;
+}
 
 .iconButton {
   border-radius: var(--border-radius-round);
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -198,7 +200,7 @@
 }
 
 .iconButton:hover:not(:disabled) {
-  background: var(--hover-color);
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .iconButton:disabled {
@@ -206,13 +208,8 @@
   cursor: not-allowed;
 }
 
-.iconButton.glassIconButton {
-  background: rgba(255, 255, 255, 0.1);
+.glassIconButton {
   backdrop-filter: blur(4px);
-}
-
-.iconButton.glassIconButton:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.16);
 }
 
 @media (max-width: 745px) {

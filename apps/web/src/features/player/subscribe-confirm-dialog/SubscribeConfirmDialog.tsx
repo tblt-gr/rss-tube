@@ -46,7 +46,6 @@ export function SubscribeConfirmDialog({
         {
           label: t('subscribeConfirmDialog.cancel'),
           onClick: onClose,
-          variant: 'ghost',
           disabled: isPending,
         },
         {

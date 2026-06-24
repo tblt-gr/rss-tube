@@ -72,7 +72,7 @@ export function AddChannelDialog({ onClose, initialCategoryId }: AddChannelDialo
       dialogClassName={styles.narrowDialog}
       disableEscapeWhenPending={isPending}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: isPending ? t('common.adding') : t('common.add'),
           variant: 'primary',
@@ -89,7 +89,7 @@ export function AddChannelDialog({ onClose, initialCategoryId }: AddChannelDialo
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
           autoFocus
         />
         <div className={styles.hint}>{t('addChannelDialog.hint')}</div>

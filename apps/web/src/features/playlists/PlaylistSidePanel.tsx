@@ -111,12 +111,7 @@ export function PlaylistSidePanel({
         style={{ '--dominant-color': dominantColor } as CSSProperties}
       >
         {firstThumbnail && (
-          <img
-            className={styles.sidePanelBlurBg}
-            src={firstThumbnail}
-            alt=""
-            aria-hidden="true"
-          />
+          <img className={styles.sidePanelBlurBg} src={firstThumbnail} alt="" aria-hidden="true" />
         )}
         <div className={styles.sidePanel}>
           <div className={styles.sidePanelContent}>
@@ -162,7 +157,7 @@ export function PlaylistSidePanel({
                 <div className={styles.playbackActionRow}>
                   <Button
                     variant="primary"
-                    className={styles.playbackActionButton}
+                    className={`${styles.playbackActionButton} ${styles.playAllButton}`}
                     onClick={onPlayAll}
                     aria-label={t('playlistView.playAllAriaLabel')}
                     disabled={isFetchingAll}
@@ -172,7 +167,7 @@ export function PlaylistSidePanel({
                   </Button>
                   <Button
                     variant="blurred"
-                    className={`${styles.playbackActionButton} ${styles.shuffleButton}`}
+                    className={styles.playbackActionButton}
                     onClick={onShuffle}
                     aria-label={t('playlistView.shuffleAriaLabel')}
                     disabled={isFetchingAll}

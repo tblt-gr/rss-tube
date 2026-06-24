@@ -63,7 +63,7 @@ export function PlaylistDialog({ onClose, onRenameSuccess, playlist }: PlaylistD
       title={isEditing ? t('playlistDialog.renameTitle') : t('playlistDialog.createTitle')}
       onClose={onClose}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: submitLabel,
           variant: 'primary',
@@ -80,7 +80,7 @@ export function PlaylistDialog({ onClose, onRenameSuccess, playlist }: PlaylistD
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
           autoFocus
         />
         {error && (
