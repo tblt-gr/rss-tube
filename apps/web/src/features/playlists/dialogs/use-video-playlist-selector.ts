@@ -20,7 +20,7 @@ export interface PlaylistSelectorState {
   emptyMessage: string
   emptySearchMessage: string
   getItemAriaLabel: (playlist: Playlist, isChecked: boolean) => string
-  onSelect: (slug: string) => void
+  onSelect: (slug: string) => void | Promise<void>
 }
 
 interface Props {
