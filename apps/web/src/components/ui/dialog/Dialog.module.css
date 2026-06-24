@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -13,7 +13,8 @@
   inset: auto;
   margin: 0;
   box-sizing: border-box;
-  background: var(--bg-elevated);
+  background: var(--bg-surface);
+  box-shadow: var(--box-shadow);
   border: none;
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-xl);
@@ -34,48 +35,11 @@
   padding-top: var(--spacing-xl);
 }
 
-.ghostButton,
-.primaryButton,
-.dangerButton {
+.dialogButton {
   flex: 1;
-  height: 40px;
   width: 100%;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  border-radius: var(--border-radius-3xl);
+  max-width: 100%;
   padding: 0 var(--spacing-2xl);
-  background: transparent;
+  justify-content: center;
   margin-left: var(--spacing-sm);
-}
-
-.ghostButton {
-  composes: ghost from '../../../styles/button-variants.module.css';
-  padding: 0 var(--spacing-xl);
-}
-
-.primaryButton {
-  composes: primary from '../../../styles/button-variants.module.css';
-}
-
-.primaryButton:disabled {
-  background: var(--hover-color);
-  color: var(--text-primary);
-}
-
-.dangerButton {
-  color: var(--accent-red);
-  font-weight: 500;
-}
-
-.dangerButton:hover {
-  background: var(--hover-danger-color);
-}
-
-.ghostButton:disabled,
-.primaryButton:disabled,
-.dangerButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

@@ -1,12 +1,13 @@
 import { useEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
+import { Button, type ButtonVariant } from '@/components/ui/button/Button'
 import styles from './Dialog.module.css'
 
 interface DialogButton {
   label: string
   onClick?: () => void
-  variant: 'ghost' | 'primary' | 'danger'
+  variant?: ButtonVariant
   disabled?: boolean
   type?: 'button' | 'submit'
   form?: string
@@ -62,22 +63,17 @@ export function Dialog({
         {buttons && (
           <div className={styles.actions}>
             {buttons.map((btn, i) => (
-              <button
+              <Button
                 key={i}
                 type={btn.type ?? 'button'}
                 form={btn.form}
-                className={
-                  btn.variant === 'ghost'
-                    ? styles.ghostButton
-                    : btn.variant === 'primary'
-                      ? styles.primaryButton
-                      : styles.dangerButton
-                }
+                variant={btn.variant ?? 'secondary-outline'}
+                className={styles.dialogButton}
                 onClick={btn.onClick}
                 disabled={btn.disabled}
               >
                 {btn.label}
-              </button>
+              </Button>
             ))}
           </div>
         )}

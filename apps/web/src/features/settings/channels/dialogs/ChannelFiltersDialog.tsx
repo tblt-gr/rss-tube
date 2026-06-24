@@ -70,7 +70,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
   const footerButtons =
     !addingFilter && !editingFilter
       ? [
-          { label: t('common.cancel'), onClick: onClose, variant: 'ghost' as const },
+          { label: t('common.cancel'), onClick: onClose },
           {
             label: t('channelFiltersDialog.addFilter'),
             onClick: () => setAddingFilter(true),

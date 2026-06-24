@@ -23,7 +23,7 @@
   padding: 0 var(--spacing-lg);
 }
 
-.ghostButton {
+.secondaryButton {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -34,11 +34,11 @@
   transition: background var(--transition-hover);
 }
 
-.ghostButton:hover {
+.secondaryButton:hover {
   background: var(--hover-color);
 }
 
-.ghostButton svg {
+.secondaryButton svg {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
@@ -89,8 +89,16 @@
   background: rgba(var(--dominant-color, 20, 20, 20), 0.52);
 }
 
+:global([data-theme='light']) .itemActive {
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.22);
+}
+
 .itemActive:hover {
   background: rgba(var(--dominant-color, 20, 20, 20), 0.64);
+}
+
+:global([data-theme='light']) .itemActive:hover {
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.34);
 }
 
 .itemDragging,

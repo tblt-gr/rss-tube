@@ -111,6 +111,10 @@
   background: rgba(255, 255, 255, 0.2) !important;
 }
 
+:global([data-theme='light']) .createPlaylist:hover {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
 .error {
   font-size: var(--font-size-sm);
   color: var(--accent-red);

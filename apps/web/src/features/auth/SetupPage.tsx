@@ -117,7 +117,7 @@ export function SetupPage() {
               {error}
             </p>
           )}
-          <Button type="submit" className={styles.submitButton} disabled={isLoading}>
+          <Button type="submit" className={styles.submitButton} disabled={isLoading} variant="primary">
             {isLoading ? t('common.loading') : t('setupPage.submitButton')}
           </Button>
         </form>

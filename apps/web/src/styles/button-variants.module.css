@@ -8,10 +8,10 @@
   opacity: 0.8;
 }
 
-.ghost {
+.secondary {
   border: 1px solid var(--border-color);
 }
 
-.ghost:hover {
+.secondary:hover {
   background: var(--border-color);
 }

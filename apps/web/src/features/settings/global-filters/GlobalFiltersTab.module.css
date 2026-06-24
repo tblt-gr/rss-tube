@@ -130,23 +130,7 @@
 }
 
 .addExpressionButton {
-  padding: 8px 12px;
-  background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-md);
-  color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.addExpressionButton:hover:not(:disabled) {
-  background: var(--hover-color);
-  color: var(--text-primary);
-}
-
-.addExpressionButton:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  padding: 0 var(--spacing-md);
 }
 
 .formActions {
@@ -158,29 +142,5 @@
 .cancelButton,
 .submitButton {
   flex: 1;
-  height: 40px;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  border-radius: var(--border-radius-2xl);
-  background: transparent;
-  padding: 0 20px;
-  font-weight: 500;
-  transition: background var(--transition-hover);
-  max-width: fit-content;
   margin-left: var(--spacing-sm);
-}
-
-.cancelButton {
-  composes: ghost from '../../../styles/button-variants.module.css';
-  padding: 0 var(--spacing-xl);
-}
-
-.submitButton {
-  composes: primary from '../../../styles/button-variants.module.css';
-}
-
-.submitButton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

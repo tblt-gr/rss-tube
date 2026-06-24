@@ -6,7 +6,7 @@
   --bg-secondary: #202020;
   --bg-tertiary: #222222;
   --bg-elevated: #282828;
-  --border-color: #656565;
+  --border-color: #353535;
   --border-light: #2e2e2e;
   --text-primary: #f1f1f1;
   --text-secondary: #aaa;
@@ -18,6 +18,8 @@
   --overlay-dark: rgba(0, 0, 0, 0.8);
   --overlay-button: rgba(0, 0, 0, 0.45);
   --scrollbar-color: #717171;
+  --bg-surface: var(--bg-elevated);
+  --box-shadow: 0 4px 32px 0 rgba(0, 0, 0, 0.1);
 
   /* Layout dimensions */
   --header-height: 56px;
@@ -88,4 +90,5 @@
   --accent-red: #cc0000;
   --hover-color: #e5e5e5;
   --scrollbar-color: #aaaaaa;
+  --bg-surface: var(--bg-primary);
 }

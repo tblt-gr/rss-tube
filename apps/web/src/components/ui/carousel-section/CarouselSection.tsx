@@ -114,7 +114,7 @@ export function CarouselSection({
             className={`${styles.navButton} ${styles.navButtonLeft}`}
             label={t('home.previous')}
             disabled={!canGoPrevious}
-            variant="ghost"
+            variant="blurred"
             size="lg"
             icon="chevron-left"
             onClick={() => setIndex((prev) => Math.max(0, prev - 1))}
@@ -140,7 +140,7 @@ export function CarouselSection({
             className={`${styles.navButton} ${styles.navButtonRight}`}
             label={t('home.next')}
             disabled={!canGoNext}
-            variant="ghost"
+            variant="blurred"
             size="lg"
             icon="chevron-right"
             onClick={() => setIndex((prev) => Math.min(maxIndex, prev + 1))}

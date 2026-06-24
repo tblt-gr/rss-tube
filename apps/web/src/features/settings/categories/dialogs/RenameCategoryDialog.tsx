@@ -38,7 +38,7 @@ export function RenameCategoryDialog({ category, onClose }: RenameCategoryDialog
       onClose={onClose}
       disableEscapeWhenPending={isPending}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: isPending ? t('common.renaming') : t('common.rename'),
           variant: 'primary',
@@ -55,7 +55,7 @@ export function RenameCategoryDialog({ category, onClose }: RenameCategoryDialog
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
           autoFocus
         />
       </form>
