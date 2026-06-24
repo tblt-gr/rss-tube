@@ -46,6 +46,7 @@ export function useDraggableCorner(
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
       if (!active || e.button !== 0) return
+      if (!e.currentTarget.contains(e.target as Node)) return
       if (isInteractiveTarget(e.target as Element, e.currentTarget)) return
       e.currentTarget.setPointerCapture(e.pointerId)
       elementRef.current = e.currentTarget as HTMLElement

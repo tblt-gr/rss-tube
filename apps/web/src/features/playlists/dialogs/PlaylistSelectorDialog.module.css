@@ -30,8 +30,13 @@
   gap: var(--spacing-md);
 }
 
-.playlistItem:hover {
+.playlistItem:hover:not(:disabled) {
   background: var(--hover-color);
+}
+
+.playlistItem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .thumbnailWrapper {

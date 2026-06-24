@@ -9,7 +9,7 @@ import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
-import { QueuePlaylistSelectorDialog } from '@/features/playlists/dialogs/QueuePlaylistSelectorDialog'
+import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import {
@@ -461,7 +461,7 @@ export function QueuePanel({
       )}
 
       {showSaveDialog && (
-        <QueuePlaylistSelectorDialog queue={queue} onClose={() => setShowSaveDialog(false)} />
+        <PlaylistSelectorDialog mode="queue" queue={queue} onClose={() => setShowSaveDialog(false)} />
       )}
 
       {pendingChannel && (

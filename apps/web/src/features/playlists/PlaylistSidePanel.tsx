@@ -13,7 +13,7 @@ import { formatRelativeDate } from '@/lib/relative-date'
 import { PlaylistDialog } from './dialogs/PlaylistDialog'
 import { DeletePlaylistDialog } from './dialogs/DeletePlaylistDialog'
 import { AddExternalVideoDialog } from './dialogs/AddExternalVideoDialog'
-import { AddAllToPlaylistDialog } from './dialogs/AddAllToPlaylistDialog'
+import { PlaylistSelectorDialog } from './dialogs/PlaylistSelectorDialog'
 import styles from './PlaylistSidePanel.module.css'
 
 interface PlaylistSidePanelProps {
@@ -229,7 +229,8 @@ export function PlaylistSidePanel({
       )}
 
       {showAddAllTo && (
-        <AddAllToPlaylistDialog
+        <PlaylistSelectorDialog
+          mode="addAll"
           sourcePlaylistSlug={playlist.slug}
           sourcePlaylistName={displayName}
           onClose={() => setShowAddAllTo(false)}
