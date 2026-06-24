@@ -39,10 +39,12 @@ export function Dialog({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !disableEscapeWhenPending) onClose()
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      if (!disableEscapeWhenPending) onClose()
     }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    document.addEventListener('keydown', handleKeyDown, true)
+    return () => document.removeEventListener('keydown', handleKeyDown, true)
   }, [onClose, disableEscapeWhenPending])
 
   return createPortal(
