@@ -14,7 +14,6 @@
 }
 
 .control {
-  position: relative;
   display: inline-grid;
   place-items: center;
   width: 20px;
@@ -22,23 +21,12 @@
   flex-shrink: 0;
 }
 
-.control::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: transparent;
-  transition: background var(--transition-fast);
-  pointer-events: none;
+.root:hover .box {
+  border-color: var(--text-primary);
 }
 
-.root:hover .control::before,
-.control:focus-within::before {
-  background: var(--hover-color);
+.control:focus-within .box {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-blue) 30%, transparent);
 }
 
 .input {
@@ -60,7 +48,9 @@
   border: 2px solid var(--text-secondary);
   border-radius: 50%;
   box-sizing: border-box;
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .dot {

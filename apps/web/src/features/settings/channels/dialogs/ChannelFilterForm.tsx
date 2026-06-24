@@ -4,6 +4,7 @@ import type { ChannelFilter, CreateChannelFilterDto } from '@shared/schemas/chan
 import { useCreateChannelFilter, useUpdateChannelFilter } from '@/api/channel-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { Select } from '@/components/ui/select/Select'
+import { Button } from '@/components/ui/button/Button'
 import styles from './ChannelFiltersDialog.module.css'
 
 interface ChannelFilterFormProps {
@@ -82,7 +83,7 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
           value={field}
           onChange={(e) => setField(e.target.value as 'TITLE' | 'DESCRIPTION')}
           containerClassName={styles.filterFormField}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
         >
           <option value="TITLE">{t('channelFiltersDialog.fieldTitle')}</option>
           <option value="DESCRIPTION">{t('channelFiltersDialog.fieldDescription')}</option>
@@ -93,7 +94,7 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
           value={mode}
           onChange={(e) => setMode(e.target.value as 'WHITELIST' | 'BLACKLIST')}
           containerClassName={styles.filterFormField}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
         >
           <option value="BLACKLIST">{t('channelFiltersDialog.modeBlacklist')}</option>
           <option value="WHITELIST">{t('channelFiltersDialog.modeWhitelist')}</option>
@@ -127,26 +128,33 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
           onChange={(e) => setExpressionInput(e.target.value)}
           onKeyDown={handleExpressionKeyDown}
         />
-        <button
+        <Button
           type="button"
+          variant="secondary-outline"
           className={styles.addExpressionButton}
           onClick={addExpression}
           disabled={!expressionInput.trim()}
         >
           {t('channelFiltersDialog.addExpression')}
-        </button>
+        </Button>
       </div>
       <div className={styles.formActions}>
-        <button type="button" className={styles.cancelButton} onClick={onCancel}>
+        <Button
+          type="button"
+          variant="secondary-outline"
+          className={styles.cancelButton}
+          onClick={onCancel}
+        >
           {t('channelFiltersDialog.cancelFilter')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
+          variant="primary"
           className={styles.submitButton}
           disabled={expressions.length === 0 || isPending}
         >
           {isPending ? t('channelFiltersDialog.saving') : t('channelFiltersDialog.saveFilter')}
-        </button>
+        </Button>
       </div>
     </form>
   )

@@ -77,7 +77,7 @@ export function AddExternalVideoDialog({
       onClose={onClose}
       dialogClassName={styles.narrowDialog}
       buttons={[
-        { label: t('common.close'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.close'), onClick: onClose },
         {
           label: isPending ? t('common.adding') : t('common.add'),
           variant: 'primary',
@@ -94,7 +94,7 @@ export function AddExternalVideoDialog({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
           autoFocus
         />
         <div className={styles.hint}>{t('addExternalVideoDialog.hint')}</div>

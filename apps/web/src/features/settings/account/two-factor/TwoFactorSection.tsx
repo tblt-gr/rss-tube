@@ -226,7 +226,7 @@ export function TwoFactorSection() {
             </Button>
           </>
         ) : (
-          <Button onClick={startEnable} disabled={totpSetup.isPending}>
+          <Button onClick={startEnable} disabled={totpSetup.isPending} variant="primary">
             {t('accountTab.twoFactor.enableButton')}
           </Button>
         )}
@@ -237,7 +237,7 @@ export function TwoFactorSection() {
           title={t('accountTab.twoFactor.enableTitle')}
           onClose={resetState}
           buttons={[
-            { label: t('common.cancel'), variant: 'ghost', onClick: resetState },
+            { label: t('common.cancel'), onClick: resetState },
             {
               label: t('accountTab.twoFactor.confirmButton'),
               variant: 'primary',
@@ -272,7 +272,7 @@ export function TwoFactorSection() {
                 onChange={(e) => setOtp(e.target.value)}
                 inputMode="numeric"
                 autoComplete="off"
-                bg="var(--bg-elevated)"
+                bg="var(--bg-surface)"
                 autoFocus
               />
             </div>
@@ -309,10 +309,10 @@ export function TwoFactorSection() {
           title={t('accountTab.twoFactor.disableTitle')}
           onClose={resetState}
           buttons={[
-            { label: t('common.cancel'), variant: 'ghost', onClick: resetState },
+            { label: t('common.cancel'), onClick: resetState },
             {
               label: t('accountTab.twoFactor.disableButton'),
-              variant: 'danger',
+              variant: 'primary',
               type: 'submit',
               form: 'totp-disable-form',
               disabled: currentPassword.length === 0 || totpDisable.isPending,
@@ -334,7 +334,7 @@ export function TwoFactorSection() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
-                bg="var(--bg-elevated)"
+                bg="var(--bg-surface)"
                 autoFocus
               />
             </div>
@@ -352,7 +352,7 @@ export function TwoFactorSection() {
           title={t('accountTab.twoFactor.regenerateTitle')}
           onClose={resetState}
           buttons={[
-            { label: t('common.cancel'), variant: 'ghost', onClick: resetState },
+            { label: t('common.cancel'), onClick: resetState },
             {
               label: t('accountTab.twoFactor.regenerateButton'),
               variant: 'primary',
@@ -377,7 +377,7 @@ export function TwoFactorSection() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
-                bg="var(--bg-elevated)"
+                bg="var(--bg-surface)"
                 autoFocus
               />
             </div>

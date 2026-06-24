@@ -63,7 +63,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
       onClose={onClose}
       disableEscapeWhenPending={isPending}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: isPending ? t('editChannelDialog.saving') : t('editChannelDialog.saveButton'),
           variant: 'primary',
@@ -80,7 +80,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
           autoFocus
         />
         <Input
@@ -89,7 +89,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
           type="text"
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
         />
         {categories.length > 0 && (
           <>

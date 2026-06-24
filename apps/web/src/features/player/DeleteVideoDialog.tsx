@@ -33,7 +33,7 @@ export function DeleteVideoDialog({ videoId, videoTitle, videoThumbnailUrl, onCl
       onClose={onClose}
       disableEscapeWhenPending={isPending}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: isPending ? t('common.deleting') : t('common.delete'),
           onClick: handleConfirm,

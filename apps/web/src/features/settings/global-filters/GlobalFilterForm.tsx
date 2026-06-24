@@ -4,6 +4,7 @@ import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useCreateGlobalFilter, useUpdateGlobalFilter } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { Select } from '@/components/ui/select/Select'
+import { Button } from '@/components/ui/button/Button'
 import styles from './GlobalFiltersTab.module.css'
 
 interface GlobalFilterFormProps {
@@ -113,26 +114,33 @@ export function GlobalFilterForm({ filter, onDone, onCancel }: GlobalFilterFormP
           onChange={(e) => setExpressionInput(e.target.value)}
           onKeyDown={handleExpressionKeyDown}
         />
-        <button
+        <Button
           type="button"
+          variant="secondary-outline"
           className={styles.addExpressionButton}
           onClick={addExpression}
           disabled={!expressionInput.trim()}
         >
           {t('globalFiltersTab.addExpression')}
-        </button>
+        </Button>
       </div>
       <div className={styles.formActions}>
-        <button type="button" className={styles.cancelButton} onClick={onCancel}>
+        <Button
+          type="button"
+          variant="secondary-outline"
+          className={styles.cancelButton}
+          onClick={onCancel}
+        >
           {t('globalFiltersTab.cancelFilter')}
-        </button>
-        <button
+        </Button>
+        <Button
           type="submit"
+          variant="primary"
           className={styles.submitButton}
           disabled={expressions.length === 0 || isPending}
         >
           {isPending ? t('globalFiltersTab.saving') : t('globalFiltersTab.saveFilter')}
-        </button>
+        </Button>
       </div>
     </form>
   )

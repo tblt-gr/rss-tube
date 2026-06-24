@@ -81,7 +81,7 @@ export function VideoCard({
         {onHide && (
           <IconButton
             className={`${styles.hoverButton} ${styles.hideButton}`}
-            variant="ghost"
+            variant="blurred"
             size="sm"
             icon="hide"
             label={t('videoCard.hideTitle')}
@@ -95,7 +95,7 @@ export function VideoCard({
         {onWatchLater && (
           <IconButton
             className={`${styles.hoverButton} ${styles.watchLaterButton}`}
-            variant="ghost"
+            variant="blurred"
             size="sm"
             icon="watch-later"
             label={t('videoCard.watchLaterTitle')}
@@ -109,7 +109,7 @@ export function VideoCard({
         {onAddToQueue && (
           <IconButton
             className={`${styles.hoverButton} ${styles.addToQueueButton}`}
-            variant="ghost"
+            variant="blurred"
             size="sm"
             icon="queue-add"
             label={t('videoCard.addToQueueTitle')}

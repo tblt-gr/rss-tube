@@ -18,6 +18,8 @@
   --overlay-dark: rgba(0, 0, 0, 0.8);
   --overlay-button: rgba(0, 0, 0, 0.45);
   --scrollbar-color: #717171;
+  --bg-surface: var(--bg-elevated);
+  --box-shadow: 0 4px 32px 0 rgba(0, 0, 0, 0.1);
 
   /* Layout dimensions */
   --header-height: 56px;
@@ -88,4 +90,5 @@
   --accent-red: #cc0000;
   --hover-color: #e5e5e5;
   --scrollbar-color: #aaaaaa;
+  --bg-surface: var(--bg-primary);
 }

@@ -36,7 +36,7 @@ export function CreateCategoryDialog({ onClose }: CreateCategoryDialogProps) {
       onClose={onClose}
       disableEscapeWhenPending={isPending}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: isPending ? t('common.creating') : t('common.create'),
           variant: 'primary',
@@ -53,7 +53,7 @@ export function CreateCategoryDialog({ onClose }: CreateCategoryDialogProps) {
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          bg="var(--bg-elevated)"
+          bg="var(--bg-surface)"
           autoFocus
         />
       </form>

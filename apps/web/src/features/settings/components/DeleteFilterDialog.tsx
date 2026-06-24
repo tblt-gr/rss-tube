@@ -21,7 +21,7 @@ export function DeleteFilterDialog({ scope, isPending, onClose, onConfirm }: Del
       disableEscapeWhenPending={isPending}
       disableOverlayClose={isPending}
       buttons={[
-        { label: t('common.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('common.cancel'), onClick: onClose },
         {
           label: isPending ? t('common.deleting') : t('common.delete'),
           onClick: onConfirm,

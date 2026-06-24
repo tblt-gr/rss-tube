@@ -74,7 +74,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
       onClose={onClose}
       dialogClassName={styles.dialog}
       buttons={[
-        { label: t('markerDialog.cancel'), onClick: onClose, variant: 'ghost' },
+        { label: t('markerDialog.cancel'), onClick: onClose },
         {
           label: confirmLabel,
           onClick: handleConfirm,
@@ -90,7 +90,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
         value={note}
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}
-        bg="var(--bg-elevated)"
+        bg="var(--bg-surface)"
         autoFocus
       />
     </Dialog>

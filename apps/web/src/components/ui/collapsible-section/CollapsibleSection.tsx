@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { IconButton } from '@/components/ui/icon-button/IconButton.tsx'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import styles from './CollapsibleSection.module.css'
 
 interface CollapsibleSectionProps {
