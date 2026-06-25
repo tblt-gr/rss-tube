@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common'
-import { Prisma } from '@prisma/client'
+import { PlaylistType, Prisma } from '@prisma/client'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
@@ -11,7 +11,7 @@ const IMPORT_BATCH_SIZE = 1000
 type ImportTx = Prisma.TransactionClient
 type ImportType = ImportOptions['types'][number]
 type ProgressCallback = (type: string, data: Partial<ImportSummary>) => void
-type SystemPlaylistType = 'WATCH_LATER' | 'LIKES'
+type SystemPlaylistType = Exclude<PlaylistType, typeof PlaylistType.DEFAULT>
 
 interface ImportContext {
   tx: ImportTx
@@ -146,17 +146,17 @@ export class DataImportService {
 
     if (types.has('playlists')) {
       const defaultPlaylists = await tx.playlist.findMany({
-        where: { type: 'DEFAULT' },
+        where: { type: PlaylistType.DEFAULT },
         select: { id: true },
       })
       const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
       if (defaultPlaylistIds.length > 0) {
         await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
       }
-      await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
+      await tx.playlist.deleteMany({ where: { type: PlaylistType.DEFAULT } })
 
       const systemPlaylists = await tx.playlist.findMany({
-        where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
+        where: { type: { in: [PlaylistType.WATCH_LATER, PlaylistType.LIKES] } },
         select: { id: true },
       })
       const systemPlaylistIds = systemPlaylists.map((p) => p.id)
@@ -578,8 +578,8 @@ export class DataImportService {
     const createdDefaultPlaylists = await this.createDefaultPlaylists(ctx, defaultPlaylistDumps)
     await this.populateDefaultPlaylistItems(ctx, defaultPlaylistDumps, createdDefaultPlaylists)
 
-    await this.importSystemPlaylistItems(ctx, dump, 'WATCH_LATER', 'watchLaterItem')
-    await this.importSystemPlaylistItems(ctx, dump, 'LIKES', 'likesItem')
+    await this.importSystemPlaylistItems(ctx, dump, PlaylistType.WATCH_LATER, 'watchLaterItem')
+    await this.importSystemPlaylistItems(ctx, dump, PlaylistType.LIKES, 'likesItem')
   }
 
   private async createDefaultPlaylists(
@@ -593,7 +593,7 @@ export class DataImportService {
       for (const [index, pl] of defaultPlaylistDumps.entries()) {
         ctx.setContext('playlist', { index, name: pl.name, slug: pl.slug, type: pl.type })
         const created = await tx.playlist.create({
-          data: { name: pl.name, slug: pl.slug, type: 'DEFAULT' },
+          data: { name: pl.name, slug: pl.slug, type: PlaylistType.DEFAULT },
         })
         createdDefaultPlaylists.set(pl.slug, created.id)
         summary.playlists.created++
@@ -602,7 +602,7 @@ export class DataImportService {
     }
 
     const existingPlaylists = await tx.playlist.findMany({
-      where: { type: 'DEFAULT' },
+      where: { type: PlaylistType.DEFAULT },
       select: { id: true, name: true, slug: true },
     })
     const existingPlNames = new Set(existingPlaylists.map((p) => p.name))
@@ -627,7 +627,7 @@ export class DataImportService {
 
       const wasRenamed = finalName !== pl.name
       const created = await tx.playlist.create({
-        data: { name: finalName, slug: finalSlug, type: 'DEFAULT' },
+        data: { name: finalName, slug: finalSlug, type: PlaylistType.DEFAULT },
       })
       createdDefaultPlaylists.set(pl.slug, created.id)
       existingPlNames.add(finalName)
