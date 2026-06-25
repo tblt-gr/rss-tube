@@ -18,7 +18,7 @@ interface UseDragReorderOptions<T> {
    * Callers persisting a different order (e.g. PlaylistView stores positions reversed)
    * must map these indices themselves.
    */
-  onCommit: (fromIndex: number, toIndex: number) => void
+  onCommit: (fromIndex: number, toIndex: number) => void | Promise<void>
   dragPreviewClassName?: string
 }
 
@@ -102,16 +102,20 @@ export function useDragReorder<T>({
     [],
   )
 
-  const suppressTransitionBriefly = useCallback(() => {
-    if (reorderTransitionTimeoutRef.current != null) {
-      window.clearTimeout(reorderTransitionTimeoutRef.current)
-    }
-    setSuppressReorderTransition(true)
-    reorderTransitionTimeoutRef.current = window.setTimeout(() => {
-      setSuppressReorderTransition(false)
-      reorderTransitionTimeoutRef.current = null
-    }, 0)
-  }, [])
+  const commitWithSuppress = useCallback(
+    async (fromIndex: number, toIndex: number) => {
+      if (reorderTransitionTimeoutRef.current != null) {
+        window.clearTimeout(reorderTransitionTimeoutRef.current)
+      }
+      setSuppressReorderTransition(true)
+      await onCommit(fromIndex, toIndex)
+      reorderTransitionTimeoutRef.current = window.setTimeout(() => {
+        setSuppressReorderTransition(false)
+        reorderTransitionTimeoutRef.current = null
+      }, 0)
+    },
+    [onCommit],
+  )
 
   const commitPendingDrop = useCallback(() => {
     if (dragCommittedRef.current) return false
@@ -123,10 +127,9 @@ export function useDragReorder<T>({
     setDraggingId(null)
     setDropIndicator(null)
     setPreviewMove(null)
-    suppressTransitionBriefly()
-    onCommit(pendingDrop.sourceIndex, pendingDrop.toIndex)
+    void commitWithSuppress(pendingDrop.sourceIndex, pendingDrop.toIndex)
     return true
-  }, [onCommit, suppressTransitionBriefly])
+  }, [commitWithSuppress])
 
   const getContainerProps = useCallback(
     (): ContainerProps => ({
@@ -193,8 +196,7 @@ export function useDragReorder<T>({
           setDropIndicator(null)
           setPreviewMove(null)
           dropTargetRef.current = null
-          suppressTransitionBriefly()
-          onCommit(sourceIndex, toIndex)
+          void commitWithSuppress(sourceIndex, toIndex)
         },
       }
     },
@@ -205,8 +207,7 @@ export function useDragReorder<T>({
       previewMove,
       getItemId,
       commitPendingDrop,
-      suppressTransitionBriefly,
-      onCommit,
+      commitWithSuppress,
     ],
   )
 
@@ -261,8 +262,7 @@ export function useDragReorder<T>({
             }
             setPreviewMove({ fromIndex: index, toIndex: index - 1 })
             keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
-              suppressTransitionBriefly()
-              onCommit(index, index - 1)
+              void commitWithSuppress(index, index - 1)
               setPendingFocusId(itemId)
               setPreviewMove(null)
               keyboardPreviewTimeoutRef.current = null
@@ -275,8 +275,7 @@ export function useDragReorder<T>({
             }
             setPreviewMove({ fromIndex: index, toIndex: index + 1 })
             keyboardPreviewTimeoutRef.current = window.setTimeout(() => {
-              suppressTransitionBriefly()
-              onCommit(index, index + 1)
+              void commitWithSuppress(index, index + 1)
               setPendingFocusId(itemId)
               setPreviewMove(null)
               keyboardPreviewTimeoutRef.current = null
@@ -285,14 +284,7 @@ export function useDragReorder<T>({
         },
       }
     },
-    [
-      getItemId,
-      items.length,
-      dragPreviewClassName,
-      commitPendingDrop,
-      suppressTransitionBriefly,
-      onCommit,
-    ],
+    [getItemId, items.length, dragPreviewClassName, commitPendingDrop, commitWithSuppress],
   )
 
   return {
