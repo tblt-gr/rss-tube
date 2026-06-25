@@ -10,6 +10,7 @@ import {
   useTotpVerify,
 } from '@/api/auth'
 import { ApiError } from '@/lib/api'
+import { downloadBlob } from '@/lib/download'
 import { Button } from '@/components/ui/button/Button'
 import { Card } from '@/components/ui/card/Card'
 import { Dialog } from '@/components/ui/dialog/Dialog'
@@ -162,17 +163,7 @@ export function TwoFactorSection() {
   }
 
   function downloadCodes() {
-    const blob = new Blob([recoveryCodes.join('\n')], { type: 'text/plain' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = 'rss-tube-recovery-codes.txt'
-    document.body.appendChild(anchor)
-    anchor.click()
-    setTimeout(() => {
-      document.body.removeChild(anchor)
-      URL.revokeObjectURL(url)
-    }, 100)
+    downloadBlob(recoveryCodes.join('\n'), 'rss-tube-recovery-codes.txt', 'text/plain')
   }
 
   const showingRecoveryCodes =
