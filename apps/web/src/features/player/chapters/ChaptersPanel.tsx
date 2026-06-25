@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { formatSeconds } from '@/lib/description-parser'
+import { formatTimecode } from '@/lib/format-duration'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import styles from './ChaptersPanel.module.css'
 
@@ -36,10 +36,10 @@ export function ChaptersPanel({
               <button
                 className={`${styles.chapterButton}${isActive ? ` ${styles.active}` : ''}`}
                 onClick={() => onChapterClick(chapter.seconds)}
-                aria-label={t('player.chapterAt', { time: formatSeconds(chapter.seconds) })}
+                aria-label={t('player.chapterAt', { time: formatTimecode(chapter.seconds) })}
                 aria-current={isActive ? 'true' : undefined}
               >
-                <span className={styles.timecode}>{formatSeconds(chapter.seconds)}</span>
+                <span className={styles.timecode}>{formatTimecode(chapter.seconds)}</span>
                 <span className={styles.label}>{chapter.label}</span>
               </button>
             </li>

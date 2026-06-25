@@ -3,21 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { useCreateMarker, useUpdateMarker } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
-import { formatSeconds } from '@/lib/description-parser'
+import { formatTimecode } from '@/lib/format-duration'
 import { Dialog } from '@/components/ui/dialog/Dialog'
-import { Textarea } from '@/components/ui/textarea/Textarea'
 import type { Marker } from '@shared/schemas/marker.schema'
 import styles from './MarkerDialog.module.css'
 
 interface MarkerDialogProps {
   videoId: number
   thumbnailUrl?: string
-  videoTitle?: string
   marker?: Marker
   onClose: () => void
 }
 
-export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClose }: MarkerDialogProps) {
+export function MarkerDialog({ videoId, thumbnailUrl, marker, onClose }: MarkerDialogProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const isEditing = !!marker
@@ -45,7 +43,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
         },
         {
           onSuccess: () => {
-            push(t('toast.markerUpdated', { time: formatSeconds(position) }), 'success', thumbnailUrl, videoTitle)
+            push(t('toast.markerUpdated', { time: formatTimecode(position) }), 'success', thumbnailUrl)
             onClose()
           },
         },
@@ -55,7 +53,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
         { videoId, dto: { position, note: trimmedNote } },
         {
           onSuccess: () => {
-            push(t('toast.markerSaved', { time: formatSeconds(position) }), 'success', thumbnailUrl, videoTitle)
+            push(t('toast.markerSaved', { time: formatTimecode(position) }), 'success', thumbnailUrl)
             onClose()
           },
         },
@@ -64,7 +62,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
   }
 
   const titleKey = isEditing ? 'markerDialog.editTitle' : 'markerDialog.addTitle'
-  const title = t(titleKey, { time: formatSeconds(position) })
+  const title = t(titleKey, { time: formatTimecode(position) })
   const ariaLabel = isEditing ? title : t('markerDialog.addAriaLabel')
   const confirmLabel = isEditing ? t('markerDialog.editConfirm') : t('markerDialog.addConfirm')
 
@@ -74,7 +72,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
       onClose={onClose}
       dialogClassName={styles.dialog}
       buttons={[
-        { label: t('markerDialog.cancel'), onClick: onClose },
+        { label: t('markerDialog.cancel'), onClick: onClose, variant: 'ghost' },
         {
           label: confirmLabel,
           onClick: handleConfirm,
@@ -84,13 +82,16 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
       ]}
       ariaLabel={ariaLabel}
     >
-      <Textarea
+      <label className={styles.label} htmlFor="marker-note">
+        {t('markerDialog.noteLabel')}
+      </label>
+      <textarea
         id="marker-note"
-        label={t('markerDialog.noteLabel')}
+        className={styles.textarea}
+        placeholder={t('markerDialog.notePlaceholder')}
         value={note}
         maxLength={500}
         onChange={(e) => setNote(e.target.value)}
-        bg="var(--bg-surface)"
         autoFocus
       />
     </Dialog>

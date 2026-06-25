@@ -1,25 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { parseTokens, extractChapters, formatSeconds } from './description-parser'
+import { parseTokens, extractChapters } from './description-parser'
+import { formatTimecode } from './format-duration'
 
-describe('formatSeconds', () => {
+describe('formatTimecode', () => {
   it('formats 0 seconds', () => {
-    expect(formatSeconds(0)).toBe('0:00')
+    expect(formatTimecode(0)).toBe('0:00')
   })
 
   it('formats 90 seconds', () => {
-    expect(formatSeconds(90)).toBe('1:30')
+    expect(formatTimecode(90)).toBe('1:30')
   })
 
   it('formats 3661 seconds', () => {
-    expect(formatSeconds(3661)).toBe('1:01:01')
+    expect(formatTimecode(3661)).toBe('1:01:01')
   })
 
   it('formats 59 seconds', () => {
-    expect(formatSeconds(59)).toBe('0:59')
+    expect(formatTimecode(59)).toBe('0:59')
   })
 
   it('formats 3600 seconds (1 hour)', () => {
-    expect(formatSeconds(3600)).toBe('1:00:00')
+    expect(formatTimecode(3600)).toBe('1:00:00')
   })
 })
 

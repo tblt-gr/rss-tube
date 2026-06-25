@@ -8,28 +8,29 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
-import { useCreateMarker, useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
-import { MarkerDialog } from '@/features/player/markers/MarkerDialog'
+import { useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
+import { MarkerDialog } from '../player/markers/MarkerDialog'
 import { usePlayerStore } from '@/stores/player-store'
-import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
+import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useDebounce } from '@/hooks/use-debounce'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
-import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
+import { SubscribeConfirmDialog } from '@/components/ui/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
-import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
+import { Icon } from '@/components/ui/icon/Icon'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
-import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { IconButton } from '@/components/ui/icon-button/IconButton.js'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
-import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent'
-import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
-import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt'
-import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
+import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent.js'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail.js'
+import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt.js'
+import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton.js'
+import { formatTimecode } from '@/lib/format-duration'
 import styles from './MarkersPage.module.css'
 
 type SortBy = 'recent' | 'video-az' | 'marker-az'
@@ -38,21 +39,13 @@ interface MarkersPageProps {
   sidebarOpen?: boolean
 }
 
-function formatPosition(seconds: number): string {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = seconds % 60
-  return h > 0
-    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    : `${m}:${String(s).padStart(2, '0')}`
-}
-
 export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { t } = useTranslation()
   useSetSearchPlaceholder(t('markersPage.searchPlaceholder'))
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const debouncedSearch = useDebounce(searchQuery, 300)
   const [sortBy, setSortBy] = useState<SortBy>('recent')
+  const [sortMenuAnchor, setSortMenuAnchor] = useState<HTMLElement | null>(null)
   const {
     markers = [],
     isLoading,
@@ -60,7 +53,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
-    total,
   } = useMarkersWithVideos({ q: debouncedSearch.trim() || undefined, sortBy })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const play = usePlayerStore((s) => s.play)
@@ -73,7 +65,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
   const { mutate: deleteMarker } = useDeleteMarker()
-  const { mutate: createMarker } = useCreateMarker()
   const resetSearch = useSearchStore((s) => s.reset)
   const menu = useContextMenuState<MarkerWithVideo>()
   const [editingMarker, setEditingMarker] = useState<MarkerWithVideo | null>(null)
@@ -131,7 +122,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           label: t('markersPage.contextMenu.addToQueue'),
           onSelect: (video) => {
             addToQueue(video)
-            push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
+            push(t('toast.addedToQueue'))
           },
         },
         {
@@ -153,22 +144,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
             deleteMarker(
               { videoId: marker.videoId, markerId: marker.id },
               {
-                onSuccess: () =>
-                  push(
-                    t('toast.markerDeleted'),
-                    'success',
-                    marker.video.thumbnailUrl ?? undefined,
-                    marker.video.title,
-                    {
-                      label: t('toast.undo'),
-                      onClick: () =>
-                        createMarker({
-                          videoId: marker.videoId,
-                          dto: { position: marker.position, note: marker.note ?? undefined },
-                        }),
-                    },
-                    HIDE_TOAST_DURATION,
-                  ),
+                onSuccess: () => push(t('toast.markerDeleted')),
                 onError: () => push(t('common.error'), 'error'),
               },
             )
@@ -176,28 +152,40 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         },
       ]),
     ]
-  }, [menu.data, addToQueue, deleteMarker, createMarker, push, t, openPlaylistSelector])
+  }, [menu.data, addToQueue, deleteMarker, push, t, openPlaylistSelector])
+
+  const sortMenuItems = useMemo<ContextMenuEntry[]>(
+    () =>
+      (['recent', 'video-az', 'marker-az'] as const).map((option) => ({
+        label: t(`markersPage.sort.${option}`),
+        role: 'menuitemradio' as const,
+        checked: sortBy === option,
+        onClick: () => setSortBy(option),
+      })),
+    [sortBy, t],
+  )
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
       <div className={styles.pageHeader}>
-        <h1 className={styles.title}>
-          {t('markersPage.title')}
-          {total !== undefined && <span className={styles.count}>({total})</span>}
-        </h1>
+        <h1 className={styles.title}>{t('markersPage.title')}</h1>
       </div>
 
       <div className={styles.toolbar}>
-        <DropdownSelect
-          value={sortBy}
-          options={[
-            { value: 'recent', label: t('markersPage.sort.recent') },
-            { value: 'video-az', label: t('markersPage.sort.video-az') },
-            { value: 'marker-az', label: t('markersPage.sort.marker-az') },
-          ]}
-          onChange={setSortBy}
-          ariaLabel={t('markersPage.sortAriaLabel')}
-        />
+        <button
+          type="button"
+          className={styles.sortButton}
+          onClick={(e) => {
+            const anchor = e.currentTarget
+            setSortMenuAnchor((current) => (current === anchor ? null : anchor))
+          }}
+          aria-expanded={sortMenuAnchor !== null}
+          aria-haspopup="menu"
+          aria-label={t('markersPage.sortAriaLabel')}
+        >
+          {t(`markersPage.sort.${sortBy}`)}
+          <Icon name="chevron-down" aria-hidden />
+        </button>
       </div>
 
       {markers.length === 0 &&
@@ -249,7 +237,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                   </div>
                   <div className={styles.videoInfo}>
                     <div className={styles.markerRow}>
-                      <span className={styles.timecode}>{formatPosition(marker.position)}</span>
+                      <span className={styles.timecode}>{formatTimecode(marker.position)}</span>
                       {marker.note && <span className={styles.markerTitle}>{marker.note}</span>}
                     </div>
                     <VideoTextContent
@@ -292,6 +280,15 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           items={menuItems}
           placement="bottom-end"
           onClose={menu.close}
+        />
+      )}
+
+      {sortMenuAnchor && (
+        <ContextMenu
+          anchor={sortMenuAnchor}
+          items={sortMenuItems}
+          label={t('markersPage.sortAriaLabel')}
+          onClose={() => setSortMenuAnchor(null)}
         />
       )}
 
