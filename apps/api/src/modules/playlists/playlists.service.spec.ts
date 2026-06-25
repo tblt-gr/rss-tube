@@ -207,7 +207,7 @@ describe('PlaylistsService', () => {
       expect(prisma.playlist.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           include: expect.objectContaining({
-            items: expect.objectContaining({ orderBy: { addedAt: 'desc' }, take: 1 }),
+            items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
           }),
         }),
       )
@@ -238,7 +238,7 @@ describe('PlaylistsService', () => {
           skip: 30,
           take: 30,
           include: expect.objectContaining({
-            items: expect.objectContaining({ orderBy: { addedAt: 'desc' }, take: 1 }),
+            items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
           }),
         }),
       )
@@ -501,7 +501,7 @@ describe('PlaylistsService', () => {
       expect(prisma.playlist.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({
           include: expect.objectContaining({
-            items: expect.objectContaining({ orderBy: { addedAt: 'desc' }, take: 1 }),
+            items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
           }),
         }),
       )
@@ -835,7 +835,7 @@ describe('PlaylistsService', () => {
         data: { name: 'New Name', slug: 'new-name' },
         include: expect.objectContaining({
           _count: { select: { items: true } },
-          items: expect.objectContaining({ orderBy: { addedAt: 'desc' }, take: 1 }),
+          items: expect.objectContaining({ orderBy: { position: 'desc' }, take: 1 }),
         }),
       })
     })
