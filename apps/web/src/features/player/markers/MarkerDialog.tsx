@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useCreateMarker, useUpdateMarker } from '@/api/markers'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
-import { formatSeconds } from '@/lib/description-parser'
+import { formatTimecode } from '@/lib/format-duration'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { Textarea } from '@/components/ui/textarea/Textarea'
 import type { Marker } from '@shared/schemas/marker.schema'
@@ -45,7 +45,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
         },
         {
           onSuccess: () => {
-            push(t('toast.markerUpdated', { time: formatSeconds(position) }), 'success', thumbnailUrl, videoTitle)
+            push(t('toast.markerUpdated', { time: formatTimecode(position) }), 'success', thumbnailUrl, videoTitle)
             onClose()
           },
         },
@@ -55,7 +55,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
         { videoId, dto: { position, note: trimmedNote } },
         {
           onSuccess: () => {
-            push(t('toast.markerSaved', { time: formatSeconds(position) }), 'success', thumbnailUrl, videoTitle)
+            push(t('toast.markerSaved', { time: formatTimecode(position) }), 'success', thumbnailUrl, videoTitle)
             onClose()
           },
         },
@@ -64,7 +64,7 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
   }
 
   const titleKey = isEditing ? 'markerDialog.editTitle' : 'markerDialog.addTitle'
-  const title = t(titleKey, { time: formatSeconds(position) })
+  const title = t(titleKey, { time: formatTimecode(position) })
   const ariaLabel = isEditing ? title : t('markerDialog.addAriaLabel')
   const confirmLabel = isEditing ? t('markerDialog.editConfirm') : t('markerDialog.addConfirm')
 
