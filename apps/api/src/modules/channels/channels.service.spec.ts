@@ -40,6 +40,12 @@ function createMockRss() {
   }
 }
 
+function createMockFeedService() {
+  return {
+    upsertChannelVideos: vi.fn(),
+  }
+}
+
 function createMockSettings() {
   return {
     findOne: vi.fn(),
@@ -135,19 +141,23 @@ describe('ChannelsService', () => {
   let service: ChannelsService
   let prisma: ReturnType<typeof createMockPrisma>
   let rss: ReturnType<typeof createMockRss>
+  let feedService: ReturnType<typeof createMockFeedService>
   let settingsService: ReturnType<typeof createMockSettings>
   let youtubeMetadata: ReturnType<typeof createMockYoutubeMetadata>
 
   beforeEach(() => {
     prisma = createMockPrisma()
     rss = createMockRss()
+    feedService = createMockFeedService()
     settingsService = createMockSettings()
     youtubeMetadata = createMockYoutubeMetadata()
     youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl: null })
     prisma.globalFilter.findMany.mockResolvedValue([])
+    feedService.upsertChannelVideos.mockResolvedValue(0)
     service = new ChannelsService(
       prisma as never,
       rss as never,
+      feedService as never,
       settingsService as never,
       youtubeMetadata as never,
     )
@@ -164,8 +174,6 @@ describe('ChannelsService', () => {
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       const result = await service.create(dto)
 
@@ -183,18 +191,11 @@ describe('ChannelsService', () => {
         }),
         include: expect.anything(),
       })
-      expect(prisma.video.createMany).toHaveBeenCalledWith({
-        data: [
-          expect.objectContaining({
-            youtubeId: entry.youtubeId,
-            channelId: channel.id,
-            channelYoutubeId: 'UC123',
-            channelAvatarUrl: null,
-            viewCount: 12345,
-          }),
-        ],
-        skipDuplicates: true,
-      })
+      expect(feedService.upsertChannelVideos).toHaveBeenCalledWith(
+        expect.objectContaining({ id: channel.id, youtubeId: 'UC123', avatarUrl: null }),
+        [expect.objectContaining({ youtubeId: entry.youtubeId })],
+        { skipShortsOnImport: true },
+      )
       expect(result.id).toBe(1)
       expect(result.name).toBe('Test Channel')
       expect(result.createdAt).toBe('2024-01-01T00:00:00.000Z')
@@ -220,15 +221,14 @@ describe('ChannelsService', () => {
       prisma.globalFilter.findMany.mockResolvedValue([
         { field: 'TITLE', expressions: ['sponsored'] },
       ])
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       await service.create(dto)
 
-      expect(prisma.video.createMany).toHaveBeenCalledWith({
-        data: [expect.objectContaining({ youtubeId: cleanEntry.youtubeId, channelId: channel.id })],
-        skipDuplicates: true,
-      })
+      expect(feedService.upsertChannelVideos).toHaveBeenCalledWith(
+        expect.anything(),
+        [expect.objectContaining({ youtubeId: cleanEntry.youtubeId })],
+        expect.anything(),
+      )
     })
 
     it('should apply hideNoDescriptionGlobal when importing videos for a new subscription', async () => {
@@ -248,17 +248,14 @@ describe('ChannelsService', () => {
         feedPeriodDays: 30,
         hideNoDescriptionGlobal: true,
       })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       await service.create(dto)
 
-      expect(prisma.video.createMany).toHaveBeenCalledWith({
-        data: [
-          expect.objectContaining({ youtubeId: withDescription.youtubeId, channelId: channel.id }),
-        ],
-        skipDuplicates: true,
-      })
+      expect(feedService.upsertChannelVideos).toHaveBeenCalledWith(
+        expect.anything(),
+        [expect.objectContaining({ youtubeId: withDescription.youtubeId })],
+        expect.anything(),
+      )
     })
 
     it('should resolve a YouTube handle URL before creating the channel', async () => {
@@ -275,8 +272,6 @@ describe('ChannelsService', () => {
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       await service.create(dto)
 
@@ -313,8 +308,6 @@ describe('ChannelsService', () => {
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       await service.create(dto)
 
@@ -341,8 +334,6 @@ describe('ChannelsService', () => {
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       await service.create(dto)
 
@@ -377,8 +368,6 @@ describe('ChannelsService', () => {
       youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl })
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       const result = await service.create(dto)
 
@@ -389,7 +378,7 @@ describe('ChannelsService', () => {
       expect(result.avatarUrl).toBe(avatarUrl)
     })
 
-    it('should call $transaction for entries that already exist as videos', async () => {
+    it('should delegate video upsert for entries in the import window', async () => {
       const dto = { input: 'UC123' }
       const newEntry = makeRssEntry({ youtubeId: 'newvideo1234' })
       const existingEntry = makeRssEntry({ youtubeId: 'existingvid1' })
@@ -400,33 +389,20 @@ describe('ChannelsService', () => {
       rss.fetchChannelVideos.mockResolvedValue([newEntry, existingEntry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([{ youtubeId: 'existingvid1' }])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
-      prisma.video.update.mockReturnValue({})
-      prisma.$transaction.mockResolvedValue([{}])
 
       await service.create(dto)
 
-      expect(prisma.video.createMany).toHaveBeenCalledWith({
-        data: [expect.objectContaining({ youtubeId: 'newvideo1234' })],
-        skipDuplicates: true,
-      })
-      expect(prisma.video.update).toHaveBeenCalledWith({
-        where: { youtubeId: 'existingvid1' },
-        data: expect.objectContaining({
-          channelId: channel.id,
-          channelName: channel.name,
-          channelYoutubeId: 'UC123',
-          title: existingEntry.title,
-          description: existingEntry.description,
-          publishedAt: existingEntry.publishedAt,
-          viewCount: existingEntry.viewCount,
-        }),
-      })
-      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+      expect(feedService.upsertChannelVideos).toHaveBeenCalledWith(
+        expect.objectContaining({ id: channel.id }),
+        expect.arrayContaining([
+          expect.objectContaining({ youtubeId: 'newvideo1234' }),
+          expect.objectContaining({ youtubeId: 'existingvid1' }),
+        ]),
+        expect.anything(),
+      )
     })
 
-    it('should attach channel fields and view count to videos that already exist', async () => {
+    it('should pass channel metadata and entries to upsertChannelVideos', async () => {
       const dto = { input: 'UC123' }
       const existingEntry = makeRssEntry({
         youtubeId: 'existingvid1',
@@ -436,41 +412,30 @@ describe('ChannelsService', () => {
         publishedAt: new Date(),
         viewCount: 67890,
       })
+      const avatarUrl = 'https://yt3.ggpht.com/avatar.jpg'
       const channel = makeChannel({
         id: 7,
         name: 'Resolved Channel',
-        avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+        avatarUrl,
       })
 
       youtubeMetadata.resolveChannelMeta.mockResolvedValue({
         channelId: 'UC123',
-        avatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
+        avatarUrl,
       })
       prisma.channel.findUnique.mockResolvedValueOnce(null)
       prisma.channel.findUnique.mockResolvedValue(channel)
       rss.fetchChannelVideos.mockResolvedValue([existingEntry])
       prisma.channel.create.mockResolvedValue(channel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([{ youtubeId: 'existingvid1' }])
-      prisma.video.createMany.mockResolvedValue({ count: 0 })
-      prisma.video.update.mockReturnValue({})
-      prisma.$transaction.mockResolvedValue([{}])
 
       await service.create(dto)
 
-      expect(prisma.video.update).toHaveBeenCalledWith({
-        where: { youtubeId: 'existingvid1' },
-        data: {
-          channelId: 7,
-          channelName: 'Resolved Channel',
-          channelYoutubeId: 'UC123',
-          channelAvatarUrl: 'https://yt3.ggpht.com/avatar.jpg',
-          title: 'Updated title',
-          description: 'Updated description',
-          publishedAt: existingEntry.publishedAt,
-          viewCount: 67890,
-        },
-      })
+      expect(feedService.upsertChannelVideos).toHaveBeenCalledWith(
+        { id: 7, name: 'Resolved Channel', youtubeId: 'UC123', avatarUrl },
+        [expect.objectContaining({ youtubeId: 'existingvid1', title: 'Updated title' })],
+        { skipShortsOnImport: true },
+      )
     })
 
     it('should re-enable a previously muted channel', async () => {
@@ -484,8 +449,6 @@ describe('ChannelsService', () => {
       rss.fetchChannelVideos.mockResolvedValue([entry])
       prisma.channel.update.mockResolvedValue(reenabledChannel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       const result = await service.create(dto)
 
@@ -511,8 +474,6 @@ describe('ChannelsService', () => {
       youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl: null })
       prisma.channel.update.mockResolvedValue(reenabledChannel)
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       const result = await service.create(dto)
 
@@ -540,8 +501,7 @@ describe('ChannelsService', () => {
         data: expect.objectContaining({ name: 'Unknown Channel' }),
         include: expect.anything(),
       })
-      expect(prisma.video.findMany).not.toHaveBeenCalled()
-      expect(prisma.video.createMany).not.toHaveBeenCalled()
+      expect(feedService.upsertChannelVideos).not.toHaveBeenCalled()
       expect(result.name).toBe('Unknown Channel')
     })
 
@@ -558,8 +518,7 @@ describe('ChannelsService', () => {
 
       await service.create(dto)
 
-      expect(prisma.video.findMany).not.toHaveBeenCalled()
-      expect(prisma.video.createMany).not.toHaveBeenCalled()
+      expect(feedService.upsertChannelVideos).not.toHaveBeenCalled()
     })
 
     it('should assign categoryIds when creating a new channel', async () => {
@@ -577,8 +536,6 @@ describe('ChannelsService', () => {
       prisma.category.findMany.mockResolvedValue([{ id: 5 }])
       prisma.channelCategory.createMany.mockResolvedValue({ count: 1 })
       settingsService.findOne.mockResolvedValue({ feedPeriodDays: 30 })
-      prisma.video.findMany.mockResolvedValue([])
-      prisma.video.createMany.mockResolvedValue({ count: 1 })
 
       const result = await service.create(dto)
 
