@@ -62,7 +62,12 @@ function CollapsibleSidebarSection({
         {!hasError && children}
       </div>
       {hasMore && (
-        <button type="button" className={styles.listItem} onClick={onToggleShowAll}>
+        <button
+          type="button"
+          className={styles.listItem}
+          onClick={onToggleShowAll}
+          aria-expanded={showAll}
+        >
           <span className={styles.iconLeft}>
             <Icon name={showAll ? 'chevron-up' : 'chevron-down'} aria-hidden />
           </span>
