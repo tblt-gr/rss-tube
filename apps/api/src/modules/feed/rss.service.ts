@@ -3,6 +3,7 @@ import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import axios, { AxiosError } from 'axios'
 import { XMLParser } from 'fast-xml-parser'
 import { z } from 'zod'
+import { BROWSER_USER_AGENT } from '../../lib/http-constants.js'
 
 const RssEntrySchema = z.object({
   'yt:videoId': z.string().min(1),
@@ -66,8 +67,7 @@ export class RssService {
         maxContentLength: 5 * 1024 * 1024,
         maxBodyLength: 5 * 1024 * 1024,
         headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          'User-Agent': BROWSER_USER_AGENT,
           Accept: 'application/xml, text/xml, */*',
         },
       })
