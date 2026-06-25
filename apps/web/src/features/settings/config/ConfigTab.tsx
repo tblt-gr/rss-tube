@@ -12,6 +12,7 @@ import {
 } from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
+import { downloadJson } from '@/lib/download'
 import { Button } from '@/components/ui/button/Button'
 import { Input } from '@/components/ui/input/Input'
 import { Card } from '@/components/ui/card/Card'
@@ -270,16 +271,6 @@ export function ConfigTab() {
   function handleLanguageChange(lang: SupportedLanguage) {
     i18n.changeLanguage(lang)
     saveLanguage(lang)
-  }
-
-  function downloadJson(data: unknown, filename: string) {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = filename
-    anchor.click()
-    URL.revokeObjectURL(url)
   }
 
   async function handleExportSettings() {
