@@ -19,7 +19,7 @@ interface PlaylistVideoRowProps {
   onPlay: (video: Video) => void
   playButtonLabel: string
   onMenuClick: (video: Video, anchor: HTMLElement) => void
-  onNavigateToChannel: (channelYoutubeId: string) => void
+  onNavigateToChannel: (youtubeId: string, name: string) => void
 }
 
 export function PlaylistVideoRow({
