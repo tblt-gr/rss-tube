@@ -16,7 +16,8 @@ import type {
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
-import { RssService } from '../feed/rss.service.js'
+import { RssService, type RssVideoEntry } from '../feed/rss.service.js'
+import { FeedService } from '../feed/feed.service.js'
 import { SettingsService } from '../settings/settings.service.js'
 import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
 import { toRssUrl } from '../../lib/youtube-utils.js'
@@ -29,6 +30,7 @@ export class ChannelsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly rss: RssService,
+    private readonly feedService: FeedService,
     private readonly settingsService: SettingsService,
     private readonly youtubeMetadata: YoutubeMetadataService,
   ) {}
@@ -38,20 +40,16 @@ export class ChannelsService {
     if (!youtubeId) {
       throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
     }
-    const rssUrl = toRssUrl(youtubeId)
 
     const existing = await this.prisma.channel.findUnique({ where: { youtubeId } })
     if (existing && !existing.muted) {
       throw new ConflictException({ code: ErrorCode.CHANNEL_ALREADY_EXISTS })
     }
 
-    const entries = await this.rss.fetchChannelVideos(rssUrl)
-    const channelName = entries[0]?.authorName ?? 'Unknown Channel'
-    const channelMeta = await this.youtubeMetadata.resolveChannelMeta(
-      `https://www.youtube.com/channel/${youtubeId}`,
+    const { name, avatarUrl, bannerUrl, entries } = await this.resolveChannelMetadata(
+      youtubeId,
+      existing?.avatarUrl ?? null,
     )
-    const avatarUrl = channelMeta.avatarUrl ?? existing?.avatarUrl ?? null
-    const bannerUrl = channelMeta.bannerUrl ?? existing?.bannerUrl ?? null
 
     const categoryIds = dto.categoryIds ?? []
     if (categoryIds.length > 0) {
@@ -68,7 +66,7 @@ export class ChannelsService {
       ? await this.prisma.channel.update({
           where: { id: existing.id },
           data: {
-            name: channelName,
+            name,
             youtubeId,
             avatarUrl,
             bannerUrl,
@@ -79,7 +77,7 @@ export class ChannelsService {
         })
       : await this.prisma.channel.create({
           data: {
-            name: channelName,
+            name,
             youtubeId,
             avatarUrl,
             bannerUrl,
@@ -89,22 +87,7 @@ export class ChannelsService {
         })
 
     // When re-subscribing (existing muted channel) with no categoryIds, existing categories are intentionally preserved.
-    if (categoryIds.length > 0) {
-      if (existing) {
-        await this.prisma.$transaction([
-          this.prisma.channelCategory.deleteMany({ where: { channelId: channel.id } }),
-          this.prisma.channelCategory.createMany({
-            data: categoryIds.map((cid) => ({ channelId: channel.id, categoryId: cid })),
-            skipDuplicates: true,
-          }),
-        ])
-      } else {
-        await this.prisma.channelCategory.createMany({
-          data: categoryIds.map((cid) => ({ channelId: channel.id, categoryId: cid })),
-          skipDuplicates: true,
-        })
-      }
-    }
+    await this.syncChannelCategories(channel.id, categoryIds, !!existing)
 
     const settings = await this.settingsService.findOne()
     const periodDate = new Date()
@@ -119,57 +102,11 @@ export class ChannelsService {
     )
 
     if (filtered.length > 0) {
-      const youtubeIds = filtered.map((e) => e.youtubeId)
-
-      const existingVideos = await this.prisma.video.findMany({
-        where: { youtubeId: { in: youtubeIds } },
-        select: { youtubeId: true },
-      })
-      const existingIds = new Set(existingVideos.map((v) => v.youtubeId))
-
-      const newEntries = filtered.filter(
-        (e) => !existingIds.has(e.youtubeId) && (!settings.skipShortsOnImport || !e.isShort),
+      await this.feedService.upsertChannelVideos(
+        { id: channel.id, name: channel.name, youtubeId, avatarUrl },
+        filtered,
+        { skipShortsOnImport: settings.skipShortsOnImport ?? true },
       )
-      const existingEntries = filtered.filter((e) => existingIds.has(e.youtubeId))
-
-      if (newEntries.length > 0) {
-        await this.prisma.video.createMany({
-          data: newEntries.map((e) => ({
-            youtubeId: e.youtubeId,
-            channelId: channel.id,
-            channelName: channel.name,
-            channelYoutubeId: youtubeId,
-            channelAvatarUrl: avatarUrl,
-            title: e.title,
-            description: e.description,
-            publishedAt: e.publishedAt,
-            viewCount: e.viewCount,
-            isShort: e.isShort,
-          })),
-          skipDuplicates: true,
-        })
-      }
-
-      if (existingEntries.length > 0) {
-        await this.prisma.$transaction(
-          existingEntries.map((e) =>
-            this.prisma.video.update({
-              where: { youtubeId: e.youtubeId },
-              data: {
-                channelId: channel.id,
-                channelName: channel.name,
-                channelYoutubeId: youtubeId,
-                channelAvatarUrl: avatarUrl,
-                title: e.title,
-                description: e.description,
-                publishedAt: e.publishedAt,
-                viewCount: e.viewCount,
-                isShort: e.isShort,
-              },
-            }),
-          ),
-        )
-      }
     }
 
     this.logger.log(
@@ -181,6 +118,44 @@ export class ChannelsService {
       include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
     })
     return this.toDto(channelWithCategories!)
+  }
+
+  private async resolveChannelMetadata(
+    youtubeId: string,
+    fallbackAvatarUrl: string | null,
+  ): Promise<{ name: string; avatarUrl: string | null; bannerUrl: string | null; entries: RssVideoEntry[] }> {
+    const rssUrl = toRssUrl(youtubeId)
+    const entries = await this.rss.fetchChannelVideos(rssUrl)
+    const name = entries[0]?.authorName ?? 'Unknown Channel'
+    const channelMeta = await this.youtubeMetadata.resolveChannelMeta(
+      `https://www.youtube.com/channel/${youtubeId}`,
+    )
+    const avatarUrl = channelMeta.avatarUrl ?? fallbackAvatarUrl
+    const bannerUrl = channelMeta.bannerUrl ?? null
+    return { name, avatarUrl, bannerUrl, entries }
+  }
+
+  private async syncChannelCategories(
+    channelId: number,
+    categoryIds: number[],
+    isUpdate: boolean,
+  ): Promise<void> {
+    if (categoryIds.length === 0) return
+
+    if (isUpdate) {
+      await this.prisma.$transaction([
+        this.prisma.channelCategory.deleteMany({ where: { channelId } }),
+        this.prisma.channelCategory.createMany({
+          data: categoryIds.map((cid) => ({ channelId, categoryId: cid })),
+          skipDuplicates: true,
+        }),
+      ])
+    } else {
+      await this.prisma.channelCategory.createMany({
+        data: categoryIds.map((cid) => ({ channelId, categoryId: cid })),
+        skipDuplicates: true,
+      })
+    }
   }
 
   private async resolveYoutubeId(input: string): Promise<string | null> {

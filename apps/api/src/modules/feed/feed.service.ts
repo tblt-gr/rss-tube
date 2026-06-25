@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
 import { PrismaService } from '../../database/prisma.service.js'
-import { RssService } from './rss.service.js'
+import { RssService, type RssVideoEntry } from './rss.service.js'
 import { EventsGateway } from '../../websocket/events.gateway.js'
 import {
   DEFAULT_FEED_PERIOD_DAYS,
@@ -12,6 +12,13 @@ import {
 import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
 import { YOUTUBE_CHANNEL_FEED_URL } from '../../lib/youtube-utils.js'
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
+
+type UpsertChannel = {
+  id: number
+  name: string
+  youtubeId: string | null
+  avatarUrl?: string | null
+}
 
 @Injectable()
 export class FeedService implements OnModuleInit, OnModuleDestroy {
@@ -142,6 +149,68 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  async upsertChannelVideos(
+    channel: UpsertChannel,
+    entries: RssVideoEntry[],
+    options: { skipShortsOnImport: boolean },
+  ): Promise<number> {
+    if (entries.length === 0) return 0
+
+    const youtubeIds = entries.map((e) => e.youtubeId)
+
+    const existing = await this.prisma.video.findMany({
+      where: { youtubeId: { in: youtubeIds } },
+      select: { youtubeId: true },
+    })
+    const existingIds = new Set(existing.map((v) => v.youtubeId))
+
+    const newEntries = entries.filter(
+      (e) => !existingIds.has(e.youtubeId) && (!options.skipShortsOnImport || !e.isShort),
+    )
+    const existingEntries = entries.filter((e) => existingIds.has(e.youtubeId))
+
+    if (newEntries.length > 0) {
+      await this.prisma.video.createMany({
+        data: newEntries.map((e) => ({
+          youtubeId: e.youtubeId,
+          channelId: channel.id,
+          channelName: channel.name,
+          channelYoutubeId: channel.youtubeId,
+          channelAvatarUrl: channel.avatarUrl ?? null,
+          title: e.title,
+          description: e.description,
+          publishedAt: e.publishedAt,
+          viewCount: e.viewCount,
+          isShort: e.isShort,
+        })),
+        skipDuplicates: true,
+      })
+    }
+
+    if (existingEntries.length > 0) {
+      await this.prisma.$transaction(
+        existingEntries.map((e) =>
+          this.prisma.video.update({
+            where: { youtubeId: e.youtubeId },
+            data: {
+              channelId: channel.id,
+              channelName: channel.name,
+              channelYoutubeId: channel.youtubeId,
+              channelAvatarUrl: channel.avatarUrl ?? null,
+              title: e.title,
+              description: e.description,
+              publishedAt: e.publishedAt,
+              viewCount: e.viewCount,
+              isShort: e.isShort,
+            },
+          }),
+        ),
+      )
+    }
+
+    return newEntries.length
+  }
+
   private isRecentlyFetched(lastFetchedAt: Date | null, now: Date): boolean {
     if (!lastFetchedAt) return false
     return now.getTime() - lastFetchedAt.getTime() < RSS_MIN_FETCH_INTERVAL_MS
@@ -188,58 +257,6 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
     if (afterGlobalFilters.length === 0) return 0
 
-    const youtubeIds = afterGlobalFilters.map((e) => e.youtubeId)
-
-    const existing = await this.prisma.video.findMany({
-      where: { youtubeId: { in: youtubeIds } },
-      select: { youtubeId: true },
-    })
-    const existingIds = new Set(existing.map((v) => v.youtubeId))
-
-    const newEntries = afterGlobalFilters.filter(
-      (e) => !existingIds.has(e.youtubeId) && (!skipShortsOnImport || !e.isShort),
-    )
-    const existingEntries = afterGlobalFilters.filter((e) => existingIds.has(e.youtubeId))
-
-    if (newEntries.length > 0) {
-      await this.prisma.video.createMany({
-        data: newEntries.map((e) => ({
-          youtubeId: e.youtubeId,
-          channelId: channel.id,
-          channelName: channel.name,
-          channelYoutubeId: channel.youtubeId,
-          channelAvatarUrl: channel.avatarUrl ?? null,
-          title: e.title,
-          description: e.description,
-          publishedAt: e.publishedAt,
-          viewCount: e.viewCount,
-          isShort: e.isShort,
-        })),
-        skipDuplicates: true,
-      })
-    }
-
-    if (existingEntries.length > 0) {
-      await this.prisma.$transaction(
-        existingEntries.map((e) =>
-          this.prisma.video.update({
-            where: { youtubeId: e.youtubeId },
-            data: {
-              channelId: channel.id,
-              channelName: channel.name,
-              channelYoutubeId: channel.youtubeId,
-              channelAvatarUrl: channel.avatarUrl ?? null,
-              title: e.title,
-              description: e.description,
-              publishedAt: e.publishedAt,
-              viewCount: e.viewCount,
-              isShort: e.isShort,
-            },
-          }),
-        ),
-      )
-    }
-
-    return newEntries.length
+    return this.upsertChannelVideos(channel, afterGlobalFilters, { skipShortsOnImport })
   }
 }
