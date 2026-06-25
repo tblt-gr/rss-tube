@@ -10,6 +10,7 @@ import type {
   OpenSessionResponse,
 } from '@shared/schemas/watch-session.schema'
 import { ErrorCode } from '@shared/errors'
+import { LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '../../database/prisma.service.js'
 import { videoToDto } from '../videos/video.mapper.js'
 
@@ -244,7 +245,7 @@ export class HistoryService {
 
   private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
     if (videoIds.length === 0) return new Set()
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: 'like' } })
+    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
     if (!likesPlaylist) return new Set()
     const items = await this.prisma.playlistItem.findMany({
       where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
