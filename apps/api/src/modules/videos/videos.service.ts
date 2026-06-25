@@ -10,6 +10,7 @@ import type {
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '../../database/prisma.service.js'
+import { PlaylistsService } from '../playlists/playlists.service.js'
 import { videoToDto } from './video.mapper.js'
 
 type RawVideoRow = {
@@ -37,7 +38,10 @@ type RawSuggestionRow = Omit<RawVideoRow, 'rank'> & { weight: number }
 
 @Injectable()
 export class VideosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly playlists: PlaylistsService,
+  ) {}
 
   private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
     if (videoIds.length === 0) return new Set()
@@ -303,28 +307,7 @@ export class VideosService {
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
-
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    if (!likesPlaylist) {
-      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
-    }
-
-    const existing = await this.prisma.playlistItem.findUnique({
-      where: { playlistId_videoId: { playlistId: likesPlaylist.id, videoId: id } },
-    })
-    if (existing) {
-      throw new ConflictException({ code: ErrorCode.PLAYLIST_DUPLICATE_VIDEO })
-    }
-
-    const maxPosition = await this.prisma.playlistItem.aggregate({
-      where: { playlistId: likesPlaylist.id },
-      _max: { position: true },
-    })
-    const nextPosition = (maxPosition._max.position ?? -1) + 1
-
-    await this.prisma.playlistItem.create({
-      data: { playlistId: likesPlaylist.id, videoId: id, position: nextPosition },
-    })
+    await this.playlists.addVideoToPlaylist(LIKES_SLUG, id)
   }
 
   async unlikeVideo(id: number): Promise<void> {
@@ -332,20 +315,7 @@ export class VideosService {
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
-
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    if (!likesPlaylist) {
-      throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
-    }
-
-    const item = await this.prisma.playlistItem.findUnique({
-      where: { playlistId_videoId: { playlistId: likesPlaylist.id, videoId: id } },
-    })
-    if (!item) {
-      throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
-    }
-
-    await this.prisma.playlistItem.delete({ where: { id: item.id } })
+    await this.playlists.removeVideoFromPlaylist(LIKES_SLUG, id)
   }
 
   async delete(id: number): Promise<void> {
