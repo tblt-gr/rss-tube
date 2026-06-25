@@ -49,6 +49,7 @@ export class ChannelsService {
     const { name, avatarUrl, bannerUrl, entries } = await this.resolveChannelMetadata(
       youtubeId,
       existing?.avatarUrl ?? null,
+      existing?.bannerUrl ?? null,
     )
 
     const categoryIds = dto.categoryIds ?? []
@@ -123,7 +124,13 @@ export class ChannelsService {
   private async resolveChannelMetadata(
     youtubeId: string,
     fallbackAvatarUrl: string | null,
-  ): Promise<{ name: string; avatarUrl: string | null; bannerUrl: string | null; entries: RssVideoEntry[] }> {
+    fallbackBannerUrl: string | null,
+  ): Promise<{
+    name: string
+    avatarUrl: string | null
+    bannerUrl: string | null
+    entries: RssVideoEntry[]
+  }> {
     const rssUrl = toRssUrl(youtubeId)
     const entries = await this.rss.fetchChannelVideos(rssUrl)
     const name = entries[0]?.authorName ?? 'Unknown Channel'
@@ -131,7 +138,7 @@ export class ChannelsService {
       `https://www.youtube.com/channel/${youtubeId}`,
     )
     const avatarUrl = channelMeta.avatarUrl ?? fallbackAvatarUrl
-    const bannerUrl = channelMeta.bannerUrl ?? null
+    const bannerUrl = channelMeta.bannerUrl ?? fallbackBannerUrl
     return { name, avatarUrl, bannerUrl, entries }
   }
 
