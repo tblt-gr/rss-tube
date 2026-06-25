@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
@@ -32,6 +32,54 @@ const INITIAL_VISIBLE_CHANNELS = 6
 const INITIAL_VISIBLE_PLAYLISTS = 2
 const LIST_ITEM_HEIGHT = 40
 
+interface CollapsibleSidebarSectionProps {
+  isLoading: boolean
+  hasError: boolean
+  hasMore: boolean
+  initialVisible: number
+  showAll: boolean
+  onToggleShowAll: () => void
+  children: React.ReactNode
+}
+
+function CollapsibleSidebarSection({
+  isLoading,
+  hasError,
+  hasMore,
+  initialVisible,
+  showAll,
+  onToggleShowAll,
+  children,
+}: CollapsibleSidebarSectionProps) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <div
+        className={!showAll ? styles.collapsibleClosed : undefined}
+        style={!showAll ? { maxHeight: initialVisible * LIST_ITEM_HEIGHT } : undefined}
+      >
+        {(isLoading || hasError) && <SidebarSkeleton count={initialVisible} />}
+        {!hasError && children}
+      </div>
+      {hasMore && (
+        <button
+          type="button"
+          className={styles.listItem}
+          onClick={onToggleShowAll}
+          aria-expanded={showAll}
+        >
+          <span className={styles.iconLeft}>
+            <Icon name={showAll ? 'chevron-up' : 'chevron-down'} aria-hidden />
+          </span>
+          <span className={styles.itemName}>
+            {showAll ? t('common.showLess') : t('common.showMore')}
+          </span>
+        </button>
+      )}
+    </>
+  )
+}
+
 interface SidebarProps {
   isOpen: boolean
   isOverlay?: boolean
@@ -64,8 +112,9 @@ export function Sidebar({
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
 
-  const mutedCategoryIds = new Set(
-    categories.filter((c: Category) => c.muted).map((c: Category) => c.id),
+  const mutedCategoryIds = useMemo(
+    () => new Set(categories.filter((c: Category) => c.muted).map((c: Category) => c.id)),
+    [categories],
   )
 
   const navigateMiniPlayer = useCallback(
@@ -115,18 +164,19 @@ export function Sidebar({
     ? filteredChannels
     : filteredChannels.slice(0, INITIAL_VISIBLE_CHANNELS)
 
-  const sortedPlaylists = [...playlists].sort((a, b) => {
-    const orderDiff = PLAYLIST_TYPE_ORDER[a.type] - PLAYLIST_TYPE_ORDER[b.type]
-    if (orderDiff !== 0) return orderDiff
-    return compareTextInsensitive(getPlaylistDisplayName(a, t), getPlaylistDisplayName(b, t))
-  })
+  const sortedPlaylists = useMemo(
+    () =>
+      [...playlists].sort((a, b) => {
+        const orderDiff = PLAYLIST_TYPE_ORDER[a.type] - PLAYLIST_TYPE_ORDER[b.type]
+        if (orderDiff !== 0) return orderDiff
+        return compareTextInsensitive(getPlaylistDisplayName(a, t), getPlaylistDisplayName(b, t))
+      }),
+    [playlists, t],
+  )
 
   const visiblePlaylists = showAllPlaylists
     ? sortedPlaylists
     : sortedPlaylists.slice(0, INITIAL_VISIBLE_PLAYLISTS)
-
-  const hasMoreChannels = filteredChannels.length > INITIAL_VISIBLE_CHANNELS
-  const hasMorePlaylists = sortedPlaylists.length > INITIAL_VISIBLE_PLAYLISTS
 
   const isHome = location.pathname === '/'
   const isSubscriptions = location.pathname === '/subscriptions'
@@ -169,60 +219,41 @@ export function Sidebar({
           <span className={styles.itemName}>{t('sidebar.subscriptionsLink')}</span>
         </button>
 
-        <div
-          className={!showAllChannels ? styles.collapsibleClosed : undefined}
-          style={
-            !showAllChannels
-              ? { maxHeight: INITIAL_VISIBLE_CHANNELS * LIST_ITEM_HEIGHT }
-              : undefined
-          }
+        <CollapsibleSidebarSection
+          isLoading={isLoadingChannels}
+          hasError={!!channelsError}
+          hasMore={filteredChannels.length > INITIAL_VISIBLE_CHANNELS}
+          initialVisible={INITIAL_VISIBLE_CHANNELS}
+          showAll={showAllChannels}
+          onToggleShowAll={() => setShowAllChannels((prev) => !prev)}
         >
-          {(isLoadingChannels || channelsError) && (
-            <SidebarSkeleton count={INITIAL_VISIBLE_CHANNELS} />
-          )}
-          {!channelsError &&
-            visibleChannels.map((channel: Channel) => {
-              const isMuted =
-                channel.muted || channel.categoryIds.some((cid) => mutedCategoryIds.has(cid))
-              const isActive =
-                channel.youtubeChannelId != null &&
-                location.pathname === `/channel/${channel.youtubeChannelId}`
-              return (
-                <button
-                  key={channel.id}
-                  type="button"
-                  title={channel.name}
-                  className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}${isMuted ? ` ${styles.muted}` : ''}`}
-                  onClick={() => {
-                    if (channel.youtubeChannelId != null)
-                      navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
-                  }}
-                >
-                  <ChannelAvatar
-                    name={channel.name}
-                    avatarUrl={channel.avatarUrl}
-                    className={styles.channelAvatar}
-                  />
-                  <span className={styles.itemName}>{channel.name}</span>
-                </button>
-              )
-            })}
-        </div>
-        {hasMoreChannels && (
-          <button
-            type="button"
-            className={styles.listItem}
-            title={showAllChannels ? t('common.showLess') : t('common.showMore')}
-            onClick={() => setShowAllChannels((prev) => !prev)}
-          >
-            <span className={styles.iconLeft}>
-              <Icon name={showAllChannels ? 'chevron-up' : 'chevron-down'} aria-hidden />
-            </span>
-            <span className={styles.itemName}>
-              {showAllChannels ? t('common.showLess') : t('common.showMore')}
-            </span>
-          </button>
-        )}
+          {visibleChannels.map((channel: Channel) => {
+            const isMuted =
+              channel.muted || channel.categoryIds.some((cid) => mutedCategoryIds.has(cid))
+            const isActive =
+              channel.youtubeChannelId != null &&
+              location.pathname === `/channel/${channel.youtubeChannelId}`
+            return (
+              <button
+                key={channel.id}
+                type="button"
+                title={channel.name}
+                className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}${isMuted ? ` ${styles.muted}` : ''}`}
+                onClick={() => {
+                  if (channel.youtubeChannelId != null)
+                    navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
+                }}
+              >
+                <ChannelAvatar
+                  name={channel.name}
+                  avatarUrl={channel.avatarUrl}
+                  className={styles.channelAvatar}
+                />
+                <span className={styles.itemName}>{channel.name}</span>
+              </button>
+            )
+          })}
+        </CollapsibleSidebarSection>
 
         <button
           type="button"
@@ -297,54 +328,35 @@ export function Sidebar({
           <span className={styles.itemName}>{t('sidebar.playlistsLink')}</span>
         </button>
 
-        <div
-          className={!showAllPlaylists ? styles.collapsibleClosed : undefined}
-          style={
-            !showAllPlaylists
-              ? { maxHeight: INITIAL_VISIBLE_PLAYLISTS * LIST_ITEM_HEIGHT }
-              : undefined
-          }
+        <CollapsibleSidebarSection
+          isLoading={isLoadingPlaylists}
+          hasError={!!playlistsError}
+          hasMore={sortedPlaylists.length > INITIAL_VISIBLE_PLAYLISTS}
+          initialVisible={INITIAL_VISIBLE_PLAYLISTS}
+          showAll={showAllPlaylists}
+          onToggleShowAll={() => setShowAllPlaylists((prev) => !prev)}
         >
-          {(isLoadingPlaylists || playlistsError) && (
-            <SidebarSkeleton count={INITIAL_VISIBLE_PLAYLISTS} />
-          )}
-          {!playlistsError &&
-            visiblePlaylists.map((playlist) => {
-              const isActive = location.pathname === `/playlists/${playlist.slug}`
-              const playlistName = getPlaylistDisplayName(playlist, t)
-              return (
-                <button
-                  key={playlist.slug}
-                  type="button"
-                  title={playlistName}
-                  className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
-                  onFocus={() => void prefetchPlaylist(playlist.slug)}
-                  onPointerEnter={() => void prefetchPlaylist(playlist.slug)}
-                  onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
-                >
-                  <span className={styles.iconLeft}>
-                    <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
-                  </span>
-                  <span className={styles.itemName}>{playlistName}</span>
-                </button>
-              )
-            })}
-        </div>
-        {hasMorePlaylists && (
-          <button
-            type="button"
-            className={styles.listItem}
-            title={showAllPlaylists ? t('common.showLess') : t('common.showMore')}
-            onClick={() => setShowAllPlaylists((prev) => !prev)}
-          >
-            <span className={styles.iconLeft}>
-              <Icon name={showAllPlaylists ? 'chevron-up' : 'chevron-down'} aria-hidden />
-            </span>
-            <span className={styles.itemName}>
-              {showAllPlaylists ? t('common.showLess') : t('common.showMore')}
-            </span>
-          </button>
-        )}
+          {visiblePlaylists.map((playlist) => {
+            const isActive = location.pathname === `/playlists/${playlist.slug}`
+            const playlistName = getPlaylistDisplayName(playlist, t)
+            return (
+              <button
+                key={playlist.slug}
+                type="button"
+                title={playlistName}
+                className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}`}
+                onFocus={() => void prefetchPlaylist(playlist.slug)}
+                onPointerEnter={() => void prefetchPlaylist(playlist.slug)}
+                onClick={() => navigateMiniPlayer(`/playlists/${playlist.slug}`)}
+              >
+                <span className={styles.iconLeft}>
+                  <Icon name={PLAYLIST_ICON_MAP[playlist.type]} aria-hidden />
+                </span>
+                <span className={styles.itemName}>{playlistName}</span>
+              </button>
+            )
+          })}
+        </CollapsibleSidebarSection>
         <button
           type="button"
           className={styles.listItem}
