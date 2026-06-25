@@ -11,7 +11,13 @@ import {
 
 interface UseDragReorderOptions<T> {
   items: T[]
+  /** Stable identity for an item, used to track drag origin and pending focus. */
   getItemId: (item: T) => number
+  /**
+   * Called once a reorder is confirmed, with indices in the rendered order of `items`.
+   * Callers persisting a different order (e.g. PlaylistView stores positions reversed)
+   * must map these indices themselves.
+   */
   onCommit: (fromIndex: number, toIndex: number) => void
   dragPreviewClassName?: string
 }
@@ -137,10 +143,9 @@ export function useDragReorder<T>({
         'data-reorder-item': 'true',
         'data-drag-origin': draggingId === itemId ? 'true' : undefined,
         'data-drop-position': dropIndicator?.index === index ? dropIndicator.position : undefined,
-        'data-preview-shift':
-          previewMove
-            ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ?? undefined)
-            : undefined,
+        'data-preview-shift': previewMove
+          ? (getPreviewShift(previewMove.fromIndex, previewMove.toIndex, index) ?? undefined)
+          : undefined,
         onDragOver: (e: React.DragEvent) => {
           e.preventDefault()
           if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
@@ -180,12 +185,7 @@ export function useDragReorder<T>({
           const toIndex = getDropIndex(
             sourceIndex,
             index,
-            shouldDropAfter(
-              sourceIndex,
-              index,
-              e.currentTarget.getBoundingClientRect(),
-              e.clientY,
-            ),
+            shouldDropAfter(sourceIndex, index, e.currentTarget.getBoundingClientRect(), e.clientY),
           )
           dragCommittedRef.current = true
           setDraggingIndex(null)
@@ -285,7 +285,14 @@ export function useDragReorder<T>({
         },
       }
     },
-    [getItemId, items.length, dragPreviewClassName, commitPendingDrop, suppressTransitionBriefly, onCommit],
+    [
+      getItemId,
+      items.length,
+      dragPreviewClassName,
+      commitPendingDrop,
+      suppressTransitionBriefly,
+      onCommit,
+    ],
   )
 
   return {
