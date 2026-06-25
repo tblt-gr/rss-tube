@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config'
 import axios from 'axios'
 import { ErrorCode } from '@shared/errors'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
+import { BROWSER_USER_AGENT } from '../../lib/http-constants.js'
 
 @Injectable()
 export class YoutubeMetadataService {
@@ -131,8 +132,7 @@ export class YoutubeMetadataService {
         timeout: 10_000,
         maxRedirects: 3,
         headers: {
-          'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          'User-Agent': BROWSER_USER_AGENT,
           Accept: 'text/html',
         },
       })

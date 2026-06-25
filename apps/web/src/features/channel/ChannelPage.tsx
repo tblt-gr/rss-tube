@@ -3,13 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
-import { useChannelByYoutubeId, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
+import { useChannelByYoutubeId, useUpdateChannel } from '@/api/channels'
 import { useInfiniteFeedVideos } from '@/api/feed'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useDebounce } from '@/hooks/use-debounce'
+import { useChannelActionsMenu } from '@/hooks/use-channel-actions-menu'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -66,8 +67,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   } = useVideoActions()
 
   const { mutate: updateChannel } = useUpdateChannel()
-  const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =
-    useRefreshChannelMetadata()
   const { data: settings } = useSettings()
   const columnCount = getPreferredFeedColumns(settings?.feedColumns)
 
@@ -120,14 +119,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     )
   }, [channel, updateChannel, push, t])
 
-  const handleRefreshMetadata = useCallback(() => {
-    if (!channel) return
-    refreshChannelMetadata(channel.id, {
-      onSuccess: () => push(t('channelPage.refreshMetadataSuccess')),
-      onError: () => push(t('channelPage.refreshMetadataError'), 'error'),
-    })
-  }, [channel, refreshChannelMetadata, push, t])
-
   const handleDeleteSuccess = useCallback(() => {
     navigate('/subscriptions', { replace: true })
   }, [navigate])
@@ -151,46 +142,24 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   const activeMenuVideoId = menu.data?.id ?? null
 
-  const channelMenuItems = useMemo<ContextMenuEntry[]>(
-    () =>
-      channel
-        ? [
-            {
-              icon: <Icon name="tune" aria-hidden />,
-              label: t('channelPage.filtersButton'),
-              onClick: () => setFiltersOpen(true),
-            },
-            {
-              icon: (
-                <Icon name={channel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
-              ),
-              label: channel.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton'),
-              onClick: handleToggleMute,
-            },
-            {
-              icon: <Icon name="refresh" spinning={isRefreshingMetadata} aria-hidden />,
-              label: isRefreshingMetadata
-                ? t('channelPage.refreshMetadataLoading')
-                : t('channelPage.refreshMetadataButton'),
-              onClick: handleRefreshMetadata,
-              disabled: isRefreshingMetadata,
-            },
-            {
-              icon: <Icon name="edit" aria-hidden />,
-              label: t('channelPage.editButton'),
-              onClick: () => setEditingChannel(channel),
-            },
-            { separator: true as const },
-            {
-              icon: <Icon name="delete" aria-hidden />,
-              label: t('channelPage.deleteButton'),
-              tone: 'danger',
-              onClick: () => setDeletingChannel(channel),
-            },
-          ]
-        : [],
-    [channel, handleToggleMute, handleRefreshMetadata, isRefreshingMetadata, t],
-  )
+  const channelMenuItems = useChannelActionsMenu({
+    channel: channel ?? null,
+    t,
+    keys: {
+      filtersButton: 'channelPage.filtersButton',
+      muteButton: 'channelPage.muteButton',
+      unmuteButton: 'channelPage.unmuteButton',
+      refreshMetadataButton: 'channelPage.refreshMetadataButton',
+      refreshMetadataLoading: 'channelPage.refreshMetadataLoading',
+      refreshMetadataSuccess: 'channelPage.refreshMetadataSuccess',
+      refreshMetadataError: 'channelPage.refreshMetadataError',
+      editButton: 'channelPage.editButton',
+      deleteButton: 'channelPage.deleteButton',
+    },
+    onFilters: () => setFiltersOpen(true),
+    onEdit: setEditingChannel,
+    onDelete: setDeletingChannel,
+  })
 
   if (!youtubeChannelId) return null
 

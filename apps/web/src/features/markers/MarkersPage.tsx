@@ -30,21 +30,13 @@ import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextCo
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
 import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
+import { formatTimecode } from '@/lib/format-duration'
 import styles from './MarkersPage.module.css'
 
 type SortBy = 'recent' | 'video-az' | 'marker-az'
 
 interface MarkersPageProps {
   sidebarOpen?: boolean
-}
-
-function formatPosition(seconds: number): string {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = seconds % 60
-  return h > 0
-    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
-    : `${m}:${String(s).padStart(2, '0')}`
 }
 
 export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
@@ -249,7 +241,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
                   </div>
                   <div className={styles.videoInfo}>
                     <div className={styles.markerRow}>
-                      <span className={styles.timecode}>{formatPosition(marker.position)}</span>
+                      <span className={styles.timecode}>{formatTimecode(marker.position)}</span>
                       {marker.note && <span className={styles.markerTitle}>{marker.note}</span>}
                     </div>
                     <VideoTextContent
