@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
-import { useChannelsPaginated, useRefreshChannelMetadata, useUpdateChannel } from '@/api/channels'
+import { useChannelsPaginated } from '@/api/channels'
 import { useSearchStore } from '@/stores/search-store'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
-import { useToastStore } from '@/stores/toast-store'
+import { useDebounce } from '@/hooks/use-debounce'
+import { useChannelActionsMenu } from '@/hooks/use-channel-actions-menu'
 import { AddChannelDialog } from '@/features/channel/dialogs/AddChannelDialog.tsx'
 import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { useChannelNavigate } from '@/hooks/use-channel-navigate'
-import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { Icon } from '@/components/ui/icon/Icon'
+import { ContextMenu } from '@/components/ui/context-menu/ContextMenu'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { EditChannelDialog } from '@/features/channel/dialogs/EditChannelDialog'
@@ -52,17 +52,11 @@ function ChannelFiltersPreview({ filters = [] }: { filters?: ChannelFilter[] }) 
 
 export function ChannelsTab() {
   const { t } = useTranslation()
-  const push = useToastStore((s) => s.push)
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   useSetSearchPlaceholder(t('channelsTab.searchPlaceholder'))
 
-  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery)
-
-  useEffect(() => {
-    const id = setTimeout(() => setDebouncedSearch(searchQuery), 300)
-    return () => clearTimeout(id)
-  }, [searchQuery])
+  const debouncedSearch = useDebounce(searchQuery, 300)
 
   useEffect(() => {
     return () => resetSearch()
@@ -77,9 +71,6 @@ export function ChannelsTab() {
     total,
   } = useChannelsPaginated(undefined, debouncedSearch)
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
-  const { mutate: updateChannel } = useUpdateChannel()
-  const { mutate: refreshChannelMetadata, isPending: isRefreshingMetadata } =
-    useRefreshChannelMetadata()
   const navigateToChannel = useChannelNavigate()
   const [addingChannel, setAddingChannel] = useState(false)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
@@ -90,67 +81,24 @@ export function ChannelsTab() {
   const filtersChannel =
     filtersChannelId !== null ? (channels.find((c) => c.id === filtersChannelId) ?? null) : null
 
-  const handleToggleMute = useCallback(
-    (channel: Channel) => {
-      const nextMuted = !channel.muted
-      updateChannel(
-        { id: channel.id, muted: nextMuted },
-        {
-          onSuccess: (data) => {
-            push(
-              nextMuted
-                ? t('toast.channelMuted', { name: data.name })
-                : t('toast.channelUnmuted', { name: data.name }),
-            )
-          },
-        },
-      )
+  const actionMenuItems = useChannelActionsMenu({
+    channel: actionsChannel ?? null,
+    t,
+    keys: {
+      filtersButton: 'channelsTab.filtersButton',
+      muteButton: 'channelsTab.muteButton',
+      unmuteButton: 'channelsTab.unmuteButton',
+      refreshMetadataButton: 'channelsTab.refreshMetadataButton',
+      refreshMetadataLoading: 'channelsTab.refreshMetadataLoading',
+      refreshMetadataSuccess: 'channelsTab.refreshMetadataSuccess',
+      refreshMetadataError: 'channelsTab.refreshMetadataError',
+      editButton: 'channelsTab.editButton',
+      deleteButton: 'channelsTab.deleteButton',
     },
-    [push, t, updateChannel],
-  )
-
-  const actionMenuItems = useMemo<ContextMenuEntry[]>(() => {
-    if (!actionsChannel) return []
-
-    return [
-      {
-        icon: <Icon name="tune" aria-hidden />,
-        label: t('channelsTab.filtersButton'),
-        onClick: () => setFiltersChannelId(actionsChannel.id),
-      },
-      {
-        icon: (
-          <Icon name={actionsChannel.muted ? 'notifications-off' : 'notifications'} aria-hidden />
-        ),
-        label: actionsChannel.muted ? t('channelsTab.unmuteButton') : t('channelsTab.muteButton'),
-        onClick: () => handleToggleMute(actionsChannel),
-      },
-      {
-        icon: <Icon name="refresh" spinning={isRefreshingMetadata} aria-hidden />,
-        label: isRefreshingMetadata
-          ? t('channelsTab.refreshMetadataLoading')
-          : t('channelsTab.refreshMetadataButton'),
-        onClick: () =>
-          refreshChannelMetadata(actionsChannel.id, {
-            onSuccess: () => push(t('channelsTab.refreshMetadataSuccess')),
-            onError: () => push(t('channelsTab.refreshMetadataError'), 'error'),
-          }),
-        disabled: isRefreshingMetadata,
-      },
-      {
-        icon: <Icon name="edit" aria-hidden />,
-        label: t('channelsTab.editButton'),
-        onClick: () => setEditingChannel(actionsChannel),
-      },
-      { separator: true as const },
-      {
-        icon: <Icon name="delete" aria-hidden />,
-        label: t('channelsTab.deleteButton'),
-        tone: 'danger',
-        onClick: () => setDeletingChannel(actionsChannel),
-      },
-    ]
-  }, [actionsChannel, handleToggleMute, isRefreshingMetadata, push, refreshChannelMetadata, t])
+    onFilters: () => actionsChannel && setFiltersChannelId(actionsChannel.id),
+    onEdit: setEditingChannel,
+    onDelete: setDeletingChannel,
+  })
 
   return (
     <div className={styles.container}>
