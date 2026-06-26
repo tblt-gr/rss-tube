@@ -18,7 +18,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { EditChannelDialog } from '@/features/channel/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/channel/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/channel/dialogs/ChannelFiltersDialog'
-import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { ChannelAvatarLink } from '@/components/ui/channel-avatar-link/ChannelAvatarLink'
 import styles from './ChannelsTab.module.css'
 
 function ChannelFiltersPreview({ filters = [] }: { filters?: ChannelFilter[] }) {
@@ -123,10 +123,14 @@ export function ChannelsTab() {
                 key={channel.id}
                 className={`${styles.row}${channel.muted ? ` ${styles.muted}` : ''}`}
               >
-                <ChannelAvatar
+                <ChannelAvatarLink
                   name={channel.name}
                   avatarUrl={channel.avatarUrl}
-                  className={styles.avatar}
+                  channelYoutubeId={channel.youtubeChannelId}
+                  channelYoutubeUrl={null}
+                  onNavigate={navigateToChannel}
+                  className={styles.avatarButton}
+                  avatarClassName={styles.avatar}
                 />
                 <ChannelNameLink
                   channelName={channel.name}

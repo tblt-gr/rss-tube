@@ -42,12 +42,21 @@
   opacity: 0.6;
 }
 
+.avatarButton {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
 .avatar {
   width: 44px;
   height: 44px;
   border-radius: var(--border-radius-round);
   overflow: hidden;
-  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;

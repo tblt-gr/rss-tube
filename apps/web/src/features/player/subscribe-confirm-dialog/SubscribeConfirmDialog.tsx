@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { useCreateChannel } from '@/api/channels'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import styles from './SubscribeConfirmDialog.module.css'
@@ -27,6 +28,8 @@ export function SubscribeConfirmDialog({
       {
         onSuccess: (data) => {
           push(t('toast.channelAdded', { name: data.name }))
+          const { playerState, minimize } = usePlayerStore.getState()
+          if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
           onClose()
           navigate(`/channel/${channelYoutubeId}`)
         },
