@@ -47,10 +47,35 @@
 
 .titleRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   margin-top: var(--spacing-md);
   margin-bottom: var(--spacing-2xl);
+}
+
+.channelAvatarButton {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+  margin-right: var(--spacing-md);
+  flex-shrink: 0;
+}
+
+.channelAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--border-radius-round);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 600;
 }
 
 .info {

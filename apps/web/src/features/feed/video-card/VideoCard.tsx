@@ -6,6 +6,7 @@ import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-naviga
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { highlightText } from '@/lib/highlight-text'
+import { ChannelAvatarLink } from '@/components/ui/channel-avatar-link/ChannelAvatarLink'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent'
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
@@ -122,6 +123,18 @@ export function VideoCard({
       </div>
 
       <div className={styles.titleRow}>
+        <ChannelAvatarLink
+          name={video.channelName}
+          avatarUrl={video.channelAvatarUrl}
+          channelYoutubeId={video.channelYoutubeId}
+          channelYoutubeUrl={video.channelYoutubeUrl}
+          onNavigate={navigateToChannel}
+          className={styles.channelAvatarButton}
+          avatarClassName={styles.channelAvatar}
+          ariaLabel={t('player.goToChannel', { name: video.channelName })}
+          stopPropagation
+        />
+
         <VideoTextContent
           video={video}
           onPlay={handlePlay}
