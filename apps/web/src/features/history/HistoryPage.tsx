@@ -237,6 +237,13 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
                       key={item.lastSessionId}
                       className={styles.videoItem}
                       onClick={() => handleItemClick(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          handleItemClick(item)
+                        }
+                      }}
+                      tabIndex={0}
                     >
                       <div className={styles.videoSurface}>
                         <div className={styles.thumbnailWrapper}>
