@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '../../database/prisma.service.js'
 import { DataExportService } from './data-export.service.js'
 import { DataImportService } from './data-import.service.js'
@@ -38,7 +39,7 @@ export class DataService {
   async resetAll(): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       const defaultPlaylists = await tx.playlist.findMany({
-        where: { type: 'DEFAULT' },
+        where: { type: PlaylistType.DEFAULT },
         select: { id: true },
       })
       const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
@@ -46,10 +47,10 @@ export class DataService {
       if (defaultPlaylistIds.length > 0) {
         await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
       }
-      await tx.playlist.deleteMany({ where: { type: 'DEFAULT' } })
+      await tx.playlist.deleteMany({ where: { type: PlaylistType.DEFAULT } })
 
       const systemPlaylists = await tx.playlist.findMany({
-        where: { type: { in: ['WATCH_LATER', 'LIKES'] } },
+        where: { type: { in: [PlaylistType.WATCH_LATER, PlaylistType.LIKES] } },
         select: { id: true },
       })
       const systemPlaylistIds = systemPlaylists.map((p) => p.id)
