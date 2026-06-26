@@ -29,7 +29,7 @@ import { QueuePanel } from './queue/QueuePanel'
 import { MarkerDialog } from './markers/MarkerDialog'
 import { DeleteVideoDialog } from './DeleteVideoDialog'
 import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
-import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { ChannelAvatarLink } from '@/components/ui/channel-avatar-link/ChannelAvatarLink'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { useDraggableCorner } from '@/hooks/use-draggable-corner'
 import { useWatchSession } from './hooks/use-watch-session'
@@ -627,10 +627,15 @@ export function Player() {
           </div>
           <div className={styles.channelRow}>
             <div className={styles.channelInfo}>
-              <ChannelAvatar
+              <ChannelAvatarLink
                 name={currentVideo.channelName}
                 avatarUrl={currentVideo.channelAvatarUrl}
-                className={styles.channelAvatar}
+                channelYoutubeId={currentVideo.channelYoutubeId}
+                channelYoutubeUrl={currentVideo.channelYoutubeUrl}
+                onNavigate={navigateToChannel}
+                className={styles.channelAvatarButton}
+                avatarClassName={styles.channelAvatar}
+                ariaLabel={t('player.goToChannel', { name: currentVideo.channelName })}
               />
               <ChannelNameLink
                 channelName={currentVideo.channelName}

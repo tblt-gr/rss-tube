@@ -343,6 +343,16 @@
   margin-bottom: var(--spacing-lg);
 }
 
+.channelAvatarButton {
+  display: block;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
 .channelAvatar {
   width: 36px;
   height: 36px;

@@ -17,11 +17,10 @@ export function useChannelNavigateWithSubscribeCheck() {
     (youtubeId: string, channelName: string) => {
       if (isLoading) return
 
-      const { playerState, minimize } = usePlayerStore.getState()
-      if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
-
       const isSubscribed = channels.some((c) => c.youtubeChannelId === youtubeId)
       if (isSubscribed) {
+        const { playerState, minimize } = usePlayerStore.getState()
+        if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
         navigate(`/channel/${youtubeId}`)
       } else {
         setPendingChannel({ youtubeId, name: channelName })
