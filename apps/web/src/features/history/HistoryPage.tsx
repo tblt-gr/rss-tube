@@ -233,7 +233,18 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
                 <h2 className={styles.dayLabel}>{dayGroupLabels[group]}</h2>
                 <ul className={styles.videoList} aria-label={dayGroupLabels[group]}>
                   {groupItems.map((item) => (
-                    <li key={item.lastSessionId} className={styles.videoItem}>
+                    <li
+                      key={item.lastSessionId}
+                      className={styles.videoItem}
+                      onClick={() => handleItemClick(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          handleItemClick(item)
+                        }
+                      }}
+                      tabIndex={0}
+                    >
                       <div className={styles.videoSurface}>
                         <div className={styles.thumbnailWrapper}>
                           <VideoThumbnail
