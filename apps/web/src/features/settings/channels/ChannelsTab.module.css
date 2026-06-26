@@ -35,7 +35,6 @@
   gap: var(--spacing-md);
   height: 56px;
   border-radius: var(--border-radius-md);
-  transition: background var(--transition-hover);
 }
 
 .muted {
@@ -86,10 +85,6 @@
 
 button.name {
   cursor: pointer;
-}
-
-button.name:hover {
-  color: var(--text-secondary);
 }
 
 .filterPreview {

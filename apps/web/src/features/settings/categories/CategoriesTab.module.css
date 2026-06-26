@@ -116,6 +116,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+  color: var(--text-primary);
+  text-decoration: none;
 }
 
 .channelCountLabel {

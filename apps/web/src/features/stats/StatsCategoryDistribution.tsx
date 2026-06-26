@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { formatWatchTime } from '@/lib/format-duration'
+import { generateSlug } from '@shared/slug'
 import type { CategoryDistributionItem } from '@shared/schemas/stats.schema'
 import styles from './StatsCategoryDistribution.module.css'
 
@@ -38,7 +40,16 @@ export function StatsCategoryDistribution({ items, metric }: StatsCategoryDistri
 
           return (
             <li key={item.categoryName ?? 'uncategorized'} className={styles.item}>
-              <span className={styles.name}>{displayName}</span>
+              {item.categoryName != null ? (
+                <Link
+                  to={`/subscriptions/${generateSlug(item.categoryName)}`}
+                  className={styles.name}
+                >
+                  {displayName}
+                </Link>
+              ) : (
+                <span className={styles.name}>{displayName}</span>
+              )}
               <div className={styles.barTrack} aria-hidden="true">
                 <div className={styles.barFill} style={{ width: `${barWidth}%` }} />
               </div>

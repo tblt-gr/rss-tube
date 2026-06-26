@@ -72,6 +72,7 @@ export class StatsService {
       ),
       categoryDistribution: categoryRows.map(
         (row): CategoryDistributionItem => ({
+          categoryId: row.category_id,
           categoryName: row.category_name,
           watchTimeSeconds: row.watch_time_seconds,
           viewsCount: row.views_count,
@@ -209,6 +210,7 @@ export class StatsService {
   private async queryCategoryDistribution(cutoffFilter: Prisma.Sql) {
     return this.prisma.$queryRaw<
       {
+        category_id: number | null
         category_name: string | null
         watch_time_seconds: number
         views_count: number
@@ -216,6 +218,7 @@ export class StatsService {
     >(
       Prisma.sql`
         SELECT
+          cat.id AS category_id,
           cat.name AS category_name,
           SUM(ws.watched_duration)::int AS watch_time_seconds,
           COUNT(ws.id)::int AS views_count
@@ -225,7 +228,7 @@ export class StatsService {
         LEFT JOIN channel_categories cc ON cc.channel_id = c.id
         LEFT JOIN categories cat ON cat.id = cc.category_id
         WHERE 1=1 ${cutoffFilter}
-        GROUP BY cat.name
+        GROUP BY cat.id, cat.name
         ORDER BY watch_time_seconds DESC
       `,
     )

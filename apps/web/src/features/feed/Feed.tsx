@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import type { Video } from '@shared/schemas/video.schema'
+import { generateSlug } from '@shared/slug'
 import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useCategories } from '@/api/categories'
 import { useSettings } from '@/api/settings'
@@ -25,11 +27,11 @@ import styles from './Feed.module.css'
 interface FeedProps {
   sidebarOpen?: boolean
   activeCategoryId: number | null
-  onCategoryChange: (id: number | null) => void
 }
 
-export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }: FeedProps) {
+export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   const debouncedSearch = useDebounce(searchQuery, 300)
@@ -120,10 +122,15 @@ export function Feed({ sidebarOpen = true, activeCategoryId, onCategoryChange }:
 
   const handleCategoryChange = useCallback(
     (id: number | null) => {
-      onCategoryChange(id)
       resetSearch()
+      if (id === null) {
+        navigate('/subscriptions')
+      } else {
+        const cat = categories.find((c) => c.id === id)
+        if (cat) navigate(`/subscriptions/${generateSlug(cat.name)}`)
+      }
     },
-    [onCategoryChange, resetSearch],
+    [categories, navigate, resetSearch],
   )
 
   const showCategorySkeleton = isLoading || error

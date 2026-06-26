@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCategories } from '@/api/categories'
+import { generateSlug } from '@shared/slug'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
@@ -45,6 +47,27 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+function FeedWithCategory({
+  sidebarOpen,
+  activeCategoryId,
+  onCategoryChange,
+}: {
+  sidebarOpen: boolean
+  activeCategoryId: number | null
+  onCategoryChange: (id: number | null) => void
+}) {
+  const { categorySlug } = useParams<{ categorySlug: string }>()
+  const { data: categories = [] } = useCategories()
+
+  useEffect(() => {
+    if (!categorySlug) return
+    const found = categories.find((c) => generateSlug(c.name) === categorySlug)
+    onCategoryChange(found?.id ?? null)
+  }, [categories, categorySlug, onCategoryChange])
+
+  return <Feed sidebarOpen={sidebarOpen} activeCategoryId={activeCategoryId} />
+}
 
 function AppShell() {
   return (
@@ -98,7 +121,7 @@ function AppLayout() {
   }, [isMinimizing, completeMinimize])
 
   useEffect(() => {
-    if (location.pathname !== '/subscriptions') setActiveCategoryId(null)
+    if (!location.pathname.startsWith('/subscriptions/')) setActiveCategoryId(null)
     if (sidebarIsOverlay) setSidebarOpen(false)
     resetSearch()
   }, [location.pathname, resetSearch])
@@ -132,8 +155,12 @@ function AppLayout() {
         <Route path="/" element={<Home sidebarOpen={sidebarOpen} />} />
         <Route
           path="/subscriptions"
+          element={<Feed sidebarOpen={sidebarOpen} activeCategoryId={activeCategoryId} />}
+        />
+        <Route
+          path="/subscriptions/:categorySlug"
           element={
-            <Feed
+            <FeedWithCategory
               sidebarOpen={sidebarOpen}
               activeCategoryId={activeCategoryId}
               onCategoryChange={setActiveCategoryId}
