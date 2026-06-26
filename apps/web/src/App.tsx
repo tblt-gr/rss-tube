@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCategories } from '@/api/categories'
 import { generateSlug } from '@shared/slug'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom'
 import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
@@ -48,27 +48,6 @@ const queryClient = new QueryClient({
   },
 })
 
-function FeedWithCategory({
-  sidebarOpen,
-  activeCategoryId,
-  onCategoryChange,
-}: {
-  sidebarOpen: boolean
-  activeCategoryId: number | null
-  onCategoryChange: (id: number | null) => void
-}) {
-  const { categorySlug } = useParams<{ categorySlug: string }>()
-  const { data: categories = [] } = useCategories()
-
-  useEffect(() => {
-    if (!categorySlug) return
-    const found = categories.find((c) => generateSlug(c.name) === categorySlug)
-    onCategoryChange(found?.id ?? null)
-  }, [categories, categorySlug, onCategoryChange])
-
-  return <Feed sidebarOpen={sidebarOpen} activeCategoryId={activeCategoryId} />
-}
-
 function AppShell() {
   return (
     <>
@@ -83,7 +62,13 @@ function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [showAddChannel, setShowAddChannel] = useState(false)
   const [showAddPlaylist, setShowAddPlaylist] = useState(false)
-  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null)
+  const categoryMatch = useMatch('/subscriptions/:categorySlug')
+  const { data: categories = [] } = useCategories()
+  const activeCategoryId = useMemo(() => {
+    const slug = categoryMatch?.params.categorySlug
+    if (!slug) return null
+    return categories.find((c) => generateSlug(c.name) === slug)?.id ?? null
+  }, [categoryMatch, categories])
   const playerState = usePlayerStore((s) => s.playerState)
   const isMinimizing = usePlayerStore((s) => s.isMinimizing)
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
@@ -121,7 +106,6 @@ function AppLayout() {
   }, [isMinimizing, completeMinimize])
 
   useEffect(() => {
-    if (!location.pathname.startsWith('/subscriptions/')) setActiveCategoryId(null)
     if (sidebarIsOverlay) setSidebarOpen(false)
     resetSearch()
   }, [location.pathname, resetSearch])
@@ -159,13 +143,7 @@ function AppLayout() {
         />
         <Route
           path="/subscriptions/:categorySlug"
-          element={
-            <FeedWithCategory
-              sidebarOpen={sidebarOpen}
-              activeCategoryId={activeCategoryId}
-              onCategoryChange={setActiveCategoryId}
-            />
-          }
+          element={<Feed sidebarOpen={sidebarOpen} activeCategoryId={activeCategoryId} />}
         />
         <Route path="/playlists" element={<PlaylistsMosaicView sidebarOpen={sidebarOpen} />} />
         <Route path="/playlists/:slug" element={<PlaylistView sidebarOpen={sidebarOpen} />} />
