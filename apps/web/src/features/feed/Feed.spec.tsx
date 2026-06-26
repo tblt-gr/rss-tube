@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import type { Category } from '@shared/schemas/category.schema'
 import type { Video } from '@shared/schemas/video.schema'
 import { Feed } from './Feed'
@@ -84,14 +85,11 @@ const mockVideo: Video = {
   isLiked: false,
 }
 
-function renderFeed(
-  props: { activeCategoryId?: number | null; onCategoryChange?: (id: number | null) => void } = {},
-) {
+function renderFeed(props: { activeCategoryId?: number | null } = {}) {
   return render(
-    <Feed
-      activeCategoryId={props.activeCategoryId ?? null}
-      onCategoryChange={props.onCategoryChange ?? vi.fn()}
-    />,
+    <MemoryRouter>
+      <Feed activeCategoryId={props.activeCategoryId ?? null} />
+    </MemoryRouter>,
   )
 }
 
