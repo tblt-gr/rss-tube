@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import { formatWatchTime } from '@/lib/format-duration'
 import type { TopChannelItem, TopVideoItem } from '@shared/schemas/stats.schema'
@@ -15,6 +14,7 @@ interface StatsRankingSectionProps {
   metric: Metric
   onMetricChange: (m: Metric) => void
   onPlayVideo?: (item: TopVideoItem) => void
+  onNavigateToChannel?: (youtubeId: string, name: string) => void
 }
 
 function isVideoItem(
@@ -31,6 +31,7 @@ export function StatsRankingSection({
   metric,
   onMetricChange,
   onPlayVideo,
+  onNavigateToChannel,
 }: StatsRankingSectionProps) {
   const { t } = useTranslation()
 
@@ -85,12 +86,19 @@ export function StatsRankingSection({
             return (
               <li key={item.videoId} className={styles.item}>
                 <span className={styles.rank}>{index + 1}</span>
-                <img
-                  src={item.thumbnailUrl}
-                  alt={item.title}
-                  className={styles.thumbnail}
-                  loading="lazy"
-                />
+                <button
+                  type="button"
+                  className={styles.thumbnailButton}
+                  onClick={() => onPlayVideo?.(item)}
+                  aria-label={item.title}
+                >
+                  <img
+                    src={item.thumbnailUrl}
+                    alt=""
+                    className={styles.thumbnail}
+                    loading="lazy"
+                  />
+                </button>
                 <div className={styles.info}>
                   <button type="button" className={styles.name} onClick={() => onPlayVideo?.(item)}>
                     {item.title}
@@ -110,16 +118,39 @@ export function StatsRankingSection({
           return (
             <li key={channelItem.channelName} className={styles.item}>
               <span className={styles.rank}>{index + 1}</span>
-              <ChannelAvatar
-                name={channelItem.channelName}
-                avatarUrl={channelItem.avatarUrl}
-                className={styles.channelAvatar}
-              />
+              {channelItem.channelYoutubeId ? (
+                <button
+                  type="button"
+                  className={styles.channelAvatarLink}
+                  aria-label={channelItem.channelName}
+                  onClick={() =>
+                    onNavigateToChannel?.(channelItem.channelYoutubeId!, channelItem.channelName)
+                  }
+                >
+                  <ChannelAvatar
+                    name={channelItem.channelName}
+                    avatarUrl={channelItem.avatarUrl}
+                    className={styles.channelAvatar}
+                  />
+                </button>
+              ) : (
+                <ChannelAvatar
+                  name={channelItem.channelName}
+                  avatarUrl={channelItem.avatarUrl}
+                  className={styles.channelAvatar}
+                />
+              )}
               <div className={styles.info}>
                 {channelItem.channelYoutubeId ? (
-                  <Link to={`/channel/${channelItem.channelYoutubeId}`} className={styles.name}>
+                  <button
+                    type="button"
+                    className={styles.name}
+                    onClick={() =>
+                      onNavigateToChannel?.(channelItem.channelYoutubeId!, channelItem.channelName)
+                    }
+                  >
                     {channelItem.channelName}
-                  </Link>
+                  </button>
                 ) : (
                   <span className={styles.name}>{channelItem.channelName}</span>
                 )}

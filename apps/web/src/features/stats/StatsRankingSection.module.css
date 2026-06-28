@@ -8,12 +8,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
   gap: var(--spacing-md);
 }
 
 .title {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -21,7 +21,7 @@
 
 .metricToggle {
   display: flex;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 
 .metricButton {
@@ -56,35 +56,53 @@
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
 }
 
 .item {
   display: grid;
-  grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+  grid-template-columns: 24px auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-lg);
 }
 
 .rank {
   font-size: var(--font-size-base);
   color: var(--text-secondary);
-  text-align: right;
   font-weight: 600;
+  width: auto;
+}
+
+.thumbnailButton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   flex-shrink: 0;
+  border-radius: var(--border-radius-sm);
+  overflow: hidden;
 }
 
 .thumbnail {
-  width: 40px;
-  height: 28px;
+  width: 100px;
+  height: auto;
   object-fit: cover;
-  border-radius: var(--border-radius-sm);
+  display: block;
+}
+
+.channelAvatarLink {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
 }
 
 .channelAvatar {
-  width: 40px;
-  height: 40px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: var(--bg-elevated);
   color: var(--text-secondary);
@@ -106,6 +124,7 @@
 
 .name {
   font-size: var(--font-size-lg);
+  font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -116,10 +135,6 @@
   padding: 0;
   cursor: pointer;
   text-align: left;
-}
-
-.name:hover {
-  text-decoration: underline;
 }
 
 .barTrack {

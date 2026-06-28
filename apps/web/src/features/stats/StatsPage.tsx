@@ -6,6 +6,8 @@ import { StatsPageSkeleton } from '@/components/skeleton/stats/StatsPageSkeleton
 import type { StatsPeriod, TopVideoItem } from '@shared/schemas/stats.schema'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
+import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
+import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { StatsSummaryCards } from './StatsSummaryCards'
 import { StatsRankingSection } from './StatsRankingSection'
 import { StatsCategoryDistribution } from './StatsCategoryDistribution'
@@ -28,6 +30,8 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
 
   const play = usePlayerStore((s) => s.play)
   const setPlayerState = usePlayerStore((s) => s.setPlayerState)
+  const { navigateToChannel, pendingChannel, clearPendingChannel } =
+    useChannelNavigateWithSubscribeCheck()
 
   const handlePlayVideo = useCallback(
     (item: TopVideoItem) => {
@@ -78,56 +82,67 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
     data.summary.totalWatchTimeSeconds === 0
 
   return (
-    <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>{t('statsPage.title')}</h1>
+    <>
+      <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+        <div className={styles.header}>
+          <h1 className={styles.title}>{t('statsPage.title')}</h1>
+        </div>
+
+        <div className={styles.periodSelector} role="group" aria-label={t('statsPage.title')}>
+          {periods.map((p) => (
+            <Chip key={p.value} active={period === p.value} onClick={() => setPeriod(p.value)}>
+              {p.label}
+            </Chip>
+          ))}
+        </div>
+
+        {isLoading && <StatsPageSkeleton />}
+
+        {error && !isLoading && <EmptyState icon="history" title={t('common.error')} />}
+
+        {!isLoading && !error && isEmpty && (
+          <EmptyState
+            icon="bar-chart"
+            title={t('statsPage.emptyTitle')}
+            description={t('statsPage.emptyDescription')}
+          />
+        )}
+
+        {!isLoading && !error && data && !isEmpty && (
+          <div className={styles.sections}>
+            <StatsSummaryCards summary={data.summary} />
+            <div className={styles.rankings}>
+              <StatsRankingSection
+                title={t('statsPage.topVideos')}
+                items={data.topVideos}
+                type="videos"
+                metric={videoMetric}
+                onMetricChange={setVideoMetric}
+                onPlayVideo={handlePlayVideo}
+              />
+              <StatsRankingSection
+                title={t('statsPage.topChannels')}
+                items={data.topChannels}
+                type="channels"
+                metric={channelMetric}
+                onMetricChange={setChannelMetric}
+                onNavigateToChannel={navigateToChannel}
+              />
+            </div>
+            {data.categoryDistribution.length > 0 && (
+              <StatsCategoryDistribution items={data.categoryDistribution} metric={videoMetric} />
+            )}
+          </div>
+        )}
       </div>
 
-      <div className={styles.periodSelector} role="group" aria-label={t('statsPage.title')}>
-        {periods.map((p) => (
-          <Chip key={p.value} active={period === p.value} onClick={() => setPeriod(p.value)}>
-            {p.label}
-          </Chip>
-        ))}
-      </div>
-
-      {isLoading && <StatsPageSkeleton />}
-
-      {error && !isLoading && <EmptyState icon="history" title={t('common.error')} />}
-
-      {!isLoading && !error && isEmpty && (
-        <EmptyState
-          icon="bar-chart"
-          title={t('statsPage.emptyTitle')}
-          description={t('statsPage.emptyDescription')}
+      {pendingChannel && (
+        <SubscribeConfirmDialog
+          channelName={pendingChannel.name}
+          channelYoutubeId={pendingChannel.youtubeId}
+          onClose={clearPendingChannel}
         />
       )}
-
-      {!isLoading && !error && data && !isEmpty && (
-        <div className={styles.sections}>
-          <StatsSummaryCards summary={data.summary} />
-          <div className={styles.rankings}>
-            <StatsRankingSection
-              title={t('statsPage.topVideos')}
-              items={data.topVideos}
-              type="videos"
-              metric={videoMetric}
-              onMetricChange={setVideoMetric}
-              onPlayVideo={handlePlayVideo}
-            />
-            <StatsRankingSection
-              title={t('statsPage.topChannels')}
-              items={data.topChannels}
-              type="channels"
-              metric={channelMetric}
-              onMetricChange={setChannelMetric}
-            />
-          </div>
-          {data.categoryDistribution.length > 0 && (
-            <StatsCategoryDistribution items={data.categoryDistribution} metric={videoMetric} />
-          )}
-        </div>
-      )}
-    </div>
+    </>
   )
 }

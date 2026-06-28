@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import type { Category } from '@shared/schemas/category.schema'
+import { generateSlug } from '@shared/slug'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'
 import { useChannels } from '@/api/channels'
 import { useToastStore } from '@/stores/toast-store'
@@ -183,7 +185,12 @@ export function CategoriesTab() {
                   <Icon name="drag-handle" aria-hidden />
                 </button>
                 <span className={styles.name}>
-                  <span className={styles.nameText}>{category.name}</span>
+                  <Link
+                    to={`/subscriptions/${generateSlug(category.name)}`}
+                    className={styles.nameText}
+                  >
+                    {category.name}
+                  </Link>
                   {category.channelCount > 0 && (
                     <span className={styles.channelCountLabel}>({category.channelCount})</span>
                   )}

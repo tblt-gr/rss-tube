@@ -34,6 +34,7 @@ export const TopChannelItemSchema = z.object({
 })
 
 export const CategoryDistributionItemSchema = z.object({
+  categoryId: z.number().int().nullable(),
   categoryName: z.string().nullable(),
   watchTimeSeconds: z.number().int().nonnegative(),
   viewsCount: z.number().int().nonnegative(),
