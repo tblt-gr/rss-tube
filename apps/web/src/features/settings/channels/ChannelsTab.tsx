@@ -5,7 +5,6 @@ import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useChannelsPaginated } from '@/api/channels'
 import { useSearchStore } from '@/stores/search-store'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
-import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelActionsMenu } from '@/hooks/use-channel-actions-menu'
 import { AddChannelDialog } from '@/features/channel/dialogs/AddChannelDialog.tsx'
 import { Button } from '@/components/ui/button/Button'
@@ -56,8 +55,6 @@ export function ChannelsTab() {
   const resetSearch = useSearchStore((s) => s.reset)
   useSetSearchPlaceholder(t('channelsTab.searchPlaceholder'))
 
-  const debouncedSearch = useDebounce(searchQuery, 300)
-
   useEffect(() => {
     return () => resetSearch()
   }, [resetSearch])
@@ -69,7 +66,7 @@ export function ChannelsTab() {
     hasNextPage = false,
     isFetchingNextPage = false,
     total,
-  } = useChannelsPaginated(undefined, debouncedSearch)
+  } = useChannelsPaginated(undefined, searchQuery)
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const navigateToChannel = useChannelNavigate()
   const [addingChannel, setAddingChannel] = useState(false)

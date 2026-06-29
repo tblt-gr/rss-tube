@@ -15,7 +15,6 @@ import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
-import { useDebounce } from '@/hooks/use-debounce'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
@@ -43,7 +42,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   const { t } = useTranslation()
   useSetSearchPlaceholder(t('markersPage.searchPlaceholder'))
   const searchQuery = useSearchStore((s) => s.searchQuery)
-  const debouncedSearch = useDebounce(searchQuery, 300)
   const [sortBy, setSortBy] = useState<SortBy>('recent')
   const {
     markers = [],
@@ -53,7 +51,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
     hasNextPage = false,
     isFetchingNextPage = false,
     total,
-  } = useMarkersWithVideos({ q: debouncedSearch.trim() || undefined, sortBy })
+  } = useMarkersWithVideos({ q: searchQuery.trim() || undefined, sortBy })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
@@ -199,10 +197,10 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           <EmptyState
             icon="marker"
             title={
-              debouncedSearch.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')
+              searchQuery.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')
             }
             description={
-              debouncedSearch.trim() ? undefined : t('markersPage.emptyStateDescription')
+              searchQuery.trim() ? undefined : t('markersPage.emptyStateDescription')
             }
           />
         ))}

@@ -9,7 +9,6 @@ import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
-import { useDebounce } from '@/hooks/use-debounce'
 import { useChannelActionsMenu } from '@/hooks/use-channel-actions-menu'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -49,7 +48,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const youtubeChannelId = params.id ?? null
 
   const searchQuery = useSearchStore((s) => s.searchQuery)
-  const debouncedSearch = useDebounce(searchQuery, 300)
   const menu = useContextMenuState<Video>()
   const [channelMenuAnchor, setChannelMenuAnchor] = useState<HTMLElement | null>(null)
   const [editingChannel, setEditingChannel] = useState<Channel | null>(null)
@@ -89,7 +87,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       channelId: channel?.id,
       includeHidden: true,
       includeMuted: true,
-      q: debouncedSearch || undefined,
+      q: searchQuery || undefined,
       sort: SORT_QUERY[sortBy].sort,
       order: SORT_QUERY[sortBy].order,
     },
@@ -290,7 +288,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             onWatchLater={handleWatchLater}
             onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
-            highlightQuery={debouncedSearch || undefined}
+            highlightQuery={searchQuery || undefined}
             showChannelName={false}
           />
           <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />

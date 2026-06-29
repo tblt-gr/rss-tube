@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
+import { useDebounce } from '@/hooks/use-debounce'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useThemeStore } from '@/stores/theme-store'
@@ -24,6 +25,21 @@ export function Header({ onMenuToggle }: HeaderProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const setSearchQuery = useSearchStore((s) => s.setSearchQuery)
   const searchPlaceholder = useSearchStore((s) => s.searchPlaceholder)
+  const [inputValue, setInputValue] = useState('')
+  const debouncedInput = useDebounce(inputValue, 300)
+
+  useEffect(() => {
+    setSearchQuery(debouncedInput)
+  }, [debouncedInput, setSearchQuery])
+
+  useEffect(() => {
+    if (searchQuery === '') setInputValue('')
+  }, [searchQuery])
+
+  const handleInputChange = (v: string) => {
+    setInputValue(v)
+    if (v === '') setSearchQuery('')
+  }
 
   const { trigger, isRefreshing, progress, error, clearError } = useRefresh()
 
@@ -57,6 +73,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
   function closeMobileSearch() {
     setMobileSearchOpen(false)
+    setInputValue('')
     setSearchQuery('')
   }
 
@@ -84,8 +101,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
             />
             <div className={styles.mobileSearchOverlaySearch}>
               <SearchBar
-                value={searchQuery}
-                onChange={setSearchQuery}
+                value={inputValue}
+                onChange={handleInputChange}
                 placeholder={searchPlaceholder ?? t('search.placeholder')}
                 ariaLabel={searchPlaceholder ?? t('search.ariaLabel')}
                 clearAriaLabel={t('search.clearAriaLabel')}
@@ -120,8 +137,8 @@ export function Header({ onMenuToggle }: HeaderProps) {
             {!hideSearchBar && (
               <div className={styles.searchContainer}>
                 <SearchBar
-                  value={searchQuery}
-                  onChange={setSearchQuery}
+                  value={inputValue}
+                  onChange={handleInputChange}
                   placeholder={searchPlaceholder ?? t('search.placeholder')}
                   ariaLabel={searchPlaceholder ?? t('search.ariaLabel')}
                   clearAriaLabel={t('search.clearAriaLabel')}

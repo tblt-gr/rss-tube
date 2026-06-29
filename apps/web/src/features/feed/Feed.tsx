@@ -15,7 +15,6 @@ import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { EmptyState } from './empty-state/EmptyState'
 import { FeedGrid } from './feed-grid/FeedGrid'
-import { useDebounce } from '@/hooks/use-debounce'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
@@ -34,7 +33,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const navigate = useNavigate()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
-  const debouncedSearch = useDebounce(searchQuery, 300)
   const menu = useContextMenuState<Video>()
   const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
@@ -69,7 +67,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
     page: 1,
     limit: DEFAULT_PAGE_LIMIT,
     categoryId: activeCategoryId ?? undefined,
-    q: debouncedSearch || undefined,
+    q: searchQuery || undefined,
     hideWatched: settings?.hideWatchedGlobal || undefined,
   })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
@@ -169,10 +167,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
         </div>
       )}
       {(isLoading || error) && <FeedSkeleton columnCount={columnCount} />}
-      {!isLoading && !error && data?.videos.length === 0 && debouncedSearch && (
+      {!isLoading && !error && data?.videos.length === 0 && searchQuery && (
         <p aria-live="polite">{t('search.noResults')}</p>
       )}
-      {!isLoading && !error && data?.videos.length === 0 && !debouncedSearch && <EmptyState />}
+      {!isLoading && !error && data?.videos.length === 0 && !searchQuery && <EmptyState />}
       {!error && data && data.videos.length > 0 && (
         <>
           <FeedGrid
@@ -184,7 +182,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
             onWatchLater={handleWatchLater}
             onAddToQueue={handleAddToQueue}
             onContextMenu={handleContextMenu}
-            highlightQuery={debouncedSearch || undefined}
+            highlightQuery={searchQuery || undefined}
           />
           <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
           {isFetchingNextPage && (
