@@ -122,18 +122,20 @@ export function VideoCard({
         )}
       </div>
 
-      <div className={styles.titleRow}>
-        <ChannelAvatarLink
-          name={video.channelName}
-          avatarUrl={video.channelAvatarUrl}
-          channelYoutubeId={video.channelYoutubeId}
-          channelYoutubeUrl={video.channelYoutubeUrl}
-          onNavigate={navigateToChannel}
-          className={styles.channelAvatarButton}
-          avatarClassName={styles.channelAvatar}
-          ariaLabel={t('player.goToChannel', { name: video.channelName })}
-          stopPropagation
-        />
+      <div className={`${styles.titleRow}${!showChannelName ? ` ${styles.titleRowNoAvatar}` : ''}`}>
+        {showChannelName && (
+          <ChannelAvatarLink
+            name={video.channelName}
+            avatarUrl={video.channelAvatarUrl}
+            channelYoutubeId={video.channelYoutubeId}
+            channelYoutubeUrl={video.channelYoutubeUrl}
+            onNavigate={navigateToChannel}
+            className={styles.channelAvatarButton}
+            avatarClassName={styles.channelAvatar}
+            ariaLabel={t('player.goToChannel', { name: video.channelName })}
+            stopPropagation
+          />
+        )}
 
         <VideoTextContent
           video={video}
@@ -154,7 +156,7 @@ export function VideoCard({
           <IconButton
             className={styles.dotButton}
             icon="more-vert"
-            size="sm"
+            size="md"
             label={t('videoCard.moreOptions')}
             onClick={(e) => {
               e.stopPropagation()
