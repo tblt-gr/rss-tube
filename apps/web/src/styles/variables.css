@@ -19,7 +19,10 @@
   --overlay-button: rgba(0, 0, 0, 0.45);
   --scrollbar-color: #717171;
   --bg-surface: var(--bg-elevated);
+
+  /* Effects */
   --box-shadow: 0 4px 32px 0 rgba(0, 0, 0, 0.1);
+  --progress-bar-gradient: linear-gradient(90deg, var(--accent-red) 80%, #ff2791);
 
   /* Layout dimensions */
   --header-height: 56px;

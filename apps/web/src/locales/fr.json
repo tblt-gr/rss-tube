@@ -27,6 +27,7 @@
   "header": {
     "menuButton": "Menu",
     "refreshButton": "Rafraîchir",
+    "refreshProgress": "Progression du rafraîchissement",
     "settingsButton": "Paramètres",
     "refreshError": "Impossible de lancer le rafraîchissement",
     "searchButton": "Rechercher",
@@ -717,6 +718,7 @@
   },
   "importOptionsDialog": {
     "title": "Options d'import",
+    "progressLabel": "Progression de l'import",
     "modeMerge": "Fusionner",
     "modeReplace": "Remplacer tout",
     "replaceWarning": "Cela supprimera définitivement les données existantes pour les types sélectionnés.",
