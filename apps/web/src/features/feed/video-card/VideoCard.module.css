@@ -53,6 +53,10 @@
   margin-bottom: var(--spacing-2xl);
 }
 
+.titleRowNoAvatar {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .channelAvatarButton {
   display: block;
   background: none;
