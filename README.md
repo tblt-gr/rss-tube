@@ -97,12 +97,15 @@ Developer wrapper:
 ```bash
 pnpm docker:up    # same script, requires Node and pnpm
 pnpm docker:down  # stop and remove containers
+pnpm docker:build # rebuild images without restarting
 pnpm docker:logs  # follow container logs
 pnpm docker:clear # destructive cleanup: containers, project volumes, .env.docker and unused Docker data
 ```
 
 `pnpm docker:clear` also works when `.env.docker` has already been removed by falling back to
 `.env.docker.example`.
+
+Use `./scripts/docker-up.sh` and `./scripts/docker-down.sh` to run docker without pnpm.
 
 ## Quick Start for Development
 
@@ -111,6 +114,7 @@ pnpm install     # Install dependencies
 pnpm dev:db      # Creates .env.dev if missing, then starts PostgreSQL
 pnpm dev:api     # Applies migrations, then starts API watch mode
 pnpm dev:web     # Vite dev server with --mode dev
+pnpm dev:down    # stop dev containers, keep volumes
 pnpm dev:clear   # Destructive cleanup: containers, project volumes and .env.dev
 
 pnpm build       # Build all packages
