@@ -7,6 +7,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useThemeStore } from '@/stores/theme-store'
 import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { ProgressBar } from '@/components/ui/ProgressBar'
 import styles from './Header.module.css'
 
 const noop = () => {}
@@ -61,9 +62,12 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
   return (
     <>
-      <div
-        className={`${styles.progressBar}${isRefreshing ? ` ${styles.visible}` : ''}`}
-        style={{ width: `${progressPercent}%` }}
+      <ProgressBar
+        value={progressPercent}
+        className={[styles.progressBar, isRefreshing && styles.visible].filter(Boolean).join(' ')}
+        aria-label={t('header.refreshProgress')}
+        aria-valuenow={progress.current}
+        aria-valuemax={progress.total}
       />
       <header
         className={styles.header}

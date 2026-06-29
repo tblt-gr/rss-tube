@@ -18,17 +18,10 @@
 }
 
 .progressTrack {
-  height: 6px;
+  height: 3px;
   background: var(--bg-tertiary);
   border-radius: var(--border-radius-sm);
   overflow: hidden;
-}
-
-.progressBar {
-  height: 100%;
-  background: var(--accent-blue);
-  border-radius: var(--border-radius-sm);
-  transition: width 0.3s ease;
 }
 
 .modeSection {

@@ -27,6 +27,7 @@
   "header": {
     "menuButton": "Menu",
     "refreshButton": "Refresh",
+    "refreshProgress": "Refresh progress",
     "settingsButton": "Settings",
     "refreshError": "Unable to start refresh",
     "searchButton": "Search",
@@ -717,6 +718,7 @@
   },
   "importOptionsDialog": {
     "title": "Import options",
+    "progressLabel": "Import progress",
     "modeMerge": "Merge",
     "modeReplace": "Replace all",
     "replaceWarning": "This will permanently delete existing data for the selected types.",

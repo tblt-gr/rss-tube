@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ProgressBar } from '@/components/ui/ProgressBar'
 import styles from './VideoThumbnail.module.css'
 
 interface VideoThumbnailProps {
@@ -30,7 +31,7 @@ export function VideoThumbnail({
   variant = 'default',
 }: VideoThumbnailProps) {
   const { t } = useTranslation()
-  const progress = savedPosition != null && savedPosition > 0 && duration != null
+  const progress = savedPosition != null && savedPosition > 0 && duration != null && duration > 0
 
   return (
     <button
@@ -49,19 +50,13 @@ export function VideoThumbnail({
         )}
         {overlay}
         {progress && (
-          <div
+          <ProgressBar
+            value={(savedPosition / duration) * 100}
             className={styles.progressBar}
-            role="progressbar"
-            aria-valuenow={savedPosition}
-            aria-valuemin={0}
-            aria-valuemax={duration}
             aria-label={t('videoCard.watchProgress')}
-          >
-            <div
-              className={styles.progressFill}
-              style={{ width: `${Math.min(100, (savedPosition / duration) * 100)}%` }}
-            />
-          </div>
+            aria-valuenow={savedPosition}
+            aria-valuemax={duration}
+          />
         )}
       </span>
     </button>

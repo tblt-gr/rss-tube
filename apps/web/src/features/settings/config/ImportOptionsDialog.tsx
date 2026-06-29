@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import { Radio } from '@/components/ui/radio/Radio'
+import { ProgressBar } from '@/components/ui/ProgressBar'
 import type { ImportDataType, ImportOptions } from '@shared/schemas/data.schema'
 import styles from './ImportOptionsDialog.module.css'
 
@@ -120,18 +121,13 @@ export function ImportOptionsDialog({
                 {progress.done}/{progress.total}
               </span>
             </div>
-            <div
+            <ProgressBar
+              value={progress.total > 0 ? (progress.done / progress.total) * 100 : 0}
               className={styles.progressTrack}
-              role="progressbar"
-              aria-valuemin={0}
+              aria-label={t('importOptionsDialog.progressLabel')}
               aria-valuemax={progress.total}
               aria-valuenow={progress.done}
-            >
-              <div
-                className={styles.progressBar}
-                style={{ width: `${(progress.done / progress.total) * 100}%` }}
-              />
-            </div>
+            />
           </div>
         )}
         <div className={styles.modeSection}>
