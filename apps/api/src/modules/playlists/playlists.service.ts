@@ -3,7 +3,6 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
-  Logger,
   NotFoundException,
   type OnModuleInit,
 } from '@nestjs/common'
@@ -50,8 +49,6 @@ const LIST_INCLUDE = {
 
 @Injectable()
 export class PlaylistsService implements OnModuleInit {
-  private readonly logger = new Logger(PlaylistsService.name)
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly youtubeMetadata: YoutubeMetadataService,
@@ -175,10 +172,7 @@ export class PlaylistsService implements OnModuleInit {
   }
 
   private normalizePlaylistName(name: string): string {
-    return name
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLocaleLowerCase('fr-FR')
+    return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr-FR')
   }
 
   private toListDto(playlist: {
