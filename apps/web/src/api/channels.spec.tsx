@@ -8,7 +8,7 @@ import {
   useCreateChannel,
   useDeleteChannel,
   useRefreshChannelMetadata,
-} from './channels'
+} from '@/api/channels'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

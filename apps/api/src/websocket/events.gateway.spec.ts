@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { EventsGateway } from './events.gateway.js'
+import { EventsGateway } from '@websocket/events.gateway'
 
 function createMockConfig(authEnabled: boolean) {
   return {

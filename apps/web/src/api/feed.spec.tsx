@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/lib/query-keys'
-import { useFeedVideos, useInfiniteFeedVideos } from './feed'
+import { useFeedVideos, useInfiniteFeedVideos } from '@/api/feed'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

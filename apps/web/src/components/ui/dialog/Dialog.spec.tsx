@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { Dialog } from './Dialog'
+import { Dialog } from '@/components/ui/dialog/Dialog'
 
 describe('Dialog', () => {
   it('keeps overlay clicks disabled when requested', async () => {

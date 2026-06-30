@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useScrollToTopOnRouteChange } from './use-scroll-to-top-on-route-change'
+import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
 
 function ScrollProbe() {
   useScrollToTopOnRouteChange()

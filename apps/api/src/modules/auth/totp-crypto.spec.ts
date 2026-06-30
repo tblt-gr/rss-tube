@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decrypt, encrypt } from './totp-crypto.js'
+import { decrypt, encrypt } from '@modules/auth/totp-crypto'
 
 const KEY = 'a-very-long-totp-encryption-key-at-least-32-chars'
 

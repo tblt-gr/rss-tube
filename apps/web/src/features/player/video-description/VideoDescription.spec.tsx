@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { VideoDescription } from './VideoDescription'
+import { VideoDescription } from '@/features/player/video-description/VideoDescription'
 
 describe('VideoDescription', () => {
   it('renders the header before the description content', () => {

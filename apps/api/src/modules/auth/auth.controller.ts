@@ -17,8 +17,8 @@ import { Cookie } from '@common/decorators/cookie.decorator'
 import { CurrentUser } from '@common/decorators/current-user.decorator'
 import { Public } from '@common/decorators/public.decorator'
 import type { Env } from '@config/env.schema'
-import type { JwtPayload } from './auth.service.js'
-import { AuthService } from './auth.service.js'
+import type { JwtPayload } from '@modules/auth/auth.service'
+import { AuthService } from '@modules/auth/auth.service'
 import {
   type LoginBody,
   LoginBodySchema,

@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useInfiniteScroll } from './use-infinite-scroll'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 
 type IntersectionCallback = IntersectionObserverCallback
 

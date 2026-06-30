@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
-import { GlobalFiltersController } from './global-filters.controller.js'
-import { GlobalFiltersService } from './global-filters.service.js'
+import { GlobalFiltersController } from '@modules/global-filters/global-filters.controller'
+import { GlobalFiltersService } from '@modules/global-filters/global-filters.service'
 
 @Module({
   controllers: [GlobalFiltersController],

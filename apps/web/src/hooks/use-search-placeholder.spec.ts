@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { useSearchStore } from '@/stores/search-store'
-import { useSetSearchPlaceholder } from './use-search-placeholder'
+import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 
 describe('useSetSearchPlaceholder', () => {
   beforeEach(() => {

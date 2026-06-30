@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useChannelNavigate } from './use-channel-navigate'
+import { useChannelNavigate } from '@/hooks/use-channel-navigate'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 
 const mockNavigate = vi.fn()

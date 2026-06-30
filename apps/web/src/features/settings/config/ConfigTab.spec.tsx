@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ConfigTab } from './ConfigTab'
+import { ConfigTab } from '@/features/settings/config/ConfigTab'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()

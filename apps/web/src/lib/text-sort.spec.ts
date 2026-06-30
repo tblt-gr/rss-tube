@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareTextInsensitive } from './text-sort'
+import { compareTextInsensitive } from '@/lib/text-sort'
 
 describe('compareTextInsensitive', () => {
   it('sorts text without accents or case sensitivity', () => {

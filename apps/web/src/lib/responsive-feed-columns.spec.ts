@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   getResponsiveFeedColumnCount,
   getResponsiveFeedColumnVars,
-} from './responsive-feed-columns'
+} from '@/lib/responsive-feed-columns'
 
 describe('responsive feed columns', () => {
   it('steps configured columns down at smaller breakpoints', () => {

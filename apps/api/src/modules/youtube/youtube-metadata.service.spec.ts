@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
 import type { ConfigService } from '@nestjs/config'
 import axios from 'axios'
-import { YoutubeMetadataService } from './youtube-metadata.service.js'
+import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 
 vi.mock('axios')
 const mockedAxiosGet = axios.get as MockedFunction<typeof axios.get>

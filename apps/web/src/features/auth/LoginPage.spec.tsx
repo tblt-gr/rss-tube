@@ -26,7 +26,7 @@ vi.mock('@/stores/toast-store', () => ({
     selector({ push: mockPush }),
 }))
 
-import { LoginPage } from './LoginPage'
+import { LoginPage } from '@/features/auth/LoginPage'
 
 function fillCredentials() {
   fireEvent.change(screen.getByLabelText(/loginPage.usernameLabel/), {

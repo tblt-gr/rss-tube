@@ -7,7 +7,7 @@ import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-
 import { ApiError } from '@/lib/api'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
-import { usePlaylistSelectorDialog } from './use-playlist-selector-dialog'
+import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 
 type StandardVideoAction = 'addToQueue' | 'watchLater' | 'saveToPlaylist'
 

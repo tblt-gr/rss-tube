@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { ApiError } from '@/lib/api'
-import { useVideoActions } from './use-video-actions'
+import { useVideoActions } from '@/hooks/use-video-actions'
 
 const mockAddToQueue = vi.fn()
 const mockPush = vi.fn()

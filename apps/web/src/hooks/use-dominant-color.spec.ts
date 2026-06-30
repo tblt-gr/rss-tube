@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { darkenDominantColor, useDominantColor } from './use-dominant-color'
+import { darkenDominantColor, useDominantColor } from '@/hooks/use-dominant-color'
 
 const defaultColor = '20, 20, 20'
 

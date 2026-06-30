@@ -1,9 +1,9 @@
 import type { Marker } from '@shared/schemas/marker.schema'
 import type { Video } from '@shared/schemas/video.schema'
-import { QueuePanel } from './queue/QueuePanel'
-import { ChaptersPanel } from './chapters/ChaptersPanel'
-import { MarkersPanel } from './markers/MarkersPanel'
-import { SuggestionsPanel } from './suggestions/SuggestionsPanel'
+import { QueuePanel } from '@/features/player/queue/QueuePanel'
+import { ChaptersPanel } from '@/features/player/chapters/ChaptersPanel'
+import { MarkersPanel } from '@/features/player/markers/MarkersPanel'
+import { SuggestionsPanel } from '@/features/player/suggestions/SuggestionsPanel'
 
 interface Chapter {
   seconds: number

@@ -32,19 +32,19 @@ const totpMock = vi.hoisted(() => ({
   verifyTotp: vi.fn(() => 0 as number | null),
 }))
 
-vi.mock('./totp.js', () => ({
+vi.mock('@modules/auth/totp', () => ({
   TOTP_STEP_SIZE: 30,
   generateTotpSecret: totpMock.generateTotpSecret,
   buildOtpauthUri: totpMock.buildOtpauthUri,
   verifyTotp: totpMock.verifyTotp,
 }))
 
-vi.mock('./totp-crypto.js', () => ({
+vi.mock('@modules/auth/totp-crypto', () => ({
   encrypt: vi.fn((value: string) => `enc:${value}`),
   decrypt: vi.fn((value: string) => value.replace(/^enc:/, '')),
 }))
 
-import { AuthService } from './auth.service.js'
+import { AuthService } from '@modules/auth/auth.service'
 
 function createMockPrisma() {
   return {

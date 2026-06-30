@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
-import { CarouselSection } from './CarouselSection'
+import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (selector: (s: { queueNext: () => void }) => unknown) =>

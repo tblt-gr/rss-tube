@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { Video } from '@shared/schemas/video.schema'
-import { ChannelPage } from './ChannelPage'
+import { ChannelPage } from '@/features/channel/ChannelPage'
 import { useChannelByYoutubeId, useRefreshChannelMetadata } from '@/api/channels'
 import { useInfiniteFeedVideos } from '@/api/feed'
 

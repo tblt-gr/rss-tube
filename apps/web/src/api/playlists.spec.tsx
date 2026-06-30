@@ -14,7 +14,7 @@ import {
   useRemoveVideoFromPlaylist,
   useReorderPlaylistVideos,
   useUpdatePlaylist,
-} from './playlists'
+} from '@/api/playlists'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

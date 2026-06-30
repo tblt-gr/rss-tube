@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { CarouselSkeleton } from './CarouselSkeleton'
+import { CarouselSkeleton } from '@/components/skeleton/carousel/CarouselSkeleton'
 
 describe('CarouselSkeleton', () => {
   it('renders the configured number of visible skeleton cards', () => {

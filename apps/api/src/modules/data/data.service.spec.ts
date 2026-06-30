@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppDump, ImportOptions } from '@shared/schemas/data.schema'
-import { DataExportService } from './data-export.service.js'
-import { DataImportService } from './data-import.service.js'
-import { DataService } from './data.service.js'
+import { DataExportService } from '@modules/data/data-export.service'
+import { DataImportService } from '@modules/data/data-import.service'
+import { DataService } from '@modules/data/data.service'
 
 const PlaylistType = {
   DEFAULT: 'DEFAULT',

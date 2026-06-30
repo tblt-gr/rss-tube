@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { ApiError } from '@/lib/api'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
-import { Player } from './Player'
+import { Player } from '@/features/player/Player'
 import styles from './Player.module.css'
 
 const mockState = vi.hoisted(() => ({

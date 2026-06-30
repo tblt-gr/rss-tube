@@ -1,4 +1,4 @@
-import { ApiError } from './api'
+import { ApiError } from '@/lib/api'
 
 export function extractErrorCode(error: unknown): string | null {
   if (!(error instanceof ApiError)) return null

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
 import { ScheduleModule } from '@nestjs/schedule'
-import { FeedController } from './feed.controller.js'
-import { FeedService } from './feed.service.js'
-import { RssService } from './rss.service.js'
+import { FeedController } from '@modules/feed/feed.controller'
+import { FeedService } from '@modules/feed/feed.service'
+import { RssService } from '@modules/feed/rss.service'
 import { WebsocketModule } from '@websocket/websocket.module'
 
 @Module({

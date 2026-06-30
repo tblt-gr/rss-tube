@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { PlaylistViewSkeleton } from './PlaylistViewSkeleton'
+import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 
 describe('PlaylistViewSkeleton', () => {
   it('renders the side panel skeleton', () => {

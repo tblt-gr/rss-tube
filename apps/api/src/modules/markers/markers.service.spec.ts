@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NotFoundException } from '@nestjs/common'
-import { MarkersService } from './markers.service.js'
+import { MarkersService } from '@modules/markers/markers.service'
 
 function createMockPrisma() {
   return {

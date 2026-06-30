@@ -27,7 +27,7 @@ import {
   type UpdateCategoryDto,
   UpdateCategorySchema,
 } from '@shared/schemas/category.schema'
-import { CategoriesService } from './categories.service.js'
+import { CategoriesService } from '@modules/categories/categories.service'
 
 @Controller('categories')
 export class CategoriesController {

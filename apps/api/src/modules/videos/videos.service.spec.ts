@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ConflictException, NotFoundException } from '@nestjs/common'
-import { VideosService } from './videos.service.js'
+import { VideosService } from '@modules/videos/videos.service'
 
 function createMockPrisma() {
   return {

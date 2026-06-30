@@ -4,7 +4,7 @@ import type { ExecutionContext } from '@nestjs/common'
 import type { Reflector } from '@nestjs/core'
 import type { JwtService } from '@nestjs/jwt'
 import type { ConfigService } from '@nestjs/config'
-import { JwtAuthGuard } from './jwt-auth.guard.js'
+import { JwtAuthGuard } from '@common/guards/jwt-auth.guard'
 import { IS_PUBLIC_KEY } from '@common/decorators/public.decorator'
 
 function createContext(): ExecutionContext {

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
-import { usePlaylistSelectorDialog } from './use-playlist-selector-dialog'
+import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 
 const video: Video = {
   id: 1,

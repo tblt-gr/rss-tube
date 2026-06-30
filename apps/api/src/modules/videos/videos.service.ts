@@ -12,7 +12,7 @@ import { ErrorCode } from '@shared/errors'
 import { buildPrefixTsQuery } from '@common/search/ts-query'
 import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
-import { videoToDto } from './video.mapper.js'
+import { videoToDto } from '@modules/videos/video.mapper'
 
 type RawVideoRow = {
   id: number

@@ -20,7 +20,7 @@ vi.mock('@/stores/toast-store', () => ({
   useToastStore: (selector: (s: { push: () => void }) => unknown) => selector({ push: vi.fn() }),
 }))
 
-import { TwoFactorSection } from './TwoFactorSection'
+import { TwoFactorSection } from '@/features/settings/account/two-factor/TwoFactorSection'
 
 describe('TwoFactorSection', () => {
   beforeEach(() => {

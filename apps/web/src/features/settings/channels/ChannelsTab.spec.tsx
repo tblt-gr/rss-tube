@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema'
 import { useSearchStore } from '@/stores/search-store'
-import { ChannelsTab } from './ChannelsTab'
+import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 
 const updateChannelMock = vi.fn()
 const useChannelsPaginatedMock = vi.fn()

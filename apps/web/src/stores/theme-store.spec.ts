@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { THEME_KEY } from './theme-store'
+import { THEME_KEY } from '@/stores/theme-store'
 
 describe('resolveInitialTheme', () => {
   beforeEach(() => {

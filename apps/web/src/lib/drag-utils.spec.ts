@@ -1,4 +1,4 @@
-import { cleanupDragPreviewImage, setDragPreviewImage, shouldDropAfter } from './drag-utils'
+import { cleanupDragPreviewImage, setDragPreviewImage, shouldDropAfter } from '@/lib/drag-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 afterEach(() => {

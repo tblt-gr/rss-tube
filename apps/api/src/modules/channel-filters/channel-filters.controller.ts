@@ -18,7 +18,7 @@ import {
   type CreateChannelFilterDto,
   type UpdateChannelFilterDto,
 } from '@shared/schemas/channel-filter.schema'
-import { ChannelFiltersService } from './channel-filters.service.js'
+import { ChannelFiltersService } from '@modules/channel-filters/channel-filters.service'
 
 @Controller('channels/:channelId/filters')
 export class ChannelFiltersController {

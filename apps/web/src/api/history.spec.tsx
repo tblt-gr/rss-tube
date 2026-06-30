@@ -8,7 +8,7 @@ import {
   useCloseWatchSession,
   useOpenWatchSession,
   useRemoveFromHistory,
-} from './history'
+} from '@/api/history'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

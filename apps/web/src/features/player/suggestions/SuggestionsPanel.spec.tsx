@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
-import { SuggestionsPanel } from './SuggestionsPanel'
+import { SuggestionsPanel } from '@/features/player/suggestions/SuggestionsPanel'
 import type { Video } from '@shared/schemas/video.schema'
 import { useVideoSuggestions } from '@/api/videos'
 

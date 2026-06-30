@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { IconButton } from './IconButton'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 
 describe('IconButton', () => {
   it('renders with correct aria-label and title', () => {

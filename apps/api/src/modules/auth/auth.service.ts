@@ -17,8 +17,8 @@ import { ErrorCode } from '@shared/errors'
 import type { AuthStatusResponse, MeResponse, TotpSetupResponse } from '@shared/schemas/auth.schema'
 import type { Env } from '@config/env.schema'
 import { PrismaService } from '@database/prisma.service'
-import { decrypt, encrypt } from './totp-crypto.js'
-import { buildOtpauthUri, generateTotpSecret, TOTP_STEP_SIZE, verifyTotp } from './totp.js'
+import { decrypt, encrypt } from '@modules/auth/totp-crypto'
+import { buildOtpauthUri, generateTotpSecret, TOTP_STEP_SIZE, verifyTotp } from '@modules/auth/totp'
 
 const BCRYPT_ROUNDS = 12
 const REVOKED_TOKEN_RETENTION_DAYS = 30

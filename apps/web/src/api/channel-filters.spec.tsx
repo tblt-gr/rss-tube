@@ -7,7 +7,7 @@ import {
   useCreateChannelFilter,
   useDeleteChannelFilter,
   useUpdateChannelFilter,
-} from './channel-filters'
+} from '@/api/channel-filters'
 
 const mocks = vi.hoisted(() => ({
   delete: vi.fn(),

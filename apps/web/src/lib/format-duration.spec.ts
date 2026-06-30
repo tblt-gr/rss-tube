@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatTimecode, formatWatchTime } from './format-duration'
+import { formatTimecode, formatWatchTime } from '@/lib/format-duration'
 
 describe('formatTimecode', () => {
   it('formats zero seconds', () => {

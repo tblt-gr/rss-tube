@@ -5,7 +5,7 @@ import {
   type MarkerListQuery,
   type MarkerListResponse,
 } from '@shared/schemas/marker.schema'
-import { MarkersService } from './markers.service.js'
+import { MarkersService } from '@modules/markers/markers.service'
 
 @Controller('markers')
 export class MarkersListController {

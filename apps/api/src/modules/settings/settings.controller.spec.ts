@@ -12,11 +12,11 @@ vi.mock('@nestjs/common', async (importOriginal) => {
   }
 })
 
-vi.mock('../../common/guards/jwt-auth.guard.js', () => ({
+vi.mock('../../common/guards/jwt-auth.guard', () => ({
   JwtAuthGuard: class JwtAuthGuard {},
 }))
 
-vi.mock('../../common/pipes/zod-validation.pipe.js', () => ({
+vi.mock('../../common/pipes/zod-validation.pipe', () => ({
   ZodValidationPipe: class ZodValidationPipe {
     transform(value: unknown) {
       return value
@@ -28,8 +28,8 @@ vi.mock('@shared/schemas/settings.schema', () => ({
   UpdateSettingsSchema: {},
 }))
 
-import { SettingsController } from './settings.controller.js'
-import { SettingsService } from './settings.service.js'
+import { SettingsController } from '@modules/settings/settings.controller'
+import { SettingsService } from '@modules/settings/settings.service'
 
 function createMockSettingsService() {
   return {

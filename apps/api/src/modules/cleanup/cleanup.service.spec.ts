@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { CleanupService } from './cleanup.service.js'
+import { CleanupService } from '@modules/cleanup/cleanup.service'
 
 function createMockPrisma() {
   return {

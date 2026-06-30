@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { HistoryService } from './history.service.js'
+import { HistoryService } from '@modules/history/history.service'
 
 function createMockPrisma() {
   return {

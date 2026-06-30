@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { BadRequestException, NotFoundException } from '@nestjs/common'
-import { CategoriesService } from './categories.service.js'
+import { CategoriesService } from '@modules/categories/categories.service'
 
 function createMockPrisma() {
   return {

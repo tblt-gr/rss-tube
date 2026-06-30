@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { Icon } from './Icon'
+import { Icon } from '@/components/ui/icon/Icon'
 
 describe('Icon', () => {
   it('renders an SVG element', () => {

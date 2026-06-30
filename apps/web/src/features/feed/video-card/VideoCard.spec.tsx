@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
-import { VideoCard } from './VideoCard'
+import { VideoCard } from '@/features/feed/video-card/VideoCard'
 
 const mockTogglePlayback = vi.fn()
 let mockCurrentVideo: Video | null = null

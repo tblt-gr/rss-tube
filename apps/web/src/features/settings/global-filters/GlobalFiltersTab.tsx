@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button/Button'
 import { Card } from '@/components/ui/card/Card'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
-import { GlobalFilterForm } from './GlobalFilterForm'
+import { GlobalFilterForm } from '@/features/settings/global-filters/GlobalFilterForm'
 import styles from './GlobalFiltersTab.module.css'
 
 export function GlobalFiltersTab() {

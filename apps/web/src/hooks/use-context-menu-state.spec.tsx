@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { useContextMenuState } from './use-context-menu-state'
+import { useContextMenuState } from '@/hooks/use-context-menu-state'
 
 describe('useContextMenuState', () => {
   it('opens and closes with anchor and payload', () => {

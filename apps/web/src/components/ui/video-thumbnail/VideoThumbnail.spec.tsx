@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { VideoThumbnail } from './VideoThumbnail'
+import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
 
 describe('VideoThumbnail', () => {
   it('renders progress fill as a block element so percentage width applies correctly', () => {

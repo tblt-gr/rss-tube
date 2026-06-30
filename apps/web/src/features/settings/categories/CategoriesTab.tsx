@@ -13,10 +13,10 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { Button } from '@/components/ui/button/Button'
 import { useDragReorder } from '@/hooks/use-drag-reorder'
-import { CreateCategoryDialog } from './dialogs/CreateCategoryDialog'
-import { RenameCategoryDialog } from './dialogs/RenameCategoryDialog'
-import { DeleteCategoryDialog } from './dialogs/DeleteCategoryDialog'
-import { ManageCategoryChannelsDialog } from './dialogs/ManageCategoryChannelsDialog'
+import { CreateCategoryDialog } from '@/features/settings/categories/dialogs/CreateCategoryDialog'
+import { RenameCategoryDialog } from '@/features/settings/categories/dialogs/RenameCategoryDialog'
+import { DeleteCategoryDialog } from '@/features/settings/categories/dialogs/DeleteCategoryDialog'
+import { ManageCategoryChannelsDialog } from '@/features/settings/categories/dialogs/ManageCategoryChannelsDialog'
 import styles from './CategoriesTab.module.css'
 
 type ActiveDialog = 'create' | 'rename' | 'delete' | 'manageChannels' | null

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { act } from '@testing-library/react'
-import { useToastStore } from './toast-store'
+import { useToastStore } from '@/stores/toast-store'
 
 describe('useToastStore', () => {
   beforeEach(() => {
