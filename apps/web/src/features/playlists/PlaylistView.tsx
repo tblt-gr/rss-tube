@@ -37,12 +37,17 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const [isFetchingAll, setIsFetchingAll] = useState(false)
   const queueBuiltRef = useRef<{ slug: string; sort: SortOrder | null } | null>(null)
   const firstVideoThumbnailRef = useRef<string | null>(null)
+  const thumbnailSlugRef = useRef(slug)
   const displayNameRef = useRef('')
 
   const { videos, playlist, isLoading, error } = useInfinitePlaylist(slug ?? null, {
     sort: sortOrder,
   })
 
+  if (thumbnailSlugRef.current !== slug) {
+    thumbnailSlugRef.current = slug
+    firstVideoThumbnailRef.current = null
+  }
   const currentFirstThumbnail = videos[0]?.video.thumbnailUrl ?? null
   if (currentFirstThumbnail !== null) firstVideoThumbnailRef.current = currentFirstThumbnail
 
@@ -74,7 +79,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   }, [error, push, t])
 
   const handlePlayAll = useCallback(async () => {
-    if (!slug) return
+    if (!slug || (playlist?.videoCount ?? 0) === 0) return
     setIsFetchingAll(true)
     try {
       const full = await queryClient.fetchQuery(
@@ -90,10 +95,10 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     } finally {
       setIsFetchingAll(false)
     }
-  }, [slug, queryClient, sortOrder, setQueue, play, push, t])
+  }, [slug, playlist?.videoCount, queryClient, sortOrder, setQueue, play, push, t])
 
   const handleShuffle = useCallback(async () => {
-    if (!slug) return
+    if (!slug || (playlist?.videoCount ?? 0) === 0) return
     setIsFetchingAll(true)
     try {
       const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
@@ -108,7 +113,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     } finally {
       setIsFetchingAll(false)
     }
-  }, [slug, queryClient, setQueue, play, push, t])
+  }, [slug, playlist?.videoCount, queryClient, setQueue, play, push, t])
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
