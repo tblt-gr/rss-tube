@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common'
 import { ScheduleModule } from '@nestjs/schedule'
-import { PrismaModule } from '../../database/prisma.module.js'
-import { FeedModule } from '../feed/feed.module.js'
+import { PrismaModule } from '@database/prisma.module'
+import { FeedModule } from '@modules/feed/feed.module'
 import { CleanupService } from './cleanup.service.js'
 
 @Module({

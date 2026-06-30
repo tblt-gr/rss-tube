@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FeedService } from './feed.service.js'
 import { RssService, RssVideoEntry } from './rss.service.js'
-import { EventsGateway } from '../../websocket/events.gateway.js'
+import { EventsGateway } from '@websocket/events.gateway'
 
 function createMockPrisma() {
   return {

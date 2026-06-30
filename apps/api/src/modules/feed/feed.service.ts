@@ -2,15 +2,15 @@ import { Injectable, Logger, type OnModuleDestroy, OnModuleInit } from '@nestjs/
 import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
-import { PrismaService } from '../../database/prisma.service.js'
+import { PrismaService } from '@database/prisma.service'
 import { RssService, type RssVideoEntry } from './rss.service.js'
-import { EventsGateway } from '../../websocket/events.gateway.js'
+import { EventsGateway } from '@websocket/events.gateway'
 import {
   DEFAULT_FEED_PERIOD_DAYS,
   DEFAULT_REFRESH_INTERVAL_MINUTES,
-} from '../../config/defaults.js'
+} from '@config/defaults'
 import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
-import { YOUTUBE_CHANNEL_FEED_URL } from '../../lib/youtube-utils.js'
+import { YOUTUBE_CHANNEL_FEED_URL } from '@lib/youtube-utils'
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
 
 type UpsertChannel = {

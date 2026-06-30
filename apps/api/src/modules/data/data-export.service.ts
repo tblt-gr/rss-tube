@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import type { AppDump } from '@shared/schemas/data.schema'
-import { PrismaService } from '../../database/prisma.service.js'
-import { SettingsService } from '../settings/settings.service.js'
+import { PrismaService } from '@database/prisma.service'
+import { SettingsService } from '@modules/settings/settings.service'
 
 @Injectable()
 export class DataExportService {

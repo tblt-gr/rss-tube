@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { YoutubeModule } from '../youtube/youtube.module.js'
+import { YoutubeModule } from '@modules/youtube/youtube.module'
 import { PlaylistsController } from './playlists.controller.js'
 import { PlaylistsService } from './playlists.service.js'
 

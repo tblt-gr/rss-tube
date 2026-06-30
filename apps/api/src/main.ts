@@ -4,9 +4,9 @@ import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import cookie from '@fastify/cookie'
 import { AppModule } from './app.module.js'
-import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js'
+import { GlobalExceptionFilter } from '@common/filters/global-exception.filter'
 
-const NORMAL_BODY_LIMIT = 1 * 1024 * 1024
+const NORMAL_BODY_LIMIT = 1024 * 1024
 const IMPORT_BODY_LIMIT = 100 * 1024 * 1024
 const IMPORT_PATHS = new Set(['/data/import-all-stream', '/data/import-settings'])
 

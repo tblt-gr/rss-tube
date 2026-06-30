@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
-import { PrismaModule } from '../../database/prisma.module.js'
-import { SettingsModule } from '../settings/settings.module.js'
+import { PrismaModule } from '@database/prisma.module'
+import { SettingsModule } from '@modules/settings/settings.module'
 import { DataController } from './data.controller.js'
 import { DataExportService } from './data-export.service.js'
 import { DataImportService } from './data-import.service.js'

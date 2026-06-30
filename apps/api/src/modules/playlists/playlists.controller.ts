@@ -11,8 +11,8 @@ import {
   Post,
   Query,
 } from '@nestjs/common'
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
-import { ParseSlugPipe } from '../../common/pipes/parse-slug.pipe.js'
+import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
+import { ParseSlugPipe } from '@common/pipes/parse-slug.pipe'
 import {
   CreatePlaylistSchema,
   UpdatePlaylistSchema,

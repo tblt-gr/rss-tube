@@ -8,8 +8,8 @@ import {
   OnGatewayDisconnect,
 } from '@nestjs/websockets'
 import { Server, Socket } from 'socket.io'
-import type { JwtPayload } from '../modules/auth/auth.service.js'
-import { PrismaService } from '../database/prisma.service.js'
+import type { JwtPayload } from '@modules/auth/auth.service'
+import { PrismaService } from '@database/prisma.service'
 
 @WebSocketGateway({
   cors: {

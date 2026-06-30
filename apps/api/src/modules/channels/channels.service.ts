@@ -15,13 +15,13 @@ import type {
 } from '@shared/schemas/channel.schema'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
-import { PrismaService } from '../../database/prisma.service.js'
-import { RssService, type RssVideoEntry } from '../feed/rss.service.js'
-import { FeedService } from '../feed/feed.service.js'
-import { SettingsService } from '../settings/settings.service.js'
-import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
-import { toRssUrl } from '../../lib/youtube-utils.js'
-import { applyGlobalFilters } from '../feed/filter-entries.js'
+import { PrismaService } from '@database/prisma.service'
+import { RssService, type RssVideoEntry } from '@modules/feed/rss.service'
+import { FeedService } from '@modules/feed/feed.service'
+import { SettingsService } from '@modules/settings/settings.service'
+import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
+import { toRssUrl } from '@lib/youtube-utils'
+import { applyGlobalFilters } from '@modules/feed/filter-entries'
 
 @Injectable()
 export class ChannelsService {
@@ -371,7 +371,7 @@ export class ChannelsService {
       operations.push(
         this.prisma.video.updateMany({
           where: { id: { in: keepIds } },
-          data: { isHidden: options.keepVideosInFeed ? false : true, channelId: null },
+          data: { isHidden: !options.keepVideosInFeed, channelId: null },
         }),
       )
     }

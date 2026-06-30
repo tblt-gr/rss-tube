@@ -1,6 +1,6 @@
 import { Body, Controller, Post } from '@nestjs/common'
 import { z } from 'zod'
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
+import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import { FeedService } from './feed.service.js'
 
 const RefreshBodySchema = z.object({ force: z.boolean().optional() })

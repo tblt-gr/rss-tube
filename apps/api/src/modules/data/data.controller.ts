@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common'
 import type { FastifyReply } from 'fastify'
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
+import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
   type AppDump,
   AppDumpSchema,

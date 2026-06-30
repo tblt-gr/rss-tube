@@ -11,8 +11,8 @@ import type {
 } from '@shared/schemas/watch-session.schema'
 import { ErrorCode } from '@shared/errors'
 import { LIKES_SLUG } from '@shared/constants'
-import { PrismaService } from '../../database/prisma.service.js'
-import { videoToDto } from '../videos/video.mapper.js'
+import { PrismaService } from '@database/prisma.service'
+import { videoToDto } from '@modules/videos/video.mapper'
 
 type RawHistoryRow = {
   video_id: number

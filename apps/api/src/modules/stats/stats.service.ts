@@ -9,7 +9,7 @@ import type {
   TopVideoItem,
 } from '@shared/schemas/stats.schema'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
-import { PrismaService } from '../../database/prisma.service.js'
+import { PrismaService } from '@database/prisma.service'
 
 type CacheEntry = { data: StatsResponse; expiresAt: number }
 const CACHE_TTL = 120_000

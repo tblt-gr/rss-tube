@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { SettingsService } from './settings.service.js'
-import { FeedService } from '../feed/feed.service.js'
+import { FeedService } from '@modules/feed/feed.service'
 
 function createMockPrisma() {
   return {

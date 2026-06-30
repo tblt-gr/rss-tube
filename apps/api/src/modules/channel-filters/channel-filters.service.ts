@@ -5,7 +5,7 @@ import type {
   CreateChannelFilterDto,
   UpdateChannelFilterDto,
 } from '@shared/schemas/channel-filter.schema'
-import { PrismaService } from '../../database/prisma.service.js'
+import { PrismaService } from '@database/prisma.service'
 
 @Injectable()
 export class ChannelFiltersService {

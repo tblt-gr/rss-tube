@@ -6,7 +6,7 @@ import type {
   CreateGlobalFilterDto,
   UpdateGlobalFilterDto,
 } from '@shared/schemas/global-filter.schema'
-import { PrismaService } from '../../database/prisma.service.js'
+import { PrismaService } from '@database/prisma.service'
 
 @Injectable()
 export class GlobalFiltersService {

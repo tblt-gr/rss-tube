@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Patch } from '@nestjs/common'
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
+import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
   UpdateSettingsSchema,
   type Settings,
