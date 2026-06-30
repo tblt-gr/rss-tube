@@ -41,7 +41,7 @@ const LIST_INCLUDE = {
   _count: { select: { items: true } },
   thumbnailVideo: { select: { youtubeId: true } },
   items: {
-    orderBy: { position: 'desc' as const },
+    orderBy: { addedAt: 'desc' as const },
     take: 1,
     select: { video: { select: { youtubeId: true } } },
   },
