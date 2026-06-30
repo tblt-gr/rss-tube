@@ -38,7 +38,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
-  const { data: categories = [] } = useCategories()
+  const { data: categories = [] } = useCategories({
+    q: searchQuery || undefined,
+    hideWatched: settings?.hideWatchedGlobal || undefined,
+  })
   const {
     handleAddToQueue,
     handleWatchLater,

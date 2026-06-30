@@ -24,7 +24,10 @@ export const queryKeys = {
   },
   categories: {
     all: ['categories'] as const,
-    list: () => ['categories', 'list'] as const,
+    list: (params?: { q?: string; hideWatched?: boolean }) =>
+      params && (params.q || params.hideWatched)
+        ? (['categories', 'list', params] as const)
+        : (['categories', 'list'] as const),
   },
   playlists: {
     all: ['playlists'] as const,

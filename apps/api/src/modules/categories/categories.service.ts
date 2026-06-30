@@ -1,20 +1,23 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import { Prisma } from '@prisma/client'
 import { ErrorCode } from '@shared/errors'
 import type {
   Category,
+  CategoryListQuery,
   CreateCategoryDto,
   ReorderCategoriesDto,
   SetCategoryChannelsDto,
   SetCategoryMuteDto,
   UpdateCategoryDto,
 } from '@shared/schemas/category.schema'
+import { buildPrefixTsQuery } from '../../common/search/ts-query.js'
 import { PrismaService } from '../../database/prisma.service.js'
 
 @Injectable()
 export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(): Promise<Category[]> {
+  async findAll(query: CategoryListQuery = {}): Promise<Category[]> {
     const categories = await this.prisma.category.findMany({
       orderBy: { position: 'asc' },
       include: {
@@ -31,12 +34,40 @@ export class CategoriesService {
         },
       },
     })
+
+    const searchCounts = query.q
+      ? await this.searchVideoCounts(query.q, query.hideWatched ?? false)
+      : null
+
     return categories.map((c) =>
       this.toDto(
         { ...c, _count: { channels: c._count.channelCategories } },
-        c.channelCategories.reduce((sum, cc) => sum + cc.channel._count.videos, 0),
+        searchCounts
+          ? (searchCounts.get(c.id) ?? 0)
+          : c.channelCategories.reduce((sum, cc) => sum + cc.channel._count.videos, 0),
       ),
     )
+  }
+
+  private async searchVideoCounts(q: string, hideWatched: boolean): Promise<Map<number, number>> {
+    const tsQuery = buildPrefixTsQuery(q)
+    if (tsQuery === '') return new Map()
+
+    const rows = await this.prisma.$queryRaw<{ category_id: number; count: bigint }[]>(
+      Prisma.sql`
+        SELECT cc.category_id AS category_id, count(*) AS count
+        FROM videos v
+        JOIN channels c ON c.id = v.channel_id
+        JOIN channel_categories cc ON cc.channel_id = c.id
+        WHERE v.is_hidden = false
+          AND c.muted = false
+          AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
+          AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
+        GROUP BY cc.category_id
+      `,
+    )
+
+    return new Map(rows.map((r) => [r.category_id, Number(r.count)]))
   }
 
   async create(dto: CreateCategoryDto): Promise<Category> {
