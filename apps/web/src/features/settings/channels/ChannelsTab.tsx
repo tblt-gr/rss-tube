@@ -10,6 +10,7 @@ import styles from './ChannelsTab.module.css'
 
 export function ChannelsTab() {
   const { t } = useTranslation()
+  const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   useSetSearchPlaceholder(t('channelsTab.searchPlaceholder'))
 
@@ -17,7 +18,7 @@ export function ChannelsTab() {
     return () => resetSearch()
   }, [resetSearch])
 
-  const { total } = useChannelsPaginated()
+  const { total } = useChannelsPaginated(undefined, searchQuery)
   const [addingChannel, setAddingChannel] = useState(false)
 
   return (
