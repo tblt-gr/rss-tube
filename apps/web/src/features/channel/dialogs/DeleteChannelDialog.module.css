@@ -5,19 +5,6 @@
   margin: 0;
 }
 
-.checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.checkboxContainer {
   margin-top: var(--spacing-lg);
-  color: var(--text-primary);
-  font-size: var(--font-size-base);
-  line-height: 20px;
-}
-
-.checkboxLabel input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--accent-blue);
 }

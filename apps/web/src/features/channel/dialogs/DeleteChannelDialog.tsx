@@ -4,6 +4,7 @@ import type { Channel } from '@shared/schemas/channel.schema.ts'
 import { useDeleteChannel } from '@/api/channels.ts'
 import { useToastStore } from '@/stores/toast-store.ts'
 import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
+import { Checkbox } from '@/components/ui/checkbox/Checkbox.tsx'
 import styles from './DeleteChannelDialog.module.css'
 
 interface DeleteChannelDialogProps {
@@ -47,15 +48,12 @@ export function DeleteChannelDialog({ channel, onClose, onSuccess }: DeleteChann
       ]}
     >
       <p className={styles.text}>{t('deleteChannelDialog.confirm', { name: channel.name })}</p>
-      <label className={styles.checkboxLabel} htmlFor="delete-channel-keep-videos">
-        <input
-          id="delete-channel-keep-videos"
-          type="checkbox"
-          checked={keepVideosInFeed}
-          onChange={(e) => setKeepVideosInFeed(e.target.checked)}
-        />
-        {t('deleteChannelDialog.keepVideosInFeed')}
-      </label>
+      <Checkbox
+        containerClassName={styles.checkboxContainer}
+        label={t('deleteChannelDialog.keepVideosInFeed')}
+        checked={keepVideosInFeed}
+        onChange={(e) => setKeepVideosInFeed(e.target.checked)}
+      />
     </Dialog>
   )
 }
