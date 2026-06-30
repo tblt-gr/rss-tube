@@ -5,7 +5,6 @@ import { useSettings } from '@/api/settings'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import { PlaylistMosaicCard } from '@/features/playlists/playlist-mosaic-card/PlaylistMosaicCard'
 import { useSearchStore } from '@/stores/search-store'
-import { useDebounce } from '@/hooks/use-debounce'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { Button } from '@/components/ui/button/Button'
@@ -27,16 +26,15 @@ interface PlaylistsMosaicViewProps {
 export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewProps) {
   const { t } = useTranslation()
   const searchQuery = useSearchStore((s) => s.searchQuery)
-  const debouncedSearch = useDebounce(searchQuery, 200)
   const [sortOrder, setSortOrder] = useState<SortOrder>('default')
   const systemTypes = useMemo(() => {
-    const query = debouncedSearch.trim().toLowerCase()
+    const query = searchQuery.trim().toLowerCase()
     if (!query) return undefined
     const types: Array<'WATCH_LATER' | 'LIKES'> = []
     if (t('playlist.watchLaterName').toLowerCase().includes(query)) types.push('WATCH_LATER')
     if (t('playlist.likesName').toLowerCase().includes(query)) types.push('LIKES')
     return types.length > 0 ? types : undefined
-  }, [debouncedSearch, t])
+  }, [searchQuery, t])
   const {
     playlists,
     isLoading,
@@ -46,7 +44,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
     isFetchingNextPage = false,
     total,
   } = usePlaylistsPaginated({
-    q: debouncedSearch.trim() || undefined,
+    q: searchQuery.trim() || undefined,
     sort: sortOrder,
     systemTypes,
   })
@@ -92,7 +90,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
         <EmptyState
           icon="playlist"
           title={
-            debouncedSearch.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')
+            searchQuery.trim() ? t('search.noResults') : t('playlistsMosaicView.emptyState')
           }
         />
       )}

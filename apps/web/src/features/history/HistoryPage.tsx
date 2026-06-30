@@ -7,7 +7,6 @@ import { useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
-import { useDebounce } from '@/hooks/use-debounce'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
@@ -56,7 +55,6 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   const { t } = useTranslation()
   useSetSearchPlaceholder(t('historyPage.searchPlaceholder'))
   const searchQuery = useSearchStore((s) => s.searchQuery)
-  const debouncedSearch = useDebounce(searchQuery, 300)
   const [period, setPeriod] = useState<Period>('all')
   const [showClearDialog, setShowClearDialog] = useState(false)
 
@@ -68,7 +66,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
     hasNextPage = false,
     isFetchingNextPage = false,
   } = useHistory({
-    q: debouncedSearch.trim() || undefined,
+    q: searchQuery.trim() || undefined,
     period: period === 'all' ? undefined : period,
   })
 
@@ -215,10 +213,10 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
           <EmptyState
             icon="history"
             title={
-              debouncedSearch.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')
+              searchQuery.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')
             }
             description={
-              debouncedSearch.trim() ? undefined : t('historyPage.emptyStateDescription')
+              searchQuery.trim() ? undefined : t('historyPage.emptyStateDescription')
             }
           />
         ))}

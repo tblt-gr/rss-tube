@@ -29,6 +29,10 @@ export function useInfiniteFeedVideos(params: VideoListQuery, options?: { enable
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     staleTime: QUERY_STALE_TIMES.feed,
     enabled: options?.enabled,
+    placeholderData: (previousData, previousQuery) => {
+      const prevParams = previousQuery?.queryKey[2] as Omit<VideoListQuery, 'page'> | undefined
+      return prevParams?.categoryId === keyParams.categoryId ? previousData : undefined
+    },
   })
 
   const lastPage = query.data?.pages[query.data.pages.length - 1]

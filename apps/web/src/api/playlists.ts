@@ -135,6 +135,8 @@ export function useInfinitePlaylist(slug: string | null, params: InfinitePlaylis
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     staleTime: QUERY_STALE_TIMES.stableResource,
     enabled: slug !== null,
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === slug ? previousData : undefined,
   })
 
   const firstPage = query.data?.pages[0]

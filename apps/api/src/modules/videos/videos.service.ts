@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common'
+import { Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import type {
   SavePositionDto,
@@ -9,6 +9,7 @@ import type {
 } from '@shared/schemas/video.schema'
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
+import { buildPrefixTsQuery } from '../../common/search/ts-query.js'
 import { PrismaService } from '../../database/prisma.service.js'
 import { PlaylistsService } from '../playlists/playlists.service.js'
 import { videoToDto } from './video.mapper.js'
@@ -87,18 +88,9 @@ export class VideosService {
     )
   }
 
-  private buildPrefixTsQuery(q: string): string {
-    const words = q
-      .trim()
-      .split(/\s+/)
-      .map((w) => w.replace(/[^a-zA-Z0-9À-ɏ_-]/g, '').trim())
-      .filter((w) => w.length > 0)
-    return words.map((w, i) => (i === words.length - 1 ? `${w}:*` : w)).join(' & ')
-  }
-
   private async searchVideos(query: VideoListQuery): Promise<VideoListResponse> {
     const q = query.q!
-    const tsQuery = this.buildPrefixTsQuery(q)
+    const tsQuery = buildPrefixTsQuery(q)
     if (tsQuery === '') {
       return {
         videos: [],

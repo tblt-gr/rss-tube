@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useResetPlaylistThumbnail } from '@/api/playlists'
@@ -31,7 +31,7 @@ interface PlaylistSidePanelProps {
   onShuffle: () => void
 }
 
-export function PlaylistSidePanel({
+export const PlaylistSidePanel = memo(function PlaylistSidePanel({
   playlist,
   displayName,
   firstVideoThumbnail,
@@ -261,4 +261,4 @@ export function PlaylistSidePanel({
       )}
     </>
   )
-}
+})

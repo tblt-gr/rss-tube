@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   Category,
   CreateCategoryDto,
@@ -26,11 +26,17 @@ function reorderCategories(
     .filter((category): category is Category => category !== null)
 }
 
-export function useCategories() {
+export function useCategories(params?: { q?: string; hideWatched?: boolean }) {
+  const search = new URLSearchParams()
+  if (params?.q) search.set('q', params.q)
+  if (params?.hideWatched) search.set('hideWatched', 'true')
+  const queryString = search.toString()
+
   return useQuery({
-    queryKey: queryKeys.categories.list(),
-    queryFn: () => api.get<Category[]>('/categories'),
+    queryKey: queryKeys.categories.list(params),
+    queryFn: () => api.get<Category[]>(`/categories${queryString ? `?${queryString}` : ''}`),
     staleTime: QUERY_STALE_TIMES.stableResource,
+    placeholderData: keepPreviousData,
   })
 }
 
