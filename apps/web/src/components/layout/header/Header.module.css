@@ -66,7 +66,7 @@
   color: #fff;
   padding: var(--spacing-sm) var(--spacing-lg);
   border-radius: 8px;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
   cursor: pointer;
   z-index: 1001;
   animation: fadeIn 0.2s ease-in;
