@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
@@ -29,6 +35,7 @@ export function useInfiniteFeedVideos(params: VideoListQuery, options?: { enable
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     staleTime: QUERY_STALE_TIMES.feed,
     enabled: options?.enabled,
+    placeholderData: keepPreviousData,
   })
 
   const lastPage = query.data?.pages[query.data.pages.length - 1]
