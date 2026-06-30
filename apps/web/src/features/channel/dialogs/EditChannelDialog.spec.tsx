@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Category } from '@shared/schemas/category.schema.ts'
 import type { Channel } from '@shared/schemas/channel.schema.ts'
-import { EditChannelDialog } from './EditChannelDialog.tsx'
+import { EditChannelDialog } from '@/features/channel/dialogs/EditChannelDialog.tsx'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()

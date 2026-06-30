@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { ChaptersPanel } from './ChaptersPanel'
+import { ChaptersPanel } from '@/features/player/chapters/ChaptersPanel'
 import styles from './ChaptersPanel.module.css'
 
 vi.mock('@/components/ui/collapsible-section/CollapsibleSection', () => ({

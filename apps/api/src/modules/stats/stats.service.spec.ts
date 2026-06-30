@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { StatsService } from './stats.service.js'
+import { StatsService } from '@modules/stats/stats.service'
 
 const mockPrisma = { $queryRaw: async () => [] }
 

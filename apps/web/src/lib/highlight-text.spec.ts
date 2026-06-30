@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { highlightText } from './highlight-text'
+import { highlightText } from '@/lib/highlight-text'
 
 describe('highlightText', () => {
   it('returns single non-highlight segment when query is empty', () => {

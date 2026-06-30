@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { act } from '@testing-library/react'
-import { useSearchStore } from './search-store'
+import { useSearchStore } from '@/stores/search-store'
 
 describe('useSearchStore', () => {
   beforeEach(() => {

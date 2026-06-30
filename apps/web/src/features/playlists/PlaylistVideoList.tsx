@@ -25,8 +25,8 @@ import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { useDragReorder } from '@/hooks/use-drag-reorder'
-import { PlaylistVideoRow } from './PlaylistVideoRow'
-import type { SortOrder } from './PlaylistView'
+import { PlaylistVideoRow } from '@/features/playlists/PlaylistVideoRow'
+import type { SortOrder } from '@/features/playlists/PlaylistView'
 import styles from './PlaylistView.module.css'
 
 interface PlaylistVideoListProps {

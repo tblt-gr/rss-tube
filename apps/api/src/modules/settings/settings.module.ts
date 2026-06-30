@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
 import { PrismaModule } from '@database/prisma.module'
 import { FeedModule } from '@modules/feed/feed.module'
-import { SettingsController } from './settings.controller.js'
-import { SettingsService } from './settings.service.js'
+import { SettingsController } from '@modules/settings/settings.controller'
+import { SettingsService } from '@modules/settings/settings.service'
 
 @Module({
   imports: [PrismaModule, FeedModule],

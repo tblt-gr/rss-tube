@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { Header } from './Header'
+import { Header } from '@/components/layout/header/Header'
 
 vi.mock('@/hooks/use-refresh', () => ({
   useRefresh: () => ({

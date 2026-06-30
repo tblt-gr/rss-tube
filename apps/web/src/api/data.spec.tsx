@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
 import { queryKeys } from '@/lib/query-keys'
-import { refreshAppData, useResetAll } from './data'
+import { refreshAppData, useResetAll } from '@/api/data'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

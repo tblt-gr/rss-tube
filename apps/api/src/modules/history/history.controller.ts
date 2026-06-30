@@ -24,7 +24,7 @@ import {
   type OpenSessionDto,
   type OpenSessionResponse,
 } from '@shared/schemas/watch-session.schema'
-import { HistoryService } from './history.service.js'
+import { HistoryService } from '@modules/history/history.service'
 
 @Controller('history')
 export class HistoryController {

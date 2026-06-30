@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useAuthStore } from './auth-store'
+import { useAuthStore } from '@/stores/auth-store'
 import * as authApi from '@/api/auth'
 import { ApiError } from '@/lib/api'
 

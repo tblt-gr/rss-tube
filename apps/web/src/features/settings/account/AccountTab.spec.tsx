@@ -35,7 +35,7 @@ vi.mock('@/features/auth/LogoutButton', () => ({
   LogoutButton: () => <button type="button">logout</button>,
 }))
 
-import { AccountTab } from './AccountTab'
+import { AccountTab } from '@/features/settings/account/AccountTab'
 
 describe('AccountTab', () => {
   beforeEach(() => {

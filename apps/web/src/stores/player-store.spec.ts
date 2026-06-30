@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { act } from '@testing-library/react'
-import { usePlayerStore } from './player-store'
+import { usePlayerStore } from '@/stores/player-store'
 import type { Video } from '@shared/schemas/video.schema'
 
 const makeVideo = (id: number): Video => ({

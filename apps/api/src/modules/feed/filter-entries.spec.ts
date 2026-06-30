@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
+import { applyChannelFilters, applyGlobalFilters } from '@modules/feed/filter-entries'
 
 const makeEntry = (title: string, description?: string) => ({ title, description })
 

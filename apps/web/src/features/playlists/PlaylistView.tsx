@@ -10,8 +10,8 @@ import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
-import { PlaylistVideoList } from './PlaylistVideoList'
-import { PlaylistSidePanel } from './PlaylistSidePanel'
+import { PlaylistVideoList } from '@/features/playlists/PlaylistVideoList'
+import { PlaylistSidePanel } from '@/features/playlists/PlaylistSidePanel'
 import styles from './PlaylistView.module.css'
 
 export type SortOrder =

@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HistoryItem } from '@shared/schemas/watch-session.schema'
 import type { Video } from '@shared/schemas/video.schema'
-import { HistoryPage } from './HistoryPage'
+import { HistoryPage } from '@/features/history/HistoryPage'
 
 const mockRemoveFromHistory = vi.fn()
 const mockClearHistory = vi.fn()

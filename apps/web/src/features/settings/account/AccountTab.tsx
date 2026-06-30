@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button/Button'
 import { Card } from '@/components/ui/card/Card'
 import { LogoutButton } from '@/features/auth/LogoutButton'
 import { Input } from '@/components/ui/input/Input'
-import { TwoFactorSection } from './two-factor/TwoFactorSection'
+import { TwoFactorSection } from '@/features/settings/account/two-factor/TwoFactorSection'
 import styles from './AccountTab.module.css'
 
 export function AccountTab() {

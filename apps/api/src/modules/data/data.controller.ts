@@ -13,7 +13,7 @@ import {
   UpdateSettingsSchema,
 } from '@shared/schemas/settings.schema'
 import { z } from 'zod'
-import { DataService } from './data.service.js'
+import { DataService } from '@modules/data/data.service'
 
 const ImportAllBodySchema = z
   .object({

@@ -3,7 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryKeys } from '@/lib/query-keys'
-import { useReorderCategories, useSetCategoryChannels } from './categories'
+import { useReorderCategories, useSetCategoryChannels } from '@/api/categories'
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

@@ -3,13 +3,13 @@ import { ConfigService } from '@nestjs/config'
 import { SchedulerRegistry } from '@nestjs/schedule'
 import pLimit from 'p-limit'
 import { PrismaService } from '@database/prisma.service'
-import { RssService, type RssVideoEntry } from './rss.service.js'
+import { RssService, type RssVideoEntry } from '@modules/feed/rss.service'
 import { EventsGateway } from '@websocket/events.gateway'
 import {
   DEFAULT_FEED_PERIOD_DAYS,
   DEFAULT_REFRESH_INTERVAL_MINUTES,
 } from '@config/defaults'
-import { applyChannelFilters, applyGlobalFilters } from './filter-entries.js'
+import { applyChannelFilters, applyGlobalFilters } from '@modules/feed/filter-entries'
 import { YOUTUBE_CHANNEL_FEED_URL } from '@lib/youtube-utils'
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
 

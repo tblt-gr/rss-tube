@@ -5,7 +5,7 @@ import type { Channel } from '@shared/schemas/channel.schema'
 import type { Category } from '@shared/schemas/category.schema'
 import { useChannels } from '@/api/channels'
 import { useSetCategoryChannels } from '@/api/categories'
-import { ManageCategoryChannelsDialog } from './ManageCategoryChannelsDialog'
+import { ManageCategoryChannelsDialog } from '@/features/settings/categories/dialogs/ManageCategoryChannelsDialog'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()

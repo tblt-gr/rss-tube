@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NotFoundException } from '@nestjs/common'
-import { ChannelFiltersService } from './channel-filters.service.js'
+import { ChannelFiltersService } from '@modules/channel-filters/channel-filters.service'
 
 function createMockPrisma() {
   return {

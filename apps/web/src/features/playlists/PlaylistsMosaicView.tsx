@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
 import { compareTextInsensitive } from '@/lib/text-sort'
-import { CreatePlaylistDialog } from './dialogs/CreatePlaylistDialog'
+import { CreatePlaylistDialog } from '@/features/playlists/dialogs/CreatePlaylistDialog'
 import { PlaylistsMosaicViewSkeleton } from '@/components/skeleton/playlist/PlaylistsMosaicViewSkeleton'
 import styles from './PlaylistsMosaicView.module.css'
 

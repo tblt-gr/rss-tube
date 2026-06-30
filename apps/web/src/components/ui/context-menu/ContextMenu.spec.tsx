@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { ContextMenu, type ContextMenuEntry } from './ContextMenu'
+import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 
 function renderMenu(items: ContextMenuEntry[]) {
   const anchor = document.createElement('button')

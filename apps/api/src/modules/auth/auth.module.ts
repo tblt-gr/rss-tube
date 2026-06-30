@@ -4,8 +4,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config'
 import { JwtModule } from '@nestjs/jwt'
 import { PrismaModule } from '@database/prisma.module'
 import type { Env } from '@config/env.schema'
-import { AuthController } from './auth.controller.js'
-import { AuthService } from './auth.service.js'
+import { AuthController } from '@modules/auth/auth.controller'
+import { AuthService } from '@modules/auth/auth.service'
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard'
 
 @Global()

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { formatViewCount } from './format-view-count'
+import { formatViewCount } from '@/lib/format-view-count'
 import type { TFunction } from 'i18next'
 
 const t = vi.fn((key: string, opts?: unknown) => `${key}:${JSON.stringify(opts)}`) as unknown as TFunction

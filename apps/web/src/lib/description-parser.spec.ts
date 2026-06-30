@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { parseTokens, extractChapters } from './description-parser'
-import { formatTimecode } from './format-duration'
+import { parseTokens, extractChapters } from '@/lib/description-parser'
+import { formatTimecode } from '@/lib/format-duration'
 
 describe('formatTimecode', () => {
   it('formats 0 seconds', () => {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { ApiError } from './api'
-import { extractErrorCode } from './extract-error-code'
+import { ApiError } from '@/lib/api'
+import { extractErrorCode } from '@/lib/extract-error-code'
 
 describe('extractErrorCode', () => {
   it('returns the code property from an ApiError', () => {

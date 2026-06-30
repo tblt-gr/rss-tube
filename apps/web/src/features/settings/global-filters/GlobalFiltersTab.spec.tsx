@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
-import { GlobalFiltersTab } from './GlobalFiltersTab'
+import { GlobalFiltersTab } from '@/features/settings/global-filters/GlobalFiltersTab'
 
 const deleteGlobalFilterMock = vi.fn()
 

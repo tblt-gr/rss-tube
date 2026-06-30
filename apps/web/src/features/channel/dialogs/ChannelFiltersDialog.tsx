@@ -7,7 +7,7 @@ import { useToastStore } from '@/stores/toast-store.ts'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog.tsx'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions.tsx'
 import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
-import { ChannelFilterForm } from './ChannelFilterForm.tsx'
+import { ChannelFilterForm } from '@/features/channel/dialogs/ChannelFilterForm.tsx'
 import styles from './ChannelFiltersDialog.module.css'
 
 interface ChannelFiltersDialogProps {

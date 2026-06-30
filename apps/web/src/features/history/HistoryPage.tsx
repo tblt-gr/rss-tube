@@ -22,7 +22,7 @@ import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextCo
 import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
 import { Chip } from '@/components/ui/chip/Chip'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
-import { ClearHistoryDialog } from './ClearHistoryDialog'
+import { ClearHistoryDialog } from '@/features/history/ClearHistoryDialog'
 import styles from './HistoryPage.module.css'
 
 type Period = 'today' | 'week' | 'month' | 'all'

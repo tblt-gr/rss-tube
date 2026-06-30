@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import { StatsQuerySchema, type StatsQuery, type StatsResponse } from '@shared/schemas/stats.schema'
-import { StatsService } from './stats.service.js'
+import { StatsService } from '@modules/stats/stats.service'
 
 @Controller('stats')
 export class StatsController {

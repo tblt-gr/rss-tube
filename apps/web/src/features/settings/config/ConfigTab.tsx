@@ -29,7 +29,7 @@ import type {
   ImportSummary,
 } from '@shared/schemas/data.schema'
 import { AppDumpSchema } from '@shared/schemas/data.schema'
-import { ImportOptionsDialog } from './ImportOptionsDialog'
+import { ImportOptionsDialog } from '@/features/settings/config/ImportOptionsDialog'
 import styles from './ConfigTab.module.css'
 
 const IMPORT_PROCESS_ORDER: ImportDataType[] = [

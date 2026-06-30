@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
-import { RssService } from './rss.service.js'
+import { RssService } from '@modules/feed/rss.service'
 import axios from 'axios'
 
 vi.mock('axios')

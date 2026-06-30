@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractYoutubeChannelId, normalizeYoutubeChannelInput } from './youtube'
+import { extractYoutubeChannelId, normalizeYoutubeChannelInput } from '@/lib/youtube'
 
 describe('extractYoutubeChannelId', () => {
   it('extracts a raw youtube channel id', () => {

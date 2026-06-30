@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { videoToDto, type VideoWithChannel } from './video.mapper.js'
+import { videoToDto, type VideoWithChannel } from '@modules/videos/video.mapper'
 
 function makeVideo(overrides: Partial<VideoWithChannel> = {}): VideoWithChannel {
   return {

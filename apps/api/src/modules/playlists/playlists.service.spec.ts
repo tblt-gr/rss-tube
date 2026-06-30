@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import { PlaylistType, Prisma } from '@prisma/client'
-import { PlaylistsService } from './playlists.service.js'
+import { PlaylistsService } from '@modules/playlists/playlists.service'
 
 function createMockPrisma() {
   return {

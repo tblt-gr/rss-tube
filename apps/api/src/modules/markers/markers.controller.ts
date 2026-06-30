@@ -18,7 +18,7 @@ import {
   type UpdateMarkerDto,
   UpdateMarkerSchema,
 } from '@shared/schemas/marker.schema'
-import { MarkersService } from './markers.service.js'
+import { MarkersService } from '@modules/markers/markers.service'
 
 @Controller('videos/:videoId/markers')
 export class MarkersController {

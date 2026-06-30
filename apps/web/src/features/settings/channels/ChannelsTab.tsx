@@ -5,7 +5,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { AddChannelDialog } from '@/features/channel/dialogs/AddChannelDialog.tsx'
 import { Button } from '@/components/ui/button/Button'
-import { ChannelList } from './ChannelList'
+import { ChannelList } from '@/features/settings/channels/ChannelList'
 import styles from './ChannelsTab.module.css'
 
 export function ChannelsTab() {

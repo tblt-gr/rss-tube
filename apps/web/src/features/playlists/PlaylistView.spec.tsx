@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { PlaylistView } from './PlaylistView'
+import { PlaylistView } from '@/features/playlists/PlaylistView'
 
 const mockPush = vi.fn()
 

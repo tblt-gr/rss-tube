@@ -38,7 +38,7 @@ import {
   ReorderPlaylistSchema,
   type ReorderPlaylistDto,
 } from '@shared/schemas/playlist.schema'
-import { PlaylistsService } from './playlists.service.js'
+import { PlaylistsService } from '@modules/playlists/playlists.service'
 
 @Controller('playlists')
 export class PlaylistsController {

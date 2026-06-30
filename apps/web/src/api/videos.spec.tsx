@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import type { Video, VideoListResponse } from '@shared/schemas/video.schema'
 import { queryKeys } from '@/lib/query-keys'
-import { useUpdateVideoPosition } from './videos'
+import { useUpdateVideoPosition } from '@/api/videos'
 
 const mocks = vi.hoisted(() => ({
   patch: vi.fn(),

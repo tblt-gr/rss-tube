@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { SidebarSkeleton } from './SidebarSkeleton'
+import { SidebarSkeleton } from '@/components/skeleton/sidebar/SidebarSkeleton'
 
 describe('SidebarSkeleton', () => {
   it('renders the default number of skeleton rows (4)', () => {

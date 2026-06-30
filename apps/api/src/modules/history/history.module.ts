@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
-import { HistoryController } from './history.controller.js'
-import { HistoryService } from './history.service.js'
+import { HistoryController } from '@modules/history/history.controller'
+import { HistoryService } from '@modules/history/history.service'
 
 @Module({
   controllers: [HistoryController],

@@ -7,16 +7,11 @@ vi.mock('@nestjs/common', async (importOriginal) => {
     Controller: () => () => undefined,
     Get: () => () => undefined,
     Query: () => () => undefined,
-    UseGuards: () => () => undefined,
   }
 })
 
-vi.mock('../../common/guards/jwt-auth.guard.js', () => ({
-  JwtAuthGuard: class JwtAuthGuard {},
-}))
-
-import { MarkersListController } from './markers-list.controller.js'
-import { MarkersService } from './markers.service.js'
+import { MarkersListController } from '@modules/markers/markers-list.controller'
+import { MarkersService } from '@modules/markers/markers.service'
 
 const MOCK_VIDEO = {
   id: 1,

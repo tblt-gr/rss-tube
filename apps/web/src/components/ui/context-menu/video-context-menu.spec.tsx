@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TFunction } from 'i18next'
 import type { Video } from '@shared/schemas/video.schema'
-import { createVideoContextMenuItems } from './video-context-menu'
+import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
 
 const video: Video = {
   id: 1,

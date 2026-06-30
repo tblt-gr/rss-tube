@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { FeedSkeleton } from './FeedSkeleton'
+import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 
 describe('FeedSkeleton', () => {
   it('renders the default number of skeleton cards (15)', () => {

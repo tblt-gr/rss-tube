@@ -18,7 +18,7 @@ import {
   type CreateGlobalFilterDto,
   type UpdateGlobalFilterDto,
 } from '@shared/schemas/global-filter.schema'
-import { GlobalFiltersService } from './global-filters.service.js'
+import { GlobalFiltersService } from '@modules/global-filters/global-filters.service'
 
 @Controller('global-filters')
 export class GlobalFiltersController {

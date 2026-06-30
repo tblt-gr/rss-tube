@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
-import { Home } from './Home'
+import { Home } from '@/features/home/Home'
 import { useFeedVideos } from '@/api/feed'
 import { usePlaylist } from '@/api/playlists'
 

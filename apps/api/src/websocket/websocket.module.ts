@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { EventsGateway } from './events.gateway.js'
+import { EventsGateway } from '@websocket/events.gateway'
 
 @Module({
   providers: [EventsGateway],

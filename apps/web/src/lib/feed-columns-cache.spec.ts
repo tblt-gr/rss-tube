@@ -3,7 +3,7 @@ import {
   FEED_COLUMNS_CACHE_KEY,
   getCachedFeedColumns,
   setCachedFeedColumns,
-} from './feed-columns-cache'
+} from '@/lib/feed-columns-cache'
 
 describe('feed columns cache', () => {
   beforeEach(() => {

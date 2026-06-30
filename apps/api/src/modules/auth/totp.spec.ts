@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as OTPAuth from 'otpauth'
-import { buildOtpauthUri, generateTotpSecret, verifyTotp } from './totp.js'
+import { buildOtpauthUri, generateTotpSecret, verifyTotp } from '@modules/auth/totp'
 
 function generateToken(secret: string): string {
   return new OTPAuth.TOTP({

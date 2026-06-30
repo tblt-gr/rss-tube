@@ -3,7 +3,7 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import cookie from '@fastify/cookie'
-import { AppModule } from './app.module.js'
+import { AppModule } from './app.module'
 import { GlobalExceptionFilter } from '@common/filters/global-exception.filter'
 
 const NORMAL_BODY_LIMIT = 1024 * 1024

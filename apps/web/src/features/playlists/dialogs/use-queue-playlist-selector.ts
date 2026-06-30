@@ -6,7 +6,7 @@ import { useSortedPlaylists } from '@/hooks/use-sorted-playlists'
 import { ApiError } from '@/lib/api'
 import { useToastStore } from '@/stores/toast-store'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
-import type { PlaylistSelectorState } from './use-video-playlist-selector'
+import type { PlaylistSelectorState } from '@/features/playlists/dialogs/use-video-playlist-selector'
 
 interface Props {
   queue: Video[]

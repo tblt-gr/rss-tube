@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { SearchInput } from './SearchInput'
+import { SearchInput } from '@/components/ui/search-input/SearchInput'
 
 const defaultProps = {
   value: '',

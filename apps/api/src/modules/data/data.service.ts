@@ -3,8 +3,8 @@ import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '@database/prisma.service'
-import { DataExportService } from './data-export.service.js'
-import { DataImportService } from './data-import.service.js'
+import { DataExportService } from '@modules/data/data-export.service'
+import { DataImportService } from '@modules/data/data-import.service'
 
 type ProgressCallback = (type: string, data: Partial<ImportSummary>) => void
 

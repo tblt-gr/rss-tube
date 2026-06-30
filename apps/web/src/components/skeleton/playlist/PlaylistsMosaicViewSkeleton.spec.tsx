@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { PlaylistsMosaicViewSkeleton } from './PlaylistsMosaicViewSkeleton'
+import { PlaylistsMosaicViewSkeleton } from '@/components/skeleton/playlist/PlaylistsMosaicViewSkeleton'
 
 describe('PlaylistsMosaicViewSkeleton', () => {
   it('renders the default number of skeleton cards (10)', () => {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import type { Video } from '@shared/schemas/video.schema'
-import { MarkersPage } from './MarkersPage'
+import { MarkersPage } from '@/features/markers/MarkersPage'
 
 const mockPush = vi.fn()
 

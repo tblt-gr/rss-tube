@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { Icon, type IconName } from '@/components/ui/icon/Icon'
-import type { ContextMenuEntry } from './ContextMenu'
+import type { ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 
 export type VideoContextMenuActionType =
   | 'addToQueue'

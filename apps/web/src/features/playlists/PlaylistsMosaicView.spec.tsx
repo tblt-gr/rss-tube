@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Playlist } from '@shared/schemas/playlist.schema'
-import { PlaylistsMosaicView } from './PlaylistsMosaicView'
+import { PlaylistsMosaicView } from '@/features/playlists/PlaylistsMosaicView'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
