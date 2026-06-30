@@ -1,4 +1,10 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type {
   Channel,
   ChannelListResponse,
@@ -37,6 +43,7 @@ export function useChannelsPaginated(limit = DEFAULT_PAGE_LIMIT, search?: string
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
     staleTime: QUERY_STALE_TIMES.stableResource,
+    placeholderData: keepPreviousData,
   })
 
   return {
