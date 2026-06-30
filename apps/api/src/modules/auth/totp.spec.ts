@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import * as OTPAuth from 'otpauth'
 import { buildOtpauthUri, generateTotpSecret, verifyTotp } from '@modules/auth/totp'
 
-function generateToken(secret: string): string {2
+function generateToken(secret: string): string {
   return new OTPAuth.TOTP({
     issuer: 'rss-tube',
     label: 'rss-tube',
