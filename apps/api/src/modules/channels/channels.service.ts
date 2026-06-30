@@ -371,7 +371,7 @@ export class ChannelsService {
       operations.push(
         this.prisma.video.updateMany({
           where: { id: { in: keepIds } },
-          data: { isHidden: options.keepVideosInFeed ? false : true, channelId: null },
+          data: { isHidden: !options.keepVideosInFeed, channelId: null },
         }),
       )
     }

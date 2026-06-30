@@ -14,15 +14,11 @@ import { JwtService } from '@nestjs/jwt'
 import { Cron, CronExpression } from '@nestjs/schedule'
 import { compare, hash, hashSync } from 'bcryptjs'
 import { ErrorCode } from '@shared/errors'
-import type {
-  AuthStatusResponse,
-  MeResponse,
-  TotpSetupResponse,
-} from '@shared/schemas/auth.schema'
+import type { AuthStatusResponse, MeResponse, TotpSetupResponse } from '@shared/schemas/auth.schema'
 import type { Env } from '@config/env.schema'
 import { PrismaService } from '@database/prisma.service'
 import { decrypt, encrypt } from './totp-crypto.js'
-import { TOTP_STEP_SIZE, buildOtpauthUri, generateTotpSecret, verifyTotp } from './totp.js'
+import { buildOtpauthUri, generateTotpSecret, TOTP_STEP_SIZE, verifyTotp } from './totp.js'
 
 const BCRYPT_ROUNDS = 12
 const REVOKED_TOKEN_RETENTION_DAYS = 30
@@ -43,7 +39,7 @@ export interface JwtPayload {
 @Injectable()
 export class AuthService implements OnModuleInit {
   private readonly logger = new Logger(AuthService.name)
-  private authEnabled: boolean
+  private readonly authEnabled: boolean
   private readonly dummyHash: string
   private readonly totpEncryptionKey: string
 
@@ -435,7 +431,11 @@ export class AuthService implements OnModuleInit {
     return { username: newUsername, totpEnabled: user.totpEnabled }
   }
 
-  async changePassword(userId: number, currentPassword: string, newPassword: string): Promise<void> {
+  async changePassword(
+    userId: number,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<void> {
     if (!this.authEnabled) {
       throw new ForbiddenException()
     }
