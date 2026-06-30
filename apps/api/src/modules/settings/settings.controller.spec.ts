@@ -8,15 +8,10 @@ vi.mock('@nestjs/common', async (importOriginal) => {
     Get: () => () => undefined,
     Patch: () => () => undefined,
     Body: () => () => undefined,
-    UseGuards: () => () => undefined,
   }
 })
 
-vi.mock('../../common/guards/jwt-auth.guard', () => ({
-  JwtAuthGuard: class JwtAuthGuard {},
-}))
-
-vi.mock('../../common/pipes/zod-validation.pipe', () => ({
+vi.mock('@common/pipes/zod-validation.pipe', () => ({
   ZodValidationPipe: class ZodValidationPipe {
     transform(value: unknown) {
       return value
