@@ -35,6 +35,7 @@ interface PlaylistVideoListProps {
   displayName: string
   videoCount: number
   queueBuiltRef: RefObject<{ slug: string; sort: SortOrder | null } | null>
+  onSortChange: (sort: SortOrder) => void
 }
 
 export function PlaylistVideoList({
@@ -43,6 +44,7 @@ export function PlaylistVideoList({
   displayName,
   videoCount,
   queueBuiltRef,
+  onSortChange,
 }: PlaylistVideoListProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -252,13 +254,15 @@ export function PlaylistVideoList({
                 moveVideo(
                   { playlistSlug: slug, videoId: video.id, direction: 'last' },
                   {
-                    onSuccess: () =>
+                    onSuccess: () => {
+                      onSortChange('position')
                       push(
                         t('toast.movedToFirst'),
                         'success',
                         video.thumbnailUrl ?? undefined,
                         video.title,
-                      ),
+                      )
+                    },
                     onError: () => push(t('common.error'), 'error'),
                   },
                 ),
@@ -270,13 +274,15 @@ export function PlaylistVideoList({
                 moveVideo(
                   { playlistSlug: slug, videoId: video.id, direction: 'first' },
                   {
-                    onSuccess: () =>
+                    onSuccess: () => {
+                      onSortChange('position')
                       push(
                         t('toast.movedToLast'),
                         'success',
                         video.thumbnailUrl ?? undefined,
                         video.title,
-                      ),
+                      )
+                    },
                     onError: () => push(t('common.error'), 'error'),
                   },
                 ),
@@ -314,6 +320,7 @@ export function PlaylistVideoList({
     openPlaylistSelector,
     addToQueue,
     displayName,
+    onSortChange,
   ])
 
   return (

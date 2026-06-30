@@ -49,7 +49,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     firstVideoThumbnailRef.current = null
   }
   const currentFirstThumbnail = videos[0]?.video.thumbnailUrl ?? null
-  if (currentFirstThumbnail !== null) firstVideoThumbnailRef.current = currentFirstThumbnail
+  if (currentFirstThumbnail !== null && sortOrder === 'dateAddedNewest') {
+    firstVideoThumbnailRef.current = currentFirstThumbnail
+  }
 
   const isWatchLater = playlist?.type === 'WATCH_LATER'
   const isLikes = playlist?.type === 'LIKES'
@@ -178,6 +180,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
                   displayName={displayName}
                   videoCount={playlist.videoCount ?? 0}
                   queueBuiltRef={queueBuiltRef}
+                  onSortChange={setSortOrder}
                 />
               )
             )}
