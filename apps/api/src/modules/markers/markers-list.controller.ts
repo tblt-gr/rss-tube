@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common'
-import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js'
+import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
   MarkerListQuerySchema,
   type MarkerListQuery,

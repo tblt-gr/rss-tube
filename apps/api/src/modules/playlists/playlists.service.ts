@@ -30,9 +30,9 @@ import {
 import { ErrorCode } from '@shared/errors'
 import { generateSlug } from '@shared/slug'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
-import { PrismaService } from '../../database/prisma.service.js'
-import { videoToDto } from '../videos/video.mapper.js'
-import { YoutubeMetadataService } from '../youtube/youtube-metadata.service.js'
+import { PrismaService } from '@database/prisma.service'
+import { videoToDto } from '@modules/videos/video.mapper'
+import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 
 const YOUTUBE_VIDEO_ID_REGEX =
   /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/

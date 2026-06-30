@@ -3,7 +3,7 @@ import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import axios, { AxiosError } from 'axios'
 import { XMLParser } from 'fast-xml-parser'
 import { z } from 'zod'
-import { BROWSER_USER_AGENT } from '../../lib/http-constants.js'
+import { BROWSER_USER_AGENT } from '@lib/http-constants'
 
 const RssEntrySchema = z.object({
   'yt:videoId': z.string().min(1),

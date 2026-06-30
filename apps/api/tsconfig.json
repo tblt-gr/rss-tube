@@ -19,7 +19,13 @@
     "noFallthroughCasesInSwitch": true,
     "strict": true,
     "paths": {
-      "@shared/*": ["../../packages/shared/src/*"]
+      "@shared/*": ["../../packages/shared/src/*"],
+      "@common/*": ["src/common/*"],
+      "@config/*": ["src/config/*"],
+      "@database/*": ["src/database/*"],
+      "@lib/*": ["src/lib/*"],
+      "@modules/*": ["src/modules/*"],
+      "@websocket/*": ["src/websocket/*"]
     }
   },
   "include": ["src/**/*"],

@@ -3,7 +3,7 @@ import { ScheduleModule } from '@nestjs/schedule'
 import { FeedController } from './feed.controller.js'
 import { FeedService } from './feed.service.js'
 import { RssService } from './rss.service.js'
-import { WebsocketModule } from '../../websocket/websocket.module.js'
+import { WebsocketModule } from '@websocket/websocket.module'
 
 @Module({
   imports: [WebsocketModule, ScheduleModule],

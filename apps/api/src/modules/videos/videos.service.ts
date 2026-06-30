@@ -9,9 +9,9 @@ import type {
 } from '@shared/schemas/video.schema'
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
-import { buildPrefixTsQuery } from '../../common/search/ts-query.js'
-import { PrismaService } from '../../database/prisma.service.js'
-import { PlaylistsService } from '../playlists/playlists.service.js'
+import { buildPrefixTsQuery } from '@common/search/ts-query'
+import { PrismaService } from '@database/prisma.service'
+import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { videoToDto } from './video.mapper.js'
 
 type RawVideoRow = {

@@ -26,6 +26,13 @@ packages/shared/src/**/*.js
 packages/shared/src/**/*.js.map
 packages/shared/src/**/*.d.ts
 
+# tsc artifacts that end up alongside sources on failed builds
+apps/api/src/**/*.js
+apps/api/src/**/*.js.map
+apps/api/src/**/*.d.ts
+apps/api/vitest.config.js
+apps/api/prisma.config.js
+
 # Logs
 *.log
 logs/

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PlaylistType } from '@prisma/client'
-import { PrismaService } from '../../database/prisma.service.js'
+import { PrismaService } from '@database/prisma.service'
 import { DataExportService } from './data-export.service.js'
 import { DataImportService } from './data-import.service.js'
 

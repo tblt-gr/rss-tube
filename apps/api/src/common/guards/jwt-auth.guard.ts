@@ -4,10 +4,10 @@ import { Reflector } from '@nestjs/core'
 import { JwtService } from '@nestjs/jwt'
 import { FastifyRequest } from 'fastify'
 import { ErrorCode } from '@shared/errors'
-import type { Env } from '../../config/env.schema.js'
-import type { JwtPayload } from '../../modules/auth/auth.service.js'
-import { PrismaService } from '../../database/prisma.service.js'
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js'
+import type { Env } from '@config/env.schema'
+import type { JwtPayload } from '@modules/auth/auth.service'
+import { PrismaService } from '@database/prisma.service'
+import { IS_PUBLIC_KEY } from '@common/decorators/public.decorator'
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {

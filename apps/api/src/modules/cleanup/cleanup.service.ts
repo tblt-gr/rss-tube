@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common'
 import { SchedulerRegistry } from '@nestjs/schedule'
-import { PrismaService } from '../../database/prisma.service.js'
-import { FeedService } from '../feed/feed.service.js'
+import { PrismaService } from '@database/prisma.service'
+import { FeedService } from '@modules/feed/feed.service'
 
 const CLEANUP_INTERVAL_KEY = 'video-cleanup'
 const CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
-import { PrismaService } from '../../database/prisma.service.js'
-import { FeedService } from '../feed/feed.service.js'
+import { PrismaService } from '@database/prisma.service'
+import { FeedService } from '@modules/feed/feed.service'
 import {
   DEFAULT_FEED_PERIOD_DAYS,
   DEFAULT_REFRESH_INTERVAL_MINUTES,
-} from '../../config/defaults.js'
+} from '@config/defaults'
 import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 
 const SETTINGS_ID = 1

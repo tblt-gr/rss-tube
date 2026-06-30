@@ -5,7 +5,7 @@ import type { Reflector } from '@nestjs/core'
 import type { JwtService } from '@nestjs/jwt'
 import type { ConfigService } from '@nestjs/config'
 import { JwtAuthGuard } from './jwt-auth.guard.js'
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js'
+import { IS_PUBLIC_KEY } from '@common/decorators/public.decorator'
 
 function createContext(): ExecutionContext {
   const request: { headers: Record<string, string>; user?: unknown } = { headers: {} }

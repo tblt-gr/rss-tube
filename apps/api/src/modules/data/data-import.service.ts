@@ -3,8 +3,8 @@ import { PlaylistType, Prisma } from '@prisma/client'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { extractYoutubeIdFromThumbnailUrl } from '@shared/youtube-thumbnails'
-import { PrismaService } from '../../database/prisma.service.js'
-import { SettingsService } from '../settings/settings.service.js'
+import { PrismaService } from '@database/prisma.service'
+import { SettingsService } from '@modules/settings/settings.service'
 
 const IMPORT_BATCH_SIZE = 1000
 

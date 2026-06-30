@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { PlaylistsModule } from '../playlists/playlists.module.js'
+import { PlaylistsModule } from '@modules/playlists/playlists.module'
 import { VideosController } from './videos.controller.js'
 import { VideosService } from './videos.service.js'
 

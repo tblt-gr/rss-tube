@@ -19,8 +19,8 @@ import type {
   MeResponse,
   TotpSetupResponse,
 } from '@shared/schemas/auth.schema'
-import type { Env } from '../../config/env.schema.js'
-import { PrismaService } from '../../database/prisma.service.js'
+import type { Env } from '@config/env.schema'
+import { PrismaService } from '@database/prisma.service'
 import { decrypt, encrypt } from './totp-crypto.js'
 import { TOTP_STEP_SIZE, buildOtpauthUri, generateTotpSecret, verifyTotp } from './totp.js'
 

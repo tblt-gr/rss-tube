@@ -2,11 +2,11 @@ import { randomBytes } from 'crypto'
 import { Global, Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { JwtModule } from '@nestjs/jwt'
-import { PrismaModule } from '../../database/prisma.module.js'
-import type { Env } from '../../config/env.schema.js'
+import { PrismaModule } from '@database/prisma.module'
+import type { Env } from '@config/env.schema'
 import { AuthController } from './auth.controller.js'
 import { AuthService } from './auth.service.js'
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js'
+import { JwtAuthGuard } from '@common/guards/jwt-auth.guard'
 
 @Global()
 @Module({

@@ -10,8 +10,8 @@ import type {
   SetCategoryMuteDto,
   UpdateCategoryDto,
 } from '@shared/schemas/category.schema'
-import { buildPrefixTsQuery } from '../../common/search/ts-query.js'
-import { PrismaService } from '../../database/prisma.service.js'
+import { buildPrefixTsQuery } from '@common/search/ts-query'
+import { PrismaService } from '@database/prisma.service'
 
 @Injectable()
 export class CategoriesService {
