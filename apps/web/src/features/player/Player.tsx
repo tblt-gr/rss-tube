@@ -730,7 +730,7 @@ export function Player() {
           </div>
           {hasMiniQueue && (
             <IconButton
-              variant="transparent"
+              variant="primary"
               onClick={() => {
                 setIsMiniQueueTransitioning(true)
                 setShowMiniQueue((isOpen) => !isOpen)
