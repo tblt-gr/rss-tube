@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ChannelFilter, CreateChannelFilterDto } from '@shared/schemas/channel-filter.schema.ts'
+import type {
+  ChannelFilter,
+  CreateChannelFilterDto,
+} from '@shared/schemas/channel-filter.schema.ts'
 import { useCreateChannelFilter, useUpdateChannelFilter } from '@/api/channel-filters.ts'
 import { useToastStore } from '@/stores/toast-store.ts'
 import { Select } from '@/components/ui/select/Select'
@@ -110,6 +113,7 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
             key={i}
             onRemove={() => removeExpression(expr)}
             removeAriaLabel={t('channelFiltersDialog.removeExpression', { expr })}
+            className={styles.chip}
           >
             {expr}
           </Chip>

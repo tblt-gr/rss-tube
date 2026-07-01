@@ -18,10 +18,14 @@ span.chip {
   cursor: default;
 }
 
-.chip:not(.chipActive):hover,
-.chip:not(.chipActive):active {
+.chip:not(.chipActive):not(.chipNoHover):hover,
+.chip:not(.chipActive):not(.chipNoHover):active {
   background: var(--hover-color);
   color: var(--text-primary);
+}
+
+.chipNoHover {
+  cursor: default;
 }
 
 .chipActive {

@@ -124,7 +124,9 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
                     </div>
                     <div className={styles.expressionList}>
                       {filter.expressions.map((expr) => (
-                        <Chip key={expr}>{expr}</Chip>
+                        <Chip key={expr} noHover className={styles.chip}>
+                          {expr}
+                        </Chip>
                       ))}
                     </div>
                   </>
