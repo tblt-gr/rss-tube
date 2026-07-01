@@ -5,7 +5,7 @@
 }
 
 .list:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 .item {

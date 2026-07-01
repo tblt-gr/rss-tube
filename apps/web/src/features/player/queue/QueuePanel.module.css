@@ -1,5 +1,9 @@
-.sectionHeader[data-expanded='true'] {
+.queueHeader[data-expanded='true'] {
   padding-bottom: 0;
+}
+
+.queueBody {
+  max-height: unset;
 }
 
 .actions {
@@ -45,17 +49,18 @@
 }
 
 .list {
+  --queue-item-height: calc(var(--queue-thumnail-height) + 2 * var(--spacing-sm));
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 407px;
+  max-height: calc(10 * var(--queue-item-height));
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 
 .list:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 .listBodyOnly {
@@ -71,7 +76,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 24px 100px auto 45px;
-  min-height: var(--item-size-lg);
+  height: var(--queue-item-height);
   padding: var(--spacing-sm) 0;
   align-items: center;
   overflow: hidden;

@@ -31,9 +31,11 @@
   --container-margin: 30px;
   --popup-width: 400px;
   --feed-card-width: 280px;
+  --collapsible-section-max-height: 460px;
   --item-size-sm: 32px;
   --item-size-md: 40px;
   --item-size-lg: 56px;
+  --queue-thumnail-height: 56px;
 
   /* Typography */
   --font-family: 'Roboto Variable', 'Roboto', 'Arial';

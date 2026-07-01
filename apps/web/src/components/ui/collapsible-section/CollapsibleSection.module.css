@@ -40,7 +40,7 @@
 }
 
 .body {
-  max-height: 460px;
+  max-height: var(--collapsible-section-max-height);
   overflow: hidden;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
@@ -49,7 +49,7 @@
 }
 
 .body:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 @media (max-width: 1015px) {

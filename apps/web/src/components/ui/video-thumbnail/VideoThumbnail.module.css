@@ -42,7 +42,7 @@
 
 .queue {
   width: 100px;
-  height: var(--item-size-lg);
+  height: var(--queue-thumnail-height);
 }
 
 .default .wrapper,

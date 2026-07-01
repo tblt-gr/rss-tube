@@ -108,7 +108,7 @@
 }
 
 .container[data-state='fullscreen']:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 /* 16/9 video wrapper */
@@ -310,7 +310,7 @@
 }
 
 .miniQueuePanel:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 /* =========================================================
