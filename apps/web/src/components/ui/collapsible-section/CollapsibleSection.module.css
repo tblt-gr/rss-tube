@@ -52,6 +52,10 @@
   scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
+.list {
+  max-height: var(--collapsible-section-max-height);
+}
+
 @media (max-width: 1015px) {
   .body {
     max-height: none;
