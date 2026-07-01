@@ -79,8 +79,8 @@
   top: 50%;
   left: var(--spacing-md);
   transform: translate(-50%, -50%);
-  width: 32px;
-  height: 32px;
+  width: var(--item-size-sm);
+  height: var(--item-size-sm);
   border-radius: 50%;
   background: transparent;
   transition: background var(--transition-fast),
