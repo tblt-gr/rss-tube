@@ -5,6 +5,7 @@ import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { Button } from '@/components/ui/button/Button'
 import { Card } from '@/components/ui/card/Card'
+import { Chip } from '@/components/ui/chip/Chip'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { GlobalFilterForm } from '@/features/settings/global-filters/GlobalFilterForm'
@@ -83,9 +84,7 @@ export function GlobalFiltersTab() {
                   </div>
                   <div className={styles.expressionList}>
                     {filter.expressions.map((expr) => (
-                      <span key={expr} className={styles.expressionChip}>
-                        {expr}
-                      </span>
+                      <Chip key={expr}>{expr}</Chip>
                     ))}
                   </div>
                 </>

@@ -4,21 +4,50 @@ import styles from './Chip.module.css'
 interface ChipProps {
   active?: boolean
   muted?: boolean
-  onClick: () => void
+  onClick?: () => void
+  onRemove?: () => void
+  removeAriaLabel?: string
   children: ReactNode
 }
 
-export function Chip({ active = false, muted = false, onClick, children }: ChipProps) {
+export function Chip({
+  active = false,
+  muted = false,
+  onClick,
+  onRemove,
+  removeAriaLabel,
+  children,
+}: ChipProps) {
+  const Component = onClick ? 'button' : 'span'
+
   return (
-    <button
-      type="button"
-      className={[styles.chip, active ? styles.chipActive : '', muted ? styles.chipMuted : '']
+    <Component
+      type={onClick ? 'button' : undefined}
+      className={[
+        styles.chip,
+        active ? styles.chipActive : '',
+        muted ? styles.chipMuted : '',
+        onRemove ? styles.chipRemovable : '',
+      ]
         .filter(Boolean)
         .join(' ')}
-      aria-pressed={active}
+      aria-pressed={onClick ? active : undefined}
       onClick={onClick}
     >
       {children}
-    </button>
+      {onRemove && (
+        <button
+          type="button"
+          className={styles.chipRemoveButton}
+          onClick={(e) => {
+            e.stopPropagation()
+            onRemove()
+          }}
+          aria-label={removeAriaLabel}
+        >
+          ×
+        </button>
+      )}
+    </Component>
   )
 }

@@ -71,35 +71,6 @@
   gap: var(--spacing-xs);
 }
 
-.expressionChip {
-  background: var(--bg-elevated);
-  height: 32px;
-  line-height: 32px;
-  border-radius: var(--border-radius-md);
-  font-size: var(--font-size-base);
-  font-weight: 500;
-  padding: 0 var(--font-size-sm);
-  white-space: nowrap;
-  cursor: pointer;
-  border: none;
-  color: var(--text-primary);
-  transition: background 0.2s;
-}
-
-.chipRemoveButton {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: var(--font-size-base);
-  cursor: pointer;
-  padding: 0 2px;
-  line-height: 1;
-  border-radius: 2px;
-}
-
-.chipRemoveButton:hover {
-  color: var(--accent-red);
-}
 
 .filterForm {
   display: flex;

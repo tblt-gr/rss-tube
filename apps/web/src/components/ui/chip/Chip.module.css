@@ -1,9 +1,8 @@
 .chip {
   background: var(--bg-elevated);
-  height: 32px;
-  line-height: 32px;
+  height: var(--item-size-sm);
   border-radius: var(--border-radius-md);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 500;
   padding: 0 var(--font-size-sm);
   white-space: nowrap;
@@ -11,6 +10,12 @@
   border: none;
   color: var(--text-primary);
   transition: background 0.2s;
+  display: inline-flex;
+  align-items: center;
+}
+
+span.chip {
+  cursor: default;
 }
 
 .chip:not(.chipActive):hover,
@@ -26,4 +31,26 @@
 
 .chipMuted {
   opacity: 0.5;
+}
+
+.chipRemovable {
+  padding-right: var(--spacing-xs);
+}
+
+.chipRemoveButton {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  padding: 0 var(--spacing-xs);
+  margin-left: var(--spacing-xs);
+  border-radius: var(--border-radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chipRemoveButton:hover {
+  color: var(--accent-red);
 }

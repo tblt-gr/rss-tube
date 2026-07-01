@@ -5,6 +5,7 @@ import { useCreateChannelFilter, useUpdateChannelFilter } from '@/api/channel-fi
 import { useToastStore } from '@/stores/toast-store.ts'
 import { Select } from '@/components/ui/select/Select'
 import { Button } from '@/components/ui/button/Button'
+import { Chip } from '@/components/ui/chip/Chip'
 import styles from './ChannelFiltersDialog.module.css'
 
 interface ChannelFilterFormProps {
@@ -105,17 +106,13 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
       </label>
       <div className={styles.expressionList}>
         {expressions.map((expr, i) => (
-          <span key={i} className={styles.expressionChip}>
+          <Chip
+            key={i}
+            onRemove={() => removeExpression(expr)}
+            removeAriaLabel={t('channelFiltersDialog.removeExpression', { expr })}
+          >
             {expr}
-            <button
-              type="button"
-              className={styles.chipRemoveButton}
-              onClick={() => removeExpression(expr)}
-              aria-label={t('channelFiltersDialog.removeExpression', { expr })}
-            >
-              ×
-            </button>
-          </span>
+          </Chip>
         ))}
       </div>
       <div className={styles.addExpressionRow}>
