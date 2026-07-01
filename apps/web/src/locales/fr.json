@@ -241,7 +241,7 @@
     "deletePlaylistMenuItem": "Supprimer la playlist",
     "renameAriaLabel": "Renommer la playlist",
     "addAllToMenuItem": "Tout ajouter à...",
-    "emptyPlaylist": "Cette playlist est vide. Ajoutez des vidéos pour commencer.",
+    "emptyPlaylist": "Cette playlist est vide.",
     "playVideoAriaLabel": "Lire {{title}}",
     "videoOptionsAriaLabel": "Options pour {{title}}",
     "reorderVideo": "Réorganiser {{title}}, position {{current}} sur {{total}}",

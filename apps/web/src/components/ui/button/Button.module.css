@@ -2,10 +2,10 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  height: 40px;
+  height: var(--item-size-md);
   border-radius: var(--border-radius-3xl);
   cursor: pointer;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   background: transparent;
   padding: 0 var(--spacing-lg);
   font-weight: 500;

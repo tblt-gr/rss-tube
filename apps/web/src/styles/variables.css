@@ -26,19 +26,20 @@
 
   /* Layout dimensions */
   --header-height: 56px;
+  --search-container-width: 635px;
   --sidebar-width: 240px;
   --container-margin: 30px;
-  --icons-size: 24px;
-  --icons-size-sm: 18px;
-  --icons-size-lg: 100px;
   --popup-width: 400px;
   --feed-card-width: 280px;
+  --item-size-sm: 32px;
+  --item-size-md: 40px;
+  --item-size-lg: 56px;
 
   /* Typography */
-  --font-family: 'Roboto Variable', 'Roboto', 'Arial', sans-serif;
+  --font-family: 'Roboto Variable', 'Roboto', 'Arial';
   --font-size-xs: 10px;
   --font-size-sm: 12px;
-  --font-size-base: 14px;
+  --font-size-md: 14px;
   --font-size-lg: 16px;
   --font-size-xl: 18px;
   --font-size-2xl: 20px;
@@ -52,16 +53,35 @@
   --spacing-lg: 16px;
   --spacing-xl: 24px;
   --spacing-2xl: 32px;
+  --spacing-3xl: 48px;
 
   /* Borders */
+  --border-radius-xs: 2px;
   --border-radius-sm: 4px;
   --border-radius-md: 8px;
-  --border-radius-base: 10px;
   --border-radius-lg: 12px;
   --border-radius-xl: 16px;
   --border-radius-2xl: 18px;
   --border-radius-3xl: 20px;
+  --border-radius-4xl: 25px;
   --border-radius-round: 50%;
+
+  /* Icons */
+  --icons-size-xs: 15px;
+  --icons-size-sm: 20px;
+  --icons-size-md: 24px;
+  --icons-size-lg: 32px;
+  --icons-size-xl: 40px;
+  --icons-size-2xl: 48px;
+  --icons-size-big: 100px;
+
+  /* Avatar */
+  --avatar-size-xs: 24px;
+  --avatar-size-sm: 28px;
+  --avatar-size-md: 36px;
+  --avatar-size-lg: 44px;
+  --avatar-size-xl: 60px;
+  --avatar-size-giant: 100px;
 
   /* Transitions */
   --transition-fast: 150ms ease;
