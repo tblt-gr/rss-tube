@@ -43,7 +43,7 @@
   padding: 0;
   color: var(--accent-blue);
   cursor: pointer;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   margin-top: var(--spacing-sm);
 }
 
@@ -52,7 +52,7 @@
 }
 
 .error {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--accent-red);
   text-align: center;
 }

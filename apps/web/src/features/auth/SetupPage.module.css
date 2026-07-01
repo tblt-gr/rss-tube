@@ -24,7 +24,7 @@
 }
 
 .subtitle {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   text-align: center;
   margin: 0 0 var(--spacing-xl);

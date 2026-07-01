@@ -731,7 +731,6 @@ export function Player() {
           {hasMiniQueue && (
             <IconButton
               variant="transparent"
-              className={styles.controlButton}
               onClick={() => {
                 setIsMiniQueueTransitioning(true)
                 setShowMiniQueue((isOpen) => !isOpen)

@@ -36,7 +36,7 @@ export function CollapsibleSection({
           aria-controls={bodyId}
           onClick={() => setExpanded((prev) => !prev)}
           icon={'chevron-down'}
-          size="md"
+          size="lg"
           label={expanded ? t('common.collapse') : t('common.expand')}
         ></IconButton>
       </div>

@@ -9,15 +9,15 @@
 }
 
 .item {
-  padding: 4px 0;
+  padding: var(--spacing-xs) 0;
 }
 
 .skeletonItem {
   display: grid;
   grid-template-columns: var(--large-thumbnail-width) auto;
-  padding: 4px 0;
+  padding: var(--spacing-xs) 0;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .skeletonThumb {
@@ -30,6 +30,6 @@
 .skeletonInfo {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 0 8px;
+  gap: var(--spacing-sm);
+  padding: 0 var(--spacing-sm);
 }

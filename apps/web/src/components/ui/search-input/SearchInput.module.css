@@ -8,7 +8,7 @@
   border: 1px solid var(--bg-tertiary);
   border-radius: var(--border-radius-2xl);
   font: inherit;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   outline: none;
 }
 

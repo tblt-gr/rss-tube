@@ -19,10 +19,10 @@
   color: var(--text-primary);
   background: var(--bg-primary);
   border: 1px solid var(--border-light);
-  border-radius: 25px 0 0 25px;
+  border-radius: var(--border-radius-4xl) 0 0 var(--border-radius-4xl);
   outline: none;
   font-family: inherit;
-  height: 40px;
+  height: var(--item-size-md);
 }
 
 .input:focus {
@@ -39,12 +39,12 @@
   background: var(--bg-tertiary);
   border: 1px solid var(--border-light);
   border-left: none;
-  border-radius: 0 25px 25px 0;
+  border-radius: 0 var(--border-radius-4xl) var(--border-radius-4xl) 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  height: var(--item-size-md);
   width: 60px;
 }
 
@@ -54,7 +54,7 @@
 
 .clearButton {
   position: absolute;
-  right: 40px;
+  right: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -62,7 +62,7 @@
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  padding: 4px;
+  padding: var(--spacing-xs);
   border-radius: var(--border-radius-round);
   transition: color var(--transition-fast);
 }

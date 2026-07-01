@@ -61,7 +61,7 @@
 
 .videoItem:focus-visible {
   outline: 2px solid var(--accent-blue);
-  outline-offset: 4px;
+  outline-offset: var(--spacing-xs);
 }
 
 .videoSurface {
@@ -81,7 +81,7 @@
 .markerRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-sm);
   text-align: left;
   min-width: 0;
 }
@@ -90,11 +90,11 @@
   color: var(--accent-blue);
   font-weight: 500;
   flex-shrink: 0;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
 }
 
 .markerTitle {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 600;
   color: var(--text-primary);
   overflow: hidden;
@@ -113,7 +113,6 @@
 .videoTitle {
   font-size: var(--font-size-lg);
   font-weight: 500;
-  line-height: 16px;
 }
 
 .menuButton {

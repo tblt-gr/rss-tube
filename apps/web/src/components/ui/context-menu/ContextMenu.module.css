@@ -18,10 +18,9 @@
 .item {
   display: flex;
   align-items: center;
-  height: 40px;
-  line-height: 40px;
-  font-size: var(--font-size-base);
-  padding: 2px var(--spacing-lg);
+  height: var(--item-size-md);
+  font-size: var(--font-size-md);
+  padding: var(--spacing-xs) var(--spacing-lg);
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -49,8 +48,8 @@
 }
 
 .icon svg {
-  width: var(--icons-size);
-  height: var(--icons-size);
+  width: var(--icons-size-md);
+  height: var(--icons-size-md);
 }
 
 .label {

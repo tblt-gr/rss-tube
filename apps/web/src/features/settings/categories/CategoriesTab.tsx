@@ -73,12 +73,7 @@ export function CategoriesTab() {
     [sorted, reorder, push, t],
   )
 
-  const {
-    draggingId,
-    getContainerProps,
-    getItemProps,
-    getHandleProps,
-  } = useDragReorder({
+  const { draggingId, getContainerProps, getItemProps, getHandleProps } = useDragReorder({
     items: sorted,
     getItemId: (category) => category.id,
     onCommit: handleCommit,
@@ -206,7 +201,7 @@ export function CategoriesTab() {
                     />
                   ))}
                   {category.channelCount > maxChannelCount && (
-                    <span className={styles.channelCountAvatar}>
+                    <span className={styles.channelAvatar}>
                       +{category.channelCount - maxChannelCount}
                     </span>
                   )}

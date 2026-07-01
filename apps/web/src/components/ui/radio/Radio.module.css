@@ -3,7 +3,7 @@
   align-items: center;
   gap: var(--spacing-sm);
   cursor: pointer;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-primary);
   user-select: none;
 }
@@ -46,11 +46,10 @@
   width: 20px;
   height: 20px;
   border: 2px solid var(--text-secondary);
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   box-sizing: border-box;
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast),
+  box-shadow var(--transition-fast);
 }
 
 .dot {
@@ -68,8 +67,4 @@
 
 .input:checked ~ .box .dot {
   transform: scale(1);
-}
-
-.label {
-  line-height: 1.4;
 }
