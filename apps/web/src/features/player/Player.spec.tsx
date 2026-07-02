@@ -259,7 +259,7 @@ describe('Player', () => {
     expect(videoSection).not.toHaveClass(styles.controlsVisible)
   })
 
-  it('queues a suggestion next and switches playback to it', () => {
+  it('replaces the current video when playing a suggestion with no active queue', () => {
     const nextVideo = makeVideo(2)
 
     renderPlayer()
@@ -268,8 +268,30 @@ describe('Player', () => {
     })
 
     const { queue, currentVideo, currentPosition } = usePlayerStore.getState()
-    expect(queue.map((video) => video.id)).toEqual([1, 2])
+    expect(queue.map((video) => video.id)).toEqual([2])
     expect(currentVideo?.id).toBe(2)
+    expect(currentPosition).toBe(0)
+  })
+
+  it('queues a suggestion next and switches playback to it when a queue is active', () => {
+    const firstVideo = makeVideo(1)
+    const secondVideo = makeVideo(2)
+    const nextVideo = makeVideo(3)
+
+    usePlayerStore.setState({
+      currentVideo: firstVideo,
+      queue: [firstVideo, secondVideo],
+      currentPosition: 0,
+    })
+
+    renderPlayer()
+    act(() => {
+      mockState.playerSidePanelProps?.onPlayVideo?.(nextVideo)
+    })
+
+    const { queue, currentVideo, currentPosition } = usePlayerStore.getState()
+    expect(queue.map((video) => video.id)).toEqual([1, 3, 2])
+    expect(currentVideo?.id).toBe(3)
     expect(currentPosition).toBe(1)
   })
 
