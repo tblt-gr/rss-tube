@@ -140,29 +140,33 @@ export class DataImportService {
     return summary
   }
 
+  async clearDefaultAndSystemPlaylists(tx: ImportTx): Promise<void> {
+    const defaultPlaylists = await tx.playlist.findMany({
+      where: { type: PlaylistType.DEFAULT },
+      select: { id: true },
+    })
+    const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
+    if (defaultPlaylistIds.length > 0) {
+      await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
+    }
+    await tx.playlist.deleteMany({ where: { type: PlaylistType.DEFAULT } })
+
+    const systemPlaylists = await tx.playlist.findMany({
+      where: { type: { in: [PlaylistType.WATCH_LATER, PlaylistType.LIKES] } },
+      select: { id: true },
+    })
+    const systemPlaylistIds = systemPlaylists.map((p) => p.id)
+    if (systemPlaylistIds.length > 0) {
+      await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
+    }
+  }
+
   private async cleanup(ctx: ImportContext): Promise<void> {
     const { tx, types } = ctx
     ctx.setContext('cleanup')
 
     if (types.has('playlists')) {
-      const defaultPlaylists = await tx.playlist.findMany({
-        where: { type: PlaylistType.DEFAULT },
-        select: { id: true },
-      })
-      const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
-      if (defaultPlaylistIds.length > 0) {
-        await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
-      }
-      await tx.playlist.deleteMany({ where: { type: PlaylistType.DEFAULT } })
-
-      const systemPlaylists = await tx.playlist.findMany({
-        where: { type: { in: [PlaylistType.WATCH_LATER, PlaylistType.LIKES] } },
-        select: { id: true },
-      })
-      const systemPlaylistIds = systemPlaylists.map((p) => p.id)
-      if (systemPlaylistIds.length > 0) {
-        await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
-      }
+      await this.clearDefaultAndSystemPlaylists(tx)
     }
 
     if (types.has('watchSessionsAndProgress')) {
