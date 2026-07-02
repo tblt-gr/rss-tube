@@ -115,7 +115,7 @@
 .formSelect ~ .floatingLabel,
 .formTextarea:focus ~ .floatingLabel,
 .formTextarea:not(:placeholder-shown) ~ .floatingLabel {
-  top: calc(0 - var(--spacing-sm));
+  top: -8px;
   font-size: var(--font-size-sm);
 }
 
