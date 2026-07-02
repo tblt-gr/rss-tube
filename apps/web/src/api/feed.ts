@@ -1,8 +1,35 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
+
+type VideoListCache = VideoListResponse | InfiniteData<VideoListResponse>
+
+function isInfiniteVideoList(data: VideoListCache): data is InfiniteData<VideoListResponse> {
+  return 'pages' in data && Array.isArray(data.pages)
+}
+
+function removeVideoFromResponse(data: VideoListResponse, videoId: number): VideoListResponse {
+  const videos = data.videos.filter((video) => video.id !== videoId)
+  if (videos.length === data.videos.length) return data
+  return { ...data, videos, total: Math.max(0, data.total - 1) }
+}
+
+function removeVideoFromCache(
+  data: VideoListCache | undefined,
+  videoId: number,
+): VideoListCache | undefined {
+  if (!data) return data
+  if (!isInfiniteVideoList(data)) return removeVideoFromResponse(data, videoId)
+  return { ...data, pages: data.pages.map((page) => removeVideoFromResponse(page, videoId)) }
+}
 
 function buildSearchParams(params: VideoListQuery): string {
   const entries = Object.entries(params).filter(([_, v]) => v !== undefined)
@@ -53,6 +80,20 @@ export function useHideVideo() {
   return useMutation({
     mutationFn: ({ id, isHidden }: { id: number; isHidden: boolean }) =>
       api.patch<Video>(`/videos/${id}/hide`, { isHidden }),
+    onMutate: async ({ id, isHidden }) => {
+      if (!isHidden) return undefined
+      await queryClient.cancelQueries({ queryKey: queryKeys.videos.all })
+      const previous = queryClient.getQueriesData<VideoListCache>({
+        queryKey: queryKeys.videos.all,
+      })
+      queryClient.setQueriesData<VideoListCache>({ queryKey: queryKeys.videos.all }, (old) =>
+        removeVideoFromCache(old, id),
+      )
+      return { previous }
+    },
+    onError: (_err, _vars, context) => {
+      context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data))
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
     },
