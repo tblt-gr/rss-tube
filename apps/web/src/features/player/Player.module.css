@@ -403,7 +403,7 @@
 }
 
 .saveToPlaylistButton:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--bg-elevated) 80%, var(--text-primary) 20%);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .description {
