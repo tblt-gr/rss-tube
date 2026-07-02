@@ -96,9 +96,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
           ))}
         </div>
 
-        {isLoading && <StatsPageSkeleton />}
-
-        {error && !isLoading && <EmptyState icon="history" title={t('common.error')} />}
+        {(isLoading || (error && !data)) && <StatsPageSkeleton />}
 
         {!isLoading && !error && isEmpty && (
           <EmptyState
@@ -108,7 +106,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
           />
         )}
 
-        {!isLoading && !error && data && !isEmpty && (
+        {!isLoading && data && !isEmpty && (
           <div className={styles.sections}>
             <StatsSummaryCards summary={data.summary} />
             <div className={styles.rankings}>
