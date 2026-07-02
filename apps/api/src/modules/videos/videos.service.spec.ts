@@ -30,10 +30,20 @@ function createMockPrisma() {
   }
 }
 
-function createMockPlaylists() {
+function createMockPlaylists(prisma: ReturnType<typeof createMockPrisma>) {
   return {
     addVideoToPlaylist: vi.fn(),
     removeVideoFromPlaylist: vi.fn(),
+    resolveLikedVideoIds: vi.fn(async (videoIds: number[]) => {
+      if (videoIds.length === 0) return new Set()
+      const likesPlaylist = await prisma.playlist.findUnique({ where: { slug: 'likes' } })
+      if (!likesPlaylist) return new Set()
+      const items = await prisma.playlistItem.findMany({
+        where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
+        select: { videoId: true },
+      })
+      return new Set(items.map((item: { videoId: number }) => item.videoId))
+    }),
   }
 }
 
@@ -68,7 +78,7 @@ describe('VideosService', () => {
 
   beforeEach(() => {
     prisma = createMockPrisma()
-    playlists = createMockPlaylists()
+    playlists = createMockPlaylists(prisma)
     service = new VideosService(prisma as never, playlists as never)
   })
 
@@ -732,7 +742,7 @@ describe('VideosService', () => {
 
       const result = await service.findSuggestions(1)
 
-      expect(result.videos.every((v) => v.isLiked === false)).toBe(true)
+      expect(result.videos.every((v) => !v.isLiked)).toBe(true)
     })
 
     it('should set isLiked to true when video is in likes playlist', async () => {

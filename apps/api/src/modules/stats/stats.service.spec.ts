@@ -2,12 +2,13 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { StatsService } from '@modules/stats/stats.service'
 
 const mockPrisma = { $queryRaw: async () => [] }
+const mockPlaylists = { resolveLikedVideoIds: async () => new Set<number>() }
 
 describe('StatsService.getPeriodCutoff', () => {
   let service: StatsService
 
   beforeEach(() => {
-    service = new StatsService(mockPrisma as never)
+    service = new StatsService(mockPrisma as never, mockPlaylists as never)
   })
 
   it('returns cutoff ~7 days ago for "7d"', () => {
@@ -66,7 +67,7 @@ describe('StatsService.getStats', () => {
         .mockResolvedValueOnce([])
         .mockResolvedValueOnce([]),
     }
-    const service = new StatsService(prisma as never)
+    const service = new StatsService(prisma as never, mockPlaylists as never)
 
     await service.getStats({ period: 'all' })
 

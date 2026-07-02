@@ -10,8 +10,8 @@ import type {
   OpenSessionResponse,
 } from '@shared/schemas/watch-session.schema'
 import { ErrorCode } from '@shared/errors'
-import { LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '@database/prisma.service'
+import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { videoToDto } from '@modules/videos/video.mapper'
 
 type RawHistoryRow = {
@@ -39,7 +39,10 @@ type RawHistoryRow = {
 
 @Injectable()
 export class HistoryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly playlists: PlaylistsService,
+  ) {}
 
   async openSession(dto: OpenSessionDto): Promise<OpenSessionResponse> {
     const session = await this.prisma.watchSession.create({
@@ -160,7 +163,7 @@ export class HistoryService {
     const total = Number(countRows[0].count)
 
     const videoIds = rows.map((r) => r.video_id)
-    const likedVideoIds = await this.resolveLikedVideoIds(videoIds)
+    const likedVideoIds = await this.playlists.resolveLikedVideoIds(videoIds)
 
     const items: HistoryItem[] = rows.map((row) => ({
       video: videoToDto(
@@ -243,14 +246,4 @@ export class HistoryService {
     return null
   }
 
-  private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
-    if (videoIds.length === 0) return new Set()
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    if (!likesPlaylist) return new Set()
-    const items = await this.prisma.playlistItem.findMany({
-      where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
-      select: { videoId: true },
-    })
-    return new Set(items.map((item) => item.videoId))
-  }
 }

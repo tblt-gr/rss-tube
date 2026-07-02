@@ -9,8 +9,8 @@ import type {
   TopVideoItem,
 } from '@shared/schemas/stats.schema'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
-import { LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '@database/prisma.service'
+import { PlaylistsService } from '@modules/playlists/playlists.service'
 
 type CacheEntry = { data: StatsResponse; expiresAt: number }
 const CACHE_TTL = 120_000
@@ -19,7 +19,10 @@ const CACHE_TTL = 120_000
 export class StatsService {
   private readonly cache = new Map<string, CacheEntry>()
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly playlists: PlaylistsService,
+  ) {}
 
   async getStats(query: StatsQuery): Promise<StatsResponse> {
     const cached = this.cache.get(query.period)
@@ -40,7 +43,9 @@ export class StatsService {
     const summary = summaryRows[0]
     if (!summary) throw new Error('Unexpected empty summary result')
 
-    const likedVideoIds = await this.resolveLikedVideoIds(topVideoRows.map((row) => row.video_id))
+    const likedVideoIds = await this.playlists.resolveLikedVideoIds(
+      topVideoRows.map((row) => row.video_id),
+    )
 
     const result: StatsResponse = {
       period: query.period,
@@ -188,17 +193,6 @@ export class StatsService {
         LIMIT 10
       `,
     )
-  }
-
-  private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
-    if (videoIds.length === 0) return new Set()
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    if (!likesPlaylist) return new Set()
-    const items = await this.prisma.playlistItem.findMany({
-      where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
-      select: { videoId: true },
-    })
-    return new Set(items.map((item) => item.videoId))
   }
 
   private async queryTopChannels(cutoffFilter: Prisma.Sql) {

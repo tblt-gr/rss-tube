@@ -21,13 +21,30 @@ function createMockPrisma() {
   }
 }
 
+function createMockPlaylists(prisma: ReturnType<typeof createMockPrisma>) {
+  return {
+    resolveLikedVideoIds: vi.fn(async (videoIds: number[]) => {
+      if (videoIds.length === 0) return new Set()
+      const likesPlaylist = await prisma.playlist.findUnique({ where: { slug: 'likes' } })
+      if (!likesPlaylist) return new Set()
+      const items = await prisma.playlistItem.findMany({
+        where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
+        select: { videoId: true },
+      })
+      return new Set(items.map((item: { videoId: number }) => item.videoId))
+    }),
+  }
+}
+
 describe('HistoryService', () => {
   let prisma: ReturnType<typeof createMockPrisma>
+  let playlists: ReturnType<typeof createMockPlaylists>
   let service: HistoryService
 
   beforeEach(() => {
     prisma = createMockPrisma()
-    service = new HistoryService(prisma as never)
+    playlists = createMockPlaylists(prisma)
+    service = new HistoryService(prisma as never, playlists as never)
   })
 
   describe('openSession', () => {
