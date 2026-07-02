@@ -9,6 +9,7 @@ import type {
   TopVideoItem,
 } from '@shared/schemas/stats.schema'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
+import { LIKES_SLUG } from '@shared/constants'
 import { PrismaService } from '@database/prisma.service'
 
 type CacheEntry = { data: StatsResponse; expiresAt: number }
@@ -39,6 +40,8 @@ export class StatsService {
     const summary = summaryRows[0]
     if (!summary) throw new Error('Unexpected empty summary result')
 
+    const likedVideoIds = await this.resolveLikedVideoIds(topVideoRows.map((row) => row.video_id))
+
     const result: StatsResponse = {
       period: query.period,
       periodStart,
@@ -53,9 +56,19 @@ export class StatsService {
           videoId: row.video_id,
           youtubeId: row.youtube_id,
           title: row.title,
+          description: row.description,
+          publishedAt: row.published_at.toISOString(),
+          channelId: row.channel_id,
           channelName: row.channel_name,
           channelYoutubeId: row.channel_youtube_id,
+          channelAvatarUrl: row.channel_avatar_url,
           thumbnailUrl: buildYoutubeThumbnailUrl(row.youtube_id),
+          duration: row.duration,
+          viewCount: row.view_count,
+          watchedAt: row.watched_at?.toISOString() ?? null,
+          savedPosition: row.saved_position,
+          createdAt: row.created_at.toISOString(),
+          isLiked: likedVideoIds.has(row.video_id),
           watchTimeSeconds: row.watch_time_seconds,
           viewsCount: row.views_count,
         }),
@@ -133,8 +146,17 @@ export class StatsService {
         video_id: number
         youtube_id: string
         title: string
+        description: string | null
+        published_at: Date
+        channel_id: number | null
         channel_name: string
         channel_youtube_id: string | null
+        channel_avatar_url: string | null
+        duration: number | null
+        view_count: number | null
+        watched_at: Date | null
+        saved_position: number | null
+        created_at: Date
         watch_time_seconds: number
         views_count: number
       }[]
@@ -144,19 +166,39 @@ export class StatsService {
           v.id AS video_id,
           v.youtube_id,
           v.title,
+          v.description,
+          v.published_at,
+          v.channel_id,
           v.channel_name,
           COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
+          MAX(c.avatar_url) AS channel_avatar_url,
+          v.duration,
+          v.view_count,
+          v.watched_at,
+          v.saved_position,
+          v.created_at,
           SUM(ws.watched_duration)::int AS watch_time_seconds,
           COUNT(ws.id)::int AS views_count
         FROM watch_sessions ws
         INNER JOIN videos v ON v.id = ws.video_id
         LEFT JOIN channels c ON c.id = v.channel_id
         WHERE 1=1 ${cutoffFilter}
-        GROUP BY v.id, v.youtube_id, v.title, v.channel_name, c.youtube_id, v.channel_youtube_id
+        GROUP BY v.id, v.youtube_id, v.title, v.description, v.published_at, v.channel_id, v.channel_name, c.youtube_id, v.channel_youtube_id
         ORDER BY watch_time_seconds DESC
         LIMIT 10
       `,
     )
+  }
+
+  private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
+    if (videoIds.length === 0) return new Set()
+    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
+    if (!likesPlaylist) return new Set()
+    const items = await this.prisma.playlistItem.findMany({
+      where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
+      select: { videoId: true },
+    })
+    return new Set(items.map((item) => item.videoId))
   }
 
   private async queryTopChannels(cutoffFilter: Prisma.Sql) {

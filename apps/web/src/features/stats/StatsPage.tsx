@@ -39,23 +39,25 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
         id: item.videoId,
         youtubeId: item.youtubeId,
         title: item.title,
-        channelId: null,
+        channelId: item.channelId,
         channelName: item.channelName,
-        channelYoutubeUrl: null,
+        channelYoutubeUrl: item.channelYoutubeId
+          ? `https://www.youtube.com/channel/${item.channelYoutubeId}`
+          : null,
         channelYoutubeId: item.channelYoutubeId,
-        channelAvatarUrl: null,
-        description: null,
+        channelAvatarUrl: item.channelAvatarUrl,
+        description: item.description,
         thumbnailUrl: item.thumbnailUrl,
-        publishedAt: new Date(0).toISOString(),
-        duration: null,
-        viewCount: null,
+        publishedAt: item.publishedAt,
+        duration: item.duration,
+        viewCount: item.viewCount,
         isHidden: false,
         isShort: false,
         isLive: false,
-        watchedAt: null,
-        savedPosition: null,
-        createdAt: new Date(0).toISOString(),
-        isLiked: false,
+        watchedAt: item.watchedAt,
+        savedPosition: item.savedPosition,
+        createdAt: item.createdAt,
+        isLiked: item.isLiked,
       }
       play(video)
       setPlayerState(PLAYER_STATE.FULLSCREEN)
@@ -117,6 +119,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
                 metric={videoMetric}
                 onMetricChange={setVideoMetric}
                 onPlayVideo={handlePlayVideo}
+                onNavigateToChannel={navigateToChannel}
               />
               <StatsRankingSection
                 title={t('statsPage.topChannels')}
