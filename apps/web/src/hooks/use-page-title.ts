@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useMatch } from 'react-router-dom'
+import { generateSlug } from '@shared/slug'
+import { useCategories } from '@/api/categories'
 import { useChannelByYoutubeId } from '@/api/channels'
 import { usePlaylist } from '@/api/playlists'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
@@ -13,10 +15,17 @@ export function usePageTitle() {
   const location = useLocation()
   const channelMatch = useMatch('/channel/:id')
   const playlistMatch = useMatch('/playlists/:slug')
+  const categoryMatch = useMatch('/subscriptions/:categorySlug')
   const channelYoutubeId = channelMatch?.params.id ?? null
   const playlistSlug = playlistMatch?.params.slug ?? null
+  const categorySlug = categoryMatch?.params.categorySlug ?? null
   const { data: channel } = useChannelByYoutubeId(channelYoutubeId)
   const { data: playlist } = usePlaylist(playlistSlug)
+  const { data: categories = [] } = useCategories()
+  const category = useMemo(
+    () => categories.find((c) => generateSlug(c.name) === categorySlug) ?? null,
+    [categories, categorySlug],
+  )
   const currentVideoTitle = usePlayerStore((s) => s.currentVideo?.title)
   const playerState = usePlayerStore((s) => s.playerState)
 
@@ -26,7 +35,10 @@ export function usePageTitle() {
     if (playlistMatch) {
       return playlist ? getPlaylistDisplayName(playlist, t) : t('pageTitle.playlist')
     }
+    if (categoryMatch) return category?.name ?? t('pageTitle.feed')
     if (location.pathname === '/') return t('pageTitle.home')
+    if (location.pathname === '/login') return t('pageTitle.login')
+    if (location.pathname === '/setup') return t('pageTitle.setup')
     if (location.pathname === '/subscriptions') return t('pageTitle.feed')
     if (location.pathname.startsWith('/settings')) return t('pageTitle.settings')
     if (location.pathname === '/markers') return t('pageTitle.markers')
@@ -35,6 +47,8 @@ export function usePageTitle() {
     if (location.pathname === '/playlists') return APP_TITLE
     return t('pageTitle.notFound')
   }, [
+    category?.name,
+    categoryMatch,
     channelMatch,
     channel?.name,
     currentVideoTitle,

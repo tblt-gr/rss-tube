@@ -55,6 +55,8 @@
     "markers": "Markers",
     "history": "History",
     "stats": "Statistics",
+    "login": "Login",
+    "setup": "Setup",
     "notFound": "Page not found"
   },
   "statsPage": {
