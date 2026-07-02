@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
-import { useChannelByYoutubeId, useUpdateChannel } from '@/api/channels'
+import { useChannelByYoutubeId } from '@/api/channels'
 import { useInfiniteFeedVideos } from '@/api/feed'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
@@ -18,6 +18,7 @@ import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
 import { Chip } from '@/components/ui/chip/Chip'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
+import { MuteToggleButton } from '@/features/channel/MuteToggleButton'
 import { EditChannelDialog } from '@/features/channel/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/channel/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/channel/dialogs/ChannelFiltersDialog'
@@ -64,7 +65,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     playlistSelectorDialog,
   } = useVideoActions()
 
-  const { mutate: updateChannel } = useUpdateChannel()
   const { data: settings } = useSettings()
   const columnCount = getPreferredFeedColumns(settings?.feedColumns)
 
@@ -99,23 +99,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
     if (!error) return
     push(t('channelPage.loadError'), 'error')
   }, [error, push, t])
-
-  const handleToggleMute = useCallback(() => {
-    if (!channel) return
-    const nextMuted = !channel.muted
-    updateChannel(
-      { id: channel.id, muted: nextMuted },
-      {
-        onSuccess: (data) => {
-          push(
-            nextMuted
-              ? t('toast.channelMuted', { name: data.name })
-              : t('toast.channelUnmuted', { name: data.name }),
-          )
-        },
-      },
-    )
-  }, [channel, updateChannel, push, t])
 
   const handleDeleteSuccess = useCallback(() => {
     navigate('/subscriptions', { replace: true })
@@ -217,17 +200,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             <div>
               <div className={styles.channelName}>
                 {channel?.name ?? ''}
-                <IconButton
-                  className={styles.iconMute}
-                  icon={channel?.muted ? 'notifications-off' : 'notifications'}
-                  label={
-                    channel?.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton')
-                  }
-                  title={
-                    channel?.muted ? t('channelPage.unmuteButton') : t('channelPage.muteButton')
-                  }
-                  onClick={handleToggleMute}
-                />
+                {channel && <MuteToggleButton channel={channel} className={styles.iconMute} />}
               </div>
               <div className={styles.videoCount}>
                 {t('channelPage.videoCount', { count: data?.total ?? 0 })}

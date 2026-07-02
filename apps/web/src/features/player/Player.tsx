@@ -19,13 +19,14 @@ import { extractChapters } from '@/lib/description-parser'
 import { formatRelativeDate } from '@/lib/relative-date'
 import { formatViewCount } from '@/lib/format-view-count'
 import { joinMetadata } from '@/lib/metadata'
-import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { YouTubeEmbed } from '@/features/player/youtube-embed/YouTubeEmbed'
 import { VideoDescription } from '@/features/player/video-description/VideoDescription'
 import videoDescriptionStyles from './video-description/VideoDescription.module.css'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from '@/features/player/PlayerSidePanel'
+import { ChannelActions } from '@/features/player/ChannelActions'
+import { ChannelSubscriptionButton } from '@/features/player/ChannelSubscriptionButton'
 import { QueuePanel } from '@/features/player/queue/QueuePanel'
 import { MarkerDialog } from '@/features/player/markers/MarkerDialog'
 import { DeleteVideoDialog } from '@/features/player/DeleteVideoDialog'
@@ -442,6 +443,13 @@ export function Player() {
     setEditingMarker(marker)
   }, [])
 
+  const handleAddMarker = useCallback(() => {
+    if (usePlayerStore.getState().isPlaying) {
+      usePlayerStore.getState().togglePlayback()
+    }
+    setShowAddMarker(true)
+  }, [])
+
   const chapters = useMemo(
     () => extractChapters(currentVideo?.description ?? ''),
     [currentVideo?.description],
@@ -656,45 +664,20 @@ export function Player() {
                 className={styles.channelName}
                 ariaLabel={t('player.goToChannel', { name: currentVideo.channelName })}
               />
+              {currentVideo.channelYoutubeId && (
+                <ChannelSubscriptionButton channelYoutubeId={currentVideo.channelYoutubeId} />
+              )}
             </div>
-            <div className={styles.channelActions}>
-              <IconButton
-                variant="secondary"
-                className={`${styles.iconButton}${currentVideo.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
-                label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
-                onClick={handleLike}
-                disabled={isLikePending || isUnlikePending}
-                icon={currentVideo.isLiked ? 'like-filled' : 'like'}
-              />
-              <IconButton
-                variant="secondary"
-                className={styles.iconButton}
-                label={t('player.addMarker')}
-                onClick={() => {
-                  if (usePlayerStore.getState().isPlaying) {
-                    usePlayerStore.getState().togglePlayback()
-                  }
-                  setShowAddMarker(true)
-                }}
-                icon="marker"
-              />
-              <IconButton
-                variant="secondary"
-                className={`${styles.iconButton}${isInWatchLater ? ` ${styles.iconButtonActive}` : ''}`}
-                label={t('videoCard.watchLaterTitle')}
-                onClick={handleWatchLater}
-                disabled={isInWatchLater}
-                icon="watch-later"
-              />
-              <Button
-                variant="secondary"
-                className={styles.saveToPlaylistButton}
-                onClick={() => handleSaveToPlaylist(currentVideo)}
-                icon="save-to-playlist"
-              >
-                {t('player.saveToPlaylist')}
-              </Button>
-            </div>
+            <ChannelActions
+              video={currentVideo}
+              isLikePending={isLikePending}
+              isUnlikePending={isUnlikePending}
+              onLike={handleLike}
+              isInWatchLater={isInWatchLater}
+              onWatchLater={handleWatchLater}
+              onAddMarker={handleAddMarker}
+              onSaveToPlaylist={handleSaveToPlaylist}
+            />
           </div>
           {isMobilePlayer ? (
             <CollapsibleSection title={t('player.description')} defaultExpanded={false}>
