@@ -53,8 +53,12 @@ export class StatsService {
           videoId: row.video_id,
           youtubeId: row.youtube_id,
           title: row.title,
+          description: row.description,
+          publishedAt: row.published_at.toISOString(),
+          channelId: row.channel_id,
           channelName: row.channel_name,
           channelYoutubeId: row.channel_youtube_id,
+          channelAvatarUrl: row.channel_avatar_url,
           thumbnailUrl: buildYoutubeThumbnailUrl(row.youtube_id),
           watchTimeSeconds: row.watch_time_seconds,
           viewsCount: row.views_count,
@@ -133,8 +137,12 @@ export class StatsService {
         video_id: number
         youtube_id: string
         title: string
+        description: string | null
+        published_at: Date
+        channel_id: number | null
         channel_name: string
         channel_youtube_id: string | null
+        channel_avatar_url: string | null
         watch_time_seconds: number
         views_count: number
       }[]
@@ -144,15 +152,19 @@ export class StatsService {
           v.id AS video_id,
           v.youtube_id,
           v.title,
+          v.description,
+          v.published_at,
+          v.channel_id,
           v.channel_name,
           COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
+          MAX(c.avatar_url) AS channel_avatar_url,
           SUM(ws.watched_duration)::int AS watch_time_seconds,
           COUNT(ws.id)::int AS views_count
         FROM watch_sessions ws
         INNER JOIN videos v ON v.id = ws.video_id
         LEFT JOIN channels c ON c.id = v.channel_id
         WHERE 1=1 ${cutoffFilter}
-        GROUP BY v.id, v.youtube_id, v.title, v.channel_name, c.youtube_id, v.channel_youtube_id
+        GROUP BY v.id, v.youtube_id, v.title, v.description, v.published_at, v.channel_id, v.channel_name, c.youtube_id, v.channel_youtube_id
         ORDER BY watch_time_seconds DESC
         LIMIT 10
       `,

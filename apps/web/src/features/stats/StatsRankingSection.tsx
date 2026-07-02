@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { ChannelNameLink } from '@/components/ui/channel-name-link/ChannelNameLink'
 import { formatWatchTime } from '@/lib/format-duration'
 import type { TopChannelItem, TopVideoItem } from '@shared/schemas/stats.schema'
 import styles from './StatsRankingSection.module.css'
@@ -103,6 +104,12 @@ export function StatsRankingSection({
                   <button type="button" className={styles.name} onClick={() => onPlayVideo?.(item)}>
                     {item.title}
                   </button>
+                  <ChannelNameLink
+                    channelName={item.channelName}
+                    channelYoutubeId={item.channelYoutubeId}
+                    channelYoutubeUrl={null}
+                    onNavigate={(youtubeId, name) => onNavigateToChannel?.(youtubeId, name)}
+                  />
                   <div className={styles.barTrack} aria-hidden="true">
                     <div className={styles.barFill} style={{ width: `${barWidth}%` }} />
                   </div>
