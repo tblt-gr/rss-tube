@@ -102,7 +102,7 @@ export const usePlayerStore = create<PlayerStore>()(
 
       queueNext: (video) => {
         const { currentVideo, queue, currentPosition, playerState } = get()
-        if (playerState === PLAYER_STATE.HIDDEN || !currentVideo || queue.length === 0) {
+        if (playerState === PLAYER_STATE.HIDDEN || !currentVideo || queue.length <= 1) {
           get().play(video)
           return
         }
