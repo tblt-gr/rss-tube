@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type { AppDump, ImportOptions, ImportSummary } from '@shared/schemas/data.schema'
 import type { UpdateSettingsDto } from '@shared/schemas/settings.schema'
-import { PlaylistType } from '@prisma/client'
 import { PrismaService } from '@database/prisma.service'
 import { DataExportService } from '@modules/data/data-export.service'
 import { DataImportService } from '@modules/data/data-import.service'
@@ -38,26 +37,7 @@ export class DataService {
 
   async resetAll(): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      const defaultPlaylists = await tx.playlist.findMany({
-        where: { type: PlaylistType.DEFAULT },
-        select: { id: true },
-      })
-      const defaultPlaylistIds = defaultPlaylists.map((p) => p.id)
-
-      if (defaultPlaylistIds.length > 0) {
-        await tx.playlistItem.deleteMany({ where: { playlistId: { in: defaultPlaylistIds } } })
-      }
-      await tx.playlist.deleteMany({ where: { type: PlaylistType.DEFAULT } })
-
-      const systemPlaylists = await tx.playlist.findMany({
-        where: { type: { in: [PlaylistType.WATCH_LATER, PlaylistType.LIKES] } },
-        select: { id: true },
-      })
-      const systemPlaylistIds = systemPlaylists.map((p) => p.id)
-
-      if (systemPlaylistIds.length > 0) {
-        await tx.playlistItem.deleteMany({ where: { playlistId: { in: systemPlaylistIds } } })
-      }
+      await this.importService.clearDefaultAndSystemPlaylists(tx)
 
       await tx.watchSession.deleteMany()
       await tx.marker.deleteMany()
