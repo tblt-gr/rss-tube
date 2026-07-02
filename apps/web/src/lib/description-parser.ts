@@ -6,7 +6,7 @@ export type DescriptionToken = {
 }
 
 const TOKEN_REGEX =
-  /(https?:\/\/[^\s]+|#[a-zA-Z\u00C0-\u017E\u00E0\u00E2\u00E7\u00E9\u00E8\u00EA\u00EB\u00EE\u00EF\u00F4\u00FB\u00F9\u00FC\u00FF\u00F1\u00E6\u0153._-]+|(?:[0-5]?\d:)?[0-5]?\d:[0-5]\d)/g
+  /(https?:\/\/[^\s]+|#[a-zA-Z0-9\u00C0-\u017E\u00E0\u00E2\u00E7\u00E9\u00E8\u00EA\u00EB\u00EE\u00EF\u00F4\u00FB\u00F9\u00FC\u00FF\u00F1\u00E6\u0153._-]+|(?:[0-5]?\d:)?[0-5]?\d:[0-5]\d)/g
 
 function parseTimecode(match: string): number {
   const parts = match.split(':').map(Number)
