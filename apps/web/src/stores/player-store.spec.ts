@@ -202,6 +202,17 @@ describe('usePlayerStore — queueNext', () => {
     expect(currentPosition).toBe(1)
     expect(currentVideo?.id).toBe(3)
   })
+
+  it('replaces the current video instead of building a queue when no queue is active', () => {
+    resetStore([v1], 0)
+    act(() => {
+      usePlayerStore.getState().queueNext(v2)
+    })
+    const { queue, currentPosition, currentVideo } = usePlayerStore.getState()
+    expect(queue.map((video) => video.id)).toEqual([2])
+    expect(currentPosition).toBe(0)
+    expect(currentVideo?.id).toBe(2)
+  })
 })
 
 describe('usePlayerStore — clearQueue', () => {
