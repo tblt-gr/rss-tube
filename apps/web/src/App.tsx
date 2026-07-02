@@ -79,7 +79,6 @@ function AppLayout() {
   const sidebarOpenBeforeMobile = useRef(true)
   const location = useLocation()
   useScrollToTopOnRouteChange()
-  usePageTitle()
 
   useEffect(() => {
     if (playerState === PLAYER_STATE.FULLSCREEN) {
@@ -172,17 +171,25 @@ function AppLayout() {
   )
 }
 
+function AppRoutes() {
+  usePageTitle()
+
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/logout" element={<LogoutPage />} />
+      <Route path="/setup" element={<SetupPage />} />
+      <Route path="*" element={<AppShell />} />
+    </Routes>
+  )
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/logout" element={<LogoutPage />} />
-            <Route path="/setup" element={<SetupPage />} />
-            <Route path="*" element={<AppShell />} />
-          </Routes>
+          <AppRoutes />
         </AuthProvider>
       </BrowserRouter>
       <ToastContainer />
