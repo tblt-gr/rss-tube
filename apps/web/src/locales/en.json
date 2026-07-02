@@ -138,7 +138,8 @@
     "like": "Like",
     "unlike": "Unlike",
     "description": "Description",
-    "goToChannel": "View channel {{name}}"
+    "goToChannel": "View channel {{name}}",
+    "subscribe": "Subscribe"
   },
   "markerDialog": {
     "addAriaLabel": "Add marker",

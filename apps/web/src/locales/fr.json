@@ -138,7 +138,8 @@
     "like": "J'aime",
     "unlike": "Je n'aime plus",
     "description": "Description",
-    "goToChannel": "Voir la chaîne {{name}}"
+    "goToChannel": "Voir la chaîne {{name}}",
+    "subscribe": "S'abonner"
   },
   "markerDialog": {
     "addAriaLabel": "Ajouter un marqueur",

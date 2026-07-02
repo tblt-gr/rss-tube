@@ -345,8 +345,8 @@
 }
 
 .channelAvatar {
-  width: var(--avatar-size-md);
-  height: var(--avatar-size-md);
+  width: var(--icons-size-xl);
+  height: var(--icons-size-xl);
   border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
@@ -394,7 +394,7 @@
 
 .saveToPlaylistButton {
   height: calc(var(--icons-size-md) + var(--spacing-lg));
-  padding: 0 var(--spacing-lg);
+  padding: 0 var(--spacing-md);
   border-radius: var(--border-radius-3xl);
   background: var(--bg-elevated);
   font-size: var(--font-size-md);
