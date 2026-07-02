@@ -69,6 +69,14 @@
   background: var(--hover-color);
 }
 
+.secondary {
+  background: var(--bg-elevated);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--hover-color);
+}
+
 .danger {
   color: var(--accent-red);
 }

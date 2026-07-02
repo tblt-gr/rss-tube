@@ -388,32 +388,18 @@
   flex-shrink: 0;
 }
 
-.iconButton {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius-round);
-  background: var(--bg-elevated);
-}
-
-.iconButton:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 .iconButton.iconButtonActive {
   color: var(--accent-blue);
 }
 
 .saveToPlaylistButton {
-  height: 36px;
-  padding: 0 var(--spacing-md);
-  border-radius: var(--border-radius-2xl);
+  height: calc(var(--icons-size-md) + var(--spacing-lg));
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--border-radius-3xl);
   background: var(--bg-elevated);
   font-size: var(--font-size-md);
   font-weight: 500;
+  gap: var(--spacing-md);
 }
 
 .saveToPlaylistButton:hover:not(:disabled) {
