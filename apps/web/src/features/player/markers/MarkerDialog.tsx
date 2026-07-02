@@ -7,7 +7,6 @@ import { formatTimecode } from '@/lib/format-duration'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { Textarea } from '@/components/ui/textarea/Textarea'
 import type { Marker } from '@shared/schemas/marker.schema'
-import styles from './MarkerDialog.module.css'
 
 interface MarkerDialogProps {
   videoId: number
@@ -17,7 +16,13 @@ interface MarkerDialogProps {
   onClose: () => void
 }
 
-export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClose }: MarkerDialogProps) {
+export function MarkerDialog({
+  videoId,
+  thumbnailUrl,
+  videoTitle,
+  marker,
+  onClose,
+}: MarkerDialogProps) {
   const { t } = useTranslation()
   const push = useToastStore((s) => s.push)
   const isEditing = !!marker
@@ -45,7 +50,12 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
         },
         {
           onSuccess: () => {
-            push(t('toast.markerUpdated', { time: formatTimecode(position) }), 'success', thumbnailUrl, videoTitle)
+            push(
+              t('toast.markerUpdated', { time: formatTimecode(position) }),
+              'success',
+              thumbnailUrl,
+              videoTitle,
+            )
             onClose()
           },
         },
@@ -55,7 +65,12 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
         { videoId, dto: { position, note: trimmedNote } },
         {
           onSuccess: () => {
-            push(t('toast.markerSaved', { time: formatTimecode(position) }), 'success', thumbnailUrl, videoTitle)
+            push(
+              t('toast.markerSaved', { time: formatTimecode(position) }),
+              'success',
+              thumbnailUrl,
+              videoTitle,
+            )
             onClose()
           },
         },
@@ -72,7 +87,6 @@ export function MarkerDialog({ videoId, thumbnailUrl, videoTitle, marker, onClos
     <Dialog
       title={title}
       onClose={onClose}
-      dialogClassName={styles.dialog}
       buttons={[
         { label: t('markerDialog.cancel'), onClick: onClose },
         {
