@@ -10,6 +10,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import type { Marker } from '@shared/schemas/marker.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
+import { usePlaylists, usePlaylistsContainingVideo } from '@/api/playlists'
 import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
 import { useCreateMarker, useDeleteMarker, useMarkers } from '@/api/markers'
 import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
@@ -110,6 +111,11 @@ export function Player() {
   const { mutate: unlikeVideo, isPending: isUnlikePending } = useUnlikeVideo()
 
   const { data: settings } = useSettings()
+  const { data: playlists } = usePlaylists()
+  const watchLaterSlug = playlists?.find((p) => p.type === 'WATCH_LATER')?.slug
+  const { data: containingSlugs } = usePlaylistsContainingVideo(currentVideo?.id ?? 0)
+  const isInWatchLater =
+    watchLaterSlug != null && (containingSlugs?.includes(watchLaterSlug) ?? false)
 
   const restoredForVideoRef = useRef<number | null>(null)
   const {
@@ -669,9 +675,10 @@ export function Player() {
               />
               <IconButton
                 variant="secondary"
-                className={styles.iconButton}
+                className={`${styles.iconButton}${isInWatchLater ? ` ${styles.iconButtonActive}` : ''}`}
                 label={t('videoCard.watchLaterTitle')}
                 onClick={handleWatchLater}
+                disabled={isInWatchLater}
                 icon="watch-later"
               />
               <Button
