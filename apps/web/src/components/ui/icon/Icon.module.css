@@ -2,8 +2,8 @@
   display: inline-block;
   vertical-align: middle;
   flex-shrink: 0;
-  width: var(--icons-size);
-  height: var(--icons-size);
+  width: var(--icons-size-md);
+  height: var(--icons-size-md);
 }
 
 .spinning {

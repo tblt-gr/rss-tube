@@ -1,5 +1,4 @@
 .container {
-  --_padding: 48px;
   background: var(--bg-primary);
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -19,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: var(--spacing-lg);
 }
 
 .sectionTitle {
@@ -32,7 +31,7 @@
 .savingIndicator {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--spacing-sm);
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }
@@ -41,7 +40,7 @@
   display: grid;
   grid-template-columns: auto auto;
   justify-content: start;
-  gap: 12px;
+  gap: var(--spacing-md);
 }
 
 
@@ -84,7 +83,7 @@
 }
 
 .label {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -104,7 +103,7 @@
 }
 
 .unit {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
 }
 
@@ -128,7 +127,7 @@
 .dangerZone {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--spacing-md);
 }
 
 .dangerWarning {

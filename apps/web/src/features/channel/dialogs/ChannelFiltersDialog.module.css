@@ -28,9 +28,9 @@
 .filterRow {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm);
-  border-radius: var(--border-radius-sm);
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
+  border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-color);
 }
 
@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
 }
 
 .filterMeta {
@@ -54,32 +54,11 @@
 .expressionList {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 
-.expressionChip {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.chip {
   background: var(--hover-color);
-  border-radius: var(--border-radius-md);
-  padding: 2px var(--spacing-sm);
-  color: var(--text-primary);
-}
-
-.chipRemoveButton {
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: var(--font-size-base);
-  cursor: pointer;
-  padding: 0 2px;
-  line-height: 1;
-  border-radius: 2px;
-}
-
-.chipRemoveButton:hover {
-  color: var(--accent-red);
 }
 
 .addFilterSection {
@@ -97,7 +76,7 @@
 
 .filterFormRow {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
   flex-wrap: wrap;
 }
 
@@ -115,7 +94,7 @@
 
 .addExpressionRow {
   display: flex;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-md);
   min-width: 0;
 }
 

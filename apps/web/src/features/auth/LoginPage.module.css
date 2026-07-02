@@ -11,7 +11,7 @@
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-2xl);
   width: 100%;
-  max-width: 360px;
+  max-width: var(--auth-card-width);
   border: 1px solid var(--border-light);
 }
 
@@ -43,7 +43,7 @@
   padding: 0;
   color: var(--accent-blue);
   cursor: pointer;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   margin-top: var(--spacing-sm);
 }
 
@@ -52,7 +52,7 @@
 }
 
 .error {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--accent-red);
   text-align: center;
 }

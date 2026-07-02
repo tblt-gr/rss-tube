@@ -6,7 +6,7 @@
 .row {
   display: flex;
   align-items: center;
-  height: 40px;
+  height: var(--item-size-md);
   padding: 0 var(--spacing-md);
-  gap: 10px;
+  gap: var(--spacing-sm);
 }

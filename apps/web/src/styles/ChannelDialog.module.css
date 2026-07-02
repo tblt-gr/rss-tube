@@ -38,10 +38,10 @@
 .categoryLabel {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-lg);
   cursor: pointer;
   width: 100%;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   height: stretch;
 }
 

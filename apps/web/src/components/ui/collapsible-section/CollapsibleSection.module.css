@@ -8,8 +8,8 @@
 .header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: var(--spacing-xs) var(--spacing-lg);
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
   width: 100%;
   background: var(--bg-secondary);
   border-top-left-radius: calc(var(--border-radius-lg) - 1px);
@@ -40,7 +40,7 @@
 }
 
 .body {
-  max-height: 460px;
+  max-height: var(--collapsible-section-max-height);
   overflow: hidden;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
@@ -49,7 +49,11 @@
 }
 
 .body:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
+}
+
+.list {
+  max-height: var(--collapsible-section-max-height);
 }
 
 @media (max-width: 1015px) {

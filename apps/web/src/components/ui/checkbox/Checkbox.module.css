@@ -3,7 +3,7 @@
   align-items: center;
   gap: var(--spacing-sm);
   cursor: pointer;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-primary);
   user-select: none;
 }
@@ -28,8 +28,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 40px;
-  height: 40px;
+  width: var(--item-size-md);
+  height: var(--item-size-md);
   border-radius: 50%;
   background: transparent;
   transition: background var(--transition-fast);
@@ -91,8 +91,4 @@
 
 .input:indeterminate ~ .box .dash {
   opacity: 1;
-}
-
-.label {
-  line-height: 1.4;
 }

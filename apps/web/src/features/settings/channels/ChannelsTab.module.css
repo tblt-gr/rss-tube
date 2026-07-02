@@ -11,7 +11,7 @@
 }
 
 .count {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
 }
 
@@ -19,7 +19,7 @@
 .loading,
 .emptyState {
   color: var(--text-secondary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
 }
 
 .list {
@@ -32,8 +32,8 @@
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) minmax(0, 220px) auto;
   align-items: center;
-  gap: var(--spacing-md);
-  height: 56px;
+  gap: var(--spacing-xl);
+  height: var(--item-size-lg);
   border-radius: var(--border-radius-md);
 }
 
@@ -52,8 +52,8 @@
 }
 
 .avatar {
-  width: 44px;
-  height: 44px;
+  width: var(--avatar-size-lg);
+  height: var(--avatar-size-lg);
   border-radius: var(--border-radius-round);
   overflow: hidden;
   display: flex;
@@ -72,7 +72,7 @@
   border: none;
   background: transparent;
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-lg);
   font-weight: 500;
   font-family: inherit;
   overflow: hidden;
@@ -98,14 +98,13 @@ button.name {
 .filterChip {
   display: flex;
   align-items: center;
-  gap: 4px;
-  height: 24px;
-  line-height: 24px;
+  gap: var(--spacing-xs);
+  height: var(--spacing-xl);
   border-radius: var(--border-radius-md);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
   padding: 0 var(--spacing-md);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   white-space: nowrap;
 }
 
@@ -117,7 +116,6 @@ button.name {
   flex-shrink: 0;
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
-  line-height: 24px;
 }
 
 .actions {

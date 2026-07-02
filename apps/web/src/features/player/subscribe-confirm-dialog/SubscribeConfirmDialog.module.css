@@ -5,9 +5,8 @@
 }
 
 .message {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
-  line-height: 20px;
 }
 
 .channelLink {

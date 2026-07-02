@@ -30,25 +30,24 @@
 }
 
 .section {
-  padding: var(--spacing-md) 10px var(--spacing-md) var(--spacing-md);
+  padding: var(--spacing-md) calc(var(--spacing-md) + 2px) var(--spacing-md) var(--spacing-md);
 }
 
 .listItem {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 40px;
-  line-height: 40px;
-  padding: 0 12px;
+  height: var(--item-size-md);
+  padding: 0 var(--spacing-md);
   border-radius: var(--border-radius-md);
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   text-align: left;
   background: transparent;
   border: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.5s cubic-bezier(0.05, 0, 0, 1);
+  transition: background-color var(--transition-hover);
 }
 
 .listItem:hover {
@@ -61,10 +60,8 @@
 }
 
 .iconLeft {
-  width: var(--icons-size);
-  height: var(--icons-size);
   flex-shrink: 0;
-  margin-right: 10px;
+  margin-right: var(--spacing-xl);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -81,7 +78,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
 }
 
 .secondaryText {
@@ -89,16 +86,16 @@
 }
 
 .channelAvatar {
-  width: var(--icons-size);
-  height: var(--icons-size);
+  width: var(--avatar-size-xs);
+  height: var(--avatar-size-xs);
   border-radius: var(--border-radius-round);
   background: var(--bg-tertiary);
   flex-shrink: 0;
-  margin-right: 10px;
+  margin-right: var(--spacing-xl);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   overflow: hidden;
 }

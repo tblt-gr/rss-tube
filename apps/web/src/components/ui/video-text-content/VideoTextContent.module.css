@@ -20,7 +20,6 @@
 .title {
   font-size: var(--font-size-lg);
   font-weight: 600;
-  line-height: 20px;
   color: var(--text-primary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -31,7 +30,7 @@
 .title mark {
   background-color: rgba(51, 140, 255, 0.3);
   color: inherit;
-  border-radius: 2px;
+  border-radius: var(--border-radius-xs);
 }
 
 .channel {
@@ -41,7 +40,7 @@
 .meta {
   display: block;
   margin-top: 2px;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

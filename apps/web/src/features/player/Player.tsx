@@ -648,7 +648,7 @@ export function Player() {
             </div>
             <div className={styles.channelActions}>
               <IconButton
-                variant="transparent"
+                variant="secondary"
                 className={`${styles.iconButton}${currentVideo.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
                 label={currentVideo.isLiked ? t('player.unlike') : t('player.like')}
                 onClick={handleLike}
@@ -656,7 +656,7 @@ export function Player() {
                 icon={currentVideo.isLiked ? 'like-filled' : 'like'}
               />
               <IconButton
-                variant="transparent"
+                variant="secondary"
                 className={styles.iconButton}
                 label={t('player.addMarker')}
                 onClick={() => {
@@ -668,7 +668,7 @@ export function Player() {
                 icon="marker"
               />
               <IconButton
-                variant="transparent"
+                variant="secondary"
                 className={styles.iconButton}
                 label={t('videoCard.watchLaterTitle')}
                 onClick={handleWatchLater}
@@ -730,8 +730,7 @@ export function Player() {
           </div>
           {hasMiniQueue && (
             <IconButton
-              variant="transparent"
-              className={styles.controlButton}
+              variant="primary"
               onClick={() => {
                 setIsMiniQueueTransitioning(true)
                 setShowMiniQueue((isOpen) => !isOpen)

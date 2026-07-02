@@ -1,6 +1,6 @@
 .empty {
   padding: var(--spacing-md) var(--spacing-lg);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
 }
 
@@ -27,12 +27,11 @@
 .markerButton {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--spacing-md);
   flex: 1;
   min-width: 0;
-  padding: 6px var(--spacing-md);
-  font-size: var(--font-size-base);
-  line-height: 18px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-md);
   text-align: left;
   transition: background var(--transition-hover);
 }
@@ -41,7 +40,7 @@
   color: var(--accent-blue);
   font-weight: 500;
   flex-shrink: 0;
-  min-width: 40px;
+  min-width: var(--item-size-md);
 }
 
 .note {

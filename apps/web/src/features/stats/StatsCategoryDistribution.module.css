@@ -37,21 +37,21 @@
 }
 
 .barTrack {
-  height: 4px;
+  height: var(--spacing-xs);
   background: var(--bg-elevated);
-  border-radius: 2px;
+  border-radius: var(--border-radius-xs);
   overflow: hidden;
 }
 
 .barFill {
   height: 100%;
   background: var(--accent-blue);
-  border-radius: 2px;
+  border-radius: var(--border-radius-xs);
   transition: width 0.3s ease;
 }
 
 .valueLabel {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   white-space: nowrap;
   text-align: right;

@@ -108,7 +108,7 @@
 }
 
 .container[data-state='fullscreen']:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 /* 16/9 video wrapper */
@@ -151,11 +151,11 @@
 }
 
 .prevButton {
-  left: 8px;
+  left: var(--spacing-sm);
 }
 
 .nextButton {
-  right: 8px;
+  right: var(--spacing-sm);
 }
 
 .videoWrapper:hover .prevButton,
@@ -173,8 +173,8 @@
    ========================================================= */
 .expandButton {
   position: absolute;
-  top: 4px;
-  left: 8px;
+  top: var(--spacing-xs);
+  left: var(--spacing-sm);
   opacity: 0;
   transition: opacity var(--transition-hover);
   z-index: 3;
@@ -208,14 +208,14 @@
 }
 
 .minimizeButton svg {
-  width: 32px;
-  height: 32px;
+  width: var(--icons-size-lg);
+  height: var(--icons-size-lg);
 }
 
 /* Close button — top-right overlay on the video (mini only) */
 .closeButton {
   position: absolute;
-  top: 4px;
+  top: var(--spacing-xs);
   right: 0;
   opacity: 0;
   transition: opacity var(--transition-hover);
@@ -241,6 +241,7 @@
 .expandButton:focus-visible {
   opacity: 1;
 }
+
 .controlsVisible .prevButton,
 .controlsVisible .nextButton,
 .controlsVisible .expandButton,
@@ -258,11 +259,11 @@
   flex-shrink: 0;
   overflow: hidden;
   background: var(--bg-secondary);
-  height: 76px;
+  height: var(--mini-controls-height);
 }
 
 .miniControls[data-mini-queue-open='true'] {
-  height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - 76px));
+  height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - var(--mini-controls-height)));
 }
 
 .miniControlsHeader {
@@ -270,8 +271,8 @@
   align-items: center;
   padding: var(--spacing-md) var(--spacing-lg);
   gap: var(--spacing-sm);
-  height: 76px;
-  flex: 0 0 76px;
+  height: var(--mini-controls-height);
+  flex: 0 0 var(--mini-controls-height);
 }
 
 .miniInfo {
@@ -282,10 +283,9 @@
 }
 
 .miniTitle {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 600;
   margin-bottom: var(--spacing-xs);
-  line-height: 20px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -299,15 +299,6 @@
   text-overflow: ellipsis;
 }
 
-.controlButton {
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius-round);
-}
-
 .miniQueuePanel {
   flex: 1 1 auto;
   min-height: 0;
@@ -319,7 +310,7 @@
 }
 
 .miniQueuePanel:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 /* =========================================================
@@ -354,8 +345,8 @@
 }
 
 .channelAvatar {
-  width: 36px;
-  height: 36px;
+  width: var(--avatar-size-md);
+  height: var(--avatar-size-md);
   border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
@@ -385,7 +376,7 @@
 }
 
 .descriptionMeta {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-primary);
   font-weight: 700;
 }
@@ -397,32 +388,18 @@
   flex-shrink: 0;
 }
 
-.iconButton {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--border-radius-round);
-  background: var(--bg-elevated);
-}
-
-.iconButton:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 .iconButton.iconButtonActive {
   color: var(--accent-blue);
 }
 
 .saveToPlaylistButton {
-  height: 36px;
-  padding: 0 var(--spacing-md);
-  border-radius: var(--border-radius-2xl);
+  height: calc(var(--icons-size-md) + var(--spacing-lg));
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--border-radius-3xl);
   background: var(--bg-elevated);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 500;
+  gap: var(--spacing-md);
 }
 
 .saveToPlaylistButton:hover:not(:disabled) {
@@ -431,7 +408,6 @@
 
 .description {
   font-size: var(--font-size-lg);
-  line-height: 20px;
   color: var(--text-secondary);
   white-space: pre-wrap;
   background: var(--bg-elevated);
@@ -474,7 +450,7 @@
 .youtubeLink:focus-visible {
   outline: 2px solid var(--accent-red);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--border-radius-xs);
 }
 
 .deleteVideoButton {
@@ -522,7 +498,7 @@
   }
 
   .miniControls[data-mini-queue-open='true'] {
-    height: calc(80vw * 0.6825 + 76px);
+    height: calc(80vw * 0.6825 + var(--mini-controls-height));
   }
 }
 
