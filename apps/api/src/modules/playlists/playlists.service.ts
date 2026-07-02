@@ -531,6 +531,17 @@ export class PlaylistsService implements OnModuleInit {
     })
   }
 
+  async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
+    if (videoIds.length === 0) return new Set()
+    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
+    if (!likesPlaylist) return new Set()
+    const items = await this.prisma.playlistItem.findMany({
+      where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
+      select: { videoId: true },
+    })
+    return new Set(items.map((item) => item.videoId))
+  }
+
   async findPlaylistsContainingVideo(videoId: number): Promise<string[]> {
     const items = await this.prisma.playlistItem.findMany({
       where: { videoId },

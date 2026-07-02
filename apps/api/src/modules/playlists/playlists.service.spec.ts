@@ -1325,4 +1325,36 @@ describe('PlaylistsService', () => {
       expect(result.playlistItem.position).toBe(0)
     })
   })
+
+  describe('resolveLikedVideoIds', () => {
+    it('should return an empty set when videoIds is empty', async () => {
+      const result = await service.resolveLikedVideoIds([])
+
+      expect(result).toEqual(new Set())
+      expect(prisma.playlist.findUnique).not.toHaveBeenCalled()
+    })
+
+    it('should return an empty set when the likes playlist does not exist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(null)
+
+      const result = await service.resolveLikedVideoIds([1, 2])
+
+      expect(result).toEqual(new Set())
+      expect(prisma.playlistItem.findMany).not.toHaveBeenCalled()
+    })
+
+    it('should return the ids of videos present in the likes playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylist({ id: 42 }))
+      prisma.playlistItem.findMany.mockResolvedValue([{ videoId: 2 }, { videoId: 3 }])
+
+      const result = await service.resolveLikedVideoIds([1, 2, 3])
+
+      expect(result).toEqual(new Set([2, 3]))
+      expect(prisma.playlistItem.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { playlistId: 42, videoId: { in: [1, 2, 3] } },
+        }),
+      )
+    })
+  })
 })

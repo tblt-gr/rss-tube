@@ -44,17 +44,6 @@ export class VideosService {
     private readonly playlists: PlaylistsService,
   ) {}
 
-  private async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
-    if (videoIds.length === 0) return new Set()
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    if (!likesPlaylist) return new Set()
-    const items = await this.prisma.playlistItem.findMany({
-      where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
-      select: { videoId: true },
-    })
-    return new Set(items.map((item) => item.videoId))
-  }
-
   private mapRawRow(row: Omit<RawVideoRow, 'rank'>, likedVideoIds: Set<number>): Video {
     return videoToDto(
       {
@@ -159,7 +148,7 @@ export class VideosService {
 
     const total = Number(countRows[0].count)
 
-    const likedVideoIds = await this.resolveLikedVideoIds(rows.map((r) => r.id))
+    const likedVideoIds = await this.playlists.resolveLikedVideoIds(rows.map((r) => r.id))
     const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
     return {
@@ -221,7 +210,7 @@ export class VideosService {
       }),
       this.prisma.video.count({ where }),
     ])
-    const likedVideoIds = await this.resolveLikedVideoIds(videos.map((v) => v.id))
+    const likedVideoIds = await this.playlists.resolveLikedVideoIds(videos.map((v) => v.id))
 
     return {
       videos: videos.map((v) => videoToDto(v, likedVideoIds.has(v.id))),
@@ -357,7 +346,7 @@ export class VideosService {
       `,
     )
 
-    const likedVideoIds = await this.resolveLikedVideoIds(rows.map((r) => r.id))
+    const likedVideoIds = await this.playlists.resolveLikedVideoIds(rows.map((r) => r.id))
     const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
     return { videos }

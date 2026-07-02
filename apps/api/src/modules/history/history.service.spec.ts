@@ -11,13 +11,13 @@ function createMockPrisma() {
       delete: vi.fn(),
       deleteMany: vi.fn(),
     },
-    playlist: {
-      findUnique: vi.fn().mockResolvedValue(null),
-    },
-    playlistItem: {
-      findMany: vi.fn().mockResolvedValue([]),
-    },
     $queryRaw: vi.fn(),
+  }
+}
+
+function createMockPlaylists() {
+  return {
+    resolveLikedVideoIds: vi.fn().mockResolvedValue(new Set<number>()),
   }
 }
 
@@ -27,7 +27,8 @@ describe('HistoryService', () => {
 
   beforeEach(() => {
     prisma = createMockPrisma()
-    service = new HistoryService(prisma as never)
+    const playlists = createMockPlaylists()
+    service = new HistoryService(prisma as never, playlists as never)
   })
 
   describe('openSession', () => {
