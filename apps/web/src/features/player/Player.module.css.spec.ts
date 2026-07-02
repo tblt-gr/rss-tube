@@ -44,9 +44,9 @@ describe('Player fullscreen layout CSS', () => {
 
     expect(miniRule).not.toContain('transition: height')
     expect(css).not.toContain(".container[data-state='mini'][data-mini-queue-transition='true']")
-    expect(miniControlsRule).toContain('height: 76px;')
+    expect(miniControlsRule).toContain('height: var(--mini-controls-height);')
     expect(miniControlsOpenRule).toContain(
-      'height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - 76px));',
+      'height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - var(--mini-controls-height)));',
     )
     expect(css).not.toContain('@keyframes miniQueueSlideIn')
     expect(miniQueuePanelRule).not.toContain('animation:')

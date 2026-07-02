@@ -259,11 +259,11 @@
   flex-shrink: 0;
   overflow: hidden;
   background: var(--bg-secondary);
-  height: 76px;
+  height: var(--mini-controls-height);
 }
 
 .miniControls[data-mini-queue-open='true'] {
-  height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - 76px));
+  height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - var(--mini-controls-height)));
 }
 
 .miniControlsHeader {
@@ -271,8 +271,8 @@
   align-items: center;
   padding: var(--spacing-md) var(--spacing-lg);
   gap: var(--spacing-sm);
-  height: 76px;
-  flex: 0 0 76px;
+  height: var(--mini-controls-height);
+  flex: 0 0 var(--mini-controls-height);
 }
 
 .miniInfo {
@@ -512,7 +512,7 @@
   }
 
   .miniControls[data-mini-queue-open='true'] {
-    height: calc(80vw * 0.6825 + 76px);
+    height: calc(80vw * 0.6825 + var(--mini-controls-height));
   }
 }
 
