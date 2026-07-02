@@ -59,6 +59,7 @@ const video: Video = {
 describe('useVideoActions', () => {
   beforeEach(() => {
     mockAddToQueue.mockReset()
+    mockAddToQueue.mockReturnValue(true)
     mockPush.mockReset()
     mockAddVideoToPlaylist.mockReset()
   })
@@ -70,6 +71,15 @@ describe('useVideoActions', () => {
 
     expect(mockAddToQueue).toHaveBeenCalledWith(video)
     expect(mockPush).toHaveBeenCalledWith('toast.addedToQueue', 'success', 'https://example.com/thumb.jpg', 'Video')
+  })
+
+  it('shows an already-in-queue toast when the video is already queued', () => {
+    mockAddToQueue.mockReturnValue(false)
+    const { result } = renderHook(() => useVideoActions())
+
+    act(() => result.current.handleAddToQueue(video))
+
+    expect(mockPush).toHaveBeenCalledWith('toast.alreadyInQueue', 'success', 'https://example.com/thumb.jpg', 'Video')
   })
 
   it('adds a video to Watch Later and handles duplicate responses', () => {

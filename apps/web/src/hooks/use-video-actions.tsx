@@ -27,8 +27,13 @@ export function useVideoActions() {
 
   const handleAddToQueue = useCallback(
     (video: Video) => {
-      addToQueue(video)
-      push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
+      const added = addToQueue(video)
+      push(
+        t(added ? 'toast.addedToQueue' : 'toast.alreadyInQueue'),
+        'success',
+        video.thumbnailUrl ?? undefined,
+        video.title,
+      )
     },
     [addToQueue, push, t],
   )

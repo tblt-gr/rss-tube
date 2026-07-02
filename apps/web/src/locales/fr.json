@@ -541,6 +541,7 @@
     "filterUpdated": "Filtre mis à jour",
     "filterDeleted": "Filtre supprimé",
     "addedToQueue": "Ajoutée à la file d'attente",
+    "alreadyInQueue": "Déjà présente dans la file d'attente",
     "removedFromQueue": "Retirée de la file d'attente",
     "queueSavedToPlaylist": "File d'attente enregistrée dans {{name}}",
     "liked": "Vidéo ajoutée aux Vidéos \"J'aime\"",
