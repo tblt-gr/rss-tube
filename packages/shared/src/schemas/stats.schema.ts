@@ -24,6 +24,12 @@ export const TopVideoItemSchema = z.object({
   channelYoutubeId: z.string().nullable(),
   channelAvatarUrl: z.string().nullable(),
   thumbnailUrl: z.string(),
+  duration: z.number().int().nonnegative().nullable(),
+  viewCount: z.number().int().nonnegative().nullable(),
+  watchedAt: z.string().datetime().nullable(),
+  savedPosition: z.number().int().nonnegative().nullable(),
+  createdAt: z.string().datetime(),
+  isLiked: z.boolean(),
   watchTimeSeconds: z.number().int().nonnegative(),
   viewsCount: z.number().int().nonnegative(),
 })

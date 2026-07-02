@@ -49,15 +49,15 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
         description: item.description,
         thumbnailUrl: item.thumbnailUrl,
         publishedAt: item.publishedAt,
-        duration: null,
-        viewCount: null,
+        duration: item.duration,
+        viewCount: item.viewCount,
         isHidden: false,
         isShort: false,
         isLive: false,
-        watchedAt: null,
-        savedPosition: null,
-        createdAt: new Date(0).toISOString(),
-        isLiked: false,
+        watchedAt: item.watchedAt,
+        savedPosition: item.savedPosition,
+        createdAt: item.createdAt,
+        isLiked: item.isLiked,
       }
       play(video)
       setPlayerState(PLAYER_STATE.FULLSCREEN)
