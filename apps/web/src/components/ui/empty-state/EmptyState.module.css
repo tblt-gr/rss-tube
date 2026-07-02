@@ -2,8 +2,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 120px;
   text-align: center;
+  height: 100%;
+}
+
+.content {
+  margin: auto 0;
 }
 
 .icon {

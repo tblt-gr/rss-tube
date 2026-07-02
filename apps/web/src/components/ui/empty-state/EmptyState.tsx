@@ -11,9 +11,11 @@ interface EmptyStateProps {
 export function EmptyState({ icon, title, description }: EmptyStateProps) {
   return (
     <div className={styles.container}>
-      {icon && <Icon name={icon} className={styles.icon} aria-hidden />}
-      <p className={styles.title}>{title}</p>
-      {description && <p className={styles.description}>{description}</p>}
+      <div className={styles.content}>
+        {icon && <Icon name={icon} className={styles.icon} aria-hidden />}
+        <p className={styles.title}>{title}</p>
+        {description && <p className={styles.description}>{description}</p>}
+      </div>
     </div>
   )
 }
