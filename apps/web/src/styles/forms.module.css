@@ -94,7 +94,7 @@
   position: absolute;
   left: var(--spacing-sm);
   top: 11px;
-  max-width: calc(100% - 16px);
+  max-width: calc(100% - var(--spacing-lg));
   padding: 0 var(--spacing-sm);
   overflow: hidden;
   color: var(--text-secondary);
@@ -115,7 +115,7 @@
 .formSelect ~ .floatingLabel,
 .formTextarea:focus ~ .floatingLabel,
 .formTextarea:not(:placeholder-shown) ~ .floatingLabel {
-  top: -8px;
+  top: calc(0 - var(--spacing-sm));
   font-size: var(--font-size-sm);
 }
 
