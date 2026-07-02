@@ -425,8 +425,13 @@ export function Player() {
 
   const handleSuggestionAddToQueue = useCallback(
     (video: Video) => {
-      usePlayerStore.getState().addToQueue(video)
-      push(t('toast.addedToQueue'), 'success', video.thumbnailUrl ?? undefined, video.title)
+      const added = usePlayerStore.getState().addToQueue(video)
+      push(
+        t(added ? 'toast.addedToQueue' : 'toast.alreadyInQueue'),
+        'success',
+        video.thumbnailUrl ?? undefined,
+        video.title,
+      )
     },
     [push, t],
   )

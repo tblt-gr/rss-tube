@@ -42,7 +42,7 @@ interface PlayerStore {
   setMiniCorner: (corner: Corner) => void
   minimize: () => void
   completeMinimize: () => void
-  addToQueue: (video: Video) => void
+  addToQueue: (video: Video) => boolean
   setQueue: (videos: Video[], sourceName?: string | null) => void
   reorderQueueItem: (fromIndex: number, toIndex: number) => void
   playNext: () => void
@@ -154,7 +154,7 @@ export const usePlayerStore = create<PlayerStore>()(
 
       addToQueue: (video) => {
         const { queue, playerState } = get()
-        if (queue.some((v) => v.id === video.id)) return
+        if (queue.some((v) => v.id === video.id)) return false
         const newQueue = [...queue, video]
         if (playerState === PLAYER_STATE.HIDDEN) {
           set({
@@ -167,6 +167,7 @@ export const usePlayerStore = create<PlayerStore>()(
         } else {
           set({ queue: newQueue, queueSourceName: null })
         }
+        return true
       },
 
       setQueue: (videos, sourceName) => set({ queue: videos, queueSourceName: sourceName ?? null }),

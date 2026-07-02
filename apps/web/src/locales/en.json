@@ -541,6 +541,7 @@
     "filterUpdated": "Filter updated",
     "filterDeleted": "Filter deleted",
     "addedToQueue": "Added to queue",
+    "alreadyInQueue": "Already in queue",
     "removedFromQueue": "Removed from queue",
     "queueSavedToPlaylist": "Queue saved to {{name}}",
     "liked": "Video added to Liked Videos",
