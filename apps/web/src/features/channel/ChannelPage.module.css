@@ -37,13 +37,13 @@
   display: flex;
   gap: var(--spacing-sm);
   flex-wrap: wrap;
-  padding: 0 2px;
+  padding: 0 var(--spacing-xs);
   margin-bottom: var(--spacing-xl);
 }
 
 .avatar {
-  width: 100px;
-  height: 100px;
+  width: var(--avatar-size-giant);
+  height: var(--avatar-size-giant);
   border-radius: var(--border-radius-round);
   object-fit: cover;
   background: var(--bg-secondary);
@@ -51,8 +51,8 @@
 }
 
 .avatarInitial {
-  width: 56px;
-  height: 56px;
+  width: var(--item-size-lg);
+  height: var(--item-size-lg);
   border-radius: var(--border-radius-round);
   object-fit: cover;
   background: var(--bg-secondary);
@@ -77,7 +77,7 @@
 }
 
 .videoCount {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   margin-top: var(--spacing-xs);
 }
@@ -104,7 +104,7 @@
 
 .emptyState {
   color: var(--text-secondary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   text-align: center;
   margin-top: var(--spacing-xl);
 }
@@ -117,13 +117,13 @@
 }
 
 .actionSkeleton {
-  width: 40px;
-  height: 40px;
+  width: var(--item-size-md);
+  height: var(--item-size-md);
 }
 
 .iconLink {
-  width: 40px;
-  height: 40px;
+  width: var(--item-size-md);
+  height: var(--item-size-md);
   border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;

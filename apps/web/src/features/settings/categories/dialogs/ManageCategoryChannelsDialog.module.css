@@ -5,7 +5,7 @@
 }
 
 .emptyChannels {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   margin: 0 0 var(--spacing-xl);
 }
@@ -22,7 +22,7 @@
 .channelRow {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--item-size-md);
   border-radius: var(--border-radius-md);
   padding: var(--spacing-xs) var(--spacing-sm);
 }
@@ -34,10 +34,10 @@
 .channelLabel {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-lg);
   cursor: pointer;
   width: 100%;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
 }
 
 .channelLabelContent {
@@ -49,8 +49,8 @@
 }
 
 .channelAvatar {
-  width: 28px;
-  height: 28px;
+  width: var(--avatar-size-sm);
+  height: var(--avatar-size-sm);
   border-radius: var(--border-radius-round);
   overflow: hidden;
   flex-shrink: 0;
@@ -59,7 +59,7 @@
   justify-content: center;
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 500;
 }
 

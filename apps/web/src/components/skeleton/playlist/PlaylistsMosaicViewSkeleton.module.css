@@ -9,7 +9,7 @@
 
 .stackWrapper {
   position: relative;
-  padding-top: 12px;
+  padding-top: var(--spacing-md);
 }
 
 .stackLayer {
@@ -23,17 +23,17 @@
 }
 
 .stackLayer:nth-child(1) {
-  top: 4px;
-  left: 12px;
-  right: 12px;
+  top: var(--spacing-xs);
+  left: var(--spacing-md);
+  right: var(--spacing-md);
   z-index: 1;
   background: var(--bg-elevated);
 }
 
 .stackLayer:nth-child(2) {
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  right: var(--spacing-sm);
   z-index: 2;
   background: var(--bg-elevated);
 }

@@ -17,8 +17,8 @@
 }
 
 .hoverButton svg {
-  width: var(--icons-size);
-  height: var(--icons-size);
+  width: var(--icons-size-md);
+  height: var(--icons-size-md);
 }
 
 .thumbnailArea:hover .hoverButton {
@@ -27,18 +27,18 @@
 }
 
 .hideButton {
-  top: 4px;
-  left: 4px;
+  top: var(--spacing-xs);
+  left: var(--spacing-xs);
 }
 
 .watchLaterButton {
-  top: 4px;
-  right: 4px;
+  top: var(--spacing-xs);
+  right: var(--spacing-xs);
 }
 
 .addToQueueButton {
   top: 38px;
-  right: 4px;
+  right: var(--spacing-xs);
 }
 
 .dotButton {
@@ -69,8 +69,8 @@
 }
 
 .channelAvatar {
-  width: 36px;
-  height: 36px;
+  width: var(--avatar-size-md);
+  height: var(--avatar-size-md);
   border-radius: var(--border-radius-round);
   overflow: hidden;
   display: flex;
@@ -78,7 +78,7 @@
   justify-content: center;
   background-color: var(--bg-tertiary);
   color: var(--text-secondary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 600;
 }
 
@@ -94,10 +94,9 @@
 .title {
   font-size: var(--font-size-lg);
   font-weight: 700;
-  line-height: 20px;
-  min-height: 40px;
+  min-height: var(--item-size-md);
 }
 
 .channel {
-  margin-top: 4px;
+  margin-top: var(--spacing-xs);
 }

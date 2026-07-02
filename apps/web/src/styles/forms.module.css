@@ -1,23 +1,22 @@
 .formLabel {
   display: block;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
 }
 
 .formInput {
   width: 100%;
   min-width: var(--field-min-width, 0);
-  padding: 13px 15px;
+  padding: var(--spacing-md) var(--spacing-lg);
   background-color: transparent;
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-sm);
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   outline: none;
   box-sizing: border-box;
-  transition:
-    border-color 250ms,
-    box-shadow 250ms;
+  transition: border-color 250ms,
+  box-shadow 250ms;
 }
 
 .formInput:hover:not(:focus):not(:disabled) {
@@ -37,18 +36,17 @@
 .formSelect {
   width: 100%;
   min-width: var(--field-min-width, 0);
-  padding: 13px 15px;
+  padding: var(--spacing-md) var(--spacing-lg);
   background-color: transparent;
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-sm);
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   outline: none;
   cursor: pointer;
   box-sizing: border-box;
-  transition:
-    border-color 250ms,
-    box-shadow 250ms;
+  transition: border-color 250ms,
+  box-shadow 250ms;
 }
 
 .formSelect:hover:not(:focus):not(:disabled) {
@@ -63,21 +61,19 @@
 .formTextarea {
   width: 100%;
   min-width: var(--field-min-width, 0);
-  padding: 13px 15px;
+  padding: var(--spacing-md) var(--spacing-lg);
   background-color: transparent;
   border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-md);
+  border-radius: var(--border-radius-sm);
   color: var(--text-primary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-family: inherit;
-  line-height: 20px;
   outline: none;
   resize: vertical;
   min-height: 80px;
   box-sizing: border-box;
-  transition:
-    border-color 250ms,
-    box-shadow 250ms;
+  transition: border-color 250ms,
+  box-shadow 250ms;
 }
 
 .formTextarea:hover:not(:focus):not(:disabled) {
@@ -96,13 +92,13 @@
 
 .floatingLabel {
   position: absolute;
-  left: 8px;
-  top: 13px;
-  max-width: calc(100% - 16px);
-  padding: 0 8px;
+  left: var(--spacing-sm);
+  top: 11px;
+  max-width: calc(100% - var(--spacing-lg));
+  padding: 0 var(--spacing-sm);
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 400;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -119,7 +115,7 @@
 .formSelect ~ .floatingLabel,
 .formTextarea:focus ~ .floatingLabel,
 .formTextarea:not(:placeholder-shown) ~ .floatingLabel {
-  top: -8px;
+  top: calc(0 - var(--spacing-sm));
   font-size: var(--font-size-sm);
 }
 
@@ -174,7 +170,7 @@
 }
 
 .formRange::-webkit-slider-runnable-track {
-  height: 4px;
+  height: var(--spacing-xs);
   border-radius: 2px;
   background: linear-gradient(
     to right,
@@ -184,13 +180,13 @@
 }
 
 .formRange::-moz-range-track {
-  height: 4px;
+  height: var(--spacing-xs);
   border-radius: 2px;
   background: var(--border-color);
 }
 
 .formRange::-moz-range-progress {
-  height: 4px;
+  height: var(--spacing-xs);
   border-radius: 2px;
   background: var(--accent-blue);
 }

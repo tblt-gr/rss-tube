@@ -252,7 +252,8 @@ export function QueuePanel({
         <CollapsibleSection
           title={queueSourceName || t('player.queue')}
           defaultExpanded={defaultExpanded}
-          headerClassName={styles.sectionHeader}
+          headerClassName={styles.queueHeader}
+          bodyClassName={styles.queueBody}
         >
           <div className={styles.actions}>
             <span className={styles.queueMeta}>
@@ -283,7 +284,11 @@ export function QueuePanel({
       )}
 
       {showSaveDialog && (
-        <PlaylistSelectorDialog mode="queue" queue={queue} onClose={() => setShowSaveDialog(false)} />
+        <PlaylistSelectorDialog
+          mode="queue"
+          queue={queue}
+          onClose={() => setShowSaveDialog(false)}
+        />
       )}
 
       {pendingChannel && (

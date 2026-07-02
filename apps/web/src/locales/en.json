@@ -241,7 +241,7 @@
     "deletePlaylistMenuItem": "Delete playlist",
     "renameAriaLabel": "Rename playlist",
     "addAllToMenuItem": "Add all to...",
-    "emptyPlaylist": "This playlist is empty. Add videos to get started.",
+    "emptyPlaylist": "This playlist is empty.",
     "playVideoAriaLabel": "Play {{title}}",
     "videoOptionsAriaLabel": "Options for {{title}}",
     "reorderVideo": "Reorder {{title}}, position {{current}} of {{total}}",

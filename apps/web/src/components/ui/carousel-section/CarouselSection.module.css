@@ -17,15 +17,13 @@
   color: var(--text-primary);
   font-size: var(--font-size-2xl);
   font-weight: 700;
-  line-height: 25px;
 }
 
 .seeAll {
-  height: 40px;
-  line-height: 40px;
+  height: var(--item-size-md);
   border-radius: var(--border-radius-3xl);
   padding: var(--spacing-xs) var(--spacing-lg);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 500;
   color: var(--text-primary);
   display: flex;
@@ -72,9 +70,9 @@
 }
 
 .navButtonLeft {
-  left: 4px;
+  left: var(--spacing-xs);
 }
 
 .navButtonRight {
-  right: 4px;
+  right: var(--spacing-xs);
 }

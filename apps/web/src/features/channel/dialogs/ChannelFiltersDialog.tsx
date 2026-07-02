@@ -7,6 +7,7 @@ import { useToastStore } from '@/stores/toast-store.ts'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog.tsx'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions.tsx'
 import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
+import { Chip } from '@/components/ui/chip/Chip'
 import { ChannelFilterForm } from '@/features/channel/dialogs/ChannelFilterForm.tsx'
 import styles from './ChannelFiltersDialog.module.css'
 
@@ -123,9 +124,9 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
                     </div>
                     <div className={styles.expressionList}>
                       {filter.expressions.map((expr) => (
-                        <span key={expr} className={styles.expressionChip}>
+                        <Chip key={expr} noHover className={styles.chip}>
                           {expr}
-                        </span>
+                        </Chip>
                       ))}
                     </div>
                   </>
@@ -144,7 +145,6 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
             />
           </div>
         )}
-
       </Dialog>
 
       {deletingFilter && (

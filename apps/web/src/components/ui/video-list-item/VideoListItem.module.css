@@ -12,22 +12,22 @@
 }
 
 .compact {
-  grid-template-columns: 160px minmax(0, 1fr) 40px;
-  gap: 8px;
+  grid-template-columns: 160px minmax(0, 1fr) var(--item-size-md);
+  gap: var(--spacing-sm);
 }
 
 .compact.withLeading {
-  grid-template-columns: 36px 160px minmax(0, 1fr) 40px;
+  grid-template-columns: 36px 160px minmax(0, 1fr) var(--item-size-md);
 }
 
 .largeThumbnail {
-  grid-template-columns: var(--large-thumbnail-width) minmax(0, 1fr) 40px;
+  grid-template-columns: var(--large-thumbnail-width) minmax(0, 1fr) var(--item-size-md);
   align-items: start;
-  gap: 8px;
+  gap: var(--spacing-sm);
 }
 
 .largeThumbnail.withLeading {
-  grid-template-columns: 36px var(--large-thumbnail-width) minmax(0, 1fr) 40px;
+  grid-template-columns: 36px var(--large-thumbnail-width) minmax(0, 1fr) var(--item-size-md);
 }
 
 .surfacePlayable {
@@ -39,17 +39,20 @@
 }
 
 .title {
-  line-height: 16px;
   font-size: var(--font-size-lg);
   margin-bottom: var(--spacing-sm);
 }
 
 .compact .title,
 .largeThumbnail .title {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
 }
 
 .menuButton {
   align-self: center;
   justify-self: end;
+}
+
+.largeThumbnail .menuButton {
+  margin-top: auto;
 }

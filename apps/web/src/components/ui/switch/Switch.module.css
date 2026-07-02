@@ -3,7 +3,7 @@
   align-items: center;
   gap: var(--spacing-md);
   cursor: pointer;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-primary);
   user-select: none;
   width: fit-content;
@@ -18,8 +18,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 40px;
-  height: 24px;
+  width: var(--item-size-md);
+  height: var(--spacing-xl);
   flex-shrink: 0;
 }
 
@@ -36,15 +36,14 @@
 
 .track {
   position: relative;
-  width: 40px;
-  height: 24px;
-  border-radius: 12px;
+  width: var(--item-size-md);
+  height: var(--spacing-xl);
+  border-radius: var(--border-radius-lg);
   background: var(--bg-tertiary);
   border: 1px solid var(--text-secondary);
   box-sizing: border-box;
-  transition:
-    background-color var(--transition-fast),
-    border-color var(--transition-fast);
+  transition: background-color var(--transition-fast),
+  border-color var(--transition-fast);
 }
 
 .thumb {
@@ -52,15 +51,14 @@
   top: 50%;
   left: 5px;
   transform: translateY(-50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+  width: var(--spacing-md);
+  height: var(--spacing-md);
+  border-radius: var(--border-radius-round);
   background: var(--text-secondary);
-  transition:
-    left var(--transition-fast),
-    width var(--transition-fast),
-    height var(--transition-fast),
-    background-color var(--transition-fast);
+  transition: left var(--transition-fast),
+  width var(--transition-fast),
+  height var(--transition-fast),
+  background-color var(--transition-fast);
 }
 
 .input:checked ~ .track {
@@ -70,8 +68,8 @@
 
 .input:checked ~ .track .thumb {
   left: 21px;
-  width: 16px;
-  height: 16px;
+  width: var(--spacing-lg);
+  height: var(--spacing-lg);
   background: #fff;
 }
 
@@ -79,15 +77,14 @@
   content: '';
   position: absolute;
   top: 50%;
-  left: 12px;
+  left: var(--spacing-md);
   transform: translate(-50%, -50%);
-  width: 32px;
-  height: 32px;
+  width: var(--item-size-sm);
+  height: var(--item-size-sm);
   border-radius: 50%;
   background: transparent;
-  transition:
-    background var(--transition-fast),
-    left var(--transition-fast);
+  transition: background var(--transition-fast),
+  left var(--transition-fast);
   pointer-events: none;
 }
 

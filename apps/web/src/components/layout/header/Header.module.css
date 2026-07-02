@@ -16,8 +16,8 @@
 }
 
 .logo img {
-  width: 89px;
-  height: 20px;
+  width: 90px;
+  height: auto
 }
 
 .leftGroup {
@@ -38,7 +38,7 @@
 .searchContainer {
   display: flex;
   width: 45.75%;
-  max-width: 635px;
+  max-width: var(--search-container-width);
   margin: 0 auto;
 }
 
@@ -65,8 +65,8 @@
   background: var(--accent-red);
   color: #fff;
   padding: var(--spacing-sm) var(--spacing-lg);
-  border-radius: 8px;
-  font-size: var(--font-size-base);
+  border-radius: var(--border-radius-md);
+  font-size: var(--font-size-md);
   cursor: pointer;
   z-index: 1001;
   animation: fadeIn 0.2s ease-in;
@@ -75,8 +75,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
 }
 
 .mobileSearchIcon {

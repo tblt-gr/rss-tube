@@ -305,9 +305,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockFetchQuery.mockResolvedValue({ videos: mockFullVideos })
     renderWithProviders()
 
-    await user.click(
-      screen.getAllByRole('button', { name: 'playlistView.playVideoAriaLabel' })[0],
-    )
+    await user.click(screen.getAllByRole('button', { name: 'playlistView.playVideoAriaLabel' })[0])
 
     await waitFor(() => {
       expect(mockSetQueue).toHaveBeenCalledWith(
@@ -362,10 +360,7 @@ describe('PlaylistView — Sort', () => {
 
     expect(sortButton.textContent).toBe('playlistView.sort.dateAddedNewest')
     expect(icon).toBe(sortButton.lastElementChild)
-    expect(path).toHaveAttribute(
-      'd',
-      'M18.707 8.793a1 1 0 00-1.414 0L12 14.086 6.707 8.793a1 1 0 10-1.414 1.414L12 16.914l6.707-6.707a1 1 0 000-1.414Z',
-    )
+    expect(path).toHaveAttribute('d', 'M7.41 7.84L12 12.42l4.59-4.58L18 9.25l-6 6-6-6z')
   })
 
   it('opens sort menu when sort button is clicked', async () => {
@@ -838,7 +833,9 @@ describe('PlaylistView — Playback', () => {
     const editButton = screen.getByRole('button', { name: 'playlistView.renameAriaLabel' })
     expect(editButton).toBeInTheDocument()
 
-    expect(screen.queryByRole('button', { name: 'playlistView.shuffleAriaLabel' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'playlistView.shuffleAriaLabel' }),
+    ).not.toBeInTheDocument()
 
     const playAllButton = screen
       .getAllByRole('button', { name: 'playlistView.playAllAriaLabel' })

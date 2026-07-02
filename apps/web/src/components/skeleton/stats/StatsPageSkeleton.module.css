@@ -61,13 +61,13 @@
 .itemInfo {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--spacing-xs);
 }
 
 .barTrack {
-  height: 4px;
+  height: var(--spacing-xs);
   background: var(--bg-elevated);
-  border-radius: 2px;
+  border-radius: var(--border-radius-xs);
 }
 
 .categorySection {

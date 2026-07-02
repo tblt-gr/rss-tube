@@ -1,5 +1,9 @@
-.sectionHeader[data-expanded='true'] {
+.queueHeader[data-expanded='true'] {
   padding-bottom: 0;
+}
+
+.queueBody {
+  max-height: unset;
 }
 
 .actions {
@@ -26,10 +30,10 @@
 .secondaryButton {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px var(--spacing-sm);
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
   border-radius: var(--border-radius-xl);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-primary);
   transition: background var(--transition-hover);
 }
@@ -39,23 +43,24 @@
 }
 
 .secondaryButton svg {
-  width: 18px;
-  height: 18px;
+  width: var(--icons-size-sm);
+  height: var(--icons-size-sm);
   flex-shrink: 0;
 }
 
 .list {
+  --queue-item-height: calc(var(--queue-thumnail-height) + 2 * var(--spacing-sm));
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 407px;
+  max-height: calc(10 * var(--queue-item-height));
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 
 .list:hover {
-  scrollbar-color: var(--scrollbar-color, #717171) transparent;
+  scrollbar-color:  var(--scrollbar-color) transparent;
 }
 
 .listBodyOnly {
@@ -71,14 +76,13 @@
   position: relative;
   display: grid;
   grid-template-columns: 24px 100px auto 45px;
-  min-height: 56px;
-  padding: 8px 0;
+  height: var(--queue-item-height);
+  padding: var(--spacing-sm) 0;
   align-items: center;
   overflow: hidden;
   cursor: pointer;
-  transition:
-    background var(--transition-hover),
-    transform 0.15s ease;
+  transition: background var(--transition-hover),
+  transform 0.15s ease;
 }
 
 .item:hover {
@@ -142,8 +146,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 40px;
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
   text-align: center;
@@ -156,8 +158,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 40px;
   color: var(--text-secondary);
   cursor: grab;
   opacity: 0;
@@ -209,8 +209,8 @@
 }
 
 .dragHandle svg {
-  width: 18px;
-  height: 18px;
+  width: var(--icons-size-sm);
+  height: var(--icons-size-sm);
 }
 
 .videoInfo {
@@ -219,7 +219,7 @@
   justify-content: center;
   min-width: 0;
   height: 100%;
-  padding: 0 8px;
+  padding: 0 var(--spacing-sm);
 }
 
 .playButton {
@@ -227,10 +227,9 @@
 }
 
 .videoTitle {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 600;
   color: var(--text-primary);
-  line-height: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;

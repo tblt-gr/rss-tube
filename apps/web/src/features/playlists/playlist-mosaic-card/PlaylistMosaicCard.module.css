@@ -18,17 +18,17 @@
 }
 
 .stackLayer:nth-child(1) {
-  top: 4px;
-  left: 12px;
-  right: 12px;
+  top: var(--spacing-xs);
+  left: var(--spacing-md);
+  right: var(--spacing-md);
   z-index: 1;
   background: var(--stack-color-far, var(--bg-elevated));
 }
 
 .stackLayer:nth-child(2) {
-  top: 8px;
-  left: 8px;
-  right: 8px;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  right: var(--spacing-sm);
   z-index: 2;
   background: var(--stack-color-near, var(--bg-elevated));
 }
@@ -69,7 +69,6 @@
   margin: 0 0 var(--spacing-xs);
   font-size: var(--font-size-lg);
   font-weight: 600;
-  line-height: 20px;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -94,8 +93,8 @@
 }
 
 .playOverlay svg {
-  width: 24px;
-  height: 24px;
+  width: var(--icons-size-md);
+  height: var(--icons-size-md);
 }
 
 .thumbnailButton:hover .playOverlay,
@@ -109,30 +108,30 @@
   right: 6px;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--spacing-xs);
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   color: #fff;
   font-size: var(--font-size-sm);
   font-weight: 500;
-  padding: 2px 6px;
+  padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--border-radius-sm);
   pointer-events: none;
 }
 
 .countOverlay svg {
-  width: 14px;
-  height: 14px;
+  width: var(--icons-size-xs);
+  height: var(--icons-size-xs);
   flex-shrink: 0;
 }
 
 .updatedAt {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
 }
 
 .viewLink {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   font-weight: 600;
   text-decoration: none;

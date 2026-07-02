@@ -7,7 +7,7 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string
   title?: string
   spinning?: boolean
-  variant?: 'primary' | 'blurred' | 'blurred-md-icon' | 'danger' | 'transparent'
+  variant?: 'primary' | 'secondary' | 'blurred' | 'blurred-md-icon' | 'danger' | 'transparent'
   size?: 'sm' | 'md' | 'lg'
 }
 

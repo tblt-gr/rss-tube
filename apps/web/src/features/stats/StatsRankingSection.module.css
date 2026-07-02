@@ -28,8 +28,8 @@
   background: var(--bg-elevated);
   border: none;
   color: var(--text-secondary);
-  font-size: var(--font-size-base);
-  padding: 4px 10px;
+  font-size: var(--font-size-md);
+  padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--border-radius-sm);
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
@@ -67,7 +67,7 @@
 }
 
 .rank {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   color: var(--text-secondary);
   font-weight: 600;
   width: auto;
@@ -96,20 +96,20 @@
   padding: 0;
   cursor: pointer;
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: var(--border-radius-round);
   overflow: hidden;
 }
 
 .channelAvatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
+  width: var(--avatar-size-xl);
+  height: var(--avatar-size-xl);
+  border-radius: var(--border-radius-round);
   background: var(--bg-elevated);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-md);
   font-weight: 600;
   flex-shrink: 0;
   overflow: hidden;
@@ -119,7 +119,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--spacing-xs);
 }
 
 .name {
@@ -138,9 +138,9 @@
 }
 
 .barTrack {
-  height: 4px;
+  height: var(--spacing-xs);
   background: var(--bg-elevated);
-  border-radius: 2px;
+  border-radius: var(--border-radius-xs);
   overflow: hidden;
 }
 

@@ -5,6 +5,7 @@ import { useCreateGlobalFilter, useUpdateGlobalFilter } from '@/api/global-filte
 import { useToastStore } from '@/stores/toast-store'
 import { Select } from '@/components/ui/select/Select'
 import { Button } from '@/components/ui/button/Button'
+import { Chip } from '@/components/ui/chip/Chip'
 import styles from './GlobalFiltersTab.module.css'
 
 interface GlobalFilterFormProps {
@@ -91,17 +92,13 @@ export function GlobalFilterForm({ filter, onDone, onCancel }: GlobalFilterFormP
       </label>
       <div className={styles.expressionList}>
         {expressions.map((expr, i) => (
-          <span key={i} className={styles.expressionChip}>
+          <Chip
+            key={i}
+            onRemove={() => removeExpression(expr)}
+            removeAriaLabel={t('globalFiltersTab.removeExpression', { expr })}
+          >
             {expr}
-            <button
-              type="button"
-              className={styles.chipRemoveButton}
-              onClick={() => removeExpression(expr)}
-              aria-label={t('globalFiltersTab.removeExpression', { expr })}
-            >
-              ×
-            </button>
-          </span>
+          </Chip>
         ))}
       </div>
       <div className={styles.addExpressionRow}>

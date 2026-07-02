@@ -14,7 +14,7 @@
 
 .tabBar {
   display: flex;
-  height: 40px;
+  height: var(--item-size-md);
   border-bottom: 1px solid var(--border-color);
   position: sticky;
   top: var(--header-height);

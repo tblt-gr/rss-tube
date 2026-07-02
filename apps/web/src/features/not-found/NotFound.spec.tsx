@@ -1,7 +1,18 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { NotFound } from '@/features/not-found/NotFound'
+
+const navigateMock = vi.fn()
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual('react-router-dom')
+  return {
+    ...actual,
+    useNavigate: () => navigateMock,
+  }
+})
 
 function renderNotFound(props?: { sidebarOpen?: boolean }) {
   return render(
@@ -20,9 +31,12 @@ describe('NotFound', () => {
     expect(screen.getByText('notFound.description')).toBeInTheDocument()
   })
 
-  it('links back to the home page', () => {
+  it('navigates back to the home page on click', async () => {
+    const user = userEvent.setup()
     renderNotFound()
 
-    expect(screen.getByRole('link', { name: 'notFound.backHome' })).toHaveAttribute('href', '/')
+    await user.click(screen.getByRole('button', { name: 'notFound.backHome' }))
+
+    expect(navigateMock).toHaveBeenCalledWith('/')
   })
 })
