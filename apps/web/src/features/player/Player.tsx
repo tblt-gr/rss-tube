@@ -46,6 +46,7 @@ export function Player() {
     queue,
     currentPosition,
     queueSourceName,
+    queueSourceSlug,
     isPlaying,
     setPlayerState,
     minimize,
@@ -69,6 +70,7 @@ export function Player() {
       queue: s.queue,
       currentPosition: s.currentPosition,
       queueSourceName: s.queueSourceName,
+      queueSourceSlug: s.queueSourceSlug,
       isPlaying: s.isPlaying,
       setPlayerState: s.setPlayerState,
       minimize: s.minimize,
@@ -323,13 +325,13 @@ export function Player() {
   )
 
   const handleClose = useCallback(() => {
-    if (queue.length > 1) {
+    if (queue.length > 1 && !queueSourceSlug) {
       setShowCloseConfirm(true)
       return
     }
     closeActiveSession()
     close()
-  }, [queue.length, close, closeActiveSession])
+  }, [queue.length, queueSourceSlug, close, closeActiveSession])
 
   const handleConfirmClose = useCallback(() => {
     setShowCloseConfirm(false)

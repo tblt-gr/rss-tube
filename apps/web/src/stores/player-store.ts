@@ -225,8 +225,14 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       playNext: () => {
-        const { queue, currentPosition, currentVideo, repeatMode, shuffleEnabled, shuffleRemainingIds } =
-          get()
+        const {
+          queue,
+          currentPosition,
+          currentVideo,
+          repeatMode,
+          shuffleEnabled,
+          shuffleRemainingIds,
+        } = get()
         if (queue.length === 0) return
 
         if (shuffleEnabled) {
@@ -277,8 +283,6 @@ export const usePlayerStore = create<PlayerStore>()(
               queue: newQueue,
               currentPosition: newPos,
               currentVideo: newQueue[newPos],
-              queueSourceName: null,
-              queueSourceSlug: null,
             })
           }
         } else if (removedIdx < currentPosition) {
@@ -287,17 +291,16 @@ export const usePlayerStore = create<PlayerStore>()(
             queue: newQueue,
             currentPosition: newPos,
             currentVideo: newQueue[newPos],
-            queueSourceName: null,
-            queueSourceSlug: null,
           })
         } else {
-          set({ queue: newQueue, queueSourceName: null, queueSourceSlug: null })
+          set({ queue: newQueue })
         }
       },
 
       cycleRepeatMode: () => {
         const { repeatMode } = get()
-        const next: RepeatMode = repeatMode === 'none' ? 'all' : repeatMode === 'all' ? 'one' : 'none'
+        const next: RepeatMode =
+          repeatMode === 'none' ? 'all' : repeatMode === 'all' ? 'one' : 'none'
         set({ repeatMode: next })
       },
 
