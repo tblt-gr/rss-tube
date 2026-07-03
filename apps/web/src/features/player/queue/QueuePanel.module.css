@@ -176,7 +176,7 @@
   cursor: grabbing;
 }
 
-.item:hover .positionNumber,
+.item:has(.dragHandle):hover .positionNumber,
 .item:focus-within .positionNumber {
   opacity: 0;
 }
