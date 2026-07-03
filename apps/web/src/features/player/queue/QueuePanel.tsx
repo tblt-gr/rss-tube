@@ -1,8 +1,9 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
-import { usePlayerStore } from '@/stores/player-store'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
@@ -35,6 +36,7 @@ export function QueuePanel({
   bodyOnly,
 }: QueuePanelProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const push = useToastStore((s) => s.push)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
@@ -56,6 +58,12 @@ export function QueuePanel({
     clearQueue,
     reorderQueueItem,
     queueSourceName,
+    queueSourceSlug,
+    repeatMode,
+    shuffleEnabled,
+    cycleRepeatMode,
+    toggleShuffle,
+    minimize,
   } = usePlayerStore(
     useShallow((s) => ({
       queue: s.queue,
@@ -69,10 +77,35 @@ export function QueuePanel({
       clearQueue: s.clearQueue,
       reorderQueueItem: s.reorderQueueItem,
       queueSourceName: s.queueSourceName,
+      queueSourceSlug: s.queueSourceSlug,
+      repeatMode: s.repeatMode,
+      shuffleEnabled: s.shuffleEnabled,
+      cycleRepeatMode: s.cycleRepeatMode,
+      toggleShuffle: s.toggleShuffle,
+      minimize: s.minimize,
     })),
   )
   const activeVideo = queue[currentPosition]
   const dominantColor = useDominantColor(activeVideo?.thumbnailUrl ?? undefined)
+
+  const isPlaylistQueue = queueSourceSlug != null
+
+  const handleTitleClick = () => {
+    if (!queueSourceSlug) return
+    if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
+    navigate(`/playlists/${queueSourceSlug}`)
+  }
+
+  const repeatIcon =
+    repeatMode === 'all' ? 'repeat-all' : repeatMode === 'one' ? 'repeat-one' : 'repeat'
+  const repeatLabel =
+    repeatMode === 'all'
+      ? t('player.repeatAll')
+      : repeatMode === 'one'
+        ? t('player.repeatOne')
+        : t('player.repeatOff')
+  const shuffleIcon = shuffleEnabled ? 'shuffle-on' : 'shuffle'
+  const shuffleLabel = shuffleEnabled ? t('player.shuffleOn') : t('player.shuffleOff')
 
   const {
     draggingId: draggingVideoId,
@@ -254,19 +287,44 @@ export function QueuePanel({
           defaultExpanded={defaultExpanded}
           headerClassName={styles.queueHeader}
           bodyClassName={styles.queueBody}
+          onTitleClick={isPlaylistQueue ? handleTitleClick : undefined}
+          titleAriaLabel={
+            isPlaylistQueue ? t('player.goToPlaylist', { name: queueSourceName }) : undefined
+          }
         >
           <div className={styles.actions}>
             <span className={styles.queueMeta}>
               {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
             </span>
-            <div className={styles.actionsButtons}>
-              <button className={styles.secondaryButton} onClick={() => setShowSaveDialog(true)}>
-                <Icon name="save-to-playlist" aria-hidden />
-                {t('player.saveQueue')}
-              </button>
-              <button className={styles.secondaryButton} onClick={clearQueue}>
-                {t('player.clearQueue')}
-              </button>
+            <div
+              className={`${styles.actionsButtons}${isPlaylistQueue ? ` ${styles.actionsButtonsLeft}` : ''}`}
+            >
+              {isPlaylistQueue ? (
+                <>
+                  <IconButton
+                    label={repeatLabel}
+                    onClick={cycleRepeatMode}
+                    icon={repeatIcon}
+                    variant="transparent"
+                  />
+                  <IconButton
+                    label={shuffleLabel}
+                    onClick={toggleShuffle}
+                    icon={shuffleIcon}
+                    variant="transparent"
+                  />
+                </>
+              ) : (
+                <>
+                  <button className={styles.secondaryButton} onClick={() => setShowSaveDialog(true)}>
+                    <Icon name="save-to-playlist" aria-hidden />
+                    {t('player.saveQueue')}
+                  </button>
+                  <button className={styles.secondaryButton} onClick={clearQueue}>
+                    {t('player.clearQueue')}
+                  </button>
+                </>
+              )}
             </div>
           </div>
 

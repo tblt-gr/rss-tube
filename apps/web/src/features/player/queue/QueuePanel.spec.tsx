@@ -15,6 +15,13 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   }),
 }))
 
+const mockNavigate = vi.fn()
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
+  return { ...actual, useNavigate: () => mockNavigate }
+})
+
 const mockPush = vi.fn()
 
 vi.mock('@/stores/toast-store', () => ({
@@ -678,5 +685,98 @@ describe('QueuePanel', () => {
 
     const { queue } = usePlayerStore.getState()
     expect(queue.some((v) => v.id === v1.id)).toBe(true)
+  })
+
+  it('shows save/clear buttons and no repeat/shuffle for a non-playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: null,
+    })
+    renderPanel()
+    expect(screen.getByRole('button', { name: /player\.saveQueue/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /player\.clearQueue/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.repeat/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.shuffle/ })).not.toBeInTheDocument()
+  })
+
+  it('shows repeat/shuffle buttons instead of save/clear for a playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+      repeatMode: 'none',
+      shuffleEnabled: false,
+    })
+    renderPanel()
+    expect(screen.queryByRole('button', { name: /player\.saveQueue/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.clearQueue/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'player.repeatOff' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'player.shuffleOff' })).toBeInTheDocument()
+  })
+
+  it('cycles repeat mode on click through the three states', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+      repeatMode: 'none',
+    })
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.repeatOff' }))
+    expect(usePlayerStore.getState().repeatMode).toBe('all')
+    expect(screen.getByRole('button', { name: 'player.repeatAll' })).toBeInTheDocument()
+  })
+
+  it('toggles shuffle on click', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+      shuffleEnabled: false,
+    })
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.shuffleOff' }))
+    expect(usePlayerStore.getState().shuffleEnabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'player.shuffleOn' })).toBeInTheDocument()
+  })
+
+  it('navigates to the playlist and minimizes when clicking the title of a playlist queue', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'fullscreen',
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.goToPlaylist' }))
+    expect(mockNavigate).toHaveBeenCalledWith('/playlists/my-playlist')
+    expect(usePlayerStore.getState().isMinimizing).toBe(true)
+  })
+
+  it('title is not clickable for a non-playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: null,
+      queueSourceSlug: null,
+    })
+    renderPanel()
+    expect(screen.getByText('player.queue').tagName).toBe('SPAN')
   })
 })
