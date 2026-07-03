@@ -124,6 +124,7 @@
     "queueCount_one": "{{count}} vidéo",
     "queueCount_other": "{{count}} vidéos",
     "removeFromQueue": "Retirer de la file d'attente",
+    "removeFromPlaylist": "Retirer de la playlist",
     "clearQueue": "Supprimer",
     "saveQueue": "Enregistrer",
     "repeatOff": "Répéter la file d'attente",

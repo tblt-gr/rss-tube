@@ -10,6 +10,7 @@ import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-context-menu'
+import { useAddVideoToPlaylist, useRemoveVideoFromPlaylist } from '@/api/playlists'
 import { PlaylistSelectorDialog } from '@/features/playlists/dialogs/PlaylistSelectorDialog'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
@@ -42,6 +43,8 @@ export function QueuePanel({
     useChannelNavigateWithSubscribeCheck()
 
   const menu = useContextMenuState<Video>()
+  const { mutate: removeVideoFromPlaylist } = useRemoveVideoFromPlaylist()
+  const { mutate: addVideoToPlaylist } = useAddVideoToPlaylist()
   const [showSaveDialog, setShowSaveDialog] = useState(false)
   const handleRefs = useRef<Record<number, HTMLButtonElement | null>>({})
   const activeItemRef = useRef<HTMLLIElement | null>(null)
@@ -89,6 +92,7 @@ export function QueuePanel({
   const dominantColor = useDominantColor(activeVideo?.thumbnailUrl ?? undefined)
 
   const isPlaylistQueue = queueSourceSlug != null
+  const canDrag = !isPlaylistQueue
 
   const handleTitleClick = () => {
     if (!queueSourceSlug) return
@@ -160,24 +164,65 @@ export function QueuePanel({
         { type: 'saveToPlaylist', onSelect: onSaveToPlaylist },
       ]),
       { separator: true as const },
-      {
-        icon: <Icon name="delete" aria-hidden />,
-        label: t('player.removeFromQueue'),
-        tone: 'danger',
-        onClick: () => {
-          removeFromQueue(video.id)
-          push(
-            t('toast.removedFromQueue'),
-            'success',
-            video.thumbnailUrl ?? undefined,
-            video.title,
-            { label: t('toast.undo'), onClick: () => addToQueue(video) },
-            HIDE_TOAST_DURATION,
-          )
-        },
-      },
+      isPlaylistQueue && queueSourceSlug
+        ? {
+            icon: <Icon name="delete" aria-hidden />,
+            label: t('player.removeFromPlaylist'),
+            tone: 'danger' as const,
+            onClick: () => {
+              const playlistSlug = queueSourceSlug
+              removeVideoFromPlaylist(
+                { playlistSlug, videoId: video.id },
+                {
+                  onSuccess: () => {
+                    removeFromQueue(video.id)
+                    push(
+                      t('toast.removedFromPlaylist', { name: queueSourceName }),
+                      'success',
+                      video.thumbnailUrl ?? undefined,
+                      video.title,
+                      {
+                        label: t('toast.undo'),
+                        onClick: () => addVideoToPlaylist({ playlistSlug, videoId: video.id }),
+                      },
+                      HIDE_TOAST_DURATION,
+                    )
+                  },
+                },
+              )
+            },
+          }
+        : {
+            icon: <Icon name="delete" aria-hidden />,
+            label: t('player.removeFromQueue'),
+            tone: 'danger' as const,
+            onClick: () => {
+              removeFromQueue(video.id)
+              push(
+                t('toast.removedFromQueue'),
+                'success',
+                video.thumbnailUrl ?? undefined,
+                video.title,
+                { label: t('toast.undo'), onClick: () => addToQueue(video) },
+                HIDE_TOAST_DURATION,
+              )
+            },
+          },
     ]
-  }, [menu.data, onWatchLater, onSaveToPlaylist, removeFromQueue, addToQueue, push, t])
+  }, [
+    menu.data,
+    onWatchLater,
+    onSaveToPlaylist,
+    isPlaylistQueue,
+    queueSourceSlug,
+    queueSourceName,
+    removeVideoFromPlaylist,
+    addVideoToPlaylist,
+    removeFromQueue,
+    addToQueue,
+    push,
+    t,
+  ])
 
   const activeMenuVideoId = menu.data?.id ?? null
 
@@ -201,7 +246,12 @@ export function QueuePanel({
             className={`${styles.item}${isActive ? ` ${styles.itemActive}` : ''}${draggingVideoId === video.id ? ` ${styles.itemDragging}` : ''}${justDroppedVideoId === video.id ? ` ${styles.itemDropped}` : ''}`}
             style={isActive ? ({ '--dominant-color': dominantColor } as CSSProperties) : undefined}
             aria-current={isActive ? 'true' : undefined}
-            {...itemProps}
+            {...(canDrag
+              ? itemProps
+              : {
+                  'data-reorder-item': itemProps['data-reorder-item'],
+                  'data-drag-origin': itemProps['data-drag-origin'],
+                })}
             onClick={(e) => {
               if (isVideoSurfaceExempt(e.target)) return
               play(video)
@@ -211,23 +261,25 @@ export function QueuePanel({
               <span className={styles.positionNumber} aria-hidden="true">
                 {index + 1}
               </span>
-              <button
-                ref={(node) => {
-                  handleRefs.current[video.id] = node
-                }}
-                type="button"
-                className={styles.dragHandle}
-                aria-label={t('player.reorderQueueItem', {
-                  title: video.title,
-                  current: index + 1,
-                  total: queue.length,
-                })}
-                title={t('player.reorderQueueItemHint')}
-                onClick={(e) => e.stopPropagation()}
-                {...handleProps}
-              >
-                <Icon name="drag-handle" aria-hidden />
-              </button>
+              {canDrag && (
+                <button
+                  ref={(node) => {
+                    handleRefs.current[video.id] = node
+                  }}
+                  type="button"
+                  className={styles.dragHandle}
+                  aria-label={t('player.reorderQueueItem', {
+                    title: video.title,
+                    current: index + 1,
+                    total: queue.length,
+                  })}
+                  title={t('player.reorderQueueItemHint')}
+                  onClick={(e) => e.stopPropagation()}
+                  {...handleProps}
+                >
+                  <Icon name="drag-handle" aria-hidden />
+                </button>
+              )}
             </span>
 
             <VideoThumbnail
@@ -305,18 +357,21 @@ export function QueuePanel({
                     label={repeatLabel}
                     onClick={cycleRepeatMode}
                     icon={repeatIcon}
-                    variant="transparent"
+                    variant="primary"
                   />
                   <IconButton
                     label={shuffleLabel}
                     onClick={toggleShuffle}
                     icon={shuffleIcon}
-                    variant="transparent"
+                    variant="primary"
                   />
                 </>
               ) : (
                 <>
-                  <button className={styles.secondaryButton} onClick={() => setShowSaveDialog(true)}>
+                  <button
+                    className={styles.secondaryButton}
+                    onClick={() => setShowSaveDialog(true)}
+                  >
                     <Icon name="save-to-playlist" aria-hidden />
                     {t('player.saveQueue')}
                   </button>
