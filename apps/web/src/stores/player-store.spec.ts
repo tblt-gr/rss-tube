@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { act } from '@testing-library/react'
 import { usePlayerStore } from '@/stores/player-store'
 import type { Video } from '@shared/schemas/video.schema'
@@ -333,19 +333,30 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('addToQueue clears queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1], currentVideo: v1, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1],
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().addToQueue(v2)
     })
     expect(usePlayerStore.getState().queueSourceName).toBeNull()
   })
 
-  it('removeFromQueue clears queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1, v2], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+  it('removeFromQueue keeps queueSourceName', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentVideo: v1,
+      currentPosition: 0,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().removeFromQueue(v2.id)
     })
-    expect(usePlayerStore.getState().queueSourceName).toBeNull()
+    expect(usePlayerStore.getState().queueSourceName).toBe('My Playlist')
   })
 
   it('clearQueue clears queueSourceName', () => {
@@ -357,7 +368,12 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('play with video not in queue clears queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1], currentVideo: v1, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1],
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().play(v2)
     })
@@ -365,7 +381,13 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('play with video already in queue preserves queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1, v2], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentVideo: v1,
+      currentPosition: 0,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().play(v2)
     })
@@ -373,7 +395,13 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('reorderQueueItem preserves queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1, v2, v3], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentVideo: v1,
+      currentPosition: 0,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().reorderQueueItem(0, 2)
     })
