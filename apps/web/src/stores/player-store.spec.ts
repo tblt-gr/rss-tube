@@ -402,3 +402,83 @@ describe('usePlayerStore — queueSourceName', () => {
     expect(usePlayerStore.getState().queueSourceSlug).toBeNull()
   })
 })
+
+describe('usePlayerStore — repeat and shuffle', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      queue: [],
+      currentPosition: 0,
+      currentVideo: null,
+      playerState: 'hidden',
+      repeatMode: 'none',
+      shuffleEnabled: false,
+      shuffleRemainingIds: [],
+    })
+  })
+
+  it('cycles repeat mode none -> all -> one -> none', () => {
+    expect(usePlayerStore.getState().repeatMode).toBe('none')
+    act(() => usePlayerStore.getState().cycleRepeatMode())
+    expect(usePlayerStore.getState().repeatMode).toBe('all')
+    act(() => usePlayerStore.getState().cycleRepeatMode())
+    expect(usePlayerStore.getState().repeatMode).toBe('one')
+    act(() => usePlayerStore.getState().cycleRepeatMode())
+    expect(usePlayerStore.getState().repeatMode).toBe('none')
+  })
+
+  it('playNext does nothing past the last video when repeatMode is none', () => {
+    resetStore([v1, v2], 1)
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentPosition).toBe(1)
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(2)
+  })
+
+  it('playNext wraps to the first video when repeatMode is all and queue is exhausted', () => {
+    resetStore([v1, v2], 1)
+    usePlayerStore.setState({ repeatMode: 'all' })
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentPosition).toBe(0)
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(1)
+  })
+
+  it('toggleShuffle enables shuffle and fills the remaining pool excluding the current video', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => usePlayerStore.getState().toggleShuffle())
+    const { shuffleEnabled, shuffleRemainingIds } = usePlayerStore.getState()
+    expect(shuffleEnabled).toBe(true)
+    expect(shuffleRemainingIds.slice().sort()).toEqual([2, 3])
+  })
+
+  it('toggleShuffle again disables shuffle and clears the pool', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => usePlayerStore.getState().toggleShuffle())
+    act(() => usePlayerStore.getState().toggleShuffle())
+    const { shuffleEnabled, shuffleRemainingIds } = usePlayerStore.getState()
+    expect(shuffleEnabled).toBe(false)
+    expect(shuffleRemainingIds).toEqual([])
+  })
+
+  it('playNext with shuffle enabled picks a video from the remaining pool and shrinks it', () => {
+    resetStore([v1, v2, v3], 0)
+    usePlayerStore.setState({ shuffleEnabled: true, shuffleRemainingIds: [3, 2] })
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(3)
+    expect(usePlayerStore.getState().shuffleRemainingIds).toEqual([2])
+  })
+
+  it('playNext with shuffle enabled and empty pool does nothing when repeatMode is none', () => {
+    resetStore([v1, v2, v3], 0)
+    usePlayerStore.setState({ shuffleEnabled: true, shuffleRemainingIds: [] })
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(1)
+  })
+
+  it('playNext with shuffle enabled and empty pool reshuffles when repeatMode is all', () => {
+    resetStore([v1, v2, v3], 0)
+    usePlayerStore.setState({ shuffleEnabled: true, shuffleRemainingIds: [], repeatMode: 'all' })
+    act(() => usePlayerStore.getState().playNext())
+    const { currentVideo, shuffleRemainingIds } = usePlayerStore.getState()
+    expect(currentVideo?.id).not.toBe(1)
+    expect(shuffleRemainingIds).toHaveLength(1)
+  })
+})

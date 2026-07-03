@@ -20,6 +20,17 @@ export const PLAYER_STATE = {
 
 export type PlayerState = (typeof PLAYER_STATE)[keyof typeof PLAYER_STATE]
 
+export type RepeatMode = 'none' | 'all' | 'one'
+
+function shuffleIds(queue: Video[], excludeId?: number): number[] {
+  const ids = queue.map((v) => v.id).filter((id) => id !== excludeId)
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+  }
+  return ids
+}
+
 // Module-level ref — not persisted, wired by YouTubeEmbed on mount
 let _togglePlayback: (() => void) | null = null
 let _seekTo: ((seconds: number) => void) | null = null
@@ -37,6 +48,9 @@ interface PlayerStore {
   currentPosition: number
   isPlaying: boolean
   pendingStart: number | null
+  repeatMode: RepeatMode
+  shuffleEnabled: boolean
+  shuffleRemainingIds: number[]
   play: (video: Video, startPosition?: number) => void
   queueNext: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
@@ -46,6 +60,8 @@ interface PlayerStore {
   addToQueue: (video: Video) => boolean
   setQueue: (videos: Video[], sourceName?: string | null, sourceSlug?: string | null) => void
   reorderQueueItem: (fromIndex: number, toIndex: number) => void
+  cycleRepeatMode: () => void
+  toggleShuffle: () => void
   playNext: () => void
   playPrev: () => void
   removeFromQueue: (videoId: number) => void
@@ -78,6 +94,9 @@ export const usePlayerStore = create<PlayerStore>()(
       currentPosition: 0,
       isPlaying: false,
       pendingStart: null,
+      repeatMode: 'none' as RepeatMode,
+      shuffleEnabled: false,
+      shuffleRemainingIds: [],
 
       play: (video, startPosition) => {
         const { queue, playerState } = get()
@@ -206,10 +225,32 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       playNext: () => {
-        const { queue, currentPosition } = get()
+        const { queue, currentPosition, currentVideo, repeatMode, shuffleEnabled, shuffleRemainingIds } =
+          get()
+        if (queue.length === 0) return
+
+        if (shuffleEnabled) {
+          let pool = shuffleRemainingIds
+          if (pool.length === 0) {
+            if (repeatMode !== 'all') return
+            pool = shuffleIds(queue, currentVideo?.id)
+            if (pool.length === 0) return
+          }
+          const [nextId, ...rest] = pool
+          const nextIdx = queue.findIndex((v) => v.id === nextId)
+          if (nextIdx < 0) {
+            set({ shuffleRemainingIds: rest })
+            return
+          }
+          set({ currentVideo: queue[nextIdx], currentPosition: nextIdx, shuffleRemainingIds: rest })
+          return
+        }
+
         const nextIdx = currentPosition + 1
         if (nextIdx < queue.length) {
           set({ currentVideo: queue[nextIdx], currentPosition: nextIdx })
+        } else if (repeatMode === 'all') {
+          set({ currentVideo: queue[0], currentPosition: 0 })
         }
       },
 
@@ -252,6 +293,21 @@ export const usePlayerStore = create<PlayerStore>()(
         } else {
           set({ queue: newQueue, queueSourceName: null, queueSourceSlug: null })
         }
+      },
+
+      cycleRepeatMode: () => {
+        const { repeatMode } = get()
+        const next: RepeatMode = repeatMode === 'none' ? 'all' : repeatMode === 'all' ? 'one' : 'none'
+        set({ repeatMode: next })
+      },
+
+      toggleShuffle: () => {
+        const { shuffleEnabled, queue, currentVideo } = get()
+        const nextEnabled = !shuffleEnabled
+        set({
+          shuffleEnabled: nextEnabled,
+          shuffleRemainingIds: nextEnabled ? shuffleIds(queue, currentVideo?.id) : [],
+        })
       },
 
       clearQueue: () => {
