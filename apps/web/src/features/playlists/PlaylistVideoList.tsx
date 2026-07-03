@@ -153,7 +153,7 @@ export function PlaylistVideoList({
           playlistDetailQueryOptions(slug, { sort: sortOrder }),
         )
         const allVideos = full.videos.map((item) => item.video)
-        setQueue(allVideos, displayName)
+        setQueue(allVideos, displayName, slug)
         queueBuiltRef.current = { slug, sort: sortOrder }
         play(video)
       } catch {

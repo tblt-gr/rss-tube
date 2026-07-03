@@ -89,7 +89,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       )
       if (full.videos.length === 0) return
       const allVideos = full.videos.map((item) => item.video)
-      setQueue(allVideos, displayNameRef.current)
+      setQueue(allVideos, displayNameRef.current, slug)
       queueBuiltRef.current = { slug, sort: sortOrder }
       play(allVideos[0])
     } catch {
@@ -107,7 +107,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       if (full.videos.length === 0) return
       const shuffled = [...full.videos].sort(() => Math.random() - 0.5)
       const allVideos = shuffled.map((item) => item.video)
-      setQueue(allVideos, displayNameRef.current)
+      setQueue(allVideos, displayNameRef.current, slug)
       queueBuiltRef.current = { slug, sort: null }
       play(allVideos[0])
     } catch {
