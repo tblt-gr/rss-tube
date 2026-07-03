@@ -177,7 +177,7 @@
 }
 
 .item:has(.dragHandle):hover .positionNumber,
-.item:focus-within .positionNumber {
+.item:has(.dragHandle):focus-within .positionNumber {
   opacity: 0;
 }
 
