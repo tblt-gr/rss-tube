@@ -269,7 +269,14 @@ export function Player() {
         watchedDurationRef.current = 0
         void openWatchSession({ videoId: video.id })
           .then((data) => {
-            activeSessionIdRef.current = data.id
+            if (usePlayerStore.getState().currentVideo?.id === video.id) {
+              activeSessionIdRef.current = data.id
+            } else {
+              closeWatchSession(
+                { sessionId: data.id, position: 0, watchedDuration: 0 },
+                { onError: () => {} },
+              )
+            }
           })
           .catch(() => {})
       }
@@ -284,6 +291,7 @@ export function Player() {
     updateVideoPosition,
     closeActiveSession,
     openWatchSession,
+    closeWatchSession,
   ])
 
   useEffect(() => {

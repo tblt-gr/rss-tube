@@ -58,6 +58,7 @@ export function QueuePanel({
     play,
     removeFromQueue,
     addToQueue,
+    insertIntoQueue,
     clearQueue,
     reorderQueueItem,
     queueSourceName,
@@ -77,6 +78,7 @@ export function QueuePanel({
       play: s.play,
       removeFromQueue: s.removeFromQueue,
       addToQueue: s.addToQueue,
+      insertIntoQueue: s.insertIntoQueue,
       clearQueue: s.clearQueue,
       reorderQueueItem: s.reorderQueueItem,
       queueSourceName: s.queueSourceName,
@@ -171,6 +173,7 @@ export function QueuePanel({
             tone: 'danger' as const,
             onClick: () => {
               const playlistSlug = queueSourceSlug
+              const removedIndex = queue.findIndex((v) => v.id === video.id)
               removeVideoFromPlaylist(
                 { playlistSlug, videoId: video.id },
                 {
@@ -185,7 +188,7 @@ export function QueuePanel({
                         label: t('toast.undo'),
                         onClick: () => {
                           addVideoToPlaylist({ playlistSlug, videoId: video.id })
-                          addToQueue(video)
+                          insertIntoQueue(video, removedIndex)
                         },
                       },
                       HIDE_TOAST_DURATION,
@@ -223,6 +226,8 @@ export function QueuePanel({
     addVideoToPlaylist,
     removeFromQueue,
     addToQueue,
+    insertIntoQueue,
+    queue,
     push,
     t,
   ])
