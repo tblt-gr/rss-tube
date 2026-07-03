@@ -33,6 +33,7 @@ interface PlayerStore {
   miniCorner: Corner
   queue: Video[]
   queueSourceName: string | null
+  queueSourceSlug: string | null
   currentPosition: number
   isPlaying: boolean
   pendingStart: number | null
@@ -43,7 +44,7 @@ interface PlayerStore {
   minimize: () => void
   completeMinimize: () => void
   addToQueue: (video: Video) => boolean
-  setQueue: (videos: Video[], sourceName?: string | null) => void
+  setQueue: (videos: Video[], sourceName?: string | null, sourceSlug?: string | null) => void
   reorderQueueItem: (fromIndex: number, toIndex: number) => void
   playNext: () => void
   playPrev: () => void
@@ -73,6 +74,7 @@ export const usePlayerStore = create<PlayerStore>()(
       miniCorner: 'bottom-right' as Corner,
       queue: [],
       queueSourceName: null,
+      queueSourceSlug: null,
       currentPosition: 0,
       isPlaying: false,
       pendingStart: null,
@@ -95,6 +97,7 @@ export const usePlayerStore = create<PlayerStore>()(
             queue: [video],
             currentPosition: 0,
             queueSourceName: null,
+            queueSourceSlug: null,
             pendingStart: startPosition ?? null,
           })
         }
@@ -141,6 +144,7 @@ export const usePlayerStore = create<PlayerStore>()(
                 ? nextCurrentPosition
                 : 0,
           queueSourceName: null,
+          queueSourceSlug: null,
         })
       },
 
@@ -163,14 +167,20 @@ export const usePlayerStore = create<PlayerStore>()(
             playerState: PLAYER_STATE.MINI,
             currentPosition: newQueue.length - 1,
             queueSourceName: null,
+            queueSourceSlug: null,
           })
         } else {
-          set({ queue: newQueue, queueSourceName: null })
+          set({ queue: newQueue, queueSourceName: null, queueSourceSlug: null })
         }
         return true
       },
 
-      setQueue: (videos, sourceName) => set({ queue: videos, queueSourceName: sourceName ?? null }),
+      setQueue: (videos, sourceName, sourceSlug) =>
+        set({
+          queue: videos,
+          queueSourceName: sourceName ?? null,
+          queueSourceSlug: sourceSlug ?? null,
+        }),
 
       reorderQueueItem: (fromIndex, toIndex) => {
         const { queue, currentVideo, currentPosition } = get()
@@ -227,6 +237,7 @@ export const usePlayerStore = create<PlayerStore>()(
               currentPosition: newPos,
               currentVideo: newQueue[newPos],
               queueSourceName: null,
+              queueSourceSlug: null,
             })
           }
         } else if (removedIdx < currentPosition) {
@@ -236,14 +247,15 @@ export const usePlayerStore = create<PlayerStore>()(
             currentPosition: newPos,
             currentVideo: newQueue[newPos],
             queueSourceName: null,
+            queueSourceSlug: null,
           })
         } else {
-          set({ queue: newQueue, queueSourceName: null })
+          set({ queue: newQueue, queueSourceName: null, queueSourceSlug: null })
         }
       },
 
       clearQueue: () => {
-        set({ queue: [], currentPosition: 0, queueSourceName: null })
+        set({ queue: [], currentPosition: 0, queueSourceName: null, queueSourceSlug: null })
       },
 
       close: () => {
@@ -257,6 +269,7 @@ export const usePlayerStore = create<PlayerStore>()(
           queue: [],
           currentPosition: 0,
           queueSourceName: null,
+          queueSourceSlug: null,
         })
       },
 

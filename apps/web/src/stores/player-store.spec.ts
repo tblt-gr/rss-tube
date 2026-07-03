@@ -313,6 +313,7 @@ describe('usePlayerStore — queueSourceName', () => {
       queue: [],
       currentPosition: 0,
       queueSourceName: null,
+      queueSourceSlug: null,
     })
   })
 
@@ -377,5 +378,27 @@ describe('usePlayerStore — queueSourceName', () => {
       usePlayerStore.getState().reorderQueueItem(0, 2)
     })
     expect(usePlayerStore.getState().queueSourceName).toBe('My Playlist')
+  })
+
+  it('setQueue with source slug sets queueSourceSlug', () => {
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2], 'My Playlist', 'my-playlist')
+    })
+    expect(usePlayerStore.getState().queueSourceSlug).toBe('my-playlist')
+  })
+
+  it('setQueue without source slug sets queueSourceSlug to null', () => {
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2], 'My Playlist')
+    })
+    expect(usePlayerStore.getState().queueSourceSlug).toBeNull()
+  })
+
+  it('play with a new video clears queueSourceSlug', () => {
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2], 'My Playlist', 'my-playlist')
+      usePlayerStore.getState().play(v3)
+    })
+    expect(usePlayerStore.getState().queueSourceSlug).toBeNull()
   })
 })
