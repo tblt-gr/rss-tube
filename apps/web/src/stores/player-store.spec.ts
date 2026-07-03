@@ -401,6 +401,20 @@ describe('usePlayerStore — queueSourceName', () => {
     })
     expect(usePlayerStore.getState().queueSourceSlug).toBeNull()
   })
+
+  it('persists queueSourceName and queueSourceSlug across reloads', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+    const partialize = usePlayerStore.persist.getOptions().partialize
+    const persisted = partialize?.(usePlayerStore.getState())
+    expect(persisted).toMatchObject({
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+  })
 })
 
 describe('usePlayerStore — repeat and shuffle', () => {

@@ -392,6 +392,8 @@ export const usePlayerStore = create<PlayerStore>()(
           miniCorner: state.miniCorner,
           queue: state.queue,
           currentPosition: safePosition,
+          queueSourceName: state.queueSourceName,
+          queueSourceSlug: state.queueSourceSlug,
         }
       },
     },
