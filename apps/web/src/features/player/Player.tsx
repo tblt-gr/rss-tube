@@ -262,7 +262,11 @@ export function Player() {
       closeActiveSession({ position, ...(duration != null ? { videoDuration: duration } : {}) })
     }
 
-    playNext()
+    if (usePlayerStore.getState().repeatMode === 'one') {
+      usePlayerStore.getState().seekTo(0)
+    } else {
+      playNext()
+    }
   }, [playNext, savePosition, settings?.hideWatchedGlobal, updateVideoPosition, closeActiveSession])
 
   useEffect(() => {
