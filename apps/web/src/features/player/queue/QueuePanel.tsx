@@ -183,7 +183,10 @@ export function QueuePanel({
                       video.title,
                       {
                         label: t('toast.undo'),
-                        onClick: () => addVideoToPlaylist({ playlistSlug, videoId: video.id }),
+                        onClick: () => {
+                          addVideoToPlaylist({ playlistSlug, videoId: video.id })
+                          addToQueue(video)
+                        },
                       },
                       HIDE_TOAST_DURATION,
                     )
@@ -341,7 +344,9 @@ export function QueuePanel({
           bodyClassName={styles.queueBody}
           onTitleClick={isPlaylistQueue ? handleTitleClick : undefined}
           titleAriaLabel={
-            isPlaylistQueue ? t('player.goToPlaylist', { name: queueSourceName }) : undefined
+            isPlaylistQueue
+              ? t('player.goToPlaylist', { name: queueSourceName || t('player.queue') })
+              : undefined
           }
         >
           <div className={styles.actions}>

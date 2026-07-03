@@ -265,11 +265,26 @@ export function Player() {
     }
 
     if (usePlayerStore.getState().repeatMode === 'one') {
+      if (video) {
+        watchedDurationRef.current = 0
+        void openWatchSession({ videoId: video.id })
+          .then((data) => {
+            activeSessionIdRef.current = data.id
+          })
+          .catch(() => {})
+      }
       usePlayerStore.getState().seekTo(0)
     } else {
       playNext()
     }
-  }, [playNext, savePosition, settings?.hideWatchedGlobal, updateVideoPosition, closeActiveSession])
+  }, [
+    playNext,
+    savePosition,
+    settings?.hideWatchedGlobal,
+    updateVideoPosition,
+    closeActiveSession,
+    openWatchSession,
+  ])
 
   useEffect(() => {
     if (!currentVideo) {

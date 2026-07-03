@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { z } from 'zod'
 import type { Video } from '@shared/schemas/video.schema'
+import { shuffleArray } from '@/lib/shuffle-array'
 
 const PersistedPlayerSchema = z
   .object({
@@ -23,12 +24,7 @@ export type PlayerState = (typeof PLAYER_STATE)[keyof typeof PLAYER_STATE]
 export type RepeatMode = 'none' | 'all' | 'one'
 
 function shuffleIds(queue: Video[], excludeId?: number): number[] {
-  const ids = queue.map((v) => v.id).filter((id) => id !== excludeId)
-  for (let i = ids.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[ids[i], ids[j]] = [ids[j], ids[i]]
-  }
-  return ids
+  return shuffleArray(queue.map((v) => v.id).filter((id) => id !== excludeId))
 }
 
 // Module-level ref — not persisted, wired by YouTubeEmbed on mount
@@ -51,6 +47,7 @@ interface PlayerStore {
   repeatMode: RepeatMode
   shuffleEnabled: boolean
   shuffleRemainingIds: number[]
+  shuffleHistory: number[]
   play: (video: Video, startPosition?: number) => void
   queueNext: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
@@ -97,6 +94,7 @@ export const usePlayerStore = create<PlayerStore>()(
       repeatMode: 'none' as RepeatMode,
       shuffleEnabled: false,
       shuffleRemainingIds: [],
+      shuffleHistory: [],
 
       play: (video, startPosition) => {
         const { queue, playerState } = get()
@@ -194,12 +192,16 @@ export const usePlayerStore = create<PlayerStore>()(
         return true
       },
 
-      setQueue: (videos, sourceName, sourceSlug) =>
+      setQueue: (videos, sourceName, sourceSlug) => {
+        const { shuffleEnabled, currentVideo } = get()
         set({
           queue: videos,
           queueSourceName: sourceName ?? null,
           queueSourceSlug: sourceSlug ?? null,
-        }),
+          shuffleRemainingIds: shuffleEnabled ? shuffleIds(videos, currentVideo?.id) : [],
+          shuffleHistory: [],
+        })
+      },
 
       reorderQueueItem: (fromIndex, toIndex) => {
         const { queue, currentVideo, currentPosition } = get()
@@ -232,6 +234,7 @@ export const usePlayerStore = create<PlayerStore>()(
           repeatMode,
           shuffleEnabled,
           shuffleRemainingIds,
+          shuffleHistory,
         } = get()
         if (queue.length === 0) return
 
@@ -248,7 +251,14 @@ export const usePlayerStore = create<PlayerStore>()(
             set({ shuffleRemainingIds: rest })
             return
           }
-          set({ currentVideo: queue[nextIdx], currentPosition: nextIdx, shuffleRemainingIds: rest })
+          const nextHistory =
+            currentVideo != null ? [...shuffleHistory, currentVideo.id] : shuffleHistory
+          set({
+            currentVideo: queue[nextIdx],
+            currentPosition: nextIdx,
+            shuffleRemainingIds: rest,
+            shuffleHistory: nextHistory,
+          })
           return
         }
 
@@ -261,7 +271,29 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       playPrev: () => {
-        const { queue, currentPosition } = get()
+        const { queue, currentPosition, currentVideo, shuffleEnabled, shuffleHistory } = get()
+
+        if (shuffleEnabled) {
+          const history = [...shuffleHistory]
+          while (history.length > 0) {
+            const prevId = history.pop() as number
+            const prevIdx = queue.findIndex((v) => v.id === prevId)
+            if (prevIdx < 0) continue
+            const nextRemaining =
+              currentVideo != null
+                ? [currentVideo.id, ...get().shuffleRemainingIds]
+                : get().shuffleRemainingIds
+            set({
+              currentVideo: queue[prevIdx],
+              currentPosition: prevIdx,
+              shuffleHistory: history,
+              shuffleRemainingIds: nextRemaining,
+            })
+            return
+          }
+          return
+        }
+
         const prevIdx = currentPosition - 1
         if (prevIdx >= 0) {
           set({ currentVideo: queue[prevIdx], currentPosition: prevIdx })
@@ -269,10 +301,12 @@ export const usePlayerStore = create<PlayerStore>()(
       },
 
       removeFromQueue: (videoId) => {
-        const { queue, currentPosition } = get()
+        const { queue, currentPosition, shuffleRemainingIds, shuffleHistory } = get()
         const removedIdx = queue.findIndex((v) => v.id === videoId)
         if (removedIdx < 0) return
         const newQueue = queue.filter((v) => v.id !== videoId)
+        const newShuffleRemainingIds = shuffleRemainingIds.filter((id) => id !== videoId)
+        const newShuffleHistory = shuffleHistory.filter((id) => id !== videoId)
         if (removedIdx === currentPosition) {
           if (newQueue.length === 0) {
             get().close()
@@ -283,6 +317,8 @@ export const usePlayerStore = create<PlayerStore>()(
               queue: newQueue,
               currentPosition: newPos,
               currentVideo: newQueue[newPos],
+              shuffleRemainingIds: newShuffleRemainingIds,
+              shuffleHistory: newShuffleHistory,
             })
           }
         } else if (removedIdx < currentPosition) {
@@ -291,9 +327,15 @@ export const usePlayerStore = create<PlayerStore>()(
             queue: newQueue,
             currentPosition: newPos,
             currentVideo: newQueue[newPos],
+            shuffleRemainingIds: newShuffleRemainingIds,
+            shuffleHistory: newShuffleHistory,
           })
         } else {
-          set({ queue: newQueue })
+          set({
+            queue: newQueue,
+            shuffleRemainingIds: newShuffleRemainingIds,
+            shuffleHistory: newShuffleHistory,
+          })
         }
       },
 
@@ -310,11 +352,19 @@ export const usePlayerStore = create<PlayerStore>()(
         set({
           shuffleEnabled: nextEnabled,
           shuffleRemainingIds: nextEnabled ? shuffleIds(queue, currentVideo?.id) : [],
+          shuffleHistory: [],
         })
       },
 
       clearQueue: () => {
-        set({ queue: [], currentPosition: 0, queueSourceName: null, queueSourceSlug: null })
+        set({
+          queue: [],
+          currentPosition: 0,
+          queueSourceName: null,
+          queueSourceSlug: null,
+          shuffleRemainingIds: [],
+          shuffleHistory: [],
+        })
       },
 
       close: () => {
@@ -329,6 +379,8 @@ export const usePlayerStore = create<PlayerStore>()(
           currentPosition: 0,
           queueSourceName: null,
           queueSourceSlug: null,
+          shuffleRemainingIds: [],
+          shuffleHistory: [],
         })
       },
 
