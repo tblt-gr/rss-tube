@@ -5,8 +5,8 @@ import { useRefresh } from '@/hooks/use-refresh'
 import { useDebounce } from '@/hooks/use-debounce'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
-import { useThemeStore } from '@/stores/theme-store'
 import { SearchBar } from '@/components/ui/search-bar/SearchBar'
+import { Logo } from '@/components/ui/logo/Logo'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { ProgressBar } from '@/components/ui/ProgressBar'
 import styles from './Header.module.css'
@@ -45,8 +45,6 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
-
-  const theme = useThemeStore((s) => s.theme)
 
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false)
 
@@ -118,12 +116,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
               <IconButton icon="menu" label={t('header.menuButton')} onClick={onMenuToggle} />
 
               <Link className={styles.logo} to="/">
-                <img
-                  src={
-                    theme === 'light' ? '/icons/RssTube-logo.dark.png' : '/icons/RssTube-logo.png'
-                  }
-                  alt="RssTube Logo"
-                />
+                <Logo />
               </Link>
 
               <IconButton

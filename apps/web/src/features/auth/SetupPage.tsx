@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
 import { Input } from '@/components/ui/input/Input'
 import { Card } from '@/components/ui/card/Card'
+import { Logo } from '@/components/ui/logo/Logo'
 import styles from './SetupPage.module.css'
 
 export function SetupPage() {
@@ -60,6 +61,7 @@ export function SetupPage() {
 
   return (
     <main className={styles.container}>
+      <Logo className={styles.logo} />
       <Card className={styles.card} fill="var(--bg-secondary)">
         <h1 className={styles.title}>{t('setupPage.title')}</h1>
         <p className={styles.subtitle}>{t('setupPage.subtitle')}</p>
