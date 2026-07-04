@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/auth-store'
 import { useToastStore } from '@/stores/toast-store'
 import { Button } from '@/components/ui/button/Button'
 import { Input } from '@/components/ui/input/Input'
+import { Card } from '@/components/ui/card/Card'
 import styles from './LoginPage.module.css'
 
 export function LoginPage() {
@@ -72,7 +73,7 @@ export function LoginPage() {
 
   return (
     <main className={styles.container}>
-      <div className={styles.card}>
+      <Card className={styles.card} fill="var(--bg-secondary)">
         <h1 className={styles.title}>{t('loginPage.title')}</h1>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
           <div className={styles.field}>
@@ -127,7 +128,7 @@ export function LoginPage() {
             {isLoading ? t('common.loading') : t('loginPage.submitButton')}
           </Button>
         </form>
-      </div>
+      </Card>
     </main>
   )
 }

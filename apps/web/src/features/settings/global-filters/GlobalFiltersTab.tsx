@@ -60,7 +60,6 @@ export function GlobalFiltersTab() {
               as="li"
               key={filter.id}
               className={styles.filterRow}
-              style={{ padding: 'var(--spacing-lg)' }}
             >
               {editingFilter?.id === filter.id ? (
                 <GlobalFilterForm
@@ -92,7 +91,7 @@ export function GlobalFiltersTab() {
             </Card>
           ))}
           {addingFilter && (
-            <Card as="li" className={styles.filterRow} style={{ padding: 'var(--spacing-lg)' }}>
+            <Card as="li" className={styles.filterRow}>
               <GlobalFilterForm
                 onDone={() => setAddingFilter(false)}
                 onCancel={() => setAddingFilter(false)}

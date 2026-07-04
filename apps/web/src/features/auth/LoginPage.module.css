@@ -7,8 +7,6 @@
 }
 
 .card {
-  background-color: var(--bg-secondary);
-  border-radius: var(--border-radius-lg);
   padding: var(--spacing-2xl);
   width: 100%;
   max-width: var(--auth-card-width);
