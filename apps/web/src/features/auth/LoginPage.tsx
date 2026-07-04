@@ -9,6 +9,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { Button } from '@/components/ui/button/Button'
 import { Input } from '@/components/ui/input/Input'
 import { Card } from '@/components/ui/card/Card'
+import { Logo } from '@/components/ui/logo/Logo'
 import styles from './LoginPage.module.css'
 
 export function LoginPage() {
@@ -73,6 +74,7 @@ export function LoginPage() {
 
   return (
     <main className={styles.container}>
+      <Logo className={styles.logo} />
       <Card className={styles.card} fill="var(--bg-secondary)">
         <h1 className={styles.title}>{t('loginPage.title')}</h1>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
