@@ -311,6 +311,7 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
       expect(mockSetQueue).toHaveBeenCalledWith(
         mockFullVideos.map((item) => item.video),
         'playlist.watchLaterName',
+        'test-playlist',
       )
       expect(mockPlay).toHaveBeenCalledWith(mockVideos[0].video)
     })
@@ -816,6 +817,7 @@ describe('PlaylistView — Playback', () => {
       expect(mockSetQueue).toHaveBeenCalledWith(
         mockFullVideos.map((item) => item.video),
         'Test Playlist',
+        'test-playlist',
       )
       expect(mockPlay).toHaveBeenCalledWith(mockFullVideos[0].video)
     })
@@ -882,6 +884,7 @@ describe('PlaylistView — Playback', () => {
     expect(mockSetQueue).toHaveBeenCalledWith(
       mockFullVideos.map((item) => item.video),
       'Test Playlist',
+      'test-playlist',
     )
     expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
   })
@@ -963,6 +966,7 @@ describe('PlaylistView — Playback', () => {
     expect(mockSetQueue).toHaveBeenCalledWith(
       mockFullVideos.map((item) => item.video),
       'Test Playlist',
+      'test-playlist',
     )
     expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
   })

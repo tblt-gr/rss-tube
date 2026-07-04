@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { playlistDetailQueryOptions, useInfinitePlaylist } from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
+import { shuffleArray } from '@/lib/shuffle-array'
 import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
@@ -89,7 +90,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
       )
       if (full.videos.length === 0) return
       const allVideos = full.videos.map((item) => item.video)
-      setQueue(allVideos, displayNameRef.current)
+      setQueue(allVideos, displayNameRef.current, slug)
       queueBuiltRef.current = { slug, sort: sortOrder }
       play(allVideos[0])
     } catch {
@@ -105,9 +106,9 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     try {
       const full = await queryClient.fetchQuery(playlistDetailQueryOptions(slug))
       if (full.videos.length === 0) return
-      const shuffled = [...full.videos].sort(() => Math.random() - 0.5)
+      const shuffled = shuffleArray(full.videos)
       const allVideos = shuffled.map((item) => item.video)
-      setQueue(allVideos, displayNameRef.current)
+      setQueue(allVideos, displayNameRef.current, slug)
       queueBuiltRef.current = { slug, sort: null }
       play(allVideos[0])
     } catch {

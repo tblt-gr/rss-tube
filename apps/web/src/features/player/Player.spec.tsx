@@ -334,6 +334,30 @@ describe('Player', () => {
     })
   })
 
+  it('seeks to 0 instead of advancing when repeatMode is one and the video ends', () => {
+    const video = makeVideo(1)
+    const nextVideo = makeVideo(2)
+    const mockSeekTo = vi.fn()
+    usePlayerStore.setState({
+      currentVideo: video,
+      queue: [video, nextVideo],
+      currentPosition: 0,
+      playerState: 'mini',
+      repeatMode: 'one',
+      seekTo: mockSeekTo,
+    } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+
+    renderPlayer()
+
+    act(() => {
+      mockState.youtubeEmbedProps?.onEnd?.()
+    })
+
+    expect(mockSeekTo).toHaveBeenCalledWith(0)
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(1)
+    expect(usePlayerStore.getState().currentPosition).toBe(0)
+  })
+
   it('closes a session whose open request resolves after switching videos', async () => {
     let resolveFirstOpen:
       | ((value: { id: number; videoId: number; startedAt: string }) => void)

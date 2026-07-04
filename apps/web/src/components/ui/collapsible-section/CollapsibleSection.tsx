@@ -9,6 +9,8 @@ interface CollapsibleSectionProps {
   defaultExpanded?: boolean
   headerClassName?: string
   bodyClassName?: string
+  onTitleClick?: () => void
+  titleAriaLabel?: string
 }
 
 export function CollapsibleSection({
@@ -17,6 +19,8 @@ export function CollapsibleSection({
   defaultExpanded = true,
   headerClassName,
   bodyClassName,
+  onTitleClick,
+  titleAriaLabel,
 }: CollapsibleSectionProps) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(defaultExpanded)
@@ -29,7 +33,18 @@ export function CollapsibleSection({
         className={`${styles.header}${!expanded ? ` ${styles.headerCollapsed}` : ''}${headerClassName ? ` ${headerClassName}` : ''}`}
         data-expanded={expanded}
       >
-        <span className={styles.title}>{title}</span>
+        {onTitleClick ? (
+          <button
+            type="button"
+            className={styles.title}
+            onClick={onTitleClick}
+            aria-label={titleAriaLabel ?? title}
+          >
+            {title}
+          </button>
+        ) : (
+          <span className={styles.title}>{title}</span>
+        )}
         <IconButton
           className={`${styles.chevron}${expanded ? ` ${styles.expanded}` : ''}`}
           aria-expanded={expanded}

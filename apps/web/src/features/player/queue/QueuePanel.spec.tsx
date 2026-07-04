@@ -15,6 +15,13 @@ vi.mock('@/hooks/use-channel-navigate-with-subscribe-check', () => ({
   }),
 }))
 
+const mockNavigate = vi.fn()
+
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom')
+  return { ...actual, useNavigate: () => mockNavigate }
+})
+
 const mockPush = vi.fn()
 
 vi.mock('@/stores/toast-store', () => ({
@@ -27,6 +34,14 @@ const mockUseDominantColor = vi.fn()
 
 vi.mock('@/hooks/use-dominant-color', () => ({
   useDominantColor: (imageUrl?: string) => mockUseDominantColor(imageUrl),
+}))
+
+const mockRemoveVideoFromPlaylist = vi.fn()
+const mockAddVideoToPlaylist = vi.fn()
+
+vi.mock('@/api/playlists', () => ({
+  useRemoveVideoFromPlaylist: () => ({ mutate: mockRemoveVideoFromPlaylist }),
+  useAddVideoToPlaylist: () => ({ mutate: mockAddVideoToPlaylist }),
 }))
 
 const makeVideo = (id: number): Video => ({
@@ -78,11 +93,15 @@ function renderPanel(props?: {
 describe('QueuePanel', () => {
   beforeEach(() => {
     mockPush.mockReset()
+    mockRemoveVideoFromPlaylist.mockReset()
+    mockAddVideoToPlaylist.mockReset()
     usePlayerStore.setState({
       queue: [],
       currentPosition: 0,
       currentVideo: null,
       playerState: 'hidden',
+      queueSourceName: null,
+      queueSourceSlug: null,
     })
   })
 
@@ -678,5 +697,199 @@ describe('QueuePanel', () => {
 
     const { queue } = usePlayerStore.getState()
     expect(queue.some((v) => v.id === v1.id)).toBe(true)
+  })
+
+  it('shows save/clear buttons and no repeat/shuffle for a non-playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: null,
+    })
+    renderPanel()
+    expect(screen.getByRole('button', { name: /player\.saveQueue/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /player\.clearQueue/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.repeat/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.shuffle/ })).not.toBeInTheDocument()
+  })
+
+  it('shows repeat/shuffle buttons instead of save/clear for a playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+      repeatMode: 'none',
+      shuffleEnabled: false,
+    })
+    renderPanel()
+    expect(screen.queryByRole('button', { name: /player\.saveQueue/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /player\.clearQueue/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'player.repeatOff' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'player.shuffleOff' })).toBeInTheDocument()
+  })
+
+  it('cycles repeat mode on click through the three states', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+      repeatMode: 'none',
+    })
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.repeatOff' }))
+    expect(usePlayerStore.getState().repeatMode).toBe('all')
+    expect(screen.getByRole('button', { name: 'player.repeatAll' })).toBeInTheDocument()
+  })
+
+  it('toggles shuffle on click', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+      shuffleEnabled: false,
+    })
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.shuffleOff' }))
+    expect(usePlayerStore.getState().shuffleEnabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'player.shuffleOn' })).toBeInTheDocument()
+  })
+
+  it('navigates to the playlist and minimizes when clicking the title of a playlist queue', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'fullscreen',
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.goToPlaylist' }))
+    expect(mockNavigate).toHaveBeenCalledWith('/playlists/my-playlist')
+    expect(usePlayerStore.getState().isMinimizing).toBe(true)
+  })
+
+  it('title is not clickable for a non-playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: null,
+      queueSourceSlug: null,
+    })
+    renderPanel()
+    expect(screen.getByText('player.queue').tagName).toBe('SPAN')
+  })
+
+  it('renders drag handles for a non-playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: null,
+    })
+    renderPanel()
+    expect(screen.queryAllByRole('button', { name: /player\.reorderQueueItem/ })).toHaveLength(2)
+  })
+
+  it('does not render drag handles for a playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+    })
+    renderPanel()
+    expect(screen.queryAllByRole('button', { name: /player\.reorderQueueItem/ })).toHaveLength(0)
+  })
+
+  it('does not reorder on drag and drop for a playlist queue', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceSlug: 'my-playlist',
+    })
+    renderPanel()
+    const items = screen.getAllByRole('listitem')
+
+    fireEvent.dragStart(items[2])
+    fireEvent.dragOver(items[0])
+    fireEvent.drop(items[0])
+
+    expect(usePlayerStore.getState().queue.map((video) => video.id)).toEqual([1, 2, 3])
+  })
+
+  it('shows "remove from playlist" and removes the video from the playlist for a playlist queue', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    expect(screen.queryByText('player.removeFromQueue')).not.toBeInTheDocument()
+    await user.click(screen.getByText('player.removeFromPlaylist'))
+
+    expect(mockRemoveVideoFromPlaylist).toHaveBeenCalledWith(
+      { playlistSlug: 'my-playlist', videoId: v1.id },
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    )
+  })
+
+  it('removes the video from the queue and pushes a toast once the playlist removal succeeds', async () => {
+    const user = userEvent.setup()
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentPosition: 0,
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+    const mockRemove = vi.fn()
+    usePlayerStore.setState({
+      removeFromQueue: mockRemove,
+    } as unknown as typeof usePlayerStore extends { setState: (s: infer S) => void } ? S : never)
+    renderPanel()
+    const menuButtons = screen.getAllByRole('button', {
+      name: /player\.queueItemOptions/,
+    })
+    await user.click(menuButtons[0])
+    await user.click(screen.getByText('player.removeFromPlaylist'))
+
+    const onSuccess = mockRemoveVideoFromPlaylist.mock.calls[0][1].onSuccess
+    act(() => onSuccess())
+
+    expect(mockRemove).toHaveBeenCalledWith(v1.id)
+    expect(mockPush).toHaveBeenCalledWith(
+      'toast.removedFromPlaylist',
+      'success',
+      undefined,
+      'Video 1',
+      { label: 'toast.undo', onClick: expect.any(Function) },
+      8000,
+    )
   })
 })

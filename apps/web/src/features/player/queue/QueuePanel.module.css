@@ -21,6 +21,10 @@
   gap: var(--spacing-xs);
 }
 
+.actionsButtonsLeft {
+  justify-content: flex-start;
+}
+
 .queueMeta {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
@@ -172,8 +176,8 @@
   cursor: grabbing;
 }
 
-.item:hover .positionNumber,
-.item:focus-within .positionNumber {
+.item:has(.dragHandle):hover .positionNumber,
+.item:has(.dragHandle):focus-within .positionNumber {
   opacity: 0;
 }
 

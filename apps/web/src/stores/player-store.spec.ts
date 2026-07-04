@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { act } from '@testing-library/react'
 import { usePlayerStore } from '@/stores/player-store'
 import type { Video } from '@shared/schemas/video.schema'
@@ -313,6 +313,7 @@ describe('usePlayerStore — queueSourceName', () => {
       queue: [],
       currentPosition: 0,
       queueSourceName: null,
+      queueSourceSlug: null,
     })
   })
 
@@ -332,19 +333,30 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('addToQueue clears queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1], currentVideo: v1, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1],
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().addToQueue(v2)
     })
     expect(usePlayerStore.getState().queueSourceName).toBeNull()
   })
 
-  it('removeFromQueue clears queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1, v2], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+  it('removeFromQueue keeps queueSourceName', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentVideo: v1,
+      currentPosition: 0,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().removeFromQueue(v2.id)
     })
-    expect(usePlayerStore.getState().queueSourceName).toBeNull()
+    expect(usePlayerStore.getState().queueSourceName).toBe('My Playlist')
   })
 
   it('clearQueue clears queueSourceName', () => {
@@ -356,7 +368,12 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('play with video not in queue clears queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1], currentVideo: v1, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1],
+      currentVideo: v1,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().play(v2)
     })
@@ -364,7 +381,13 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('play with video already in queue preserves queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1, v2], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      currentVideo: v1,
+      currentPosition: 0,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().play(v2)
     })
@@ -372,10 +395,132 @@ describe('usePlayerStore — queueSourceName', () => {
   })
 
   it('reorderQueueItem preserves queueSourceName', () => {
-    usePlayerStore.setState({ queue: [v1, v2, v3], currentVideo: v1, currentPosition: 0, playerState: 'mini', queueSourceName: 'My Playlist' })
+    usePlayerStore.setState({
+      queue: [v1, v2, v3],
+      currentVideo: v1,
+      currentPosition: 0,
+      playerState: 'mini',
+      queueSourceName: 'My Playlist',
+    })
     act(() => {
       usePlayerStore.getState().reorderQueueItem(0, 2)
     })
     expect(usePlayerStore.getState().queueSourceName).toBe('My Playlist')
+  })
+
+  it('setQueue with source slug sets queueSourceSlug', () => {
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2], 'My Playlist', 'my-playlist')
+    })
+    expect(usePlayerStore.getState().queueSourceSlug).toBe('my-playlist')
+  })
+
+  it('setQueue without source slug sets queueSourceSlug to null', () => {
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2], 'My Playlist')
+    })
+    expect(usePlayerStore.getState().queueSourceSlug).toBeNull()
+  })
+
+  it('play with a new video clears queueSourceSlug', () => {
+    act(() => {
+      usePlayerStore.getState().setQueue([v1, v2], 'My Playlist', 'my-playlist')
+      usePlayerStore.getState().play(v3)
+    })
+    expect(usePlayerStore.getState().queueSourceSlug).toBeNull()
+  })
+
+  it('persists queueSourceName and queueSourceSlug across reloads', () => {
+    usePlayerStore.setState({
+      queue: [v1, v2],
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+    const partialize = usePlayerStore.persist.getOptions().partialize
+    const persisted = partialize?.(usePlayerStore.getState())
+    expect(persisted).toMatchObject({
+      queueSourceName: 'My Playlist',
+      queueSourceSlug: 'my-playlist',
+    })
+  })
+})
+
+describe('usePlayerStore — repeat and shuffle', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      queue: [],
+      currentPosition: 0,
+      currentVideo: null,
+      playerState: 'hidden',
+      repeatMode: 'none',
+      shuffleEnabled: false,
+      shuffleRemainingIds: [],
+    })
+  })
+
+  it('cycles repeat mode none -> all -> one -> none', () => {
+    expect(usePlayerStore.getState().repeatMode).toBe('none')
+    act(() => usePlayerStore.getState().cycleRepeatMode())
+    expect(usePlayerStore.getState().repeatMode).toBe('all')
+    act(() => usePlayerStore.getState().cycleRepeatMode())
+    expect(usePlayerStore.getState().repeatMode).toBe('one')
+    act(() => usePlayerStore.getState().cycleRepeatMode())
+    expect(usePlayerStore.getState().repeatMode).toBe('none')
+  })
+
+  it('playNext does nothing past the last video when repeatMode is none', () => {
+    resetStore([v1, v2], 1)
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentPosition).toBe(1)
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(2)
+  })
+
+  it('playNext wraps to the first video when repeatMode is all and queue is exhausted', () => {
+    resetStore([v1, v2], 1)
+    usePlayerStore.setState({ repeatMode: 'all' })
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentPosition).toBe(0)
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(1)
+  })
+
+  it('toggleShuffle enables shuffle and fills the remaining pool excluding the current video', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => usePlayerStore.getState().toggleShuffle())
+    const { shuffleEnabled, shuffleRemainingIds } = usePlayerStore.getState()
+    expect(shuffleEnabled).toBe(true)
+    expect(shuffleRemainingIds.slice().sort()).toEqual([2, 3])
+  })
+
+  it('toggleShuffle again disables shuffle and clears the pool', () => {
+    resetStore([v1, v2, v3], 0)
+    act(() => usePlayerStore.getState().toggleShuffle())
+    act(() => usePlayerStore.getState().toggleShuffle())
+    const { shuffleEnabled, shuffleRemainingIds } = usePlayerStore.getState()
+    expect(shuffleEnabled).toBe(false)
+    expect(shuffleRemainingIds).toEqual([])
+  })
+
+  it('playNext with shuffle enabled picks a video from the remaining pool and shrinks it', () => {
+    resetStore([v1, v2, v3], 0)
+    usePlayerStore.setState({ shuffleEnabled: true, shuffleRemainingIds: [3, 2] })
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(3)
+    expect(usePlayerStore.getState().shuffleRemainingIds).toEqual([2])
+  })
+
+  it('playNext with shuffle enabled and empty pool does nothing when repeatMode is none', () => {
+    resetStore([v1, v2, v3], 0)
+    usePlayerStore.setState({ shuffleEnabled: true, shuffleRemainingIds: [] })
+    act(() => usePlayerStore.getState().playNext())
+    expect(usePlayerStore.getState().currentVideo?.id).toBe(1)
+  })
+
+  it('playNext with shuffle enabled and empty pool reshuffles when repeatMode is all', () => {
+    resetStore([v1, v2, v3], 0)
+    usePlayerStore.setState({ shuffleEnabled: true, shuffleRemainingIds: [], repeatMode: 'all' })
+    act(() => usePlayerStore.getState().playNext())
+    const { currentVideo, shuffleRemainingIds } = usePlayerStore.getState()
+    expect(currentVideo?.id).not.toBe(1)
+    expect(shuffleRemainingIds).toHaveLength(1)
   })
 })
