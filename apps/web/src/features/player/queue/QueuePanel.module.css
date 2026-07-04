@@ -47,6 +47,11 @@
   max-height: unset;
 }
 
+.sentinel {
+  height: 1px;
+  list-style: none;
+}
+
 .actions {
   display: flex;
   flex-direction: column;

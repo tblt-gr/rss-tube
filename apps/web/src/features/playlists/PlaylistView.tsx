@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { playlistDetailQueryOptions, useInfinitePlaylist } from '@/api/playlists'
+import {
+  playlistDetailQueryOptions,
+  playlistPageQueryOptions,
+  useInfinitePlaylist,
+} from '@/api/playlists'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 import { shuffleArray } from '@/lib/shuffle-array'
@@ -85,12 +89,17 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
     if (!slug || (playlist?.videoCount ?? 0) === 0) return
     setIsFetchingAll(true)
     try {
-      const full = await queryClient.fetchQuery(
-        playlistDetailQueryOptions(slug, { sort: sortOrder }),
+      const firstPage = await queryClient.fetchQuery(
+        playlistPageQueryOptions(slug, { sort: sortOrder, page: 1 }),
       )
-      if (full.videos.length === 0) return
-      const allVideos = full.videos.map((item) => item.video)
-      setQueue(allVideos, displayNameRef.current, slug)
+      if (firstPage.videos.length === 0) return
+      const allVideos = firstPage.videos.map((item) => item.video)
+      setQueue(allVideos, displayNameRef.current, slug, {
+        sort: sortOrder,
+        page: 1,
+        hasMore: firstPage.page < firstPage.totalPages,
+        total: firstPage.total,
+      })
       queueBuiltRef.current = { slug, sort: sortOrder }
       play(allVideos[0])
     } catch {

@@ -36,10 +36,12 @@ import { useVideoActions } from '@/hooks/use-video-actions'
 import { useDraggableCorner } from '@/hooks/use-draggable-corner'
 import { useWatchSession } from '@/features/player/hooks/use-watch-session'
 import { usePlayerKeyboard } from '@/features/player/hooks/use-player-keyboard'
+import { useQueuePagination } from '@/hooks/use-queue-pagination'
 import styles from './Player.module.css'
 
 export function Player() {
   const { t } = useTranslation()
+  useQueuePagination()
   const {
     currentVideo,
     playerState,

@@ -154,7 +154,6 @@ let mockUseInfinitePlaylistReturn: {
 }
 
 let mockVideoIdsFetching = false
-let capturedDetailSort: string | undefined = undefined
 
 const mockFetchQuery = vi.fn()
 
@@ -183,10 +182,10 @@ vi.mock('@/api/playlists', () => ({
   useSetPlaylistThumbnail: () => ({ mutate: mockSetThumbnail }),
   useResetPlaylistThumbnail: () => ({ mutate: mockResetThumbnail }),
   useReorderPlaylistVideos: () => ({ mutate: mockReorderVideos }),
-  playlistDetailQueryOptions: (slug: string, params?: { sort?: string }) => {
-    capturedDetailSort = params?.sort
-    return { queryKey: ['playlists', slug] }
-  },
+  playlistDetailQueryOptions: (slug: string) => ({ queryKey: ['playlists', slug] }),
+  playlistPageQueryOptions: (slug: string, params: { sort?: string; page: number }) => ({
+    queryKey: ['playlists', slug, params],
+  }),
 }))
 
 function renderWithProviders() {
@@ -302,16 +301,16 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
     mockPlayerState = 'mini'
     mockQueueItems = [{ id: 999 }]
     mockQueueSourceName = 'Other Playlist'
-    mockFetchQuery.mockResolvedValue({ videos: mockFullVideos })
     renderWithProviders()
 
     await user.click(screen.getAllByRole('button', { name: 'playlistView.playVideoAriaLabel' })[0])
 
     await waitFor(() => {
       expect(mockSetQueue).toHaveBeenCalledWith(
-        mockFullVideos.map((item) => item.video),
+        mockVideos.map((item) => item.video),
         'playlist.watchLaterName',
         'test-playlist',
+        expect.objectContaining({ sort: 'dateAddedNewest', page: 1, hasMore: false, total: 3 }),
       )
       expect(mockPlay).toHaveBeenCalledWith(mockVideos[0].video)
     })
@@ -792,6 +791,9 @@ describe('PlaylistView — Playback', () => {
     mockFetchQuery.mockReset()
     mockFetchQuery.mockResolvedValue({
       videos: mockFullVideos,
+      page: 1,
+      totalPages: 1,
+      total: mockFullVideos.length,
     })
     mockUseInfinitePlaylistReturn = {
       videos: mockVideos.slice(0, 2),
@@ -818,6 +820,12 @@ describe('PlaylistView — Playback', () => {
         mockFullVideos.map((item) => item.video),
         'Test Playlist',
         'test-playlist',
+        expect.objectContaining({
+          sort: 'dateAddedNewest',
+          page: 1,
+          hasMore: false,
+          total: mockFullVideos.length,
+        }),
       )
       expect(mockPlay).toHaveBeenCalledWith(mockFullVideos[0].video)
     })
@@ -877,14 +885,12 @@ describe('PlaylistView — Playback', () => {
     })
     await user.click(playButtons[1])
 
-    expect(mockFetchQuery).toHaveBeenCalledWith(
-      expect.objectContaining({ queryKey: ['playlists', 'test-playlist'] }),
-    )
-    expect(capturedDetailSort).toBe('dateAddedNewest')
+    expect(capturedInfinitePlaylistSort).toBe('dateAddedNewest')
     expect(mockSetQueue).toHaveBeenCalledWith(
-      mockFullVideos.map((item) => item.video),
+      mockVideos.slice(0, 2).map((item) => item.video),
       'Test Playlist',
       'test-playlist',
+      expect.objectContaining({ sort: 'dateAddedNewest', page: 1, hasMore: false, total: 3 }),
     )
     expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
   })
@@ -900,7 +906,7 @@ describe('PlaylistView — Playback', () => {
 
     await user.click(playButtons()[0])
     await waitFor(() => expect(mockSetQueue).toHaveBeenCalledTimes(1))
-    expect(capturedDetailSort).toBe('dateAddedNewest')
+    expect(capturedInfinitePlaylistSort).toBe('dateAddedNewest')
 
     mockPlayerState = 'mini'
     mockQueueItems = mockFullVideos.map((item) => ({ id: item.video.id }))
@@ -910,7 +916,7 @@ describe('PlaylistView — Playback', () => {
 
     await user.click(playButtons()[0])
     await waitFor(() => expect(mockSetQueue).toHaveBeenCalledTimes(2))
-    expect(capturedDetailSort).toBe('publishedNewest')
+    expect(capturedInfinitePlaylistSort).toBe('publishedNewest')
   })
 
   it('jumps in place without rebuilding when the active queue matches the view', async () => {
@@ -964,9 +970,10 @@ describe('PlaylistView — Playback', () => {
     await user.click(screen.getAllByText(/videoCard\.viewCountK • relativeDate\./)[1])
 
     expect(mockSetQueue).toHaveBeenCalledWith(
-      mockFullVideos.map((item) => item.video),
+      mockVideos.slice(0, 2).map((item) => item.video),
       'Test Playlist',
       'test-playlist',
+      expect.objectContaining({ sort: 'dateAddedNewest', page: 1, hasMore: false, total: 3 }),
     )
     expect(mockPlay).toHaveBeenCalledWith(mockVideos[1].video)
   })

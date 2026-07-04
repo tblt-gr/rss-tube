@@ -34,6 +34,22 @@ export function playlistDetailQueryOptions(slug: string, params?: PlaylistDetail
   }
 }
 
+export function playlistPageQueryOptions(
+  slug: string,
+  params: { sort?: PlaylistDetailQuery['sort']; page: number; limit?: number },
+) {
+  const limit = params.limit ?? DEFAULT_PAGE_LIMIT
+  const queryParams = { ...params, limit }
+  return {
+    queryKey: queryKeys.playlists.detail(slug, queryParams),
+    queryFn: () =>
+      api.get<PlaylistDetailResponse>(
+        `/playlists/${slug}?${buildPaginatedParams(queryParams)}`,
+      ),
+    staleTime: QUERY_STALE_TIMES.stableResource,
+  }
+}
+
 function invalidatePlaylistList(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.invalidateQueries({ queryKey: queryKeys.playlists.list() })
   return queryClient.invalidateQueries({ queryKey: queryKeys.playlists.paginated() })

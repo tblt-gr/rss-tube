@@ -21,6 +21,7 @@ import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlay
 import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt'
 import { useDominantColor } from '@/hooks/use-dominant-color'
 import { useDragReorder } from '@/hooks/use-drag-reorder'
+import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import styles from './QueuePanel.module.css'
 
 interface QueuePanelProps {
@@ -63,6 +64,9 @@ export function QueuePanel({
     reorderQueueItem,
     queueSourceName,
     queueSourceSlug,
+    queueHasMore,
+    queueTotal,
+    loadMoreQueue,
     repeatMode,
     shuffleEnabled,
     shuffleRemainingIds,
@@ -84,6 +88,9 @@ export function QueuePanel({
       reorderQueueItem: s.reorderQueueItem,
       queueSourceName: s.queueSourceName,
       queueSourceSlug: s.queueSourceSlug,
+      queueHasMore: s.queueHasMore,
+      queueTotal: s.queueTotal,
+      loadMoreQueue: s.loadMoreQueue,
       repeatMode: s.repeatMode,
       shuffleEnabled: s.shuffleEnabled,
       shuffleRemainingIds: s.shuffleRemainingIds,
@@ -97,6 +104,9 @@ export function QueuePanel({
 
   const isPlaylistQueue = queueSourceSlug != null
   const canDrag = !isPlaylistQueue
+  const totalCount = queueTotal > 0 ? queueTotal : queue.length
+
+  const sentinelRef = useInfiniteScroll(loadMoreQueue, isPlaylistQueue && queueHasMore, false)
 
   const nextVideo = useMemo<Video | null>(() => {
     if (repeatMode === 'one') return activeVideo ?? null
@@ -122,7 +132,7 @@ export function QueuePanel({
       <span className={styles.collapsedCount}>
         {t('player.queueCollapsedCount', {
           current: currentPosition + 1,
-          total: queue.length,
+          total: totalCount,
         })}
       </span>
     </>
@@ -185,7 +195,7 @@ export function QueuePanel({
       container.scrollTop += offset - (container.clientHeight - item.clientHeight) / 2
     })
     return () => window.cancelAnimationFrame(id)
-  }, [currentPosition, queue.length, playerState])
+  }, [currentPosition, playerState])
 
   const menuItems = useMemo<ContextMenuEntry[]>(() => {
     const video = menu.data
@@ -366,6 +376,11 @@ export function QueuePanel({
           </li>
         )
       })}
+      {isPlaylistQueue && queueHasMore && (
+        <li className={styles.sentinel} aria-hidden="true">
+          <div ref={sentinelRef} />
+        </li>
+      )}
     </ul>
   )
 
@@ -391,7 +406,7 @@ export function QueuePanel({
         >
           <div className={styles.actions}>
             <span className={styles.queueMeta}>
-              {t('player.queuePosition', { current: currentPosition + 1, total: queue.length })}
+              {t('player.queuePosition', { current: currentPosition + 1, total: totalCount })}
             </span>
             <div
               className={`${styles.actionsButtons}${isPlaylistQueue ? ` ${styles.actionsButtonsLeft}` : ''}`}
