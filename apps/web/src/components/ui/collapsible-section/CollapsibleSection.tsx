@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useState } from 'react'
+import { type CSSProperties, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import styles from './CollapsibleSection.module.css'
@@ -11,6 +11,9 @@ interface CollapsibleSectionProps {
   bodyClassName?: string
   onTitleClick?: () => void
   titleAriaLabel?: string
+  collapsedContent?: ReactNode
+  collapsedClassName?: string
+  style?: CSSProperties
 }
 
 export function CollapsibleSection({
@@ -21,16 +24,20 @@ export function CollapsibleSection({
   bodyClassName,
   onTitleClick,
   titleAriaLabel,
+  collapsedContent,
+  collapsedClassName,
+  style,
 }: CollapsibleSectionProps) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(defaultExpanded)
   const bodyId = useId()
   const bodyClass = bodyClassName ?? styles.body
+  const showCollapsedContent = !expanded && collapsedContent != null
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} style={style}>
       <div
-        className={`${styles.header}${!expanded ? ` ${styles.headerCollapsed}` : ''}${headerClassName ? ` ${headerClassName}` : ''}`}
+        className={`${styles.header}${!expanded && !showCollapsedContent ? ` ${styles.headerCollapsed}` : ''}${headerClassName ? ` ${headerClassName}` : ''}`}
         data-expanded={expanded}
       >
         {onTitleClick ? (
@@ -55,6 +62,11 @@ export function CollapsibleSection({
           label={expanded ? t('common.collapse') : t('common.expand')}
         ></IconButton>
       </div>
+      {showCollapsedContent && (
+        <div className={`${styles.collapsedContent}${collapsedClassName ? ` ${collapsedClassName}` : ''}`}>
+          {collapsedContent}
+        </div>
+      )}
       <div id={bodyId} role="region" aria-label={title} className={bodyClass} hidden={!expanded}>
         {children}
       </div>
