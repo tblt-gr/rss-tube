@@ -65,6 +65,7 @@ export function QueuePanel({
     queueSourceSlug,
     repeatMode,
     shuffleEnabled,
+    shuffleRemainingIds,
     cycleRepeatMode,
     toggleShuffle,
     minimize,
@@ -85,6 +86,7 @@ export function QueuePanel({
       queueSourceSlug: s.queueSourceSlug,
       repeatMode: s.repeatMode,
       shuffleEnabled: s.shuffleEnabled,
+      shuffleRemainingIds: s.shuffleRemainingIds,
       cycleRepeatMode: s.cycleRepeatMode,
       toggleShuffle: s.toggleShuffle,
       minimize: s.minimize,
@@ -95,6 +97,36 @@ export function QueuePanel({
 
   const isPlaylistQueue = queueSourceSlug != null
   const canDrag = !isPlaylistQueue
+
+  const nextVideo = useMemo<Video | null>(() => {
+    if (repeatMode === 'one') return activeVideo ?? null
+    if (shuffleEnabled) {
+      const nextId = shuffleRemainingIds[0]
+      return nextId != null ? (queue.find((v) => v.id === nextId) ?? null) : null
+    }
+    const next = queue[currentPosition + 1]
+    if (next) return next
+    if (repeatMode === 'all') return queue[0] ?? null
+    return null
+  }, [repeatMode, shuffleEnabled, shuffleRemainingIds, queue, currentPosition, activeVideo])
+
+  const collapsedContent = (
+    <>
+      <span className={styles.collapsedUpNext}>
+        {nextVideo
+          ? t('player.upNext', { title: nextVideo.title })
+          : isPlaylistQueue
+            ? t('player.queueEndPlaylist')
+            : t('player.queueEndList')}
+      </span>
+      <span className={styles.collapsedCount}>
+        {t('player.queueCollapsedCount', {
+          current: currentPosition + 1,
+          total: queue.length,
+        })}
+      </span>
+    </>
+  )
 
   const handleTitleClick = () => {
     if (!queueSourceSlug) return
@@ -347,6 +379,9 @@ export function QueuePanel({
           defaultExpanded={defaultExpanded}
           headerClassName={styles.queueHeader}
           bodyClassName={styles.queueBody}
+          collapsedContent={collapsedContent}
+          collapsedClassName={styles.queueCollapsed}
+          style={{ '--dominant-color': dominantColor } as CSSProperties}
           onTitleClick={isPlaylistQueue ? handleTitleClick : undefined}
           titleAriaLabel={
             isPlaylistQueue

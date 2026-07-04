@@ -39,6 +39,12 @@
   transform: rotate(180deg);
 }
 
+.collapsedContent {
+  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
+  overflow: hidden;
+}
+
 .body {
   max-height: var(--collapsible-section-max-height);
   overflow: hidden;
