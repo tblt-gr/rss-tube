@@ -13,6 +13,11 @@
   background-size: 18px;
 }
 
+.select option {
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+}
+
 .label {
   composes: floatingLabel from '../../../styles/forms.module.css';
 }
