@@ -110,6 +110,7 @@
   min-width: 100%;
   background: var(--hover-color) !important;
   margin-top: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg); 
 }
 
 .createPlaylist:hover {
