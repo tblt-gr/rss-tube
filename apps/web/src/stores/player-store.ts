@@ -32,6 +32,15 @@ let _togglePlayback: (() => void) | null = null
 let _seekTo: ((seconds: number) => void) | null = null
 let _getCurrentTime: (() => number) | null = null
 let _getDuration: (() => number) | null = null
+// Wired by useQueuePagination — fetches and appends the next playlist page
+let _loadMoreQueue: (() => void) | null = null
+
+export type QueuePagination = {
+  sort: string | null
+  page: number
+  hasMore: boolean
+  total: number
+}
 
 interface PlayerStore {
   currentVideo: Video | null
@@ -41,6 +50,10 @@ interface PlayerStore {
   queue: Video[]
   queueSourceName: string | null
   queueSourceSlug: string | null
+  queueSourceSort: string | null
+  queuePage: number
+  queueHasMore: boolean
+  queueTotal: number
   currentPosition: number
   isPlaying: boolean
   pendingStart: number | null
@@ -56,7 +69,15 @@ interface PlayerStore {
   completeMinimize: () => void
   addToQueue: (video: Video) => boolean
   insertIntoQueue: (video: Video, index: number) => void
-  setQueue: (videos: Video[], sourceName?: string | null, sourceSlug?: string | null) => void
+  setQueue: (
+    videos: Video[],
+    sourceName?: string | null,
+    sourceSlug?: string | null,
+    pagination?: QueuePagination,
+  ) => void
+  appendToQueue: (videos: Video[], page: number, hasMore: boolean) => void
+  loadMoreQueue: () => void
+  setLoadMoreQueue: (fn: (() => void) | null) => void
   reorderQueueItem: (fromIndex: number, toIndex: number) => void
   cycleRepeatMode: () => void
   toggleShuffle: () => void
@@ -89,6 +110,10 @@ export const usePlayerStore = create<PlayerStore>()(
       queue: [],
       queueSourceName: null,
       queueSourceSlug: null,
+      queueSourceSort: null,
+      queuePage: 0,
+      queueHasMore: false,
+      queueTotal: 0,
       currentPosition: 0,
       isPlaying: false,
       pendingStart: null,
@@ -116,6 +141,10 @@ export const usePlayerStore = create<PlayerStore>()(
             currentPosition: 0,
             queueSourceName: null,
             queueSourceSlug: null,
+            queueSourceSort: null,
+            queuePage: 0,
+            queueHasMore: false,
+            queueTotal: 1,
             pendingStart: startPosition ?? null,
           })
         }
@@ -163,6 +192,10 @@ export const usePlayerStore = create<PlayerStore>()(
                 : 0,
           queueSourceName: null,
           queueSourceSlug: null,
+          queueSourceSort: null,
+          queuePage: 0,
+          queueHasMore: false,
+          queueTotal: nextQueue.length,
         })
       },
 
@@ -189,6 +222,10 @@ export const usePlayerStore = create<PlayerStore>()(
             currentPosition: newQueue.length - 1,
             queueSourceName: null,
             queueSourceSlug: null,
+            queueSourceSort: null,
+            queuePage: 0,
+            queueHasMore: false,
+            queueTotal: newQueue.length,
             shuffleRemainingIds: newShuffleRemainingIds,
           })
         } else {
@@ -196,6 +233,10 @@ export const usePlayerStore = create<PlayerStore>()(
             queue: newQueue,
             queueSourceName: null,
             queueSourceSlug: null,
+            queueSourceSort: null,
+            queuePage: 0,
+            queueHasMore: false,
+            queueTotal: newQueue.length,
             shuffleRemainingIds: newShuffleRemainingIds,
           })
         }
@@ -220,15 +261,39 @@ export const usePlayerStore = create<PlayerStore>()(
         })
       },
 
-      setQueue: (videos, sourceName, sourceSlug) => {
+      setQueue: (videos, sourceName, sourceSlug, pagination) => {
         const { shuffleEnabled, currentVideo } = get()
         set({
           queue: videos,
           queueSourceName: sourceName ?? null,
           queueSourceSlug: sourceSlug ?? null,
+          queueSourceSort: pagination?.sort ?? null,
+          queuePage: pagination?.page ?? 0,
+          queueHasMore: pagination?.hasMore ?? false,
+          queueTotal: pagination?.total ?? videos.length,
           shuffleRemainingIds: shuffleEnabled ? shuffleIds(videos, currentVideo?.id) : [],
           shuffleHistory: [],
         })
+      },
+
+      appendToQueue: (videos, page, hasMore) => {
+        const { queue, queuePage, shuffleEnabled, shuffleRemainingIds } = get()
+        if (page <= queuePage) return
+        const existing = new Set(queue.map((v) => v.id))
+        const fresh = videos.filter((v) => !existing.has(v.id))
+        set({
+          queue: fresh.length > 0 ? [...queue, ...fresh] : queue,
+          queuePage: page,
+          queueHasMore: hasMore,
+          shuffleRemainingIds: shuffleEnabled
+            ? [...shuffleRemainingIds, ...fresh.map((v) => v.id)]
+            : shuffleRemainingIds,
+        })
+      },
+
+      loadMoreQueue: () => _loadMoreQueue?.(),
+      setLoadMoreQueue: (fn) => {
+        _loadMoreQueue = fn
       },
 
       reorderQueueItem: (fromIndex, toIndex) => {
@@ -391,6 +456,10 @@ export const usePlayerStore = create<PlayerStore>()(
           currentPosition: 0,
           queueSourceName: null,
           queueSourceSlug: null,
+          queueSourceSort: null,
+          queuePage: 0,
+          queueHasMore: false,
+          queueTotal: 0,
           shuffleRemainingIds: [],
           shuffleHistory: [],
         })
@@ -408,6 +477,10 @@ export const usePlayerStore = create<PlayerStore>()(
           currentPosition: 0,
           queueSourceName: null,
           queueSourceSlug: null,
+          queueSourceSort: null,
+          queuePage: 0,
+          queueHasMore: false,
+          queueTotal: 0,
           shuffleRemainingIds: [],
           shuffleHistory: [],
         })
@@ -478,6 +551,10 @@ export const usePlayerStore = create<PlayerStore>()(
           currentPosition: safePosition,
           queueSourceName: state.queueSourceName,
           queueSourceSlug: state.queueSourceSlug,
+          queueSourceSort: state.queueSourceSort,
+          queuePage: state.queuePage,
+          queueHasMore: state.queueHasMore,
+          queueTotal: state.queueTotal,
         }
       },
     },

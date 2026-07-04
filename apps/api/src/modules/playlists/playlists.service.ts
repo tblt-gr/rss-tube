@@ -208,21 +208,24 @@ export class PlaylistsService implements OnModuleInit {
     if (query?.page !== undefined) {
       return this.findOnePaginated(slug, query as PlaylistDetailQuery & { page: number })
     }
-    if (query?.limit !== undefined || query?.sort !== undefined || query?.q !== undefined) {
+    if (query?.limit !== undefined || query?.q !== undefined) {
       return this.findOnePaginated(slug, { ...query, page: 1 } as PlaylistDetailQuery & {
         page: number
       })
     }
-    return this.findOneFull(slug)
+    return this.findOneFull(slug, query?.sort)
   }
 
-  private async findOneFull(slug: string): Promise<PlaylistWithVideos> {
+  private async findOneFull(
+    slug: string,
+    sort?: PlaylistDetailQuery['sort'],
+  ): Promise<PlaylistWithVideos> {
     const playlist = await this.prisma.playlist.findUnique({
       where: { slug },
       include: {
         thumbnailVideo: { select: { youtubeId: true } },
         items: {
-          orderBy: { position: 'desc' },
+          orderBy: this.buildPlaylistItemOrderBy(sort),
           include: {
             video: {
               include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
@@ -268,20 +271,7 @@ export class PlaylistsService implements OnModuleInit {
         : {}),
     }
 
-    const orderBy: Prisma.PlaylistItemOrderByWithRelationInput =
-      query.sort === 'dateAddedNewest'
-        ? { addedAt: 'desc' }
-        : query.sort === 'dateAddedOldest'
-          ? { addedAt: 'asc' }
-          : query.sort === 'publishedNewest'
-            ? { video: { publishedAt: 'desc' } }
-            : query.sort === 'publishedOldest'
-              ? { video: { publishedAt: 'asc' } }
-              : query.sort === 'mostPopular'
-                ? { video: { viewCount: { sort: 'desc', nulls: 'last' } } }
-                : query.sort === 'position'
-                  ? { position: 'desc' }
-                  : { position: 'desc' }
+    const orderBy = this.buildPlaylistItemOrderBy(query.sort)
 
     const [items, total] = await Promise.all([
       this.prisma.playlistItem.findMany({
@@ -322,6 +312,22 @@ export class PlaylistsService implements OnModuleInit {
       totalPages: Math.ceil(total / limit),
       total,
     }
+  }
+
+  private buildPlaylistItemOrderBy(
+    sort: PlaylistDetailQuery['sort'],
+  ): Prisma.PlaylistItemOrderByWithRelationInput {
+    return sort === 'dateAddedNewest'
+      ? { addedAt: 'desc' }
+      : sort === 'dateAddedOldest'
+        ? { addedAt: 'asc' }
+        : sort === 'publishedNewest'
+          ? { video: { publishedAt: 'desc' } }
+          : sort === 'publishedOldest'
+            ? { video: { publishedAt: 'asc' } }
+            : sort === 'mostPopular'
+              ? { video: { viewCount: { sort: 'desc', nulls: 'last' } } }
+              : { position: 'desc' }
   }
 
   async findVideoIds(slug: string): Promise<number[]> {

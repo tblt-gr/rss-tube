@@ -1,9 +1,8 @@
 import { type RefObject, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQueryClient } from '@tanstack/react-query'
 import type { Video } from '@shared/schemas/video.schema'
+import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import {
-  playlistDetailQueryOptions,
   useAddVideoToPlaylist,
   useInfinitePlaylist,
   useMoveVideoInPlaylist,
@@ -47,7 +46,6 @@ export function PlaylistVideoList({
   onSortChange,
 }: PlaylistVideoListProps) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
@@ -134,7 +132,7 @@ export function PlaylistVideoList({
   )
 
   const handlePlay = useCallback(
-    async (video: Video) => {
+    (video: Video) => {
       if (currentVideoId === video.id) {
         togglePlayback()
         return
@@ -148,31 +146,31 @@ export function PlaylistVideoList({
         play(video)
         return
       }
-      try {
-        const full = await queryClient.fetchQuery(
-          playlistDetailQueryOptions(slug, { sort: sortOrder }),
-        )
-        const allVideos = full.videos.map((item) => item.video)
-        setQueue(allVideos, displayName, slug)
-        queueBuiltRef.current = { slug, sort: sortOrder }
-        play(video)
-      } catch {
-        push(t('common.error'), 'error')
-      }
+      const allVideos = videos.map((item) => item.video)
+      const isSearching = searchQuery.trim().length > 0
+      setQueue(allVideos, displayName, slug, {
+        sort: sortOrder,
+        page: Math.ceil(allVideos.length / DEFAULT_PAGE_LIMIT),
+        hasMore: hasNextPage && !isSearching,
+        total: videoCount,
+      })
+      queueBuiltRef.current = { slug, sort: sortOrder }
+      play(video)
     },
     [
       currentVideoId,
       togglePlayback,
       playerState,
       queueBuiltRef,
-      queryClient,
+      videos,
+      searchQuery,
       slug,
       sortOrder,
+      hasNextPage,
+      videoCount,
       setQueue,
       play,
       displayName,
-      push,
-      t,
     ],
   )
 
