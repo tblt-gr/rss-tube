@@ -5,6 +5,7 @@ import { setupAccount } from '@/api/auth'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
 import { Input } from '@/components/ui/input/Input'
+import { Card } from '@/components/ui/card/Card'
 import styles from './SetupPage.module.css'
 
 export function SetupPage() {
@@ -59,7 +60,7 @@ export function SetupPage() {
 
   return (
     <main className={styles.container}>
-      <div className={styles.card}>
+      <Card className={styles.card} fill="var(--bg-secondary)">
         <h1 className={styles.title}>{t('setupPage.title')}</h1>
         <p className={styles.subtitle}>{t('setupPage.subtitle')}</p>
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -121,7 +122,7 @@ export function SetupPage() {
             {isLoading ? t('common.loading') : t('setupPage.submitButton')}
           </Button>
         </form>
-      </div>
+      </Card>
     </main>
   )
 }

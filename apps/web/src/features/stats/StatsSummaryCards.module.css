@@ -6,8 +6,6 @@
 }
 
 .card {
-  background: var(--bg-secondary);
-  border-radius: var(--border-radius-lg);
   padding: var(--spacing-lg);
   display: flex;
   flex-direction: column;
