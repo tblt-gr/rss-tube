@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
 import { useCreateGlobalFilter, useUpdateGlobalFilter } from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
+import { useFilterExpressions } from '@/hooks/use-filter-expressions'
 import { Select } from '@/components/ui/select/Select'
 import { Button } from '@/components/ui/button/Button'
-import { Chip } from '@/components/ui/chip/Chip'
+import { FilterExpressionsField } from '@/features/settings/components/FilterExpressionsField'
 import styles from './GlobalFiltersTab.module.css'
 
 interface GlobalFilterFormProps {
@@ -19,34 +20,16 @@ export function GlobalFilterForm({ filter, onDone, onCancel }: GlobalFilterFormP
   const push = useToastStore((s) => s.push)
 
   const [field, setField] = useState<'TITLE' | 'DESCRIPTION'>(filter?.field ?? 'TITLE')
-  const [expressions, setExpressions] = useState<string[]>(filter?.expressions ?? [])
-  const [expressionInput, setExpressionInput] = useState('')
+  const expr = useFilterExpressions(filter?.expressions ?? [])
 
   const { mutate: createFilter, isPending: isCreating } = useCreateGlobalFilter()
   const { mutate: updateFilter, isPending: isUpdating } = useUpdateGlobalFilter()
   const isPending = isCreating || isUpdating
 
-  const addExpression = () => {
-    const trimmed = expressionInput.trim()
-    if (!trimmed) return
-    if (expressions.some((e) => e.toLowerCase() === trimmed.toLowerCase())) return
-    setExpressions((prev) => [...prev, trimmed])
-    setExpressionInput('')
-  }
-
-  const removeExpression = (expr: string) => {
-    setExpressions((prev) => prev.filter((e) => e !== expr))
-  }
-
-  const handleExpressionKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      addExpression()
-    }
-  }
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    const expressions = expr.resolveExpressions()
     if (expressions.length === 0) return
 
     if (filter) {
@@ -82,45 +65,26 @@ export function GlobalFilterForm({ filter, onDone, onCancel }: GlobalFilterFormP
         value={field}
         onChange={(e) => setField(e.target.value as 'TITLE' | 'DESCRIPTION')}
         containerClassName={styles.filterFormField}
-        bg="var(--bg-primary)"
+        bg="var(--bg-surface)"
       >
         <option value="TITLE">{t('globalFiltersTab.fieldTitle')}</option>
         <option value="DESCRIPTION">{t('globalFiltersTab.fieldDescription')}</option>
       </Select>
-      <label htmlFor={`global-expr-input-${filter?.id ?? 'new'}`} className={styles.formLabel}>
-        {t('globalFiltersTab.expressionsLabel')}
-      </label>
-      <div className={styles.expressionList}>
-        {expressions.map((expr, i) => (
-          <Chip
-            key={i}
-            onRemove={() => removeExpression(expr)}
-            removeAriaLabel={t('globalFiltersTab.removeExpression', { expr })}
-          >
-            {expr}
-          </Chip>
-        ))}
-      </div>
-      <div className={styles.addExpressionRow}>
-        <input
-          id={`global-expr-input-${filter?.id ?? 'new'}`}
-          className={styles.expressionInput}
-          type="text"
-          placeholder={t('globalFiltersTab.expressionPlaceholder')}
-          value={expressionInput}
-          onChange={(e) => setExpressionInput(e.target.value)}
-          onKeyDown={handleExpressionKeyDown}
-        />
-        <Button
-          type="button"
-          variant="secondary-outline"
-          className={styles.addExpressionButton}
-          onClick={addExpression}
-          disabled={!expressionInput.trim()}
-        >
-          {t('globalFiltersTab.addExpression')}
-        </Button>
-      </div>
+      <FilterExpressionsField
+        label={t('globalFiltersTab.expressionsLabel')}
+        addLabel={t('globalFiltersTab.addExpression')}
+        placeholder={t('globalFiltersTab.expressionPlaceholder')}
+        removeLabel={(expression) => t('globalFiltersTab.removeExpression', { expr: expression })}
+        expressions={expr.expressions}
+        expressionInput={expr.expressionInput}
+        isAdding={expr.isAdding}
+        inputRef={expr.inputRef}
+        onInputChange={expr.setExpressionInput}
+        onKeyDown={expr.handleKeyDown}
+        onBlur={expr.handleBlur}
+        onRemove={expr.removeExpression}
+        onStartAdding={() => expr.setIsAdding(true)}
+      />
       <div className={styles.formActions}>
         <Button
           type="button"
@@ -134,7 +98,7 @@ export function GlobalFilterForm({ filter, onDone, onCancel }: GlobalFilterFormP
           type="submit"
           variant="primary"
           className={styles.submitButton}
-          disabled={expressions.length === 0 || isPending}
+          disabled={!expr.canSubmit || isPending}
         >
           {isPending ? t('globalFiltersTab.saving') : t('globalFiltersTab.saveFilter')}
         </Button>

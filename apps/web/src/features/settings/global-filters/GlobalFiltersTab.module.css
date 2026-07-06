@@ -68,7 +68,7 @@
 .expressionList {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 
 
@@ -86,32 +86,15 @@
   flex: 1;
 }
 
-.formLabel {
-  color: var(--text-secondary);
-}
-
-.addExpressionRow {
-  display: flex;
-  gap: var(--spacing-xs);
-}
-
-.expressionInput {
-  composes: formInput from '../../../styles/forms.module.css';
-  flex: 1;
-}
-
-.addExpressionButton {
-  padding: 0 var(--spacing-md);
-}
-
 .formActions {
   display: flex;
-  justify-content: end;
-  margin-top: var(--spacing-xs);
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
 }
 
 .cancelButton,
 .submitButton {
   flex: 1;
-  margin-left: var(--spacing-sm);
+  justify-content: center;
 }
