@@ -15,6 +15,7 @@ interface PlayerSidePanelProps {
   chapters: Chapter[]
   activeChapterSeconds: number | null
   markers: Marker[]
+  currentSeconds?: number
   onChapterClick: (seconds: number) => void
   onMarkerClick: (seconds: number) => void
   onEditMarker: (marker: Marker) => void
@@ -31,6 +32,7 @@ export function PlayerSidePanel({
   chapters,
   activeChapterSeconds,
   markers,
+  currentSeconds,
   onChapterClick,
   onMarkerClick,
   onEditMarker,
@@ -56,6 +58,7 @@ export function PlayerSidePanel({
       />
       <MarkersPanel
         markers={markers}
+        currentSeconds={currentSeconds}
         onMarkerClick={onMarkerClick}
         onEditMarker={onEditMarker}
         onDeleteMarker={onDeleteMarker}
