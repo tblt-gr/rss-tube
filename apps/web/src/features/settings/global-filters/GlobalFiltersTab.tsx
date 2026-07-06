@@ -83,7 +83,6 @@ export function GlobalFiltersTab() {
       {addingFilter && (
         <Dialog title={t('globalFiltersTab.addFilter')} onClose={() => setAddingFilter(false)}>
           <GlobalFilterForm
-            inDialog
             onDone={() => setAddingFilter(false)}
             onCancel={() => setAddingFilter(false)}
           />
@@ -93,7 +92,6 @@ export function GlobalFiltersTab() {
       {editingFilter && (
         <Dialog title={t('globalFiltersTab.editFilter')} onClose={() => setEditingFilter(null)}>
           <GlobalFilterForm
-            inDialog
             filter={editingFilter}
             onDone={() => setEditingFilter(null)}
             onCancel={() => setEditingFilter(null)}

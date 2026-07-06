@@ -114,31 +114,6 @@
   flex: 1;
 }
 
-.formLabel {
-  color: var(--text-secondary);
-  margin-top: var(--spacing-sm);
-}
-
-.editChip {
-  display: inline-flex;
-  align-items: center;
-  height: var(--item-size-sm);
-  background: var(--hover-color);
-  border-radius: var(--border-radius-md);
-  padding: 0 var(--font-size-sm);
-}
-
-.editChipInput {
-  border: none;
-  background: transparent;
-  color: var(--text-primary);
-  font-size: var(--font-size-md);
-  font-weight: 500;
-  outline: none;
-  width: 14ch;
-  min-width: 0;
-}
-
 .formActions {
   display: flex;
   justify-content: flex-end;
