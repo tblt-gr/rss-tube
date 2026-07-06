@@ -12,6 +12,7 @@ import { useToastStore } from '@/stores/toast-store'
 import { shuffleArray } from '@/lib/shuffle-array'
 import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
+import { WATCH_LATER_SLUG, LIKES_SLUG } from '@/lib/constants'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
@@ -61,6 +62,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   const isWatchLater = playlist?.type === 'WATCH_LATER'
   const isLikes = playlist?.type === 'LIKES'
   const isProtected = isWatchLater || isLikes
+  const isProtectedSlug = slug === WATCH_LATER_SLUG || slug === LIKES_SLUG
   const displayName = playlist ? getPlaylistDisplayName(playlist, t) : ''
   displayNameRef.current = displayName
 
@@ -129,7 +131,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
 
   return (
     <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
-      {(isLoading || error) && <PlaylistViewSkeleton />}
+      {(isLoading || error) && <PlaylistViewSkeleton isProtected={isProtectedSlug} />}
 
       {!error && playlist && (
         <div className={styles.layout}>
