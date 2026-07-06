@@ -68,7 +68,7 @@
 .expressionList {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 
 
@@ -88,30 +88,43 @@
 
 .formLabel {
   color: var(--text-secondary);
+  margin-top: var(--spacing-sm);
 }
 
-.addExpressionRow {
-  display: flex;
-  gap: var(--spacing-xs);
+.editChip {
+  display: inline-flex;
+  align-items: center;
+  height: var(--item-size-sm);
+  background: var(--bg-elevated);
+  border-radius: var(--border-radius-md);
+  padding: 0 var(--font-size-sm);
 }
 
-.expressionInput {
-  composes: formInput from '../../../styles/forms.module.css';
-  flex: 1;
+.editChipSurface,
+.chipSurface {
+  background: var(--hover-color);
 }
 
-.addExpressionButton {
-  padding: 0 var(--spacing-md);
+.editChipInput {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  outline: none;
+  width: 14ch;
+  min-width: 0;
 }
 
 .formActions {
   display: flex;
-  justify-content: end;
-  margin-top: var(--spacing-xs);
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
 }
 
 .cancelButton,
 .submitButton {
   flex: 1;
-  margin-left: var(--spacing-sm);
+  justify-content: center;
 }

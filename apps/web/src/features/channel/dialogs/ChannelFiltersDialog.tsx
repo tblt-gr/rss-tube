@@ -7,6 +7,8 @@ import { useToastStore } from '@/stores/toast-store.ts'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog.tsx'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions.tsx'
 import { Dialog } from '@/components/ui/dialog/Dialog.tsx'
+import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
+import { Button } from '@/components/ui/button/Button'
 import { Chip } from '@/components/ui/chip/Chip'
 import { ChannelFilterForm } from '@/features/channel/dialogs/ChannelFilterForm.tsx'
 import styles from './ChannelFiltersDialog.module.css'
@@ -68,26 +70,23 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
       ? t('channelFiltersDialog.modeWhitelist')
       : t('channelFiltersDialog.modeBlacklist')
 
-  const footerButtons =
-    !addingFilter && !editingFilter
-      ? [
-          { label: t('common.cancel'), onClick: onClose },
-          {
-            label: t('channelFiltersDialog.addFilter'),
-            onClick: () => setAddingFilter(true),
-            variant: 'primary' as const,
-          },
-        ]
-      : undefined
-
   return (
     <>
       <Dialog
-        title={t('channelFiltersDialog.title', { name: channel.name })}
+        title={
+          <span className={styles.dialogTitle}>
+            <ChannelAvatar
+              name={channel.name}
+              avatarUrl={channel.avatarUrl}
+              className={styles.titleAvatar}
+            />
+            {t('channelFiltersDialog.title', { name: channel.name })}
+          </span>
+        }
+        ariaLabel={t('channelFiltersDialog.title', { name: channel.name })}
         onClose={onClose}
         disableEscapeWhenPending={true}
         dialogClassName={styles.wideDialog}
-        buttons={footerButtons}
       >
         <p className={styles.hint}>{t('channelFiltersDialog.applyOnRefreshHint')}</p>
 
@@ -136,13 +135,19 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
           </ul>
         )}
 
-        {addingFilter && (
-          <div className={styles.addFilterSection}>
+        {addingFilter ? (
+          <div className={styles.inlineForm}>
             <ChannelFilterForm
               channelId={channel.id}
               onDone={() => setAddingFilter(false)}
               onCancel={() => setAddingFilter(false)}
             />
+          </div>
+        ) : (
+          <div className={styles.addFilterRow}>
+            <Button icon="add-circle" onClick={() => setAddingFilter(true)}>
+              {t('channelFiltersDialog.addFilter')}
+            </Button>
           </div>
         )}
       </Dialog>

@@ -14,7 +14,7 @@ interface DialogButton {
 }
 
 interface DialogProps {
-  title: string
+  title: React.ReactNode
   ariaLabel?: string
   onClose: () => void
   children?: React.ReactNode

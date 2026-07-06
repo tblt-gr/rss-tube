@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   ChannelFilter,
@@ -8,6 +8,7 @@ import { useCreateChannelFilter, useUpdateChannelFilter } from '@/api/channel-fi
 import { useToastStore } from '@/stores/toast-store.ts'
 import { Select } from '@/components/ui/select/Select'
 import { Button } from '@/components/ui/button/Button'
+import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { Chip } from '@/components/ui/chip/Chip'
 import styles from './ChannelFiltersDialog.module.css'
 
@@ -26,17 +27,23 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
   const [mode, setMode] = useState<'WHITELIST' | 'BLACKLIST'>(filter?.mode ?? 'BLACKLIST')
   const [expressions, setExpressions] = useState<string[]>(filter?.expressions ?? [])
   const [expressionInput, setExpressionInput] = useState('')
+  const [isAdding, setIsAdding] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const { mutate: createFilter, isPending: isCreating } = useCreateChannelFilter(channelId)
   const { mutate: updateFilter, isPending: isUpdating } = useUpdateChannelFilter(channelId)
   const isPending = isCreating || isUpdating
 
+  useEffect(() => {
+    if (isAdding) inputRef.current?.focus()
+  }, [isAdding])
+
   const addExpression = () => {
     const trimmed = expressionInput.trim()
+    setExpressionInput('')
     if (!trimmed) return
     if (expressions.some((e) => e.toLowerCase() === trimmed.toLowerCase())) return
     setExpressions((prev) => [...prev, trimmed])
-    setExpressionInput('')
   }
 
   const removeExpression = (expr: string) => {
@@ -50,11 +57,22 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
     }
   }
 
+  const handleExpressionBlur = () => {
+    addExpression()
+    setIsAdding(false)
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (expressions.length === 0) return
 
-    const dto: CreateChannelFilterDto = { field, mode, expressions }
+    const trimmed = expressionInput.trim()
+    const finalExpressions =
+      trimmed && !expressions.some((ex) => ex.toLowerCase() === trimmed.toLowerCase())
+        ? [...expressions, trimmed]
+        : expressions
+    if (finalExpressions.length === 0) return
+
+    const dto: CreateChannelFilterDto = { field, mode, expressions: finalExpressions }
 
     if (filter) {
       updateFilter(
@@ -104,9 +122,7 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
           <option value="WHITELIST">{t('channelFiltersDialog.modeWhitelist')}</option>
         </Select>
       </div>
-      <label htmlFor={`expr-input-${filter?.id ?? 'new'}`} className={styles.formLabel}>
-        {t('channelFiltersDialog.expressionsLabel')}
-      </label>
+      <span className={styles.formLabel}>{t('channelFiltersDialog.expressionsLabel')}</span>
       <div className={styles.expressionList}>
         {expressions.map((expr, i) => (
           <Chip
@@ -118,26 +134,30 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
             {expr}
           </Chip>
         ))}
-      </div>
-      <div className={styles.addExpressionRow}>
-        <input
-          id={`expr-input-${filter?.id ?? 'new'}`}
-          className={styles.expressionInput}
-          type="text"
-          placeholder={t('channelFiltersDialog.expressionPlaceholder')}
-          value={expressionInput}
-          onChange={(e) => setExpressionInput(e.target.value)}
-          onKeyDown={handleExpressionKeyDown}
-        />
-        <Button
-          type="button"
-          variant="secondary-outline"
-          className={styles.addExpressionButton}
-          onClick={addExpression}
-          disabled={!expressionInput.trim()}
-        >
-          {t('channelFiltersDialog.addExpression')}
-        </Button>
+        {isAdding ? (
+          <span className={styles.editChip}>
+            <input
+              ref={inputRef}
+              className={styles.editChipInput}
+              type="text"
+              aria-label={t('channelFiltersDialog.expressionsLabel')}
+              placeholder={t('channelFiltersDialog.expressionPlaceholder')}
+              value={expressionInput}
+              onChange={(e) => setExpressionInput(e.target.value)}
+              onKeyDown={handleExpressionKeyDown}
+              onBlur={handleExpressionBlur}
+            />
+          </span>
+        ) : (
+          <IconButton
+            icon="add"
+            label={t('channelFiltersDialog.addExpression')}
+            variant="primary"
+            size="sm"
+            style={{ background: 'var(--hover-color)' }}
+            onClick={() => setIsAdding(true)}
+          />
+        )}
       </div>
       <div className={styles.formActions}>
         <Button
@@ -152,7 +172,7 @@ export function ChannelFilterForm({ channelId, filter, onDone, onCancel }: Chann
           type="submit"
           variant="primary"
           className={styles.submitButton}
-          disabled={expressions.length === 0 || isPending}
+          disabled={(expressions.length === 0 && !expressionInput.trim()) || isPending}
         >
           {isPending ? t('channelFiltersDialog.saving') : t('channelFiltersDialog.saveFilter')}
         </Button>

@@ -5,6 +5,38 @@
   overflow-x: hidden;
 }
 
+.dialogTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.inlineForm {
+  margin-top: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--border-color);
+}
+
+.addFilterRow {
+  margin-top: var(--spacing-md);
+}
+
+.titleAvatar {
+  width: var(--avatar-size-lg);
+  height: var(--avatar-size-lg);
+  flex-shrink: 0;
+  border-radius: var(--border-radius-round);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
 .hint {
   color: var(--text-secondary);
   margin-bottom: var(--spacing-md);
@@ -61,12 +93,6 @@
   background: var(--hover-color);
 }
 
-.addFilterSection {
-  margin-top: var(--spacing-md);
-  border-top: 1px solid var(--border-color);
-  padding-top: var(--spacing-md);
-}
-
 .filterForm {
   display: flex;
   flex-direction: column;
@@ -90,31 +116,38 @@
 
 .formLabel {
   color: var(--text-secondary);
+  margin-top: var(--spacing-sm);
 }
 
-.addExpressionRow {
-  display: flex;
-  gap: var(--spacing-md);
+.editChip {
+  display: inline-flex;
+  align-items: center;
+  height: var(--item-size-sm);
+  background: var(--hover-color);
+  border-radius: var(--border-radius-md);
+  padding: 0 var(--font-size-sm);
+}
+
+.editChipInput {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  outline: none;
+  width: 14ch;
   min-width: 0;
-}
-
-.expressionInput {
-  composes: formInput from '../../../styles/forms.module.css';
-  flex: 1;
-  min-width: 0;
-}
-
-.addExpressionButton {
-  padding: 0 var(--spacing-md);
 }
 
 .formActions {
   display: flex;
-  justify-content: end;
-  margin-top: var(--spacing-xs);
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
 }
 
 .cancelButton,
 .submitButton {
-  margin-left: var(--spacing-sm);
+  flex: 1;
+  justify-content: center;
 }
