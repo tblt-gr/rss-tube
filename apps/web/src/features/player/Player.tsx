@@ -785,6 +785,9 @@ export function Player() {
           chapters={chapters}
           activeChapterSeconds={activeChapterSeconds}
           markers={markersQuery.data ?? []}
+          currentSeconds={
+            currentPlayback?.videoId === currentVideo.id ? currentPlayback.seconds : 0
+          }
           onChapterClick={handleTimecodeClick}
           onMarkerClick={handleTimecodeClick}
           onEditMarker={handleEditMarker}
