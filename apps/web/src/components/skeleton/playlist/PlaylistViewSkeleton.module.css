@@ -6,19 +6,51 @@
 .sidePanel {
   width: var(--playlist-side-panel-width);
   flex-shrink: 0;
-}
-
-.thumbnail {
-  width: 100%;
-  min-height: 178px;
   border-radius: var(--border-radius-xl);
+  overflow: hidden;
 }
 
-.sideMeta {
+.sidePanelContent {
+  padding: var(--spacing-xl);
+}
+
+.title {
+  margin: var(--spacing-lg) 0;
+}
+
+.meta {
+  margin-top: var(--spacing-xs);
+}
+
+.optionsActionRow {
   display: flex;
-  flex-direction: column;
+  justify-content: flex-start;
   gap: var(--spacing-sm);
   margin-top: var(--spacing-lg);
+}
+
+.playbackActionRow {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+}
+
+.playlistActionsRow {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-lg);
+  align-items: center;
+}
+
+.sideActionButton {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: var(--border-radius-2xl);
+}
+
+.sideActionIcon {
+  flex-shrink: 0;
+  border-radius: var(--border-radius-round);
 }
 
 .content {
@@ -59,6 +91,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
+  height: 100%;
 }
 
 @media (max-width: 745px) {

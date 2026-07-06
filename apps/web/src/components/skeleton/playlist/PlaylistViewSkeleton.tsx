@@ -5,22 +5,46 @@ import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 interface PlaylistViewSkeletonProps {
   videoCount?: number
   withSidePanel?: boolean
+  isProtected?: boolean
 }
 
 export function PlaylistViewSkeleton({
   videoCount = DEFAULT_PAGE_LIMIT,
   withSidePanel = true,
+  isProtected = false,
 }: PlaylistViewSkeletonProps) {
   return (
     <div aria-hidden="true" className={styles.layout}>
       {withSidePanel && (
         <div className={styles.sidePanel} data-testid="playlist-skeleton-side-panel">
-          <div data-testid="playlist-skeleton-thumbnail" className={styles.thumbnail}>
-            <Skeleton width="100%" height={178} borderRadius="var(--border-radius-xl)" />
-          </div>
-          <div className={styles.sideMeta}>
-            <Skeleton width="70%" height={24} />
-            <Skeleton width="40%" height={12} />
+          <div className={styles.sidePanelContent}>
+            <div data-testid="playlist-skeleton-thumbnail">
+              <Skeleton width="100%" height={176} borderRadius="var(--border-radius-lg)" />
+            </div>
+            <div className={styles.title}>
+              <Skeleton width="70%" height={24} />
+            </div>
+            <div className={styles.meta}>
+              <Skeleton width="40%" height={12} />
+            </div>
+            {isProtected ? (
+              <>
+                <div className={styles.optionsActionRow} data-testid="playlist-skeleton-actions">
+                  <Skeleton width={40} height={40} className={styles.sideActionIcon} />
+                </div>
+                <div className={styles.playbackActionRow}>
+                  <Skeleton width="100%" height={36} className={styles.sideActionButton} />
+                  <Skeleton width="100%" height={36} className={styles.sideActionButton} />
+                </div>
+              </>
+            ) : (
+              <div className={styles.playlistActionsRow} data-testid="playlist-skeleton-actions">
+                <Skeleton width="100%" height={36} className={styles.sideActionButton} />
+                <Skeleton width={40} height={40} className={styles.sideActionIcon} />
+                <Skeleton width={40} height={40} className={styles.sideActionIcon} />
+                <Skeleton width={40} height={40} className={styles.sideActionIcon} />
+              </div>
+            )}
           </div>
         </div>
       )}
