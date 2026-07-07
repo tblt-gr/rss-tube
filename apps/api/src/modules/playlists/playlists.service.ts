@@ -28,9 +28,15 @@ import {
 } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { generateSlug } from '@shared/slug'
-import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '@database/prisma.service'
 import { videoToDto } from '@modules/videos/video.mapper'
+import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
+import {
+  playlistToDetailDto,
+  playlistToDto,
+  playlistToListDto,
+  resolvePlaylistThumbnailUrl,
+} from '@modules/playlists/playlist.mapper'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 
 const YOUTUBE_VIDEO_ID_REGEX =
@@ -92,7 +98,7 @@ export class PlaylistsService implements OnModuleInit {
       }
       throw error
     }
-    return this.toDto({ ...playlist, items: [] })
+    return playlistToDto({ ...playlist, items: [] })
   }
 
   async findAll(): Promise<Playlist[]>
@@ -103,7 +109,7 @@ export class PlaylistsService implements OnModuleInit {
         orderBy: { createdAt: 'asc' },
         include: LIST_INCLUDE,
       })
-      return playlists.map((p) => this.toListDto(p))
+      return playlists.map((p) => playlistToListDto(p))
     }
 
     const searchClauses: Prisma.PlaylistWhereInput[] = []
@@ -133,7 +139,7 @@ export class PlaylistsService implements OnModuleInit {
         .slice(start, start + query.limit)
 
       return {
-        playlists: sortedPlaylists.map((p) => this.toListDto(p)),
+        playlists: sortedPlaylists.map((p) => playlistToListDto(p)),
         page: query.page,
         totalPages: Math.ceil(total / query.limit),
         total,
@@ -156,7 +162,7 @@ export class PlaylistsService implements OnModuleInit {
       this.prisma.playlist.count({ where }),
     ])
     return {
-      playlists: playlists.map((p) => this.toListDto(p)),
+      playlists: playlists.map((p) => playlistToListDto(p)),
       page: query.page,
       totalPages: Math.ceil(total / query.limit),
       total,
@@ -173,32 +179,6 @@ export class PlaylistsService implements OnModuleInit {
 
   private normalizePlaylistName(name: string): string {
     return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr-FR')
-  }
-
-  private toListDto(playlist: {
-    id: number
-    name: string
-    slug: string
-    type: PlaylistType
-    thumbnailVideoId: number | null
-    thumbnailVideo: { youtubeId: string } | null
-    createdAt: Date
-    updatedAt: Date
-    _count: { items: number }
-    items: { video: { youtubeId: string } }[]
-  }): Playlist {
-    const thumbnailYoutubeId =
-      playlist.thumbnailVideo?.youtubeId ?? playlist.items[0]?.video.youtubeId ?? null
-    return {
-      id: playlist.id,
-      name: playlist.name,
-      slug: playlist.slug,
-      type: playlist.type,
-      thumbnailUrl: thumbnailYoutubeId ? buildYoutubeThumbnailUrl(thumbnailYoutubeId) : null,
-      createdAt: playlist.createdAt.toISOString(),
-      updatedAt: playlist.updatedAt.toISOString(),
-      videoCount: playlist._count.items,
-    }
   }
 
   async findOne(
@@ -228,7 +208,7 @@ export class PlaylistsService implements OnModuleInit {
           orderBy: this.buildPlaylistItemOrderBy(sort),
           include: {
             video: {
-              include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+              include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
             },
           },
         },
@@ -241,7 +221,7 @@ export class PlaylistsService implements OnModuleInit {
       playlist.type === PlaylistType.LIKES
         ? new Set(playlist.items.map((item) => item.videoId))
         : new Set<number>()
-    return this.toDetailDto(playlist, likedVideoIds)
+    return playlistToDetailDto(playlist, likedVideoIds)
   }
 
   private async findOnePaginated(
@@ -281,7 +261,7 @@ export class PlaylistsService implements OnModuleInit {
         orderBy,
         include: {
           video: {
-            include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+            include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
           },
         },
       }),
@@ -297,7 +277,7 @@ export class PlaylistsService implements OnModuleInit {
       slug: playlist.slug,
       name: playlist.name,
       type: playlist.type,
-      thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
+      thumbnailUrl: resolvePlaylistThumbnailUrl(playlist),
       updatedAt: playlist.updatedAt.toISOString(),
       videoCount: playlist._count.items,
       videos: items.map((item) => ({
@@ -375,7 +355,7 @@ export class PlaylistsService implements OnModuleInit {
       data: { name: dto.name, slug: newSlug },
       include: LIST_INCLUDE,
     })
-    return this.toListDto(updated)
+    return playlistToListDto(updated)
   }
 
   async remove(slug: string): Promise<void> {
@@ -395,7 +375,7 @@ export class PlaylistsService implements OnModuleInit {
 
     const video = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+      include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
     })
     if (!video) {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
@@ -577,7 +557,7 @@ export class PlaylistsService implements OnModuleInit {
 
     let video = await this.prisma.video.findUnique({
       where: { youtubeId },
-      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+      include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
     })
 
     if (!video) {
@@ -600,7 +580,7 @@ export class PlaylistsService implements OnModuleInit {
           publishedAt: metadata.publishedAt,
           isHidden: true,
         },
-        include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+        include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
       })
     }
 
@@ -701,95 +681,5 @@ export class PlaylistsService implements OnModuleInit {
     }
 
     return null
-  }
-
-  private toDto(playlist: {
-    id: number
-    name: string
-    slug: string
-    type: PlaylistType
-    thumbnailVideo?: { youtubeId: string } | null
-    createdAt: Date
-    updatedAt: Date
-    items: { id: number; video?: { youtubeId: string } }[]
-  }): Playlist {
-    return {
-      id: playlist.id,
-      name: playlist.name,
-      slug: playlist.slug,
-      type: playlist.type,
-      thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
-      createdAt: playlist.createdAt.toISOString(),
-      updatedAt: playlist.updatedAt.toISOString(),
-      videoCount: playlist.items.length,
-    }
-  }
-
-  private toDetailDto(
-    playlist: {
-      id: number
-      name: string
-      slug: string
-      type: PlaylistType
-      thumbnailVideo?: { youtubeId: string } | null
-      createdAt: Date
-      updatedAt: Date
-      items: {
-        id: number
-        playlistId: number
-        videoId: number
-        position: number
-        addedAt: Date
-        video: {
-          id: number
-          youtubeId: string
-          channelId: number | null
-          channelName: string
-          channelYoutubeId: string | null
-          channelAvatarUrl: string | null
-          title: string
-          description: string | null
-          publishedAt: Date
-          duration: number | null
-          viewCount: number | null
-          isHidden: boolean
-          isShort: boolean
-          isLive: boolean
-          watchedAt: Date | null
-          savedPosition: number | null
-          createdAt: Date
-          channel: { name: string; youtubeId: string | null; avatarUrl: string | null } | null
-        }
-      }[]
-    },
-    likedVideoIds = new Set<number>(),
-  ): PlaylistWithVideos {
-    return {
-      id: playlist.id,
-      name: playlist.name,
-      slug: playlist.slug,
-      type: playlist.type,
-      thumbnailUrl: this.resolvePlaylistThumbnailUrl(playlist),
-      createdAt: playlist.createdAt.toISOString(),
-      updatedAt: playlist.updatedAt.toISOString(),
-      videoCount: playlist.items.length,
-      videos: playlist.items.map((item) => ({
-        id: item.id,
-        playlistId: item.playlistId,
-        videoId: item.videoId,
-        position: item.position,
-        addedAt: item.addedAt.toISOString(),
-        video: videoToDto(item.video, likedVideoIds.has(item.videoId)),
-      })),
-    }
-  }
-
-  private resolvePlaylistThumbnailUrl(playlist: {
-    thumbnailVideo?: { youtubeId: string } | null
-    items?: { video?: { youtubeId: string } }[]
-  }): string | null {
-    const youtubeId =
-      playlist.thumbnailVideo?.youtubeId ?? playlist.items?.[0]?.video?.youtubeId ?? null
-    return youtubeId ? buildYoutubeThumbnailUrl(youtubeId) : null
   }
 }

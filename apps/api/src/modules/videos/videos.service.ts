@@ -13,6 +13,7 @@ import { buildPrefixTsQuery } from '@common/search/ts-query'
 import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { videoToDto } from '@modules/videos/video.mapper'
+import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
 
 type RawVideoRow = {
   id: number
@@ -205,7 +206,7 @@ export class VideosService {
         skip: (query.page - 1) * query.limit,
         take: query.limit,
         include: {
-          channel: { select: { name: true, youtubeId: true, avatarUrl: true } },
+          channel: { select: CHANNEL_SUMMARY_SELECT },
           playlistItems: false,
         },
       }),
@@ -231,7 +232,7 @@ export class VideosService {
     const updated = await this.prisma.video.update({
       where: { id },
       data: { isHidden },
-      include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
+      include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
     })
 
     return videoToDto(updated, false)
