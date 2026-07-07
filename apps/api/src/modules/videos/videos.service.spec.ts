@@ -391,6 +391,15 @@ describe('VideosService', () => {
       expect(prisma.video.findMany).toHaveBeenCalled()
     })
 
+    it('should restrict search to feed videos attached to a channel', async () => {
+      prisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ count: BigInt(0) }])
+
+      await service.findAll({ page: 1, limit: 30, q: 'test' })
+
+      const sql = prisma.$queryRaw.mock.calls[0][0] as { strings: string[] }
+      expect(sql.strings.join('')).toContain('v.channel_id IS NOT NULL')
+    })
+
     it('should coerce BigInt total from count query', async () => {
       const videoRow = {
         ...makeVideo(),
