@@ -36,6 +36,8 @@ import { useVideoActions } from '@/hooks/use-video-actions'
 import { useDraggableCorner } from '@/hooks/use-draggable-corner'
 import { useWatchSession } from '@/features/player/hooks/use-watch-session'
 import { usePlayerKeyboard } from '@/features/player/hooks/use-player-keyboard'
+import { usePlaybackProgress } from '@/features/player/hooks/use-playback-progress'
+import { useCurrentPlayback } from '@/features/player/hooks/use-current-playback'
 import { useQueuePagination } from '@/hooks/use-queue-pagination'
 import styles from './Player.module.css'
 
@@ -103,10 +105,6 @@ export function Player() {
   const [isMiniQueueTransitioning, setIsMiniQueueTransitioning] = useState(false)
   const [videoError, setVideoError] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [currentPlayback, setCurrentPlayback] = useState<{
-    videoId: number
-    seconds: number
-  } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const pauseAfterLoadRef = useRef(false)
 
@@ -208,35 +206,15 @@ export function Player() {
     [setIsPlaying, currentVideo],
   )
 
-  useEffect(() => {
-    if (!isPlaying || !currentVideo) return
-    const interval = setInterval(() => {
-      const video = usePlayerStore.getState().currentVideo
-      if (!video) return
-      const pos = usePlayerStore.getState().getCurrentTime()
-      if (pos > 0) {
-        const rawDuration = usePlayerStore.getState().getDuration()
-        const resolvedDuration = rawDuration > 0 ? Math.floor(rawDuration) : (video.duration ?? 0)
-        const duration = resolvedDuration > 0 ? resolvedDuration : undefined
-        savePosition(Math.floor(pos))
-        updateVideoPosition({ videoId: video.id, position: Math.floor(pos), duration })
-      }
-      watchedDurationRef.current += 5
-      if (activeSessionIdRef.current !== null) {
-        const sessionId = activeSessionIdRef.current
-        const pos = usePlayerStore.getState().getCurrentTime()
-        heartbeatSession(
-          {
-            sessionId,
-            position: Math.max(0, Math.floor(pos)),
-            watchedDuration: watchedDurationRef.current,
-          },
-          { onError: () => {} },
-        )
-      }
-    }, 5000)
-    return () => clearInterval(interval)
-  }, [isPlaying, currentVideo?.id, savePosition, updateVideoPosition, heartbeatSession])
+  usePlaybackProgress({
+    isPlaying,
+    currentVideoId: currentVideo?.id ?? null,
+    savePosition,
+    updateVideoPosition,
+    heartbeatSession,
+    watchedDurationRef,
+    activeSessionIdRef,
+  })
 
   const handlePlaybackEnd = useCallback(() => {
     const video = usePlayerStore.getState().currentVideo
@@ -296,22 +274,7 @@ export function Player() {
     closeWatchSession,
   ])
 
-  useEffect(() => {
-    if (!currentVideo) {
-      setCurrentPlayback(null)
-      return
-    }
-
-    const videoId = currentVideo.id
-    const updatePlaybackSeconds = () => {
-      const pos = usePlayerStore.getState().getCurrentTime()
-      setCurrentPlayback({ videoId, seconds: Math.max(0, Math.floor(pos)) })
-    }
-
-    updatePlaybackSeconds()
-    const interval = setInterval(updatePlaybackSeconds, 500)
-    return () => clearInterval(interval)
-  }, [currentVideo?.id])
+  const currentPlayback = useCurrentPlayback(currentVideo?.id ?? null)
 
   const markersQuery = useMarkers(currentVideo?.id ?? null)
   const deleteMarkerMutation = useDeleteMarker()
