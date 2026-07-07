@@ -47,7 +47,6 @@
   border: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color var(--transition-hover);
 }
 
 .listItem:hover {
@@ -57,6 +56,11 @@
 .listItemActive {
   background: var(--bg-tertiary);
   font-weight: 500;
+}
+
+
+.listItemActive:hover {
+  background: var(--border-color);
 }
 
 .iconLeft {
