@@ -32,10 +32,11 @@ import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import { PrismaService } from '@database/prisma.service'
 import { videoToDto } from '@modules/videos/video.mapper'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
-
-const YOUTUBE_VIDEO_ID_REGEX =
-  /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
-const RAW_VIDEO_ID_REGEX = /^[\w-]{11}$/
+import { extractPlaylistVideoId } from '@modules/playlists/playlist-url'
+import {
+  buildPlaylistItemOrderBy,
+  comparePlaylistNames,
+} from '@modules/playlists/playlist-ordering'
 
 const LIST_INCLUDE = {
   _count: { select: { items: true } },
@@ -129,7 +130,7 @@ export class PlaylistsService implements OnModuleInit {
       ])
       const start = (query.page - 1) * query.limit
       const sortedPlaylists = playlists
-        .sort((a, b) => this.comparePlaylistNames(a.name, b.name))
+        .sort((a, b) => comparePlaylistNames(a.name, b.name))
         .slice(start, start + query.limit)
 
       return {
@@ -161,18 +162,6 @@ export class PlaylistsService implements OnModuleInit {
       totalPages: Math.ceil(total / query.limit),
       total,
     }
-  }
-
-  private comparePlaylistNames(a: string, b: string): number {
-    const normalizedA = this.normalizePlaylistName(a)
-    const normalizedB = this.normalizePlaylistName(b)
-    if (normalizedA < normalizedB) return -1
-    if (normalizedA > normalizedB) return 1
-    return 0
-  }
-
-  private normalizePlaylistName(name: string): string {
-    return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr-FR')
   }
 
   private toListDto(playlist: {
@@ -225,7 +214,7 @@ export class PlaylistsService implements OnModuleInit {
       include: {
         thumbnailVideo: { select: { youtubeId: true } },
         items: {
-          orderBy: this.buildPlaylistItemOrderBy(sort),
+          orderBy: buildPlaylistItemOrderBy(sort),
           include: {
             video: {
               include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
@@ -271,7 +260,7 @@ export class PlaylistsService implements OnModuleInit {
         : {}),
     }
 
-    const orderBy = this.buildPlaylistItemOrderBy(query.sort)
+    const orderBy = buildPlaylistItemOrderBy(query.sort)
 
     const [items, total] = await Promise.all([
       this.prisma.playlistItem.findMany({
@@ -312,22 +301,6 @@ export class PlaylistsService implements OnModuleInit {
       totalPages: Math.ceil(total / limit),
       total,
     }
-  }
-
-  private buildPlaylistItemOrderBy(
-    sort: PlaylistDetailQuery['sort'],
-  ): Prisma.PlaylistItemOrderByWithRelationInput {
-    return sort === 'dateAddedNewest'
-      ? { addedAt: 'desc' }
-      : sort === 'dateAddedOldest'
-        ? { addedAt: 'asc' }
-        : sort === 'publishedNewest'
-          ? { video: { publishedAt: 'desc' } }
-          : sort === 'publishedOldest'
-            ? { video: { publishedAt: 'asc' } }
-            : sort === 'mostPopular'
-              ? { video: { viewCount: { sort: 'desc', nulls: 'last' } } }
-              : { position: 'desc' }
   }
 
   async findVideoIds(slug: string): Promise<number[]> {
@@ -570,7 +543,7 @@ export class PlaylistsService implements OnModuleInit {
     const playlist = await this.getPlaylistOrThrow(slug)
     const playlistId = playlist.id
 
-    const youtubeId = this.extractVideoId(youtubeUrl)
+    const youtubeId = extractPlaylistVideoId(youtubeUrl)
     if (!youtubeId) {
       throw new BadRequestException({ code: ErrorCode.PLAYLIST_INVALID_YOUTUBE_URL })
     }
@@ -683,21 +656,6 @@ export class PlaylistsService implements OnModuleInit {
     const existingChannel = await this.prisma.channel.findUnique({ where: { youtubeId } })
     if (existingChannel) {
       return existingChannel.id
-    }
-
-    return null
-  }
-
-  private extractVideoId(input: string): string | null {
-    const trimmed = input.trim()
-
-    const urlMatch = trimmed.match(YOUTUBE_VIDEO_ID_REGEX)
-    if (urlMatch) {
-      return urlMatch[1]
-    }
-
-    if (RAW_VIDEO_ID_REGEX.test(trimmed)) {
-      return trimmed
     }
 
     return null
