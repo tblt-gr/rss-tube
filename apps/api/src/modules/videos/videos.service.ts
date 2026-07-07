@@ -117,6 +117,7 @@ export class VideosService {
         AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
         AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
         AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
+        AND v.channel_id IS NOT NULL
         AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
     `
 
