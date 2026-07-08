@@ -253,7 +253,7 @@ export class PlaylistsService implements OnModuleInit {
     const likedVideoIds =
       playlist.type === PlaylistType.LIKES
         ? new Set(playlist.items.map((item) => item.videoId))
-        : new Set<number>()
+        : await this.resolveLikedVideoIds(playlist.items.map((item) => item.videoId))
     return this.toDetailDto(playlist, likedVideoIds)
   }
 
@@ -304,7 +304,7 @@ export class PlaylistsService implements OnModuleInit {
     const likedVideoIds =
       playlist.type === PlaylistType.LIKES
         ? new Set(items.map((item) => item.videoId))
-        : new Set<number>()
+        : await this.resolveLikedVideoIds(items.map((item) => item.videoId))
 
     return {
       slug: playlist.slug,

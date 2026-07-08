@@ -418,6 +418,7 @@ describe('PlaylistsService', () => {
           },
         ],
       })
+      prisma.playlistItem.findMany.mockResolvedValue([])
 
       const result = await service.findOne('my-playlist')
 
@@ -450,6 +451,27 @@ describe('PlaylistsService', () => {
       })
 
       const result = await service.findOne('like')
+
+      expect(result.videos[0].video.isLiked).toBe(true)
+    })
+
+    it('should mark liked videos in a non-Likes playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue({
+        ...makePlaylist({ slug: 'wl', type: PlaylistType.WATCH_LATER }),
+        items: [
+          {
+            id: 1,
+            playlistId: 1,
+            videoId: 10,
+            position: 0,
+            addedAt: new Date('2024-01-02'),
+            video: makeVideo(),
+          },
+        ],
+      })
+      prisma.playlistItem.findMany.mockResolvedValue([{ videoId: 10 }])
+
+      const result = await service.findOne('wl')
 
       expect(result.videos[0].video.isLiked).toBe(true)
     })
