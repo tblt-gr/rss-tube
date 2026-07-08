@@ -169,6 +169,57 @@ describe('FeedService', () => {
     expect(prisma.$transaction).toHaveBeenCalled()
   })
 
+  it('should not update existing videos when nothing changed', async () => {
+    const channels = [makeChannel()]
+    const publishedAt = new Date()
+    prisma.channel.findMany.mockResolvedValue(channels)
+    rss.fetchChannelVideos.mockResolvedValue([makeEntry({ publishedAt })])
+    prisma.video.findMany.mockResolvedValue([
+      {
+        youtubeId: 'vid123',
+        channelId: 1,
+        channelName: 'Channel A',
+        channelYoutubeId: 'UC_test',
+        channelAvatarUrl: 'https://yt3.ggpht.com/channel-a.jpg',
+        title: 'Test Video',
+        description: 'A test video',
+        publishedAt,
+        viewCount: null,
+        isShort: false,
+      },
+    ])
+
+    await service.refreshAll()
+
+    expect(prisma.video.createMany).not.toHaveBeenCalled()
+    expect(prisma.$transaction).not.toHaveBeenCalled()
+  })
+
+  it('should update existing videos when a field changed', async () => {
+    const channels = [makeChannel()]
+    const publishedAt = new Date()
+    prisma.channel.findMany.mockResolvedValue(channels)
+    rss.fetchChannelVideos.mockResolvedValue([makeEntry({ publishedAt, title: 'New title' })])
+    prisma.video.findMany.mockResolvedValue([
+      {
+        youtubeId: 'vid123',
+        channelId: 1,
+        channelName: 'Channel A',
+        channelYoutubeId: 'UC_test',
+        channelAvatarUrl: 'https://yt3.ggpht.com/channel-a.jpg',
+        title: 'Old title',
+        description: 'A test video',
+        publishedAt,
+        viewCount: null,
+        isShort: false,
+      },
+    ])
+
+    await service.refreshAll()
+
+    expect(prisma.$transaction).toHaveBeenCalled()
+  })
+
   it('should skip new shorts when skipShortsOnImport is enabled', async () => {
     prisma.settings.findUnique.mockResolvedValue({
       feedPeriodDays: 30,
