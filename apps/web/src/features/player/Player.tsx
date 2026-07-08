@@ -124,9 +124,8 @@ export function Player() {
   const {
     activeSessionIdRef,
     watchedDurationRef,
-    openWatchSession,
     heartbeatSession,
-    closeWatchSession,
+    ensureSessionOpen,
     closeActiveSession,
   } = useWatchSession()
 
@@ -144,36 +143,17 @@ export function Player() {
   }, [currentVideo?.id])
 
   useEffect(() => {
-    let cancelledClosePayload: {
-      position: number
-      watchedDuration: number
-    } | null = null
-    closeActiveSession()
     watchedDurationRef.current = 0
-    if (currentVideo != null) {
-      void openWatchSession({ videoId: currentVideo.id })
-        .then((data) => {
-          if (cancelledClosePayload !== null) {
-            closeWatchSession(
-              { sessionId: data.id, ...cancelledClosePayload },
-              { onError: () => {} },
-            )
-            return
-          }
-          activeSessionIdRef.current = data.id
-        })
-        .catch(() => {})
-    }
     return () => {
-      if (currentVideo != null) {
-        const pos = usePlayerStore.getState().getCurrentTime()
-        cancelledClosePayload = {
-          position: Math.max(0, Math.floor(pos)),
-          watchedDuration: watchedDurationRef.current,
-        }
-      }
+      closeActiveSession()
+      watchedDurationRef.current = 0
     }
-  }, [currentVideo?.id, openWatchSession, closeWatchSession, closeActiveSession])
+  }, [currentVideo?.id, closeActiveSession, watchedDurationRef])
+
+  useEffect(() => {
+    if (!isPlaying || currentVideo == null) return
+    ensureSessionOpen(currentVideo.id)
+  }, [isPlaying, currentVideo?.id, ensureSessionOpen])
 
   const handleStateChange = useCallback(
     (state: number) => {
@@ -247,18 +227,7 @@ export function Player() {
     if (usePlayerStore.getState().repeatMode === 'one') {
       if (video) {
         watchedDurationRef.current = 0
-        void openWatchSession({ videoId: video.id })
-          .then((data) => {
-            if (usePlayerStore.getState().currentVideo?.id === video.id) {
-              activeSessionIdRef.current = data.id
-            } else {
-              closeWatchSession(
-                { sessionId: data.id, position: 0, watchedDuration: 0 },
-                { onError: () => {} },
-              )
-            }
-          })
-          .catch(() => {})
+        ensureSessionOpen(video.id)
       }
       usePlayerStore.getState().seekTo(0)
     } else {
@@ -270,8 +239,7 @@ export function Player() {
     settings?.hideWatchedGlobal,
     updateVideoPosition,
     closeActiveSession,
-    openWatchSession,
-    closeWatchSession,
+    ensureSessionOpen,
   ])
 
   const currentPlayback = useCurrentPlayback(currentVideo?.id ?? null)
