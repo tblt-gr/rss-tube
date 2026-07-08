@@ -3,7 +3,7 @@
 
 <p align="center">
 <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white"></a>
-<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white"></a>
+<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white"></a>
 <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black"></a>
 <a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white"></a>
 <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white"></a>
@@ -33,12 +33,12 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 | <img src=".github/assets/screenshots/channel.png" alt="Channels view" width="100%">    | <img src=".github/assets/screenshots/filters.png" alt="Filters view" width="100%">       |
 | Playlists                                                                              | Playlist                                                                                 |
 | <img src=".github/assets/screenshots/playlists.png" alt="Playlists view" width="100%"> | <img src=".github/assets/screenshots/playlist.png" alt="Playlist view" width="100%">     |
-| Markers                                                                                | Settings                                                                                 |
-| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%">     | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%">     |
+| Markers                                                                                | Categories                                                                               |
+| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%">     | <img src=".github/assets/screenshots/categories.png" alt="Categories view" width="100%">     |
 | History                                                                                | Statistics                                                                               |
 | <img src=".github/assets/screenshots/history.png" alt="History view" width="100%">     | <img src=".github/assets/screenshots/statistics.png" alt="Statistics view" width="100%"> |
-| Account                                                                                | Categories                                                                               |
-| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">     | <img src=".github/assets/screenshots/categories.png" alt="Categories view" width="100%"> |
+| Account                                                                                | Settings                                                                                 |
+| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">     | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%"> |
 
 ## Features
 
@@ -47,6 +47,8 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 - **Filters**: whitelist/blacklist on title/description, per-channel and global
 - **Playlists, Watch Later and Liked Videos** with thumbnails and ordering
 - **Integrated player**: saved position, playback speed, editable markers
+- **Watch history** of previously played videos
+- **Statistics** dashboard on channels, categories and viewing activity
 - **Import/export** with selective import, merge mode and per-step progress
 - **Settings**: auto-save on change and channel search
 - **Real-time** WebSocket updates on refresh
@@ -58,8 +60,8 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 
 | Layer    | Technology                                                   |
 | -------- | ------------------------------------------------------------ |
-| API      | NestJS 10 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO   |
-| Frontend | React 19 · Vite 5 · TanStack Query · Zustand · React Router  |
+| API      | NestJS 11 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO   |
+| Frontend | React 19 · Vite 6 · TanStack Query · Zustand · React Router  |
 | Shared   | Zod schemas (API ↔ web)                                      |
 | Infra    | Docker Compose · Nginx · Node 22                             |
 
