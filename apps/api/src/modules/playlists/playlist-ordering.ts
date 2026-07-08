@@ -4,7 +4,7 @@ import type { PlaylistDetailQuery } from '@shared/schemas/playlist.schema'
 function normalizePlaylistName(name: string): string {
   return name
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase('fr-FR')
 }
 
