@@ -41,7 +41,6 @@ export function playlistToDto(
 
 export function playlistToListDto(
   playlist: PlaylistBase & {
-    thumbnailVideoId: number | null
     thumbnailVideo: { youtubeId: string } | null
     _count: { items: number }
     items: { video: { youtubeId: string } }[]
