@@ -529,6 +529,18 @@ describe('PlaylistsService', () => {
       )
     })
 
+    it('marks liked videos in a non-Likes paginated playlist', async () => {
+      prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
+      prisma.playlistItem.findMany.mockResolvedValue([makeItem(1, 0, new Date(), new Date())])
+      prisma.playlistItem.count.mockResolvedValue(1)
+
+      const result = (await service.findOne('my-playlist', { page: 1 })) as {
+        videos: { video: { isLiked: boolean } }[]
+      }
+
+      expect(result.videos[0].video.isLiked).toBe(true)
+    })
+
     it('filters by q on title and description', async () => {
       prisma.playlist.findUnique.mockResolvedValue(makePlaylistWithCount())
 
