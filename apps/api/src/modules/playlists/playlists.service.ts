@@ -38,10 +38,11 @@ import {
   resolvePlaylistThumbnailUrl,
 } from '@modules/playlists/playlist.mapper'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
-
-const YOUTUBE_VIDEO_ID_REGEX =
-  /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/
-const RAW_VIDEO_ID_REGEX = /^[\w-]{11}$/
+import { extractPlaylistVideoId } from '@modules/playlists/playlist-url'
+import {
+  buildPlaylistItemOrderBy,
+  comparePlaylistNames,
+} from '@modules/playlists/playlist-ordering'
 
 const LIST_INCLUDE = {
   _count: { select: { items: true } },
@@ -55,6 +56,8 @@ const LIST_INCLUDE = {
 
 @Injectable()
 export class PlaylistsService implements OnModuleInit {
+  private likesPlaylistId: number | null = null
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly youtubeMetadata: YoutubeMetadataService,
@@ -67,11 +70,22 @@ export class PlaylistsService implements OnModuleInit {
       create: { name: WATCH_LATER_NAME, type: PlaylistType.WATCH_LATER, slug: WATCH_LATER_SLUG },
     })
 
-    await this.prisma.playlist.upsert({
+    const likes = await this.prisma.playlist.upsert({
       where: { slug: LIKES_SLUG },
       update: {},
       create: { name: LIKES_NAME, type: PlaylistType.LIKES, slug: LIKES_SLUG },
     })
+    this.likesPlaylistId = likes.id
+  }
+
+  private async getLikesPlaylistId(): Promise<number | null> {
+    if (this.likesPlaylistId !== null) return this.likesPlaylistId
+    const likes = await this.prisma.playlist.findUnique({
+      where: { slug: LIKES_SLUG },
+      select: { id: true },
+    })
+    this.likesPlaylistId = likes?.id ?? null
+    return this.likesPlaylistId
   }
 
   async create(dto: CreatePlaylistDto): Promise<Playlist> {
@@ -135,7 +149,7 @@ export class PlaylistsService implements OnModuleInit {
       ])
       const start = (query.page - 1) * query.limit
       const sortedPlaylists = playlists
-        .sort((a, b) => this.comparePlaylistNames(a.name, b.name))
+        .sort((a, b) => comparePlaylistNames(a.name, b.name))
         .slice(start, start + query.limit)
 
       return {
@@ -169,18 +183,6 @@ export class PlaylistsService implements OnModuleInit {
     }
   }
 
-  private comparePlaylistNames(a: string, b: string): number {
-    const normalizedA = this.normalizePlaylistName(a)
-    const normalizedB = this.normalizePlaylistName(b)
-    if (normalizedA < normalizedB) return -1
-    if (normalizedA > normalizedB) return 1
-    return 0
-  }
-
-  private normalizePlaylistName(name: string): string {
-    return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('fr-FR')
-  }
-
   async findOne(
     slug: string,
     query?: PlaylistDetailQuery,
@@ -205,7 +207,7 @@ export class PlaylistsService implements OnModuleInit {
       include: {
         thumbnailVideo: { select: { youtubeId: true } },
         items: {
-          orderBy: this.buildPlaylistItemOrderBy(sort),
+          orderBy: buildPlaylistItemOrderBy(sort),
           include: {
             video: {
               include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
@@ -220,7 +222,7 @@ export class PlaylistsService implements OnModuleInit {
     const likedVideoIds =
       playlist.type === PlaylistType.LIKES
         ? new Set(playlist.items.map((item) => item.videoId))
-        : new Set<number>()
+        : await this.resolveLikedVideoIds(playlist.items.map((item) => item.videoId))
     return playlistToDetailDto(playlist, likedVideoIds)
   }
 
@@ -251,7 +253,7 @@ export class PlaylistsService implements OnModuleInit {
         : {}),
     }
 
-    const orderBy = this.buildPlaylistItemOrderBy(query.sort)
+    const orderBy = buildPlaylistItemOrderBy(query.sort)
 
     const [items, total] = await Promise.all([
       this.prisma.playlistItem.findMany({
@@ -271,7 +273,7 @@ export class PlaylistsService implements OnModuleInit {
     const likedVideoIds =
       playlist.type === PlaylistType.LIKES
         ? new Set(items.map((item) => item.videoId))
-        : new Set<number>()
+        : await this.resolveLikedVideoIds(items.map((item) => item.videoId))
 
     return {
       slug: playlist.slug,
@@ -292,22 +294,6 @@ export class PlaylistsService implements OnModuleInit {
       totalPages: Math.ceil(total / limit),
       total,
     }
-  }
-
-  private buildPlaylistItemOrderBy(
-    sort: PlaylistDetailQuery['sort'],
-  ): Prisma.PlaylistItemOrderByWithRelationInput {
-    return sort === 'dateAddedNewest'
-      ? { addedAt: 'desc' }
-      : sort === 'dateAddedOldest'
-        ? { addedAt: 'asc' }
-        : sort === 'publishedNewest'
-          ? { video: { publishedAt: 'desc' } }
-          : sort === 'publishedOldest'
-            ? { video: { publishedAt: 'asc' } }
-            : sort === 'mostPopular'
-              ? { video: { viewCount: { sort: 'desc', nulls: 'last' } } }
-              : { position: 'desc' }
   }
 
   async findVideoIds(slug: string): Promise<number[]> {
@@ -396,18 +382,10 @@ export class PlaylistsService implements OnModuleInit {
   }
 
   async removeVideo(slug: string, videoId: number): Promise<void> {
-    const playlist = await this.getPlaylistOrThrow(slug)
-    const playlistId = playlist.id
-
-    const item = await this.prisma.playlistItem.findUnique({
-      where: { playlistId_videoId: { playlistId, videoId } },
-    })
-    if (!item) {
-      throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
-    }
+    const { id, playlistId } = await this.getItemOrThrow(slug, videoId)
 
     await this.prisma.$transaction([
-      this.prisma.playlistItem.delete({ where: { id: item.id } }),
+      this.prisma.playlistItem.delete({ where: { id } }),
       this.prisma.playlist.update({
         where: { id: playlistId },
         data: { updatedAt: new Date() },
@@ -416,15 +394,7 @@ export class PlaylistsService implements OnModuleInit {
   }
 
   async moveVideo(slug: string, videoId: number, direction: 'first' | 'last'): Promise<void> {
-    const playlist = await this.getPlaylistOrThrow(slug)
-    const playlistId = playlist.id
-
-    const item = await this.prisma.playlistItem.findUnique({
-      where: { playlistId_videoId: { playlistId, videoId } },
-    })
-    if (!item) {
-      throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
-    }
+    const { id: itemId, playlistId } = await this.getItemOrThrow(slug, videoId)
 
     const allItems = await this.prisma.playlistItem.findMany({
       where: { playlistId },
@@ -433,13 +403,13 @@ export class PlaylistsService implements OnModuleInit {
     })
 
     const ids = allItems.map((i) => i.id)
-    const currentIndex = ids.indexOf(item.id)
+    const currentIndex = ids.indexOf(itemId)
     ids.splice(currentIndex, 1)
 
     if (direction === 'first') {
-      ids.unshift(item.id)
+      ids.unshift(itemId)
     } else {
-      ids.push(item.id)
+      ids.push(itemId)
     }
 
     await this.prisma.$transaction([
@@ -492,20 +462,11 @@ export class PlaylistsService implements OnModuleInit {
   }
 
   async setThumbnail(slug: string, videoId: number): Promise<void> {
-    const playlist = await this.getPlaylistOrThrow(slug)
-    const playlistId = playlist.id
-
-    const item = await this.prisma.playlistItem.findUnique({
-      where: { playlistId_videoId: { playlistId, videoId } },
-      include: { video: true },
-    })
-    if (!item) {
-      throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
-    }
+    const { playlistId } = await this.getItemOrThrow(slug, videoId)
 
     await this.prisma.playlist.update({
       where: { id: playlistId },
-      data: { thumbnailVideoId: item.videoId },
+      data: { thumbnailVideoId: videoId },
     })
   }
 
@@ -519,10 +480,10 @@ export class PlaylistsService implements OnModuleInit {
 
   async resolveLikedVideoIds(videoIds: number[]): Promise<Set<number>> {
     if (videoIds.length === 0) return new Set()
-    const likesPlaylist = await this.prisma.playlist.findUnique({ where: { slug: LIKES_SLUG } })
-    if (!likesPlaylist) return new Set()
+    const likesPlaylistId = await this.getLikesPlaylistId()
+    if (likesPlaylistId === null) return new Set()
     const items = await this.prisma.playlistItem.findMany({
-      where: { playlistId: likesPlaylist.id, videoId: { in: videoIds } },
+      where: { playlistId: likesPlaylistId, videoId: { in: videoIds } },
       select: { videoId: true },
     })
     return new Set(items.map((item) => item.videoId))
@@ -550,7 +511,7 @@ export class PlaylistsService implements OnModuleInit {
     const playlist = await this.getPlaylistOrThrow(slug)
     const playlistId = playlist.id
 
-    const youtubeId = this.extractVideoId(youtubeUrl)
+    const youtubeId = extractPlaylistVideoId(youtubeUrl)
     if (!youtubeId) {
       throw new BadRequestException({ code: ErrorCode.PLAYLIST_INVALID_YOUTUBE_URL })
     }
@@ -604,6 +565,19 @@ export class PlaylistsService implements OnModuleInit {
       throw new NotFoundException({ code: ErrorCode.PLAYLIST_NOT_FOUND })
     }
     return playlist
+  }
+
+  private async getItemOrThrow(
+    slug: string,
+    videoId: number,
+  ): Promise<{ id: number; playlistId: number }> {
+    const item = await this.prisma.playlistItem.findFirst({
+      where: { videoId, playlist: { slug } },
+      select: { id: true, playlistId: true },
+    })
+    if (item) return item
+    await this.getPlaylistOrThrow(slug)
+    throw new NotFoundException({ code: ErrorCode.PLAYLIST_VIDEO_NOT_FOUND })
   }
 
   private async appendItem(playlistId: number, videoId: number): Promise<PlaylistItem> {
@@ -668,18 +642,4 @@ export class PlaylistsService implements OnModuleInit {
     return null
   }
 
-  private extractVideoId(input: string): string | null {
-    const trimmed = input.trim()
-
-    const urlMatch = trimmed.match(YOUTUBE_VIDEO_ID_REGEX)
-    if (urlMatch) {
-      return urlMatch[1]
-    }
-
-    if (RAW_VIDEO_ID_REGEX.test(trimmed)) {
-      return trimmed
-    }
-
-    return null
-  }
 }

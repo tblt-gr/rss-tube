@@ -148,6 +148,7 @@ model PlaylistItem {
 
   @@unique([playlistId, videoId])
   @@index([playlistId, position])
+  @@index([videoId])
   @@map("playlist_items")
 }
 

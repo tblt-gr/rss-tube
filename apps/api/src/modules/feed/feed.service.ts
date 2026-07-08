@@ -160,14 +160,40 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
     const existing = await this.prisma.video.findMany({
       where: { youtubeId: { in: youtubeIds } },
-      select: { youtubeId: true },
+      select: {
+        youtubeId: true,
+        channelId: true,
+        channelName: true,
+        channelYoutubeId: true,
+        channelAvatarUrl: true,
+        title: true,
+        description: true,
+        publishedAt: true,
+        viewCount: true,
+        isShort: true,
+      },
     })
-    const existingIds = new Set(existing.map((v) => v.youtubeId))
+    const existingById = new Map(existing.map((v) => [v.youtubeId, v]))
 
     const newEntries = entries.filter(
-      (e) => !existingIds.has(e.youtubeId) && (!options.skipShortsOnImport || !e.isShort),
+      (e) => !existingById.has(e.youtubeId) && (!options.skipShortsOnImport || !e.isShort),
     )
-    const existingEntries = entries.filter((e) => existingIds.has(e.youtubeId))
+    const avatarUrl = channel.avatarUrl ?? null
+    const changedEntries = entries.filter((e) => {
+      const current = existingById.get(e.youtubeId)
+      if (!current) return false
+      return (
+        current.channelId !== channel.id ||
+        current.channelName !== channel.name ||
+        current.channelYoutubeId !== channel.youtubeId ||
+        current.channelAvatarUrl !== avatarUrl ||
+        current.title !== e.title ||
+        current.description !== e.description ||
+        current.publishedAt.getTime() !== e.publishedAt.getTime() ||
+        current.viewCount !== e.viewCount ||
+        current.isShort !== e.isShort
+      )
+    })
 
     if (newEntries.length > 0) {
       await this.prisma.video.createMany({
@@ -176,7 +202,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
           channelId: channel.id,
           channelName: channel.name,
           channelYoutubeId: channel.youtubeId,
-          channelAvatarUrl: channel.avatarUrl ?? null,
+          channelAvatarUrl: avatarUrl,
           title: e.title,
           description: e.description,
           publishedAt: e.publishedAt,
@@ -187,16 +213,16 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       })
     }
 
-    if (existingEntries.length > 0) {
+    if (changedEntries.length > 0) {
       await this.prisma.$transaction(
-        existingEntries.map((e) =>
+        changedEntries.map((e) =>
           this.prisma.video.update({
             where: { youtubeId: e.youtubeId },
             data: {
               channelId: channel.id,
               channelName: channel.name,
               channelYoutubeId: channel.youtubeId,
-              channelAvatarUrl: channel.avatarUrl ?? null,
+              channelAvatarUrl: avatarUrl,
               title: e.title,
               description: e.description,
               publishedAt: e.publishedAt,
