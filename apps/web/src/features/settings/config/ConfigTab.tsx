@@ -655,6 +655,13 @@ export function ConfigTab() {
             />
           </div>
         </div>
+
+        <p className={styles.version}>
+          {t('configTab.version', {
+            version: __APP_VERSION__,
+            year: new Date().getFullYear(),
+          })}
+        </p>
       </Card>
 
       <Card>

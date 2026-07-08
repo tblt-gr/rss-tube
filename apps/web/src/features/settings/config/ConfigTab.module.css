@@ -150,3 +150,9 @@
 .accountSection {
   padding: var(--spacing-md) 0;
 }
+
+.version {
+  margin: var(--spacing-xl) 0 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}

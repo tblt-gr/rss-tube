@@ -470,7 +470,8 @@
     "resetAllError": "La réinitialisation des données a échoué",
     "skipShortsOnImportLabel": "Ne pas importer les Shorts",
     "skipShortsOnImportHint": "S'applique uniquement aux prochains rafraîchissements RSS. Les Shorts déjà importés sont conservés.",
-    "saveError": "Erreur lors de l'enregistrement"
+    "saveError": "Erreur lors de l'enregistrement",
+    "version": "v{{version}} · © {{year}} tblt-gr"
   },
   "accountTab": {
     "changeUsernameTitle": "Changer le nom d'utilisateur",

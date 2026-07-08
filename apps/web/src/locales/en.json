@@ -470,7 +470,8 @@
     "resetAllError": "Failed to reset data",
     "skipShortsOnImportLabel": "Do not import Shorts",
     "skipShortsOnImportHint": "Applies only to future RSS refreshes. Shorts already imported are kept.",
-    "saveError": "Failed to save settings"
+    "saveError": "Failed to save settings",
+    "version": "v{{version}} · © {{year}} tblt-gr"
   },
   "accountTab": {
     "changeUsernameTitle": "Change username",
