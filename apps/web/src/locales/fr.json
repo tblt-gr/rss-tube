@@ -315,6 +315,12 @@
     "refreshMetadataLoading": "Rafraîchissement...",
     "refreshMetadataSuccess": "Informations de la chaîne mises à jour",
     "refreshMetadataError": "Impossible de rafraîchir les informations de la chaîne",
+    "refreshAllMetadataButton": "Tout rafraîchir",
+    "refreshAllMetadataLoading": "{{current}}/{{total}}",
+    "refreshAllMetadataSuccess_one": "{{count}} chaîne mise à jour",
+    "refreshAllMetadataSuccess_other": "{{count}} chaînes mises à jour",
+    "refreshAllMetadataPartial": "{{updated}} mises à jour, {{failed}} échouées",
+    "refreshAllMetadataError": "Impossible de rafraîchir les informations des chaînes",
     "searchPlaceholder": "Rechercher une chaîne…",
     "count_one": "{{count}} chaîne",
     "count_other": "{{count}} chaînes"

@@ -105,4 +105,12 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   emitRefreshComplete(newVideos: number) {
     this.server.emit('refresh:complete', { newVideos })
   }
+
+  emitChannelsMetadataProgress(current: number, total: number) {
+    this.server.emit('channels:metadata-progress', { current, total })
+  }
+
+  emitChannelsMetadataComplete(updated: number, failed: number) {
+    this.server.emit('channels:metadata-complete', { updated, failed })
+  }
 }

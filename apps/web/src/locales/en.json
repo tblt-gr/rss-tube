@@ -315,6 +315,12 @@
     "refreshMetadataLoading": "Refreshing...",
     "refreshMetadataSuccess": "Channel information updated",
     "refreshMetadataError": "Unable to refresh channel information",
+    "refreshAllMetadataButton": "Refresh all",
+    "refreshAllMetadataLoading": "{{current}}/{{total}}",
+    "refreshAllMetadataSuccess_one": "{{count}} channel updated",
+    "refreshAllMetadataSuccess_other": "{{count}} channels updated",
+    "refreshAllMetadataPartial": "{{updated}} updated, {{failed}} failed",
+    "refreshAllMetadataError": "Unable to refresh channels information",
     "searchPlaceholder": "Search channels…",
     "count_one": "{{count}} channel",
     "count_other": "{{count}} channels"

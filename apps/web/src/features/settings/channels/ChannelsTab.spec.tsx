@@ -10,6 +10,12 @@ import { ChannelsTab } from '@/features/settings/channels/ChannelsTab'
 
 const updateChannelMock = vi.fn()
 const useChannelsPaginatedMock = vi.fn()
+const metadataTriggerMock = vi.fn()
+let metadataRefreshState = {
+  trigger: metadataTriggerMock,
+  isRefreshing: false,
+  progress: { current: 0, total: 0 },
+}
 
 const channelFilters: ChannelFilter[] = [
   {
@@ -80,6 +86,10 @@ vi.mock('@/api/channels', () => ({
   useRefreshChannelMetadata: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
+vi.mock('@/hooks/use-channels-metadata-refresh', () => ({
+  useChannelsMetadataRefresh: () => metadataRefreshState,
+}))
+
 vi.mock('@/hooks/use-infinite-scroll', () => ({
   useInfiniteScroll: () => ({ current: null }),
 }))
@@ -111,6 +121,12 @@ function renderWithClient(node: ReactNode) {
 describe('ChannelsTab', () => {
   beforeEach(() => {
     updateChannelMock.mockReset()
+    metadataTriggerMock.mockReset()
+    metadataRefreshState = {
+      trigger: metadataTriggerMock,
+      isRefreshing: false,
+      progress: { current: 0, total: 0 },
+    }
     useChannelFiltersMock.mockClear()
     useChannelsPaginatedMock.mockReturnValue({ channels, isLoading: false })
     useSearchStore.setState({ searchQuery: '' })
@@ -205,6 +221,27 @@ describe('ChannelsTab', () => {
     await user.click(screen.getByRole('menuitem', { name: 'channelsTab.deleteButton' }))
 
     expect(screen.getByRole('dialog', { name: 'deleteChannelDialog.title' })).toBeInTheDocument()
+  })
+
+  it('triggers a bulk metadata refresh when the header button is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithClient(<ChannelsTab />)
+
+    await user.click(screen.getByRole('button', { name: 'channelsTab.refreshAllMetadataButton' }))
+
+    expect(metadataTriggerMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('disables the refresh button and shows progress while refreshing', () => {
+    metadataRefreshState = {
+      trigger: metadataTriggerMock,
+      isRefreshing: true,
+      progress: { current: 2, total: 5 },
+    }
+    renderWithClient(<ChannelsTab />)
+
+    const button = screen.getByRole('button', { name: 'channelsTab.refreshAllMetadataLoading' })
+    expect(button).toBeDisabled()
   })
 
   it('passes search query from store to useChannelsPaginated', () => {

@@ -8,6 +8,8 @@ export const envSchema = z
     CORS_ORIGIN: z.string().default('http://localhost:5173'),
     GOOGLE_API_KEY: z.string().optional(),
     RSS_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(1),
+    CHANNEL_METADATA_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(1),
+    CHANNEL_METADATA_DELAY_MS: z.coerce.number().int().min(0).default(1000),
     AUTH_ENABLED: z
       .string()
       .transform((v) => v !== 'false' && v !== '0')

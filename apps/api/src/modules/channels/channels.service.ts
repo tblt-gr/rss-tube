@@ -5,6 +5,8 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
+import pLimit from 'p-limit'
 import type {
   Channel,
   ChannelListQuery,
@@ -20,12 +22,24 @@ import { RssService, type RssVideoEntry } from '@modules/feed/rss.service'
 import { FeedService } from '@modules/feed/feed.service'
 import { SettingsService } from '@modules/settings/settings.service'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
+import { EventsGateway } from '@websocket/events.gateway'
 import { toRssUrl } from '@lib/youtube-utils'
 import { applyGlobalFilters } from '@modules/feed/filter-entries'
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+type ChannelMetadataInput = {
+  id: number
+  youtubeId: string
+  name: string
+  avatarUrl: string | null
+  bannerUrl: string | null
+}
 
 @Injectable()
 export class ChannelsService {
   private readonly logger = new Logger(ChannelsService.name)
+  private metadataRefreshInProgress = false
 
   constructor(
     private readonly prisma: PrismaService,
@@ -33,6 +47,8 @@ export class ChannelsService {
     private readonly feedService: FeedService,
     private readonly settingsService: SettingsService,
     private readonly youtubeMetadata: YoutubeMetadataService,
+    private readonly events: EventsGateway,
+    private readonly configService: ConfigService,
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
@@ -309,6 +325,11 @@ export class ChannelsService {
       throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
     }
 
+    const updated = await this.applyChannelMetadata(channel as ChannelMetadataInput)
+    return this.toDto(updated)
+  }
+
+  private async applyChannelMetadata(channel: ChannelMetadataInput) {
     const rssUrl = toRssUrl(channel.youtubeId)
     const [entries, channelMeta] = await Promise.all([
       this.rss.fetchChannelVideos(rssUrl),
@@ -320,8 +341,8 @@ export class ChannelsService {
     const avatarUrl = channelMeta.avatarUrl ?? channel.avatarUrl
     const bannerUrl = channelMeta.bannerUrl ?? channel.bannerUrl
 
-    const updated = await this.prisma.channel.update({
-      where: { id },
+    return this.prisma.channel.update({
+      where: { id: channel.id },
       data: {
         name,
         avatarUrl,
@@ -329,7 +350,58 @@ export class ChannelsService {
       },
       include: { categories: true, filters: true },
     })
-    return this.toDto(updated)
+  }
+
+  async refreshAllMetadata(): Promise<void> {
+    if (this.metadataRefreshInProgress) {
+      this.logger.warn('Channel metadata refresh already in progress, skipping')
+      return
+    }
+    this.metadataRefreshInProgress = true
+
+    try {
+      const channels = await this.prisma.channel.findMany({
+        where: { muted: false, youtubeId: { not: null } },
+        orderBy: { name: 'asc' },
+      })
+
+      const total = channels.length
+      this.logger.log(`Starting channel metadata refresh for ${total} channels`)
+
+      const concurrency = this.configService.get<number>('CHANNEL_METADATA_CONCURRENCY') ?? 1
+      const delayMs = this.configService.get<number>('CHANNEL_METADATA_DELAY_MS') ?? 1000
+      const limit = pLimit(concurrency)
+
+      let processed = 0
+      let updated = 0
+      let failed = 0
+
+      await Promise.all(
+        channels.map((channel, index) =>
+          limit(async () => {
+            try {
+              await this.applyChannelMetadata(channel as ChannelMetadataInput)
+              updated++
+            } catch (error) {
+              failed++
+              this.logger.warn(`Metadata refresh failed for "${channel.name}": ${error}`)
+            } finally {
+              processed++
+              this.events.emitChannelsMetadataProgress(processed, total)
+            }
+
+            if (delayMs > 0 && index < channels.length - 1) {
+              await sleep(delayMs)
+            }
+          }),
+        ),
+      )
+
+      this.logger.log(`Channel metadata refresh complete: ${updated} updated, ${failed} failed`)
+      this.events.emitChannelsMetadataComplete(updated, failed)
+    } finally {
+      this.metadataRefreshInProgress = false
+    }
   }
 
   async remove(id: number, options: DeleteChannelDto = { keepVideosInFeed: false }): Promise<void> {
