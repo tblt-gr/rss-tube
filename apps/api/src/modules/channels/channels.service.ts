@@ -341,7 +341,7 @@ export class ChannelsService {
     const avatarUrl = channelMeta.avatarUrl ?? channel.avatarUrl
     const bannerUrl = channelMeta.bannerUrl ?? channel.bannerUrl
 
-    return this.prisma.channel.update({
+    const updated = await this.prisma.channel.update({
       where: { id: channel.id },
       data: {
         name,
@@ -350,6 +350,18 @@ export class ChannelsService {
       },
       include: { categories: true, filters: true },
     })
+
+    await this.prisma.video.updateMany({
+      where: {
+        OR: [
+          { channelId: channel.id },
+          { channelId: null, channelYoutubeId: channel.youtubeId },
+        ],
+      },
+      data: { channelName: name, channelAvatarUrl: avatarUrl },
+    })
+
+    return updated
   }
 
   async refreshAllMetadata(): Promise<void> {

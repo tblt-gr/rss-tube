@@ -770,6 +770,15 @@ describe('ChannelsService', () => {
         include: expect.anything(),
       })
       expect(prisma.video.createMany).not.toHaveBeenCalled()
+      expect(prisma.video.updateMany).toHaveBeenCalledWith({
+        where: {
+          OR: [
+            { channelId: 1 },
+            { channelId: null, channelYoutubeId: 'UC123' },
+          ],
+        },
+        data: { channelName: 'Fresh Name', channelAvatarUrl: 'https://yt3.ggpht.com/fresh.jpg' },
+      })
       expect(result.name).toBe('Fresh Name')
       expect(result.avatarUrl).toBe('https://yt3.ggpht.com/fresh.jpg')
       expect(result.bannerUrl).toBe('https://yt3.ggpht.com/fresh-banner.jpg')

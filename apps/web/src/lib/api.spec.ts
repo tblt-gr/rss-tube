@@ -25,4 +25,17 @@ describe('api client', () => {
       }),
     )
   })
+
+  it('resolves to undefined for an accepted response with an empty body', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 202,
+        text: () => Promise.resolve(''),
+      }),
+    )
+
+    await expect(api.post('/channels/refresh-all-metadata', {})).resolves.toBeUndefined()
+  })
 })
