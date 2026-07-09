@@ -872,6 +872,17 @@ describe('ChannelsService', () => {
       expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(1, 1)
     })
 
+    it('should swallow a load failure, still emit completion and release the guard', async () => {
+      prisma.channel.findMany.mockRejectedValueOnce(new Error('db down'))
+
+      await expect(service.refreshAllMetadata()).resolves.toBeUndefined()
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(0, 0)
+
+      prisma.channel.findMany.mockResolvedValue([])
+      await service.refreshAllMetadata()
+      expect(prisma.channel.findMany).toHaveBeenCalledTimes(2)
+    })
+
     it('should ignore a second trigger while a refresh is already running', async () => {
       prisma.channel.findMany.mockResolvedValue([makeChannel({ id: 1, youtubeId: 'UC1' })])
       rss.fetchChannelVideos.mockResolvedValue([])

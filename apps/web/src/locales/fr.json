@@ -445,6 +445,7 @@
     "refreshChannelsMetadataLabel": "Informations des chaînes",
     "refreshChannelsMetadataHint": "Rafraîchit le nom, l'avatar et la bannière de toutes les chaînes. S'exécute en arrière-plan, une chaîne à la fois.",
     "refreshChannelsMetadataButton": "Rafraîchir les informations",
+    "refreshChannelsMetadataEmpty": "Aucune chaîne à rafraîchir",
     "refreshChannelsMetadataLoading": "{{current}}/{{total}}",
     "refreshChannelsMetadataSuccess_one": "{{count}} chaîne mise à jour",
     "refreshChannelsMetadataSuccess_other": "{{count}} chaînes mises à jour",

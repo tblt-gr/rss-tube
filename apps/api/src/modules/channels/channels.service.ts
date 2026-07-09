@@ -358,6 +358,8 @@ export class ChannelsService {
       return
     }
     this.metadataRefreshInProgress = true
+    let updated = 0
+    let failed = 0
 
     try {
       const channels = await this.prisma.channel.findMany({
@@ -373,8 +375,6 @@ export class ChannelsService {
       const limit = pLimit(concurrency)
 
       let processed = 0
-      let updated = 0
-      let failed = 0
 
       await Promise.all(
         channels.map((channel, index) =>
@@ -398,9 +398,11 @@ export class ChannelsService {
       )
 
       this.logger.log(`Channel metadata refresh complete: ${updated} updated, ${failed} failed`)
-      this.events.emitChannelsMetadataComplete(updated, failed)
+    } catch (error) {
+      this.logger.error(`Channel metadata refresh aborted: ${error}`)
     } finally {
       this.metadataRefreshInProgress = false
+      this.events.emitChannelsMetadataComplete(updated, failed)
     }
   }
 

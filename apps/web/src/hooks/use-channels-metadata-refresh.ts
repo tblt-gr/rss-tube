@@ -32,6 +32,8 @@ export function useChannelsMetadataRefresh() {
             failed: data.failed,
           }),
         )
+      } else if (data.updated === 0) {
+        push(t('configTab.refreshChannelsMetadataEmpty'))
       } else {
         push(t('configTab.refreshChannelsMetadataSuccess', { count: data.updated }))
       }

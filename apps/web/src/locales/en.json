@@ -445,6 +445,7 @@
     "refreshChannelsMetadataLabel": "Channel information",
     "refreshChannelsMetadataHint": "Refresh the name, avatar and banner of every channel. Runs in the background, one channel at a time.",
     "refreshChannelsMetadataButton": "Refresh channel information",
+    "refreshChannelsMetadataEmpty": "No channels to refresh",
     "refreshChannelsMetadataLoading": "{{current}}/{{total}}",
     "refreshChannelsMetadataSuccess_one": "{{count}} channel updated",
     "refreshChannelsMetadataSuccess_other": "{{count}} channels updated",
