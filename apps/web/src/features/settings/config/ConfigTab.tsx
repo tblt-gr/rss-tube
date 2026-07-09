@@ -11,6 +11,7 @@ import {
   useResetAll,
 } from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
+import { useChannelsMetadataRefresh } from '@/hooks/use-channels-metadata-refresh'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { downloadJson } from '@/lib/download'
 import { Button } from '@/components/ui/button/Button'
@@ -70,6 +71,11 @@ export function ConfigTab() {
   const { data: settings } = useSettings()
   const { mutate: saveSettings } = useUpdateSettings()
   const push = useToastStore((s) => s.push)
+  const {
+    trigger: triggerMetadataRefresh,
+    isRefreshing: isRefreshingMetadata,
+    progress: metadataProgress,
+  } = useChannelsMetadataRefresh()
 
   const queryClient = useQueryClient()
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
@@ -577,6 +583,26 @@ export function ConfigTab() {
               }}
             />
             <p className={styles.fieldHint}>{t('configTab.autoDeleteHint')}</p>
+          </div>
+
+          <div className={styles.field}>
+            <label className={styles.label}>{t('configTab.refreshChannelsMetadataLabel')}</label>
+            <p className={styles.fieldHint}>{t('configTab.refreshChannelsMetadataHint')}</p>
+            <div className={styles.inlineAction}>
+              <Button
+                variant="secondary-outline"
+                icon="refresh"
+                onClick={triggerMetadataRefresh}
+                disabled={isRefreshingMetadata}
+              >
+                {isRefreshingMetadata
+                  ? t('configTab.refreshChannelsMetadataLoading', {
+                      current: metadataProgress.current,
+                      total: metadataProgress.total,
+                    })
+                  : t('configTab.refreshChannelsMetadataButton')}
+              </Button>
+            </div>
           </div>
         </div>
       </Card>

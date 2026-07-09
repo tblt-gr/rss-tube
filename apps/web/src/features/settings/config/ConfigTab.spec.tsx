@@ -5,6 +5,12 @@ import { ConfigTab } from '@/features/settings/config/ConfigTab'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()
+const metadataTriggerMock = vi.fn()
+let metadataRefreshState = {
+  trigger: metadataTriggerMock,
+  isRefreshing: false,
+  progress: { current: 0, total: 0 },
+}
 
 const settingsData = {
   refreshIntervalMinutes: 15,
@@ -36,6 +42,10 @@ vi.mock('@/stores/toast-store', () => ({
     selector({ push: mockPush }),
 }))
 
+vi.mock('@/hooks/use-channels-metadata-refresh', () => ({
+  useChannelsMetadataRefresh: () => metadataRefreshState,
+}))
+
 function renderConfigTab() {
   const queryClient = new QueryClient()
   return render(
@@ -49,6 +59,12 @@ describe('ConfigTab', () => {
   beforeEach(() => {
     mockMutate.mockClear()
     mockPush.mockClear()
+    metadataTriggerMock.mockClear()
+    metadataRefreshState = {
+      trigger: metadataTriggerMock,
+      isRefreshing: false,
+      progress: { current: 0, total: 0 },
+    }
     vi.useFakeTimers()
   })
 
@@ -222,6 +238,30 @@ describe('ConfigTab', () => {
 
     expect(mockMutate).toHaveBeenCalledTimes(1)
     expect(mockMutate).toHaveBeenCalledWith({ refreshIntervalMinutes: 25 }, expect.any(Object))
+  })
+
+  it('triggers a bulk channel metadata refresh from the feed card button', () => {
+    renderConfigTab()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'configTab.refreshChannelsMetadataButton' }),
+    )
+
+    expect(metadataTriggerMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('disables the metadata refresh button and shows progress while running', () => {
+    metadataRefreshState = {
+      trigger: metadataTriggerMock,
+      isRefreshing: true,
+      progress: { current: 1, total: 4 },
+    }
+
+    renderConfigTab()
+
+    expect(
+      screen.getByRole('button', { name: 'configTab.refreshChannelsMetadataLoading' }),
+    ).toBeDisabled()
   })
 
   it('shows error toast and reverts form on save failure', () => {

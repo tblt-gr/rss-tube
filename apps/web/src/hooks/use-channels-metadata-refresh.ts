@@ -27,13 +27,13 @@ export function useChannelsMetadataRefresh() {
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
       if (data.failed > 0) {
         push(
-          t('channelsTab.refreshAllMetadataPartial', {
+          t('configTab.refreshChannelsMetadataPartial', {
             updated: data.updated,
             failed: data.failed,
           }),
         )
       } else {
-        push(t('channelsTab.refreshAllMetadataSuccess', { count: data.updated }))
+        push(t('configTab.refreshChannelsMetadataSuccess', { count: data.updated }))
       }
     }
 
@@ -58,7 +58,7 @@ export function useChannelsMetadataRefresh() {
     setProgress({ current: 0, total: 0 })
     refreshAllChannelsMetadata().catch(() => {
       setIsRefreshing(false)
-      push(t('channelsTab.refreshAllMetadataError'))
+      push(t('configTab.refreshChannelsMetadataError'), 'error')
     })
   }, [isRefreshing, push, t])
 
