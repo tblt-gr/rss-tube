@@ -84,7 +84,6 @@
 
 .label {
   font-size: var(--font-size-md);
-  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
