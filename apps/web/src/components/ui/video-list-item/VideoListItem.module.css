@@ -1,14 +1,15 @@
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 50px;
+  grid-template-columns: var(--list-thumbnail-width, 200px) minmax(0, 1fr) 50px;
   align-items: center;
-  gap: var(--spacing-sm);
+  column-gap: var(--lvi-col-gap, var(--spacing-sm));
+  row-gap: var(--spacing-sm);
   min-width: 0;
 }
 
 .withLeading {
-  grid-template-columns: 36px 200px minmax(0, 1fr) 50px;
+  grid-template-columns: 36px var(--list-thumbnail-width, 200px) minmax(0, 1fr) 50px;
 }
 
 .compact {
@@ -51,6 +52,7 @@
 .menuButton {
   align-self: center;
   justify-self: end;
+  margin-left: var(--lvi-menu-offset, 0);
 }
 
 .largeThumbnail .menuButton {

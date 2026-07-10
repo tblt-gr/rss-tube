@@ -185,16 +185,15 @@
   }
 
   .content {
-    width: 100%;
+    margin-inline: calc(-1 * var(--container-margin));
   }
 }
 
 @media (max-width: 545px) {
-  .videoItem {
-    grid-template-columns: var(--playlist-item-thumbnail-width) auto 50px;
-  }
-
-  .videoIndex {
-    display: none;
+  .videoList {
+    --list-thumbnail-width: 140px;
+    --list-thumbnail-height: 79px;
+    --lvi-col-gap: var(--spacing-xs);
+    --lvi-menu-offset: calc(-1 * var(--spacing-xs));
   }
 }

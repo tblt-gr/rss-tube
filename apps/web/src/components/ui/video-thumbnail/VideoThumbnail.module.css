@@ -26,8 +26,8 @@
 }
 
 .default {
-  width: 200px;
-  height: 113px;
+  width: var(--list-thumbnail-width, 200px);
+  height: var(--list-thumbnail-height, 113px);
 }
 
 .compact {
