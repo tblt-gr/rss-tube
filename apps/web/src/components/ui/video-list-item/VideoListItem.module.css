@@ -9,7 +9,10 @@
 }
 
 .withLeading {
-  grid-template-columns: 36px var(--list-thumbnail-width, 200px) minmax(0, 1fr) 50px;
+  grid-template-columns: var(--lvi-leading-col, 36px) var(--list-thumbnail-width, 200px) minmax(
+      0,
+      1fr
+    ) auto;
 }
 
 .compact {
@@ -37,6 +40,7 @@
 
 .details {
   min-width: 0;
+  margin-left: var(--lvi-details-offset, 0);
 }
 
 .title {

@@ -185,7 +185,7 @@
   }
 
   .content {
-    margin-inline: calc(-1 * var(--container-margin));
+    margin-right: calc(-1 * var(--container-margin));
   }
 }
 
@@ -193,7 +193,13 @@
   .videoList {
     --list-thumbnail-width: 140px;
     --list-thumbnail-height: 79px;
-    --lvi-col-gap: var(--spacing-xs);
-    --lvi-menu-offset: calc(-1 * var(--spacing-xs));
+    --lvi-leading-col: min-content;
+    --lvi-col-gap: var(--spacing-sm);
+    --lvi-details-offset: var(--spacing-sm);
+    --lvi-menu-offset: calc(-1 * var(--spacing-sm));
+  }
+
+  .sortButton {
+    margin-left: 0;
   }
 }
