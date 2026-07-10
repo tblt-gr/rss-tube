@@ -17,7 +17,7 @@ export function useFocusTrap(active = true) {
 
     const initialFocusable = Array.from(
       container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS),
-    )
+    ).filter((el) => !el.hasAttribute('data-skip-initial-focus'))
     initialFocusable[0]?.focus()
 
     const handleKeyDown = (e: KeyboardEvent) => {

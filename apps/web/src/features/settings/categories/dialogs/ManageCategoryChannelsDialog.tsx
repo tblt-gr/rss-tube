@@ -86,6 +86,7 @@ export function ManageCategoryChannelsDialog({
           onChange={setSearchQuery}
           placeholder={t('manageCategoryChannelsDialog.searchPlaceholder')}
           ariaLabel={t('manageCategoryChannelsDialog.searchAriaLabel')}
+          autoFocus={false}
         />
       )}
 
