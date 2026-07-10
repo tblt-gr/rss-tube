@@ -106,6 +106,7 @@
 @media (max-width: 900px) {
   :root {
     --container-margin: var(--spacing-md);
+    --font-size-4xl: 28px;
   }
 }
 
