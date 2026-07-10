@@ -58,6 +58,19 @@ function createMockYoutubeMetadata() {
   }
 }
 
+function createMockEvents() {
+  return {
+    emitChannelsMetadataProgress: vi.fn(),
+    emitChannelsMetadataComplete: vi.fn(),
+  }
+}
+
+function createMockConfig() {
+  return {
+    get: vi.fn().mockReturnValue(undefined),
+  }
+}
+
 function makeChannel(
   overrides: Partial<{
     id: number
@@ -144,6 +157,8 @@ describe('ChannelsService', () => {
   let feedService: ReturnType<typeof createMockFeedService>
   let settingsService: ReturnType<typeof createMockSettings>
   let youtubeMetadata: ReturnType<typeof createMockYoutubeMetadata>
+  let events: ReturnType<typeof createMockEvents>
+  let config: ReturnType<typeof createMockConfig>
 
   beforeEach(() => {
     prisma = createMockPrisma()
@@ -151,6 +166,8 @@ describe('ChannelsService', () => {
     feedService = createMockFeedService()
     settingsService = createMockSettings()
     youtubeMetadata = createMockYoutubeMetadata()
+    events = createMockEvents()
+    config = createMockConfig()
     youtubeMetadata.resolveChannelMeta.mockResolvedValue({ channelId: 'UC123', avatarUrl: null })
     prisma.globalFilter.findMany.mockResolvedValue([])
     feedService.upsertChannelVideos.mockResolvedValue(0)
@@ -160,6 +177,8 @@ describe('ChannelsService', () => {
       feedService as never,
       settingsService as never,
       youtubeMetadata as never,
+      events as never,
+      config as never,
     )
   })
 
@@ -751,6 +770,15 @@ describe('ChannelsService', () => {
         include: expect.anything(),
       })
       expect(prisma.video.createMany).not.toHaveBeenCalled()
+      expect(prisma.video.updateMany).toHaveBeenCalledWith({
+        where: {
+          OR: [
+            { channelId: 1 },
+            { channelId: null, channelYoutubeId: 'UC123' },
+          ],
+        },
+        data: { channelName: 'Fresh Name', channelAvatarUrl: 'https://yt3.ggpht.com/fresh.jpg' },
+      })
       expect(result.name).toBe('Fresh Name')
       expect(result.avatarUrl).toBe('https://yt3.ggpht.com/fresh.jpg')
       expect(result.bannerUrl).toBe('https://yt3.ggpht.com/fresh-banner.jpg')
@@ -800,6 +828,81 @@ describe('ChannelsService', () => {
       await expect(service.refreshMetadata(999)).rejects.toThrow(NotFoundException)
       expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
       expect(prisma.channel.update).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('refreshAllMetadata', () => {
+    beforeEach(() => {
+      config.get.mockImplementation((key: string) =>
+        key === 'CHANNEL_METADATA_DELAY_MS' ? 0 : 1,
+      )
+    })
+
+    it('should refresh every non-muted channel and emit a completion summary', async () => {
+      const channels = [
+        makeChannel({ id: 1, name: 'A', youtubeId: 'UC1' }),
+        makeChannel({ id: 2, name: 'B', youtubeId: 'UC2' }),
+      ]
+      prisma.channel.findMany.mockResolvedValue(channels)
+      rss.fetchChannelVideos.mockResolvedValue([makeRssEntry({ authorName: 'Fresh' })])
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UC1',
+        avatarUrl: 'https://yt3.ggpht.com/a.jpg',
+        bannerUrl: null,
+      })
+      prisma.channel.update.mockResolvedValue(makeChannel())
+
+      await service.refreshAllMetadata()
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith({
+        where: { muted: false, youtubeId: { not: null } },
+        orderBy: { name: 'asc' },
+      })
+      expect(prisma.channel.update).toHaveBeenCalledTimes(2)
+      expect(events.emitChannelsMetadataProgress).toHaveBeenCalledTimes(2)
+      expect(events.emitChannelsMetadataProgress).toHaveBeenLastCalledWith(2, 2)
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(2, 0)
+    })
+
+    it('should count a failing channel and keep processing the others', async () => {
+      const channels = [
+        makeChannel({ id: 1, name: 'A', youtubeId: 'UC1' }),
+        makeChannel({ id: 2, name: 'B', youtubeId: 'UC2' }),
+      ]
+      prisma.channel.findMany.mockResolvedValue(channels)
+      rss.fetchChannelVideos
+        .mockRejectedValueOnce(new Error('rss down'))
+        .mockResolvedValue([makeRssEntry({ authorName: 'Fresh' })])
+      prisma.channel.update.mockResolvedValue(makeChannel())
+
+      await service.refreshAllMetadata()
+
+      expect(prisma.channel.update).toHaveBeenCalledTimes(1)
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(1, 1)
+    })
+
+    it('should swallow a load failure, still emit completion and release the guard', async () => {
+      prisma.channel.findMany.mockRejectedValueOnce(new Error('db down'))
+
+      await expect(service.refreshAllMetadata()).resolves.toBeUndefined()
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(0, 0)
+
+      prisma.channel.findMany.mockResolvedValue([])
+      await service.refreshAllMetadata()
+      expect(prisma.channel.findMany).toHaveBeenCalledTimes(2)
+    })
+
+    it('should ignore a second trigger while a refresh is already running', async () => {
+      prisma.channel.findMany.mockResolvedValue([makeChannel({ id: 1, youtubeId: 'UC1' })])
+      rss.fetchChannelVideos.mockResolvedValue([])
+      prisma.channel.update.mockResolvedValue(makeChannel())
+
+      const first = service.refreshAllMetadata()
+      const second = service.refreshAllMetadata()
+      await Promise.all([first, second])
+
+      expect(prisma.channel.findMany).toHaveBeenCalledTimes(1)
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledTimes(1)
     })
   })
 

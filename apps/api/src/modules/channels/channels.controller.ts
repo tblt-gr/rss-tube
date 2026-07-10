@@ -62,6 +62,12 @@ export class ChannelsController {
     return this.channelsService.update(id, body)
   }
 
+  @Post('refresh-all-metadata')
+  @HttpCode(HttpStatus.ACCEPTED)
+  refreshAllMetadata(): void {
+    void this.channelsService.refreshAllMetadata()
+  }
+
   @Post(':id/refresh-metadata')
   async refreshMetadata(@Param('id', ParseIntPipe) id: number): Promise<Channel> {
     return this.channelsService.refreshMetadata(id)
