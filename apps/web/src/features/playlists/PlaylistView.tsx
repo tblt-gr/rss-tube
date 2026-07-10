@@ -18,6 +18,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { PlaylistVideoList } from '@/features/playlists/PlaylistVideoList'
 import { PlaylistSidePanel } from '@/features/playlists/PlaylistSidePanel'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './PlaylistView.module.css'
 
 export type SortOrder =
@@ -130,7 +131,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   }, [slug, playlist?.videoCount, queryClient, setQueue, play, push, t])
 
   return (
-    <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
       {(isLoading || error) && <PlaylistViewSkeleton isProtected={isProtectedSlug} />}
 
       {!error && playlist && (
@@ -199,6 +200,6 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   )
 }

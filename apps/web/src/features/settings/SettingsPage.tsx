@@ -5,6 +5,7 @@ import { useChannels } from '@/api/channels'
 import { useGlobalFilters } from '@/api/global-filters'
 import { Icon } from '@/components/ui/icon/Icon'
 import { useAuthStore } from '@/stores/auth-store'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './SettingsPage.module.css'
 
 interface SettingsPageProps {
@@ -22,7 +23,7 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
     isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab
 
   return (
-    <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
+    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop className={styles.container}>
       <nav className={styles.tabBar} aria-label={t('settingsPage.ariaLabel')}>
         <NavLink
           to="/settings/channels"
@@ -79,6 +80,6 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
       <div className={styles.tabContent}>
         <Outlet />
       </div>
-    </div>
+    </PageContainer>
   )
 }

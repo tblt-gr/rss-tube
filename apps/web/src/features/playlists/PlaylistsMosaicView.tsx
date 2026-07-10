@@ -15,6 +15,7 @@ import { getResponsiveFeedColumnVars } from '@/lib/responsive-feed-columns'
 import { compareTextInsensitive } from '@/lib/text-sort'
 import { CreatePlaylistDialog } from '@/features/playlists/dialogs/CreatePlaylistDialog'
 import { PlaylistsMosaicViewSkeleton } from '@/components/skeleton/playlist/PlaylistsMosaicViewSkeleton'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './PlaylistsMosaicView.module.css'
 
 type SortOrder = 'default' | 'az' | 'recentlyAdded'
@@ -63,7 +64,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   }, [playlists, sortOrder, t])
 
   return (
-    <main className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+    <PageContainer as="main" sidebarOpen={sidebarOpen}>
       <div className={styles.header}>
         <h1 className={styles.title}>
           {t('playlistsMosaicView.title')}
@@ -114,6 +115,6 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
         </>
       )}
       {showCreate && <CreatePlaylistDialog onClose={() => setShowCreate(false)} />}
-    </main>
+    </PageContainer>
   )
 }

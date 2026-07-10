@@ -1,19 +1,3 @@
-.container {
-  position: relative;
-  margin-left: calc(var(--container-margin) + var(--sidebar-width));
-  margin-right: var(--container-margin);
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: var(--spacing-xl);
-}
-
-.containerNoMenu {
-  position: relative;
-  margin-left: var(--container-margin);
-  margin-right: var(--container-margin);
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: var(--spacing-xl);
-}
-
 .header {
   display: flex;
   align-items: center;
@@ -49,10 +33,6 @@
 }
 
 @media (max-width: 900px) {
-  .container {
-    margin-left: var(--container-margin);
-  }
-
   .rankings {
     grid-template-columns: 1fr;
   }

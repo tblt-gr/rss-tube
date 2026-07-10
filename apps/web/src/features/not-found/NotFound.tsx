@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '@/components/ui/icon/Icon'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './NotFound.module.css'
 import { Button } from '@/components/ui/button/Button.tsx'
 
@@ -13,7 +14,7 @@ export function NotFound({ sidebarOpen = true }: NotFoundProps) {
   const { t } = useTranslation()
 
   return (
-    <main className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+    <PageContainer as="main" sidebarOpen={sidebarOpen} variant="centered" mobileFlushTop>
       <div className={styles.content}>
         <p className={styles.code}>404</p>
         <h1 className={styles.title}>{t('notFound.title')}</h1>
@@ -23,6 +24,6 @@ export function NotFound({ sidebarOpen = true }: NotFoundProps) {
           {t('notFound.backHome')}
         </Button>
       </div>
-    </main>
+    </PageContainer>
   )
 }

@@ -25,8 +25,10 @@ import { ChannelFiltersDialog } from '@/features/channel/dialogs/ChannelFiltersD
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './ChannelPage.module.css'
 
 type SortOption = 'recent' | 'popular' | 'oldest'
@@ -123,9 +125,28 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   const activeMenuVideoId = menu.data?.id ?? null
 
+  const isMobile = useMediaQuery('(max-width: 640px)')
+
+  const channelExtraMenuItems = useMemo<ContextMenuEntry[]>(() => {
+    if (!isMobile || !youtubeChannelId) return []
+    return [
+      {
+        icon: <Icon name="external-link" aria-hidden />,
+        label: t('channelPage.openOnYoutube'),
+        onClick: () =>
+          window.open(
+            `https://www.youtube.com/channel/${youtubeChannelId}`,
+            '_blank',
+            'noopener,noreferrer',
+          ),
+      },
+    ]
+  }, [isMobile, youtubeChannelId, t])
+
   const channelMenuItems = useChannelActionsMenu({
     channel: channel ?? null,
     t,
+    extraEntries: channelExtraMenuItems,
     keys: {
       filtersButton: 'channelPage.filtersButton',
       muteButton: 'channelPage.muteButton',
@@ -148,7 +169,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const bannerUrl = channel?.bannerUrl?.startsWith('https://') ? channel.bannerUrl : null
 
   return (
-    <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
+    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
       {showChannelHeaderSkeleton && <div className={styles.bannerSkeleton} aria-hidden="true" />}
       {bannerUrl && (
         <img
@@ -197,10 +218,12 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                 {channel?.name?.charAt(0).toUpperCase() ?? ''}
               </div>
             )}
-            <div>
+            <div className={styles.headerText}>
               <div className={styles.channelName}>
-                {channel?.name ?? ''}
-                {channel && <MuteToggleButton channel={channel} className={styles.iconMute} />}
+                <span className={styles.channelNameText}>{channel?.name ?? ''}</span>
+                {channel && !isMobile && (
+                  <MuteToggleButton channel={channel} className={styles.iconMute} />
+                )}
               </div>
               <div className={styles.videoCount}>
                 {t('channelPage.videoCount', { count: data?.total ?? 0 })}
@@ -208,16 +231,18 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             </div>
             {channel && (
               <div className={styles.headerActions}>
-                <a
-                  className={styles.iconLink}
-                  href={`https://www.youtube.com/channel/${youtubeChannelId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={t('channelPage.openOnYoutube')}
-                  title={t('channelPage.openOnYoutube')}
-                >
-                  <Icon name="external-link" aria-hidden />
-                </a>
+                {!isMobile && (
+                  <a
+                    className={styles.iconLink}
+                    href={`https://www.youtube.com/channel/${youtubeChannelId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('channelPage.openOnYoutube')}
+                    title={t('channelPage.openOnYoutube')}
+                  >
+                    <Icon name="external-link" aria-hidden />
+                  </a>
+                )}
                 <IconButton
                   icon="more-vert"
                   label={t('channelPage.actions')}
@@ -307,6 +332,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       {filtersOpen && channel && (
         <ChannelFiltersDialog channel={channel} onClose={() => setFiltersOpen(false)} />
       )}
-    </div>
+    </PageContainer>
   )
 }

@@ -101,6 +101,16 @@
   flex: 1;
 }
 
+@media (max-width: 900px) {
+  .leftGroup {
+    margin-left: var(--spacing-xs);
+  }
+
+  .rightGroup {
+    margin-right: var(--spacing-xs);
+  }
+}
+
 @media (max-width: 800px) {
   .searchContainer {
     display: none;

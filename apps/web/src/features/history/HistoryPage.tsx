@@ -23,6 +23,7 @@ import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
 import { Chip } from '@/components/ui/chip/Chip'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { ClearHistoryDialog } from '@/features/history/ClearHistoryDialog'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './HistoryPage.module.css'
 
 type Period = 'today' | 'week' | 'month' | 'all'
@@ -193,7 +194,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   )
 
   return (
-    <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+    <PageContainer sidebarOpen={sidebarOpen}>
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>{t('historyPage.title')}</h1>
         {items.length > 0 && (
@@ -330,6 +331,6 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
       )}
 
       {showClearDialog && <ClearHistoryDialog onClose={() => setShowClearDialog(false)} />}
-    </div>
+    </PageContainer>
   )
 }

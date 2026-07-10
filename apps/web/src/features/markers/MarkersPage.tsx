@@ -30,6 +30,7 @@ import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
 import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { formatTimecode } from '@/lib/format-duration'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './MarkersPage.module.css'
 
 type SortBy = 'recent' | 'video-az' | 'marker-az'
@@ -174,7 +175,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   }, [menu.data, addToQueue, deleteMarker, createMarker, push, t, openPlaylistSelector])
 
   return (
-    <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+    <PageContainer sidebarOpen={sidebarOpen}>
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>
           {t('markersPage.title')}
@@ -308,6 +309,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
           onClose={() => setEditingMarker(null)}
         />
       )}
-    </div>
+    </PageContainer>
   )
 }
