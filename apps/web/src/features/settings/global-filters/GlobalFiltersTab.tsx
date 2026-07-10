@@ -42,11 +42,12 @@ export function GlobalFiltersTab() {
         <p className={styles.hint}>{t('globalFiltersTab.hint')}</p>
         <Button
           icon="add-circle"
+          aria-label={t('globalFiltersTab.addFilter')}
           className={styles.addButton}
           onClick={() => setAddingFilter(true)}
           disabled={addingFilter || !!editingFilter}
         >
-          {t('globalFiltersTab.addFilter')}
+          <span className={styles.addButtonLabel}>{t('globalFiltersTab.addFilter')}</span>
         </Button>
       </div>
 

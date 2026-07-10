@@ -138,3 +138,24 @@ button.name {
     display: none;
   }
 }
+
+@media (max-width: 640px) {
+  .addButtonLabel {
+    display: none;
+  }
+
+  .addButton {
+    width: var(--item-size-md);
+    height: var(--item-size-md);
+    max-width: none;
+    margin-right: var(--spacing-sm);
+    padding: 0;
+    justify-content: center;
+    border: none;
+    background: transparent;
+  }
+
+  .addButton:hover:not(:disabled) {
+    background: var(--hover-color);
+  }
+}
