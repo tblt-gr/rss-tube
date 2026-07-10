@@ -489,16 +489,16 @@
 
 @media (max-width: 432px) {
   .container[data-state='mini'] {
-    width: 80vw;
-    height: calc(80vw * 0.7525);
+    width: 60vw;
+    height: calc(60vw * 0.7525);
   }
 
   .container[data-state='mini'][data-mini-queue-open='true'] {
-    height: min(calc(80vw * 1.435), calc(100vh - var(--header-height)));
+    height: min(calc(60vw * 1.435), calc(100vh - var(--header-height)));
   }
 
   .miniControls[data-mini-queue-open='true'] {
-    height: calc(80vw * 0.6825 + var(--mini-controls-height));
+    height: calc(60vw * 0.6825 + var(--mini-controls-height));
   }
 }
 
