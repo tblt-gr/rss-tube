@@ -86,7 +86,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
 
   return (
     <>
-      <PageContainer sidebarOpen={sidebarOpen}>
+      <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
         <div className={styles.header}>
           <h1 className={styles.title}>{t('statsPage.title')}</h1>
         </div>

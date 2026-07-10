@@ -175,7 +175,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   }, [menu.data, addToQueue, deleteMarker, createMarker, push, t, openPlaylistSelector])
 
   return (
-    <PageContainer sidebarOpen={sidebarOpen}>
+    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>
           {t('markersPage.title')}
@@ -202,12 +202,8 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         ) : (
           <EmptyState
             icon="marker"
-            title={
-              searchQuery.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')
-            }
-            description={
-              searchQuery.trim() ? undefined : t('markersPage.emptyStateDescription')
-            }
+            title={searchQuery.trim() ? t('markersPage.noResults') : t('markersPage.emptyState')}
+            description={searchQuery.trim() ? undefined : t('markersPage.emptyStateDescription')}
           />
         ))}
 
