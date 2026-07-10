@@ -1,3 +1,39 @@
+@property --scroll-fade-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-left {
+  0% {
+    --scroll-fade-l: 0px;
+  }
+  2% {
+    --scroll-fade-l: var(--spacing-lg);
+  }
+  100% {
+    --scroll-fade-l: var(--spacing-lg);
+  }
+}
+
+@keyframes scroll-fade-right {
+  0% {
+    --scroll-fade-r: var(--spacing-lg);
+  }
+  98% {
+    --scroll-fade-r: var(--spacing-lg);
+  }
+  100% {
+    --scroll-fade-r: 0px;
+  }
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -17,6 +53,45 @@
   flex-wrap: wrap;
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-lg);
+}
+
+@media (max-width: 640px) {
+  .periodSelector {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    --scroll-fade-l: 0px;
+    --scroll-fade-r: 0px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--scroll-fade-l),
+      #000 calc(100% - var(--scroll-fade-r)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--scroll-fade-l),
+      #000 calc(100% - var(--scroll-fade-r)),
+      transparent
+    );
+  }
+
+  .periodSelector::-webkit-scrollbar {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .periodSelector {
+      animation: scroll-fade-left linear, scroll-fade-right linear;
+      animation-timeline: scroll(self inline);
+    }
+  }
+
+  .periodSelector > * {
+    flex-shrink: 0;
+  }
 }
 
 
