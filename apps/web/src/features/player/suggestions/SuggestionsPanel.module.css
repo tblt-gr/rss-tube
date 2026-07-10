@@ -33,3 +33,10 @@
   gap: var(--spacing-sm);
   padding: 0 var(--spacing-sm);
 }
+
+@media (max-width: 1015px) {
+  .list,
+  .skeletonItem {
+    --large-thumbnail-width: 140px;
+  }
+}
