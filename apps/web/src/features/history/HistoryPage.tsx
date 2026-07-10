@@ -8,6 +8,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -58,6 +59,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const [period, setPeriod] = useState<Period>('all')
   const [showClearDialog, setShowClearDialog] = useState(false)
+  const isMobile = useMediaQuery('(max-width: 640px)')
 
   const {
     items = [],
@@ -197,16 +199,18 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
     <PageContainer sidebarOpen={sidebarOpen}>
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>{t('historyPage.title')}</h1>
-        {items.length > 0 && (
-          <Button
-            icon="delete"
-            aria-label={t('historyPage.clearAll')}
-            className={styles.clearAllButton}
-            onClick={() => setShowClearDialog(true)}
-          >
-            <span className={styles.clearAllLabel}>{t('historyPage.clearAll')}</span>
-          </Button>
-        )}
+        {items.length > 0 &&
+          (isMobile ? (
+            <IconButton
+              icon="delete"
+              label={t('historyPage.clearAll')}
+              onClick={() => setShowClearDialog(true)}
+            />
+          ) : (
+            <Button icon="delete" onClick={() => setShowClearDialog(true)}>
+              {t('historyPage.clearAll')}
+            </Button>
+          ))}
       </div>
 
       <div className={styles.periodFilters} role="group" aria-label={t('historyPage.title')}>

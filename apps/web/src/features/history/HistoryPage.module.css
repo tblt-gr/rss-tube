@@ -103,14 +103,18 @@
 }
 
 @media (max-width: 640px) {
-  .clearAllLabel {
+  .periodFilters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .periodFilters::-webkit-scrollbar {
     display: none;
   }
 
-  .clearAllButton {
-    padding: 0 var(--spacing-sm);
-    width: var(--item-size-md);
-    justify-content: center;
+  .periodFilters > * {
+    flex-shrink: 0;
   }
 
   .videoItem {
