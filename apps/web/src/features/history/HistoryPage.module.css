@@ -123,6 +123,16 @@
 }
 
 @media (max-width: 640px) {
+  .clearAllLabel {
+    display: none;
+  }
+
+  .clearAllButton {
+    padding: 0 var(--spacing-sm);
+    width: var(--item-size-md);
+    justify-content: center;
+  }
+
   .videoItem {
     display: grid;
     grid-template-columns: 1fr auto;

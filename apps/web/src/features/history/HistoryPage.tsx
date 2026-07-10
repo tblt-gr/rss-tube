@@ -197,8 +197,13 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>{t('historyPage.title')}</h1>
         {items.length > 0 && (
-          <Button icon="delete" onClick={() => setShowClearDialog(true)}>
-            {t('historyPage.clearAll')}
+          <Button
+            icon="delete"
+            aria-label={t('historyPage.clearAll')}
+            className={styles.clearAllButton}
+            onClick={() => setShowClearDialog(true)}
+          >
+            <span className={styles.clearAllLabel}>{t('historyPage.clearAll')}</span>
           </Button>
         )}
       </div>
@@ -217,12 +222,8 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
         ) : (
           <EmptyState
             icon="history"
-            title={
-              searchQuery.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')
-            }
-            description={
-              searchQuery.trim() ? undefined : t('historyPage.emptyStateDescription')
-            }
+            title={searchQuery.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')}
+            description={searchQuery.trim() ? undefined : t('historyPage.emptyStateDescription')}
           />
         ))}
 
