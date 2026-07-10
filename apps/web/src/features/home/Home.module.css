@@ -19,5 +19,6 @@
   .container {
     margin-left: var(--container-margin);
     margin-right: var(--container-margin);
+    padding-top: var(--header-height);
   }
 }

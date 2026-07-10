@@ -103,6 +103,12 @@
   --playlist-side-panel-width: 360px;
 }
 
+@media (max-width: 900px) {
+  :root {
+    --container-margin: var(--spacing-md);
+  }
+}
+
 [data-theme='light'] {
   color-scheme: light;
   --bg-primary: #f9f9f9;

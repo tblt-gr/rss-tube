@@ -50,3 +50,12 @@
   font-size: var(--font-size-md);
   margin: 0 0 var(--spacing-xl);
 }
+
+@media (max-width: 900px) {
+  .container,
+  .containerNoMenu {
+    margin-left: var(--container-margin);
+    margin-right: var(--container-margin);
+    padding-top: var(--header-height);
+  }
+}

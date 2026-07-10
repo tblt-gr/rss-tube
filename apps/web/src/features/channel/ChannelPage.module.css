@@ -151,4 +151,9 @@
   .containerWithMenu {
     margin-left: var(--container-margin);
   }
+
+  .container,
+  .containerWithMenu {
+    padding-top: var(--header-height);
+  }
 }
