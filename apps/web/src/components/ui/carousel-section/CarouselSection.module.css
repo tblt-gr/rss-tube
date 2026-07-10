@@ -47,6 +47,25 @@
   overflow: hidden;
 }
 
+.viewportScroll {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.viewportScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.viewportScroll .track {
+  transition: none;
+}
+
+.viewportScroll .card {
+  scroll-snap-align: start;
+}
+
 .track {
   display: flex;
   gap: var(--spacing-lg);
