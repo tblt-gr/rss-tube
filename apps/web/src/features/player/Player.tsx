@@ -36,6 +36,7 @@ import { useVideoActions } from '@/hooks/use-video-actions'
 import { useDraggableCorner } from '@/hooks/use-draggable-corner'
 import { useWatchSession } from '@/features/player/hooks/use-watch-session'
 import { usePlayerKeyboard } from '@/features/player/hooks/use-player-keyboard'
+import { useMediaSession } from '@/features/player/hooks/use-media-session'
 import { usePlaybackProgress } from '@/features/player/hooks/use-playback-progress'
 import { useCurrentPlayback } from '@/features/player/hooks/use-current-playback'
 import { useQueuePagination } from '@/hooks/use-queue-pagination'
@@ -44,6 +45,7 @@ import styles from './Player.module.css'
 export function Player() {
   const { t } = useTranslation()
   useQueuePagination()
+  useMediaSession()
   const {
     currentVideo,
     playerState,
