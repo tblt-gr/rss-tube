@@ -639,6 +639,7 @@ export function Player() {
               onWatchLater={handleWatchLater}
               onAddMarker={handleAddMarker}
               onSaveToPlaylist={handleSaveToPlaylist}
+              isMobile={isMobilePlayer}
             />
           </div>
           {isMobilePlayer ? (

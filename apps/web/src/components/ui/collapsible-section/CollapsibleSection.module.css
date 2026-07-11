@@ -2,7 +2,7 @@
   width: 100%;
   border-radius: var(--border-radius-lg);
   border: 1px solid var(--border-light);
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-sm);
 }
 
 .header {
@@ -63,6 +63,18 @@
 }
 
 @media (max-width: 1015px) {
+  .container {
+    margin-bottom: 0;
+    border-radius: 0;
+  }
+
+  .header,
+  .headerCollapsed,
+  .collapsedContent,
+  .body {
+    border-radius: 0;
+  }
+
   .body {
     max-height: none;
     overflow-y: visible;

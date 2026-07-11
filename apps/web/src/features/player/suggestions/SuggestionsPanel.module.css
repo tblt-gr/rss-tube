@@ -39,4 +39,9 @@
   .skeletonItem {
     --large-thumbnail-width: 140px;
   }
+
+  .panel {
+    padding: 0 var(--container-margin);
+    margin-top: var(--spacing-lg);
+  }
 }

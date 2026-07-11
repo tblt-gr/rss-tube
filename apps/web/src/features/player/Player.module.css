@@ -321,7 +321,7 @@
 }
 
 .videoTitle {
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-xl);
   font-weight: 700;
   margin-bottom: var(--spacing-sm);
 }
@@ -345,8 +345,8 @@
 }
 
 .channelAvatar {
-  width: var(--icons-size-xl);
-  height: var(--icons-size-xl);
+  width: var(--icons-size-lg);
+  height: var(--icons-size-lg);
   border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
@@ -366,9 +366,13 @@
 }
 
 .channelName {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-md);
   color: var(--text-primary);
   font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .channelName:hover {
@@ -390,20 +394,6 @@
 
 .iconButton.iconButtonActive {
   color: var(--accent-blue);
-}
-
-.saveToPlaylistButton {
-  height: calc(var(--icons-size-md) + var(--spacing-lg));
-  padding: 0 var(--spacing-md);
-  border-radius: var(--border-radius-3xl);
-  background: var(--bg-elevated);
-  font-size: var(--font-size-md);
-  font-weight: 500;
-  gap: var(--spacing-md);
-}
-
-.saveToPlaylistButton:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
 }
 
 .description {
@@ -516,15 +506,32 @@
     max-width: 100%;
     flex: none;
     overflow-y: visible;
+    padding: 0;
+  }
+
+  .container[data-state='fullscreen'] iframe {
+    border-radius: 0;
   }
 
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
-    padding: 0 var(--spacing-lg) 0 var(--spacing-lg);
+    padding: 0;
+  }
+
+  .videoInfo {
+    padding-bottom: 0;
+  }
+
+  .videoTitle {
+    padding: 0 var(--container-margin);
   }
 
   .channelRow {
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 0 var(--container-margin);
+  }
+
+  .minimizeButton {
+    top: var(--spacing-sm);
+    left: var(--spacing-sm);
   }
 }
