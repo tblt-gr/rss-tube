@@ -12,6 +12,7 @@ import { StatsSummaryCards } from '@/features/stats/StatsSummaryCards'
 import { StatsRankingSection } from '@/features/stats/StatsRankingSection'
 import { StatsCategoryDistribution } from '@/features/stats/StatsCategoryDistribution'
 import { Chip } from '@/components/ui/chip/Chip'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './StatsPage.module.css'
 
 type Metric = 'watchTime' | 'views'
@@ -85,7 +86,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
 
   return (
     <>
-      <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+      <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
         <div className={styles.header}>
           <h1 className={styles.title}>{t('statsPage.title')}</h1>
         </div>
@@ -135,7 +136,7 @@ export function StatsPage({ sidebarOpen = true }: StatsPageProps) {
             )}
           </div>
         )}
-      </div>
+      </PageContainer>
 
       {pendingChannel && (
         <SubscribeConfirmDialog

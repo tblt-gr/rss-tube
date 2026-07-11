@@ -33,3 +33,15 @@
   gap: var(--spacing-sm);
   padding: 0 var(--spacing-sm);
 }
+
+@media (max-width: 768px) {
+  .list,
+  .skeletonItem {
+    --large-thumbnail-width: 140px;
+  }
+
+  .panel {
+    padding: 0 var(--container-margin);
+    margin-top: var(--spacing-lg);
+  }
+}

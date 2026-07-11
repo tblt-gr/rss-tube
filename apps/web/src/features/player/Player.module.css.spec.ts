@@ -54,7 +54,7 @@ describe('Player fullscreen layout CSS', () => {
 
   it('scales down the reduced player with viewport width on mobile screens', () => {
     expect(css).toContain('@media (max-width: 432px)')
-    expect(css).toContain('width: 80vw;')
-    expect(css).toContain('height: calc(80vw * 0.7525);')
+    expect(css).toContain('width: 60vw;')
+    expect(css).toContain('height: calc(60vw * 0.7525);')
   })
 })

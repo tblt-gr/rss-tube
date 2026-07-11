@@ -15,6 +15,27 @@
   color: var(--text-secondary);
 }
 
+@media (max-width: 640px) {
+  .addButtonLabel {
+    display: none;
+  }
+
+  .addButton {
+    width: var(--item-size-md);
+    height: var(--item-size-md);
+    max-width: none;
+    margin-right: var(--spacing-sm);
+    padding: 0;
+    justify-content: center;
+    border: none;
+    background: transparent;
+  }
+
+  .addButton:hover:not(:disabled) {
+    background: var(--hover-color);
+  }
+}
+
 
 .emptyState {
   color: var(--text-secondary);
@@ -160,4 +181,14 @@
   gap: var(--spacing-xs);
   align-items: center;
   margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .name {
+    flex: 1 1 auto;
+  }
+
+  .channelAvatars {
+    display: none;
+  }
 }

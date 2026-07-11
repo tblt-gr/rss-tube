@@ -94,7 +94,7 @@ export function Player() {
     })),
   )
 
-  const isMobilePlayer = useMediaQuery('(max-width: 1015px)')
+  const isMobilePlayer = useMediaQuery('(max-width: 768px)')
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
 
@@ -639,6 +639,7 @@ export function Player() {
               onWatchLater={handleWatchLater}
               onAddMarker={handleAddMarker}
               onSaveToPlaylist={handleSaveToPlaylist}
+              isMobile={isMobilePlayer}
             />
           </div>
           {isMobilePlayer ? (

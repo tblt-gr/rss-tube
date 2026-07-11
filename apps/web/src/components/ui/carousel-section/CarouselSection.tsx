@@ -14,6 +14,7 @@ import { CarouselSkeleton } from '@/components/skeleton/carousel/CarouselSkeleto
 import { VideoCard } from '@/features/feed/video-card/VideoCard'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { getResponsiveFeedColumnCount } from '@/lib/responsive-feed-columns'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import styles from './CarouselSection.module.css'
 
 const CARD_MIN_WIDTH = 280
@@ -47,6 +48,7 @@ export function CarouselSection({
   columnCount,
 }: CarouselSectionProps) {
   const { t } = useTranslation()
+  const isMobile = useMediaQuery('(max-width: 900px)')
   const [index, setIndex] = useState(0)
   const [maxIndex, setMaxIndex] = useState(0)
   const [cardWidth, setCardWidth] = useState(CARD_MIN_WIDTH)
@@ -79,9 +81,9 @@ export function CarouselSection({
     setIndex((prev) => Math.min(prev, nextMaxIndex))
   }, [columnCount, videos.length])
 
-  const trackStyle: CSSProperties = {
-    transform: `translateX(-${index * (cardWidth + CARD_GAP)}px)`,
-  }
+  const trackStyle: CSSProperties = isMobile
+    ? {}
+    : { transform: `translateX(-${index * (cardWidth + CARD_GAP)}px)` }
 
   useLayoutEffect(() => {
     updateMaxIndex()
@@ -110,16 +112,21 @@ export function CarouselSection({
       {isLoading && <CarouselSkeleton count={columnCount} columnCount={columnCount} />}
       {!isLoading && (
         <div className={styles.carouselShell}>
-          <IconButton
-            className={`${styles.navButton} ${styles.navButtonLeft}`}
-            label={t('home.previous')}
-            disabled={!canGoPrevious}
-            variant="blurred"
-            size="lg"
-            icon="chevron-left"
-            onClick={() => setIndex((prev) => Math.max(0, prev - 1))}
-          />
-          <div className={styles.viewport} ref={viewportRef}>
+          {!isMobile && (
+            <IconButton
+              className={`${styles.navButton} ${styles.navButtonLeft}`}
+              label={t('home.previous')}
+              disabled={!canGoPrevious}
+              variant="blurred"
+              size="lg"
+              icon="chevron-left"
+              onClick={() => setIndex((prev) => Math.max(0, prev - 1))}
+            />
+          )}
+          <div
+            className={`${styles.viewport} ${isMobile ? styles.viewportScroll : ''}`}
+            ref={viewportRef}
+          >
             <div className={styles.track} style={trackStyle}>
               {videos.map((video) => (
                 <div className={styles.card} key={video.id} style={{ flexBasis: `${cardWidth}px` }}>
@@ -136,15 +143,17 @@ export function CarouselSection({
               ))}
             </div>
           </div>
-          <IconButton
-            className={`${styles.navButton} ${styles.navButtonRight}`}
-            label={t('home.next')}
-            disabled={!canGoNext}
-            variant="blurred"
-            size="lg"
-            icon="chevron-right"
-            onClick={() => setIndex((prev) => Math.min(maxIndex, prev + 1))}
-          />
+          {!isMobile && (
+            <IconButton
+              className={`${styles.navButton} ${styles.navButtonRight}`}
+              label={t('home.next')}
+              disabled={!canGoNext}
+              variant="blurred"
+              size="lg"
+              icon="chevron-right"
+              onClick={() => setIndex((prev) => Math.min(maxIndex, prev + 1))}
+            />
+          )}
         </div>
       )}
     </section>

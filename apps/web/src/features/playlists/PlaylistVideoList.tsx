@@ -24,6 +24,7 @@ import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { useDragReorder } from '@/hooks/use-drag-reorder'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { PlaylistVideoRow } from '@/features/playlists/PlaylistVideoRow'
 import type { SortOrder } from '@/features/playlists/PlaylistView'
 import styles from './PlaylistView.module.css'
@@ -81,7 +82,9 @@ export function PlaylistVideoList({
 
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
-  const canDrag = sortOrder === 'position' && !searchQuery.trim()
+  const isMobile = useMediaQuery('(max-width: 745px)')
+
+  const canDrag = sortOrder === 'position' && !searchQuery.trim() && !isMobile
 
   const handleReorder = useCallback(
     async (fromIndex: number, toIndex: number) => {
@@ -365,6 +368,7 @@ export function PlaylistVideoList({
                 index={index}
                 total={videos.length}
                 canDrag={canDrag}
+                hideLeading={isMobile}
                 isCurrentVideo={currentVideoId === item.video.id}
                 isPlaying={storeIsPlaying}
                 searchQuery={searchQuery}

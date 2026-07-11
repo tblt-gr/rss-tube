@@ -99,3 +99,10 @@
 .deleteButton:hover {
   color: var(--text-primary);
 }
+
+@media (max-width: 768px), (hover: none) {
+  .editButton,
+  .deleteButton {
+    opacity: 1;
+  }
+}

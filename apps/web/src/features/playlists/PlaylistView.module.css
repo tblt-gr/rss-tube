@@ -1,27 +1,16 @@
-.container {
-  position: relative;
-  margin-left: calc(var(--container-margin) + var(--sidebar-width));
-  margin-right: var(--container-margin);
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: var(--spacing-xl);
-}
-
-.containerNoMenu {
-  position: relative;
-  margin-left: var(--spacing-xl);
-  margin-right: var(--spacing-xl);
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: var(--spacing-xl);
-}
-
 .layout {
   display: flex;
+  flex: 1;
+  min-height: 0;
   gap: var(--spacing-xs);
 }
 
 .content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
 }
 
 .sortBar {
@@ -194,29 +183,25 @@
   font-size: var(--font-size-md);
 }
 
-@media (max-width: 900px) {
-  .container {
-    margin-left: var(--container-margin);
-  }
-}
-
 @media (max-width: 745px) {
   .layout {
     flex-direction: column;
-    gap: var(--spacing-xl);
+    gap: 0;
   }
 
   .content {
-    width: 100%;
+    margin: var(--container-margin);
   }
 }
 
 @media (max-width: 545px) {
-  .videoItem {
-    grid-template-columns: var(--playlist-item-thumbnail-width) auto 50px;
+  .videoList {
+    --list-thumbnail-width: 140px;
+    --list-thumbnail-height: 79px;
+    --lvi-col-gap: var(--spacing-sm);
   }
 
-  .videoIndex {
-    display: none;
+  .sortButton {
+    margin-left: 0;
   }
 }

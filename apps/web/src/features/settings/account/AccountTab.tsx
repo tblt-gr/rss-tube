@@ -94,7 +94,7 @@ export function AccountTab() {
   return (
     <div className={styles.container}>
       <div className={styles.cardsRow}>
-        <Card style={{ flex: 1 }}>
+        <Card>
           <h3 className={styles.subsectionTitle}>{t('accountTab.changeUsernameTitle')}</h3>
           <form className={styles.form} onSubmit={handleUsernameSubmit} noValidate>
             <div className={styles.field}>
@@ -136,7 +136,7 @@ export function AccountTab() {
           </form>
         </Card>
 
-        <Card style={{ flex: 1 }}>
+        <Card>
           <h3 className={styles.subsectionTitle}>{t('accountTab.changePasswordTitle')}</h3>
           <form className={styles.form} onSubmit={handlePasswordSubmit} noValidate>
             <div className={styles.field}>

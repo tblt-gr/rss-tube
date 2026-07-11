@@ -489,23 +489,23 @@
 
 @media (max-width: 432px) {
   .container[data-state='mini'] {
-    width: 80vw;
-    height: calc(80vw * 0.7525);
+    width: 60vw;
+    height: calc(60vw * 0.7525);
   }
 
   .container[data-state='mini'][data-mini-queue-open='true'] {
-    height: min(calc(80vw * 1.435), calc(100vh - var(--header-height)));
+    height: min(calc(60vw * 1.435), calc(100vh - var(--header-height)));
   }
 
   .miniControls[data-mini-queue-open='true'] {
-    height: calc(80vw * 0.6825 + var(--mini-controls-height));
+    height: calc(60vw * 0.6825 + var(--mini-controls-height));
   }
 }
 
 /* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */
-@media (max-width: 1015px) {
+@media (max-width: 768px) {
   .container[data-state='fullscreen'] {
     flex-direction: column;
     overflow-y: auto;
@@ -516,15 +516,46 @@
     max-width: 100%;
     flex: none;
     overflow-y: visible;
+    padding: 0;
+  }
+
+  .container[data-state='fullscreen'] iframe {
+    border-radius: 0;
   }
 
   .container[data-state='fullscreen'] .sideColumn {
     width: 100%;
-    padding: 0 var(--spacing-lg) 0 var(--spacing-lg);
+    padding: 0;
+  }
+
+  .videoInfo {
+    padding-bottom: 0;
+  }
+
+  .videoTitle {
+    padding: 0 var(--container-margin);
+    font-size: var(--font-size-xl);
+  }
+
+  .channelAvatar {
+    width: var(--icons-size-lg);
+    height: var(--icons-size-lg);
+  }
+
+  .channelName {
+    font-size: var(--font-size-md);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .channelRow {
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 0 var(--container-margin);
+  }
+
+  .minimizeButton {
+    top: var(--spacing-sm);
+    left: var(--spacing-sm);
   }
 }

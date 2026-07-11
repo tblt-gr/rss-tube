@@ -43,7 +43,7 @@ export function SuggestionsPanel({
 
   if (isLoading) {
     return (
-      <div>
+      <div className={styles.panel}>
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className={styles.skeletonItem} aria-hidden="true">
             <div className={styles.skeletonThumb}>
@@ -63,7 +63,7 @@ export function SuggestionsPanel({
 
   return (
     <>
-      <div>
+      <div className={styles.panel}>
         <ul role="list" className={styles.list}>
           {data.videos.map((video) => (
             <li key={video.id} className={styles.item}>

@@ -1,14 +1,18 @@
 .item {
   position: relative;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 50px;
+  grid-template-columns: var(--list-thumbnail-width, 200px) minmax(0, 1fr) 50px;
   align-items: center;
-  gap: var(--spacing-sm);
+  column-gap: var(--lvi-col-gap, var(--spacing-sm));
+  row-gap: var(--spacing-sm);
   min-width: 0;
 }
 
 .withLeading {
-  grid-template-columns: 36px 200px minmax(0, 1fr) 50px;
+  grid-template-columns: var(--lvi-leading-col, 36px) var(--list-thumbnail-width, 200px) minmax(
+      0,
+      1fr
+    ) auto;
 }
 
 .compact {
@@ -21,13 +25,13 @@
 }
 
 .largeThumbnail {
-  grid-template-columns: var(--large-thumbnail-width) minmax(0, 1fr) var(--item-size-md);
+  grid-template-columns: var(--large-thumbnail-width) minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--spacing-sm);
 }
 
 .largeThumbnail.withLeading {
-  grid-template-columns: 36px var(--large-thumbnail-width) minmax(0, 1fr) var(--item-size-md);
+  grid-template-columns: 36px var(--large-thumbnail-width) minmax(0, 1fr) auto;
 }
 
 .surfacePlayable {
@@ -36,6 +40,7 @@
 
 .details {
   min-width: 0;
+  margin-left: var(--lvi-details-offset, 0);
 }
 
 .title {
@@ -51,6 +56,7 @@
 .menuButton {
   align-self: center;
   justify-self: end;
+  margin-left: var(--lvi-menu-offset, 0);
 }
 
 .largeThumbnail .menuButton {

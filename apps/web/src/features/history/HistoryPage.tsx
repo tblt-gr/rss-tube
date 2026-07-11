@@ -8,6 +8,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -23,6 +24,7 @@ import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
 import { Chip } from '@/components/ui/chip/Chip'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { ClearHistoryDialog } from '@/features/history/ClearHistoryDialog'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './HistoryPage.module.css'
 
 type Period = 'today' | 'week' | 'month' | 'all'
@@ -57,6 +59,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const [period, setPeriod] = useState<Period>('all')
   const [showClearDialog, setShowClearDialog] = useState(false)
+  const isMobile = useMediaQuery('(max-width: 640px)')
 
   const {
     items = [],
@@ -193,14 +196,21 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   )
 
   return (
-    <div className={sidebarOpen ? styles.container : styles.containerNoMenu}>
+    <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>{t('historyPage.title')}</h1>
-        {items.length > 0 && (
-          <Button icon="delete" onClick={() => setShowClearDialog(true)}>
-            {t('historyPage.clearAll')}
-          </Button>
-        )}
+        {items.length > 0 &&
+          (isMobile ? (
+            <IconButton
+              icon="delete"
+              label={t('historyPage.clearAll')}
+              onClick={() => setShowClearDialog(true)}
+            />
+          ) : (
+            <Button icon="delete" onClick={() => setShowClearDialog(true)}>
+              {t('historyPage.clearAll')}
+            </Button>
+          ))}
       </div>
 
       <div className={styles.periodFilters} role="group" aria-label={t('historyPage.title')}>
@@ -217,12 +227,8 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
         ) : (
           <EmptyState
             icon="history"
-            title={
-              searchQuery.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')
-            }
-            description={
-              searchQuery.trim() ? undefined : t('historyPage.emptyStateDescription')
-            }
+            title={searchQuery.trim() ? t('historyPage.noResults') : t('historyPage.emptyState')}
+            description={searchQuery.trim() ? undefined : t('historyPage.emptyStateDescription')}
           />
         ))}
 
@@ -329,6 +335,6 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
       )}
 
       {showClearDialog && <ClearHistoryDialog onClose={() => setShowClearDialog(false)} />}
-    </div>
+    </PageContainer>
   )
 }

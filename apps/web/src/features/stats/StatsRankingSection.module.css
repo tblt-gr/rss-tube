@@ -157,3 +157,27 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+@media (max-width: 640px) {
+  .section {
+    padding: var(--spacing-md);
+  }
+
+  .item {
+    grid-template-columns: 16px auto minmax(0, 1fr) auto;
+    gap: var(--spacing-sm);
+  }
+
+  .thumbnail {
+    width: 72px;
+  }
+
+  .channelAvatar {
+    width: var(--avatar-size-lg);
+    height: var(--avatar-size-lg);
+  }
+
+  .name {
+    font-size: var(--font-size-md);
+  }
+}

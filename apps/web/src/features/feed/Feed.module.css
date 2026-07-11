@@ -1,18 +1,37 @@
-.container {
-  position: relative;
-  margin-left: var(--container-margin);
-  margin-right: var(--container-margin);
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: var(--spacing-xl);
+@property --scroll-fade-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
-.containerWithMenu {
-  position: relative;
-  margin-left: calc(var(--container-margin) + var(--sidebar-width));
-  margin-right: var(--container-margin);
-  padding-top: calc(var(--header-height) + var(--spacing-xl));
-  padding-bottom: var(--spacing-xl);
-  height: calc(100% - var(--header-height));
+@property --scroll-fade-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-left {
+  0% {
+    --scroll-fade-l: 0px;
+  }
+  2% {
+    --scroll-fade-l: var(--spacing-lg);
+  }
+  100% {
+    --scroll-fade-l: var(--spacing-lg);
+  }
+}
+
+@keyframes scroll-fade-right {
+  0% {
+    --scroll-fade-r: var(--spacing-lg);
+  }
+  98% {
+    --scroll-fade-r: var(--spacing-lg);
+  }
+  100% {
+    --scroll-fade-r: 0px;
+  }
 }
 
 .chipBar {
@@ -28,6 +47,42 @@
   display: none;
 }
 
+@media (max-width: 640px) {
+  .chipBar {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    --scroll-fade-l: 0px;
+    --scroll-fade-r: 0px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--scroll-fade-l),
+      #000 calc(100% - var(--scroll-fade-r)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--scroll-fade-l),
+      #000 calc(100% - var(--scroll-fade-r)),
+      transparent
+    );
+  }
+
+  .chipBar > * {
+    flex-shrink: 0;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .chipBar {
+      animation: scroll-fade-left linear, scroll-fade-right linear;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+
 
 .sentinel {
   width: 100%;
@@ -38,10 +93,4 @@
   margin: var(--spacing-lg) 0 0;
   color: var(--text-secondary);
   text-align: center;
-}
-
-@media (max-width: 900px) {
-  .containerWithMenu {
-    margin-left: var(--container-margin);
-  }
 }

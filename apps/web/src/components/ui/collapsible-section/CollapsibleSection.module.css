@@ -62,7 +62,22 @@
   max-height: var(--collapsible-section-max-height);
 }
 
-@media (max-width: 1015px) {
+@media (max-width: 768px) {
+  .container {
+    margin-bottom: 0;
+    border-radius: 0;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  .header,
+  .headerCollapsed,
+  .collapsedContent,
+  .body {
+    border-radius: 0;
+  }
+
   .body {
     max-height: none;
     overflow-y: visible;

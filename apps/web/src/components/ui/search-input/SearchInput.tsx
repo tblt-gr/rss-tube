@@ -6,9 +6,17 @@ interface SearchInputProps {
   placeholder: string
   ariaLabel: string
   className?: string
+  autoFocus?: boolean
 }
 
-export function SearchInput({ value, onChange, placeholder, ariaLabel, className }: SearchInputProps) {
+export function SearchInput({
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+  className,
+  autoFocus = true,
+}: SearchInputProps) {
   return (
     <input
       type="search"
@@ -17,6 +25,7 @@ export function SearchInput({ value, onChange, placeholder, ariaLabel, className
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       aria-label={ariaLabel}
+      data-skip-initial-focus={autoFocus ? undefined : ''}
     />
   )
 }

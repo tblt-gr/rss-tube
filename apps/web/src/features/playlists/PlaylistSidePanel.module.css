@@ -220,4 +220,8 @@
     height: auto;
     top: auto;
   }
+
+  .sidePanelContent {
+    padding: var(--container-margin);
+  }
 }

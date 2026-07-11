@@ -13,6 +13,7 @@ import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './Home.module.css'
 
 const SECTION_LIMIT = 10
@@ -116,7 +117,7 @@ export function Home({ sidebarOpen = true }: HomeProps) {
     likedVideos.length === 0
 
   return (
-    <main className={sidebarOpen ? styles.containerWithMenu : styles.container}>
+    <PageContainer as="main" sidebarOpen={sidebarOpen} mobileFlushTop className={styles.container}>
       {allEmpty && <EmptyState />}
       {(!allLoaded || latestVideosQuery.isError || latestVideos.length > 0) && (
         <CarouselSection
@@ -172,6 +173,6 @@ export function Home({ sidebarOpen = true }: HomeProps) {
       )}
 
       {playlistSelectorDialog}
-    </main>
+    </PageContainer>
   )
 }

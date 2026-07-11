@@ -8,14 +8,23 @@ import { Icon } from '@/components/ui/icon/Icon'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { SearchInput } from '@/components/ui/search-input/SearchInput'
 import { Button } from '@/components/ui/button/Button'
-import { useVideoPlaylistSelector, type PlaylistSelectorState } from '@/features/playlists/dialogs/use-video-playlist-selector'
+import {
+  type PlaylistSelectorState,
+  useVideoPlaylistSelector,
+} from '@/features/playlists/dialogs/use-video-playlist-selector'
 import { useQueuePlaylistSelector } from '@/features/playlists/dialogs/use-queue-playlist-selector'
 import { useAddAllPlaylistSelector } from '@/features/playlists/dialogs/use-add-all-playlist-selector'
 import { CreatePlaylistDialog } from '@/features/playlists/dialogs/CreatePlaylistDialog'
 import styles from './PlaylistSelectorDialog.module.css'
 
 type PlaylistSelectorDialogProps =
-  | { mode?: 'video'; videoId: number; videoTitle: string; videoThumbnailUrl?: string; onClose: () => void }
+  | {
+      mode?: 'video'
+      videoId: number
+      videoTitle: string
+      videoThumbnailUrl?: string
+      onClose: () => void
+    }
   | { mode: 'queue'; queue: Video[]; onClose: () => void }
   | { mode: 'addAll'; sourcePlaylistSlug: string; sourcePlaylistName: string; onClose: () => void }
 
@@ -88,9 +97,7 @@ function PlaylistSelectorShell({ state, onClose }: ShellProps) {
   const filteredPlaylists = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     if (!q) return state.playlists
-    return state.playlists.filter((p) =>
-      getPlaylistDisplayName(p, t).toLowerCase().includes(q),
-    )
+    return state.playlists.filter((p) => getPlaylistDisplayName(p, t).toLowerCase().includes(q))
   }, [state.playlists, searchQuery, t])
 
   if (showCreate) {
@@ -110,6 +117,7 @@ function PlaylistSelectorShell({ state, onClose }: ShellProps) {
           onChange={setSearchQuery}
           placeholder={t('playlistSelectorDialog.searchPlaceholder')}
           ariaLabel={t('playlistSelectorDialog.searchAriaLabel')}
+          autoFocus={false}
         />
       )}
 
@@ -127,7 +135,10 @@ function PlaylistSelectorShell({ state, onClose }: ShellProps) {
             isChecked={state.checkedSlugs?.has(playlist.slug) ?? false}
             showCheckmark={state.checkedSlugs !== null}
             disabled={state.isPending}
-            ariaLabel={state.getItemAriaLabel(playlist, state.checkedSlugs?.has(playlist.slug) ?? false)}
+            ariaLabel={state.getItemAriaLabel(
+              playlist,
+              state.checkedSlugs?.has(playlist.slug) ?? false,
+            )}
             onSelect={state.onSelect}
           />
         ))}

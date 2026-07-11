@@ -21,6 +21,7 @@ import { useVideoActions } from '@/hooks/use-video-actions'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import { Chip } from '@/components/ui/chip/Chip'
+import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './Feed.module.css'
 
 interface FeedProps {
@@ -138,7 +139,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const showCategoryBar = !showCategorySkeleton && categories.length > 0
 
   return (
-    <div className={sidebarOpen ? styles.containerWithMenu : styles.container}>
+    <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
       {showCategorySkeleton && (
         <div className={styles.chipBar} aria-hidden="true">
           {Array.from({ length: 5 }, (_, index) => (
@@ -206,6 +207,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
       )}
 
       {playlistSelectorDialog}
-    </div>
+    </PageContainer>
   )
 }

@@ -6,7 +6,7 @@
 
 .formInput {
   width: 100%;
-  min-width: var(--field-min-width, 0);
+  min-width: min(var(--field-min-width, 0), 100%);
   padding: var(--spacing-md) var(--spacing-lg);
   background-color: transparent;
   border: 1px solid var(--border-color);
@@ -35,7 +35,7 @@
 
 .formSelect {
   width: 100%;
-  min-width: var(--field-min-width, 0);
+  min-width: min(var(--field-min-width, 0), 100%);
   padding: var(--spacing-md) var(--spacing-lg);
   background-color: transparent;
   border: 1px solid var(--border-color);
@@ -60,7 +60,7 @@
 
 .formTextarea {
   width: 100%;
-  min-width: var(--field-min-width, 0);
+  min-width: min(var(--field-min-width, 0), 100%);
   padding: var(--spacing-md) var(--spacing-lg);
   background-color: transparent;
   border: 1px solid var(--border-color);
