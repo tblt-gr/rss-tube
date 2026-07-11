@@ -8,6 +8,7 @@ interface PageContainerProps {
   sidebarOpen?: boolean
   variant?: PageContainerVariant
   mobileFlushTop?: boolean
+  mobileFlushSides?: boolean
   as?: ElementType
   className?: string
 }
@@ -17,6 +18,7 @@ export function PageContainer({
   sidebarOpen = true,
   variant = 'default',
   mobileFlushTop = false,
+  mobileFlushSides = false,
   as: Tag = 'div',
   className,
 }: PageContainerProps) {
@@ -26,6 +28,7 @@ export function PageContainer({
     variant === 'fill' && styles.fill,
     variant === 'centered' && styles.centered,
     mobileFlushTop && styles.mobileFlushTop,
+    mobileFlushSides && styles.mobileFlushSides,
     className,
   ]
     .filter(Boolean)

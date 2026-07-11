@@ -11,6 +11,7 @@ interface PlaylistVideoRowProps {
   index: number
   total: number
   canDrag: boolean
+  hideLeading: boolean
   isCurrentVideo: boolean
   isPlaying: boolean
   searchQuery: string
@@ -27,6 +28,7 @@ export function PlaylistVideoRow({
   index,
   total,
   canDrag,
+  hideLeading,
   isCurrentVideo,
   isPlaying,
   searchQuery,
@@ -38,6 +40,33 @@ export function PlaylistVideoRow({
   onNavigateToChannel,
 }: PlaylistVideoRowProps) {
   const { t } = useTranslation()
+
+  const leading = hideLeading ? undefined : (
+    <div className={styles.positionCell}>
+      <span className={styles.positionNumber} aria-hidden={canDrag}>
+        {index + 1}
+      </span>
+      {canDrag && (
+        <button
+          ref={(node) => {
+            handleRefs.current[video.id] = node
+          }}
+          type="button"
+          className={styles.dragHandle}
+          aria-label={t('playlistView.reorderVideo', {
+            title: video.title,
+            current: index + 1,
+            total,
+          })}
+          title={t('playlistView.reorderVideoHint')}
+          onClick={(e) => e.stopPropagation()}
+          {...dragHandleProps}
+        >
+          <Icon name="drag-handle" aria-hidden />
+        </button>
+      )}
+    </div>
+  )
 
   return (
     <VideoListItem
@@ -56,32 +85,7 @@ export function PlaylistVideoRow({
             )
           : video.title
       }
-      leading={
-        <div className={styles.positionCell}>
-          <span className={styles.positionNumber} aria-hidden={canDrag}>
-            {index + 1}
-          </span>
-          {canDrag && (
-            <button
-              ref={(node) => {
-                handleRefs.current[video.id] = node
-              }}
-              type="button"
-              className={styles.dragHandle}
-              aria-label={t('playlistView.reorderVideo', {
-                title: video.title,
-                current: index + 1,
-                total,
-              })}
-              title={t('playlistView.reorderVideoHint')}
-              onClick={(e) => e.stopPropagation()}
-              {...dragHandleProps}
-            >
-              <Icon name="drag-handle" aria-hidden />
-            </button>
-          )}
-        </div>
-      }
+      leading={leading}
       overlay={isCurrentVideo ? <NowPlayingOverlay isPlaying={isPlaying} /> : null}
       stopPropagation
       thumbnailAlt={video.title}
