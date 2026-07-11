@@ -6,6 +6,8 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
   font-size: var(--font-size-4xl);
   font-weight: 600;
   color: var(--text-primary);
@@ -121,10 +123,15 @@
 }
 
 @media (max-width: 640px) {
+  .count {
+    font-size: var(--font-size-lg);
+  }
+
   .videoItem {
     display: grid;
     grid-template-columns: 1fr auto;
     grid-template-rows: auto auto;
+    margin-bottom: var(--spacing-xl);
   }
 
   .videoSurface {

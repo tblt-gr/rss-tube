@@ -18,6 +18,8 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
   font-size: var(--font-size-4xl);
   font-weight: 600;
   color: var(--text-primary);
@@ -36,4 +38,10 @@
 .sentinel {
   width: 100%;
   height: 1px;
+}
+
+@media (max-width: 640px) {
+  .count {
+    font-size: var(--font-size-lg);
+  }
 }
