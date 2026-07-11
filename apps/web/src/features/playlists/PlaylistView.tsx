@@ -131,7 +131,7 @@ export function PlaylistView({ sidebarOpen = true }: PlaylistViewProps) {
   }, [slug, playlist?.videoCount, queryClient, setQueue, play, push, t])
 
   return (
-    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
+    <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
       {(isLoading || error) && <PlaylistViewSkeleton isProtected={isProtectedSlug} />}
 
       {!error && playlist && (

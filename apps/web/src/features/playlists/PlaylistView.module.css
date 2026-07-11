@@ -1,11 +1,16 @@
 .layout {
   display: flex;
+  flex: 1;
+  min-height: 0;
   gap: var(--spacing-xs);
 }
 
 .content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
 }
 
 .sortBar {

@@ -196,7 +196,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   )
 
   return (
-    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
+    <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>{t('historyPage.title')}</h1>
         {items.length > 0 &&

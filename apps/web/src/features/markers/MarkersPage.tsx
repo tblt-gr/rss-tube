@@ -175,7 +175,7 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
   }, [menu.data, addToQueue, deleteMarker, createMarker, push, t, openPlaylistSelector])
 
   return (
-    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
+    <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>
           {t('markersPage.title')}
