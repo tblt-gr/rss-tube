@@ -50,6 +50,7 @@
 @media (max-width: 640px) {
   .chipBar {
     flex-wrap: nowrap;
+    flex-shrink: 0;
     overflow-x: auto;
     scrollbar-width: none;
     --scroll-fade-l: 0px;
