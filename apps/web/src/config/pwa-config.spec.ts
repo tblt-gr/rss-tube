@@ -9,10 +9,6 @@ describe('pwa service worker caching policy', () => {
     expect(nginxConfig).toMatch(/location = \/sw\.js \{[^}]*Cache-Control "no-cache"/s)
   })
 
-  it('serves the registration script with a no-cache policy', () => {
-    expect(nginxConfig).toMatch(/location = \/registerSW\.js \{[^}]*Cache-Control "no-cache"/s)
-  })
-
   it('serves the web manifest with a no-cache policy', () => {
     expect(nginxConfig).toMatch(/location ~\* \\\.webmanifest\$ \{[^}]*Cache-Control "no-cache"/s)
   })
@@ -41,5 +37,11 @@ describe('pwa vite configuration', () => {
     expect(viteConfig).toContain('navigateFallbackDenylist')
     expect(viteConfig).toContain('/^\\/api/')
     expect(viteConfig).toContain('/^\\/socket\\.io/')
+  })
+
+  it('registers the service worker immediately so auto-update reloads the page', () => {
+    const main = readFileSync(resolve(__dirname, '../main.tsx'), 'utf8')
+    expect(main).toContain("import { registerSW } from 'virtual:pwa-register'")
+    expect(main).toContain('registerSW({ immediate: true })')
   })
 })

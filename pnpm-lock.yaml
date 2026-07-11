@@ -241,6 +241,9 @@ importers:
       vitest:
         specifier: ^4.1.0
         version: 4.1.8(@types/node@22.19.15)(@vitest/coverage-v8@4.1.8)(jsdom@25.0.1)(vite@6.4.3(@types/node@22.19.15)(jiti@2.6.1)(terser@5.46.0)(tsx@4.22.4))
+      workbox-window:
+        specifier: ^7.4.1
+        version: 7.4.1
 
   packages/shared:
     dependencies:
