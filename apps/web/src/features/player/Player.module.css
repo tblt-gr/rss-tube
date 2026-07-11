@@ -321,7 +321,7 @@
 }
 
 .videoTitle {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: 700;
   margin-bottom: var(--spacing-sm);
 }
@@ -345,8 +345,8 @@
 }
 
 .channelAvatar {
-  width: var(--icons-size-lg);
-  height: var(--icons-size-lg);
+  width: var(--icons-size-xl);
+  height: var(--icons-size-xl);
   border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
@@ -366,13 +366,9 @@
 }
 
 .channelName {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-lg);
   color: var(--text-primary);
   font-weight: 600;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .channelName:hover {
@@ -394,6 +390,20 @@
 
 .iconButton.iconButtonActive {
   color: var(--accent-blue);
+}
+
+.saveToPlaylistButton {
+  height: calc(var(--icons-size-md) + var(--spacing-lg));
+  padding: 0 var(--spacing-md);
+  border-radius: var(--border-radius-3xl);
+  background: var(--bg-elevated);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  gap: var(--spacing-md);
+}
+
+.saveToPlaylistButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .description {
@@ -495,7 +505,7 @@
 /* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */
-@media (max-width: 1015px) {
+@media (max-width: 768px) {
   .container[data-state='fullscreen'] {
     flex-direction: column;
     overflow-y: auto;
@@ -524,6 +534,20 @@
 
   .videoTitle {
     padding: 0 var(--container-margin);
+    font-size: var(--font-size-xl);
+  }
+
+  .channelAvatar {
+    width: var(--icons-size-lg);
+    height: var(--icons-size-lg);
+  }
+
+  .channelName {
+    font-size: var(--font-size-md);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .channelRow {

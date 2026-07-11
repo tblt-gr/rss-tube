@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
+import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -82,6 +83,8 @@ export function ChannelActions({
           label={t('videoCard.moreOptions')}
           onClick={(e) => menu.open(e.currentTarget, null)}
           icon="more-vert"
+          aria-haspopup="menu"
+          aria-expanded={menu.isOpen}
         />
         {menu.anchor && (
           <ContextMenu
@@ -127,13 +130,14 @@ export function ChannelActions({
         disabled={isInWatchLater}
         icon="watch-later"
       />
-      <IconButton
+      <Button
         variant="secondary"
-        className={styles.iconButton}
-        label={t('player.saveToPlaylist')}
+        className={styles.saveToPlaylistButton}
         onClick={() => onSaveToPlaylist(video)}
         icon="save-to-playlist"
-      />
+      >
+        {t('player.saveToPlaylist')}
+      </Button>
     </div>
   )
 }
