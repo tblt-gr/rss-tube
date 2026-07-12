@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { usePlayerStore } from '@/stores/player-store'
+import { useMediaSessionAnchor } from '@/features/player/hooks/use-media-session-anchor'
 
 const DEFAULT_SEEK_OFFSET = 10
 
@@ -15,6 +16,8 @@ export function useMediaSession() {
   const currentVideo = usePlayerStore((s) => s.currentVideo)
   const isPlaying = usePlayerStore((s) => s.isPlaying)
   const hasVideo = currentVideo != null
+
+  useMediaSessionAnchor()
 
   useEffect(() => {
     if (!isMediaSessionSupported() || !hasVideo) return
