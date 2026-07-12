@@ -74,6 +74,7 @@ describe('useMediaSession', () => {
     usePlayerStore.getState().setTogglePlayback(null)
     usePlayerStore.getState().setSeekTo(null)
     usePlayerStore.getState().setGetCurrentTime(null)
+    usePlayerStore.getState().setGetDuration(null)
   })
 
   afterEach(() => {
@@ -81,6 +82,7 @@ describe('useMediaSession', () => {
     usePlayerStore.getState().setTogglePlayback(null)
     usePlayerStore.getState().setSeekTo(null)
     usePlayerStore.getState().setGetCurrentTime(null)
+    usePlayerStore.getState().setGetDuration(null)
     vi.restoreAllMocks()
   })
 
@@ -98,7 +100,7 @@ describe('useMediaSession', () => {
 
   it('does not register handlers when there is no current video', () => {
     renderHook(() => useMediaSession())
-    expect(setActionHandler).not.toHaveBeenCalledWith('play', expect.any(Function))
+    expect(setActionHandler).not.toHaveBeenCalled()
     expect(mediaSession.playbackState).toBe('none')
     expect(mediaSession.metadata).toBeNull()
   })
@@ -147,6 +149,18 @@ describe('useMediaSession', () => {
 
     act(() => handlers.seekforward?.({ action: 'seekforward' }))
     expect(seekTo).toHaveBeenCalledWith(40)
+  })
+
+  it('seekforward clamps to the video duration', () => {
+    const seekTo = vi.fn()
+    usePlayerStore.getState().setSeekTo(seekTo)
+    usePlayerStore.getState().setGetCurrentTime(() => 55)
+    usePlayerStore.getState().setGetDuration(() => 60)
+    usePlayerStore.setState({ currentVideo: makeVideo(1) })
+    renderHook(() => useMediaSession())
+
+    act(() => handlers.seekforward?.({ action: 'seekforward' }))
+    expect(seekTo).toHaveBeenCalledWith(60)
   })
 
   it('seekbackward clamps to zero', () => {

@@ -29,8 +29,10 @@ export function useMediaSession() {
         'seekforward',
         (details) => {
           const offset = details.seekOffset ?? DEFAULT_SEEK_OFFSET
-          const { getCurrentTime, seekTo } = usePlayerStore.getState()
-          seekTo(getCurrentTime() + offset)
+          const { getCurrentTime, getDuration, seekTo } = usePlayerStore.getState()
+          const target = getCurrentTime() + offset
+          const duration = getDuration()
+          seekTo(duration > 0 ? Math.min(duration, target) : target)
         },
       ],
       [
@@ -52,24 +54,21 @@ export function useMediaSession() {
 
     return () => {
       if (!isMediaSessionSupported()) return
+      const { mediaSession } = navigator
       for (const [action] of handlers) {
         try {
-          navigator.mediaSession.setActionHandler(action, null)
+          mediaSession.setActionHandler(action, null)
         } catch {
         }
       }
+      mediaSession.metadata = null
+      mediaSession.playbackState = 'none'
     }
   }, [hasVideo])
 
   useEffect(() => {
-    if (!isMediaSessionSupported()) return
+    if (!isMediaSessionSupported() || !currentVideo) return
     const { mediaSession } = navigator
-
-    if (!currentVideo) {
-      mediaSession.metadata = null
-      mediaSession.playbackState = 'none'
-      return
-    }
 
     mediaSession.metadata = new MediaMetadata({
       title: currentVideo.title,
@@ -78,12 +77,4 @@ export function useMediaSession() {
     })
     mediaSession.playbackState = isPlaying ? 'playing' : 'paused'
   }, [currentVideo, isPlaying])
-
-  useEffect(() => {
-    return () => {
-      if (!isMediaSessionSupported()) return
-      navigator.mediaSession.metadata = null
-      navigator.mediaSession.playbackState = 'none'
-    }
-  }, [])
 }
