@@ -2,26 +2,21 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import fr from '@/locales/fr.json'
 import en from '@/locales/en.json'
+import { getStorageItem, setStorageItem } from '@/lib/safe-storage'
 
 const LANGUAGE_KEY = 'rsstube_language'
 const SUPPORTED_LANGUAGES = ['fr', 'en'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 
 function getSavedLanguage(): SupportedLanguage {
-  try {
-    const saved = localStorage.getItem(LANGUAGE_KEY)
-    return SUPPORTED_LANGUAGES.includes(saved as SupportedLanguage)
-      ? (saved as SupportedLanguage)
-      : 'fr'
-  } catch {
-    return 'fr'
-  }
+  const saved = getStorageItem(LANGUAGE_KEY)
+  return SUPPORTED_LANGUAGES.includes(saved as SupportedLanguage)
+    ? (saved as SupportedLanguage)
+    : 'fr'
 }
 
 export function saveLanguage(lang: SupportedLanguage) {
-  try {
-    localStorage.setItem(LANGUAGE_KEY, lang)
-  } catch {}
+  setStorageItem(LANGUAGE_KEY, lang)
 }
 
 i18n.use(initReactI18next).init({
