@@ -5,9 +5,9 @@
   "version": "2.3.0",
   "private": true,
   "scripts": {
-    "dev:db": "node scripts/ensure-dev-env.mjs && docker compose --env-file .env.dev -f docker-compose.dev.yml up",
-    "dev:api": "node scripts/ensure-dev-env.mjs && pnpm --filter api exec prisma migrate deploy && pnpm --filter api dev",
-    "dev:web": "node scripts/ensure-dev-env.mjs && pnpm --filter web dev",
+    "dev:db": "./scripts/ensure-dev-env.sh && docker compose --env-file .env.dev -f docker-compose.dev.yml up",
+    "dev:api": "./scripts/ensure-dev-env.sh && pnpm --filter api exec prisma migrate deploy && pnpm --filter api dev",
+    "dev:web": "./scripts/ensure-dev-env.sh && pnpm --filter web dev",
     "build": "pnpm --filter api build && pnpm --filter web build",
     "lint": "pnpm -r lint",
     "test": "node --test scripts/*.test.mjs && pnpm -r test",
@@ -15,9 +15,11 @@
     "docker:down": "docker compose --env-file .env.docker down",
     "docker:build": "docker compose --env-file .env.docker build",
     "docker:logs": "docker compose --env-file .env.docker logs -f",
-    "docker:clear": "sh -c 'if [ -f .env.docker ]; then docker compose --env-file .env.docker down --volumes --remove-orphans; else docker compose --env-file .env.docker.example down --volumes --remove-orphans; fi && rm -f .env.docker && docker system prune --force'",
+    "docker:backup": "./scripts/backup.sh docker",
+    "docker:clear": "./scripts/clear.sh docker",
     "dev:down": "docker compose --env-file .env.dev -f docker-compose.dev.yml down",
-    "dev:clear": "docker compose --env-file .env.dev -f docker-compose.dev.yml down --volumes --remove-orphans && rm -f .env.dev"
+    "dev:backup": "./scripts/backup.sh dev",
+    "dev:clear": "./scripts/clear.sh dev"
   },
   "devDependencies": {
     "prettier": "^3.3.3",

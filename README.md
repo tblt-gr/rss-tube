@@ -95,31 +95,82 @@ required unless you use the development commands below.
 Developer wrapper:
 
 ```bash
-pnpm docker:up    # same script, requires Node and pnpm
-pnpm docker:down  # stop and remove containers
-pnpm docker:build # rebuild images without restarting
-pnpm docker:logs  # follow container logs
-pnpm docker:clear # destructive cleanup: containers, project volumes, .env.docker and unused Docker data
+pnpm docker:up     # same script, requires Node and pnpm
+pnpm docker:down   # stop and remove containers
+pnpm docker:build  # rebuild images without restarting
+pnpm docker:logs   # follow container logs
+pnpm docker:backup # dump the database and copy .env.docker into backups/
+pnpm docker:clear  # backup, then destructive cleanup: containers, project volumes, .env.docker and unused Docker data
 ```
 
 `pnpm docker:clear` also works when `.env.docker` has already been removed by falling back to
 `.env.docker.example`.
 
-Use `./scripts/docker-up.sh` and `./scripts/docker-down.sh` to run docker without pnpm.
+Every command above wraps a POSIX shell script, so Docker can also be driven without Node or pnpm:
+
+```bash
+./scripts/docker-up.sh
+./scripts/docker-down.sh
+./scripts/backup.sh docker
+./scripts/clear.sh docker
+```
+
+## Backups
+
+### Automatic daily backups
+
+The Docker stack ships a `backup` service that dumps the database once a day and deletes the dumps
+that exceed the retention window. It starts with `pnpm docker:up` and needs no host cron, so it
+follows the stack to any VPS.
+
+Configure it in `.env.docker`:
+
+| Variable                  | Default     | Description                                       |
+| ------------------------- | ----------- | ------------------------------------------------- |
+| `BACKUP_PATH`             | `./backups` | Where backups are written, on the host            |
+| `BACKUP_INTERVAL_SECONDS` | `86400`     | Delay between two backups (86400 = daily)         |
+| `BACKUP_RETENTION_DAYS`   | `30`        | Automatic backups older than this are deleted     |
+
+Each run writes `database-<timestamp>.sql.gz` into `BACKUP_PATH`. A failed dump is logged and leaves
+the previous backups untouched.
+
+### Manual backups
+
+`./scripts/backup.sh <docker|dev>` writes a timestamped directory under `BACKUP_PATH` (`./backups`
+by default), for example `backups/docker-20260713-102530/`, containing:
+
+- `database.sql` — `pg_dump` of the running PostgreSQL container (skipped when it is not running)
+- `.env.docker` or `.env.dev` — the environment file, with its generated secrets
+
+`./scripts/clear.sh <docker|dev>` runs this backup before tearing the stack down, so a destructive
+cleanup never loses the database or the generated secrets. `backups/` is git-ignored.
+
+Restore a dump into a running stack:
+
+```bash
+# manual backup
+docker compose --env-file .env.docker exec -T postgres \
+  psql -U rsstube rsstube < backups/<directory>/database.sql
+
+# automatic backup
+gunzip -c backups/database-<timestamp>.sql.gz | \
+  docker compose --env-file .env.docker exec -T postgres psql -U rsstube rsstube
+```
 
 ## Quick Start for Development
 
 ```bash
-pnpm install     # Install dependencies
-pnpm dev:db      # Creates .env.dev if missing, then starts PostgreSQL
-pnpm dev:api     # Applies migrations, then starts API watch mode
-pnpm dev:web     # Vite dev server with --mode dev
-pnpm dev:down    # stop dev containers, keep volumes
-pnpm dev:clear   # Destructive cleanup: containers, project volumes and .env.dev
+pnpm install    # Install dependencies
+pnpm dev:db     # Creates .env.dev if missing, then starts PostgreSQL
+pnpm dev:api    # Applies migrations, then starts API watch mode
+pnpm dev:web    # Vite dev server with --mode dev
+pnpm dev:down   # stop dev containers, keep volumes
+pnpm dev:backup # dump the database and copy .env.dev into backups/
+pnpm dev:clear  # backup, then destructive cleanup: containers, project volumes and .env.dev
 
-pnpm build       # Build all packages
-pnpm lint        # Lint all packages
-pnpm test        # Test all packages
+pnpm build      # Build all packages
+pnpm lint       # Lint all packages
+pnpm test       # Test all packages
 ```
 
 The first dev script you run creates `.env.dev` from `.env.dev.example`, generates `JWT_SECRET`,
