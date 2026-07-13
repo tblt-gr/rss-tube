@@ -93,8 +93,8 @@
 
   /* Player */
   --player-mini-width: 400px;
-  --player-mini-height: 301px;
-  --player-mini-extended-height: 574px;
+  --player-mini-height: calc(var(--player-mini-width) * 0.7525);
+  --player-mini-extended-height: calc(var(--player-mini-width) * 1.435);
   --player-queue-width: clamp(380px, 33vw, 530px);
   --player-pop-in-duration: 366ms;
   --large-thumbnail-width: clamp(180px, 14vw, 270px);
@@ -107,6 +107,12 @@
   :root {
     --container-margin: var(--spacing-md);
     --font-size-4xl: 28px;
+  }
+}
+
+@media (--bp-sm) {
+  :root {
+    --player-mini-width: clamp(200px, 55vw, 320px);
   }
 }
 
