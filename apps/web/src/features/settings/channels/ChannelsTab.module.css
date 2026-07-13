@@ -131,7 +131,7 @@ button.name {
   height: 1px;
 }
 
-@media (max-width: 600px) {
+@media (--breakpoint-sm) {
   .row {
     grid-template-columns: 44px minmax(0, 1fr) auto;
   }
@@ -139,9 +139,7 @@ button.name {
   .filterPreview {
     display: none;
   }
-}
 
-@media (max-width: 640px) {
   .addButtonLabel {
     display: none;
   }

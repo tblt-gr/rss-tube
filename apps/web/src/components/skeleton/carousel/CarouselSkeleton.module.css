@@ -12,7 +12,7 @@
   flex-direction: column;
 }
 
-@media (min-width: 2001px) {
+@media (--breakpoint-2xl) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-xl) - 1) * var(--spacing-lg)) /
@@ -21,7 +21,7 @@
   }
 }
 
-@media (min-width: 2201px) {
+@media (--breakpoint-3xl) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-2xl) - 1) * var(--spacing-lg)) /
@@ -30,7 +30,7 @@
   }
 }
 
-@media (max-width: 1400px) {
+@media (--breakpoint-xl) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-md) - 1) * var(--spacing-lg)) /
@@ -39,7 +39,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (--breakpoint-lg) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-sm) - 1) * var(--spacing-lg)) /
@@ -48,7 +48,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (--breakpoint-md) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-xs) - 1) * var(--spacing-lg)) /

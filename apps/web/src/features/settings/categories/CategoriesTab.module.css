@@ -15,7 +15,7 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 640px) {
+@media (--breakpoint-sm) {
   .addButtonLabel {
     display: none;
   }
@@ -34,8 +34,15 @@
   .addButton:hover:not(:disabled) {
     background: var(--hover-color);
   }
-}
 
+  .name {
+    flex: 1 1 auto;
+  }
+
+  .channelAvatars {
+    display: none;
+  }
+}
 
 .emptyState {
   color: var(--text-secondary);
@@ -183,12 +190,3 @@
   margin-left: auto;
 }
 
-@media (max-width: 600px) {
-  .name {
-    flex: 1 1 auto;
-  }
-
-  .channelAvatars {
-    display: none;
-  }
-}

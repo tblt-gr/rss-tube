@@ -32,36 +32,17 @@
 }
 
 .videoItem {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 50px;
-  align-items: center;
-  padding: var(--spacing-sm);
+  position: relative;
   border-radius: var(--border-radius-lg);
-  gap: var(--spacing-sm);
-  cursor: pointer;
 }
 
 .videoItem:hover {
   background: var(--bg-elevated);
 }
 
-.videoItem:focus-visible {
-  outline: 2px solid var(--accent-blue);
-  outline-offset: var(--spacing-xs);
-}
-
-.videoSurface {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: var(--spacing-sm);
-  min-width: 0;
-}
-
-.videoInfo {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
+.videoItemContent {
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-sm);
 }
 
 .markerRow {
@@ -70,6 +51,7 @@
   gap: var(--spacing-sm);
   text-align: left;
   min-width: 0;
+  margin-bottom: var(--spacing-sm);
 }
 
 .timecode {
@@ -88,23 +70,6 @@
   white-space: nowrap;
 }
 
-.textContent {
-  gap: 0;
-}
-
-.videoTitleButton {
-  margin-top: 0;
-}
-
-.videoTitle {
-  font-size: var(--font-size-lg);
-  font-weight: 500;
-}
-
-.menuButton {
-  justify-self: end;
-}
-
 .sentinel {
   width: 100%;
   height: 1px;
@@ -117,49 +82,16 @@
   text-align: center;
 }
 
-@media (max-width: 900px) {
-  .videoSurface {
-    grid-template-columns: 160px minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
+@media (--breakpoint-sm) {
   .count {
     font-size: var(--font-size-lg);
   }
 
-  .videoItem {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto;
-    margin-bottom: var(--spacing-xl);
+  .videoItemContent {
+    padding: var(--spacing-sm) 0;
   }
 
-  .videoSurface {
-    display: contents;
-  }
-
-  .thumbnailWrapper {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    width: 100%;
-  }
-
-  .thumbnailWrapper button {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
-
-  .videoInfo {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .menuButton {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
-    align-self: start;
+  .markerRow {
+    margin-bottom: var(--spacing-xs);
   }
 }

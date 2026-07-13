@@ -26,6 +26,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import { PageContainer } from '@/components/layout/page-container/PageContainer'
@@ -125,7 +126,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   const activeMenuVideoId = menu.data?.id ?? null
 
-  const isMobile = useMediaQuery('(max-width: 640px)')
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.sm)
 
   const channelExtraMenuItems = useMemo<ContextMenuEntry[]>(() => {
     if (!isMobile || !youtubeChannelId) return []
@@ -288,6 +289,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
             onContextMenu={handleContextMenu}
             highlightQuery={searchQuery || undefined}
             showChannelName={false}
+            dimHidden={false}
           />
           <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
           {isFetchingNextPage && (

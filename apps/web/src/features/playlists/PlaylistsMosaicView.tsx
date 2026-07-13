@@ -10,6 +10,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
@@ -56,7 +57,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
   const prefetchPlaylist = usePrefetchPlaylist()
   const [showCreate, setShowCreate] = useState(false)
-  const isMobile = useMediaQuery('(max-width: 640px)')
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.sm)
 
   useSetSearchPlaceholder(t('playlistsMosaicView.searchPlaceholder'))
   const displayedPlaylists = useMemo(() => {

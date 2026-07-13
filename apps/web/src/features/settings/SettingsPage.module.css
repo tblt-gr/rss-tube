@@ -46,7 +46,7 @@
 
 .tabContent {}
 
-@media (max-width: 800px) {
+@media (--breakpoint-md) {
   .container {
     margin-left: 0;
     margin-right: 0;

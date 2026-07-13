@@ -23,6 +23,7 @@ interface VideoCardProps {
   menuOpen?: boolean
   highlightQuery?: string
   showChannelName?: boolean
+  dimHidden?: boolean
 }
 
 export function VideoCard({
@@ -35,6 +36,7 @@ export function VideoCard({
   menuOpen,
   highlightQuery,
   showChannelName = true,
+  dimHidden = true,
 }: VideoCardProps) {
   const { t } = useTranslation()
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
@@ -65,7 +67,7 @@ export function VideoCard({
   return (
     <div
       className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}${
-        video.isHidden ? ` ${styles.hidden}` : ''
+        dimHidden && video.isHidden ? ` ${styles.hidden}` : ''
       }`}
       onClick={handleSurfaceClick}
     >

@@ -62,8 +62,8 @@ export function PlaylistViewSkeleton({
             <Skeleton width={14} height={14} className={styles.position} />
             <div data-testid="playlist-skeleton-video-thumbnail">
               <Skeleton
-                width={200}
-                height={113}
+                width="100%"
+                height="auto"
                 borderRadius="var(--border-radius-md)"
                 className={styles.videoThumbnail}
               />

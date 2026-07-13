@@ -62,7 +62,7 @@
   max-height: var(--collapsible-section-max-height);
 }
 
-@media (max-width: 768px) {
+@media (--breakpoint-md) {
   .container {
     margin-bottom: 0;
     border-radius: 0;

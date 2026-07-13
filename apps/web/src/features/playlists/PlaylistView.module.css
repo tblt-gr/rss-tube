@@ -183,7 +183,7 @@
   font-size: var(--font-size-md);
 }
 
-@media (max-width: 745px) {
+@media (--breakpoint-md) {
   .layout {
     flex-direction: column;
     gap: 0;
@@ -194,13 +194,7 @@
   }
 }
 
-@media (max-width: 545px) {
-  .videoList {
-    --list-thumbnail-width: 140px;
-    --list-thumbnail-height: 79px;
-    --lvi-col-gap: var(--spacing-sm);
-  }
-
+@media (--breakpoint-xs) {
   .sortButton {
     margin-left: 0;
   }

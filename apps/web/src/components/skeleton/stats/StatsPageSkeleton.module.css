@@ -90,7 +90,7 @@
   gap: var(--spacing-sm);
 }
 
-@media (max-width: 900px) {
+@media (--breakpoint-lg) {
   .summaryGrid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -100,7 +100,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (--breakpoint-sm) {
   .summaryGrid {
     grid-template-columns: 1fr;
   }

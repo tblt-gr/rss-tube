@@ -101,7 +101,7 @@
   flex: 1;
 }
 
-@media (max-width: 900px) {
+@media (--breakpoint-lg) {
   .leftGroup {
     margin-left: var(--spacing-xs);
   }
@@ -111,7 +111,7 @@
   }
 }
 
-@media (max-width: 800px) {
+@media (--breakpoint-md) {
   .searchContainer {
     display: none;
   }

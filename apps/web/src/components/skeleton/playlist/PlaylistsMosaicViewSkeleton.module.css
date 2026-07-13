@@ -1,5 +1,5 @@
 .grid {
-  composes: responsiveGrid from '@/styles/responsive-feed-grid.module.css';
+  composes: responsiveGrid from global;
 }
 
 .card {
