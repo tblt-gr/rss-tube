@@ -136,9 +136,9 @@
 
 .emptyState {
   color: var(--text-secondary);
-  font-size: var(--font-size-md);
   text-align: center;
-  margin-top: var(--spacing-xl);
+  padding: var(--spacing-xl) 0;
+  font-size: var(--font-size-md);
 }
 
 .headerActions {
