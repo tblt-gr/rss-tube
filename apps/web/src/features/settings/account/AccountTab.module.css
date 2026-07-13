@@ -2,19 +2,23 @@
   background: var(--bg-primary);
   display: flex;
   flex-direction: column;
-  max-width: 640px;
 }
 
 .cardsRow {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-xl);
   padding: var(--spacing-xl) 0;
 }
 
 .cardsRow > * {
-  width: 100%;
   min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .cardsRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 
