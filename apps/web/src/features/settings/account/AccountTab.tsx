@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { ErrorCode } from '@shared/errors'
 import { useChangePassword, useChangeUsername, useMe } from '@/api/auth'
 import { ApiError } from '@/lib/api'
+import { AUTH_ROUTES } from '@/lib/constants'
 import { useToastStore } from '@/stores/toast-store'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
@@ -82,7 +83,7 @@ export function AccountTab() {
           setNewPassword('')
           setConfirmPassword('')
           await logout()
-          navigate('/login', { replace: true })
+          navigate(AUTH_ROUTES.login, { replace: true })
         },
         onError: () => {
           push(t('accountTab.changeError'), 'error')

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getAuthStatus } from '@/api/auth'
+import { AUTH_ROUTES } from '@/lib/constants'
 import { useAuthStore } from '@/stores/auth-store'
 import { setTokenProvider } from '@/lib/api'
 import { socket } from '@/lib/socket'
@@ -29,7 +30,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       refreshToken: async () => {
         const newToken = await useAuthStore.getState().refreshAccessToken()
         if (!newToken && useAuthStore.getState().authEnabled) {
-          navigate('/login', { replace: true })
+          navigate(AUTH_ROUTES.login, { replace: true })
         }
         return newToken
       },
@@ -49,8 +50,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         if (status.setupRequired) {
           setInitialized()
-          if (location.pathname !== '/setup') {
-            navigate('/setup', { replace: true })
+          if (location.pathname !== AUTH_ROUTES.setup) {
+            navigate(AUTH_ROUTES.setup, { replace: true })
           }
           return
         }
@@ -58,8 +59,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         const token = await refreshAccessToken()
         setInitialized()
         if (!token) {
-          if (location.pathname !== '/login') {
-            navigate('/login', { replace: true })
+          if (location.pathname !== AUTH_ROUTES.login) {
+            navigate(AUTH_ROUTES.login, { replace: true })
           }
         }
       } catch {
@@ -76,10 +77,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!isInitialized) return
     if (!authEnabled) return
 
-    const isAuthRoute = location.pathname === '/login' || location.pathname === '/setup'
+    const isAuthRoute =
+      location.pathname === AUTH_ROUTES.login || location.pathname === AUTH_ROUTES.setup
 
-    if (setupRequired && location.pathname !== '/setup') {
-      navigate('/setup', { replace: true })
+    if (setupRequired && location.pathname !== AUTH_ROUTES.setup) {
+      navigate(AUTH_ROUTES.setup, { replace: true })
       return
     }
 
@@ -89,7 +91,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     if (!setupRequired && !accessToken && !isAuthRoute) {
-      navigate('/login', { replace: true })
+      navigate(AUTH_ROUTES.login, { replace: true })
     }
   }, [isInitialized, authEnabled, setupRequired, accessToken, location.pathname, navigate])
 

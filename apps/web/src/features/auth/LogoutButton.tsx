@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import { AUTH_ROUTES } from '@/lib/constants'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
 
@@ -13,7 +14,7 @@ export function LogoutButton() {
 
   async function handleLogout() {
     await logout()
-    navigate('/login', { replace: true })
+    navigate(AUTH_ROUTES.login, { replace: true })
   }
 
   return (

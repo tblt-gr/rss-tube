@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { setupAccount } from '@/api/auth'
+import { AUTH_ROUTES } from '@/lib/constants'
 import { useAuthStore } from '@/stores/auth-store'
 import { Button } from '@/components/ui/button/Button'
 import { Input } from '@/components/ui/input/Input'
@@ -51,7 +52,7 @@ export function SetupPage() {
     try {
       await setupAccount({ username: username.trim(), password })
       setSetupComplete()
-      navigate('/login', { replace: true })
+      navigate(AUTH_ROUTES.login, { replace: true })
     } catch {
       setError(t('setupPage.error'))
     } finally {

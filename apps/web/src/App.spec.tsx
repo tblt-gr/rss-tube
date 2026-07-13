@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '@/App'
+import { useAuthStore } from '@/stores/auth-store'
 
 const mockUseMediaQuery = vi.fn()
 const mockResetSearch = vi.fn()
@@ -9,8 +10,10 @@ const mockCompleteMinimize = vi.fn()
 let mockPlayerState = 'hidden'
 let mockIsMinimizing = false
 
+let mockAuthEnabled = false
+
 vi.mock('@/api/auth', () => ({
-  getAuthStatus: vi.fn().mockResolvedValue({ authEnabled: false, setupRequired: false }),
+  getAuthStatus: vi.fn(async () => ({ authEnabled: mockAuthEnabled, setupRequired: false })),
   refreshToken: vi.fn().mockRejectedValue(new Error()),
   logout: vi.fn().mockResolvedValue(undefined),
 }))
@@ -130,6 +133,22 @@ vi.mock('@/features/player/Player', () => ({
   Player: () => null,
 }))
 
+vi.mock('@/features/auth/LoginPage', () => ({
+  LoginPage: () => <main>login</main>,
+}))
+
+vi.mock('@/features/auth/SetupPage', () => ({
+  SetupPage: () => <main>setup</main>,
+}))
+
+vi.mock('@/features/auth/LogoutPage', () => ({
+  LogoutPage: () => <main>logout</main>,
+}))
+
+vi.mock('@/features/not-found/NotFound', () => ({
+  NotFound: () => <main>not found</main>,
+}))
+
 describe('App layout', () => {
   beforeEach(() => {
     mockUseMediaQuery.mockReturnValue(true)
@@ -137,6 +156,14 @@ describe('App layout', () => {
     mockCompleteMinimize.mockReset()
     mockPlayerState = 'hidden'
     mockIsMinimizing = false
+    mockAuthEnabled = false
+    useAuthStore.setState({
+      accessToken: null,
+      authEnabled: true,
+      setupRequired: false,
+      isInitialized: false,
+      pendingRefresh: null,
+    })
     window.history.replaceState({}, '', '/')
   })
 
@@ -169,5 +196,27 @@ describe('App layout', () => {
       expect(screen.getByTestId('sidebar')).toHaveAttribute('data-open', 'false')
     })
     expect(mockResetSearch).not.toHaveBeenCalled()
+  })
+
+  it.each(['/login', '/setup', '/logout'])(
+    'renders the not-found page on %s when auth is disabled',
+    async (path) => {
+      window.history.replaceState({}, '', path)
+      render(<App />)
+
+      await waitFor(() => {
+        expect(screen.getByText('not found')).toBeInTheDocument()
+      })
+    },
+  )
+
+  it('renders the login page when auth is enabled', async () => {
+    mockAuthEnabled = true
+    window.history.replaceState({}, '', '/login')
+    render(<App />)
+
+    await waitFor(() => {
+      expect(screen.getByText('login')).toBeInTheDocument()
+    })
   })
 })
