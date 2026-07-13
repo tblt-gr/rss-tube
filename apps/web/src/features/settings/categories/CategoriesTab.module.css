@@ -34,8 +34,15 @@
   .addButton:hover:not(:disabled) {
     background: var(--hover-color);
   }
-}
 
+  .name {
+    flex: 1 1 auto;
+  }
+
+  .channelAvatars {
+    display: none;
+  }
+}
 
 .emptyState {
   color: var(--text-secondary);
@@ -183,12 +190,3 @@
   margin-left: auto;
 }
 
-@media (--bp-sm) {
-  .name {
-    flex: 1 1 auto;
-  }
-
-  .channelAvatars {
-    display: none;
-  }
-}

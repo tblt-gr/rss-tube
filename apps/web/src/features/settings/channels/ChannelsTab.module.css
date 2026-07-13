@@ -139,9 +139,7 @@ button.name {
   .filterPreview {
     display: none;
   }
-}
 
-@media (--bp-sm) {
   .addButtonLabel {
     display: none;
   }
