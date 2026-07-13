@@ -279,12 +279,15 @@
 .videoTitle {
   font-size: var(--font-size-md);
   font-weight: 600;
+  line-height: 1.4;
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
+  max-height: 2.8em;
 }
 
 .nowPlayingOverlay {
