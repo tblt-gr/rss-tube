@@ -19,7 +19,7 @@ export function PageContainer({
   variant = 'default',
   mobileFlushTop = false,
   mobileFlushSides = false,
-  as: Tag = 'div',
+  as: Tag = 'main',
   className,
 }: PageContainerProps) {
   const classes = [

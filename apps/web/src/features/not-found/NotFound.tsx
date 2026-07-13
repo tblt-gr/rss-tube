@@ -14,7 +14,7 @@ export function NotFound({ sidebarOpen = true }: NotFoundProps) {
   const { t } = useTranslation()
 
   return (
-    <PageContainer as="main" sidebarOpen={sidebarOpen} variant="centered" mobileFlushTop>
+    <PageContainer sidebarOpen={sidebarOpen} variant="centered" mobileFlushTop>
       <div className={styles.content}>
         <p className={styles.code}>404</p>
         <h1 className={styles.title}>{t('notFound.title')}</h1>

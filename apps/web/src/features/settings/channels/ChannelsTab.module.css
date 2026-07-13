@@ -19,6 +19,8 @@
 .loading,
 .emptyState {
   color: var(--text-secondary);
+  text-align: center;
+  padding: var(--spacing-xl) 0;
   font-size: var(--font-size-md);
 }
 
