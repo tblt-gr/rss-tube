@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -96,6 +97,10 @@ export class AuthController {
     @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
+    if (!this.authService.isAuthEnabled()) {
+      throw new ForbiddenException()
+    }
+
     if (!rawToken) {
       throw new UnauthorizedException({ code: ErrorCode.INVALID_REFRESH_TOKEN })
     }
@@ -120,7 +125,7 @@ export class AuthController {
     @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    if (rawToken) {
+    if (rawToken && this.authService.isAuthEnabled()) {
       await this.authService.logout(rawToken)
     }
 

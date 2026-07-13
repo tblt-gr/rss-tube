@@ -36,6 +36,7 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { LogoutPage } from '@/features/auth/LogoutPage'
 import { SetupPage } from '@/features/auth/SetupPage'
 import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
+import { AUTH_ROUTES } from '@/lib/constants'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import '@/styles/global.css'
 
@@ -173,12 +174,17 @@ function AppLayout() {
 
 function AppRoutes() {
   usePageTitle()
+  const authEnabled = useAuthStore((s) => s.authEnabled)
 
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/logout" element={<LogoutPage />} />
-      <Route path="/setup" element={<SetupPage />} />
+      {authEnabled && (
+        <>
+          <Route path={AUTH_ROUTES.login} element={<LoginPage />} />
+          <Route path={AUTH_ROUTES.logout} element={<LogoutPage />} />
+          <Route path={AUTH_ROUTES.setup} element={<SetupPage />} />
+        </>
+      )}
       <Route path="*" element={<AppShell />} />
     </Routes>
   )

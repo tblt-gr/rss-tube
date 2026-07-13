@@ -338,6 +338,10 @@ export class AuthService implements OnModuleInit {
   }
 
   async refresh(rawRefreshToken: string): Promise<{ accessToken: string; refreshToken: string }> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
+
     const tokenHash = sha256(rawRefreshToken)
 
     const existing = await this.prisma.refreshToken.findUnique({
@@ -383,6 +387,10 @@ export class AuthService implements OnModuleInit {
   }
 
   async logout(rawRefreshToken: string): Promise<void> {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
+
     const tokenHash = sha256(rawRefreshToken)
     await this.prisma.refreshToken.updateMany({
       where: { tokenHash, revokedAt: null },

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AUTH_ROUTES } from '@/lib/constants'
 import { useAuthStore } from '@/stores/auth-store'
 
 export function LogoutPage() {
@@ -7,7 +8,7 @@ export function LogoutPage() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    logout().finally(() => navigate('/login', { replace: true }))
+    logout().finally(() => navigate(AUTH_ROUTES.login, { replace: true }))
   }, [])
 
   return null

@@ -56,6 +56,7 @@
     "history": "History",
     "stats": "Statistics",
     "login": "Login",
+    "logout": "Logout",
     "setup": "Setup",
     "notFound": "Page not found"
   },

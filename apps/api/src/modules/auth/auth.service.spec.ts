@@ -247,6 +247,24 @@ describe('AuthService', () => {
         expect.objectContaining({ where: { tokenHash: sha256('unknowntoken'), revokedAt: null } }),
       )
     })
+
+    it('throws ForbiddenException when auth is disabled', async () => {
+      configService = createMockConfigService({ AUTH_ENABLED: false })
+      service = new AuthService(prisma as never, jwtService as never, configService as never)
+
+      await expect(service.logout('mytoken')).rejects.toThrow(ForbiddenException)
+      expect(prisma.refreshToken.updateMany).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('refresh', () => {
+    it('throws ForbiddenException when auth is disabled', async () => {
+      configService = createMockConfigService({ AUTH_ENABLED: false })
+      service = new AuthService(prisma as never, jwtService as never, configService as never)
+
+      await expect(service.refresh('mytoken')).rejects.toThrow(ForbiddenException)
+      expect(prisma.refreshToken.findUnique).not.toHaveBeenCalled()
+    })
   })
 
   describe('getMe', () => {

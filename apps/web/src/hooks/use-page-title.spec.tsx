@@ -6,6 +6,7 @@ import { usePageTitle } from '@/hooks/use-page-title'
 import { useCategories } from '@/api/categories'
 import { useChannelByYoutubeId } from '@/api/channels'
 import { usePlaylist } from '@/api/playlists'
+import { useAuthStore } from '@/stores/auth-store'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 
 vi.mock('@/api/categories', () => ({
@@ -46,6 +47,7 @@ function renderRoute(initialEntry: string) {
 describe('usePageTitle', () => {
   beforeEach(() => {
     document.title = 'RSSTube'
+    useAuthStore.setState({ authEnabled: true })
     usePlayerStore.setState({
       currentVideo: null,
       playerState: PLAYER_STATE.HIDDEN,
@@ -74,6 +76,27 @@ describe('usePageTitle', () => {
     renderRoute('/truc')
     expect(document.title).toBe('pageTitle.notFound - RssTube')
   })
+
+  it.each([
+    ['/login', 'pageTitle.login'],
+    ['/logout', 'pageTitle.logout'],
+    ['/setup', 'pageTitle.setup'],
+  ])('sets the auth title for %s when auth is enabled', (path, expected) => {
+    renderRoute(path)
+
+    expect(document.title).toBe(`${expected} - RssTube`)
+  })
+
+  it.each(['/login', '/logout', '/setup'])(
+    'sets the not found title for %s when auth is disabled',
+    (path) => {
+      useAuthStore.setState({ authEnabled: false })
+
+      renderRoute(path)
+
+      expect(document.title).toBe('pageTitle.notFound - RssTube')
+    },
+  )
 
   it('uses the channel name for channel pages', () => {
     mockUseChannelByYoutubeId.mockReturnValue({
