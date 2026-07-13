@@ -1,11 +1,15 @@
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
-import assert from 'node:assert/strict'
-import { ensureDevEnv } from './ensure-dev-env.mjs'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 
+const execFileAsync = promisify(execFile)
 const tokenPattern = /^[a-f0-9]{64}$/
+const scriptPath = resolve(dirname(fileURLToPath(import.meta.url)), 'ensure-dev-env.sh')
 
 async function withTempProject(run) {
   const projectDir = await mkdtemp(join(tmpdir(), 'rsstube-dev-env-'))
@@ -27,6 +31,12 @@ function parseEnv(content) {
   )
 }
 
+function runEnsureDevEnv(projectDir) {
+  return execFileAsync(scriptPath, [], {
+    env: { ...process.env, RSSTUBE_PROJECT_DIR: projectDir },
+  })
+}
+
 test('creates .env.dev with generated secrets', async () => {
   await withTempProject(async (projectDir) => {
     await writeFile(
@@ -37,13 +47,14 @@ test('creates .env.dev with generated secrets', async () => {
         'POSTGRES_DB=rsstube',
         'DATABASE_URL=postgresql://rsstube:devpassword@localhost:5432/rsstube',
         'GOOGLE_API_KEY=',
+        '',
       ].join('\n'),
     )
 
-    const result = await ensureDevEnv(projectDir)
+    const { stdout } = await runEnsureDevEnv(projectDir)
     const values = parseEnv(await readFile(join(projectDir, '.env.dev'), 'utf8'))
 
-    assert.equal(result.created, true)
+    assert.match(stdout, /Created \.env\.dev/)
     assert.match(values.POSTGRES_PASSWORD, tokenPattern)
     assert.match(values.JWT_SECRET, tokenPattern)
     assert.match(values.TOTP_ENCRYPTION_KEY, tokenPattern)
@@ -60,9 +71,9 @@ test('does not overwrite an existing .env.dev', async () => {
     await writeFile(join(projectDir, '.env.dev.example'), 'POSTGRES_PASSWORD=changeme\n')
     await writeFile(join(projectDir, '.env.dev'), 'POSTGRES_PASSWORD=existing\n')
 
-    const result = await ensureDevEnv(projectDir)
+    const { stdout } = await runEnsureDevEnv(projectDir)
 
-    assert.equal(result.created, false)
+    assert.match(stdout, /already exists/)
     assert.equal(
       await readFile(join(projectDir, '.env.dev'), 'utf8'),
       'POSTGRES_PASSWORD=existing\n',

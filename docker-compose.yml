@@ -17,6 +17,26 @@ services:
     networks:
       - rsstube_network
 
+  backup:
+    image: postgres:16-alpine
+    container_name: rsstube_backup
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - ${BACKUP_PATH:-./backups}:/backups
+      - ./scripts/backup-loop.sh:/usr/local/bin/backup-loop.sh:ro
+    entrypoint: ['/usr/local/bin/backup-loop.sh']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - rsstube_network
+
   api:
     build:
       context: .

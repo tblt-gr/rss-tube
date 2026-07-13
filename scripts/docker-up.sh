@@ -6,35 +6,7 @@ project_dir="${RSSTUBE_PROJECT_DIR:-$(CDPATH= cd "$script_dir/.." && pwd)}"
 env_file="$project_dir/.env.docker"
 template_file="$project_dir/.env.docker.example"
 
-generate_secret() {
-  if command -v openssl >/dev/null 2>&1; then
-    secret=$(openssl rand -hex 32 2>/dev/null || true)
-    if [ -n "$secret" ]; then
-      printf '%s\n' "$secret"
-      return
-    fi
-  fi
-
-  if [ ! -r /dev/urandom ]; then
-    printf '%s\n' "Cannot generate a secret: openssl failed and /dev/urandom is unavailable." >&2
-    exit 1
-  fi
-
-  od -An -N 32 -tx1 /dev/urandom | tr -d ' \n'
-  printf '\n'
-}
-
-has_value() {
-  key="$1"
-  file="$2"
-  grep -q "^$key=." "$file"
-}
-
-get_value() {
-  key="$1"
-  file="$2"
-  sed -n "s/^$key=//p" "$file" | head -n1
-}
+. "$script_dir/lib/env.sh"
 
 ensure_secret() {
   key="$1"
@@ -54,26 +26,6 @@ ensure_strong_secret() {
     set_env_value "$key" "$(generate_secret)" "$file"
     printf '%s\n' "Generated $key in .env.docker (was missing or placeholder)."
   fi
-}
-
-set_env_value() {
-  key="$1"
-  value="$2"
-  file="$3"
-  tmp_file="$file.tmp.$$"
-
-  awk -v key="$key" -v value="$value" '
-    index($0, key "=") == 1 {
-      print key "=" value
-      found = 1
-      next
-    }
-    { print }
-    END {
-      if (!found) print key "=" value
-    }
-  ' "$file" > "$tmp_file"
-  mv "$tmp_file" "$file"
 }
 
 if [ ! -f "$env_file" ]; then

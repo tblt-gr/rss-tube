@@ -10,6 +10,10 @@ ISSUES.md
 .env.docker
 .env.local
 .env.*.local
+*.bkp
+
+# Backups created by the clear scripts
+backups/
 
 # Dependencies
 node_modules/
