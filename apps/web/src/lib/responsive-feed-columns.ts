@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { BREAKPOINT_WIDTH } from './breakpoints'
 
 export interface FeedColumnVars extends CSSProperties {
   '--feed-grid-columns-2xl': number
@@ -25,9 +26,9 @@ export function getResponsiveFeedColumnVars(columnCount: number): FeedColumnVars
 }
 
 export function getResponsiveFeedColumnCount(columnCount: number, viewportWidth: number): number {
-  if (viewportWidth <= 700) return 1
-  if (viewportWidth <= 900) return stepDown(columnCount, 2)
-  if (viewportWidth <= 1400) return stepDown(columnCount, 1)
+  if (viewportWidth <= BREAKPOINT_WIDTH.md) return 1
+  if (viewportWidth <= BREAKPOINT_WIDTH.lg) return stepDown(columnCount, 2)
+  if (viewportWidth <= BREAKPOINT_WIDTH.xl) return stepDown(columnCount, 1)
   if (viewportWidth <= 2000) return columnCount
   if (viewportWidth <= 2200) return columnCount + 1
   return columnCount + 2

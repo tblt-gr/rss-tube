@@ -15,6 +15,7 @@ import { VideoCard } from '@/features/feed/video-card/VideoCard'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { getResponsiveFeedColumnCount } from '@/lib/responsive-feed-columns'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import styles from './CarouselSection.module.css'
 
 const CARD_MIN_WIDTH = 280
@@ -48,7 +49,7 @@ export function CarouselSection({
   columnCount,
 }: CarouselSectionProps) {
   const { t } = useTranslation()
-  const isMobile = useMediaQuery('(max-width: 900px)')
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.lg)
   const [index, setIndex] = useState(0)
   const [maxIndex, setMaxIndex] = useState(0)
   const [cardWidth, setCardWidth] = useState(CARD_MIN_WIDTH)

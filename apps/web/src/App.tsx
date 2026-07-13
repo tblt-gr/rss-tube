@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCategories } from '@/api/categories'
 import { generateSlug } from '@shared/slug'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
@@ -75,9 +76,9 @@ function AppLayout() {
   const completeMinimize = usePlayerStore((s) => s.completeMinimize)
   const resetSearch = useSearchStore((s) => s.reset)
   const authEnabled = useAuthStore((s) => s.authEnabled)
-  const isMobile = useMediaQuery('(max-width: 900px)')
+  const collapseSidebar = useMediaQuery(BREAKPOINT_QUERY.xl)
   const sidebarOpenBeforeFullscreen = useRef(true)
-  const sidebarOpenBeforeMobile = useRef(true)
+  const sidebarOpenBeforeCollapse = useRef(true)
   const location = useLocation()
   useScrollToTopOnRouteChange()
 
@@ -89,15 +90,15 @@ function AppLayout() {
   }, [playerState])
 
   useEffect(() => {
-    if (isMobile) {
+    if (collapseSidebar) {
       setSidebarOpen((prev) => {
-        sidebarOpenBeforeMobile.current = prev
+        sidebarOpenBeforeCollapse.current = prev
         return false
       })
     } else {
-      setSidebarOpen(sidebarOpenBeforeMobile.current)
+      setSidebarOpen(sidebarOpenBeforeCollapse.current)
     }
-  }, [isMobile])
+  }, [collapseSidebar])
 
   useEffect(() => {
     if (!isMinimizing) return
@@ -110,7 +111,8 @@ function AppLayout() {
     resetSearch()
   }, [location.pathname, resetSearch])
 
-  const sidebarIsOverlay = sidebarOpen && (isMobile || playerState === PLAYER_STATE.FULLSCREEN)
+  const sidebarIsOverlay =
+    sidebarOpen && (collapseSidebar || playerState === PLAYER_STATE.FULLSCREEN)
 
   const toggleSidebar = useCallback(() => setSidebarOpen((prev) => !prev), [])
   const openAddChannel = useCallback(() => setShowAddChannel(true), [])

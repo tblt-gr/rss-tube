@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-@media (max-width: 900px) {
+@media (--bp-lg) {
   .cardsRow {
     grid-template-columns: minmax(0, 1fr);
   }

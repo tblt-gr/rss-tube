@@ -94,7 +94,13 @@
   height: 100%;
 }
 
-@media (max-width: 745px) {
+@media (--bp-lg) {
+  .sidePanel {
+    width: clamp(240px, 34%, var(--playlist-side-panel-width));
+  }
+}
+
+@media (--bp-md) {
   .layout {
     flex-direction: column;
     gap: var(--spacing-xl);

@@ -487,7 +487,7 @@
   color: #fff;
 }
 
-@media (max-width: 432px) {
+@media (--bp-xs) {
   .container[data-state='mini'] {
     width: 60vw;
     height: calc(60vw * 0.7525);
@@ -505,7 +505,7 @@
 /* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */
-@media (max-width: 768px) {
+@media (--bp-md) {
   .container[data-state='fullscreen'] {
     flex-direction: column;
     overflow-y: auto;

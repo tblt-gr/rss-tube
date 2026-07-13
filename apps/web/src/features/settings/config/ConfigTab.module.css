@@ -11,7 +11,7 @@
   min-width: 0;
 }
 
-@media (max-width: 900px) {
+@media (--bp-lg) {
   .container {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -47,7 +47,7 @@
   gap: var(--spacing-md);
 }
 
-@media (max-width: 500px) {
+@media (--bp-xs) {
   .dataGrid {
     grid-template-columns: 1fr;
     justify-content: stretch;

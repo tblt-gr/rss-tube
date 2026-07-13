@@ -133,13 +133,13 @@
   text-align: center;
 }
 
-@media (max-width: 900px) {
+@media (--bp-lg) {
   .videoSurface {
     grid-template-columns: 160px minmax(0, 1fr);
   }
 }
 
-@media (max-width: 640px) {
+@media (--bp-sm) {
   .periodFilters {
     flex-wrap: nowrap;
     overflow-x: auto;

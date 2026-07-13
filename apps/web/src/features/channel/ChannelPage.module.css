@@ -180,7 +180,7 @@
 }
 
 
-@media (max-width: 640px) {
+@media (--bp-sm) {
   .chipBar {
     flex-wrap: nowrap;
     overflow-x: auto;

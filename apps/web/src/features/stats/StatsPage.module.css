@@ -55,7 +55,7 @@
   margin-bottom: var(--spacing-lg);
 }
 
-@media (max-width: 640px) {
+@media (--bp-sm) {
   .periodSelector {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -107,7 +107,7 @@
   gap: var(--spacing-xl);
 }
 
-@media (max-width: 900px) {
+@media (--bp-lg) {
   .rankings {
     grid-template-columns: 1fr;
   }

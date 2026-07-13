@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { Dialog } from '@/components/ui/dialog/Dialog'
@@ -94,7 +95,7 @@ export function Player() {
     })),
   )
 
-  const isMobilePlayer = useMediaQuery('(max-width: 768px)')
+  const isMobilePlayer = useMediaQuery(BREAKPOINT_QUERY.md)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
 

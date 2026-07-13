@@ -24,7 +24,7 @@
   height: 100%;
 }
 
-@media (max-width: 900px) {
+@media (--bp-lg) {
   .withMenu {
     margin-left: var(--container-margin);
   }
@@ -34,7 +34,7 @@
   }
 }
 
-@media (max-width: 745px) {
+@media (--bp-md) {
   .base.mobileFlushSides {
     margin-left: 0;
     margin-right: 0;

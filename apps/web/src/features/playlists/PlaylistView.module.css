@@ -183,7 +183,7 @@
   font-size: var(--font-size-md);
 }
 
-@media (max-width: 745px) {
+@media (--bp-md) {
   .layout {
     flex-direction: column;
     gap: 0;
@@ -194,7 +194,7 @@
   }
 }
 
-@media (max-width: 545px) {
+@media (--bp-xs) {
   .videoList {
     --list-thumbnail-width: 140px;
     --list-thumbnail-height: 79px;

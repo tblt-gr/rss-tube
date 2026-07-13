@@ -15,7 +15,7 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 640px) {
+@media (--bp-sm) {
   .addButtonLabel {
     display: none;
   }
@@ -183,7 +183,7 @@
   margin-left: auto;
 }
 
-@media (max-width: 600px) {
+@media (--bp-sm) {
   .name {
     flex: 1 1 auto;
   }

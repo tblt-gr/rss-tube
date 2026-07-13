@@ -9,6 +9,7 @@ import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-naviga
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -59,7 +60,7 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const [period, setPeriod] = useState<Period>('all')
   const [showClearDialog, setShowClearDialog] = useState(false)
-  const isMobile = useMediaQuery('(max-width: 640px)')
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.sm)
 
   const {
     items = [],

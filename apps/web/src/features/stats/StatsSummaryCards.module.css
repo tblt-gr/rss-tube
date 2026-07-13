@@ -23,13 +23,13 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 900px) {
+@media (--bp-lg) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 640px) {
+@media (--bp-sm) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
