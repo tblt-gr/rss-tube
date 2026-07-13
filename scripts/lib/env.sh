@@ -27,7 +27,41 @@ has_value() {
 get_value() {
   key="$1"
   file="$2"
-  sed -n "s/^$key=//p" "$file" | head -n1
+  value=$(sed -n "s/^$key=//p" "$file" | head -n1)
+
+  case "$value" in
+    \"*\") value=${value#\"} && value=${value%\"} ;;
+    \'*\') value=${value#\'} && value=${value%\'} ;;
+  esac
+
+  printf '%s\n' "$value"
+}
+
+resolve_mode() {
+  case "${1:-}" in
+    docker)
+      mode="docker"
+      env_file=".env.docker"
+      template_file=".env.docker.example"
+      compose_file="docker-compose.yml"
+      ;;
+    dev)
+      mode="dev"
+      env_file=".env.dev"
+      template_file=".env.dev.example"
+      compose_file="docker-compose.dev.yml"
+      ;;
+    *)
+      printf '%s\n' "usage: $(basename "$0") <docker|dev>" >&2
+      exit 1
+      ;;
+  esac
+
+  if [ -f "$env_file" ]; then
+    used_env="$env_file"
+  else
+    used_env="$template_file"
+  fi
 }
 
 set_env_value() {

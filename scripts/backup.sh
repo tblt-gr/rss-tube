@@ -1,49 +1,35 @@
 #!/bin/sh
 set -eu
 
-mode="${1:-}"
-
-script_dir=$(dirname "$0")
+script_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 project_dir="${RSSTUBE_PROJECT_DIR:-$(CDPATH= cd "$script_dir/.." && pwd)}"
 
-case "$mode" in
-  docker)
-    env_file=".env.docker"
-    template_file=".env.docker.example"
-    compose_file="docker-compose.yml"
-    ;;
-  dev)
-    env_file=".env.dev"
-    template_file=".env.dev.example"
-    compose_file="docker-compose.dev.yml"
-    ;;
-  *)
-    echo "usage: backup.sh <docker|dev>" >&2
-    exit 1
-    ;;
-esac
+. "$script_dir/lib/env.sh"
 
 cd "$project_dir"
+resolve_mode "${1:-}"
+
+compose="docker compose --env-file $used_env -f $compose_file"
 
 if [ -f "$env_file" ]; then
-  used_env="$env_file"
-else
-  used_env="$template_file"
-fi
-
-if [ -f "$env_file" ]; then
-  configured_path=$(sed -n 's/^BACKUP_PATH=//p' "$env_file" | head -n1)
+  configured_path=$(get_value "BACKUP_PATH" "$env_file")
 fi
 
 backup_root="${BACKUP_PATH:-${configured_path:-./backups}}"
 backup_dir="$backup_root/$mode-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup_dir"
 
-if docker compose --env-file "$used_env" -f "$compose_file" exec -T postgres \
-  sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' >"$backup_dir/database.sql" 2>/dev/null; then
-  echo "Dumped the database to $backup_dir/database.sql"
+if [ -n "$($compose ps --status running --quiet postgres 2>/dev/null)" ]; then
+  if $compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' \
+    >"$backup_dir/database.sql"; then
+    echo "Dumped the database to $backup_dir/database.sql"
+  else
+    rm -f "$backup_dir/database.sql"
+    rmdir "$backup_dir" 2>/dev/null || true
+    echo "Database dump failed; see the error above. Nothing was backed up." >&2
+    exit 1
+  fi
 else
-  rm -f "$backup_dir/database.sql"
   echo "Postgres is not running: skipping the database dump."
 fi
 
