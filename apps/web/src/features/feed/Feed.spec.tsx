@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import type { Category } from '@shared/schemas/category.schema'
@@ -364,5 +365,26 @@ describe('Feed — error handling', () => {
         'subscriptions.categorySearchPlaceholder',
       )
     })
+  })
+
+  it('requests hidden videos when the hidden chip is toggled', async () => {
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: { videos: [mockVideo], page: 1, totalPages: 1, total: 1, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+
+    renderFeed()
+
+    expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
+      expect.objectContaining({ includeHidden: undefined }),
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'feed.chipHidden' }))
+
+    expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
+      expect.objectContaining({ includeHidden: true }),
+    )
   })
 })

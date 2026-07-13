@@ -8,6 +8,7 @@ export type VideoContextMenuActionType =
   | 'watchLater'
   | 'saveToPlaylist'
   | 'hideVideo'
+  | 'unhideVideo'
   | 'removeFromPlaylist'
   | 'deleteMarker'
   | 'editMarker'
@@ -41,6 +42,10 @@ const VIDEO_ACTIONS: Record<
   hideVideo: {
     icon: 'hide',
     labelKey: 'feed.contextMenu.hideVideo',
+  },
+  unhideVideo: {
+    icon: 'unhide',
+    labelKey: 'feed.contextMenu.unhideVideo',
   },
   removeFromPlaylist: {
     icon: 'delete',

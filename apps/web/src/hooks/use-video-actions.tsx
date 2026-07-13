@@ -93,8 +93,8 @@ export function useVideoActions() {
           { separator: true },
           ...createVideoContextMenuItems(video, t, [
             {
-              type: 'hideVideo',
-              label: options.labels?.hideVideo,
+              type: video.isHidden ? 'unhideVideo' : 'hideVideo',
+              label: video.isHidden ? undefined : options.labels?.hideVideo,
               onSelect: options.onHide,
             },
           ]),

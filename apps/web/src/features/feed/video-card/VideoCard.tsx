@@ -64,7 +64,9 @@ export function VideoCard({
 
   return (
     <div
-      className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}`}
+      className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}${
+        video.isHidden ? ` ${styles.hidden}` : ''
+      }`}
       onClick={handleSurfaceClick}
     >
       <div className={styles.thumbnailArea}>
@@ -84,8 +86,8 @@ export function VideoCard({
             className={`${styles.hoverButton} ${styles.hideButton}`}
             variant="blurred"
             size="sm"
-            icon="hide"
-            label={t('videoCard.hideTitle')}
+            icon={video.isHidden ? 'unhide' : 'hide'}
+            label={t(video.isHidden ? 'videoCard.unhideTitle' : 'videoCard.hideTitle')}
             onClick={(e) => {
               e.stopPropagation()
               onHide(video)

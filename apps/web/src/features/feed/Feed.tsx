@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import type { Video } from '@shared/schemas/video.schema'
@@ -35,6 +35,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
   const menu = useContextMenuState<Video>()
+  const [showHidden, setShowHidden] = useState(false)
   const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
@@ -73,6 +74,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
     categoryId: activeCategoryId ?? undefined,
     q: searchQuery || undefined,
     hideWatched: settings?.hideWatchedGlobal || undefined,
+    includeHidden: showHidden || undefined,
   })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
@@ -84,7 +86,12 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const handlePlay = useCallback((video: Video) => queueNext(video), [queueNext])
 
   const handleHide = useCallback(
-    (video: Video) =>
+    (video: Video) => {
+      if (video.isHidden) {
+        hideVideo({ id: video.id, isHidden: false })
+        return
+      }
+
       hideVideo(
         { id: video.id, isHidden: true },
         {
@@ -101,7 +108,8 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
               HIDE_TOAST_DURATION,
             ),
         },
-      ),
+      )
+    },
     [hideVideo, push, t],
   )
 
@@ -136,7 +144,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   )
 
   const showCategorySkeleton = isLoading || error
-  const showCategoryBar = !showCategorySkeleton && categories.length > 0
+  const showCategoryBar = !showCategorySkeleton
 
   return (
     <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
@@ -168,6 +176,9 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
               {category.name} ({category.videoCount})
             </Chip>
           ))}
+          <Chip active={showHidden} onClick={() => setShowHidden((value) => !value)}>
+            {t('feed.chipHidden')}
+          </Chip>
         </div>
       )}
       {(isLoading || error) && <FeedSkeleton columnCount={columnCount} />}

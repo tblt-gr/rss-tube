@@ -31,6 +31,35 @@ function removeVideoFromCache(
   return { ...data, pages: data.pages.map((page) => removeVideoFromResponse(page, videoId)) }
 }
 
+function setHiddenInResponse(
+  data: VideoListResponse,
+  videoId: number,
+  isHidden: boolean,
+): VideoListResponse {
+  const videos = data.videos.map((video) => (video.id === videoId ? { ...video, isHidden } : video))
+  return { ...data, videos }
+}
+
+function setHiddenInCache(
+  data: VideoListCache | undefined,
+  videoId: number,
+  isHidden: boolean,
+): VideoListCache | undefined {
+  if (!data) return data
+  if (!isInfiniteVideoList(data)) return setHiddenInResponse(data, videoId, isHidden)
+  return {
+    ...data,
+    pages: data.pages.map((page) => setHiddenInResponse(page, videoId, isHidden)),
+  }
+}
+
+function includesHidden(queryKey: readonly unknown[]): boolean {
+  const params = queryKey[2]
+  return typeof params === 'object' && params !== null && 'includeHidden' in params
+    ? Boolean((params as VideoListQuery).includeHidden)
+    : false
+}
+
 function buildSearchParams(params: VideoListQuery): string {
   const entries = Object.entries(params).filter(([_, v]) => v !== undefined)
   return new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
@@ -81,14 +110,17 @@ export function useHideVideo() {
     mutationFn: ({ id, isHidden }: { id: number; isHidden: boolean }) =>
       api.patch<Video>(`/videos/${id}/hide`, { isHidden }),
     onMutate: async ({ id, isHidden }) => {
-      if (!isHidden) return undefined
       await queryClient.cancelQueries({ queryKey: queryKeys.videos.all })
       const previous = queryClient.getQueriesData<VideoListCache>({
         queryKey: queryKeys.videos.all,
       })
-      queryClient.setQueriesData<VideoListCache>({ queryKey: queryKeys.videos.all }, (old) =>
-        removeVideoFromCache(old, id),
-      )
+      previous.forEach(([key, data]) => {
+        if (includesHidden(key)) {
+          queryClient.setQueryData(key, setHiddenInCache(data, id, isHidden))
+        } else if (isHidden) {
+          queryClient.setQueryData(key, removeVideoFromCache(data, id))
+        }
+      })
       return { previous }
     },
     onError: (_err, _vars, context) => {

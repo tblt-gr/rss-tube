@@ -3,6 +3,16 @@
   cursor: pointer;
 }
 
+.hidden {
+  opacity: 0.45;
+  transition: opacity var(--transition-fast);
+}
+
+.hidden:hover,
+.hidden:focus-within {
+  opacity: 1;
+}
+
 .thumbnailArea {
   position: relative;
   width: 100%;

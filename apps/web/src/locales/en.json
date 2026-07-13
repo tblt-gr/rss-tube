@@ -83,11 +83,13 @@
   "feed": {
     "loadError": "Unable to load feed.",
     "chipAll": "All",
+    "chipHidden": "Hidden videos",
     "contextMenu": {
       "addToQueue": "Add to queue",
       "watchLater": "Save to \"Watch Later\"",
       "saveToPlaylist": "Save to playlist",
-      "hideVideo": "Hide video"
+      "hideVideo": "Hide video",
+      "unhideVideo": "Show in feed"
     }
   },
   "subscriptions": {
@@ -171,6 +173,7 @@
   "videoCard": {
     "playTitle": "Play {{title}}",
     "hideTitle": "Hide",
+    "unhideTitle": "Show in feed",
     "watchLaterTitle": "Watch Later",
     "addToQueueTitle": "Add to queue",
     "moreOptions": "More options",
