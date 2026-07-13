@@ -1,11 +1,4 @@
-import {
-  type KeyboardEvent,
-  type MouseEvent,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MarkerWithVideo } from '@shared/schemas/marker.schema'
 import { useCreateMarker, useDeleteMarker, useMarkersWithVideos } from '@/api/markers'
@@ -23,11 +16,8 @@ import { createVideoContextMenuItems } from '@/components/ui/context-menu/video-
 import { DropdownSelect } from '@/components/ui/dropdown-select/DropdownSelect'
 import { EmptyState } from '@/components/ui/empty-state/EmptyState'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
-import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
-import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent'
-import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
-import { isVideoSurfaceExempt } from '@/lib/is-video-surface-exempt'
+import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { formatTimecode } from '@/lib/format-duration'
 import { PageContainer } from '@/components/layout/page-container/PageContainer'
@@ -90,24 +80,6 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
       menu.open(anchor, marker)
     },
     [menu],
-  )
-
-  const handleMarkerSurfaceClick = useCallback(
-    (event: MouseEvent<HTMLElement>, marker: MarkerWithVideo) => {
-      if (isVideoSurfaceExempt(event.target)) return
-      handleMarkerClick(marker)
-    },
-    [handleMarkerClick],
-  )
-
-  const handleMarkerSurfaceKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLElement>, marker: MarkerWithVideo) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return
-      if (isVideoSurfaceExempt(event.target)) return
-      event.preventDefault()
-      handleMarkerClick(marker)
-    },
-    [handleMarkerClick],
   )
 
   const menuItems = useMemo<ContextMenuEntry[]>(() => {
@@ -211,60 +183,33 @@ export function MarkersPage({ sidebarOpen = true }: MarkersPageProps) {
         <>
           <ul className={styles.videoList} aria-label={t('markersPage.title')}>
             {markers.map((marker) => (
-              <li
-                key={marker.id}
-                className={styles.videoItem}
-                role="button"
-                tabIndex={0}
-                aria-label={t('markersPage.playVideoAriaLabel', { title: marker.video.title })}
-                onClick={(event) => handleMarkerSurfaceClick(event, marker)}
-                onKeyDown={(event) => handleMarkerSurfaceKeyDown(event, marker)}
-              >
-                <div className={styles.videoSurface}>
-                  <div className={styles.thumbnailWrapper}>
-                    <VideoThumbnail
-                      thumbnailUrl={marker.video.thumbnailUrl}
-                      title={marker.video.title}
-                      onClick={() => handleMarkerClick(marker)}
-                      buttonLabel={t('markersPage.playVideoAriaLabel', {
-                        title: marker.video.title,
-                      })}
-                      overlay={
-                        currentVideoId === marker.video.id ? (
-                          <NowPlayingOverlay isPlaying={isPlaying} />
-                        ) : null
-                      }
-                      duration={marker.video.duration}
-                      savedPosition={marker.video.savedPosition}
-                      alt={marker.video.title}
-                    />
-                  </div>
-                  <div className={styles.videoInfo}>
-                    <div className={styles.markerRow}>
+              <li key={marker.id} className={styles.videoItem}>
+                <VideoListItem
+                  className={styles.videoItemContent}
+                  video={marker.video}
+                  onPlay={() => handleMarkerClick(marker)}
+                  playButtonLabel={t('markersPage.playVideoAriaLabel', {
+                    title: marker.video.title,
+                  })}
+                  menuButtonLabel={t('markersPage.videoOptionsAriaLabel', {
+                    title: marker.video.title,
+                  })}
+                  onMenuClick={(_video, anchor) => handleContextMenu(marker, anchor)}
+                  onNavigateToChannel={navigateToChannel}
+                  surfacePlayable
+                  stopPropagation
+                  thumbnailAlt={marker.video.title}
+                  aboveTitle={
+                    <span className={styles.markerRow}>
                       <span className={styles.timecode}>{formatTimecode(marker.position)}</span>
                       {marker.note && <span className={styles.markerTitle}>{marker.note}</span>}
-                    </div>
-                    <VideoTextContent
-                      video={marker.video}
-                      onPlay={() => handleMarkerClick(marker)}
-                      onNavigateToChannel={navigateToChannel}
-                      className={styles.textContent}
-                      titleButtonClassName={styles.videoTitleButton}
-                      titleClassName={styles.videoTitle}
-                      metaClassName={styles.videoMeta}
-                      stopPropagation
-                    />
-                  </div>
-                </div>
-
-                <IconButton
-                  className={styles.menuButton}
-                  label={t('markersPage.videoOptionsAriaLabel', { title: marker.video.title })}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleContextMenu(marker, e.currentTarget)
-                  }}
-                  icon="more-vert"
+                    </span>
+                  }
+                  overlay={
+                    currentVideoId === marker.video.id ? (
+                      <NowPlayingOverlay isPlaying={isPlaying} />
+                    ) : null
+                  }
                 />
               </li>
             ))}

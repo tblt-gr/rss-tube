@@ -20,8 +20,7 @@ import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlay
 import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
-import { VideoTextContent } from '@/components/ui/video-text-content/VideoTextContent'
-import { VideoThumbnail } from '@/components/ui/video-thumbnail/VideoThumbnail'
+import { VideoListItem } from '@/components/ui/video-list-item/VideoListItem'
 import { Chip } from '@/components/ui/chip/Chip'
 import { PlaylistViewSkeleton } from '@/components/skeleton/playlist/PlaylistViewSkeleton'
 import { ClearHistoryDialog } from '@/features/history/ClearHistoryDialog'
@@ -243,63 +242,34 @@ export function HistoryPage({ sidebarOpen = true }: HistoryPageProps) {
                 <h2 className={styles.dayLabel}>{dayGroupLabels[group]}</h2>
                 <ul className={styles.videoList} aria-label={dayGroupLabels[group]}>
                   {groupItems.map((item) => (
-                    <li
-                      key={item.lastSessionId}
-                      className={styles.videoItem}
-                      onClick={() => handleItemClick(item)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          handleItemClick(item)
-                        }
-                      }}
-                      tabIndex={0}
-                    >
-                      <div className={styles.videoSurface}>
-                        <div className={styles.thumbnailWrapper}>
-                          <VideoThumbnail
-                            thumbnailUrl={item.video.thumbnailUrl}
-                            title={item.video.title}
-                            onClick={() => handleItemClick(item)}
-                            buttonLabel={t('historyPage.playVideoAriaLabel', {
-                              title: item.video.title,
-                            })}
-                            overlay={
-                              currentVideoId === item.video.id ? (
-                                <NowPlayingOverlay isPlaying={isPlaying} />
-                              ) : null
-                            }
-                            duration={item.video.duration}
-                            savedPosition={item.video.savedPosition}
-                            alt={item.video.title}
-                          />
-                        </div>
-                        <div className={styles.videoInfo}>
-                          {item.watchCount > 1 && (
+                    <li key={item.lastSessionId} className={styles.videoItem}>
+                      <VideoListItem
+                        className={styles.videoItemContent}
+                        video={item.video}
+                        onPlay={() => handleItemClick(item)}
+                        playButtonLabel={t('historyPage.playVideoAriaLabel', {
+                          title: item.video.title,
+                        })}
+                        menuButtonLabel={t('historyPage.videoOptionsAriaLabel', {
+                          title: item.video.title,
+                        })}
+                        onMenuClick={(_video, anchor) => handleContextMenu(item, anchor)}
+                        onNavigateToChannel={navigateToChannel}
+                        surfacePlayable
+                        stopPropagation
+                        thumbnailAlt={item.video.title}
+                        aboveTitle={
+                          item.watchCount > 1 ? (
                             <span className={styles.viewCount}>
                               {t('historyPage.watchCount', { count: item.watchCount })}
                             </span>
-                          )}
-                          <VideoTextContent
-                            video={item.video}
-                            onPlay={() => handleItemClick(item)}
-                            onNavigateToChannel={navigateToChannel}
-                            className={styles.textContent}
-                            stopPropagation
-                          />
-                        </div>
-                      </div>
-
-                      <IconButton
-                        className={styles.menuButton}
-                        label={t('historyPage.videoOptionsAriaLabel', {
-                          title: item.video.title,
-                        })}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleContextMenu(item, e.currentTarget)
-                        }}
-                        icon="more-vert"
+                          ) : null
+                        }
+                        overlay={
+                          currentVideoId === item.video.id ? (
+                            <NowPlayingOverlay isPlaying={isPlaying} />
+                          ) : null
+                        }
                       />
                     </li>
                   ))}

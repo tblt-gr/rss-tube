@@ -58,6 +58,7 @@
 @media (--bp-sm) {
   .periodSelector {
     flex-wrap: nowrap;
+    flex-shrink: 0;
     overflow-x: auto;
     scrollbar-width: none;
     --scroll-fade-l: 0px;

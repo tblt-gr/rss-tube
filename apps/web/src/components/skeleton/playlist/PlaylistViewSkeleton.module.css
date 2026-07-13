@@ -70,10 +70,16 @@
 
 .videoItem {
   display: grid;
-  grid-template-columns: 36px 200px auto;
+  grid-template-columns: 36px var(--list-thumbnail-width, 200px) auto;
   align-items: center;
   padding: var(--spacing-sm) 0;
   gap: var(--spacing-sm);
+}
+
+@media (--bp-sm) {
+  .videoItem {
+    --list-thumbnail-width: clamp(140px, 40%, 200px);
+  }
 }
 
 .position {
@@ -84,6 +90,7 @@
 
 .videoThumbnail {
   display: block;
+  aspect-ratio: 16 / 9;
   border-radius: var(--border-radius-md);
 }
 

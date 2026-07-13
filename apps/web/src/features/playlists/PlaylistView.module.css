@@ -195,12 +195,6 @@
 }
 
 @media (--bp-xs) {
-  .videoList {
-    --list-thumbnail-width: 140px;
-    --list-thumbnail-height: 79px;
-    --lvi-col-gap: var(--spacing-sm);
-  }
-
   .sortButton {
     margin-left: 0;
   }

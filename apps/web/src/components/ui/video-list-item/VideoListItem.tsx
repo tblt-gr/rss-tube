@@ -16,6 +16,7 @@ interface VideoListItemProps {
   onMenuClick: (video: Video, anchor: HTMLElement) => void
   onNavigateToChannel: (youtubeId: string, name: string) => void
   titleContent?: ReactNode
+  aboveTitle?: ReactNode
   leading?: ReactNode
   overlay?: ReactNode
   compact?: boolean
@@ -38,6 +39,7 @@ export function VideoListItem({
   onMenuClick,
   onNavigateToChannel,
   titleContent,
+  aboveTitle,
   leading,
   overlay,
   compact = false,
@@ -87,6 +89,7 @@ export function VideoListItem({
         playButtonLabel={titleButtonLabel}
         onNavigateToChannel={onNavigateToChannel}
         titleContent={titleContent}
+        aboveTitle={aboveTitle}
         className={styles.details}
         titleClassName={styles.title}
         stopPropagation={stopPropagation}

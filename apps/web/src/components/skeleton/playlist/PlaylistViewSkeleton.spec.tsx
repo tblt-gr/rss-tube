@@ -33,13 +33,13 @@ describe('PlaylistViewSkeleton', () => {
     expect(items).toHaveLength(3)
   })
 
-  it('uses the same thumbnail size as playlist list items', () => {
+  it('fills the thumbnail column and derives its height from the video aspect ratio', () => {
     const { container } = render(<PlaylistViewSkeleton videoCount={1} />)
     const thumbnail = container.querySelector(
       '[data-testid="playlist-skeleton-video-thumbnail"] > div',
     )
 
-    expect(thumbnail).toHaveStyle({ width: '200px', height: '113px' })
+    expect(thumbnail).toHaveStyle({ width: '100%', height: 'auto' })
   })
 
   it('is hidden from accessibility tree', () => {

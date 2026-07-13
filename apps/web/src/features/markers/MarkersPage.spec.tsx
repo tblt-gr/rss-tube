@@ -206,7 +206,7 @@ describe('MarkersPage', () => {
     const user = userEvent.setup()
     renderWithProviders()
 
-    await user.click(screen.getByText('My note').closest('li') as HTMLElement)
+    await user.click(screen.getByText('My note'))
 
     expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video, 60)
   })
@@ -350,7 +350,7 @@ describe('MarkersPage', () => {
     const buttons = screen.getAllByRole('button', {
       name: (name) => name.startsWith('markersPage.playVideoAriaLabel'),
     })
-    await user.click(buttons[1])
+    await user.click(buttons[0])
 
     expect(mockPlay).toHaveBeenCalledWith(mockMarkersData[0].video, 60)
     expect(mockSeekTo).not.toHaveBeenCalled()

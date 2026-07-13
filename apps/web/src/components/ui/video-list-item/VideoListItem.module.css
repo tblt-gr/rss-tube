@@ -8,6 +8,12 @@
   min-width: 0;
 }
 
+@media (--bp-sm) {
+  .item {
+    --list-thumbnail-width: clamp(140px, 40%, 200px);
+  }
+}
+
 .withLeading {
   grid-template-columns: var(--lvi-leading-col, 36px) var(--list-thumbnail-width, 200px) minmax(
       0,
