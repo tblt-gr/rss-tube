@@ -83,11 +83,13 @@
   "feed": {
     "loadError": "Impossible de charger le feed.",
     "chipAll": "Toutes",
+    "chipHidden": "Vidéos masquées",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans \"À regarder plus tard\"",
       "saveToPlaylist": "Enregistrer dans une playlist",
-      "hideVideo": "Masquer la vidéo"
+      "hideVideo": "Masquer la vidéo",
+      "unhideVideo": "Réafficher sur le feed"
     }
   },
   "subscriptions": {
@@ -171,6 +173,7 @@
   "videoCard": {
     "playTitle": "Lire {{title}}",
     "hideTitle": "Masquer",
+    "unhideTitle": "Réafficher sur le feed",
     "watchLaterTitle": "À regarder plus tard",
     "addToQueueTitle": "Ajouter à la file d'attente",
     "moreOptions": "Plus d'options",

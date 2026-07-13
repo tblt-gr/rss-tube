@@ -227,4 +227,17 @@ describe('VideoCard', () => {
     expect(onAddToQueue).toHaveBeenCalledWith(video)
     expect(onPlay).not.toHaveBeenCalled()
   })
+
+  it('offers an unhide action on a hidden video', async () => {
+    const user = userEvent.setup()
+    const onHide = vi.fn()
+    const hiddenVideo = { ...video, isHidden: true }
+
+    render(<VideoCard video={hiddenVideo} onPlay={vi.fn()} onHide={onHide} />)
+
+    expect(screen.queryByRole('button', { name: 'videoCard.hideTitle' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'videoCard.unhideTitle' }))
+    expect(onHide).toHaveBeenCalledWith(hiddenVideo)
+  })
 })
