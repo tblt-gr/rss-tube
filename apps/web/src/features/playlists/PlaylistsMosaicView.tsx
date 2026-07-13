@@ -67,7 +67,7 @@ export function PlaylistsMosaicView({ sidebarOpen = true }: PlaylistsMosaicViewP
   }, [playlists, sortOrder, t])
 
   return (
-    <PageContainer as="main" sidebarOpen={sidebarOpen} mobileFlushTop>
+    <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
       <div className={styles.header}>
         <h1 className={styles.title}>
           {t('playlistsMosaicView.title')}
