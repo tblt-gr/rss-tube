@@ -107,7 +107,7 @@
   text-align: center;
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .periodFilters {
     flex-wrap: nowrap;
     flex-shrink: 0;

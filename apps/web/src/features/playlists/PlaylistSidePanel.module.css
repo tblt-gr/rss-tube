@@ -213,13 +213,13 @@
   backdrop-filter: blur(4px);
 }
 
-@media (--bp-lg) {
+@media (--breakpoint-lg) {
   .sidePanelOuter {
     width: clamp(240px, 34%, var(--playlist-side-panel-width));
   }
 }
 
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .sidePanelOuter {
     position: relative;
     width: 100%;

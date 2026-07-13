@@ -183,7 +183,7 @@
   font-size: var(--font-size-md);
 }
 
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .layout {
     flex-direction: column;
     gap: 0;
@@ -194,7 +194,7 @@
   }
 }
 
-@media (--bp-xs) {
+@media (--breakpoint-xs) {
   .sortButton {
     margin-left: 0;
   }

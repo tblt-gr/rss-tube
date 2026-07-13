@@ -15,7 +15,7 @@
   flex-shrink: 0;
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .addButtonLabel {
     display: none;
   }
@@ -52,13 +52,13 @@
   padding: 0;
 }
 
-@media (--bp-lg) {
+@media (--breakpoint-lg) {
   .filterList {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .filterList {
     grid-template-columns: 1fr;
   }

@@ -64,7 +64,7 @@ describe('Player fullscreen layout CSS', () => {
     const variables = readFileSync('src/styles/variables.css', 'utf-8')
 
     expect(variables).toMatch(
-      /@media \(--bp-sm\) \{\s*:root \{\s*--player-mini-width: clamp\(200px, 55vw, 320px\);/,
+      /@media \(--breakpoint-sm\) \{\s*:root \{\s*--player-mini-width: clamp\(200px, 55vw, 320px\);/,
     )
     expect(variables).toContain('--player-mini-height: calc(var(--player-mini-width) * 0.7525);')
     expect(variables).toContain(

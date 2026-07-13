@@ -103,14 +103,14 @@
   --playlist-side-panel-width: 360px;
 }
 
-@media (--bp-lg) {
+@media (--breakpoint-lg) {
   :root {
     --container-margin: var(--spacing-md);
     --font-size-4xl: 28px;
   }
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   :root {
     --player-mini-width: clamp(200px, 55vw, 320px);
   }

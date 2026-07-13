@@ -101,7 +101,7 @@
   flex: 1;
 }
 
-@media (--bp-lg) {
+@media (--breakpoint-lg) {
   .leftGroup {
     margin-left: var(--spacing-xs);
   }
@@ -111,7 +111,7 @@
   }
 }
 
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .searchContainer {
     display: none;
   }

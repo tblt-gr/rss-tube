@@ -34,7 +34,7 @@
   padding: 0 var(--spacing-sm);
 }
 
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .list,
   .skeletonItem {
     --large-thumbnail-width: 140px;

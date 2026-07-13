@@ -12,7 +12,7 @@
   flex-direction: column;
 }
 
-@media (--bp-2xl) {
+@media (--breakpoint-2xl) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-xl) - 1) * var(--spacing-lg)) /
@@ -21,7 +21,7 @@
   }
 }
 
-@media (--bp-3xl) {
+@media (--breakpoint-3xl) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-2xl) - 1) * var(--spacing-lg)) /
@@ -30,7 +30,7 @@
   }
 }
 
-@media (--bp-xl) {
+@media (--breakpoint-xl) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-md) - 1) * var(--spacing-lg)) /
@@ -39,7 +39,7 @@
   }
 }
 
-@media (--bp-lg) {
+@media (--breakpoint-lg) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-sm) - 1) * var(--spacing-lg)) /
@@ -48,7 +48,7 @@
   }
 }
 
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .card {
     flex-basis: calc(
       (100% - (var(--feed-grid-columns-xs) - 1) * var(--spacing-lg)) /

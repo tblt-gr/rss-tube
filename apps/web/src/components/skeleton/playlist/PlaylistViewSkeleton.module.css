@@ -76,7 +76,7 @@
   gap: var(--spacing-sm);
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .videoItem {
     --list-thumbnail-width: clamp(140px, 40%, 200px);
   }
@@ -101,13 +101,13 @@
   height: 100%;
 }
 
-@media (--bp-lg) {
+@media (--breakpoint-lg) {
   .sidePanel {
     width: clamp(240px, 34%, var(--playlist-side-panel-width));
   }
 }
 
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .layout {
     flex-direction: column;
     gap: var(--spacing-xl);

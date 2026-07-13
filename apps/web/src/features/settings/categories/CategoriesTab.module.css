@@ -15,7 +15,7 @@
   color: var(--text-secondary);
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .addButtonLabel {
     display: none;
   }

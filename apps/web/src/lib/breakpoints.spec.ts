@@ -12,7 +12,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/styles/media.css'), 'utf8')
 
 function cssMaxWidths() {
   const widths: Record<string, number> = {}
-  const pattern = /@custom-media --bp-(\w+) \(max-width: (\d+)px\), \(\((.+?)\)\);/g
+  const pattern = /@custom-media --breakpoint-(\w+) \(max-width: (\d+)px\), \(\((.+?)\)\);/g
 
   for (const [, name, width, pwaClause] of css.matchAll(pattern)) {
     widths[name] = Number(width)
@@ -24,7 +24,7 @@ function cssMaxWidths() {
 
 function cssMinWidths() {
   const widths: Record<string, number> = {}
-  const pattern = /@custom-media --bp-(\w+) \(min-width: (\d+)px\);/g
+  const pattern = /@custom-media --breakpoint-(\w+) \(min-width: (\d+)px\);/g
 
   for (const [, name, width] of css.matchAll(pattern)) {
     widths[name] = Number(width)

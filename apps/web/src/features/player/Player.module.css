@@ -495,7 +495,7 @@
 /* =========================================================
    Responsive — narrow screens in fullscreen mode
    ========================================================= */
-@media (--bp-md) {
+@media (--breakpoint-md) {
   .container[data-state='fullscreen'] {
     flex-direction: column;
     overflow-y: auto;

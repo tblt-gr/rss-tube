@@ -131,7 +131,7 @@ button.name {
   height: 1px;
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .row {
     grid-template-columns: 44px minmax(0, 1fr) auto;
   }

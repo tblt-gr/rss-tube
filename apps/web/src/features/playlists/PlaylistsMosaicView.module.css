@@ -40,7 +40,7 @@
   height: 1px;
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .count {
     font-size: var(--font-size-lg);
   }

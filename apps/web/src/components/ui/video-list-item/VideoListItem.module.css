@@ -8,7 +8,7 @@
   min-width: 0;
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .item {
     --list-thumbnail-width: clamp(140px, 40%, 200px);
   }

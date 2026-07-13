@@ -47,7 +47,7 @@
   display: none;
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .chipBar {
     flex-wrap: nowrap;
     flex-shrink: 0;

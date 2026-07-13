@@ -1,9 +1,9 @@
 @custom-media --pwa-touch (display-mode: standalone) and (pointer: coarse);
 
-@custom-media --bp-xs (max-width: 480px), ((display-mode: standalone) and (pointer: coarse));
-@custom-media --bp-sm (max-width: 640px), ((display-mode: standalone) and (pointer: coarse));
-@custom-media --bp-md (max-width: 768px), ((display-mode: standalone) and (pointer: coarse));
-@custom-media --bp-lg (max-width: 900px), ((display-mode: standalone) and (pointer: coarse));
-@custom-media --bp-xl (max-width: 1400px), ((display-mode: standalone) and (pointer: coarse));
-@custom-media --bp-2xl (min-width: 2001px);
-@custom-media --bp-3xl (min-width: 2201px);
+@custom-media --breakpoint-xs (max-width: 480px), ((display-mode: standalone) and (pointer: coarse));
+@custom-media --breakpoint-sm (max-width: 640px), ((display-mode: standalone) and (pointer: coarse));
+@custom-media --breakpoint-md (max-width: 768px), ((display-mode: standalone) and (pointer: coarse));
+@custom-media --breakpoint-lg (max-width: 900px), ((display-mode: standalone) and (pointer: coarse));
+@custom-media --breakpoint-xl (max-width: 1400px), ((display-mode: standalone) and (pointer: coarse));
+@custom-media --breakpoint-2xl (min-width: 2001px);
+@custom-media --breakpoint-3xl (min-width: 2201px);

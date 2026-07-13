@@ -23,13 +23,13 @@
   color: var(--text-secondary);
 }
 
-@media (--bp-lg) {
+@media (--breakpoint-lg) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }

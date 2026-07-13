@@ -82,7 +82,7 @@
   text-align: center;
 }
 
-@media (--bp-sm) {
+@media (--breakpoint-sm) {
   .count {
     font-size: var(--font-size-lg);
   }
