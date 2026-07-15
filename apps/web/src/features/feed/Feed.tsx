@@ -5,12 +5,16 @@ import type { Video } from '@shared/schemas/video.schema'
 import { generateSlug } from '@shared/slug'
 import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useCategories } from '@/api/categories'
+import { useChannels } from '@/api/channels'
 import { useSettings } from '@/api/settings'
+import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { usePlayerStore } from '@/stores/player-store'
 import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
+import { Button } from '@/components/ui/button/Button'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
 import { Skeleton } from '@/components/skeleton/Skeleton'
 import { EmptyState } from '@/features/feed/empty-state/EmptyState'
@@ -22,6 +26,10 @@ import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import { Chip } from '@/components/ui/chip/Chip'
 import { PageContainer } from '@/components/layout/page-container/PageContainer'
+import { ChannelStrip } from '@/features/feed/channel-strip/ChannelStrip'
+import { usePullToRefresh } from '@/hooks/use-pull-to-refresh'
+import { useRefresh } from '@/hooks/use-refresh'
+import { Icon } from '@/components/ui/icon/Icon'
 import styles from './Feed.module.css'
 
 interface FeedProps {
@@ -36,6 +44,9 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const resetSearch = useSearchStore((s) => s.reset)
   const menu = useContextMenuState<Video>()
   const [showHidden, setShowHidden] = useState(false)
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.md)
+  const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null)
+  const { data: channels = [] } = useChannels()
   const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
   const { mutate: hideVideo } = useHideVideo()
@@ -72,11 +83,28 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
     page: 1,
     limit: DEFAULT_PAGE_LIMIT,
     categoryId: activeCategoryId ?? undefined,
+    channelId: selectedChannelId ?? undefined,
     q: searchQuery || undefined,
     hideWatched: settings?.hideWatchedGlobal || undefined,
     includeHidden: showHidden || undefined,
   })
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
+
+  const { trigger, isRefreshing } = useRefresh()
+  const [pullTriggered, setPullTriggered] = useState(false)
+  const handlePullRefresh = useCallback(() => {
+    if (isRefreshing) return
+    setPullTriggered(true)
+    trigger()
+  }, [isRefreshing, trigger])
+  const { pullDistance } = usePullToRefresh({
+    onRefresh: handlePullRefresh,
+    enabled: isMobile,
+  })
+  useEffect(() => {
+    if (!isRefreshing) setPullTriggered(false)
+  }, [isRefreshing])
+  const showPullIndicator = pullDistance > 0 || (pullTriggered && isRefreshing)
 
   useEffect(() => {
     if (!error) return
@@ -143,13 +171,50 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
     [categories, navigate, resetSearch],
   )
 
+  const selectedChannel =
+    selectedChannelId == null ? null : channels.find((c) => c.id === selectedChannelId) ?? null
+
+  const handleChannelSelect = useCallback(
+    (id: number) => setSelectedChannelId((prev) => (prev === id ? null : id)),
+    [],
+  )
+
+  const showChannelStrip = isMobile && channels.length > 0
   const showCategorySkeleton = isLoading || error
-  const showCategoryBar = !showCategorySkeleton
+  const showCategoryBar = !showCategorySkeleton && selectedChannelId == null
 
   return (
     <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
+      {showPullIndicator && (
+        <div
+          className={styles.pullIndicator}
+          style={{ height: pullDistance || undefined }}
+          aria-live="polite"
+        >
+          <Icon name="refresh" spinning={isRefreshing} aria-hidden />
+        </div>
+      )}
+      {showChannelStrip && (
+        <>
+          <ChannelStrip
+            channels={channels}
+            selectedChannelId={selectedChannelId}
+            onSelect={handleChannelSelect}
+          />
+          {selectedChannel?.youtubeChannelId && (
+            <div className={styles.channelActions}>
+              <Button
+                variant="secondary"
+                onClick={() => navigate(`/channel/${selectedChannel.youtubeChannelId}`)}
+              >
+                {t('subscriptions.viewChannel')}
+              </Button>
+            </div>
+          )}
+        </>
+      )}
       {showCategorySkeleton && (
-        <div className={styles.chipBar} aria-hidden="true">
+        <div className={styles.chipBar} data-hscroll="true" aria-hidden="true">
           {Array.from({ length: 5 }, (_, index) => (
             <div key={index} data-testid="feed-category-skeleton">
               <Skeleton
@@ -162,7 +227,12 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
         </div>
       )}
       {showCategoryBar && (
-        <div className={styles.chipBar} role="toolbar" aria-label={t('categoriesTab.title')}>
+        <div
+          className={styles.chipBar}
+          data-hscroll="true"
+          role="toolbar"
+          aria-label={t('categoriesTab.title')}
+        >
           <Chip active={activeCategoryId === null} onClick={() => handleCategoryChange(null)}>
             {t('feed.chipAll')}
           </Chip>

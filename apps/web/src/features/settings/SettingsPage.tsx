@@ -1,10 +1,14 @@
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useCategories } from '@/api/categories'
 import { useChannels } from '@/api/channels'
 import { useGlobalFilters } from '@/api/global-filters'
-import { Icon } from '@/components/ui/icon/Icon'
+import { Icon, type IconName } from '@/components/ui/icon/Icon'
 import { useAuthStore } from '@/stores/auth-store'
+import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
+import { useSwipeNavigation, type SwipeDirection } from '@/hooks/use-swipe-navigation'
 import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './SettingsPage.module.css'
 
@@ -18,6 +22,50 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
   const { data: channels } = useChannels()
   const { data: categories } = useCategories()
   const { data: globalFilters } = useGlobalFilters()
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.md)
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  const tabs = useMemo(() => {
+    const list: { path: string; labelKey: string; icon: IconName; count?: number }[] = [
+      {
+        path: '/settings/channels',
+        labelKey: 'tabChannels',
+        icon: 'subscriptions',
+        count: channels?.length,
+      },
+      {
+        path: '/settings/categories',
+        labelKey: 'tabCategories',
+        icon: 'category',
+        count: categories?.length,
+      },
+      {
+        path: '/settings/filters',
+        labelKey: 'tabFilters',
+        icon: 'tune',
+        count: globalFilters?.length,
+      },
+      { path: '/settings/configurations', labelKey: 'tabConfig', icon: 'settings' },
+    ]
+    if (authEnabled)
+      list.push({ path: '/settings/account', labelKey: 'tabAccount', icon: 'account' })
+    return list
+  }, [authEnabled, channels, categories, globalFilters])
+
+  const currentTabIndex = tabs.findIndex((tab) => tab.path === location.pathname)
+
+  const handleSettingsSwipe = useCallback(
+    (direction: SwipeDirection) => {
+      if (currentTabIndex < 0) return
+      const nextIndex = direction === 'left' ? currentTabIndex + 1 : currentTabIndex - 1
+      if (nextIndex < 0 || nextIndex >= tabs.length) return
+      navigate(tabs[nextIndex].path)
+    },
+    [currentTabIndex, tabs, navigate],
+  )
+
+  useSwipeNavigation(handleSettingsSwipe, { enabled: isMobile && currentTabIndex >= 0 })
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab
@@ -25,57 +73,20 @@ export function SettingsPage({ sidebarOpen }: SettingsPageProps) {
   return (
     <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop className={styles.container}>
       <nav className={styles.tabBar} aria-label={t('settingsPage.ariaLabel')}>
-        <NavLink
-          to="/settings/channels"
-          aria-label={t('settingsPage.tabChannels')}
-          className={tabClass}
-        >
-          <Icon name="subscriptions" aria-hidden />
-          <span className={styles.tabLabel}>
-            {t('settingsPage.tabChannels')}
-            {channels && <span className={styles.tabCount}>({channels.length})</span>}
-          </span>
-        </NavLink>
-        <NavLink
-          to="/settings/categories"
-          aria-label={t('settingsPage.tabCategories')}
-          className={tabClass}
-        >
-          <Icon name="category" aria-hidden />
-          <span className={styles.tabLabel}>
-            {t('settingsPage.tabCategories')}
-            {categories && <span className={styles.tabCount}>({categories.length})</span>}
-          </span>
-        </NavLink>
-        <NavLink
-          to="/settings/filters"
-          aria-label={t('settingsPage.tabFilters')}
-          className={tabClass}
-        >
-          <Icon name="tune" aria-hidden />
-          <span className={styles.tabLabel}>
-            {t('settingsPage.tabFilters')}
-            {globalFilters && <span className={styles.tabCount}>({globalFilters.length})</span>}
-          </span>
-        </NavLink>
-        <NavLink
-          to="/settings/configurations"
-          aria-label={t('settingsPage.tabConfig')}
-          className={tabClass}
-        >
-          <Icon name="settings" aria-hidden />
-          <span className={styles.tabLabel}>{t('settingsPage.tabConfig')}</span>
-        </NavLink>
-        {authEnabled && (
+        {tabs.map((tab) => (
           <NavLink
-            to="/settings/account"
-            aria-label={t('settingsPage.tabAccount')}
+            key={tab.path}
+            to={tab.path}
+            aria-label={t(`settingsPage.${tab.labelKey}`)}
             className={tabClass}
           >
-            <Icon name="account" aria-hidden />
-            <span className={styles.tabLabel}>{t('settingsPage.tabAccount')}</span>
+            <Icon name={tab.icon} aria-hidden />
+            <span className={styles.tabLabel}>
+              {t(`settingsPage.${tab.labelKey}`)}
+              {tab.count != null && <span className={styles.tabCount}>({tab.count})</span>}
+            </span>
           </NavLink>
-        )}
+        ))}
       </nav>
       <div className={styles.tabContent}>
         <Outlet />

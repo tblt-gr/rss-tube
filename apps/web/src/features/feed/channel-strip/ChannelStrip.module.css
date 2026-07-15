@@ -1,0 +1,117 @@
+@property --strip-fade-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --strip-fade-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes strip-fade-left {
+  0% {
+    --strip-fade-l: 0px;
+  }
+  2% {
+    --strip-fade-l: var(--spacing-lg);
+  }
+  100% {
+    --strip-fade-l: var(--spacing-lg);
+  }
+}
+
+@keyframes strip-fade-right {
+  0% {
+    --strip-fade-r: var(--spacing-lg);
+  }
+  98% {
+    --strip-fade-r: var(--spacing-lg);
+  }
+  100% {
+    --strip-fade-r: 0px;
+  }
+}
+
+.strip {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-xs);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  --strip-fade-l: 0px;
+  --strip-fade-r: 0px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--strip-fade-l),
+    #000 calc(100% - var(--strip-fade-r)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--strip-fade-l),
+    #000 calc(100% - var(--strip-fade-r)),
+    transparent
+  );
+}
+
+@supports (animation-timeline: scroll()) {
+  .strip {
+    animation: strip-fade-left linear, strip-fade-right linear;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  width: calc(var(--avatar-size-lg) + var(--spacing-lg));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.avatar {
+  width: var(--avatar-size-xl);
+  height: var(--avatar-size-xl);
+  border-radius: var(--border-radius-round);
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-lg);
+  color: var(--text-secondary);
+  overflow: hidden;
+  border: 3px solid transparent;
+  box-sizing: border-box;
+}
+
+.avatarActive {
+  border-color: var(--text-primary);
+}
+
+.name {
+  max-width: 100%;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+  border-radius: var(--border-radius-sm);
+}

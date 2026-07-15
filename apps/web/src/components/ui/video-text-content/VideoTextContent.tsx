@@ -13,6 +13,7 @@ interface VideoTextContentProps {
   playButtonLabel?: string
   onNavigateToChannel: (youtubeId: string, name: string) => void
   titleContent?: ReactNode
+  aboveTitle?: ReactNode
   className?: string
   titleButtonClassName?: string
   titleClassName?: string
@@ -28,6 +29,7 @@ export function VideoTextContent({
   playButtonLabel,
   onNavigateToChannel,
   titleContent,
+  aboveTitle,
   className,
   titleButtonClassName,
   titleClassName,
@@ -44,6 +46,7 @@ export function VideoTextContent({
 
   return (
     <div className={`${styles.root}${className ? ` ${className}` : ''}`}>
+      {aboveTitle}
       <button
         type="button"
         className={`${styles.titleButton}${titleButtonClassName ? ` ${titleButtonClassName}` : ''}`}

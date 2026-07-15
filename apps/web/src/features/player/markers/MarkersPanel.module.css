@@ -100,7 +100,7 @@
   color: var(--text-primary);
 }
 
-@media (max-width: 768px), (hover: none) {
+@media (--breakpoint-md), (hover: none) {
   .editButton,
   .deleteButton {
     opacity: 1;

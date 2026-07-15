@@ -1,7 +1,7 @@
 .container {
   width: 100%;
   border-radius: var(--border-radius-lg);
-  border: 1px solid var(--border-light);
+  border: 1px solid var(--border-color);
   margin-bottom: var(--spacing-lg);
 }
 
@@ -62,20 +62,10 @@
   max-height: var(--collapsible-section-max-height);
 }
 
-@media (max-width: 768px) {
+@media (--breakpoint-md) {
   .container {
-    margin-bottom: 0;
-    border-radius: 0;
-    border-top: none;
-    border-left: none;
-    border-right: none;
-  }
-
-  .header,
-  .headerCollapsed,
-  .collapsedContent,
-  .body {
-    border-radius: 0;
+    width: auto;
+    margin: var(--container-margin) var(--container-margin) 0 var(--container-margin);
   }
 
   .body {

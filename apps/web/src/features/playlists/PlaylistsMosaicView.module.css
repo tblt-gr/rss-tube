@@ -27,7 +27,7 @@
 }
 
 .grid {
-  composes: responsiveGrid from '@/styles/responsive-feed-grid.module.css';
+  composes: responsiveGrid from global;
 }
 
 .message {
@@ -40,7 +40,7 @@
   height: 1px;
 }
 
-@media (max-width: 640px) {
+@media (--breakpoint-sm) {
   .count {
     font-size: var(--font-size-lg);
   }

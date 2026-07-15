@@ -25,6 +25,7 @@ import { useInfiniteScroll } from '@/hooks/use-infinite-scroll'
 import { usePlaylistSelectorDialog } from '@/hooks/use-playlist-selector-dialog'
 import { useDragReorder } from '@/hooks/use-drag-reorder'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { PlaylistVideoRow } from '@/features/playlists/PlaylistVideoRow'
 import type { SortOrder } from '@/features/playlists/PlaylistView'
 import styles from './PlaylistView.module.css'
@@ -82,7 +83,7 @@ export function PlaylistVideoList({
 
   const sentinelRef = useInfiniteScroll(fetchNextPage, hasNextPage, isFetchingNextPage)
 
-  const isMobile = useMediaQuery('(max-width: 745px)')
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.md)
 
   const canDrag = sortOrder === 'position' && !searchQuery.trim() && !isMobile
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { Dialog } from '@/components/ui/dialog/Dialog'
@@ -94,7 +95,7 @@ export function Player() {
     })),
   )
 
-  const isMobilePlayer = useMediaQuery('(max-width: 768px)')
+  const isMobilePlayer = useMediaQuery(BREAKPOINT_QUERY.md)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
 
@@ -505,102 +506,104 @@ export function Player() {
       onPointerDown={isMini ? dragPointerDown : undefined}
     >
       <div className={`${styles.videoSection}${!isPlaying ? ` ${styles.controlsVisible}` : ''}`}>
-        <div
-          className={styles.videoWrapper}
-          style={isDragging ? { pointerEvents: 'none' } : undefined}
-        >
-          <YouTubeEmbed
-            videoId={currentVideo.youtubeId}
-            playbackRate={playbackRate}
-            onEnd={handlePlaybackEnd}
-            onStateChange={handleStateChange}
-            onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
-              setTogglePlayback(togglePlayPause)
-              setSeekTo(seekTo)
-              setGetCurrentTime(getCurrentTime)
-              setGetDuration(getDuration)
-            }}
-            onMaxRetriesReached={() => {
-              if (currentPosition < queue.length - 1) playNext()
-              else setVideoError(true)
-            }}
+        <div className={styles.videoSticky}>
+          <div
+            className={styles.videoWrapper}
+            style={isDragging ? { pointerEvents: 'none' } : undefined}
+          >
+            <YouTubeEmbed
+              videoId={currentVideo.youtubeId}
+              playbackRate={playbackRate}
+              onEnd={handlePlaybackEnd}
+              onStateChange={handleStateChange}
+              onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
+                setTogglePlayback(togglePlayPause)
+                setSeekTo(seekTo)
+                setGetCurrentTime(getCurrentTime)
+                setGetDuration(getDuration)
+              }}
+              onMaxRetriesReached={() => {
+                if (currentPosition < queue.length - 1) playNext()
+                else setVideoError(true)
+              }}
+            />
+            {videoError && (
+              <div className={styles.videoErrorOverlay} role="alert">
+                <p>{t('player.videoError')}</p>
+                <a
+                  href={`https://www.youtube.com/watch?v=${currentVideo.youtubeId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.youtubeLink}
+                >
+                  {t('player.openOnYoutube')}
+                </a>
+                <button
+                  className={styles.deleteVideoButton}
+                  onClick={() => setShowDeleteConfirm(true)}
+                >
+                  {t('player.deleteVideo')}
+                </button>
+              </div>
+            )}
+            {showDeleteConfirm && currentVideo && (
+              <DeleteVideoDialog
+                videoId={currentVideo.id}
+                videoTitle={currentVideo.title}
+                videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
+                onClose={() => setShowDeleteConfirm(false)}
+                onSuccess={handleDeleteSuccess}
+              />
+            )}
+            {currentPosition > 0 && (
+              <IconButton
+                variant="transparent"
+                size="lg"
+                className={styles.prevButton}
+                onClick={playPrev}
+                label={t('player.prevVideo')}
+                icon="skip-prev"
+              />
+            )}
+            {currentPosition < queue.length - 1 && (
+              <IconButton
+                variant="transparent"
+                size="lg"
+                className={styles.nextButton}
+                onClick={playNext}
+                label={t('player.nextVideo')}
+                icon="skip-next"
+              />
+            )}
+          </div>
+
+          <IconButton
+            variant="transparent"
+            size="md"
+            className={styles.expandButton}
+            onClick={handleFullscreen}
+            label={t('player.fullscreen')}
+            icon="fullscreen"
           />
-          {videoError && (
-            <div className={styles.videoErrorOverlay} role="alert">
-              <p>{t('player.videoError')}</p>
-              <a
-                href={`https://www.youtube.com/watch?v=${currentVideo.youtubeId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.youtubeLink}
-              >
-                {t('player.openOnYoutube')}
-              </a>
-              <button
-                className={styles.deleteVideoButton}
-                onClick={() => setShowDeleteConfirm(true)}
-              >
-                {t('player.deleteVideo')}
-              </button>
-            </div>
-          )}
-          {showDeleteConfirm && currentVideo && (
-            <DeleteVideoDialog
-              videoId={currentVideo.id}
-              videoTitle={currentVideo.title}
-              videoThumbnailUrl={currentVideo.thumbnailUrl ?? undefined}
-              onClose={() => setShowDeleteConfirm(false)}
-              onSuccess={handleDeleteSuccess}
-            />
-          )}
-          {currentPosition > 0 && (
-            <IconButton
-              variant="transparent"
-              size="lg"
-              className={styles.prevButton}
-              onClick={playPrev}
-              label={t('player.prevVideo')}
-              icon="skip-prev"
-            />
-          )}
-          {currentPosition < queue.length - 1 && (
-            <IconButton
-              variant="transparent"
-              size="lg"
-              className={styles.nextButton}
-              onClick={playNext}
-              label={t('player.nextVideo')}
-              icon="skip-next"
-            />
-          )}
+
+          <IconButton
+            variant="transparent"
+            size="md"
+            className={styles.minimizeButton}
+            onClick={handleMinimize}
+            label={t('player.minimize')}
+            icon="minimize"
+          />
+
+          <IconButton
+            variant="transparent"
+            size="md"
+            className={styles.closeButton}
+            onClick={handleClose}
+            label={t('player.close')}
+            icon="close"
+          />
         </div>
-
-        <IconButton
-          variant="transparent"
-          size="md"
-          className={styles.expandButton}
-          onClick={handleFullscreen}
-          label={t('player.fullscreen')}
-          icon="fullscreen"
-        />
-
-        <IconButton
-          variant="transparent"
-          size="md"
-          className={styles.minimizeButton}
-          onClick={handleMinimize}
-          label={t('player.minimize')}
-          icon="minimize"
-        />
-
-        <IconButton
-          variant="transparent"
-          size="md"
-          className={styles.closeButton}
-          onClick={handleClose}
-          label={t('player.close')}
-          icon="close"
-        />
 
         <div className={styles.videoInfo}>
           <div className={styles.videoTitle} title={currentVideo.title}>

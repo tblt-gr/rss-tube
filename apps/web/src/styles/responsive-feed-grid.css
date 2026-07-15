@@ -4,31 +4,31 @@
   gap: var(--spacing-lg);
 }
 
-@media (min-width: 2001px) {
+@media (--breakpoint-2xl) {
   .responsiveGrid {
     grid-template-columns: repeat(var(--feed-grid-columns-xl), minmax(0, 1fr));
   }
 }
 
-@media (min-width: 2201px) {
+@media (--breakpoint-3xl) {
   .responsiveGrid {
     grid-template-columns: repeat(var(--feed-grid-columns-2xl), minmax(0, 1fr));
   }
 }
 
-@media (max-width: 1400px) {
+@media (--breakpoint-xl) {
   .responsiveGrid {
     grid-template-columns: repeat(var(--feed-grid-columns-md), minmax(0, 1fr));
   }
 }
 
-@media (max-width: 900px) {
+@media (--breakpoint-lg) {
   .responsiveGrid {
     grid-template-columns: repeat(var(--feed-grid-columns-sm), minmax(0, 1fr));
   }
 }
 
-@media (max-width: 700px) {
+@media (--breakpoint-md) {
   .responsiveGrid {
     grid-template-columns: repeat(var(--feed-grid-columns-xs), minmax(0, 1fr));
   }

@@ -18,6 +18,14 @@ describe('Player fullscreen layout CSS', () => {
     expect(miniRule).toContain('width: min(var(--player-mini-width), calc(100vw - 32px));')
   })
 
+  it('claims touch gestures on the mini player so dragging it is not cancelled by page scrolling', () => {
+    const miniRule = getRule(".container[data-state='mini']")
+    const miniQueueRule = getRule(".container[data-state='mini'] .miniQueuePanel")
+
+    expect(miniRule).toContain('touch-action: none;')
+    expect(miniQueueRule).toContain('touch-action: pan-y;')
+  })
+
   it('puts fullscreen vertical scrolling on the player container instead of the video section', () => {
     const containerRule = getRule(".container[data-state='fullscreen']")
     const videoSectionRule = getRule(".container[data-state='fullscreen'] .videoSection")
@@ -53,8 +61,14 @@ describe('Player fullscreen layout CSS', () => {
   })
 
   it('scales down the reduced player with viewport width on mobile screens', () => {
-    expect(css).toContain('@media (max-width: 432px)')
-    expect(css).toContain('width: 60vw;')
-    expect(css).toContain('height: calc(60vw * 0.7525);')
+    const variables = readFileSync('src/styles/variables.css', 'utf-8')
+
+    expect(variables).toMatch(
+      /@media \(--breakpoint-sm\) \{\s*:root \{\s*--player-mini-width: clamp\(200px, 55vw, 320px\);/,
+    )
+    expect(variables).toContain('--player-mini-height: calc(var(--player-mini-width) * 0.7525);')
+    expect(variables).toContain(
+      '--player-mini-extended-height: calc(var(--player-mini-width) * 1.435);',
+    )
   })
 })

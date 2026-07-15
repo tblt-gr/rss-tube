@@ -47,7 +47,7 @@
   display: none;
 }
 
-@media (max-width: 640px) {
+@media (--breakpoint-sm) {
   .chipBar {
     flex-wrap: nowrap;
     flex-shrink: 0;
@@ -94,4 +94,26 @@
   margin: var(--spacing-lg) 0 0;
   color: var(--text-secondary);
   text-align: center;
+}
+
+.channelActions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 var(--spacing-xs);
+  margin-bottom: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+.pullIndicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--text-secondary);
+  transition: height var(--transition-fast);
+}
+
+.pullIndicator svg {
+  width: var(--icons-size-md);
+  height: var(--icons-size-md);
 }

@@ -158,7 +158,7 @@
   flex-shrink: 0;
 }
 
-@media (max-width: 640px) {
+@media (--breakpoint-sm) {
   .section {
     padding: var(--spacing-md);
   }

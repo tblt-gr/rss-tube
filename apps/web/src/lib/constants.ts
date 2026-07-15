@@ -5,3 +5,12 @@ export const AUTH_ROUTES = {
   logout: '/logout',
   setup: '/setup',
 } as const
+
+export const MAIN_NAV_PATHS = [
+  '/',
+  '/subscriptions',
+  '/playlists',
+  '/markers',
+  '/history',
+  '/statistics',
+] as const
