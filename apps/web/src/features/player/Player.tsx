@@ -498,6 +498,7 @@ export function Player() {
       ref={containerRef}
       className={`${styles.container}${isEntering ? ` ${styles.entering}` : ''}${isDragging ? ` ${styles.dragging}` : ''}`}
       data-state={playerState}
+      data-no-swipe
       data-mini-queue-open={showMiniQueue ? 'true' : undefined}
       role="region"
       aria-label={t('player.regionLabel')}

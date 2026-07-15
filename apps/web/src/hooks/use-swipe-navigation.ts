@@ -23,7 +23,11 @@ export function useSwipeNavigation(
         return
       }
       const target = e.target as Element | null
-      if (target && typeof target.closest === 'function' && target.closest('[data-hscroll]')) {
+      if (
+        target &&
+        typeof target.closest === 'function' &&
+        target.closest('[data-hscroll], [data-no-swipe]')
+      ) {
         start.current = null
         return
       }

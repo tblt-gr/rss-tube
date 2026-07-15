@@ -61,6 +61,14 @@ describe('useSwipeNavigation', () => {
     expect(onSwipe).not.toHaveBeenCalled()
   })
 
+  it('ignores swipes starting inside a no-swipe region (e.g. the draggable player)', () => {
+    const onSwipe = vi.fn()
+    const { getByTestId } = render(<div data-no-swipe data-testid="player" />)
+    renderHook(() => useSwipeNavigation(onSwipe, { threshold: 60 }))
+    swipe(300, 100, 200, () => getByTestId('player'))
+    expect(onSwipe).not.toHaveBeenCalled()
+  })
+
   it('does nothing when disabled', () => {
     const onSwipe = vi.fn()
     renderHook(() => useSwipeNavigation(onSwipe, { enabled: false, threshold: 60 }))
