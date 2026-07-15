@@ -15,6 +15,35 @@
   color: var(--text-secondary);
 }
 
+@media (--breakpoint-sm) {
+  .addButtonLabel {
+    display: none;
+  }
+
+  .addButton {
+    width: var(--item-size-md);
+    height: var(--item-size-md);
+    max-width: none;
+    margin-right: var(--spacing-sm);
+    padding: 0;
+    justify-content: center;
+    border: none;
+    background: transparent;
+  }
+
+  .addButton:hover:not(:disabled) {
+    background: var(--hover-color);
+  }
+
+  .name {
+    flex: 1 1 auto;
+  }
+
+  .channelAvatars {
+    display: none;
+  }
+}
+
 .emptyState {
   color: var(--text-secondary);
   text-align: center;
@@ -159,34 +188,5 @@
   gap: var(--spacing-xs);
   align-items: center;
   margin-left: auto;
-}
-
-@media (--breakpoint-sm) {
-  .addButtonLabel {
-    display: none;
-  }
-
-  .addButton {
-    width: var(--item-size-md);
-    height: var(--item-size-md);
-    max-width: none;
-    margin-right: var(--spacing-sm);
-    padding: 0;
-    justify-content: center;
-    border: none;
-    background: transparent;
-  }
-
-  .addButton:hover:not(:disabled) {
-    background: var(--hover-color);
-  }
-
-  .name {
-    flex: 1 1 auto;
-  }
-
-  .channelAvatars {
-    display: none;
-  }
 }
 
