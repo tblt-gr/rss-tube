@@ -127,6 +127,7 @@ export function CarouselSection({
           <div
             className={`${styles.viewport} ${isMobile ? styles.viewportScroll : ''}`}
             ref={viewportRef}
+            data-hscroll={isMobile ? '' : undefined}
           >
             <div className={styles.track} style={trackStyle}>
               {videos.map((video) => (

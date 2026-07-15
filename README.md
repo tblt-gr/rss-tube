@@ -33,12 +33,14 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 | <img src=".github/assets/screenshots/channel.png" alt="Channels view" width="100%">    | <img src=".github/assets/screenshots/filters.png" alt="Filters view" width="100%">       |
 | Playlists                                                                              | Playlist                                                                                 |
 | <img src=".github/assets/screenshots/playlists.png" alt="Playlists view" width="100%"> | <img src=".github/assets/screenshots/playlist.png" alt="Playlist view" width="100%">     |
-| Markers                                                                                | Settings                                                                                 |
-| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%">     | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%">     |
+| Markers                                                                                | Categories                                                                               |
+| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%">     | <img src=".github/assets/screenshots/categories.png" alt="Categories view" width="100%"> |
 | History                                                                                | Statistics                                                                               |
 | <img src=".github/assets/screenshots/history.png" alt="History view" width="100%">     | <img src=".github/assets/screenshots/statistics.png" alt="Statistics view" width="100%"> |
-| Account                                                                                | Categories                                                                               |
-| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">     | <img src=".github/assets/screenshots/categories.png" alt="Categories view" width="100%"> |
+| Account                                                                                | Login                                                                                    |
+| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">    | <img src=".github/assets/screenshots/login.png" alt="Login view" width="100%">           |
+| Settings                                                                               | Mobile                                                                                   |
+| <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%">   | <img src=".github/assets/screenshots/mobile_mode.png" alt="Mobile mode" width="100%">    |
 
 ## Features
 
@@ -56,21 +58,21 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 
 ## Stack
 
-| Layer    | Technology                                                   |
-| -------- | ------------------------------------------------------------ |
-| API      | NestJS 10 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO   |
-| Frontend | React 19 · Vite 5 · TanStack Query · Zustand · React Router  |
-| Shared   | Zod schemas (API ↔ web)                                      |
-| Infra    | Docker Compose · Nginx · Node 22                             |
+| Layer    | Technology                                                  |
+|----------|-------------------------------------------------------------|
+| API      | NestJS 10 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO  |
+| Frontend | React 19 · Vite 5 · TanStack Query · Zustand · React Router |
+| Shared   | Zod schemas (API ↔ web)                                     |
+| Infra    | Docker Compose · Nginx · Node 22                            |
 
 ## Endpoints
 
-| Service    | Dev                       | Docker                              |
-| ---------- | ------------------------- | ----------------------------------- |
-| Web        | `http://localhost:5173`   | `http://localhost:${WEB_PORT:-8080}`|
-| API        | `http://localhost:3000`   | proxied through `/api`              |
-| WebSocket  | `ws://localhost:3000`     | proxied through `/socket.io`        |
-| PostgreSQL | `localhost:5432`          | internal only                       |
+| Service    | Dev                     | Docker                               |
+|------------|-------------------------|--------------------------------------|
+| Web        | `http://localhost:5173` | `http://localhost:${WEB_PORT:-8080}` |
+| API        | `http://localhost:3000` | proxied through `/api`               |
+| WebSocket  | `ws://localhost:3000`   | proxied through `/socket.io`         |
+| PostgreSQL | `localhost:5432`        | internal only                        |
 
 ## Quick Start with Docker
 
@@ -125,11 +127,11 @@ follows the stack to any VPS.
 
 Configure it in `.env.docker`:
 
-| Variable                  | Default     | Description                                       |
-| ------------------------- | ----------- | ------------------------------------------------- |
-| `BACKUP_PATH`             | `./backups` | Where backups are written, on the host            |
-| `BACKUP_INTERVAL_SECONDS` | `86400`     | Delay between two backups (86400 = daily)         |
-| `BACKUP_RETENTION_DAYS`   | `30`        | Automatic backups older than this are deleted     |
+| Variable                  | Default     | Description                                   |
+|---------------------------|-------------|-----------------------------------------------|
+| `BACKUP_PATH`             | `./backups` | Where backups are written, on the host        |
+| `BACKUP_INTERVAL_SECONDS` | `86400`     | Delay between two backups (86400 = daily)     |
+| `BACKUP_RETENTION_DAYS`   | `30`        | Automatic backups older than this are deleted |
 
 Each run writes `database-<timestamp>.sql.gz` into `BACKUP_PATH`. A failed dump is logged and leaves
 the previous backups untouched.
@@ -190,23 +192,23 @@ Real environment files are ignored by Git:
 `./scripts/docker-up.sh` creates `.env.docker` automatically if it is missing. The dev scripts
 create `.env.dev` automatically if it is missing. Adjust the generated files as needed.
 
-| Scope | Variable | Description | Default |
-| ----- | -------- | ----------- | ------- |
-| Docker only | `POSTGRES_USER` | PostgreSQL user inside Docker | `rsstube` |
-| Docker only | `POSTGRES_PASSWORD` | PostgreSQL password inside Docker | generated by `./scripts/docker-up.sh` |
-| Docker only | `POSTGRES_DB` | PostgreSQL database inside Docker | `rsstube` |
-| Docker only | `WEB_PORT` | Host port for the web container | `8080` |
-| Local dev | `DATABASE_URL` | Prisma connection string through the host port | — |
-| Local dev | `VITE_API_URL` | API URL used by Vite | `http://localhost:3000` |
-| Shared | `AUTH_ENABLED` | Enable JWT authentication. Set to `false` to disable (single-user, trusted network only) | `true` |
-| Shared | `JWT_SECRET` | Secret key for signing access tokens (32+ chars, required when `AUTH_ENABLED=true`) | generated by dev scripts |
-| Shared | `JWT_EXPIRY` | Access token lifetime | `15m` |
-| Shared | `JWT_REFRESH_EXPIRY` | Refresh token lifetime (cookie TTL) | `30d` |
-| Shared | `TOTP_ENCRYPTION_KEY` | Secret key for encrypting TOTP secrets at rest (32+ chars, required when `AUTH_ENABLED=true`) | — |
-| Shared | `TOTP_RESET` | One-shot emergency 2FA reset on startup. Remove after use | `false` |
-| Shared | `TRUST_PROXY` | Derive the client IP from `X-Forwarded-For`. Enable only behind a trusted reverse proxy that overwrites that header | `true` |
-| Shared | `GOOGLE_API_KEY` | Optional YouTube Data API v3 key for richer external video metadata, including descriptions | — |
-| Shared | `CORS_ORIGIN` | Allowed origin for CORS | `http://localhost:5173` in dev, `http://localhost:8080` in Docker |
+| Scope       | Variable              | Description                                                                                                         | Default                                                           |
+|-------------|-----------------------|---------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| Docker only | `POSTGRES_USER`       | PostgreSQL user inside Docker                                                                                       | `rsstube`                                                         |
+| Docker only | `POSTGRES_PASSWORD`   | PostgreSQL password inside Docker                                                                                   | generated by `./scripts/docker-up.sh`                             |
+| Docker only | `POSTGRES_DB`         | PostgreSQL database inside Docker                                                                                   | `rsstube`                                                         |
+| Docker only | `WEB_PORT`            | Host port for the web container                                                                                     | `8080`                                                            |
+| Local dev   | `DATABASE_URL`        | Prisma connection string through the host port                                                                      | —                                                                 |
+| Local dev   | `VITE_API_URL`        | API URL used by Vite                                                                                                | `http://localhost:3000`                                           |
+| Shared      | `AUTH_ENABLED`        | Enable JWT authentication. Set to `false` to disable (single-user, trusted network only)                            | `true`                                                            |
+| Shared      | `JWT_SECRET`          | Secret key for signing access tokens (32+ chars, required when `AUTH_ENABLED=true`)                                 | generated by dev scripts                                          |
+| Shared      | `JWT_EXPIRY`          | Access token lifetime                                                                                               | `15m`                                                             |
+| Shared      | `JWT_REFRESH_EXPIRY`  | Refresh token lifetime (cookie TTL)                                                                                 | `30d`                                                             |
+| Shared      | `TOTP_ENCRYPTION_KEY` | Secret key for encrypting TOTP secrets at rest (32+ chars, required when `AUTH_ENABLED=true`)                       | —                                                                 |
+| Shared      | `TOTP_RESET`          | One-shot emergency 2FA reset on startup. Remove after use                                                           | `false`                                                           |
+| Shared      | `TRUST_PROXY`         | Derive the client IP from `X-Forwarded-For`. Enable only behind a trusted reverse proxy that overwrites that header | `true`                                                            |
+| Shared      | `GOOGLE_API_KEY`      | Optional YouTube Data API v3 key for richer external video metadata, including descriptions                         | —                                                                 |
+| Shared      | `CORS_ORIGIN`         | Allowed origin for CORS                                                                                             | `http://localhost:5173` in dev, `http://localhost:8080` in Docker |
 
 > **Security — `TRUST_PROXY`:** the login rate limiter keys on the client IP. With `TRUST_PROXY=true` that IP comes from the `X-Forwarded-For` header, which is safe only behind a reverse proxy that **overwrites** it (the bundled nginx does, and the API exposes no port outside the Docker network). Never expose the API directly with `TRUST_PROXY=true`, and never place it behind a proxy that **appends** to `X-Forwarded-For` instead of replacing it — a client could otherwise spoof the header, rotate the rate-limit key indefinitely, and brute-force the login. Set `TRUST_PROXY=false` when the API is reachable directly.
 
@@ -233,6 +235,7 @@ pnpm --filter api exec prisma studio                       # GUI
 ## Troubleshooting
 
 **Container name conflict:**
+
 ```bash
 docker compose --env-file .env.docker down
 ./scripts/docker-up.sh

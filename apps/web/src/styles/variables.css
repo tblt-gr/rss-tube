@@ -26,6 +26,8 @@
 
   /* Layout dimensions */
   --header-height: 56px;
+  --mobile-nav-height: 56px;
+  --player-mini-bottom: var(--spacing-lg);
   --search-container-width: 635px;
   --sidebar-width: 240px;
   --container-margin: 30px;
@@ -107,6 +109,14 @@
   :root {
     --container-margin: var(--spacing-md);
     --font-size-4xl: 28px;
+  }
+}
+
+@media (--breakpoint-md) {
+  :root {
+    --player-mini-bottom: calc(
+      var(--spacing-sm) + var(--mobile-nav-height) + env(safe-area-inset-bottom)
+    );
   }
 }
 

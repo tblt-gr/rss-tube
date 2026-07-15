@@ -54,6 +54,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
     (location.pathname.startsWith('/settings/') && location.pathname !== '/settings/channels')
 
   const isMarkersPage = location.pathname === '/markers'
+  const isSubscriptionsPage = location.pathname === '/subscriptions'
   const isSettingsPage =
     location.pathname === '/settings' || location.pathname.startsWith('/settings/')
 
@@ -113,18 +114,34 @@ export function Header({ onMenuToggle }: HeaderProps) {
         ) : (
           <>
             <div className={styles.leftGroup}>
-              <IconButton icon="menu" label={t('header.menuButton')} onClick={onMenuToggle} />
+              {location.pathname !== '/' && (
+                <IconButton
+                  icon="arrow-left"
+                  label={t('header.navigateBack')}
+                  className={styles.backButton}
+                  onClick={() => navigate(-1)}
+                />
+              )}
+
+              <IconButton
+                icon="menu"
+                label={t('header.menuButton')}
+                className={styles.menuButton}
+                onClick={onMenuToggle}
+              />
 
               <Link className={styles.logo} to="/">
                 <Logo />
               </Link>
 
-              <IconButton
-                icon="refresh"
-                label={t('header.refreshButton')}
-                onClick={trigger}
-                spinning={isRefreshing}
-              />
+              {isSubscriptionsPage && (
+                <IconButton
+                  icon="refresh"
+                  label={t('header.refreshButton')}
+                  onClick={trigger}
+                  spinning={isRefreshing}
+                />
+              )}
             </div>
 
             {!hideSearchBar && (

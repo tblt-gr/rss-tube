@@ -6,9 +6,18 @@ import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { usePageTitle } from '@/hooks/use-page-title'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useMatch } from 'react-router-dom'
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from 'react-router-dom'
 import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
+import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav/MobileBottomNav'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSearchStore } from '@/stores/search-store'
 import { useAuthStore } from '@/stores/auth-store'
@@ -37,7 +46,8 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { LogoutPage } from '@/features/auth/LogoutPage'
 import { SetupPage } from '@/features/auth/SetupPage'
 import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
-import { AUTH_ROUTES } from '@/lib/constants'
+import { useSwipeNavigation, type SwipeDirection } from '@/hooks/use-swipe-navigation'
+import { AUTH_ROUTES, MAIN_NAV_PATHS } from '@/lib/constants'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import '@/styles/global.css'
 
@@ -77,10 +87,30 @@ function AppLayout() {
   const resetSearch = useSearchStore((s) => s.reset)
   const authEnabled = useAuthStore((s) => s.authEnabled)
   const collapseSidebar = useMediaQuery(BREAKPOINT_QUERY.xl)
+  const isMobile = useMediaQuery(BREAKPOINT_QUERY.md)
   const sidebarOpenBeforeFullscreen = useRef(true)
   const sidebarOpenBeforeCollapse = useRef(true)
   const location = useLocation()
+  const navigate = useNavigate()
   useScrollToTopOnRouteChange()
+
+  const mainNavIndex = MAIN_NAV_PATHS.findIndex((path) =>
+    path === '/'
+      ? location.pathname === '/'
+      : location.pathname === path || location.pathname.startsWith(`${path}/`),
+  )
+
+  const handleMainSwipe = useCallback(
+    (direction: SwipeDirection) => {
+      if (mainNavIndex < 0) return
+      const nextIndex = direction === 'left' ? mainNavIndex + 1 : mainNavIndex - 1
+      if (nextIndex < 0 || nextIndex >= MAIN_NAV_PATHS.length) return
+      navigate(MAIN_NAV_PATHS[nextIndex])
+    },
+    [mainNavIndex, navigate],
+  )
+
+  useSwipeNavigation(handleMainSwipe, { enabled: isMobile && mainNavIndex >= 0 })
 
   useEffect(() => {
     if (playerState === PLAYER_STATE.FULLSCREEN) {
@@ -170,6 +200,7 @@ function AppLayout() {
         />
       )}
       {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
+      {isMobile && <MobileBottomNav />}
     </>
   )
 }

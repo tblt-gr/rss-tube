@@ -31,7 +31,8 @@
     "settingsButton": "Paramètres",
     "refreshError": "Impossible de lancer le rafraîchissement",
     "searchButton": "Rechercher",
-    "backButton": "Retour"
+    "backButton": "Retour",
+    "navigateBack": "Retour"
   },
   "sidebar": {
     "navAriaLabel": "Menu lateral",
@@ -94,7 +95,8 @@
   },
   "subscriptions": {
     "searchPlaceholder": "Rechercher dans le feed",
-    "categorySearchPlaceholder": "Rechercher dans {{name}}"
+    "categorySearchPlaceholder": "Rechercher dans {{name}}",
+    "viewChannel": "Accéder à la chaîne"
   },
   "home": {
     "latestVideos": "Dernières vidéos",

@@ -13,3 +13,10 @@
 .container > * {
   pointer-events: all;
 }
+
+@media (max-width: 900px) {
+  .container {
+    top: var(--spacing-lg);
+    bottom: auto;
+  }
+}

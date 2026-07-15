@@ -31,7 +31,8 @@
     "settingsButton": "Settings",
     "refreshError": "Unable to start refresh",
     "searchButton": "Search",
-    "backButton": "Back"
+    "backButton": "Back",
+    "navigateBack": "Back"
   },
   "sidebar": {
     "navAriaLabel": "Sidebar menu",
@@ -94,7 +95,8 @@
   },
   "subscriptions": {
     "searchPlaceholder": "Search in feed",
-    "categorySearchPlaceholder": "Search in {{name}}"
+    "categorySearchPlaceholder": "Search in {{name}}",
+    "viewChannel": "Go to channel"
   },
   "home": {
     "latestVideos": "Latest videos",

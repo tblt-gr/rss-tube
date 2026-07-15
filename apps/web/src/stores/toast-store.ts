@@ -38,16 +38,35 @@ export const useToastStore = create<ToastStore>((set, get) => ({
   toasts: [],
 
   push: (message, type = 'success', thumbnailUrl, title, action, duration = DEFAULT_DURATION) => {
+    const duplicate = get().toasts.find(
+      (t) =>
+        !t.isExiting &&
+        t.message === message &&
+        t.type === type &&
+        t.thumbnailUrl === thumbnailUrl &&
+        t.title === title,
+    )
+
+    const armExitTimer = (toastId: string) => {
+      const existing = timers.get(toastId)
+      if (existing !== undefined) clearTimeout(existing)
+      const exitTimer = setTimeout(() => {
+        timers.delete(toastId)
+        get().dismiss(toastId)
+      }, duration)
+      timers.set(toastId, exitTimer)
+    }
+
+    if (duplicate) {
+      armExitTimer(duplicate.id)
+      return
+    }
+
     const id = `toast-${++counter}`
     set((state) => ({
       toasts: [...state.toasts, { id, message, type, isExiting: false, thumbnailUrl, title, action }],
     }))
-
-    const exitTimer = setTimeout(() => {
-      timers.delete(id)
-      get().dismiss(id)
-    }, duration)
-    timers.set(id, exitTimer)
+    armExitTimer(id)
   },
 
   dismiss: (id) => {

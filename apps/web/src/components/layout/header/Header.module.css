@@ -85,6 +85,10 @@
   }
 }
 
+.backButton {
+  display: none;
+}
+
 .mobileSearchIcon {
   display: none;
 }
@@ -112,6 +116,22 @@
 }
 
 @media (--breakpoint-md) {
+  .header {
+    position: static;
+  }
+
+  .menuButton {
+    display: none;
+  }
+
+  .backButton {
+    display: flex;
+  }
+
+  .leftGroup {
+    margin-left: var(--spacing-md);
+  }
+
   .searchContainer {
     display: none;
   }

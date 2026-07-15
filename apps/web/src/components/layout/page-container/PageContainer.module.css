@@ -39,4 +39,19 @@
     margin-left: 0;
     margin-right: 0;
   }
+
+  .base {
+    padding-top: var(--spacing-md);
+    padding-bottom: calc(
+      var(--mobile-nav-height) + env(safe-area-inset-bottom) + var(--spacing-xl)
+    );
+  }
+
+  .mobileFlushTop {
+    padding-top: 0;
+  }
+
+  .fill {
+    height: auto;
+  }
 }

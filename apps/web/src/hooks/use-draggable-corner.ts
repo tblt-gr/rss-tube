@@ -4,13 +4,13 @@ import type { Corner } from '@/stores/player-store'
 
 function cornerToStyle(corner: Corner): React.CSSProperties {
   const margin = 'var(--container-margin)'
-  const spacing = 'var(--spacing-lg)'
+  const bottomOffset = 'var(--player-mini-bottom)'
   const topOffset = 'calc(var(--header-height) + var(--spacing-lg))'
   switch (corner) {
     case 'bottom-right':
-      return { bottom: spacing, right: margin }
+      return { bottom: bottomOffset, right: margin }
     case 'bottom-left':
-      return { bottom: spacing, left: margin }
+      return { bottom: bottomOffset, left: margin }
     case 'top-right':
       return { top: topOffset, right: margin }
     case 'top-left':
@@ -21,7 +21,7 @@ function cornerToStyle(corner: Corner): React.CSSProperties {
 function isInteractiveTarget(target: Element, boundary: Element): boolean {
   let el: Element | null = target
   while (el && el !== boundary) {
-    if (['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return true
+    if (['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'IFRAME'].includes(el.tagName)) return true
     el = el.parentElement
   }
   return false

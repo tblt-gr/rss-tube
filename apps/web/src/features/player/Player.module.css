@@ -3,6 +3,10 @@
   border: none;
 }
 
+.videoSticky {
+  display: contents;
+}
+
 /* =========================================================
    Mini player  [data-state="mini"]
    ========================================================= */
@@ -497,20 +501,27 @@
    ========================================================= */
 @media (--breakpoint-md) {
   .container[data-state='fullscreen'] {
+    top: 0;
+    height: 100%;
     flex-direction: column;
     overflow-y: auto;
     justify-content: flex-start;
   }
 
   .container[data-state='fullscreen'] .videoSection {
-    max-width: 100%;
-    flex: none;
-    overflow-y: visible;
-    padding: 0;
+    display: contents;
   }
 
   .container[data-state='fullscreen'] iframe {
     border-radius: 0;
+  }
+
+  .container[data-state='fullscreen'] .videoSticky {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--bg-primary);
   }
 
   .container[data-state='fullscreen'] .sideColumn {

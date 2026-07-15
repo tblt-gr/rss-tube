@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router-dom'
 import type { Category } from '@shared/schemas/category.schema'
+import type { Channel } from '@shared/schemas/channel.schema'
 import type { Video } from '@shared/schemas/video.schema'
 import { Feed } from '@/features/feed/Feed'
 import { useSearchStore } from '@/stores/search-store'
@@ -21,9 +22,8 @@ vi.mock('@/stores/toast-store', () => ({
 }))
 
 vi.mock('@/stores/player-store', () => ({
-  usePlayerStore: (
-    selector: (s: { queueNext: () => void; addToQueue: () => void }) => unknown,
-  ) => selector({ queueNext: vi.fn(), addToQueue: vi.fn() }),
+  usePlayerStore: (selector: (s: { queueNext: () => void; addToQueue: () => void }) => unknown) =>
+    selector({ queueNext: vi.fn(), addToQueue: vi.fn() }),
 }))
 
 vi.mock('@/api/playlists', () => ({
@@ -43,6 +43,18 @@ vi.mock('@/api/categories', () => ({
   useCategories: () => ({ data: mockCategories, isLoading: mockCategoriesLoading }),
 }))
 
+let mockChannels: Channel[] = []
+
+vi.mock('@/api/channels', () => ({
+  useChannels: () => ({ data: mockChannels }),
+}))
+
+let mockIsMobile = false
+
+vi.mock('@/hooks/use-media-query', () => ({
+  useMediaQuery: () => mockIsMobile,
+}))
+
 vi.mock('@/api/feed', () => ({
   useInfiniteFeedVideos: vi.fn(),
   useHideVideo: () => ({ mutate: vi.fn() }),
@@ -50,6 +62,16 @@ vi.mock('@/api/feed', () => ({
 
 vi.mock('@/hooks/use-infinite-scroll', () => ({
   useInfiniteScroll: vi.fn(() => mockSentinelRef),
+}))
+
+vi.mock('@/hooks/use-refresh', () => ({
+  useRefresh: () => ({
+    trigger: vi.fn(),
+    isRefreshing: false,
+    progress: { current: 0, total: 0 },
+    error: null,
+    clearError: vi.fn(),
+  }),
 }))
 
 vi.mock('./feed-grid/FeedGrid', () => ({
@@ -101,6 +123,8 @@ describe('Feed — error handling', () => {
     mockUseInfiniteScroll.mockClear()
     mockCategories = []
     mockCategoriesLoading = false
+    mockChannels = []
+    mockIsMobile = false
     mockSettings = undefined
     localStorage.clear()
     useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
@@ -385,6 +409,81 @@ describe('Feed — error handling', () => {
 
     expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
       expect.objectContaining({ includeHidden: true }),
+    )
+  })
+})
+
+const mockChannel: Channel = {
+  id: 7,
+  name: 'My Channel',
+  avatarUrl: null,
+  youtubeChannelId: 'UCmychannel',
+  muted: false,
+  categoryIds: [],
+  createdAt: '2024-01-01T00:00:00.000Z',
+} as unknown as Channel
+
+describe('Feed — channel strip (mobile)', () => {
+  beforeEach(() => {
+    mockPush.mockReset()
+    mockUseInfiniteFeedVideos.mockReset()
+    mockUseInfiniteScroll.mockClear()
+    mockCategories = [
+      {
+        id: 1,
+        name: 'Music',
+        position: 0,
+        muted: false,
+        channelCount: 1,
+        videoCount: 2,
+        createdAt: '2024-01-01T00:00:00.000Z',
+      },
+    ]
+    mockCategoriesLoading = false
+    mockChannels = [mockChannel]
+    mockIsMobile = true
+    mockSettings = undefined
+    localStorage.clear()
+    useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: { videos: [mockVideo], page: 1, totalPages: 1, total: 1, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+  })
+
+  it('renders the channel strip and category bar on mobile', () => {
+    renderFeed()
+    expect(screen.getByRole('button', { name: /My Channel/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'feed.chipAll' })).toBeInTheDocument()
+  })
+
+  it('does not render the channel strip when not mobile', () => {
+    mockIsMobile = false
+    renderFeed()
+    expect(screen.queryByRole('button', { name: /My Channel/ })).not.toBeInTheDocument()
+  })
+
+  it('selecting a channel filters the feed, hides the category bar and shows the view button', async () => {
+    renderFeed()
+    await userEvent.click(screen.getByRole('button', { name: /My Channel/ }))
+    expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
+      expect.objectContaining({ channelId: 7 }),
+    )
+    expect(screen.queryByRole('button', { name: 'feed.chipAll' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'subscriptions.viewChannel' })).toBeInTheDocument()
+  })
+
+  it('re-clicking the active channel deselects it and restores the category bar', async () => {
+    renderFeed()
+    const avatar = screen.getByRole('button', { name: /My Channel/ })
+    await userEvent.click(avatar)
+    expect(screen.queryByRole('button', { name: 'feed.chipAll' })).not.toBeInTheDocument()
+    await userEvent.click(avatar)
+    expect(screen.getByRole('button', { name: 'feed.chipAll' })).toBeInTheDocument()
+    expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
+      expect.objectContaining({ channelId: undefined }),
     )
   })
 })
