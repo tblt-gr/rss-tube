@@ -148,6 +148,7 @@ export function CarouselSection({
                     onAddToQueue={onAddToQueue}
                     onContextMenu={onContextMenu}
                     menuOpen={video.id === activeVideoId}
+                    dimHidden={false}
                   />
                 </div>
               ))}
