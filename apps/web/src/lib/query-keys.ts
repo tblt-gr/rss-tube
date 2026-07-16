@@ -9,6 +9,7 @@ export const queryKeys = {
     list: (params: Record<string, unknown>) => ['videos', 'list', params] as const,
     infiniteList: (params: Record<string, unknown>) => ['videos', 'infinite-list', params] as const,
     suggestions: (videoId: number) => ['videos', videoId, 'suggestions'] as const,
+    external: (youtubeId: string) => ['videos', 'external', youtubeId] as const,
   },
   channels: {
     all: ['channels'] as const,

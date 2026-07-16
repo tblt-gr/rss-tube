@@ -536,6 +536,10 @@
       "genericError": "An error occurred. Please try again."
     }
   },
+  "watch": {
+    "loading": "Loading video…",
+    "error": "Unable to load this video."
+  },
   "toast": {
     "addedToPlaylist": "Saved to {{name}}",
     "removedFromPlaylist": "Removed from {{name}}",

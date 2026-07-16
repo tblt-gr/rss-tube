@@ -5,7 +5,11 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import type { VideoListResponse, VideoSuggestionsResponse } from '@shared/schemas/video.schema'
+import type {
+  Video,
+  VideoListResponse,
+  VideoSuggestionsResponse,
+} from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
@@ -73,6 +77,22 @@ export function useVideoSuggestions(videoId: number) {
     queryKey: queryKeys.videos.suggestions(videoId),
     queryFn: () => api.get<VideoSuggestionsResponse>(`/videos/${videoId}/suggestions`),
     staleTime: QUERY_STALE_TIMES.videoMetadata,
+    enabled: videoId > 0,
+  })
+}
+
+export function useExternalVideo(youtubeId: string | null) {
+  return useQuery({
+    queryKey: queryKeys.videos.external(youtubeId ?? ''),
+    queryFn: () => api.get<Video>(`/videos/external/${youtubeId}`),
+    staleTime: QUERY_STALE_TIMES.videoMetadata,
+    enabled: !!youtubeId,
+  })
+}
+
+export function useMaterializeExternalVideo() {
+  return useMutation({
+    mutationFn: (youtubeId: string) => api.post<Video>('/videos/external', { youtubeId }),
   })
 }
 

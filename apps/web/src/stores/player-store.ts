@@ -62,6 +62,7 @@ interface PlayerStore {
   shuffleRemainingIds: number[]
   shuffleHistory: number[]
   play: (video: Video, startPosition?: number) => void
+  playExternal: (video: Video) => void
   queueNext: (video: Video) => void
   setPlayerState: (state: PlayerState) => void
   setMiniCorner: (corner: Corner) => void
@@ -148,6 +149,24 @@ export const usePlayerStore = create<PlayerStore>()(
             pendingStart: startPosition ?? null,
           })
         }
+      },
+
+      playExternal: (video) => {
+        set({
+          currentVideo: video,
+          playerState: PLAYER_STATE.FULLSCREEN,
+          queue: [video],
+          currentPosition: 0,
+          queueSourceName: null,
+          queueSourceSlug: null,
+          queueSourceSort: null,
+          queuePage: 0,
+          queueHasMore: false,
+          queueTotal: 1,
+          pendingStart: null,
+          shuffleRemainingIds: [],
+          shuffleHistory: [],
+        })
       },
 
       queueNext: (video) => {
@@ -538,6 +557,21 @@ export const usePlayerStore = create<PlayerStore>()(
         return parsed.data
       },
       partialize: (state) => {
+        if (state.currentVideo?.isEphemeral === true) {
+          return {
+            currentVideo: null,
+            playerState: PLAYER_STATE.HIDDEN,
+            miniCorner: state.miniCorner,
+            queue: [],
+            currentPosition: 0,
+            queueSourceName: null,
+            queueSourceSlug: null,
+            queueSourceSort: null,
+            queuePage: 0,
+            queueHasMore: false,
+            queueTotal: 0,
+          }
+        }
         const safePosition = Math.max(
           0,
           Math.min(state.currentPosition, Math.max(0, state.queue.length - 1)),

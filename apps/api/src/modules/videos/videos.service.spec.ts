@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ConflictException, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common'
 import { VideosService } from '@modules/videos/videos.service'
+
+function createMockYoutube() {
+  return {
+    fetchVideoMetadata: vi.fn(),
+  }
+}
 
 function createMockPrisma() {
   return {
@@ -8,6 +14,7 @@ function createMockPrisma() {
       findUnique: vi.fn(),
       findMany: vi.fn(),
       count: vi.fn(),
+      create: vi.fn(),
       update: vi.fn(),
       updateMany: vi.fn(),
       delete: vi.fn(),
@@ -25,6 +32,7 @@ function createMockPlaylists() {
     addVideoToPlaylist: vi.fn(),
     removeVideoFromPlaylist: vi.fn(),
     resolveLikedVideoIds: vi.fn().mockResolvedValue(new Set<number>()),
+    findExistingChannel: vi.fn().mockResolvedValue(null),
   }
 }
 
@@ -56,11 +64,98 @@ describe('VideosService', () => {
   let service: VideosService
   let prisma: ReturnType<typeof createMockPrisma>
   let playlists: ReturnType<typeof createMockPlaylists>
+  let youtube: ReturnType<typeof createMockYoutube>
 
   beforeEach(() => {
     prisma = createMockPrisma()
     playlists = createMockPlaylists()
-    service = new VideosService(prisma as never, playlists as never)
+    youtube = createMockYoutube()
+    service = new VideosService(prisma as never, playlists as never, youtube as never)
+  })
+
+  describe('getExternalVideoMetadata', () => {
+    it('should throw BadRequestException for an invalid youtube id', async () => {
+      await expect(service.getExternalVideoMetadata('not-an-id')).rejects.toThrow(
+        BadRequestException,
+      )
+      expect(youtube.fetchVideoMetadata).not.toHaveBeenCalled()
+    })
+
+    it('should return an ephemeral dto without any prisma write', async () => {
+      youtube.fetchVideoMetadata.mockResolvedValue({
+        title: 'External Video',
+        description: 'desc',
+        thumbnailUrl: 'https://img',
+        publishedAt: new Date('2024-05-01'),
+        authorName: 'Ext Channel',
+        channelYoutubeId: 'UCext',
+        channelYoutubeUrl: 'https://www.youtube.com/channel/UCext',
+        channelAvatarUrl: null,
+      })
+
+      const result = await service.getExternalVideoMetadata('abc12345678')
+
+      expect(result).toMatchObject({
+        id: -1,
+        youtubeId: 'abc12345678',
+        title: 'External Video',
+        channelName: 'Ext Channel',
+        isEphemeral: true,
+      })
+      expect(prisma.video.create).not.toHaveBeenCalled()
+      expect(prisma.video.update).not.toHaveBeenCalled()
+    })
+
+    it('should return the persisted video normally when it already exists', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ id: 99 }))
+
+      const result = await service.getExternalVideoMetadata('abc12345678')
+
+      expect(result).toMatchObject({ id: 99 })
+      expect(result.isEphemeral).toBeUndefined()
+      expect(youtube.fetchVideoMetadata).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('materializeExternalVideo', () => {
+    it('should throw BadRequestException for an invalid youtube id', async () => {
+      await expect(service.materializeExternalVideo('bad')).rejects.toThrow(BadRequestException)
+      expect(prisma.video.create).not.toHaveBeenCalled()
+    })
+
+    it('should return the existing video without creating a new one', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ id: 42 }))
+
+      const result = await service.materializeExternalVideo('abc12345678')
+
+      expect(result).toMatchObject({ id: 42 })
+      expect(result.isEphemeral).toBeUndefined()
+      expect(prisma.video.create).not.toHaveBeenCalled()
+    })
+
+    it('should create a hidden video when none exists', async () => {
+      prisma.video.findUnique.mockResolvedValue(null)
+      youtube.fetchVideoMetadata.mockResolvedValue({
+        title: 'External Video',
+        description: null,
+        thumbnailUrl: 'https://img',
+        publishedAt: new Date('2024-05-01'),
+        authorName: 'Ext Channel',
+        channelYoutubeId: 'UCext',
+        channelYoutubeUrl: null,
+        channelAvatarUrl: null,
+      })
+      prisma.video.create.mockResolvedValue(makeVideo({ id: 7, isHidden: true, channel: null }))
+
+      const result = await service.materializeExternalVideo('abc12345678')
+
+      expect(result).toMatchObject({ id: 7 })
+      expect(prisma.video.create).toHaveBeenCalledOnce()
+      expect(prisma.video.create.mock.calls[0][0].data).toMatchObject({
+        youtubeId: 'abc12345678',
+        isHidden: true,
+      })
+    })
   })
 
   describe('hide', () => {

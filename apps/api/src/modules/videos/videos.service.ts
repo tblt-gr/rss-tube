@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import type {
   SavePositionDto,
@@ -7,13 +7,16 @@ import type {
   VideoListResponse,
   VideoSuggestionsResponse,
 } from '@shared/schemas/video.schema'
-import { LIKES_SLUG } from '@shared/constants'
+import { EPHEMERAL_VIDEO_ID, LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { buildPrefixTsQuery } from '@common/search/ts-query'
 import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
+import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 import { videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
+
+const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
 
 type RawVideoRow = {
   id: number
@@ -43,7 +46,85 @@ export class VideosService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly playlists: PlaylistsService,
+    private readonly youtubeMetadata: YoutubeMetadataService,
   ) {}
+
+  private async findExistingVideoDto(youtubeId: string): Promise<Video | null> {
+    const existing = await this.prisma.video.findUnique({
+      where: { youtubeId },
+      include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
+    })
+    if (!existing) return null
+    const liked = await this.playlists.resolveLikedVideoIds([existing.id])
+    return videoToDto(existing, liked.has(existing.id))
+  }
+
+  async getExternalVideoMetadata(youtubeId: string): Promise<Video> {
+    if (!YOUTUBE_ID_REGEX.test(youtubeId)) {
+      throw new BadRequestException({ code: ErrorCode.VIDEO_INVALID_YOUTUBE_ID })
+    }
+
+    const existing = await this.findExistingVideoDto(youtubeId)
+    if (existing) return existing
+
+    const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
+
+    const dto = videoToDto({
+      id: EPHEMERAL_VIDEO_ID,
+      youtubeId,
+      channelId: null,
+      channelName: metadata.authorName,
+      channelYoutubeId: metadata.channelYoutubeId || null,
+      channelAvatarUrl: metadata.channelAvatarUrl,
+      title: metadata.title,
+      description: metadata.description,
+      publishedAt: metadata.publishedAt,
+      duration: null,
+      viewCount: null,
+      isHidden: false,
+      isShort: false,
+      isLive: false,
+      watchedAt: null,
+      savedPosition: null,
+      createdAt: new Date(),
+      channel: null,
+    })
+
+    return { ...dto, isEphemeral: true }
+  }
+
+  async materializeExternalVideo(youtubeId: string): Promise<Video> {
+    if (!YOUTUBE_ID_REGEX.test(youtubeId)) {
+      throw new BadRequestException({ code: ErrorCode.VIDEO_INVALID_YOUTUBE_ID })
+    }
+
+    const existing = await this.findExistingVideoDto(youtubeId)
+    if (existing) return existing
+
+    const metadata = await this.youtubeMetadata.fetchVideoMetadata(youtubeId)
+    const channelId = await this.playlists.findExistingChannel({
+      name: metadata.authorName,
+      youtubeId: metadata.channelYoutubeId,
+      avatarUrl: metadata.channelAvatarUrl,
+    })
+
+    const created = await this.prisma.video.create({
+      data: {
+        youtubeId,
+        channelId,
+        channelName: metadata.authorName,
+        channelYoutubeId: metadata.channelYoutubeId || null,
+        channelAvatarUrl: metadata.channelAvatarUrl,
+        title: metadata.title,
+        description: metadata.description,
+        publishedAt: metadata.publishedAt,
+        isHidden: true,
+      },
+      include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
+    })
+
+    return videoToDto(created, false)
+  }
 
   private mapRawRow(row: Omit<RawVideoRow, 'rank'>, likedVideoIds: Set<number>): Video {
     return videoToDto(

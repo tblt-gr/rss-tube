@@ -624,7 +624,7 @@ export class PlaylistsService implements OnModuleInit {
     await this.prisma.playlistItem.delete({ where: { id: item.id } })
   }
 
-  private async findExistingChannel(metadata: {
+  async findExistingChannel(metadata: {
     name: string
     youtubeId: string
     avatarUrl: string | null

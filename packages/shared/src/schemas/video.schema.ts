@@ -27,6 +27,7 @@ export const VideoSchema = z.object({
   savedPosition: z.number().int().nonnegative().nullable(),
   createdAt: z.string().datetime(),
   isLiked: z.boolean(),
+  isEphemeral: z.boolean().optional(),
 })
 
 export const VideoListQuerySchema = z.object({
@@ -56,6 +57,10 @@ export const HideVideoSchema = z.object({
   isHidden: z.boolean(),
 })
 
+export const MaterializeExternalVideoSchema = z.object({
+  youtubeId: z.string().regex(/^[\w-]{11}$/),
+})
+
 export const SavePositionSchema = z.object({
   position: z.number().int().nonnegative().max(86400),
   duration: z.number().int().positive().max(86400).optional(),
@@ -67,6 +72,7 @@ export const VideoSuggestionsResponseSchema = z.object({
 
 export type Video = z.infer<typeof VideoSchema>
 export type HideVideoDto = z.infer<typeof HideVideoSchema>
+export type MaterializeExternalVideoDto = z.infer<typeof MaterializeExternalVideoSchema>
 export type SavePositionDto = z.infer<typeof SavePositionSchema>
 export type VideoListQuery = z.infer<typeof VideoListQuerySchema>
 export type VideoListResponse = z.infer<typeof VideoListResponseSchema>

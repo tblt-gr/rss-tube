@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
@@ -13,6 +13,7 @@ const mockState = vi.hoisted(() => ({
   chapters: [] as Array<{ seconds: number; label: string }>,
   settings: { defaultPlaybackSpeed: 1, hideWatchedGlobal: false },
   updateVideoPosition: vi.fn(),
+  materializeExternalVideo: vi.fn(),
   likeVideo: vi.fn(),
   unlikeVideo: vi.fn(),
   openWatchSession: vi.fn(),
@@ -47,6 +48,7 @@ vi.mock('@/api/videos', () => ({
   useLikeVideo: () => ({ mutate: mockState.likeVideo, isPending: false }),
   useUnlikeVideo: () => ({ mutate: mockState.unlikeVideo, isPending: false }),
   useUpdateVideoPosition: () => ({ mutate: mockState.updateVideoPosition }),
+  useMaterializeExternalVideo: () => ({ mutateAsync: mockState.materializeExternalVideo }),
 }))
 
 vi.mock('@/api/markers', () => ({
@@ -198,6 +200,10 @@ describe('Player', () => {
     mockState.chapters = []
     mockState.settings = { defaultPlaybackSpeed: 1, hideWatchedGlobal: false }
     mockState.updateVideoPosition.mockReset()
+    mockState.materializeExternalVideo.mockReset()
+    mockState.materializeExternalVideo.mockImplementation((youtubeId: string) =>
+      Promise.resolve({ ...makeVideo(55), youtubeId }),
+    )
     mockState.likeVideo.mockReset()
     mockState.unlikeVideo.mockReset()
     mockState.openWatchSession.mockReset()
@@ -271,6 +277,25 @@ describe('Player', () => {
     expect(queue.map((video) => video.id)).toEqual([2])
     expect(currentVideo?.id).toBe(2)
     expect(currentPosition).toBe(0)
+  })
+
+  it('materializes an ephemeral video on the first action and clears the ephemeral flag', async () => {
+    const ephemeral: Video = { ...makeVideo(-1), youtubeId: 'ytExt', isEphemeral: true }
+    usePlayerStore.setState({
+      currentVideo: ephemeral,
+      queue: [ephemeral],
+      currentPosition: 0,
+    })
+
+    renderPlayer()
+    await userEvent.click(screen.getByRole('button', { name: 'player.like' }))
+
+    await waitFor(() => expect(mockState.likeVideo).toHaveBeenCalledWith(55, expect.anything()))
+    expect(mockState.materializeExternalVideo).toHaveBeenCalledWith('ytExt')
+
+    const { currentVideo } = usePlayerStore.getState()
+    expect(currentVideo?.id).toBe(55)
+    expect(currentVideo?.isEphemeral).toBe(false)
   })
 
   it('queues a suggestion next and switches playback to it when a queue is active', () => {
