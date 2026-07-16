@@ -34,6 +34,7 @@
 .videoItem {
   position: relative;
   border-radius: var(--border-radius-lg);
+  transition: background-color var(--transition-hover);
 }
 
 .videoItem:hover {
