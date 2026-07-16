@@ -12,7 +12,12 @@ import type { Marker } from '@shared/schemas/marker.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useSettings } from '@/api/settings'
 import { usePlaylists, usePlaylistsContainingVideo } from '@/api/playlists'
-import { useLikeVideo, useUnlikeVideo, useUpdateVideoPosition } from '@/api/videos'
+import {
+  useLikeVideo,
+  useMaterializeExternalVideo,
+  useUnlikeVideo,
+  useUpdateVideoPosition,
+} from '@/api/videos'
 import { useCreateMarker, useDeleteMarker, useMarkers } from '@/api/markers'
 import { HIDE_TOAST_DURATION, useToastStore } from '@/stores/toast-store'
 import { ApiError } from '@/lib/api'
@@ -95,6 +100,7 @@ export function Player() {
     })),
   )
 
+  const isEphemeral = currentVideo?.isEphemeral === true
   const isMobilePlayer = useMediaQuery(BREAKPOINT_QUERY.md)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
@@ -113,6 +119,19 @@ export function Player() {
   const { mutate: updateVideoPosition } = useUpdateVideoPosition()
   const { mutate: likeVideo, isPending: isLikePending } = useLikeVideo()
   const { mutate: unlikeVideo, isPending: isUnlikePending } = useUnlikeVideo()
+  const { mutateAsync: materializeExternalVideo } = useMaterializeExternalVideo()
+
+  const materializeVideo = useCallback(
+    async (video: Video): Promise<Video> => {
+      if (video.isEphemeral !== true) return video
+      const real = { ...(await materializeExternalVideo(video.youtubeId)), isEphemeral: false }
+      if (usePlayerStore.getState().currentVideo?.youtubeId === real.youtubeId) {
+        patchCurrentVideo(real)
+      }
+      return real
+    },
+    [materializeExternalVideo, patchCurrentVideo],
+  )
 
   const { data: settings } = useSettings()
   const { data: playlists } = usePlaylists()
@@ -152,9 +171,9 @@ export function Player() {
   }, [currentVideo?.id, closeActiveSession, watchedDurationRef])
 
   useEffect(() => {
-    if (!isPlaying || currentVideo == null) return
+    if (!isPlaying || currentVideo == null || isEphemeral) return
     ensureSessionOpen(currentVideo.id)
-  }, [isPlaying, currentVideo?.id, ensureSessionOpen])
+  }, [isPlaying, currentVideo?.id, isEphemeral, ensureSessionOpen])
 
   const handleStateChange = useCallback(
     (state: number) => {
@@ -189,7 +208,7 @@ export function Player() {
 
   usePlaybackProgress({
     isPlaying,
-    currentVideoId: currentVideo?.id ?? null,
+    currentVideoId: isEphemeral ? null : (currentVideo?.id ?? null),
     savePosition,
     updateVideoPosition,
     heartbeatSession,
@@ -212,7 +231,7 @@ export function Player() {
             : undefined
       const position = duration ?? Math.max(0, Math.floor(rawPosition))
 
-      if (position > 0) {
+      if (position > 0 && video.isEphemeral !== true) {
         savePosition(position)
         updateVideoPosition({
           videoId: video.id,
@@ -222,7 +241,9 @@ export function Player() {
         })
       }
 
-      closeActiveSession({ position, ...(duration != null ? { videoDuration: duration } : {}) })
+      if (video.isEphemeral !== true) {
+        closeActiveSession({ position, ...(duration != null ? { videoDuration: duration } : {}) })
+      }
     }
 
     if (usePlayerStore.getState().repeatMode === 'one') {
@@ -310,66 +331,63 @@ export function Player() {
     playlistSelectorDialog,
   } = useVideoActions()
 
+  const handleMaterializedWatchLater = useCallback(
+    (video: Video) => {
+      void materializeVideo(video).then(handleVideoWatchLater)
+    },
+    [materializeVideo, handleVideoWatchLater],
+  )
+
+  const handleMaterializedSaveToPlaylist = useCallback(
+    (video: Video) => {
+      void materializeVideo(video).then(handleSaveToPlaylist)
+    },
+    [materializeVideo, handleSaveToPlaylist],
+  )
+
   const handleWatchLater = useCallback(() => {
     if (!currentVideo) return
-    handleVideoWatchLater(currentVideo)
-  }, [currentVideo, handleVideoWatchLater])
+    handleMaterializedWatchLater(currentVideo)
+  }, [currentVideo, handleMaterializedWatchLater])
 
   const handleLike = useCallback(() => {
-    if (!currentVideo) return
-    const wasLiked = currentVideo.isLiked
-    patchCurrentVideo({ isLiked: !wasLiked })
-    if (wasLiked) {
-      unlikeVideo(currentVideo.id, {
-        onSuccess: () =>
-          push(
-            t('toast.unliked'),
-            'success',
-            currentVideo.thumbnailUrl ?? undefined,
-            currentVideo.title,
-          ),
-        onError: (error: Error) => {
-          if (
-            error instanceof ApiError &&
-            (error.status === 404 || error.code === ErrorCode.PLAYLIST_VIDEO_NOT_FOUND)
-          ) {
-            push(
-              t('toast.unliked'),
-              'success',
-              currentVideo.thumbnailUrl ?? undefined,
-              currentVideo.title,
-            )
-          } else {
-            patchCurrentVideo({ isLiked: wasLiked })
-            push(t('common.error'), 'error')
-          }
-        },
-      })
-    } else {
-      likeVideo(currentVideo.id, {
-        onSuccess: () =>
-          push(
-            t('toast.liked'),
-            'success',
-            currentVideo.thumbnailUrl ?? undefined,
-            currentVideo.title,
-          ),
-        onError: (error: Error) => {
-          if (error instanceof ApiError && error.status === 409) {
-            push(
-              t('toast.liked'),
-              'success',
-              currentVideo.thumbnailUrl ?? undefined,
-              currentVideo.title,
-            )
-          } else {
-            patchCurrentVideo({ isLiked: wasLiked })
-            push(t('common.error'), 'error')
-          }
-        },
-      })
-    }
-  }, [currentVideo, patchCurrentVideo, likeVideo, unlikeVideo, push, t])
+    const current = usePlayerStore.getState().currentVideo
+    if (!current) return
+    void materializeVideo(current).then((video) => {
+      const wasLiked = video.isLiked
+      patchCurrentVideo({ isLiked: !wasLiked })
+      if (wasLiked) {
+        unlikeVideo(video.id, {
+          onSuccess: () =>
+            push(t('toast.unliked'), 'success', video.thumbnailUrl ?? undefined, video.title),
+          onError: (error: Error) => {
+            if (
+              error instanceof ApiError &&
+              (error.status === 404 || error.code === ErrorCode.PLAYLIST_VIDEO_NOT_FOUND)
+            ) {
+              push(t('toast.unliked'), 'success', video.thumbnailUrl ?? undefined, video.title)
+            } else {
+              patchCurrentVideo({ isLiked: wasLiked })
+              push(t('common.error'), 'error')
+            }
+          },
+        })
+      } else {
+        likeVideo(video.id, {
+          onSuccess: () =>
+            push(t('toast.liked'), 'success', video.thumbnailUrl ?? undefined, video.title),
+          onError: (error: Error) => {
+            if (error instanceof ApiError && error.status === 409) {
+              push(t('toast.liked'), 'success', video.thumbnailUrl ?? undefined, video.title)
+            } else {
+              patchCurrentVideo({ isLiked: wasLiked })
+              push(t('common.error'), 'error')
+            }
+          },
+        })
+      }
+    })
+  }, [materializeVideo, patchCurrentVideo, likeVideo, unlikeVideo, push, t])
 
   const handleDeleteSuccess = useCallback(() => {
     if (!currentVideo) return
@@ -407,11 +425,13 @@ export function Player() {
   }, [])
 
   const handleAddMarker = useCallback(() => {
+    const current = usePlayerStore.getState().currentVideo
+    if (!current) return
     if (usePlayerStore.getState().isPlaying) {
       usePlayerStore.getState().togglePlayback()
     }
-    setShowAddMarker(true)
-  }, [])
+    void materializeVideo(current).then(() => setShowAddMarker(true))
+  }, [materializeVideo])
 
   const chapters = useMemo(
     () => extractChapters(currentVideo?.description ?? ''),
@@ -642,7 +662,7 @@ export function Player() {
               isInWatchLater={isInWatchLater}
               onWatchLater={handleWatchLater}
               onAddMarker={handleAddMarker}
-              onSaveToPlaylist={handleSaveToPlaylist}
+              onSaveToPlaylist={handleMaterializedSaveToPlaylist}
               isMobile={isMobilePlayer}
             />
           </div>
@@ -707,8 +727,8 @@ export function Player() {
         {hasMiniQueue && showMiniQueue && (
           <div className={styles.miniQueuePanel}>
             <QueuePanel
-              onWatchLater={handleVideoWatchLater}
-              onSaveToPlaylist={handleSaveToPlaylist}
+              onWatchLater={handleMaterializedWatchLater}
+              onSaveToPlaylist={handleMaterializedSaveToPlaylist}
               bodyOnly
             />
           </div>
@@ -730,8 +750,8 @@ export function Player() {
           onDeleteMarker={handleDeleteMarker}
           onPlayVideo={handleSuggestionPlay}
           onAddToQueue={handleSuggestionAddToQueue}
-          onWatchLater={handleVideoWatchLater}
-          onSaveToPlaylist={handleSaveToPlaylist}
+          onWatchLater={handleMaterializedWatchLater}
+          onSaveToPlaylist={handleMaterializedSaveToPlaylist}
           isMobile={isMobilePlayer}
         />
       </div>

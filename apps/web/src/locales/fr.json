@@ -536,6 +536,10 @@
       "genericError": "Une erreur est survenue. Veuillez réessayer."
     }
   },
+  "watch": {
+    "loading": "Chargement de la vidéo…",
+    "error": "Impossible de charger cette vidéo."
+  },
   "toast": {
     "addedToPlaylist": "Enregistrée dans {{name}}",
     "removedFromPlaylist": "Supprimée de {{name}}",

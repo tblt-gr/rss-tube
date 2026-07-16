@@ -45,7 +45,7 @@ export function useMarkers(videoId: number | null) {
     queryKey: queryKeys.markers.list(videoId!),
     queryFn: () => api.get<Marker[]>(`/videos/${videoId}/markers`),
     staleTime: QUERY_STALE_TIMES.markers,
-    enabled: videoId !== null,
+    enabled: videoId !== null && videoId > 0,
   })
 }
 

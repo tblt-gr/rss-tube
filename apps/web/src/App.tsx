@@ -40,6 +40,7 @@ import { StatsPage } from '@/features/stats/StatsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/ui/toast/container/ToastContainer'
 import { Player } from '@/features/player/Player'
+import { WatchPage } from '@/features/watch/WatchPage'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { AuthDisabledBanner } from '@/features/auth/AuthDisabledBanner'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -169,6 +170,7 @@ function AppLayout() {
       />
       <Routes>
         <Route path="/" element={<Home sidebarOpen={sidebarOpen} />} />
+        <Route path="/watch" element={<WatchPage />} />
         <Route
           path="/subscriptions"
           element={<Feed sidebarOpen={sidebarOpen} activeCategoryId={activeCategoryId} />}
