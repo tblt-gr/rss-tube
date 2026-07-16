@@ -1,0 +1,35 @@
+.grow-hover-surface {
+  position: relative;
+  border-radius: var(--border-radius-lg);
+}
+
+.grow-hover-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-lg);
+  background: var(--hover-color);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--transition-hover), transform var(--transition-hover);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.grow-hover-surface[data-tinted='true']::before {
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.52);
+}
+
+[data-theme='light'] .grow-hover-surface[data-tinted='true']::before {
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.22);
+}
+
+.grow-hover-surface:hover::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.grow-hover-surface > * {
+  position: relative;
+  z-index: 1;
+}

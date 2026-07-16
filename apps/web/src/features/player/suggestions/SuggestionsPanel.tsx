@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useVideoSuggestions } from '@/api/videos'
@@ -116,14 +116,16 @@ function SuggestionItem({
   menuExpanded,
 }: SuggestionItemProps) {
   const { t } = useTranslation()
-  const dominantColor = useDominantColor(video.thumbnailUrl ?? undefined)
-  const tinted = !isColorNearBackground(dominantColor)
+  const [hovered, setHovered] = useState(false)
+  const dominantColor = useDominantColor(video.thumbnailUrl ?? undefined, hovered)
+  const tinted = useMemo(() => !isColorNearBackground(dominantColor), [dominantColor])
 
   return (
     <li
-      className={styles.item}
+      className={`grow-hover-surface ${styles.item}`}
       style={{ '--dominant-color': dominantColor } as CSSProperties}
       data-tinted={tinted}
+      onPointerEnter={() => setHovered(true)}
     >
       <VideoListItem
         video={video}

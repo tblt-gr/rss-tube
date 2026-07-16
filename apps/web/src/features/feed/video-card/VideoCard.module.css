@@ -1,42 +1,7 @@
 .container {
-  position: relative;
   cursor: pointer;
   padding: var(--mosaic-video-card-padding);
-  border-radius: var(--border-radius-lg);
-  transition: background var(--transition-hover);
   margin: 0 calc(var(--spacing-xs) - var(--mosaic-video-card-padding)) var(--spacing-lg);
-}
-
-.container::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--border-radius-lg);
-  background: var(--hover-color);
-  opacity: 0;
-  transform: scale(0.96);
-  transition: opacity var(--transition-hover), transform var(--transition-hover);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.container[data-tinted='true']::before {
-  background: rgba(var(--dominant-color, 20, 20, 20), 0.52);
-}
-
-:global([data-theme='light']) .container[data-tinted='true']::before {
-  background: rgba(var(--dominant-color, 20, 20, 20), 0.22);
-}
-
-.container:hover::before {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.thumbnailArea,
-.titleRow {
-  position: relative;
-  z-index: 1;
 }
 
 .hidden {

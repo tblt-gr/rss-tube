@@ -9,7 +9,7 @@ export function darkenDominantColor(r: number, g: number, b: number): string {
   return [r, g, b].map((channel) => Math.round(channel * DARKEN_FACTOR)).join(', ')
 }
 
-function parseCssColorToRgb(value: string): [number, number, number] | null {
+export function parseCssColorToRgb(value: string): [number, number, number] | null {
   const hex = value.trim()
   const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex)
   if (!match) return null
@@ -38,10 +38,11 @@ export function isColorNearBackground(rgbTriple: string): boolean {
   return distance < NEAR_BACKGROUND_THRESHOLD
 }
 
-export function useDominantColor(imageUrl: string | undefined): string {
+export function useDominantColor(imageUrl: string | undefined, enabled = true): string {
   const [color, setColor] = useState(DEFAULT_DOMINANT_COLOR)
 
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
 
     if (!imageUrl) {
@@ -82,7 +83,7 @@ export function useDominantColor(imageUrl: string | undefined): string {
       cancelled = true
       img.onload = null
     }
-  }, [imageUrl])
+  }, [imageUrl, enabled])
 
   return color
 }
