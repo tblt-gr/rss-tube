@@ -6,6 +6,8 @@
 .card {
   display: flex;
   flex-direction: column;
+  padding: var(--mosaic-video-card-padding);
+  margin: 0 calc(var(--spacing-xs) - var(--mosaic-video-card-padding)) var(--spacing-lg);
 }
 
 .thumbnailWrapper {

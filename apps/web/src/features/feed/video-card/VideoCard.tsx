@@ -1,7 +1,8 @@
-import type { MouseEvent } from 'react'
+import type { CSSProperties, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
+import { useDominantColor, isColorNearBackground } from '@/hooks/use-dominant-color'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
@@ -39,6 +40,8 @@ export function VideoCard({
   dimHidden = true,
 }: VideoCardProps) {
   const { t } = useTranslation()
+  const dominantColor = useDominantColor(video.thumbnailUrl ?? undefined)
+  const tinted = !isColorNearBackground(dominantColor)
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
@@ -69,6 +72,8 @@ export function VideoCard({
       className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}${
         dimHidden && video.isHidden ? ` ${styles.hidden}` : ''
       }`}
+      style={{ '--dominant-color': dominantColor } as CSSProperties}
+      data-tinted={tinted}
       onClick={handleSurfaceClick}
     >
       <div className={styles.thumbnailArea}>

@@ -1,6 +1,8 @@
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { useVideoSuggestions } from '@/api/videos'
+import { useDominantColor, isColorNearBackground } from '@/hooks/use-dominant-color'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
@@ -66,22 +68,14 @@ export function SuggestionsPanel({
       <div className={styles.panel}>
         <ul role="list" className={styles.list}>
           {data.videos.map((video) => (
-            <li key={video.id} className={styles.item}>
-              <VideoListItem
-                video={video}
-                onPlay={onPlayVideo}
-                playButtonLabel={t('player.playQueueVideo', { title: video.title })}
-                titleButtonLabel={t('player.playQueueVideo', { title: video.title })}
-                menuButtonLabel={t('player.queueItemOptions', { title: video.title })}
-                onMenuClick={(item, anchor) => menu.open(anchor, item)}
-                onNavigateToChannel={navigateToChannel}
-                surfacePlayable
-                largeThumbnail
-                thumbnailAriaHidden
-                thumbnailTabIndex={-1}
-                menuExpanded={activeMenuVideoId === video.id}
-              />
-            </li>
+            <SuggestionItem
+              key={video.id}
+              video={video}
+              onPlayVideo={onPlayVideo}
+              onNavigateToChannel={navigateToChannel}
+              onMenuClick={(item, anchor) => menu.open(anchor, item)}
+              menuExpanded={activeMenuVideoId === video.id}
+            />
           ))}
         </ul>
       </div>
@@ -103,5 +97,48 @@ export function SuggestionsPanel({
         />
       )}
     </>
+  )
+}
+
+interface SuggestionItemProps {
+  video: Video
+  onPlayVideo: (video: Video) => void
+  onNavigateToChannel: (youtubeId: string, name: string) => void
+  onMenuClick: (video: Video, anchor: HTMLElement) => void
+  menuExpanded: boolean
+}
+
+function SuggestionItem({
+  video,
+  onPlayVideo,
+  onNavigateToChannel,
+  onMenuClick,
+  menuExpanded,
+}: SuggestionItemProps) {
+  const { t } = useTranslation()
+  const dominantColor = useDominantColor(video.thumbnailUrl ?? undefined)
+  const tinted = !isColorNearBackground(dominantColor)
+
+  return (
+    <li
+      className={styles.item}
+      style={{ '--dominant-color': dominantColor } as CSSProperties}
+      data-tinted={tinted}
+    >
+      <VideoListItem
+        video={video}
+        onPlay={onPlayVideo}
+        playButtonLabel={t('player.playQueueVideo', { title: video.title })}
+        titleButtonLabel={t('player.playQueueVideo', { title: video.title })}
+        menuButtonLabel={t('player.queueItemOptions', { title: video.title })}
+        onMenuClick={onMenuClick}
+        onNavigateToChannel={onNavigateToChannel}
+        surfacePlayable
+        largeThumbnail
+        thumbnailAriaHidden
+        thumbnailTabIndex={-1}
+        menuExpanded={menuExpanded}
+      />
+    </li>
   )
 }

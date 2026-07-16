@@ -45,14 +45,14 @@
 
 .viewport {
   overflow: hidden;
-  margin: 0 calc(-1 * var(--spacing-sm));
-  padding: 0 var(--spacing-xs);
+  margin: 0 calc(-1 * (var(--mosaic-video-card-padding) + var(--spacing-xs)));
+  padding: 0 var(--mosaic-video-card-padding);
 }
 
 .viewportScroll {
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  scroll-padding: 0 var(--spacing-xs);
+  scroll-padding: 0 var(--mosaic-video-card-padding);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -73,6 +73,7 @@
   display: flex;
   transition: transform 220ms ease;
   will-change: transform;
+  column-gap: var(--spacing-sm);
 }
 
 .card {

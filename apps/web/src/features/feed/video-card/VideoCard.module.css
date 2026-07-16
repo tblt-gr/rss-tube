@@ -1,10 +1,10 @@
 .container {
   position: relative;
   cursor: pointer;
-  padding: var(--spacing-sm);
+  padding: var(--mosaic-video-card-padding);
   border-radius: var(--border-radius-lg);
   transition: background var(--transition-hover);
-  margin: 0 calc(-1 * var(--spacing-xs)) var(--spacing-lg);
+  margin: 0 calc(var(--spacing-xs) - var(--mosaic-video-card-padding)) var(--spacing-lg);
 }
 
 .container::before {
@@ -18,6 +18,14 @@
   transition: opacity var(--transition-hover), transform var(--transition-hover);
   pointer-events: none;
   z-index: 0;
+}
+
+.container[data-tinted='true']::before {
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.52);
+}
+
+:global([data-theme='light']) .container[data-tinted='true']::before {
+  background: rgba(var(--dominant-color, 20, 20, 20), 0.22);
 }
 
 .container:hover::before {

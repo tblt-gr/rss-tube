@@ -40,7 +40,7 @@
   margin: var(--spacing-sm) 0;
   padding: 0 var(--spacing-xs);
   flex-wrap: wrap;
-  margin-bottom: calc(var(--spacing-lg) * 2);
+  margin-bottom: var(--spacing-xl);
 }
 
 .chipBar::-webkit-scrollbar {

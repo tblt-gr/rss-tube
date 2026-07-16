@@ -3,8 +3,39 @@ import { useEffect, useState } from 'react'
 const DARKEN_FACTOR = 0.7
 const DEFAULT_DOMINANT_COLOR = '20, 20, 20'
 
+const NEAR_BACKGROUND_THRESHOLD = 52
+
 export function darkenDominantColor(r: number, g: number, b: number): string {
   return [r, g, b].map((channel) => Math.round(channel * DARKEN_FACTOR)).join(', ')
+}
+
+function parseCssColorToRgb(value: string): [number, number, number] | null {
+  const hex = value.trim()
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex)
+  if (!match) return null
+  const digits = match[1]
+  const full =
+    digits.length === 3
+      ? digits
+          .split('')
+          .map((d) => d + d)
+          .join('')
+      : digits
+  return [
+    parseInt(full.slice(0, 2), 16),
+    parseInt(full.slice(2, 4), 16),
+    parseInt(full.slice(4, 6), 16),
+  ]
+}
+
+export function isColorNearBackground(rgbTriple: string): boolean {
+  if (typeof window === 'undefined') return false
+  const parts = rgbTriple.split(',').map((n) => parseInt(n.trim(), 10))
+  if (parts.length < 3 || parts.some((n) => Number.isNaN(n))) return true
+  const bgValue = getComputedStyle(document.documentElement).getPropertyValue('--bg-primary')
+  const bg = parseCssColorToRgb(bgValue) ?? [15, 15, 15]
+  const distance = Math.hypot(parts[0] - bg[0], parts[1] - bg[1], parts[2] - bg[2])
+  return distance < NEAR_BACKGROUND_THRESHOLD
 }
 
 export function useDominantColor(imageUrl: string | undefined): string {

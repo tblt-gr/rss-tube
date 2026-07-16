@@ -1,6 +1,7 @@
 .responsiveGrid {
   display: grid;
   grid-template-columns: repeat(var(--feed-grid-columns-lg), minmax(0, 1fr));
+  column-gap: var(--spacing-md);
 }
 
 @media (--breakpoint-2xl) {

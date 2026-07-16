@@ -9,13 +9,10 @@ describe('CarouselSkeleton', () => {
     expect(container.querySelectorAll('[data-testid="carousel-skeleton-card"]')).toHaveLength(3)
   })
 
-  it('applies responsive column variables', () => {
+  it('exposes a measured card width', () => {
     const { container } = render(<CarouselSkeleton count={5} columnCount={5} />)
     const root = container.firstChild as HTMLElement
 
-    expect(root.style.getPropertyValue('--feed-grid-columns-lg')).toBe('5')
-    expect(root.style.getPropertyValue('--feed-grid-columns-md')).toBe('4')
-    expect(root.style.getPropertyValue('--feed-grid-columns-sm')).toBe('3')
-    expect(root.style.getPropertyValue('--feed-grid-columns-xs')).toBe('1')
+    expect(root.style.getPropertyValue('--feed-card-width')).toBe('280px')
   })
 })
