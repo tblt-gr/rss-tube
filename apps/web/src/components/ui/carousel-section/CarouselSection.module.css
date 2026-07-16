@@ -45,11 +45,14 @@
 
 .viewport {
   overflow: hidden;
+  margin: 0 calc(-1 * var(--spacing-sm));
+  padding: 0 var(--spacing-xs);
 }
 
 .viewportScroll {
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--spacing-xs);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -68,7 +71,6 @@
 
 .track {
   display: flex;
-  gap: var(--spacing-lg);
   transition: transform 220ms ease;
   will-change: transform;
 }

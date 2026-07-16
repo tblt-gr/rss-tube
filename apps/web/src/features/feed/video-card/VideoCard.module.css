@@ -1,6 +1,34 @@
 .container {
   position: relative;
   cursor: pointer;
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius-lg);
+  transition: background var(--transition-hover);
+  margin: 0 calc(-1 * var(--spacing-xs)) var(--spacing-lg);
+}
+
+.container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--border-radius-lg);
+  background: var(--hover-color);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity var(--transition-hover), transform var(--transition-hover);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container:hover::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.thumbnailArea,
+.titleRow {
+  position: relative;
+  z-index: 1;
 }
 
 .hidden {
@@ -60,7 +88,6 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   margin-top: var(--spacing-md);
-  margin-bottom: var(--spacing-2xl);
 }
 
 .titleRowNoAvatar {
