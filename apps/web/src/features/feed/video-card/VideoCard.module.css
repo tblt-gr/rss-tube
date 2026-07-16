@@ -1,6 +1,7 @@
 .container {
-  position: relative;
   cursor: pointer;
+  padding: var(--mosaic-video-card-padding);
+  margin: 0 calc(var(--spacing-xs) - var(--mosaic-video-card-padding)) var(--spacing-lg);
 }
 
 .hidden {
@@ -60,7 +61,6 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: start;
   margin-top: var(--spacing-md);
-  margin-bottom: var(--spacing-2xl);
 }
 
 .titleRowNoAvatar {

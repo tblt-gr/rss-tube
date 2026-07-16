@@ -40,6 +40,7 @@
   --queue-thumnail-height: 56px;
   --auth-card-width: 360px;
   --mini-controls-height: 76px;
+  --mosaic-video-card-padding: var(--spacing-md);
 
   /* Typography */
   --font-family: 'Roboto Variable', 'Roboto', 'Arial';

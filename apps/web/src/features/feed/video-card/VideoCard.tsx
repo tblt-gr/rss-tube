@@ -1,7 +1,8 @@
-import type { MouseEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePlayerStore } from '@/stores/player-store'
+import { useDominantColor, isColorNearBackground } from '@/hooks/use-dominant-color'
 import { useChannelNavigateWithSubscribeCheck } from '@/hooks/use-channel-navigate-with-subscribe-check'
 import { NowPlayingOverlay } from '@/features/player/now-playing-overlay/NowPlayingOverlay'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
@@ -39,6 +40,9 @@ export function VideoCard({
   dimHidden = true,
 }: VideoCardProps) {
   const { t } = useTranslation()
+  const [hovered, setHovered] = useState(false)
+  const dominantColor = useDominantColor(video.thumbnailUrl ?? undefined, hovered)
+  const tinted = useMemo(() => !isColorNearBackground(dominantColor), [dominantColor])
   const { navigateToChannel, pendingChannel, clearPendingChannel } =
     useChannelNavigateWithSubscribeCheck()
   const currentVideoId = usePlayerStore((s) => s.currentVideo?.id)
@@ -66,9 +70,12 @@ export function VideoCard({
 
   return (
     <div
-      className={`${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}${
+      className={`grow-hover-surface ${styles.container}${menuOpen ? ` ${styles.menuOpen}` : ''}${
         dimHidden && video.isHidden ? ` ${styles.hidden}` : ''
       }`}
+      style={{ '--dominant-color': dominantColor } as CSSProperties}
+      data-tinted={tinted}
+      onPointerEnter={() => setHovered(true)}
       onClick={handleSurfaceClick}
     >
       <div className={styles.thumbnailArea}>

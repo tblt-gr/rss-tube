@@ -15,11 +15,9 @@ import { VideoCard } from '@/features/feed/video-card/VideoCard'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { getResponsiveFeedColumnCount } from '@/lib/responsive-feed-columns'
 import { useMediaQuery } from '@/hooks/use-media-query'
-import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import styles from './CarouselSection.module.css'
 
 const CARD_MIN_WIDTH = 280
-const CARD_GAP = 16
 
 interface CarouselSectionProps {
   sectionId: string
@@ -49,42 +47,52 @@ export function CarouselSection({
   columnCount,
 }: CarouselSectionProps) {
   const { t } = useTranslation()
-  const isMobile = useMediaQuery(BREAKPOINT_QUERY.lg)
+  const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)')
   const [index, setIndex] = useState(0)
   const [maxIndex, setMaxIndex] = useState(0)
   const [cardWidth, setCardWidth] = useState(CARD_MIN_WIDTH)
+  const [cardGap, setCardGap] = useState(0)
   const viewportRef = useRef<HTMLDivElement | null>(null)
+  const trackRef = useRef<HTMLDivElement | null>(null)
   const queueNext = usePlayerStore((s) => s.queueNext)
   const canGoPrevious = index > 0
   const canGoNext = index < maxIndex
 
   const updateMaxIndex = useCallback(() => {
-    const viewportWidth = viewportRef.current?.clientWidth ?? 0
+    const viewport = viewportRef.current
+    const viewportStyle = viewport ? getComputedStyle(viewport) : null
+    const viewportPadding = viewportStyle
+      ? (parseFloat(viewportStyle.paddingLeft) || 0) + (parseFloat(viewportStyle.paddingRight) || 0)
+      : 0
+    const viewportWidth = Math.max(0, (viewport?.clientWidth ?? 0) - viewportPadding)
+    const track = trackRef.current
+    const gap = track ? parseFloat(getComputedStyle(track).columnGap) || 0 : 0
     const visibleCards =
       columnCount !== undefined
         ? getResponsiveFeedColumnCount(columnCount, viewportWidth)
         : viewportWidth > 0
-          ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / (CARD_MIN_WIDTH + CARD_GAP)))
+          ? Math.max(1, Math.floor((viewportWidth + gap) / (CARD_MIN_WIDTH + gap)))
           : 1
     const nextCardWidth =
       visibleCards > 0
-        ? (viewportWidth - CARD_GAP * (visibleCards - 1)) / visibleCards
+        ? (viewportWidth - gap * (visibleCards - 1)) / visibleCards
         : CARD_MIN_WIDTH
     const clampedCardWidth = Math.max(CARD_MIN_WIDTH, nextCardWidth || CARD_MIN_WIDTH)
     const fittedVisibleCards =
       viewportWidth > 0
-        ? Math.max(1, Math.floor((viewportWidth + CARD_GAP) / (clampedCardWidth + CARD_GAP)))
+        ? Math.max(1, Math.floor((viewportWidth + gap) / (clampedCardWidth + gap)))
         : 1
     const actualVisibleCards = Math.min(visibleCards, fittedVisibleCards)
     const nextMaxIndex = Math.max(0, videos.length - actualVisibleCards)
     setCardWidth(clampedCardWidth)
+    setCardGap(gap)
     setMaxIndex(nextMaxIndex)
     setIndex((prev) => Math.min(prev, nextMaxIndex))
   }, [columnCount, videos.length])
 
-  const trackStyle: CSSProperties = isMobile
+  const trackStyle: CSSProperties = isTouch
     ? {}
-    : { transform: `translateX(-${index * (cardWidth + CARD_GAP)}px)` }
+    : { transform: `translateX(-${index * (cardWidth + cardGap)}px)` }
 
   useLayoutEffect(() => {
     updateMaxIndex()
@@ -113,7 +121,7 @@ export function CarouselSection({
       {isLoading && <CarouselSkeleton count={columnCount} columnCount={columnCount} />}
       {!isLoading && (
         <div className={styles.carouselShell}>
-          {!isMobile && (
+          {!isTouch && (
             <IconButton
               className={`${styles.navButton} ${styles.navButtonLeft}`}
               label={t('home.previous')}
@@ -125,11 +133,11 @@ export function CarouselSection({
             />
           )}
           <div
-            className={`${styles.viewport} ${isMobile ? styles.viewportScroll : ''}`}
+            className={`${styles.viewport} ${isTouch ? styles.viewportScroll : ''}`}
             ref={viewportRef}
-            data-hscroll={isMobile ? '' : undefined}
+            data-hscroll={isTouch ? '' : undefined}
           >
-            <div className={styles.track} style={trackStyle}>
+            <div className={styles.track} style={trackStyle} ref={trackRef}>
               {videos.map((video) => (
                 <div className={styles.card} key={video.id} style={{ flexBasis: `${cardWidth}px` }}>
                   <VideoCard
@@ -140,12 +148,13 @@ export function CarouselSection({
                     onAddToQueue={onAddToQueue}
                     onContextMenu={onContextMenu}
                     menuOpen={video.id === activeVideoId}
+                    dimHidden={false}
                   />
                 </div>
               ))}
             </div>
           </div>
-          {!isMobile && (
+          {!isTouch && (
             <IconButton
               className={`${styles.navButton} ${styles.navButtonRight}`}
               label={t('home.next')}

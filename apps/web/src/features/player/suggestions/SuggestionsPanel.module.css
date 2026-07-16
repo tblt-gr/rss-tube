@@ -9,13 +9,13 @@
 }
 
 .item {
-  padding: var(--spacing-xs) 0;
+  padding: var(--spacing-sm);
 }
 
 .skeletonItem {
   display: grid;
   grid-template-columns: var(--large-thumbnail-width) auto;
-  padding: var(--spacing-xs) 0;
+  padding: var(--spacing-sm);
   align-items: center;
   gap: var(--spacing-sm);
 }

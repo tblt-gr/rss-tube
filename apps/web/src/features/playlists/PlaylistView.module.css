@@ -43,6 +43,7 @@
 .videoItemContent {
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-sm) 0;
+  transition: background-color var(--transition-hover);
 }
 
 .videoItemDraggable {
