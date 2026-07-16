@@ -28,8 +28,6 @@ import { joinMetadata } from '@/lib/metadata'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { YouTubeEmbed } from '@/features/player/youtube-embed/YouTubeEmbed'
 import { VideoDescription } from '@/features/player/video-description/VideoDescription'
-import videoDescriptionStyles from './video-description/VideoDescription.module.css'
-import { CollapsibleSection } from '@/components/ui/collapsible-section/CollapsibleSection'
 import { PlayerSidePanel } from '@/features/player/PlayerSidePanel'
 import { ChannelActions } from '@/features/player/ChannelActions'
 import { ChannelSubscriptionButton } from '@/features/player/ChannelSubscriptionButton'
@@ -666,24 +664,12 @@ export function Player() {
               isMobile={isMobilePlayer}
             />
           </div>
-          {isMobilePlayer ? (
-            <CollapsibleSection title={t('player.description')} defaultExpanded={false}>
-              <VideoDescription
-                className={videoDescriptionStyles.noTopRadius}
-                header={
-                  videoMeta ? <div className={styles.descriptionMeta}>{videoMeta}</div> : null
-                }
-                description={currentVideo.description}
-                onTimecodeClick={handleTimecodeClick}
-              />
-            </CollapsibleSection>
-          ) : (
-            <VideoDescription
-              header={videoMeta ? <div className={styles.descriptionMeta}>{videoMeta}</div> : null}
-              description={currentVideo.description}
-              onTimecodeClick={handleTimecodeClick}
-            />
-          )}
+          <VideoDescription
+            header={videoMeta ? <div className={styles.descriptionMeta}>{videoMeta}</div> : null}
+            description={currentVideo.description}
+            onTimecodeClick={handleTimecodeClick}
+            thumbnailUrl={currentVideo.thumbnailUrl}
+          />
         </div>
       </div>
 

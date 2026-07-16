@@ -1,13 +1,33 @@
-import type { ReactNode } from 'react'
-import { useMemo } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { parseTokens } from '@/lib/description-parser'
+import { isColorNearBackground, useDominantColor } from '@/hooks/use-dominant-color'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import styles from './VideoDescription.module.css'
+
+const TOUCH_QUERY = '(hover: none) and (pointer: coarse)'
+
+const CHAR_LIMIT = 200
 
 interface VideoDescriptionProps {
   description: string | null
   header?: ReactNode
   onTimecodeClick: (seconds: number) => void
   className?: string
+  thumbnailUrl?: string | null
+}
+
+function decodeHtml(value: string): string {
+  const textarea = document.createElement('textarea')
+  textarea.innerHTML = value
+  return textarea.value
+}
+
+function truncateAtWordBoundary(text: string, limit: number): string {
+  const sliced = text.slice(0, limit)
+  const lastSpace = sliced.lastIndexOf(' ')
+  return (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced).trimEnd()
 }
 
 export function VideoDescription({
@@ -15,25 +35,45 @@ export function VideoDescription({
   header,
   onTimecodeClick,
   className,
+  thumbnailUrl,
 }: VideoDescriptionProps) {
-  function decodeHtml(value: string): string {
-    const textarea = document.createElement('textarea')
-    textarea.innerHTML = value
-    return textarea.value
-  }
+  const { t } = useTranslation()
+  const [expanded, setExpanded] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const isTouch = useMediaQuery(TOUCH_QUERY)
+  const dominantColor = useDominantColor(thumbnailUrl ?? undefined, hovered || isTouch)
+  const tinted = useMemo(() => !isColorNearBackground(dominantColor), [dominantColor])
 
-  const tokens = useMemo(() => {
-    if (!description) {
-      return []
-    }
-
-    return parseTokens(decodeHtml(description).replace(/\r/g, '\n'))
+  const decodedText = useMemo(() => {
+    if (!description) return ''
+    return decodeHtml(description).replace(/\r/g, '\n')
   }, [description])
+
+  const isTruncatable = decodedText.length > CHAR_LIMIT
+
+  const displayText = useMemo(() => {
+    if (!isTruncatable || expanded) return decodedText
+    return `${truncateAtWordBoundary(decodedText, CHAR_LIMIT)}...`
+  }, [decodedText, isTruncatable, expanded])
+
+  const tokens = useMemo(() => parseTokens(displayText), [displayText])
+
+  const isCollapsed = isTruncatable && !expanded
 
   if (!description && !header) return null
 
   return (
-    <div className={[styles.container, className].filter(Boolean).join(' ')}>
+    <div
+      className={[styles.container, className].filter(Boolean).join(' ')}
+      style={{ '--dominant-color': dominantColor } as CSSProperties}
+      data-tinted={tinted}
+      data-collapsed={isCollapsed}
+      data-force-tint={isTouch && tinted}
+      onPointerEnter={() => setHovered(true)}
+      onClick={() => {
+        if (!isTouch && isCollapsed) setExpanded(true)
+      }}
+    >
       {header ? <div className={styles.header}>{header}</div> : null}
       {tokens.map((token, index) => {
         if (token.type === 'url' || token.type === 'hashtag') {
@@ -62,6 +102,15 @@ export function VideoDescription({
         }
         return <span key={index}>{token.content}</span>
       })}
+      {isTruncatable && (
+        <button
+          type="button"
+          className={styles.toggleBtn}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? t('player.descriptionShowLess') : t('player.descriptionShowMore')}
+        </button>
+      )}
     </div>
   )
 }
