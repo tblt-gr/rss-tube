@@ -2,8 +2,8 @@
   display: flex;
   gap: var(--spacing-sm);
   overflow: hidden;
-  margin: 0 calc(-1 * (var(--mosaic-video-card-padding) + var(--spacing-xs)));
-  padding: 0 var(--mosaic-video-card-padding);
+  margin: 0 calc(-1 * (var(--mosaic-video-card-padding) + var(--spacing-xs) - 2px));
+  padding: 0 calc(var(--mosaic-video-card-padding) - 2px);
 }
 
 .card {
