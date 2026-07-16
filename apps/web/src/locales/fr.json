@@ -159,6 +159,8 @@
     "like": "J'aime",
     "unlike": "Je n'aime plus",
     "description": "Description",
+    "descriptionShowMore": "Afficher plus",
+    "descriptionShowLess": "Afficher moins",
     "goToChannel": "Voir la chaîne {{name}}",
     "subscribe": "S'abonner"
   },

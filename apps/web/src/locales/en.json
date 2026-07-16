@@ -159,6 +159,8 @@
     "like": "Like",
     "unlike": "Unlike",
     "description": "Description",
+    "descriptionShowMore": "Show more",
+    "descriptionShowLess": "Show less",
     "goToChannel": "View channel {{name}}",
     "subscribe": "Subscribe"
   },
