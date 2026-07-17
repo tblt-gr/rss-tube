@@ -23,7 +23,7 @@ export function generateTotpSecret(): string {
   return new OTPAuth.Secret({ size: TOTP_SECRET_BYTES }).base32
 }
 
-export function buildOtpauthUri(label: string, secret: string): string {
+export function buildOtpAuthUri(label: string, secret: string): string {
   return buildTotp(label, OTPAuth.Secret.fromBase32(secret)).toString()
 }
 

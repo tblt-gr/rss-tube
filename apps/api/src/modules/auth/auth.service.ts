@@ -18,7 +18,7 @@ import type { AuthStatusResponse, MeResponse, TotpSetupResponse } from '@shared/
 import type { Env } from '@config/env.schema'
 import { PrismaService } from '@database/prisma.service'
 import { decrypt, encrypt } from '@modules/auth/totp-crypto'
-import { buildOtpauthUri, generateTotpSecret, TOTP_STEP_SIZE, verifyTotp } from '@modules/auth/totp'
+import { buildOtpAuthUri, generateTotpSecret, TOTP_STEP_SIZE, verifyTotp } from '@modules/auth/totp'
 
 const BCRYPT_ROUNDS = 12
 const REVOKED_TOKEN_RETENTION_DAYS = 30
@@ -246,12 +246,12 @@ export class AuthService implements OnModuleInit {
       throw new ConflictException({ code: ErrorCode.TOTP_ALREADY_ENABLED })
     }
     const secret = generateTotpSecret()
-    const otpauthUri = buildOtpauthUri(user.username, secret)
+    const otpAuthUri = buildOtpAuthUri(user.username, secret)
     await this.prisma.user.update({
       where: { id: user.id },
       data: { totpPendingSecret: encrypt(secret, this.totpEncryptionKey) },
     })
-    return { otpauthUri, secret }
+    return { otpAuthUri, secret }
   }
 
   async totpVerify(userId: number, otp: string): Promise<{ recoveryCodes: string[] }> {
@@ -289,7 +289,7 @@ export class AuthService implements OnModuleInit {
     return { recoveryCodes }
   }
 
-  async totpDisable(userId: number, currentPassword: string): Promise<void> {
+  private async assertTotpEnabledUser(userId: number, currentPassword: string) {
     if (!this.authEnabled) {
       throw new ForbiddenException()
     }
@@ -301,6 +301,11 @@ export class AuthService implements OnModuleInit {
     if (!user.totpEnabled) {
       throw new BadRequestException({ code: ErrorCode.TOTP_NOT_ENABLED })
     }
+    return user
+  }
+
+  async totpDisable(userId: number, currentPassword: string): Promise<void> {
+    const user = await this.assertTotpEnabledUser(userId, currentPassword)
     await this.prisma.user.update({
       where: { id: user.id },
       data: {
@@ -317,17 +322,7 @@ export class AuthService implements OnModuleInit {
     userId: number,
     currentPassword: string,
   ): Promise<{ recoveryCodes: string[] }> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
-    const user = await this.prisma.user.findUnique({ where: { id: userId } })
-    const passwordMatch = await compare(currentPassword, user?.passwordHash ?? this.dummyHash)
-    if (!user || !passwordMatch) {
-      throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
-    }
-    if (!user.totpEnabled) {
-      throw new BadRequestException({ code: ErrorCode.TOTP_NOT_ENABLED })
-    }
+    const user = await this.assertTotpEnabledUser(userId, currentPassword)
     const recoveryCodes = this.generateRecoveryCodes()
     const recoveryCodeHashes = await this.hashRecoveryCodes(recoveryCodes)
     await this.prisma.user.update({

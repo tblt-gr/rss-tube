@@ -33,7 +33,7 @@ export function TwoFactorSection() {
 
   const [flow, setFlow] = useState<Flow>('none')
   const [enableStep, setEnableStep] = useState<EnableStep>('confirm')
-  const [otpauthUri, setOtpauthUri] = useState('')
+  const [otpAuthUri, setOtpAuthUri] = useState('')
   const [secret, setSecret] = useState('')
   const [qrDataUrl, setQrDataUrl] = useState('')
   const [otp, setOtp] = useState('')
@@ -45,12 +45,12 @@ export function TwoFactorSection() {
   const codesSavedId = useId()
 
   useEffect(() => {
-    if (!otpauthUri) {
+    if (!otpAuthUri) {
       setQrDataUrl('')
       return
     }
     let cancelled = false
-    QRCode.toDataURL(otpauthUri, { margin: 1, width: 200 })
+    QRCode.toDataURL(otpAuthUri, { margin: 1, width: 200 })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url)
       })
@@ -60,12 +60,12 @@ export function TwoFactorSection() {
     return () => {
       cancelled = true
     }
-  }, [otpauthUri])
+  }, [otpAuthUri])
 
   function resetState() {
     setFlow('none')
     setEnableStep('confirm')
-    setOtpauthUri('')
+    setOtpAuthUri('')
     setSecret('')
     setQrDataUrl('')
     setOtp('')
@@ -79,7 +79,7 @@ export function TwoFactorSection() {
     setError(null)
     totpSetup.mutate(undefined, {
       onSuccess: (res) => {
-        setOtpauthUri(res.otpauthUri)
+        setOtpAuthUri(res.otpAuthUri)
         setSecret(res.secret)
         setEnableStep('confirm')
         setFlow('enable')

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as OTPAuth from 'otpauth'
-import { buildOtpauthUri, generateTotpSecret, verifyTotp } from '@modules/auth/totp'
+import { buildOtpAuthUri, generateTotpSecret, verifyTotp } from '@modules/auth/totp'
 
 function generateToken(secret: string): string {
   return new OTPAuth.TOTP({
@@ -20,7 +20,7 @@ describe('totp', () => {
 
   it('builds an otpauth URI embedding the secret and issuer', () => {
     const secret = generateTotpSecret()
-    const uri = buildOtpauthUri('admin', secret)
+    const uri = buildOtpAuthUri('admin', secret)
     expect(uri).toContain('otpauth://totp/')
     expect(uri).toContain(`secret=${secret}`)
     expect(uri).toContain('issuer=rss-tube')
