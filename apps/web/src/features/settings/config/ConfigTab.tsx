@@ -609,6 +609,13 @@ export function ConfigTab() {
                   : t('configTab.refreshChannelsMetadataButton')}
               </Button>
             </div>
+            {isRefreshingMetadata && metadataProgress.name && (
+              <p className={styles.fieldHint} aria-live="polite">
+                {t('configTab.refreshChannelsMetadataUpdating', {
+                  name: metadataProgress.name,
+                })}
+              </p>
+            )}
           </div>
 
           {settings?.googleApiKeyConfigured && (
