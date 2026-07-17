@@ -89,4 +89,10 @@ export class VideosController {
   ): Promise<Video> {
     return this.videosService.materializeExternalVideo(body.youtubeId)
   }
+
+  @Post('backfill-metadata')
+  @HttpCode(HttpStatus.ACCEPTED)
+  backfillMetadata(): void {
+    void this.videosService.backfillExternalMetadata()
+  }
 }

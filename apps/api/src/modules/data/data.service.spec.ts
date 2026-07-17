@@ -98,6 +98,7 @@ function makeSettings() {
     defaultPlaybackSpeed: 1.0,
     hideNoDescriptionGlobal: false,
     autoDeleteEnabled: false,
+    googleApiKeyConfigured: false,
   }
 }
 
@@ -239,8 +240,10 @@ describe('DataService', () => {
 
       const result = await service.exportSettings()
 
+      const { googleApiKeyConfigured: _flag, ...expected } = settings
       expect(settingsService.findOne).toHaveBeenCalledTimes(1)
-      expect(result).toBe(settings)
+      expect(result).toEqual(expected)
+      expect(result).not.toHaveProperty('googleApiKeyConfigured')
     })
   })
 
@@ -269,9 +272,11 @@ describe('DataService', () => {
       prisma.watchSession.findMany.mockResolvedValue([])
       const result = await service.exportAll()
 
+      const { googleApiKeyConfigured: _flag, ...expectedSettings } = settings
       expect(result.version).toBe('1')
       expect(typeof result.exportedAt).toBe('string')
-      expect(result.settings).toBe(settings)
+      expect(result.settings).toEqual(expectedSettings)
+      expect(result.settings).not.toHaveProperty('googleApiKeyConfigured')
     })
 
     it('should map categoryNames on channels from junction table', async () => {

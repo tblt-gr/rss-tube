@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import { PrismaService } from '@database/prisma.service'
 import { FeedService } from '@modules/feed/feed.service'
@@ -26,6 +27,7 @@ export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly feedService: FeedService,
+    private readonly configService: ConfigService,
   ) {}
 
   async findOne(): Promise<Settings> {
@@ -76,6 +78,7 @@ export class SettingsService {
       hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
       autoDeleteEnabled: settings.autoDeleteEnabled,
       skipShortsOnImport: settings.skipShortsOnImport,
+      googleApiKeyConfigured: Boolean(this.configService.get('GOOGLE_API_KEY')),
     }
   }
 }

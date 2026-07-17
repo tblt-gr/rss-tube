@@ -46,6 +46,14 @@ vi.mock('@/hooks/use-channels-metadata-refresh', () => ({
   useChannelsMetadataRefresh: () => metadataRefreshState,
 }))
 
+vi.mock('@/hooks/use-videos-metadata-backfill', () => ({
+  useVideosMetadataBackfill: () => ({
+    trigger: vi.fn(),
+    isRefreshing: false,
+    progress: { current: 0, total: 0 },
+  }),
+}))
+
 function renderConfigTab() {
   const queryClient = new QueryClient()
   return render(

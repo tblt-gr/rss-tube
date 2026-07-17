@@ -9,6 +9,7 @@ import {
 } from '@shared/schemas/data.schema'
 import {
   type Settings,
+  type SettingsExport,
   type UpdateSettingsDto,
   UpdateSettingsSchema,
 } from '@shared/schemas/settings.schema'
@@ -26,7 +27,7 @@ export class DataController {
   constructor(private readonly dataService: DataService) {}
 
   @Get('export-settings')
-  async exportSettings(): Promise<Settings> {
+  async exportSettings(): Promise<SettingsExport> {
     return this.dataService.exportSettings()
   }
 

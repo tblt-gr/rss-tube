@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { ConfigService } from '@nestjs/config'
 import { SettingsService } from '@modules/settings/settings.service'
 import { FeedService } from '@modules/feed/feed.service'
 
@@ -13,6 +14,12 @@ function createMockPrisma() {
 function createMockFeedService() {
   return {
     updateSchedule: vi.fn(),
+  }
+}
+
+function createMockConfigService(googleApiKey: string | undefined = undefined) {
+  return {
+    get: vi.fn(() => googleApiKey),
   }
 }
 
@@ -31,11 +38,17 @@ describe('SettingsService', () => {
   let service: SettingsService
   let prisma: ReturnType<typeof createMockPrisma>
   let feedService: ReturnType<typeof createMockFeedService>
+  let configService: ReturnType<typeof createMockConfigService>
 
   beforeEach(() => {
     prisma = createMockPrisma()
     feedService = createMockFeedService()
-    service = new SettingsService(prisma as never, feedService as unknown as FeedService)
+    configService = createMockConfigService()
+    service = new SettingsService(
+      prisma as never,
+      feedService as unknown as FeedService,
+      configService as unknown as ConfigService,
+    )
   })
 
   describe('findOne', () => {
@@ -57,7 +70,17 @@ describe('SettingsService', () => {
         defaultPlaybackSpeed: 1.0,
         hideNoDescriptionGlobal: false,
         autoDeleteEnabled: false,
+        googleApiKeyConfigured: false,
       })
+    })
+
+    it('should expose googleApiKeyConfigured when GOOGLE_API_KEY is set', async () => {
+      configService.get.mockReturnValue('some-key')
+      prisma.settings.upsert.mockResolvedValue(DEFAULT_ROW)
+
+      const result = await service.findOne()
+
+      expect(result.googleApiKeyConfigured).toBe(true)
     })
 
     it('should include skipShortsOnImport in default settings', async () => {

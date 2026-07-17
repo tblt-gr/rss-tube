@@ -12,6 +12,7 @@ import {
 } from '@/api/data'
 import { useToastStore } from '@/stores/toast-store'
 import { useChannelsMetadataRefresh } from '@/hooks/use-channels-metadata-refresh'
+import { useVideosMetadataBackfill } from '@/hooks/use-videos-metadata-backfill'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
 import { downloadJson } from '@/lib/download'
 import { Button } from '@/components/ui/button/Button'
@@ -76,6 +77,11 @@ export function ConfigTab() {
     isRefreshing: isRefreshingMetadata,
     progress: metadataProgress,
   } = useChannelsMetadataRefresh()
+  const {
+    trigger: triggerVideosBackfill,
+    isRefreshing: isBackfillingVideos,
+    progress: videosBackfillProgress,
+  } = useVideosMetadataBackfill()
 
   const queryClient = useQueryClient()
   const { mutate: importSettings, isPending: isImportingSettings } = useImportSettings()
@@ -604,6 +610,35 @@ export function ConfigTab() {
               </Button>
             </div>
           </div>
+
+          {settings?.googleApiKeyConfigured && (
+            <div className={styles.field}>
+              <label className={styles.label}>{t('configTab.backfillVideosMetadataLabel')}</label>
+              <p className={styles.fieldHint}>{t('configTab.backfillVideosMetadataHint')}</p>
+              <div className={styles.inlineAction}>
+                <Button
+                  variant="secondary-outline"
+                  icon="refresh"
+                  onClick={triggerVideosBackfill}
+                  disabled={isBackfillingVideos}
+                >
+                  {isBackfillingVideos
+                    ? t('configTab.backfillVideosMetadataLoading', {
+                        current: videosBackfillProgress.current,
+                        total: videosBackfillProgress.total,
+                      })
+                    : t('configTab.backfillVideosMetadataButton')}
+                </Button>
+              </div>
+              {isBackfillingVideos && videosBackfillProgress.title && (
+                <p className={styles.fieldHint} aria-live="polite">
+                  {t('configTab.backfillVideosMetadataUpdating', {
+                    title: videosBackfillProgress.title,
+                  })}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </Card>
 

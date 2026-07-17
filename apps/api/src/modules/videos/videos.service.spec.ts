@@ -60,17 +60,56 @@ function makeVideo(overrides: Partial<Record<string, unknown>> = {}) {
   }
 }
 
+function makeMetadata(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    title: 'Fresh Title',
+    description: 'Fresh description',
+    thumbnailUrl: 'https://img',
+    publishedAt: new Date('2023-06-01'),
+    authorName: 'Fresh Channel',
+    channelYoutubeId: 'UCfresh',
+    channelYoutubeUrl: 'https://www.youtube.com/channel/UCfresh',
+    channelAvatarUrl: 'https://avatar',
+    duration: 321,
+    viewCount: 1000,
+    ...overrides,
+  }
+}
+
 describe('VideosService', () => {
   let service: VideosService
   let prisma: ReturnType<typeof createMockPrisma>
   let playlists: ReturnType<typeof createMockPlaylists>
   let youtube: ReturnType<typeof createMockYoutube>
+  let events: {
+    emitVideosMetadataProgress: ReturnType<typeof vi.fn>
+    emitVideosMetadataComplete: ReturnType<typeof vi.fn>
+  }
+  let configService: { get: ReturnType<typeof vi.fn> }
 
   beforeEach(() => {
     prisma = createMockPrisma()
     playlists = createMockPlaylists()
     youtube = createMockYoutube()
-    service = new VideosService(prisma as never, playlists as never, youtube as never)
+    events = {
+      emitVideosMetadataProgress: vi.fn(),
+      emitVideosMetadataComplete: vi.fn(),
+    }
+    configService = {
+      get: vi.fn((key: string) => {
+        if (key === 'GOOGLE_API_KEY') return 'test-key'
+        if (key === 'CHANNEL_METADATA_CONCURRENCY') return 2
+        if (key === 'CHANNEL_METADATA_DELAY_MS') return 0
+        return undefined
+      }),
+    }
+    service = new VideosService(
+      prisma as never,
+      playlists as never,
+      youtube as never,
+      events as never,
+      configService as never,
+    )
   })
 
   describe('getExternalVideoMetadata', () => {
@@ -811,6 +850,88 @@ describe('VideosService', () => {
       const result = await service.findSuggestions(1)
 
       expect(result.videos).toHaveLength(1)
+    })
+  })
+
+  describe('backfillExternalMetadata', () => {
+    it('should skip and emit an empty completion when GOOGLE_API_KEY is not configured', async () => {
+      configService.get.mockImplementation((key: string) =>
+        key === 'GOOGLE_API_KEY' ? undefined : 0,
+      )
+
+      await service.backfillExternalMetadata()
+
+      expect(prisma.video.findMany).not.toHaveBeenCalled()
+      expect(youtube.fetchVideoMetadata).not.toHaveBeenCalled()
+      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(0, 0)
+    })
+
+    it('should refresh targeted videos and emit completion counts', async () => {
+      prisma.video.findMany.mockResolvedValue([
+        { id: 1, youtubeId: 'v1', channelId: 5, title: 'A' },
+        { id: 2, youtubeId: 'v2', channelId: null, title: 'B' },
+      ])
+      youtube.fetchVideoMetadata.mockResolvedValue(makeMetadata())
+      playlists.findExistingChannel.mockResolvedValue(9)
+      prisma.video.update.mockResolvedValue({})
+
+      await service.backfillExternalMetadata()
+
+      expect(youtube.fetchVideoMetadata).toHaveBeenCalledTimes(2)
+      expect(prisma.video.update).toHaveBeenCalledTimes(2)
+      expect(playlists.findExistingChannel).toHaveBeenCalledTimes(1)
+      expect(prisma.video.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: expect.objectContaining({
+          channelId: 5,
+          title: 'Fresh Title',
+          description: 'Fresh description',
+          duration: 321,
+          viewCount: 1000,
+        }),
+      })
+      expect(prisma.video.update).toHaveBeenCalledWith({
+        where: { id: 2 },
+        data: expect.objectContaining({ channelId: 9 }),
+      })
+      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(2, 0)
+    })
+
+    it('should count failures without aborting the whole job', async () => {
+      prisma.video.findMany.mockResolvedValue([
+        { id: 1, youtubeId: 'v1', channelId: 5, title: 'A' },
+        { id: 2, youtubeId: 'v2', channelId: 5, title: 'B' },
+      ])
+      youtube.fetchVideoMetadata
+        .mockResolvedValueOnce(makeMetadata())
+        .mockRejectedValueOnce(new Error('boom'))
+      prisma.video.update.mockResolvedValue({})
+
+      await service.backfillExternalMetadata()
+
+      expect(prisma.video.update).toHaveBeenCalledTimes(1)
+      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(1, 1)
+    })
+
+    it('should skip a concurrent run while one is already in progress', async () => {
+      let resolveFetch: (value: unknown) => void = () => {}
+      prisma.video.findMany.mockResolvedValue([
+        { id: 1, youtubeId: 'v1', channelId: 5, title: 'A' },
+      ])
+      youtube.fetchVideoMetadata.mockReturnValue(
+        new Promise((resolve) => {
+          resolveFetch = resolve
+        }),
+      )
+      prisma.video.update.mockResolvedValue({})
+
+      const first = service.backfillExternalMetadata()
+      await service.backfillExternalMetadata()
+
+      expect(prisma.video.findMany).toHaveBeenCalledTimes(1)
+
+      resolveFetch(makeMetadata())
+      await first
     })
   })
 })
