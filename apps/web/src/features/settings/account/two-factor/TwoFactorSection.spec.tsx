@@ -30,7 +30,7 @@ describe('TwoFactorSection', () => {
 
   it('keeps the Close button disabled until the saved-codes checkbox is checked', async () => {
     mockTotpSetup.mockImplementation((_vars: unknown, cbs: { onSuccess: (r: unknown) => void }) => {
-      cbs.onSuccess({ otpauthUri: 'otpauth://totp/x', secret: 'SECRET' })
+      cbs.onSuccess({ otpAuthUri: 'otpauth://totp/x', secret: 'SECRET' })
     })
     mockTotpVerify.mockImplementation((_vars: unknown, cbs: { onSuccess: (r: unknown) => void }) => {
       cbs.onSuccess({ recoveryCodes: ['AAAA-BBBB', 'CCCC-DDDD'] })

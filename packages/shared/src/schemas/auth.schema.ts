@@ -66,7 +66,7 @@ export const UpdatePasswordBodySchema = z
 export type UpdatePasswordBody = z.infer<typeof UpdatePasswordBodySchema>
 
 export const TotpSetupResponseSchema = z.object({
-  otpauthUri: z.string(),
+  otpAuthUri: z.string(),
   secret: z.string(),
 })
 

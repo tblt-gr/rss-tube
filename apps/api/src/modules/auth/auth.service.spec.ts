@@ -26,7 +26,7 @@ vi.mock('@nestjs/jwt', () => ({
 
 const totpMock = vi.hoisted(() => ({
   generateTotpSecret: vi.fn(() => 'GENERATEDSECRET'),
-  buildOtpauthUri: vi.fn(
+  buildOtpAuthUri: vi.fn(
     (label: string, secret: string) => `otpauth://totp/rss-tube:${label}?secret=${secret}`,
   ),
   verifyTotp: vi.fn(() => 0 as number | null),
@@ -35,7 +35,7 @@ const totpMock = vi.hoisted(() => ({
 vi.mock('@modules/auth/totp', () => ({
   TOTP_STEP_SIZE: 30,
   generateTotpSecret: totpMock.generateTotpSecret,
-  buildOtpauthUri: totpMock.buildOtpauthUri,
+  buildOtpAuthUri: totpMock.buildOtpAuthUri,
   verifyTotp: totpMock.verifyTotp,
 }))
 
@@ -465,7 +465,7 @@ describe('AuthService', () => {
       const result = await service.totpSetup(1)
 
       expect(result.secret).toBe('GENERATEDSECRET')
-      expect(result.otpauthUri).toContain('GENERATEDSECRET')
+      expect(result.otpAuthUri).toContain('GENERATEDSECRET')
       expect(prisma.user.update).toHaveBeenCalledWith({
         where: { id: 1 },
         data: { totpPendingSecret: 'enc:GENERATEDSECRET' },
