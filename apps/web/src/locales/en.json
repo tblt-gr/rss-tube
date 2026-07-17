@@ -455,6 +455,7 @@
     "refreshChannelsMetadataButton": "Refresh channel information",
     "refreshChannelsMetadataEmpty": "No channels to refresh",
     "refreshChannelsMetadataLoading": "{{current}}/{{total}}",
+    "refreshChannelsMetadataUpdating": "Updating \"{{name}}\"…",
     "refreshChannelsMetadataSuccess_one": "{{count}} channel updated",
     "refreshChannelsMetadataSuccess_other": "{{count}} channels updated",
     "refreshChannelsMetadataPartial": "{{updated}} updated, {{failed}} failed",

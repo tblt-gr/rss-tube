@@ -51,10 +51,10 @@ describe('useChannelsMetadataRefresh', () => {
   it('tracks progress events and exposes the refreshing state', () => {
     const { result } = renderHook(() => useChannelsMetadataRefresh(), { wrapper })
 
-    emit('channels:metadata-progress', { current: 2, total: 5 })
+    emit('channels:metadata-progress', { current: 2, total: 5, name: 'Some channel' })
 
     expect(result.current.isRefreshing).toBe(true)
-    expect(result.current.progress).toEqual({ current: 2, total: 5 })
+    expect(result.current.progress).toEqual({ current: 2, total: 5, name: 'Some channel' })
   })
 
   it('pushes a success toast on completion with updates', () => {

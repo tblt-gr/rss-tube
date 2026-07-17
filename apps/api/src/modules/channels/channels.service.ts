@@ -404,7 +404,7 @@ export class ChannelsService {
               this.logger.warn(`Metadata refresh failed for "${channel.name}": ${error}`)
             } finally {
               processed++
-              this.events.emitChannelsMetadataProgress(processed, total)
+              this.events.emitChannelsMetadataProgress(processed, total, channel.name)
             }
 
             if (delayMs > 0 && index < channels.length - 1) {

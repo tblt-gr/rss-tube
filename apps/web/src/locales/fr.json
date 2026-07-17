@@ -455,6 +455,7 @@
     "refreshChannelsMetadataButton": "Rafraîchir les informations",
     "refreshChannelsMetadataEmpty": "Aucune chaîne à rafraîchir",
     "refreshChannelsMetadataLoading": "{{current}}/{{total}}",
+    "refreshChannelsMetadataUpdating": "Actualisation « {{name}} »…",
     "refreshChannelsMetadataSuccess_one": "{{count}} chaîne mise à jour",
     "refreshChannelsMetadataSuccess_other": "{{count}} chaînes mises à jour",
     "refreshChannelsMetadataPartial": "{{updated}} mises à jour, {{failed}} échouées",

@@ -11,17 +11,17 @@ export function useChannelsMetadataRefresh() {
   const queryClient = useQueryClient()
   const push = useToastStore((s) => s.push)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [progress, setProgress] = useState({ current: 0, total: 0 })
+  const [progress, setProgress] = useState({ current: 0, total: 0, name: '' })
 
   useEffect(() => {
-    function onProgress(data: { current: number; total: number }) {
+    function onProgress(data: { current: number; total: number; name: string }) {
       setIsRefreshing(true)
-      setProgress({ current: data.current, total: data.total })
+      setProgress({ current: data.current, total: data.total, name: data.name })
     }
 
     function onComplete(data: { updated: number; failed: number }) {
       setIsRefreshing(false)
-      setProgress({ current: 0, total: 0 })
+      setProgress({ current: 0, total: 0, name: '' })
       queryClient.invalidateQueries({ queryKey: queryKeys.channels.all })
       queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
@@ -57,7 +57,7 @@ export function useChannelsMetadataRefresh() {
   const trigger = useCallback(() => {
     if (isRefreshing) return
     setIsRefreshing(true)
-    setProgress({ current: 0, total: 0 })
+    setProgress({ current: 0, total: 0, name: '' })
     refreshAllChannelsMetadata().catch(() => {
       setIsRefreshing(false)
       push(t('configTab.refreshChannelsMetadataError'), 'error')

@@ -887,7 +887,7 @@ describe('ChannelsService', () => {
       })
       expect(prisma.channel.update).toHaveBeenCalledTimes(2)
       expect(events.emitChannelsMetadataProgress).toHaveBeenCalledTimes(2)
-      expect(events.emitChannelsMetadataProgress).toHaveBeenLastCalledWith(2, 2)
+      expect(events.emitChannelsMetadataProgress).toHaveBeenLastCalledWith(2, 2, expect.any(String))
       expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(2, 0)
     })
 
