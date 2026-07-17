@@ -5,6 +5,8 @@ import { ErrorCode } from '@shared/errors'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import { BROWSER_USER_AGENT } from '@lib/http-constants'
 
+const INT32_MAX = 2_147_483_647
+
 @Injectable()
 export class YoutubeMetadataService {
   private readonly logger = new Logger(YoutubeMetadataService.name)
@@ -20,11 +22,13 @@ export class YoutubeMetadataService {
     channelYoutubeId: string
     channelYoutubeUrl: string | null
     channelAvatarUrl: string | null
+    duration: number | null
+    viewCount: number | null
   }> {
     const apiKey = this.configService.get<string>('GOOGLE_API_KEY')
     if (apiKey) {
       try {
-        const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet&key=${apiKey}`
+        const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet,contentDetails,statistics&key=${apiKey}`
         const response = await axios.get<{
           items: Array<{
             snippet: {
@@ -38,6 +42,8 @@ export class YoutubeMetadataService {
                 high?: { url: string }
               }
             }
+            contentDetails?: { duration?: string }
+            statistics?: { viewCount?: string }
           }>
         }>(dataApiUrl, { timeout: 10_000, maxRedirects: 0, responseType: 'json' })
 
@@ -63,6 +69,9 @@ export class YoutubeMetadataService {
           this.logger.warn(`Failed to fetch channel avatar for ${snippet.channelId}: ${err}`)
         }
 
+        const rawViewCount = item.statistics?.viewCount
+        const viewCount = rawViewCount != null ? Number(rawViewCount) : null
+
         return {
           title: snippet.title,
           description: snippet.description || null,
@@ -72,6 +81,11 @@ export class YoutubeMetadataService {
           channelYoutubeId: snippet.channelId,
           channelYoutubeUrl: `https://www.youtube.com/channel/${snippet.channelId}`,
           channelAvatarUrl,
+          duration: this.parseIso8601Duration(item.contentDetails?.duration),
+          viewCount:
+            viewCount != null && Number.isFinite(viewCount)
+              ? Math.min(Math.trunc(viewCount), INT32_MAX)
+              : null,
         }
       } catch (err) {
         this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
@@ -112,12 +126,26 @@ export class YoutubeMetadataService {
         channelYoutubeId,
         channelYoutubeUrl,
         channelAvatarUrl,
+        duration: null,
+        viewCount: null,
       }
     } catch (err) {
       this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
     }
 
     throw new NotFoundException({ code: ErrorCode.YOUTUBE_VIDEO_NOT_FOUND })
+  }
+
+  private parseIso8601Duration(value: string | undefined): number | null {
+    if (!value) return null
+    const match = value.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/)
+    if (!match) return null
+    const days = Number(match[1] ?? 0)
+    const hours = Number(match[2] ?? 0)
+    const minutes = Number(match[3] ?? 0)
+    const seconds = Number(match[4] ?? 0)
+    const total = days * 86400 + hours * 3600 + minutes * 60 + seconds
+    return total > 0 ? total : null
   }
 
   async resolveChannelMeta(

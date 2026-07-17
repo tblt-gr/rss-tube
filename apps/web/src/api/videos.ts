@@ -96,6 +96,10 @@ export function useMaterializeExternalVideo() {
   })
 }
 
+export function backfillVideosMetadata() {
+  return api.post<void>('/videos/backfill-metadata', {})
+}
+
 export function useUpdateVideoPosition() {
   const queryClient = useQueryClient()
   return useMutation({

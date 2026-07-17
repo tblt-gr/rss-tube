@@ -1,5 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { Prisma } from '@prisma/client'
+import pLimit from 'p-limit'
 import type {
   SavePositionDto,
   Video,
@@ -13,10 +15,13 @@ import { buildPrefixTsQuery } from '@common/search/ts-query'
 import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
+import { EventsGateway } from '@websocket/events.gateway'
 import { videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
 
 const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 type RawVideoRow = {
   id: number
@@ -43,10 +48,15 @@ type RawSuggestionRow = Omit<RawVideoRow, 'rank'> & { weight: number }
 
 @Injectable()
 export class VideosService {
+  private readonly logger = new Logger(VideosService.name)
+  private metadataBackfillInProgress = false
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly playlists: PlaylistsService,
     private readonly youtubeMetadata: YoutubeMetadataService,
+    private readonly events: EventsGateway,
+    private readonly configService: ConfigService,
   ) {}
 
   private async findExistingVideoDto(youtubeId: string): Promise<Video | null> {
@@ -124,6 +134,96 @@ export class VideosService {
     })
 
     return videoToDto(created, false)
+  }
+
+  async backfillExternalMetadata(): Promise<void> {
+    if (!this.configService.get<string>('GOOGLE_API_KEY')) {
+      this.logger.warn('Video metadata backfill skipped: GOOGLE_API_KEY is not configured')
+      this.events.emitVideosMetadataComplete(0, 0)
+      return
+    }
+    if (this.metadataBackfillInProgress) {
+      this.logger.warn('Video metadata backfill already in progress, skipping')
+      return
+    }
+    this.metadataBackfillInProgress = true
+    let updated = 0
+    let failed = 0
+
+    try {
+      const videos = await this.prisma.video.findMany({
+        where: {
+          isHidden: true,
+          OR: [
+            { description: null },
+            { channelYoutubeId: null },
+            { channelAvatarUrl: null },
+            { duration: null },
+            { viewCount: null },
+          ],
+        },
+        select: { id: true, youtubeId: true, channelId: true, title: true },
+      })
+
+      const total = videos.length
+      this.logger.log(`Starting external video metadata backfill for ${total} videos`)
+
+      const concurrency = this.configService.get<number>('CHANNEL_METADATA_CONCURRENCY') ?? 1
+      const delayMs = this.configService.get<number>('CHANNEL_METADATA_DELAY_MS') ?? 1000
+      const limit = pLimit(concurrency)
+
+      let processed = 0
+
+      await Promise.all(
+        videos.map((video, index) =>
+          limit(async () => {
+            try {
+              const metadata = await this.youtubeMetadata.fetchVideoMetadata(video.youtubeId)
+              const channelId =
+                video.channelId ??
+                (await this.playlists.findExistingChannel({
+                  name: metadata.authorName,
+                  youtubeId: metadata.channelYoutubeId,
+                  avatarUrl: metadata.channelAvatarUrl,
+                }))
+
+              await this.prisma.video.update({
+                where: { id: video.id },
+                data: {
+                  channelId,
+                  channelName: metadata.authorName,
+                  channelYoutubeId: metadata.channelYoutubeId || null,
+                  channelAvatarUrl: metadata.channelAvatarUrl,
+                  title: metadata.title,
+                  description: metadata.description,
+                  publishedAt: metadata.publishedAt,
+                  duration: metadata.duration,
+                  viewCount: metadata.viewCount,
+                },
+              })
+              updated++
+            } catch (error) {
+              failed++
+              this.logger.warn(`Metadata backfill failed for video "${video.youtubeId}": ${error}`)
+            } finally {
+              processed++
+              this.events.emitVideosMetadataProgress(processed, total, video.title)
+            }
+
+            if (delayMs > 0 && index < videos.length - 1) {
+              await sleep(delayMs)
+            }
+          }),
+        ),
+      )
+
+      this.logger.log(`External video metadata backfill complete: ${updated} updated, ${failed} failed`)
+    } catch (error) {
+      this.logger.error(`External video metadata backfill aborted: ${error}`)
+    } finally {
+      this.metadataBackfillInProgress = false
+      this.events.emitVideosMetadataComplete(updated, failed)
+    }
   }
 
   private mapRawRow(row: Omit<RawVideoRow, 'rank'>, likedVideoIds: Set<number>): Video {

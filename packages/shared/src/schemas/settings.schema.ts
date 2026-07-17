@@ -13,5 +13,10 @@ export const SettingsSchema = z.object({
 
 export const UpdateSettingsSchema = SettingsSchema.partial()
 
-export type Settings = z.infer<typeof SettingsSchema>
+export const SettingsResponseSchema = SettingsSchema.extend({
+  googleApiKeyConfigured: z.boolean(),
+})
+
+export type Settings = z.infer<typeof SettingsResponseSchema>
+export type SettingsExport = z.infer<typeof SettingsSchema>
 export type UpdateSettingsDto = z.infer<typeof UpdateSettingsSchema>

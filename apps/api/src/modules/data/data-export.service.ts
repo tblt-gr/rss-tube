@@ -11,7 +11,9 @@ export class DataExportService {
   ) {}
 
   async exportSettings() {
-    return this.settingsService.findOne()
+    const { googleApiKeyConfigured: _googleApiKeyConfigured, ...exportableSettings } =
+      await this.settingsService.findOne()
+    return exportableSettings
   }
 
   async exportAll(): Promise<AppDump> {
@@ -48,10 +50,12 @@ export class DataExportService {
         this.settingsService.findOne(),
       ])
 
+    const { googleApiKeyConfigured: _googleApiKeyConfigured, ...exportableSettings } = settings
+
     return {
       version: '1',
       exportedAt: new Date().toISOString(),
-      settings,
+      settings: exportableSettings,
       categories: categories.map((c) => ({
         name: c.name,
         position: c.position,
