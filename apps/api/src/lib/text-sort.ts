@@ -1,8 +1,8 @@
 export function normalizeForTextSort(value: string): string {
   return value
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLocaleLowerCase('fr-FR')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
 }
 
 export function compareTextInsensitive(a: string, b: string): number {

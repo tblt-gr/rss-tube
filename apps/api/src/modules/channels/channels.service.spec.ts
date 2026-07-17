@@ -666,13 +666,26 @@ describe('ChannelsService', () => {
       const allChannels = Array.from({ length: 35 }, (_, i) =>
         makeChannel({ id: i + 1, name: `Channel ${String(i + 1).padStart(2, '0')}` }),
       )
-      prisma.channel.findMany.mockResolvedValue(allChannels)
+      prisma.channel.findMany.mockResolvedValueOnce(
+        allChannels.map((c) => ({ id: c.id, name: c.name })),
+      )
+      prisma.channel.findMany.mockResolvedValueOnce(allChannels.slice(30, 35))
 
       const result = await service.findAll({ page: 2, limit: 30 })
 
       expect(prisma.channel.findMany).not.toHaveBeenCalledWith(
         expect.objectContaining({ skip: expect.anything() }),
       )
+      expect(prisma.channel.findMany).toHaveBeenNthCalledWith(2, {
+        where: { id: { in: [31, 32, 33, 34, 35] } },
+        include: expect.objectContaining({
+          categories: true,
+          filters: expect.objectContaining({
+            orderBy: { createdAt: 'asc' },
+            take: 3,
+          }),
+        }),
+      })
       expect(result).toMatchObject({
         page: 2,
         total: 35,
