@@ -593,7 +593,7 @@ describe('ChannelsService', () => {
       const result = await service.findAll()
 
       expect(prisma.channel.findMany).toHaveBeenCalledWith({
-        orderBy: { name: 'asc' },
+        where: undefined,
         include: expect.objectContaining({
           categories: true,
           filters: expect.objectContaining({
@@ -605,6 +605,19 @@ describe('ChannelsService', () => {
       expect(result).toHaveLength(2)
       expect(result[0].name).toBe('Alpha')
       expect(result[1].name).toBe('Beta')
+    })
+
+    it('should order channel names ignoring case and accents', async () => {
+      const channels = [
+        makeChannel({ id: 1, name: 'zebra' }),
+        makeChannel({ id: 2, name: 'Élucide' }),
+        makeChannel({ id: 3, name: 'eclair' }),
+      ]
+      prisma.channel.findMany.mockResolvedValue(channels)
+
+      const result = await service.findAll()
+
+      expect(result.map((c) => c.name)).toEqual(['eclair', 'Élucide', 'zebra'])
     })
 
     it('should embed up to three filters for channel row previews', async () => {
@@ -650,21 +663,23 @@ describe('ChannelsService', () => {
     })
 
     it('should return a paginated response when page is provided', async () => {
-      prisma.channel.count.mockResolvedValue(35)
-      prisma.channel.findMany.mockResolvedValue([makeChannel({ id: 2, name: 'Beta' })])
+      const allChannels = Array.from({ length: 35 }, (_, i) =>
+        makeChannel({ id: i + 1, name: `Channel ${String(i + 1).padStart(2, '0')}` }),
+      )
+      prisma.channel.findMany.mockResolvedValue(allChannels)
 
       const result = await service.findAll({ page: 2, limit: 30 })
 
-      expect(prisma.channel.count).toHaveBeenCalledOnce()
-      expect(prisma.channel.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ skip: 30, take: 30 }),
+      expect(prisma.channel.findMany).not.toHaveBeenCalledWith(
+        expect.objectContaining({ skip: expect.anything() }),
       )
       expect(result).toMatchObject({
         page: 2,
         total: 35,
         totalPages: 2,
-        channels: [{ id: 2, name: 'Beta' }],
       })
+      expect(result.channels).toHaveLength(5)
+      expect(result.channels[0]).toMatchObject({ id: 31, name: 'Channel 31' })
     })
   })
 
@@ -856,7 +871,6 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findMany).toHaveBeenCalledWith({
         where: { muted: false, youtubeId: { not: null } },
-        orderBy: { name: 'asc' },
       })
       expect(prisma.channel.update).toHaveBeenCalledTimes(2)
       expect(events.emitChannelsMetadataProgress).toHaveBeenCalledTimes(2)
