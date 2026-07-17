@@ -1,20 +1,8 @@
 import { Prisma } from '@prisma/client'
 import type { PlaylistDetailQuery } from '@shared/schemas/playlist.schema'
+import { compareTextInsensitive } from '@lib/text-sort'
 
-function normalizePlaylistName(name: string): string {
-  return name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase('fr-FR')
-}
-
-export function comparePlaylistNames(a: string, b: string): number {
-  const normalizedA = normalizePlaylistName(a)
-  const normalizedB = normalizePlaylistName(b)
-  if (normalizedA < normalizedB) return -1
-  if (normalizedA > normalizedB) return 1
-  return 0
-}
+export const comparePlaylistNames = compareTextInsensitive
 
 export function buildPlaylistItemOrderBy(
   sort: PlaylistDetailQuery['sort'],
