@@ -8,7 +8,10 @@ export const queryKeys = {
     all: ['videos'] as const,
     list: (params: Record<string, unknown>) => ['videos', 'list', params] as const,
     infiniteList: (params: Record<string, unknown>) => ['videos', 'infinite-list', params] as const,
-    suggestions: (videoId: number) => ['videos', videoId, 'suggestions'] as const,
+    suggestions: (videoId: number, params?: Record<string, unknown>) =>
+      params === undefined
+        ? (['videos', videoId, 'suggestions'] as const)
+        : (['videos', videoId, 'suggestions', params] as const),
     external: (youtubeId: string) => ['videos', 'external', youtubeId] as const,
   },
   channels: {

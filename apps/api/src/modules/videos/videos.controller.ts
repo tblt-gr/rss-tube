@@ -17,8 +17,10 @@ import {
   HideVideoSchema,
   SavePositionSchema,
   MaterializeExternalVideoSchema,
+  VideoSuggestionsQuerySchema,
   type VideoListQuery,
   type VideoListResponse,
+  type VideoSuggestionsQuery,
   type VideoSuggestionsResponse,
   type Video,
   type HideVideoDto,
@@ -74,8 +76,11 @@ export class VideosController {
   }
 
   @Get(':id/suggestions')
-  async getSuggestions(@Param('id', ParseIntPipe) id: number): Promise<VideoSuggestionsResponse> {
-    return this.videosService.findSuggestions(id)
+  async getSuggestions(
+    @Param('id', ParseIntPipe) id: number,
+    @Query(new ZodValidationPipe(VideoSuggestionsQuerySchema)) query: VideoSuggestionsQuery,
+  ): Promise<VideoSuggestionsResponse> {
+    return this.videosService.findSuggestions(id, query)
   }
 
   @Get('external/:youtubeId')

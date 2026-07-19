@@ -1,15 +1,22 @@
 .list {
   list-style: none;
-  margin: 0;
+  margin: 0 calc(-1 * var(--spacing-sm));
   padding: 0;
 }
 
 .list:hover {
-  scrollbar-color:  var(--scrollbar-color) transparent;
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 .item {
   padding: var(--spacing-sm);
+}
+
+.empty {
+  margin: 0 calc(-1 * var(--spacing-sm));
+  padding: var(--spacing-md) var(--spacing-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
 }
 
 .skeletonItem {

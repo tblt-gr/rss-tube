@@ -7,6 +7,7 @@ import type {
   Video,
   VideoListQuery,
   VideoListResponse,
+  VideoSuggestionsQuery,
   VideoSuggestionsResponse,
 } from '@shared/schemas/video.schema'
 import { EPHEMERAL_VIDEO_ID, LIKES_SLUG } from '@shared/constants'
@@ -21,7 +22,34 @@ import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
 
 const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
 
+const SUGGESTIONS_LIMIT = 20
+
+const SUGGESTIONS_PRIORITY_HEAD = 5
+
+const SUGGESTIONS_POOL = 40
+
+const SUGGESTIONS_OTHER_CHANNEL_CAP = 2
+
+const SUGGESTIONS_CHANNEL_TARGET = 10
+
+const SUGGESTIONS_CATEGORY_QUOTA = 6
+
+const SUGGESTIONS_OTHER_TARGET_WITH_CATEGORIES = 4
+
+const SUGGESTIONS_DISPLAY_SALT = 0x7f4a1c3b
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+function stableUniform(seed: number, id: number): number {
+  let h = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b)
+  h = Math.imul(h ^ id ^ (h >>> 13), 0xc2b2ae35)
+  h = (h ^ (h >>> 16)) >>> 0
+  return (h + 0.5) / 4294967296
+}
+
+function orderBySeed<T extends { id: number }>(items: T[], seed: number): T[] {
+  return [...items].sort((a, b) => stableUniform(seed, a.id) - stableUniform(seed, b.id))
+}
 
 type RawVideoRow = {
   id: number
@@ -44,7 +72,61 @@ type RawVideoRow = {
   rank: number
 }
 
-type RawSuggestionRow = Omit<RawVideoRow, 'rank'> & { weight: number }
+type RawSuggestionRow = Omit<RawVideoRow, 'rank'>
+
+type RawCategoryRow = RawSuggestionRow & { suggestion_category_id: number }
+
+function recencyWeight(row: RawSuggestionRow): number {
+  const ageDays = Math.max(0, Date.now() - row.published_at.getTime()) / 86_400_000
+  return 1 / (1 + ageDays)
+}
+
+function isResumable(row: RawSuggestionRow): boolean {
+  return row.saved_position !== null && row.saved_position > 0
+}
+
+function sampleByRecency(rows: RawSuggestionRow[], seed: number): RawSuggestionRow[] {
+  return [...rows]
+    .map((row) => ({ row, key: Math.pow(stableUniform(seed, row.id), 1 / recencyWeight(row)) }))
+    .sort((a, b) => b.key - a.key)
+    .map((entry) => entry.row)
+}
+
+function pickFromBucket(
+  rows: RawSuggestionRow[],
+  count: number,
+  seed: number,
+  maxPerChannel?: number,
+): RawSuggestionRow[] {
+  if (count <= 0) return []
+  const resume = rows.filter(isResumable)
+  const rest = sampleByRecency(
+    rows.filter((r) => !isResumable(r)),
+    seed,
+  )
+  const ordered = [...resume, ...rest]
+
+  const perChannel = new Map<number, number>()
+  const picked: RawSuggestionRow[] = []
+  const overflow: RawSuggestionRow[] = []
+  for (const row of ordered) {
+    if (picked.length >= count) break
+    if (maxPerChannel !== undefined && row.channel_id !== null) {
+      const used = perChannel.get(row.channel_id) ?? 0
+      if (used >= maxPerChannel) {
+        overflow.push(row)
+        continue
+      }
+      perChannel.set(row.channel_id, used + 1)
+    }
+    picked.push(row)
+  }
+  for (const row of overflow) {
+    if (picked.length >= count) break
+    picked.push(row)
+  }
+  return picked
+}
 
 @Injectable()
 export class VideosService {
@@ -217,7 +299,9 @@ export class VideosService {
         ),
       )
 
-      this.logger.log(`External video metadata backfill complete: ${updated} updated, ${failed} failed`)
+      this.logger.log(
+        `External video metadata backfill complete: ${updated} updated, ${failed} failed`,
+      )
     } catch (error) {
       this.logger.error(`External video metadata backfill aborted: ${error}`)
     } finally {
@@ -490,48 +574,241 @@ export class VideosService {
     await this.prisma.video.delete({ where: { id } })
   }
 
-  async findSuggestions(videoId: number): Promise<VideoSuggestionsResponse> {
+  async findSuggestions(
+    videoId: number,
+    query: VideoSuggestionsQuery = {},
+  ): Promise<VideoSuggestionsResponse> {
     const source = await this.prisma.video.findUnique({
       where: { id: videoId },
-      include: { channel: { select: { id: true } } },
+      include: { channel: { select: { id: true, name: true } } },
     })
     if (!source) throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
 
     const sourceChannelId = source.channel?.id ?? null
+    const channel = source.channel ? { id: source.channel.id, name: source.channel.name } : null
 
-    const rows = await this.prisma.$queryRaw<RawSuggestionRow[]>(
-      Prisma.sql`
-        SELECT
-          v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-          COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-          v.title, v.description,
-          v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
-          v.is_live, v.watched_at, v.saved_position, v.created_at,
-          CASE
-            WHEN ${sourceChannelId}::int IS NOT NULL AND v.channel_id = ${sourceChannelId}::int THEN 3
-            WHEN ${sourceChannelId}::int IS NOT NULL AND EXISTS (
+    const includeChipMeta = query.source === undefined
+
+    const categories =
+      includeChipMeta && sourceChannelId
+        ? await this.prisma.category.findMany({
+            where: { muted: false, channelCategories: { some: { channelId: sourceChannelId } } },
+            select: { id: true, name: true },
+            orderBy: { name: 'asc' },
+          })
+        : []
+
+    const excludeIds = query.excludeIds ?? []
+
+    const hasResume =
+      includeChipMeta &&
+      (await this.prisma.video.findFirst({
+        where: {
+          id: { notIn: [videoId, ...excludeIds] },
+          isHidden: false,
+          watchedAt: null,
+          savedPosition: { gt: 0 },
+          OR: [{ channelId: null }, { channel: { muted: false } }],
+        },
+        select: { id: true },
+      })) !== null
+
+    if ((query.source === 'channel' || query.source === 'category') && sourceChannelId === null) {
+      return { videos: [], channel, categories, hasResume }
+    }
+
+    const seed = videoId
+    const displaySeed = videoId ^ SUGGESTIONS_DISPLAY_SALT
+
+    const excludeFilter =
+      excludeIds.length > 0
+        ? Prisma.sql`AND v.id NOT IN (${Prisma.join(excludeIds)})`
+        : Prisma.empty
+
+    const baseWhere = Prisma.sql`
+      v.id != ${videoId}
+      AND v.is_hidden = false
+      AND (c.id IS NULL OR c.muted = false)
+      ${excludeFilter}`
+
+    const categoryIds = categories.map((cat) => cat.id)
+
+    const sharesCategory =
+      categoryIds.length > 0
+        ? Prisma.sql`
+            EXISTS (
               SELECT 1 FROM channel_categories cc
-              WHERE cc.channel_id = c.id
-              AND cc.category_id IN (
-                SELECT cc2.category_id FROM channel_categories cc2 WHERE cc2.channel_id = ${sourceChannelId}::int
-              )
-            ) THEN 2
-            ELSE 1
-          END AS weight
-        FROM videos v
-        LEFT JOIN channels c ON c.id = v.channel_id
-        WHERE
-          v.id != ${videoId}
-          AND v.is_hidden = false
-          AND (c.id IS NULL OR c.muted = false)
-        ORDER BY weight DESC, v.published_at DESC
-        LIMIT 20
-      `,
-    )
+              WHERE cc.channel_id = c.id AND cc.category_id IN (${Prisma.join(categoryIds)})
+            )`
+        : Prisma.sql`false`
+
+    const runQuery = (filter: Prisma.Sql, order: Prisma.Sql, limit = SUGGESTIONS_LIMIT) =>
+      this.prisma.$queryRaw<RawSuggestionRow[]>(
+        Prisma.sql`
+          SELECT
+            v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
+            COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
+            v.title, v.description,
+            v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
+            v.is_live, v.watched_at, v.saved_position, v.created_at
+          FROM videos v
+          LEFT JOIN channels c ON c.id = v.channel_id
+          WHERE ${baseWhere} ${filter}
+          ORDER BY (v.watched_at IS NOT NULL), ${order}
+          LIMIT ${limit}
+        `,
+      )
+
+    const isDemoted = (r: RawSuggestionRow) => r.watched_at !== null
+
+    let rows: RawSuggestionRow[]
+
+    if (query.source !== undefined) {
+      const sourceFilter =
+        query.source === 'resume'
+          ? Prisma.sql`AND v.saved_position > 0 AND v.watched_at IS NULL`
+          : query.source === 'channel'
+            ? Prisma.sql`AND v.channel_id = ${sourceChannelId}::int`
+            : Prisma.sql`
+                AND v.channel_id != ${sourceChannelId}::int
+                AND EXISTS (
+                  SELECT 1 FROM channel_categories cc
+                  WHERE cc.channel_id = c.id AND cc.category_id = ${query.categoryId}::int
+                )`
+      rows = await runQuery(sourceFilter, Prisma.sql`v.published_at DESC`)
+    } else {
+      const recentOrder = Prisma.sql`v.published_at DESC`
+      const channelFilter = Prisma.sql`AND v.channel_id = ${sourceChannelId}::int`
+      const otherFilter =
+        sourceChannelId === null
+          ? Prisma.empty
+          : Prisma.sql`AND v.channel_id != ${sourceChannelId}::int AND NOT ${sharesCategory}`
+
+      const [channelRows, otherRows, categoryRowsAll] = await Promise.all([
+        sourceChannelId !== null
+          ? runQuery(channelFilter, recentOrder, SUGGESTIONS_POOL)
+          : Promise.resolve([] as RawSuggestionRow[]),
+        runQuery(otherFilter, recentOrder, SUGGESTIONS_POOL),
+        categories.length > 0 && sourceChannelId !== null
+          ? this.prisma.$queryRaw<RawCategoryRow[]>(
+              Prisma.sql`
+                SELECT
+                  id, youtube_id, channel_id, channel_name, channel_avatar_url,
+                  channel_youtube_id, title, description, published_at, duration,
+                  view_count, is_hidden, is_short, is_live, watched_at, saved_position,
+                  created_at, suggestion_category_id
+                FROM (
+                  SELECT
+                    v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
+                    COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
+                    v.title, v.description, v.published_at, v.duration, v.view_count,
+                    v.is_hidden, v.is_short, v.is_live, v.watched_at, v.saved_position,
+                    v.created_at, vcc.category_id AS suggestion_category_id,
+                    ROW_NUMBER() OVER (
+                      PARTITION BY vcc.category_id
+                      ORDER BY (v.watched_at IS NOT NULL), v.published_at DESC
+                    ) AS cat_rank
+                  FROM videos v
+                  JOIN channels c ON c.id = v.channel_id
+                  JOIN channel_categories vcc ON vcc.channel_id = c.id
+                  WHERE ${baseWhere}
+                    AND v.channel_id != ${sourceChannelId}::int
+                    AND vcc.category_id IN (${Prisma.join(categoryIds)})
+                ) ranked
+                WHERE cat_rank <= ${SUGGESTIONS_LIMIT}
+                ORDER BY cat_rank
+              `,
+            )
+          : Promise.resolve([] as RawCategoryRow[]),
+      ])
+
+      const perCategoryRows = categories.map((cat) =>
+        categoryRowsAll.filter((r) => r.suggestion_category_id === cat.id),
+      )
+
+      const hasCategories = categories.length > 0
+      const channelTarget = SUGGESTIONS_CHANNEL_TARGET
+      const otherTarget = hasCategories
+        ? SUGGESTIONS_OTHER_TARGET_WITH_CATEGORIES
+        : SUGGESTIONS_LIMIT - SUGGESTIONS_CHANNEL_TARGET
+
+      const channelFresh = channelRows.filter((r) => !isDemoted(r))
+      const otherFresh = otherRows.filter((r) => !isDemoted(r))
+
+      const categoryQuota = SUGGESTIONS_CATEGORY_QUOTA
+      const perCategory = categories.map((_, i) => {
+        const base = Math.floor(categoryQuota / categories.length)
+        return base + (i < categoryQuota % categories.length ? 1 : 0)
+      })
+
+      const seen = new Set<number>()
+      const categoryPicks: RawSuggestionRow[] = []
+      const categoryLeftovers: RawSuggestionRow[] = []
+      const categoryDemoted: RawSuggestionRow[] = []
+      perCategoryRows.forEach((catRows, i) => {
+        const fresh = catRows.filter((r) => !isDemoted(r) && !seen.has(r.id))
+        fresh.forEach((r) => seen.add(r.id))
+        const picks = pickFromBucket(fresh, perCategory[i], seed)
+        const pickIds = new Set(picks.map((r) => r.id))
+        categoryPicks.push(...picks)
+        categoryLeftovers.push(...fresh.filter((r) => !pickIds.has(r.id)))
+        catRows
+          .filter((r) => isDemoted(r) && !seen.has(r.id))
+          .forEach((r) => {
+            seen.add(r.id)
+            categoryDemoted.push(r)
+          })
+      })
+
+      const channelPicks = pickFromBucket(channelFresh, channelTarget, seed)
+      const otherPicks = pickFromBucket(
+        otherFresh,
+        otherTarget,
+        seed,
+        SUGGESTIONS_OTHER_CHANNEL_CAP,
+      )
+      const pickedIds = new Set([...channelPicks, ...categoryPicks, ...otherPicks].map((r) => r.id))
+
+      const picked = [...channelPicks, ...categoryPicks, ...otherPicks]
+      const leftovers = [
+        ...channelFresh.filter((r) => !pickedIds.has(r.id)),
+        ...categoryLeftovers,
+        ...otherFresh.filter((r) => !pickedIds.has(r.id)),
+      ]
+      const selected = [...picked, ...leftovers].slice(0, SUGGESTIONS_LIMIT)
+
+      const otherIds = new Set(otherFresh.map((r) => r.id))
+      const priorityFresh = orderBySeed(
+        selected.filter((r) => !otherIds.has(r.id)),
+        displaySeed,
+      )
+      const otherSelected = orderBySeed(
+        selected.filter((r) => otherIds.has(r.id)),
+        displaySeed,
+      )
+
+      const head = [...priorityFresh, ...otherSelected].slice(0, SUGGESTIONS_PRIORITY_HEAD)
+      const headIds = new Set(head.map((r) => r.id))
+      const tail = orderBySeed(
+        [...priorityFresh, ...otherSelected].filter((r) => !headIds.has(r.id)),
+        displaySeed,
+      )
+      const fresh = [...head, ...tail]
+
+      if (fresh.length < SUGGESTIONS_LIMIT) {
+        const demoted = orderBySeed(
+          [...channelRows.filter(isDemoted), ...categoryDemoted, ...otherRows.filter(isDemoted)],
+          displaySeed,
+        )
+        rows = [...fresh, ...demoted.slice(0, SUGGESTIONS_LIMIT - fresh.length)]
+      } else {
+        rows = fresh
+      }
+    }
 
     const likedVideoIds = await this.playlists.resolveLikedVideoIds(rows.map((r) => r.id))
     const videos = rows.map((row) => this.mapRawRow(row, likedVideoIds))
 
-    return { videos }
+    return { videos, channel, categories, hasResume }
   }
 }

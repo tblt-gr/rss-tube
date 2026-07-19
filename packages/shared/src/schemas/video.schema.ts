@@ -66,8 +66,28 @@ export const SavePositionSchema = z.object({
   duration: z.number().int().positive().max(86400).optional(),
 })
 
+export const VideoSuggestionsQuerySchema = z
+  .object({
+    source: z.enum(['channel', 'category', 'resume']).optional(),
+    categoryId: z.coerce.number().int().positive().optional(),
+    excludeIds: z
+      .string()
+      .regex(/^\d+(,\d+)*$/)
+      .transform((value) => value.split(',').map(Number))
+      .refine((ids) => ids.length <= 200, {
+        message: 'excludeIds cannot contain more than 200 ids',
+      })
+      .optional(),
+  })
+  .refine((data) => data.source !== 'category' || data.categoryId !== undefined, {
+    message: 'categoryId is required when source is category',
+  })
+
 export const VideoSuggestionsResponseSchema = z.object({
   videos: z.array(VideoSchema),
+  channel: z.object({ id: z.number().int().positive(), name: z.string() }).nullable(),
+  categories: z.array(z.object({ id: z.number().int().positive(), name: z.string() })),
+  hasResume: z.boolean(),
 })
 
 export type Video = z.infer<typeof VideoSchema>
@@ -76,4 +96,5 @@ export type MaterializeExternalVideoDto = z.infer<typeof MaterializeExternalVide
 export type SavePositionDto = z.infer<typeof SavePositionSchema>
 export type VideoListQuery = z.infer<typeof VideoListQuerySchema>
 export type VideoListResponse = z.infer<typeof VideoListResponseSchema>
+export type VideoSuggestionsQuery = z.infer<typeof VideoSuggestionsQuerySchema>
 export type VideoSuggestionsResponse = z.infer<typeof VideoSuggestionsResponseSchema>

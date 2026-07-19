@@ -1,0 +1,130 @@
+@property --scroll-fade-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes suggestions-scroll-fade-left {
+  0% {
+    --scroll-fade-l: 0px;
+  }
+  1% {
+    --scroll-fade-l: var(--spacing-lg);
+  }
+  100% {
+    --scroll-fade-l: var(--spacing-lg);
+  }
+}
+
+@keyframes suggestions-scroll-fade-right {
+  0% {
+    --scroll-fade-r: var(--spacing-lg);
+  }
+  99% {
+    --scroll-fade-r: var(--spacing-lg);
+  }
+  100% {
+    --scroll-fade-r: 0px;
+  }
+}
+
+.shell {
+  position: relative;
+}
+
+.chipBar {
+  margin-bottom: var(--spacing-md);
+}
+
+.track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--spacing-sm);
+  width: max-content;
+}
+
+.track > * {
+  flex-shrink: 0;
+}
+
+.chipBarTouch {
+  overflow-x: auto;
+  scrollbar-width: none;
+  --scroll-fade-l: 0px;
+  --scroll-fade-r: 0px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--scroll-fade-l),
+    #000 calc(100% - var(--scroll-fade-r)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--scroll-fade-l),
+    #000 calc(100% - var(--scroll-fade-r)),
+    transparent
+  );
+}
+
+.chipBarTouch::-webkit-scrollbar {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .chipBarTouch {
+    animation: suggestions-scroll-fade-left linear, suggestions-scroll-fade-right linear;
+    animation-timeline: scroll(self inline);
+  }
+}
+
+.chipBarDesktop {
+  overflow-x: hidden;
+  scroll-padding-inline: var(--item-size-md);
+}
+
+.navButton {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  background: var(--bg-primary);
+  border-radius: 0;
+}
+
+.navButtonLeft {
+  left: 0;
+}
+
+.navButtonLeft::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--spacing-3xl);
+  background: linear-gradient(to right, var(--bg-primary), transparent);
+  pointer-events: none;
+}
+
+.navButtonRight {
+  right: 0;
+}
+
+.navButtonRight::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: var(--spacing-3xl);
+  background: linear-gradient(to left, var(--bg-primary), transparent);
+  pointer-events: none;
+}

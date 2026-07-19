@@ -65,6 +65,7 @@ export function PlayerSidePanel({
         defaultExpanded={!isMobile}
       />
       <SuggestionsPanel
+        key={currentVideoId}
         videoId={currentVideoId}
         onPlayVideo={onPlayVideo}
         onAddToQueue={onAddToQueue}

@@ -8,6 +8,7 @@ import {
 import type {
   Video,
   VideoListResponse,
+  VideoSuggestionsQuery,
   VideoSuggestionsResponse,
 } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
@@ -72,12 +73,35 @@ function isHideWatchedVideoListQuery(queryKey: QueryKey): boolean {
     : false
 }
 
-export function useVideoSuggestions(videoId: number) {
+export function useVideoSuggestions(videoId: number, params?: VideoSuggestionsQuery) {
+  const source: VideoSuggestionsQuery | undefined = !params?.source
+    ? undefined
+    : params.source === 'category'
+      ? { source: 'category', categoryId: params.categoryId }
+      : { source: params.source }
+
+  const excludeIds = params?.excludeIds?.length
+    ? [...params.excludeIds].sort((a, b) => a - b)
+    : undefined
+
+  const normalized: VideoSuggestionsQuery | undefined =
+    source || excludeIds ? { ...source, ...(excludeIds ? { excludeIds } : {}) } : undefined
+
+  const search = new URLSearchParams()
+  if (normalized?.source) search.set('source', normalized.source)
+  if (normalized?.categoryId !== undefined) search.set('categoryId', String(normalized.categoryId))
+  if (excludeIds) search.set('excludeIds', excludeIds.join(','))
+  const queryString = search.toString()
+
   return useQuery({
-    queryKey: queryKeys.videos.suggestions(videoId),
-    queryFn: () => api.get<VideoSuggestionsResponse>(`/videos/${videoId}/suggestions`),
+    queryKey: queryKeys.videos.suggestions(videoId, normalized),
+    queryFn: () =>
+      api.get<VideoSuggestionsResponse>(
+        `/videos/${videoId}/suggestions${queryString ? `?${queryString}` : ''}`,
+      ),
     staleTime: QUERY_STALE_TIMES.videoMetadata,
     enabled: videoId > 0,
+    placeholderData: (previousData) => previousData,
   })
 }
 
