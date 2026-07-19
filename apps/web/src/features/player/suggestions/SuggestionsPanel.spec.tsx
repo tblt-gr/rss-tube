@@ -87,7 +87,7 @@ describe('SuggestionsPanel', () => {
 
   it('returns null when no suggestions', () => {
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [] },
+      data: { videos: [], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -97,7 +97,7 @@ describe('SuggestionsPanel', () => {
 
   it('renders suggestions when data is available', () => {
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1, v2] },
+      data: { videos: [v1, v2], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -108,7 +108,7 @@ describe('SuggestionsPanel', () => {
 
   it('renders thumbnails with correct src', () => {
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -123,7 +123,7 @@ describe('SuggestionsPanel', () => {
     const mockPlay = vi.fn()
 
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -134,7 +134,7 @@ describe('SuggestionsPanel', () => {
 
   it('renders a three-dot menu button for each suggestion', () => {
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1, v2] },
+      data: { videos: [v1, v2], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -147,7 +147,7 @@ describe('SuggestionsPanel', () => {
     const user = userEvent.setup()
 
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -170,6 +170,8 @@ describe('SuggestionsPanel', () => {
             publishedAt: '2024-01-01T00:00:00.000Z',
           },
         ],
+        channel: null,
+        categories: [],
       },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
@@ -195,6 +197,8 @@ describe('SuggestionsPanel', () => {
             publishedAt: '2024-01-01T00:00:00.000Z',
           },
         ],
+        channel: null,
+        categories: [],
       },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
@@ -210,7 +214,7 @@ describe('SuggestionsPanel', () => {
     const mockPlay = vi.fn()
 
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -224,7 +228,7 @@ describe('SuggestionsPanel', () => {
     const user = userEvent.setup()
 
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -240,7 +244,7 @@ describe('SuggestionsPanel', () => {
     const mockAddToQueue = vi.fn()
 
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -255,7 +259,7 @@ describe('SuggestionsPanel', () => {
     const mockWatchLater = vi.fn()
 
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -270,7 +274,7 @@ describe('SuggestionsPanel', () => {
     const mockSaveToPlaylist = vi.fn()
 
     mockUseVideoSuggestions.mockReturnValue({
-      data: { videos: [v1] },
+      data: { videos: [v1], channel: null, categories: [] },
       isLoading: false,
     } as unknown as ReturnType<typeof useVideoSuggestions>)
 
@@ -278,5 +282,145 @@ describe('SuggestionsPanel', () => {
     await user.click(screen.getByRole('button', { name: /player\.queueItemOptions/ }))
     await user.click(screen.getByText('feed.contextMenu.saveToPlaylist'))
     expect(mockSaveToPlaylist).toHaveBeenCalledWith(v1)
+  })
+
+  it('does not render source chips when there is no channel or category', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1], channel: null, categories: [] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    expect(screen.queryByText('player.suggestionsSourceAll')).not.toBeInTheDocument()
+  })
+
+  it('renders All, channel and category chips when available', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [v1],
+        channel: { id: 7, name: 'My Channel' },
+        categories: [
+          { id: 5, name: 'Tech' },
+          { id: 6, name: 'Music' },
+        ],
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    expect(screen.getByText('player.suggestionsSourceAll')).toBeInTheDocument()
+    expect(screen.getByText('My Channel')).toBeInTheDocument()
+    expect(screen.getByText('Tech')).toBeInTheDocument()
+    expect(screen.getByText('Music')).toBeInTheDocument()
+  })
+
+  it('shows an empty message when a filter returns no videos but chips exist', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [], channel: { id: 7, name: 'My Channel' }, categories: [] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    expect(screen.getByText('My Channel')).toBeInTheDocument()
+    expect(screen.getByText('player.suggestionsSourceEmpty')).toBeInTheDocument()
+  })
+
+  it('marks the All chip as active by default', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1], channel: { id: 7, name: 'My Channel' }, categories: [] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    expect(screen.getByRole('button', { name: 'player.suggestionsSourceAll' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('refetches with the channel source when clicking the channel chip', async () => {
+    const user = userEvent.setup()
+    mockUseVideoSuggestions.mockReturnValue({
+      data: { videos: [v1], channel: { id: 7, name: 'My Channel' }, categories: [] },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'My Channel' }))
+
+    expect(mockUseVideoSuggestions).toHaveBeenLastCalledWith(1, { source: 'channel' })
+  })
+
+  it('refetches with the category source when clicking a category chip', async () => {
+    const user = userEvent.setup()
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [v1],
+        channel: { id: 7, name: 'My Channel' },
+        categories: [{ id: 5, name: 'Tech' }],
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'Tech' }))
+
+    expect(mockUseVideoSuggestions).toHaveBeenLastCalledWith(1, {
+      source: 'category',
+      categoryId: 5,
+    })
+  })
+
+  it('refetches with the resume source when clicking the resume chip', async () => {
+    const user = userEvent.setup()
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [v1],
+        channel: { id: 7, name: 'My Channel' },
+        categories: [],
+        hasResume: true,
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    await user.click(screen.getByRole('button', { name: 'player.suggestionsSourceResume' }))
+
+    expect(mockUseVideoSuggestions).toHaveBeenLastCalledWith(1, { source: 'resume' })
+  })
+
+  it('renders the resume chip last, after the category chips', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [v1],
+        channel: { id: 7, name: 'My Channel' },
+        categories: [{ id: 5, name: 'Tech' }],
+        hasResume: true,
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+
+    const category = screen.getByRole('button', { name: 'Tech' })
+    const resume = screen.getByRole('button', { name: 'player.suggestionsSourceResume' })
+    expect(category.compareDocumentPosition(resume) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('does not render the resume chip when no resume videos exist', () => {
+    mockUseVideoSuggestions.mockReturnValue({
+      data: {
+        videos: [v1],
+        channel: { id: 7, name: 'My Channel' },
+        categories: [],
+        hasResume: false,
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useVideoSuggestions>)
+
+    renderPanel()
+    expect(
+      screen.queryByRole('button', { name: 'player.suggestionsSourceResume' }),
+    ).not.toBeInTheDocument()
   })
 })

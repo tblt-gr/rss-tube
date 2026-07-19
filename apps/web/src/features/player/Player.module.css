@@ -109,7 +109,7 @@
     calc(100% - var(--player-queue-width))
   );
   min-width: min(640px, calc(100% - var(--player-queue-width)));
-  padding: var(--spacing-lg) var(--spacing-lg) 0 var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-md) 0 var(--spacing-lg);
   display: flex;
   flex-direction: column;
   overflow-y: visible;
@@ -141,7 +141,7 @@
 .container[data-state='fullscreen'] .sideColumn {
   width: var(--player-queue-width);
   min-width: 0;
-  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-lg) 0;
+  padding: var(--spacing-lg) 0 var(--spacing-lg) 0;
   display: flex;
   flex-direction: column;
 }

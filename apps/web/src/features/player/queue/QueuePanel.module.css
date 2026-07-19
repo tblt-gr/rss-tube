@@ -107,6 +107,8 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+  border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--border-radius-lg) - 1px);
 }
 
 .list:hover {
@@ -116,6 +118,8 @@
 .listBodyOnly {
   max-height: none;
   overflow-y: visible;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .list[data-suppress-reorder-transition='true'] .item {
