@@ -2,6 +2,14 @@ import { z } from 'zod'
 import { FilterFieldSchema, FilterModeSchema } from './channel-filter.schema.js'
 import { UpdateSettingsSchema } from './settings.schema.js'
 
+const MAX_CATEGORIES = 5_000
+const MAX_CHANNELS = 20_000
+const MAX_GLOBAL_FILTERS = 10_000
+const MAX_PLAYLISTS = 10_000
+const MAX_VIDEOS = 500_000
+const MAX_MARKERS = 500_000
+const MAX_WATCH_SESSIONS = 1_000_000
+
 export const CategoryDumpSchema = z
   .object({
     name: z.string().min(1).max(100),
@@ -104,13 +112,13 @@ export const AppDumpSchema = z
     version: z.literal('1'),
     exportedAt: z.string().datetime(),
     settings: UpdateSettingsSchema,
-    categories: z.array(CategoryDumpSchema),
-    channels: z.array(ChannelDumpSchema),
-    globalFilters: z.array(GlobalFilterDumpSchema),
-    playlists: z.array(PlaylistDumpSchema),
-    videos: z.array(VideoDumpSchema).optional(),
-    markers: z.array(MarkerDumpSchema).optional(),
-    watchSessions: z.array(WatchSessionDumpSchema).optional(),
+    categories: z.array(CategoryDumpSchema).max(MAX_CATEGORIES),
+    channels: z.array(ChannelDumpSchema).max(MAX_CHANNELS),
+    globalFilters: z.array(GlobalFilterDumpSchema).max(MAX_GLOBAL_FILTERS),
+    playlists: z.array(PlaylistDumpSchema).max(MAX_PLAYLISTS),
+    videos: z.array(VideoDumpSchema).max(MAX_VIDEOS).optional(),
+    markers: z.array(MarkerDumpSchema).max(MAX_MARKERS).optional(),
+    watchSessions: z.array(WatchSessionDumpSchema).max(MAX_WATCH_SESSIONS).optional(),
   })
   .strip()
 

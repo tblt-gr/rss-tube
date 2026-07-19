@@ -52,4 +52,19 @@ describe('AppDumpSchema', () => {
 
     expect(result.success).toBe(true)
   })
+
+  it('rejects a dump whose collection cardinality exceeds the cap', () => {
+    const overCap = Array.from({ length: 5_001 }, (_, i) => ({
+      name: `Category ${i}`,
+      position: i,
+      muted: false,
+    }))
+    const result = AppDumpSchema.safeParse({
+      ...baseDump,
+      channels: [],
+      categories: overCap,
+    })
+
+    expect(result.success).toBe(false)
+  })
 })
