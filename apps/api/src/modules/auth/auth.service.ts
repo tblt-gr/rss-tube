@@ -165,7 +165,7 @@ export class AuthService implements OnModuleInit {
     const passwordMatch = await compare(password, candidateHash)
 
     if (!user || user.username !== username || !passwordMatch) {
-      this.logger.warn(`Failed login attempt for username ${JSON.stringify(username)}`)
+      this.logger.warn(`Failed login attempt (user fp=${sha256(username).slice(0, 12)})`)
       throw new UnauthorizedException({ code: ErrorCode.INVALID_CREDENTIALS })
     }
 
