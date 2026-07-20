@@ -90,6 +90,14 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
 
+  it('rejects non-https and malformed channel URLs without any request', async () => {
+    for (const url of ['http://www.youtube.com/channel/UC123', 'not a url', '//www.youtube.com']) {
+      const result = await service.resolveChannelMeta(url)
+      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
+    }
+    expect(mockedAxiosGet).not.toHaveBeenCalled()
+  })
+
   it('returns null fields when the request fails', async () => {
     mockedAxiosGet.mockRejectedValueOnce(new Error('network'))
 
