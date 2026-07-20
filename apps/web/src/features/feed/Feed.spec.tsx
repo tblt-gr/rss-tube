@@ -108,9 +108,9 @@ const mockVideo: Video = {
   isLiked: false,
 }
 
-function renderFeed(props: { activeCategoryId?: number | null } = {}) {
+function renderFeed(props: { activeCategoryId?: number | null; initialEntries?: string[] } = {}) {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={props.initialEntries ?? ['/subscriptions']}>
       <Feed activeCategoryId={props.activeCategoryId ?? null} />
     </MemoryRouter>,
   )
@@ -482,6 +482,15 @@ describe('Feed — channel strip (mobile)', () => {
     renderFeed({ activeCategoryId: 1 })
     expect(screen.getByRole('button', { name: /In Category/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Out Category/ })).not.toBeInTheDocument()
+  })
+
+  it('strips a stale channel param when the channel no longer exists', async () => {
+    renderFeed({ initialEntries: ['/subscriptions?channel=999'] })
+    await waitFor(() =>
+      expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
+        expect.objectContaining({ channelId: undefined }),
+      ),
+    )
   })
 
   it('re-clicking the active channel deselects it', async () => {

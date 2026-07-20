@@ -194,6 +194,19 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
     [selectedChannelId, setSearchParams],
   )
 
+  useEffect(() => {
+    if (selectedChannelId == null || channels.length === 0) return
+    if (channels.some((c) => c.id === selectedChannelId)) return
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete('channel')
+        return next
+      },
+      { replace: true },
+    )
+  }, [selectedChannelId, channels, setSearchParams])
+
   const stripChannels =
     activeCategoryId == null
       ? channels
@@ -264,6 +277,15 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
           <Chip active={showHidden} onClick={() => setShowHidden((value) => !value)}>
             {t('feed.chipHidden')}
           </Chip>
+          {selectedChannel && (
+            <Chip
+              active
+              onRemove={() => handleChannelSelect(selectedChannel.id)}
+              removeAriaLabel={t('feed.clearChannelFilter')}
+            >
+              {selectedChannel.name}
+            </Chip>
+          )}
         </CategoryBar>
       )}
       {(isLoading || error) && <FeedSkeleton columnCount={columnCount} />}

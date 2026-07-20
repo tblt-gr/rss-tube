@@ -90,6 +90,7 @@
     "categoryNavNext": "Catégories suivantes",
     "channelNavPrevious": "Chaînes précédentes",
     "channelNavNext": "Chaînes suivantes",
+    "clearChannelFilter": "Retirer le filtre par chaîne",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans \"À regarder plus tard\"",

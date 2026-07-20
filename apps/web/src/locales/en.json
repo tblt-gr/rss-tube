@@ -90,6 +90,7 @@
     "categoryNavNext": "Next categories",
     "channelNavPrevious": "Previous channels",
     "channelNavNext": "Next channels",
+    "clearChannelFilter": "Clear channel filter",
     "contextMenu": {
       "addToQueue": "Add to queue",
       "watchLater": "Save to \"Watch Later\"",
