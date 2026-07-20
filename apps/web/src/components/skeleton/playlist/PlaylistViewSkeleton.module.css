@@ -116,4 +116,8 @@
   .sidePanel {
     width: 100%;
   }
+
+  .sortButton {
+    margin-left: 0;
+  }
 }
