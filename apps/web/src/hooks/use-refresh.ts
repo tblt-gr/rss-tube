@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api'
@@ -13,6 +13,7 @@ export function useRefresh() {
   const [error, setError] = useState<string | null>(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [progress, setProgress] = useState({ current: 0, total: 0 })
+  const isChannelRefresh = useRef(false)
 
   useEffect(() => {
     function onProgress(data: { current: number; total: number }) {
@@ -28,8 +29,9 @@ export function useRefresh() {
       if (newVideos > 0) {
         push(t('toast.newVideosAvailable', { count: newVideos }))
       } else {
-        push(t('toast.feedUpToDate'))
+        push(t(isChannelRefresh.current ? 'toast.channelUpToDate' : 'toast.feedUpToDate'))
       }
+      isChannelRefresh.current = false
     }
 
     function onDisconnect() {
@@ -47,16 +49,20 @@ export function useRefresh() {
     }
   }, [queryClient, push, t])
 
-  const trigger = useCallback(() => {
-    if (isRefreshing) return
-    setError(null)
-    setIsRefreshing(true)
-    setProgress({ current: 0, total: 0 })
-    api.post('/feed/refresh', { force: true }).catch(() => {
-      setError(t('header.refreshError'))
-      setIsRefreshing(false)
-    })
-  }, [isRefreshing, t])
+  const trigger = useCallback(
+    (channelId?: string) => {
+      if (isRefreshing) return
+      isChannelRefresh.current = Boolean(channelId)
+      setError(null)
+      setIsRefreshing(true)
+      setProgress({ current: 0, total: 0 })
+      api.post('/feed/refresh', { force: true, ...(channelId ? { channelId } : {}) }).catch(() => {
+        setError(t('header.refreshError'))
+        setIsRefreshing(false)
+      })
+    },
+    [isRefreshing, t],
+  )
 
   const clearError = useCallback(() => setError(null), [])
 

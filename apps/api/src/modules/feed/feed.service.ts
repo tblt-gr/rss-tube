@@ -52,7 +52,10 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     this.scheduler.addInterval('rss-refresh', interval)
   }
 
-  async refreshAll(force = false): Promise<{ newVideos: number }> {
+  async refreshAll(
+    force = false,
+    options: { youtubeChannelId?: string } = {},
+  ): Promise<{ newVideos: number }> {
     if (this.refreshInProgress) {
       this.logger.warn('Refresh already in progress, skipping')
       return { newVideos: 0 }
@@ -63,7 +66,10 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
     try {
       const channels = await this.prisma.channel.findMany({
-        where: { muted: false },
+        where: {
+          muted: false,
+          ...(options.youtubeChannelId ? { youtubeId: options.youtubeChannelId } : {}),
+        },
         orderBy: { name: 'asc' },
         include: { filters: true },
       })
@@ -132,6 +138,13 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     } finally {
       this.refreshInProgress = false
     }
+  }
+
+  async refreshSingleChannel(
+    youtubeChannelId: string,
+    force = false,
+  ): Promise<{ newVideos: number }> {
+    return this.refreshAll(force, { youtubeChannelId })
   }
 
   isRefreshInProgress(): boolean {
