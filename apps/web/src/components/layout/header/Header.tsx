@@ -86,7 +86,7 @@ export function Header({ onMenuToggle }: HeaderProps) {
         aria-valuemax={progress.total}
       />
       <header
-        className={styles.header}
+        className={[styles.header, !isSettingsPage && styles.glass].filter(Boolean).join(' ')}
         onKeyDown={(e) => {
           if (e.key === 'Escape' && mobileSearchOpen) closeMobileSearch()
         }}
