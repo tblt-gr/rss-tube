@@ -7,6 +7,7 @@ import type { Env } from '@config/env.schema'
 import { AuthController } from '@modules/auth/auth.controller'
 import { AuthService } from '@modules/auth/auth.service'
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard'
+import { JWT_ALGORITHMS } from '@modules/auth/jwt-algorithms'
 
 @Global()
 @Module({
@@ -20,6 +21,10 @@ import { JwtAuthGuard } from '@common/guards/jwt-auth.guard'
         secret: configService.get('JWT_SECRET') ?? randomBytes(32).toString('hex'),
         signOptions: {
           expiresIn: configService.get('JWT_EXPIRY') ?? '15m',
+          algorithm: JWT_ALGORITHMS[0],
+        },
+        verifyOptions: {
+          algorithms: JWT_ALGORITHMS,
         },
       }),
     }),
