@@ -100,4 +100,10 @@ export class VideosController {
   backfillMetadata(): void {
     void this.videosService.backfillExternalMetadata()
   }
+
+  @Post('backfill-metadata/cancel')
+  @HttpCode(HttpStatus.ACCEPTED)
+  cancelBackfillMetadata(): void {
+    this.videosService.cancelBackfillExternalMetadata()
+  }
 }

@@ -6,9 +6,12 @@ import { ConfigTab } from '@/features/settings/config/ConfigTab'
 const mockMutate = vi.fn()
 const mockPush = vi.fn()
 const metadataTriggerMock = vi.fn()
+const metadataCancelMock = vi.fn()
 let metadataRefreshState = {
   trigger: metadataTriggerMock,
+  cancel: metadataCancelMock,
   isRefreshing: false,
+  isCancelling: false,
   progress: { current: 0, total: 0 },
 }
 
@@ -49,7 +52,9 @@ vi.mock('@/hooks/use-channels-metadata-refresh', () => ({
 vi.mock('@/hooks/use-videos-metadata-backfill', () => ({
   useVideosMetadataBackfill: () => ({
     trigger: vi.fn(),
+    cancel: vi.fn(),
     isRefreshing: false,
+    isCancelling: false,
     progress: { current: 0, total: 0 },
   }),
 }))
@@ -68,9 +73,12 @@ describe('ConfigTab', () => {
     mockMutate.mockClear()
     mockPush.mockClear()
     metadataTriggerMock.mockClear()
+    metadataCancelMock.mockClear()
     metadataRefreshState = {
       trigger: metadataTriggerMock,
+      cancel: metadataCancelMock,
       isRefreshing: false,
+      isCancelling: false,
       progress: { current: 0, total: 0 },
     }
     vi.useFakeTimers()
@@ -258,17 +266,38 @@ describe('ConfigTab', () => {
     expect(metadataTriggerMock).toHaveBeenCalledTimes(1)
   })
 
-  it('disables the metadata refresh button and shows progress while running', () => {
+  it('shows a cancel button and triggers cancellation while running', () => {
     metadataRefreshState = {
       trigger: metadataTriggerMock,
+      cancel: metadataCancelMock,
       isRefreshing: true,
+      isCancelling: false,
       progress: { current: 1, total: 4 },
     }
 
     renderConfigTab()
 
+    const cancelButton = screen.getByRole('button', {
+      name: 'configTab.refreshChannelsMetadataCancelButton',
+    })
+    expect(cancelButton).toBeEnabled()
+    fireEvent.click(cancelButton)
+    expect(metadataCancelMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('disables the cancel button until the backend confirms the job is running', () => {
+    metadataRefreshState = {
+      trigger: metadataTriggerMock,
+      cancel: metadataCancelMock,
+      isRefreshing: true,
+      isCancelling: false,
+      progress: { current: 0, total: 0 },
+    }
+
+    renderConfigTab()
+
     expect(
-      screen.getByRole('button', { name: 'configTab.refreshChannelsMetadataLoading' }),
+      screen.getByRole('button', { name: 'configTab.refreshChannelsMetadataCancelButton' }),
     ).toBeDisabled()
   })
 

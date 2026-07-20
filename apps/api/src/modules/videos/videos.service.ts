@@ -132,6 +132,7 @@ function pickFromBucket(
 export class VideosService {
   private readonly logger = new Logger(VideosService.name)
   private metadataBackfillInProgress = false
+  private metadataBackfillCancelRequested = false
 
   constructor(
     private readonly prisma: PrismaService,
@@ -229,6 +230,7 @@ export class VideosService {
       return
     }
     this.metadataBackfillInProgress = true
+    this.metadataBackfillCancelRequested = false
     let updated = 0
     let failed = 0
 
@@ -259,6 +261,7 @@ export class VideosService {
       await Promise.all(
         videos.map((video, index) =>
           limit(async () => {
+            if (this.metadataBackfillCancelRequested) return
             try {
               const metadata = await this.youtubeMetadata.fetchVideoMetadata(video.youtubeId)
               const channelId =
@@ -305,8 +308,16 @@ export class VideosService {
     } catch (error) {
       this.logger.error(`External video metadata backfill aborted: ${error}`)
     } finally {
+      const cancelled = this.metadataBackfillCancelRequested
       this.metadataBackfillInProgress = false
-      this.events.emitVideosMetadataComplete(updated, failed)
+      this.metadataBackfillCancelRequested = false
+      this.events.emitVideosMetadataComplete(updated, failed, cancelled)
+    }
+  }
+
+  cancelBackfillExternalMetadata(): void {
+    if (this.metadataBackfillInProgress) {
+      this.metadataBackfillCancelRequested = true
     }
   }
 
