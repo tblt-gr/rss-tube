@@ -193,9 +193,7 @@
   .content {
     margin: var(--container-margin);
   }
-}
 
-@media (--breakpoint-xs) {
   .sortButton {
     margin-left: 0;
   }
