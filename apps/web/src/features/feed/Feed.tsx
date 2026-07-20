@@ -261,6 +261,15 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
       )}
       {showCategoryBar && (
         <CategoryBar ariaLabel={t('categoriesTab.title')}>
+          {selectedChannel && (
+            <Chip
+              active
+              onRemove={() => handleChannelSelect(selectedChannel.id)}
+              removeAriaLabel={t('feed.clearChannelFilter')}
+            >
+              {selectedChannel.name}
+            </Chip>
+          )}
           <Chip active={activeCategoryId === null} onClick={() => handleCategoryChange(null)}>
             {t('feed.chipAll')}
           </Chip>
@@ -277,15 +286,6 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
           <Chip active={showHidden} onClick={() => setShowHidden((value) => !value)}>
             {t('feed.chipHidden')}
           </Chip>
-          {selectedChannel && (
-            <Chip
-              active
-              onRemove={() => handleChannelSelect(selectedChannel.id)}
-              removeAriaLabel={t('feed.clearChannelFilter')}
-            >
-              {selectedChannel.name}
-            </Chip>
-          )}
         </CategoryBar>
       )}
       {(isLoading || error) && <FeedSkeleton columnCount={columnCount} />}

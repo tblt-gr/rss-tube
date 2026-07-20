@@ -252,7 +252,7 @@ export function Sidebar({
               <button
                 key={channel.id}
                 type="button"
-                title={channel.name}
+                title={`${channel.name}\n${t('sidebar.channelFilterHint')}`}
                 className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}${isMuted ? ` ${styles.muted}` : ''}`}
                 onClick={(e) => {
                   if (e.ctrlKey || e.metaKey) {

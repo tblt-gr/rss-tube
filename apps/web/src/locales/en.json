@@ -46,7 +46,8 @@
     "addPlaylist": "Add playlist",
     "addChannel": "Add channel",
     "channelsLoadError": "Unable to load subscriptions.",
-    "playlistsLoadError": "Unable to load playlists."
+    "playlistsLoadError": "Unable to load playlists.",
+    "channelFilterHint": "Ctrl+click to filter the feed by this channel"
   },
   "pageTitle": {
     "home": "Home",

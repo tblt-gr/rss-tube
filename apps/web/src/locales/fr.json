@@ -46,7 +46,8 @@
     "addPlaylist": "Ajouter une playlist",
     "addChannel": "Ajouter une chaîne",
     "channelsLoadError": "Impossible de charger les abonnements.",
-    "playlistsLoadError": "Impossible de charger les playlists."
+    "playlistsLoadError": "Impossible de charger les playlists.",
+    "channelFilterHint": "Ctrl+clic pour filtrer le fil sur cette chaîne"
   },
   "pageTitle": {
     "home": "Accueil",
