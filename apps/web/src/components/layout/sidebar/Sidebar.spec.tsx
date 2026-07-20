@@ -1,4 +1,5 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { useLocation } from 'react-router-dom'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -314,5 +315,22 @@ describe('Sidebar — channel filtering by category', () => {
     expect(getByText('Tech Channel')).toBeTruthy()
     expect(queryByText('Music Channel')).toBeNull()
     expect(queryByText('No Category')).toBeNull()
+  })
+
+  it('ctrl+click on a channel filters the subscriptions feed by that channel', () => {
+    function LocationDisplay() {
+      const location = useLocation()
+      return <div data-testid="location">{`${location.pathname}${location.search}`}</div>
+    }
+    render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Sidebar isOpen activeCategoryId={null} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
+        <LocationDisplay />
+      </MemoryRouter>,
+    )
+
+    fireEvent.click(screen.getByText('Tech Channel'), { ctrlKey: true })
+
+    expect(screen.getByTestId('location')).toHaveTextContent('/subscriptions?channel=1')
   })
 })

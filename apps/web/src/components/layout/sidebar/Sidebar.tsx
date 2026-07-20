@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { Category } from '@shared/schemas/category.schema'
+import { generateSlug } from '@shared/slug'
 import { useChannels } from '@/api/channels'
 import { usePlaylists, usePrefetchPlaylist } from '@/api/playlists'
 import { useCategories } from '@/api/categories'
@@ -126,6 +127,20 @@ export function Sidebar({
     [playerState, minimize, navigate, isOverlay, onClose],
   )
 
+  const filterFeedByChannel = useCallback(
+    (channelId: number) => {
+      const activeCategory =
+        activeCategoryId != null
+          ? categories.find((c: Category) => c.id === activeCategoryId)
+          : null
+      const base = activeCategory
+        ? `/subscriptions/${generateSlug(activeCategory.name)}`
+        : '/subscriptions'
+      navigateMiniPlayer(`${base}?channel=${channelId}`)
+    },
+    [activeCategoryId, categories, navigateMiniPlayer],
+  )
+
   useEffect(() => {
     if (!isOverlay || !onClose) return
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -239,7 +254,12 @@ export function Sidebar({
                 type="button"
                 title={channel.name}
                 className={`${styles.listItem}${isActive ? ` ${styles.listItemActive}` : ''}${isMuted ? ` ${styles.muted}` : ''}`}
-                onClick={() => {
+                onClick={(e) => {
+                  if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault()
+                    filterFeedByChannel(channel.id)
+                    return
+                  }
                   if (channel.youtubeChannelId != null)
                     navigateMiniPlayer(`/channel/${channel.youtubeChannelId}`)
                 }}

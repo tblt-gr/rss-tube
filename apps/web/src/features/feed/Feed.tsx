@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { Video } from '@shared/schemas/video.schema'
 import { generateSlug } from '@shared/slug'
 import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
@@ -46,7 +46,11 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const menu = useContextMenuState<Video>()
   const [showHidden, setShowHidden] = useState(false)
   const isMobile = useMediaQuery(BREAKPOINT_QUERY.md)
-  const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const channelParam = searchParams.get('channel')
+  const parsedChannelId = channelParam ? Number(channelParam) : null
+  const selectedChannelId =
+    parsedChannelId != null && Number.isInteger(parsedChannelId) ? parsedChannelId : null
   const { data: channels = [] } = useChannels()
   const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
@@ -173,16 +177,31 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   )
 
   const selectedChannel =
-    selectedChannelId == null ? null : channels.find((c) => c.id === selectedChannelId) ?? null
+    selectedChannelId == null ? null : (channels.find((c) => c.id === selectedChannelId) ?? null)
 
   const handleChannelSelect = useCallback(
-    (id: number) => setSelectedChannelId((prev) => (prev === id ? null : id)),
-    [],
+    (id: number) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (selectedChannelId === id) next.delete('channel')
+          else next.set('channel', String(id))
+          return next
+        },
+        { replace: true },
+      )
+    },
+    [selectedChannelId, setSearchParams],
   )
 
-  const showChannelStrip = isMobile && channels.length > 0
+  const stripChannels =
+    activeCategoryId == null
+      ? channels
+      : channels.filter((c) => c.categoryIds.includes(activeCategoryId))
+
+  const showChannelStrip = isMobile && stripChannels.length > 0
   const showCategorySkeleton = isLoading || error
-  const showCategoryBar = !showCategorySkeleton && selectedChannelId == null
+  const showCategoryBar = !showCategorySkeleton
 
   return (
     <PageContainer sidebarOpen={sidebarOpen} variant="fill" mobileFlushTop>
@@ -198,7 +217,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
       {showChannelStrip && (
         <>
           <ChannelStrip
-            channels={channels}
+            channels={stripChannels}
             selectedChannelId={selectedChannelId}
             onSelect={handleChannelSelect}
           />
