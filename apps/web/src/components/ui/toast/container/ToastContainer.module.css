@@ -18,5 +18,8 @@
   .container {
     top: var(--spacing-lg);
     bottom: auto;
+    left: auto;
+    right: var(--spacing-xl);
+    align-items: flex-end;
   }
 }
