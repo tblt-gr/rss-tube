@@ -108,9 +108,9 @@ const mockVideo: Video = {
   isLiked: false,
 }
 
-function renderFeed(props: { activeCategoryId?: number | null } = {}) {
+function renderFeed(props: { activeCategoryId?: number | null; initialEntries?: string[] } = {}) {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={props.initialEntries ?? ['/subscriptions']}>
       <Feed activeCategoryId={props.activeCategoryId ?? null} />
     </MemoryRouter>,
   )
@@ -465,21 +465,41 @@ describe('Feed — channel strip (mobile)', () => {
     expect(screen.queryByRole('button', { name: /My Channel/ })).not.toBeInTheDocument()
   })
 
-  it('selecting a channel filters the feed, hides the category bar and shows the view button', async () => {
+  it('selecting a channel filters the feed, keeps the category bar and shows the view button', async () => {
     renderFeed()
     await userEvent.click(screen.getByRole('button', { name: /My Channel/ }))
     expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
       expect.objectContaining({ channelId: 7 }),
     )
-    expect(screen.queryByRole('button', { name: 'feed.chipAll' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'feed.chipAll' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'subscriptions.viewChannel' })).toBeInTheDocument()
   })
 
-  it('re-clicking the active channel deselects it and restores the category bar', async () => {
+  it('only shows channels of the active category in the strip', () => {
+    const inCategory = { ...mockChannel, id: 7, name: 'In Category', categoryIds: [1] } as Channel
+    const outCategory = { ...mockChannel, id: 8, name: 'Out Category', categoryIds: [2] } as Channel
+    mockChannels = [inCategory, outCategory]
+    renderFeed({ activeCategoryId: 1 })
+    expect(screen.getByRole('button', { name: /In Category/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Out Category/ })).not.toBeInTheDocument()
+  })
+
+  it('strips a stale channel param when the channel no longer exists', async () => {
+    renderFeed({ initialEntries: ['/subscriptions?channel=999'] })
+    await waitFor(() =>
+      expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
+        expect.objectContaining({ channelId: undefined }),
+      ),
+    )
+  })
+
+  it('re-clicking the active channel deselects it', async () => {
     renderFeed()
     const avatar = screen.getByRole('button', { name: /My Channel/ })
     await userEvent.click(avatar)
-    expect(screen.queryByRole('button', { name: 'feed.chipAll' })).not.toBeInTheDocument()
+    expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
+      expect.objectContaining({ channelId: 7 }),
+    )
     await userEvent.click(avatar)
     expect(screen.getByRole('button', { name: 'feed.chipAll' })).toBeInTheDocument()
     expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(

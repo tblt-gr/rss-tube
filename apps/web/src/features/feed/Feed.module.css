@@ -14,8 +14,6 @@
   display: flex;
   justify-content: flex-end;
   padding: 0 var(--spacing-xs);
-  margin-bottom: var(--spacing-md);
-  margin-top: var(--spacing-md);
 }
 
 .pullIndicator {
