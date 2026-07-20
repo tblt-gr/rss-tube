@@ -1,6 +1,7 @@
 import { createHmac } from 'crypto'
 import { JwtService } from '@nestjs/jwt'
 import { describe, expect, it } from 'vitest'
+import { JWT_ALGORITHMS } from '@modules/auth/jwt-algorithms'
 
 const SECRET = 'test-secret'
 
@@ -27,8 +28,8 @@ function forgeToken(alg: string, sign: boolean): string {
 describe('JWT algorithm pinning', () => {
   const jwtService = new JwtService({
     secret: SECRET,
-    signOptions: { expiresIn: '15m', algorithm: 'HS256' },
-    verifyOptions: { algorithms: ['HS256'] },
+    signOptions: { expiresIn: '15m', algorithm: JWT_ALGORITHMS[0] },
+    verifyOptions: { algorithms: JWT_ALGORITHMS },
   })
 
   it('verifies a legitimately signed HS256 token', () => {
