@@ -7,6 +7,27 @@ import { BROWSER_USER_AGENT } from '@lib/http-constants'
 
 const INT32_MAX = 2_147_483_647
 
+const TRUSTED_META_HOSTS = new Set([
+  'www.youtube.com',
+  'youtube.com',
+  'consent.youtube.com',
+  'consent.google.com',
+])
+
+function isTrustedMetaHost(hostname: string | undefined | null): boolean {
+  return TRUSTED_META_HOSTS.has((hostname ?? '').toLowerCase())
+}
+
+function isTrustedMetaUrl(url: string): boolean {
+  if (!URL.canParse(url)) return false
+  const parsed = new URL(url)
+  return (
+    parsed.protocol === 'https:' &&
+    parsed.port === '' &&
+    isTrustedMetaHost(parsed.hostname)
+  )
+}
+
 @Injectable()
 export class YoutubeMetadataService {
   private readonly logger = new Logger(YoutubeMetadataService.name)
@@ -151,7 +172,7 @@ export class YoutubeMetadataService {
   async resolveChannelMeta(
     channelPageUrl: string,
   ): Promise<{ channelId: string | null; avatarUrl: string | null; bannerUrl: string | null }> {
-    if (!channelPageUrl.startsWith('https://www.youtube.com/')) {
+    if (!isTrustedMetaUrl(channelPageUrl)) {
       return { channelId: null, avatarUrl: null, bannerUrl: null }
     }
 
@@ -159,6 +180,11 @@ export class YoutubeMetadataService {
       const response = await axios.get<string>(channelPageUrl, {
         timeout: 10_000,
         maxRedirects: 3,
+        beforeRedirect: (options) => {
+          if (!isTrustedMetaHost(options.hostname)) {
+            throw new Error(`Blocked redirect to untrusted host: ${options.hostname}`)
+          }
+        },
         headers: {
           'User-Agent': BROWSER_USER_AGENT,
           Accept: 'text/html',
