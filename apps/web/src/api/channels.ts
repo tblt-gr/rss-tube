@@ -111,6 +111,10 @@ export function refreshAllChannelsMetadata() {
   return api.post<void>('/channels/refresh-all-metadata', {})
 }
 
+export function cancelRefreshAllChannelsMetadata() {
+  return api.post<void>('/channels/refresh-all-metadata/cancel', {})
+}
+
 export function useDeleteChannel() {
   const queryClient = useQueryClient()
   return useMutation({

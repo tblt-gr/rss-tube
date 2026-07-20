@@ -888,7 +888,7 @@ describe('ChannelsService', () => {
       expect(prisma.channel.update).toHaveBeenCalledTimes(2)
       expect(events.emitChannelsMetadataProgress).toHaveBeenCalledTimes(2)
       expect(events.emitChannelsMetadataProgress).toHaveBeenLastCalledWith(2, 2, expect.any(String))
-      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(2, 0)
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(2, 0, false)
     })
 
     it('should count a failing channel and keep processing the others', async () => {
@@ -905,14 +905,42 @@ describe('ChannelsService', () => {
       await service.refreshAllMetadata()
 
       expect(prisma.channel.update).toHaveBeenCalledTimes(1)
-      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(1, 1)
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(1, 1, false)
+    })
+
+    it('should finish the in-flight channel and skip the rest when cancelled', async () => {
+      const channels = [
+        makeChannel({ id: 1, name: 'A', youtubeId: 'UC1' }),
+        makeChannel({ id: 2, name: 'B', youtubeId: 'UC2' }),
+      ]
+      prisma.channel.findMany.mockResolvedValue(channels)
+      rss.fetchChannelVideos.mockResolvedValue([makeRssEntry({ authorName: 'Fresh' })])
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({
+        channelId: 'UC1',
+        avatarUrl: 'https://yt3.ggpht.com/a.jpg',
+        bannerUrl: null,
+      })
+      prisma.channel.update.mockImplementationOnce(() => {
+        service.cancelRefreshAllMetadata()
+        return Promise.resolve(makeChannel())
+      })
+
+      await service.refreshAllMetadata()
+
+      expect(prisma.channel.update).toHaveBeenCalledTimes(1)
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(1, 0, true)
+    })
+
+    it('should ignore a cancel request when no refresh is running', () => {
+      expect(() => service.cancelRefreshAllMetadata()).not.toThrow()
+      expect(events.emitChannelsMetadataComplete).not.toHaveBeenCalled()
     })
 
     it('should swallow a load failure, still emit completion and release the guard', async () => {
       prisma.channel.findMany.mockRejectedValueOnce(new Error('db down'))
 
       await expect(service.refreshAllMetadata()).resolves.toBeUndefined()
-      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(0, 0)
+      expect(events.emitChannelsMetadataComplete).toHaveBeenCalledWith(0, 0, false)
 
       prisma.channel.findMany.mockResolvedValue([])
       await service.refreshAllMetadata()

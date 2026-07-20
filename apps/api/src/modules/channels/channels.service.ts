@@ -41,6 +41,7 @@ type ChannelMetadataInput = {
 export class ChannelsService {
   private readonly logger = new Logger(ChannelsService.name)
   private metadataRefreshInProgress = false
+  private metadataRefreshCancelRequested = false
 
   constructor(
     private readonly prisma: PrismaService,
@@ -375,6 +376,7 @@ export class ChannelsService {
       return
     }
     this.metadataRefreshInProgress = true
+    this.metadataRefreshCancelRequested = false
     let updated = 0
     let failed = 0
 
@@ -396,6 +398,7 @@ export class ChannelsService {
       await Promise.all(
         channels.map((channel, index) =>
           limit(async () => {
+            if (this.metadataRefreshCancelRequested) return
             try {
               await this.applyChannelMetadata(channel as ChannelMetadataInput)
               updated++
@@ -418,8 +421,16 @@ export class ChannelsService {
     } catch (error) {
       this.logger.error(`Channel metadata refresh aborted: ${error}`)
     } finally {
+      const cancelled = this.metadataRefreshCancelRequested
       this.metadataRefreshInProgress = false
-      this.events.emitChannelsMetadataComplete(updated, failed)
+      this.metadataRefreshCancelRequested = false
+      this.events.emitChannelsMetadataComplete(updated, failed, cancelled)
+    }
+  }
+
+  cancelRefreshAllMetadata(): void {
+    if (this.metadataRefreshInProgress) {
+      this.metadataRefreshCancelRequested = true
     }
   }
 

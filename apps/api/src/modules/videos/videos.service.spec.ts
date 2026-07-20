@@ -1215,7 +1215,7 @@ describe('VideosService', () => {
         where: { id: 2 },
         data: expect.objectContaining({ channelId: 9 }),
       })
-      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(2, 0)
+      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(2, 0, false)
     })
 
     it('should count failures without aborting the whole job', async () => {
@@ -1231,7 +1231,32 @@ describe('VideosService', () => {
       await service.backfillExternalMetadata()
 
       expect(prisma.video.update).toHaveBeenCalledTimes(1)
-      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(1, 1)
+      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(1, 1, false)
+    })
+
+    it('should finish the in-flight video and skip the rest when cancelled', async () => {
+      configService.get.mockImplementation((key: string) =>
+        key === 'GOOGLE_API_KEY' ? 'test-key' : key === 'CHANNEL_METADATA_CONCURRENCY' ? 1 : 0,
+      )
+      prisma.video.findMany.mockResolvedValue([
+        { id: 1, youtubeId: 'v1', channelId: 5, title: 'A' },
+        { id: 2, youtubeId: 'v2', channelId: 5, title: 'B' },
+      ])
+      youtube.fetchVideoMetadata.mockResolvedValue(makeMetadata())
+      prisma.video.update.mockImplementationOnce(() => {
+        service.cancelBackfillExternalMetadata()
+        return Promise.resolve({})
+      })
+
+      await service.backfillExternalMetadata()
+
+      expect(prisma.video.update).toHaveBeenCalledTimes(1)
+      expect(events.emitVideosMetadataComplete).toHaveBeenCalledWith(1, 0, true)
+    })
+
+    it('should ignore a cancel request when no backfill is running', () => {
+      expect(() => service.cancelBackfillExternalMetadata()).not.toThrow()
+      expect(events.emitVideosMetadataComplete).not.toHaveBeenCalled()
     })
 
     it('should skip a concurrent run while one is already in progress', async () => {

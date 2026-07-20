@@ -74,12 +74,16 @@ export function ConfigTab() {
   const push = useToastStore((s) => s.push)
   const {
     trigger: triggerMetadataRefresh,
+    cancel: cancelMetadataRefresh,
     isRefreshing: isRefreshingMetadata,
+    isCancelling: isCancellingMetadata,
     progress: metadataProgress,
   } = useChannelsMetadataRefresh()
   const {
     trigger: triggerVideosBackfill,
+    cancel: cancelVideosBackfill,
     isRefreshing: isBackfillingVideos,
+    isCancelling: isCancellingVideos,
     progress: videosBackfillProgress,
   } = useVideosMetadataBackfill()
 
@@ -595,19 +599,29 @@ export function ConfigTab() {
             <label className={styles.label}>{t('configTab.refreshChannelsMetadataLabel')}</label>
             <p className={styles.fieldHint}>{t('configTab.refreshChannelsMetadataHint')}</p>
             <div className={styles.inlineAction}>
-              <Button
-                variant="secondary-outline"
-                icon="refresh"
-                onClick={triggerMetadataRefresh}
-                disabled={isRefreshingMetadata}
-              >
-                {isRefreshingMetadata
-                  ? t('configTab.refreshChannelsMetadataLoading', {
-                      current: metadataProgress.current,
-                      total: metadataProgress.total,
-                    })
-                  : t('configTab.refreshChannelsMetadataButton')}
-              </Button>
+              {isRefreshingMetadata ? (
+                <Button
+                  variant="accent-red"
+                  icon="close"
+                  onClick={cancelMetadataRefresh}
+                  disabled={isCancellingMetadata || metadataProgress.total === 0}
+                >
+                  {isCancellingMetadata
+                    ? t('configTab.refreshChannelsMetadataCancelling')
+                    : t('configTab.refreshChannelsMetadataCancelButton', {
+                        current: metadataProgress.current,
+                        total: metadataProgress.total,
+                      })}
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary-outline"
+                  icon="refresh"
+                  onClick={triggerMetadataRefresh}
+                >
+                  {t('configTab.refreshChannelsMetadataButton')}
+                </Button>
+              )}
             </div>
             {isRefreshingMetadata && metadataProgress.name && (
               <p className={styles.fieldHint} aria-live="polite">
@@ -623,19 +637,25 @@ export function ConfigTab() {
               <label className={styles.label}>{t('configTab.backfillVideosMetadataLabel')}</label>
               <p className={styles.fieldHint}>{t('configTab.backfillVideosMetadataHint')}</p>
               <div className={styles.inlineAction}>
-                <Button
-                  variant="secondary-outline"
-                  icon="refresh"
-                  onClick={triggerVideosBackfill}
-                  disabled={isBackfillingVideos}
-                >
-                  {isBackfillingVideos
-                    ? t('configTab.backfillVideosMetadataLoading', {
-                        current: videosBackfillProgress.current,
-                        total: videosBackfillProgress.total,
-                      })
-                    : t('configTab.backfillVideosMetadataButton')}
-                </Button>
+                {isBackfillingVideos ? (
+                  <Button
+                    variant="accent-red"
+                    icon="close"
+                    onClick={cancelVideosBackfill}
+                    disabled={isCancellingVideos || videosBackfillProgress.total === 0}
+                  >
+                    {isCancellingVideos
+                      ? t('configTab.backfillVideosMetadataCancelling')
+                      : t('configTab.backfillVideosMetadataCancelButton', {
+                          current: videosBackfillProgress.current,
+                          total: videosBackfillProgress.total,
+                        })}
+                  </Button>
+                ) : (
+                  <Button variant="secondary-outline" icon="refresh" onClick={triggerVideosBackfill}>
+                    {t('configTab.backfillVideosMetadataButton')}
+                  </Button>
+                )}
               </div>
               {isBackfillingVideos && videosBackfillProgress.title && (
                 <p className={styles.fieldHint} aria-live="polite">

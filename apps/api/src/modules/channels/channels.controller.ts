@@ -68,6 +68,12 @@ export class ChannelsController {
     void this.channelsService.refreshAllMetadata()
   }
 
+  @Post('refresh-all-metadata/cancel')
+  @HttpCode(HttpStatus.ACCEPTED)
+  cancelRefreshAllMetadata(): void {
+    this.channelsService.cancelRefreshAllMetadata()
+  }
+
   @Post(':id/refresh-metadata')
   async refreshMetadata(@Param('id', ParseIntPipe) id: number): Promise<Channel> {
     return this.channelsService.refreshMetadata(id)

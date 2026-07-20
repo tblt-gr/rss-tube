@@ -124,6 +124,10 @@ export function backfillVideosMetadata() {
   return api.post<void>('/videos/backfill-metadata', {})
 }
 
+export function cancelBackfillVideosMetadata() {
+  return api.post<void>('/videos/backfill-metadata/cancel', {})
+}
+
 export function useUpdateVideoPosition() {
   const queryClient = useQueryClient()
   return useMutation({
