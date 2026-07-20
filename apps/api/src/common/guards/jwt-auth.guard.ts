@@ -6,6 +6,7 @@ import { FastifyRequest } from 'fastify'
 import { ErrorCode } from '@shared/errors'
 import type { Env } from '@config/env.schema'
 import type { JwtPayload } from '@modules/auth/auth.service'
+import { JWT_ALGORITHMS } from '@modules/auth/jwt-algorithms'
 import { PrismaService } from '@database/prisma.service'
 import { IS_PUBLIC_KEY } from '@common/decorators/public.decorator'
 
@@ -39,7 +40,7 @@ export class JwtAuthGuard implements CanActivate {
 
     let payload: JwtPayload
     try {
-      payload = this.jwtService.verify<JwtPayload>(token)
+      payload = this.jwtService.verify<JwtPayload>(token, { algorithms: JWT_ALGORITHMS })
     } catch {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
     }

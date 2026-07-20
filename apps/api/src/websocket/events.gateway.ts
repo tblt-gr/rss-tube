@@ -9,6 +9,7 @@ import {
 } from '@nestjs/websockets'
 import { Server, Socket } from 'socket.io'
 import type { JwtPayload } from '@modules/auth/auth.service'
+import { JWT_ALGORITHMS } from '@modules/auth/jwt-algorithms'
 import { PrismaService } from '@database/prisma.service'
 
 @WebSocketGateway({
@@ -47,7 +48,9 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     let payload: JwtPayload & { exp?: number }
     try {
-      payload = this.jwtService.verify<JwtPayload & { exp?: number }>(token)
+      payload = this.jwtService.verify<JwtPayload & { exp?: number }>(token, {
+        algorithms: JWT_ALGORITHMS,
+      })
     } catch {
       client.disconnect(true)
       return
