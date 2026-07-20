@@ -598,6 +598,7 @@
     "newVideosAvailable_one": "{{count}} new video available",
     "newVideosAvailable_other": "{{count}} new videos available",
     "feedUpToDate": "Feed is up to date",
+    "channelUpToDate": "Channel is up to date",
     "movedToFirst": "Video moved to top",
     "movedToLast": "Video moved to bottom",
     "thumbnailSet": "Playlist thumbnail updated",

@@ -3,7 +3,10 @@ import { z } from 'zod'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import { FeedService } from '@modules/feed/feed.service'
 
-const RefreshBodySchema = z.object({ force: z.boolean().optional() })
+const RefreshBodySchema = z.object({
+  force: z.boolean().optional(),
+  channelId: z.string().optional(),
+})
 
 @Controller('feed')
 export class FeedController {
@@ -11,8 +14,11 @@ export class FeedController {
 
   @Post('refresh')
   async refresh(
-    @Body(new ZodValidationPipe(RefreshBodySchema)) body: { force?: boolean },
+    @Body(new ZodValidationPipe(RefreshBodySchema)) body: { force?: boolean; channelId?: string },
   ): Promise<{ newVideos: number }> {
+    if (body.channelId) {
+      return this.feedService.refreshSingleChannel(body.channelId, body.force ?? false)
+    }
     return this.feedService.refreshAll(body.force ?? false)
   }
 }

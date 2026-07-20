@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom'
 import { useRefresh } from '@/hooks/use-refresh'
 import { useDebounce } from '@/hooks/use-debounce'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
@@ -55,6 +55,12 @@ export function Header({ onMenuToggle }: HeaderProps) {
 
   const isMarkersPage = location.pathname === '/markers'
   const isSubscriptionsPage = location.pathname === '/subscriptions'
+  const isSubscriptionsFeed =
+    isSubscriptionsPage || location.pathname.startsWith('/subscriptions/')
+  const isHomePage = location.pathname === '/'
+  const channelMatch = useMatch('/channel/:id')
+  const channelId = channelMatch?.params.id
+  const showRefreshButton = isSubscriptionsFeed || isHomePage || Boolean(channelId)
   const isSettingsPage =
     location.pathname === '/settings' || location.pathname.startsWith('/settings/')
 
@@ -134,11 +140,11 @@ export function Header({ onMenuToggle }: HeaderProps) {
                 <Logo />
               </Link>
 
-              {isSubscriptionsPage && (
+              {showRefreshButton && (
                 <IconButton
                   icon="refresh"
                   label={t('header.refreshButton')}
-                  onClick={trigger}
+                  onClick={() => trigger(channelId)}
                   spinning={isRefreshing}
                 />
               )}

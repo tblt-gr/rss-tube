@@ -381,6 +381,57 @@ describe('FeedService', () => {
     expect(events.emitRefreshProgress).toHaveBeenCalledTimes(10)
   })
 
+  describe('refreshSingleChannel', () => {
+    it('should only query the requested channel', async () => {
+      prisma.channel.findMany.mockResolvedValue([makeChannel()])
+      rss.fetchChannelVideos.mockResolvedValue([])
+
+      await service.refreshSingleChannel('UC_test')
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { muted: false, youtubeId: 'UC_test' },
+        }),
+      )
+    })
+
+    it('should refresh the channel and emit completion', async () => {
+      prisma.channel.findMany.mockResolvedValue([makeChannel()])
+      rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.refreshSingleChannel('UC_test')
+
+      expect(result.newVideos).toBe(1)
+      expect(events.emitRefreshProgress).toHaveBeenCalledWith(1, 1)
+      expect(events.emitRefreshComplete).toHaveBeenCalledWith(1)
+    })
+
+    it('should emit completion without fetching when the channel is not found or muted', async () => {
+      prisma.channel.findMany.mockResolvedValue([])
+
+      const result = await service.refreshSingleChannel('UC_missing')
+
+      expect(result.newVideos).toBe(0)
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
+      expect(events.emitRefreshComplete).toHaveBeenCalledWith(0)
+    })
+
+    it('should force-refresh a recently fetched channel', async () => {
+      const recentDate = new Date(Date.now() - 5 * 60 * 1000)
+      prisma.channel.findMany.mockResolvedValue([makeChannel({ lastFetchedAt: recentDate })])
+      rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.refreshSingleChannel('UC_test', true)
+
+      expect(result.newVideos).toBe(1)
+      expect(rss.fetchChannelVideos).toHaveBeenCalledOnce()
+    })
+  })
+
   describe('channel filters', () => {
     it('should not create videos excluded by a BLACKLIST filter', async () => {
       const channels = [
