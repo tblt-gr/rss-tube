@@ -97,4 +97,35 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
 
     expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
   })
+
+  it('keeps up to 3 redirects and guards them with a host allowlist', async () => {
+    mockedAxiosGet.mockResolvedValueOnce({ data: makePage() })
+
+    await service.resolveChannelMeta(CHANNEL_URL)
+
+    const config = mockedAxiosGet.mock.calls[0][1] as {
+      maxRedirects: number
+      beforeRedirect: (options: { hostname?: string }) => void
+    }
+    expect(config.maxRedirects).toBe(3)
+    expect(typeof config.beforeRedirect).toBe('function')
+
+    expect(() => config.beforeRedirect({ hostname: 'consent.youtube.com' })).not.toThrow()
+    expect(() => config.beforeRedirect({ hostname: 'consent.google.com' })).not.toThrow()
+    expect(() => config.beforeRedirect({ hostname: 'www.youtube.com' })).not.toThrow()
+  })
+
+  it('blocks a redirect to a host outside the allowlist', async () => {
+    mockedAxiosGet.mockResolvedValueOnce({ data: makePage() })
+
+    await service.resolveChannelMeta(CHANNEL_URL)
+
+    const config = mockedAxiosGet.mock.calls[0][1] as {
+      beforeRedirect: (options: { hostname?: string }) => void
+    }
+    expect(() => config.beforeRedirect({ hostname: 'evil.example.com' })).toThrow(
+      /untrusted host/,
+    )
+    expect(() => config.beforeRedirect({ hostname: undefined })).toThrow(/untrusted host/)
+  })
 })

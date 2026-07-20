@@ -7,6 +7,13 @@ import { BROWSER_USER_AGENT } from '@lib/http-constants'
 
 const INT32_MAX = 2_147_483_647
 
+const TRUSTED_META_HOSTS = new Set([
+  'www.youtube.com',
+  'youtube.com',
+  'consent.youtube.com',
+  'consent.google.com',
+])
+
 @Injectable()
 export class YoutubeMetadataService {
   private readonly logger = new Logger(YoutubeMetadataService.name)
@@ -159,6 +166,12 @@ export class YoutubeMetadataService {
       const response = await axios.get<string>(channelPageUrl, {
         timeout: 10_000,
         maxRedirects: 3,
+        beforeRedirect: (options) => {
+          const hostname = (options.hostname ?? '').toLowerCase()
+          if (!TRUSTED_META_HOSTS.has(hostname)) {
+            throw new Error(`Blocked redirect to untrusted host: ${hostname}`)
+          }
+        },
         headers: {
           'User-Agent': BROWSER_USER_AGENT,
           Accept: 'text/html',
