@@ -20,6 +20,10 @@ import { JwtAuthGuard } from '@common/guards/jwt-auth.guard'
         secret: configService.get('JWT_SECRET') ?? randomBytes(32).toString('hex'),
         signOptions: {
           expiresIn: configService.get('JWT_EXPIRY') ?? '15m',
+          algorithm: 'HS256',
+        },
+        verifyOptions: {
+          algorithms: ['HS256'],
         },
       }),
     }),
