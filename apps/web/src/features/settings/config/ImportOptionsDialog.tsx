@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Dialog } from '@/components/ui/dialog/Dialog'
 import { Checkbox } from '@/components/ui/checkbox/Checkbox'
 import { Radio } from '@/components/ui/radio/Radio'
-import { ProgressBar } from '@/components/ui/ProgressBar'
+import { ProgressBar } from '@/components/ui/progress-bar/ProgressBar'
 import type { ImportDataType, ImportOptions } from '@shared/schemas/data.schema'
 import styles from './ImportOptionsDialog.module.css'
 
@@ -17,7 +17,11 @@ const DATA_TYPES: ImportDataType[] = [
   'settings',
 ]
 
-const VIDEO_DEPENDENTS = new Set<ImportDataType>(['markers', 'watchSessionsAndProgress', 'playlists'])
+const VIDEO_DEPENDENTS = new Set<ImportDataType>([
+  'markers',
+  'watchSessionsAndProgress',
+  'playlists',
+])
 
 interface ImportProgress {
   done: number
@@ -75,8 +79,7 @@ export function ImportOptionsDialog({
     onConfirm({ mode, types: Array.from(selectedTypes) })
   }
 
-  const canImport =
-    selectedTypes.size > 0 && (mode === 'merge' || replaceConfirmed) && !isPending
+  const canImport = selectedTypes.size > 0 && (mode === 'merge' || replaceConfirmed) && !isPending
 
   const typeLabels: Record<ImportDataType, string> = {
     categoriesAndChannels: t('importOptionsDialog.typeChannels'),
@@ -101,7 +104,9 @@ export function ImportOptionsDialog({
           disabled: isPending,
         },
         {
-          label: isPending ? t('configTab.importAllLoading') : t('importOptionsDialog.importButton'),
+          label: isPending
+            ? t('configTab.importAllLoading')
+            : t('importOptionsDialog.importButton'),
           onClick: handleConfirm,
           variant: 'primary',
           disabled: !canImport,
@@ -172,11 +177,21 @@ export function ImportOptionsDialog({
 
         <div className={styles.typesSection}>
           <div className={styles.helperLinks}>
-            <button type="button" className={styles.helperLink} onClick={selectAll} disabled={allSelected}>
+            <button
+              type="button"
+              className={styles.helperLink}
+              onClick={selectAll}
+              disabled={allSelected}
+            >
               {t('importOptionsDialog.selectAll')}
             </button>
             <span className={styles.helperSeparator}>·</span>
-            <button type="button" className={styles.helperLink} onClick={deselectAll} disabled={selectedTypes.size === 0}>
+            <button
+              type="button"
+              className={styles.helperLink}
+              onClick={deselectAll}
+              disabled={selectedTypes.size === 0}
+            >
               {t('importOptionsDialog.deselectAll')}
             </button>
           </div>

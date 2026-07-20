@@ -8,7 +8,7 @@ import { useSearchStore } from '@/stores/search-store'
 import { SearchBar } from '@/components/ui/search-bar/SearchBar'
 import { Logo } from '@/components/ui/logo/Logo'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
-import { ProgressBar } from '@/components/ui/ProgressBar'
+import { ProgressBar } from '@/components/ui/progress-bar/ProgressBar'
 import styles from './Header.module.css'
 
 const noop = () => {}

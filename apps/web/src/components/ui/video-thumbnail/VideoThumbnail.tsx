@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ProgressBar } from '@/components/ui/ProgressBar'
+import { ProgressBar } from '@/components/ui/progress-bar/ProgressBar'
 import styles from './VideoThumbnail.module.css'
 
 interface VideoThumbnailProps {
