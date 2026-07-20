@@ -22,7 +22,8 @@
     "error": "An error occurred",
     "confirm": "Confirm",
     "collapse": "Collapse",
-    "expand": "Expand"
+    "expand": "Expand",
+    "scrollToTop": "Back to top"
   },
   "header": {
     "menuButton": "Menu",
@@ -85,6 +86,10 @@
     "loadError": "Unable to load feed.",
     "chipAll": "All",
     "chipHidden": "Hidden videos",
+    "categoryNavPrevious": "Previous categories",
+    "categoryNavNext": "Next categories",
+    "channelNavPrevious": "Previous channels",
+    "channelNavNext": "Next channels",
     "contextMenu": {
       "addToQueue": "Add to queue",
       "watchLater": "Save to \"Watch Later\"",

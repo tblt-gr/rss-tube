@@ -1,0 +1,49 @@
+.button {
+  position: fixed;
+  right: var(--container-margin);
+  bottom: var(--spacing-xl);
+  z-index: 45;
+  width: var(--item-size-lg);
+  height: var(--item-size-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-round);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--box-shadow);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(var(--spacing-lg));
+  pointer-events: none;
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast),
+    background var(--transition-hover);
+}
+
+.button[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.button:hover {
+  background: var(--hover-color);
+}
+
+.button svg {
+  width: var(--icons-size-md);
+  height: var(--icons-size-md);
+}
+
+@media (--breakpoint-md) {
+  .button {
+    right: var(--spacing-lg);
+    bottom: calc(
+      var(--spacing-lg) + var(--mobile-nav-height) + env(safe-area-inset-bottom)
+    );
+  }
+}

@@ -22,7 +22,8 @@
     "showLess": "Moins",
     "moreOptions": "Plus d'options",
     "error": "Une erreur est survenue",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "scrollToTop": "Retour en haut"
   },
   "header": {
     "menuButton": "Menu",
@@ -85,6 +86,10 @@
     "loadError": "Impossible de charger le feed.",
     "chipAll": "Toutes",
     "chipHidden": "Vidéos masquées",
+    "categoryNavPrevious": "Catégories précédentes",
+    "categoryNavNext": "Catégories suivantes",
+    "channelNavPrevious": "Chaînes précédentes",
+    "channelNavNext": "Chaînes suivantes",
     "contextMenu": {
       "addToQueue": "Ajouter à la file d'attente",
       "watchLater": "Enregistrer dans \"À regarder plus tard\"",

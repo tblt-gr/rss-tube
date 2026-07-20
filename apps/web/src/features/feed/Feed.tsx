@@ -27,6 +27,7 @@ import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
 import { Chip } from '@/components/ui/chip/Chip'
 import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import { ChannelStrip } from '@/features/feed/channel-strip/ChannelStrip'
+import { CategoryBar } from '@/features/feed/category-bar/CategoryBar'
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh'
 import { useRefresh } from '@/hooks/use-refresh'
 import { Icon } from '@/components/ui/icon/Icon'
@@ -214,7 +215,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
         </>
       )}
       {showCategorySkeleton && (
-        <div className={styles.chipBar} data-hscroll="true" aria-hidden="true">
+        <CategoryBar interactive={false}>
           {Array.from({ length: 5 }, (_, index) => (
             <div key={index} data-testid="feed-category-skeleton">
               <Skeleton
@@ -224,15 +225,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
               />
             </div>
           ))}
-        </div>
+        </CategoryBar>
       )}
       {showCategoryBar && (
-        <div
-          className={styles.chipBar}
-          data-hscroll="true"
-          role="toolbar"
-          aria-label={t('categoriesTab.title')}
-        >
+        <CategoryBar ariaLabel={t('categoriesTab.title')}>
           <Chip active={activeCategoryId === null} onClick={() => handleCategoryChange(null)}>
             {t('feed.chipAll')}
           </Chip>
@@ -249,7 +245,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
           <Chip active={showHidden} onClick={() => setShowHidden((value) => !value)}>
             {t('feed.chipHidden')}
           </Chip>
-        </div>
+        </CategoryBar>
       )}
       {(isLoading || error) && <FeedSkeleton columnCount={columnCount} />}
       {!isLoading && !error && data?.videos.length === 0 && searchQuery && (
