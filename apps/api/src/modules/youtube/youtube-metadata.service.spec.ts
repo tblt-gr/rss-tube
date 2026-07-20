@@ -90,12 +90,31 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
 
-  it('rejects non-https and malformed channel URLs without any request', async () => {
-    for (const url of ['http://www.youtube.com/channel/UC123', 'not a url', '//www.youtube.com']) {
+  it('rejects non-https, ported and malformed channel URLs without any request', async () => {
+    const urls = [
+      'http://www.youtube.com/channel/UC123',
+      'https://www.youtube.com:8443/channel/UC123',
+      'https://www.youtube.com@evil.example.com/channel/UC123',
+      'not a url',
+      '//www.youtube.com',
+    ]
+    for (const url of urls) {
       const result = await service.resolveChannelMeta(url)
       expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
     }
     expect(mockedAxiosGet).not.toHaveBeenCalled()
+  })
+
+  it('accepts any trusted entry host, not only www.youtube.com', async () => {
+    for (const url of [
+      'https://youtube.com/channel/UC123',
+      'https://consent.youtube.com/channel/UC123',
+    ]) {
+      mockedAxiosGet.mockResolvedValueOnce({ data: makePage() })
+      const result = await service.resolveChannelMeta(url)
+      expect(result.channelId).toBe('UC123')
+    }
+    expect(mockedAxiosGet).toHaveBeenCalledTimes(2)
   })
 
   it('returns null fields when the request fails', async () => {

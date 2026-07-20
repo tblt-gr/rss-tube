@@ -21,7 +21,11 @@ function isTrustedMetaHost(hostname: string | undefined | null): boolean {
 function isTrustedMetaUrl(url: string): boolean {
   if (!URL.canParse(url)) return false
   const parsed = new URL(url)
-  return parsed.protocol === 'https:' && isTrustedMetaHost(parsed.hostname)
+  return (
+    parsed.protocol === 'https:' &&
+    parsed.port === '' &&
+    isTrustedMetaHost(parsed.hostname)
+  )
 }
 
 @Injectable()
