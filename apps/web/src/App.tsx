@@ -39,6 +39,7 @@ import { HistoryPage } from '@/features/history/HistoryPage'
 import { StatsPage } from '@/features/stats/StatsPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { ToastContainer } from '@/components/ui/toast/container/ToastContainer'
+import { ScrollTopButton } from '@/components/ui/scroll-top/ScrollTopButton'
 import { Player } from '@/features/player/Player'
 import { WatchPage } from '@/features/watch/WatchPage'
 import { AuthProvider } from '@/features/auth/AuthProvider'
@@ -202,6 +203,7 @@ function AppLayout() {
         />
       )}
       {showAddPlaylist && <CreatePlaylistDialog onClose={() => setShowAddPlaylist(false)} />}
+      <ScrollTopButton />
       {isMobile && <MobileBottomNav />}
     </>
   )

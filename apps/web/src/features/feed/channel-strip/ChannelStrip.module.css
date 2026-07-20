@@ -34,11 +34,26 @@
   }
 }
 
+.shell {
+  position: relative;
+}
+
 .strip {
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-xs);
+}
+
+.track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--spacing-sm);
+  width: max-content;
+}
+
+.track > * {
+  flex-shrink: 0;
+}
+
+.stripTouch {
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -60,15 +75,60 @@
   );
 }
 
+.stripTouch::-webkit-scrollbar {
+  display: none;
+}
+
 @supports (animation-timeline: scroll()) {
-  .strip {
+  .stripTouch {
     animation: strip-fade-left linear, strip-fade-right linear;
     animation-timeline: scroll(self inline);
   }
 }
 
-.strip::-webkit-scrollbar {
-  display: none;
+.stripDesktop {
+  overflow-x: hidden;
+  scroll-padding-inline: var(--item-size-md);
+}
+
+.shell .navButton {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  height: auto;
+  z-index: 2;
+  background: var(--bg-primary);
+  border-radius: 0;
+}
+
+.navButtonLeft {
+  left: 0;
+}
+
+.navButtonLeft::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--spacing-3xl);
+  background: linear-gradient(to right, var(--bg-primary), transparent);
+  pointer-events: none;
+}
+
+.navButtonRight {
+  right: 0;
+}
+
+.navButtonRight::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: var(--spacing-3xl);
+  background: linear-gradient(to left, var(--bg-primary), transparent);
+  pointer-events: none;
 }
 
 .item {
