@@ -83,7 +83,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm audit --audit-level=high
-        continue-on-error: true
 
   ci:
     needs: [lint, test, build, audit]
