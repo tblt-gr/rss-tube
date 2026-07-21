@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 077
 
 backup_dir="/backups"
 interval="${BACKUP_INTERVAL_SECONDS:-86400}"
