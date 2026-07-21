@@ -34,12 +34,24 @@ async function createFakePgDump(projectDir) {
   return binDir
 }
 
+async function isWritten(path) {
+  try {
+    return (await stat(path)).size > 0
+  } catch {
+    return false
+  }
+}
+
 async function waitForDump(backupDir) {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const dumps = (await readdir(backupDir)).filter((entry) => entry.endsWith('.sql.gz'))
+    const written = await Promise.all(
+      dumps.map(async (dump) => ((await isWritten(join(backupDir, dump))) ? dump : null)),
+    )
+    const complete = written.find((dump) => dump !== null)
 
-    if (dumps.length > 0) {
-      return dumps[0]
+    if (complete) {
+      return complete
     }
 
     await delay(50)
@@ -60,7 +72,7 @@ test('writes gzipped dumps readable by their owner only', async () => {
       env: {
         ...process.env,
         PATH: `${binDir}:${process.env.PATH}`,
-        BACKUP_DIR: backupDir,
+        RSSTUBE_BACKUP_DIR: backupDir,
         POSTGRES_USER: 'rsstube',
         POSTGRES_DB: 'rsstube',
       },
