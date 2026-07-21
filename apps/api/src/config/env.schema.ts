@@ -14,6 +14,10 @@ export const envSchema = z
       .string()
       .transform((v) => v !== 'false' && v !== '0')
       .default('true'),
+    ALLOW_INSECURE_NO_AUTH: z
+      .string()
+      .transform((v) => v === 'true' || v === '1')
+      .default('false'),
     JWT_SECRET: z.string().optional(),
     JWT_EXPIRY: z
       .string()
@@ -50,6 +54,15 @@ export const envSchema = z
           path: ['TOTP_ENCRYPTION_KEY'],
         })
       }
+    }
+
+    if (!data.AUTH_ENABLED && data.NODE_ENV === 'production' && !data.ALLOW_INSECURE_NO_AUTH) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Refusing to start: AUTH_ENABLED=false in production. Bind to 127.0.0.1 only and set ALLOW_INSECURE_NO_AUTH=true to acknowledge.',
+        path: ['AUTH_ENABLED'],
+      })
     }
   })
 
