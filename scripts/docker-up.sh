@@ -30,6 +30,7 @@ ensure_strong_secret() {
 
 if [ ! -f "$env_file" ]; then
   cp "$template_file" "$env_file"
+  restrict_env_file "$env_file"
   set_env_value "POSTGRES_PASSWORD" "$(generate_secret)" "$env_file"
   set_env_value "JWT_SECRET" "$(generate_secret)" "$env_file"
   set_env_value "TOTP_ENCRYPTION_KEY" "$(generate_secret)" "$env_file"
@@ -40,6 +41,8 @@ else
   ensure_strong_secret "JWT_SECRET" "$env_file"
   ensure_strong_secret "TOTP_ENCRYPTION_KEY" "$env_file"
 fi
+
+restrict_env_file "$env_file"
 
 cd "$project_dir"
 docker compose --env-file .env.docker up --build

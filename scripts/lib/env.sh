@@ -18,6 +18,10 @@ generate_secret() {
   printf '\n'
 }
 
+restrict_env_file() {
+  chmod 600 "$1"
+}
+
 has_value() {
   key="$1"
   file="$2"
@@ -82,4 +86,5 @@ set_env_value() {
     }
   ' "$file" >"$tmp_file"
   mv "$tmp_file" "$file"
+  restrict_env_file "$file"
 }
