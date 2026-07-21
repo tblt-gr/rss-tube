@@ -7,11 +7,13 @@ import { fileURLToPath } from 'node:url'
 const hookPath = resolve(dirname(fileURLToPath(import.meta.url)), '../.githooks/pre-push')
 const zeroSha = '0'.repeat(40)
 
-function runHook(input, env = {}) {
+const originArgs = ['origin', 'git@github.com:tblt-gr/rss-tube.git']
+
+function runHook(input, env = {}, args = originArgs) {
   return new Promise((resolvePromise) => {
     const child = execFile(
       hookPath,
-      [],
+      args,
       { env: { ...process.env, RSSTUBE_ALLOW_DIRECT_PUSH: '', ...env } },
       (error, stdout, stderr) => {
         resolvePromise({ code: error ? error.code : 0, stdout, stderr })
@@ -88,6 +90,40 @@ test('keeps dev blocked even when the bypass is set', async () => {
   const { code, stderr } = await runHook(pushLine('refs/heads/dev'), {
     RSSTUBE_ALLOW_DIRECT_PUSH: '1',
   })
+
+  assert.equal(code, 1)
+  assert.match(stderr, /Direct push to 'dev' is blocked/)
+})
+
+test('leaves a remote that is not the project repository alone', async () => {
+  const { code } = await runHook(pushLine('refs/heads/main'), {}, [
+    'fork',
+    'git@github.com:somebody/rss-tube.git',
+  ])
+
+  assert.equal(code, 0)
+})
+
+test('blocks the project repository even under another remote name', async () => {
+  const { code, stderr } = await runHook(pushLine('refs/heads/dev'), {}, [
+    'upstream',
+    'https://github.com/tblt-gr/rss-tube',
+  ])
+
+  assert.equal(code, 1)
+  assert.match(stderr, /Direct push to 'dev' is blocked/)
+})
+
+test('enforces when git passes no remote information', async () => {
+  const { code } = await runHook(pushLine('refs/heads/dev'), {}, [])
+
+  assert.equal(code, 1)
+})
+
+test('reads the whole batch before refusing, so git never writes to a closed pipe', async () => {
+  const { code, stderr } = await runHook(
+    pushLine('refs/heads/dev') + pushLine('refs/heads/feat/x').repeat(2000),
+  )
 
   assert.equal(code, 1)
   assert.match(stderr, /Direct push to 'dev' is blocked/)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -9,6 +9,15 @@ import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 const scriptPath = resolve(dirname(fileURLToPath(import.meta.url)), 'install-git-hooks.sh')
+
+const gitEnv = {
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_SYSTEM: '/dev/null',
+  GIT_AUTHOR_NAME: 'test',
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+}
 
 async function withTempProject(run) {
   const projectDir = await mkdtemp(join(tmpdir(), 'rsstube-git-hooks-'))
@@ -20,31 +29,35 @@ async function withTempProject(run) {
   }
 }
 
+function git(args, env = {}) {
+  return execFileAsync('git', args, { env: { ...process.env, ...gitEnv, ...env } })
+}
+
 async function initRepo(projectDir) {
-  await execFileAsync('git', ['init', '--quiet', projectDir])
+  await git(['init', '--quiet', projectDir])
 }
 
 function runInstall(projectDir, env = {}) {
   return execFileAsync(scriptPath, [], {
-    env: { ...process.env, CI: '', RSSTUBE_PROJECT_DIR: projectDir, ...env },
+    env: { ...process.env, ...gitEnv, CI: '', RSSTUBE_PROJECT_DIR: projectDir, ...env },
   })
 }
 
-function readHooksPath(projectDir) {
-  return execFileAsync('git', ['-C', projectDir, 'config', '--get', 'core.hooksPath']).then(
+function readHooksPath(projectDir, env = {}) {
+  return git(['-C', projectDir, 'config', '--get', 'core.hooksPath'], env).then(
     ({ stdout }) => stdout.trim(),
     () => '',
   )
 }
 
-test('points git at the tracked hooks directory using an absolute path', async () => {
+test('points git at the tracked hooks directory using a worktree-relative path', async () => {
   await withTempProject(async (projectDir) => {
     await initRepo(projectDir)
 
     const { stdout } = await runInstall(projectDir)
 
     assert.match(stdout, /Git hooks enabled/)
-    assert.equal(await readHooksPath(projectDir), join(projectDir, '.githooks'))
+    assert.equal(await readHooksPath(projectDir), '.githooks')
   })
 })
 
@@ -53,28 +66,29 @@ test('is idempotent', async () => {
     await initRepo(projectDir)
 
     await runInstall(projectDir)
-    const { stdout } = await runInstall(projectDir)
+    const { stdout, stderr } = await runInstall(projectDir)
 
     assert.match(stdout, /Git hooks enabled/)
-    assert.equal(await readHooksPath(projectDir), join(projectDir, '.githooks'))
+    assert.equal(stderr, '')
+    assert.equal(await readHooksPath(projectDir), '.githooks')
   })
 })
 
-test('upgrades a relative hooks path left by an earlier install', async () => {
+test('rewrites an absolute hooks path left by an earlier install', async () => {
   await withTempProject(async (projectDir) => {
     await initRepo(projectDir)
-    await execFileAsync('git', ['-C', projectDir, 'config', 'core.hooksPath', '.githooks'])
+    await git(['-C', projectDir, 'config', 'core.hooksPath', '/gone/wt/.githooks'])
 
     await runInstall(projectDir)
 
-    assert.equal(await readHooksPath(projectDir), join(projectDir, '.githooks'))
+    assert.equal(await readHooksPath(projectDir), '.githooks')
   })
 })
 
 test('never overwrites a hooks path configured by another tool', async () => {
   await withTempProject(async (projectDir) => {
     await initRepo(projectDir)
-    await execFileAsync('git', ['-C', projectDir, 'config', 'core.hooksPath', '.husky'])
+    await git(['-C', projectDir, 'config', 'core.hooksPath', '.husky'])
 
     const { stdout, stderr } = await runInstall(projectDir)
 
@@ -84,32 +98,50 @@ test('never overwrites a hooks path configured by another tool', async () => {
   })
 })
 
-test('installs from a worktree, where .git is a file', async () => {
+test('installs over an inherited global hooks path instead of skipping', async () => {
+  await withTempProject(async (projectDir) => {
+    const globalConfig = join(projectDir, 'gitconfig')
+
+    await initRepo(projectDir)
+    await writeFile(globalConfig, '[core]\n\thooksPath = /home/somebody/.config/git/hooks\n')
+
+    const { stdout, stderr } = await runInstall(projectDir, { GIT_CONFIG_GLOBAL: globalConfig })
+
+    assert.match(stdout, /Git hooks enabled/)
+    assert.match(stderr, /Shadowing the inherited core\.hooksPath/)
+    assert.equal(await readHooksPath(projectDir, { GIT_CONFIG_GLOBAL: globalConfig }), '.githooks')
+  })
+})
+
+test('installs from a worktree without pointing the main checkout at it', async () => {
   await withTempProject(async (projectDir) => {
     const mainDir = join(projectDir, 'main')
     const worktreeDir = join(projectDir, 'wt')
 
     await initRepo(mainDir)
-    await execFileAsync('git', ['-C', mainDir, 'commit', '--quiet', '--allow-empty', '-m', 'init'], {
-      env: {
-        ...process.env,
-        GIT_AUTHOR_NAME: 'test',
-        GIT_AUTHOR_EMAIL: 'test@example.com',
-        GIT_COMMITTER_NAME: 'test',
-        GIT_COMMITTER_EMAIL: 'test@example.com',
-      },
-    })
-    await execFileAsync('git', ['-C', mainDir, 'worktree', 'add', '--quiet', '-b', 'wt', worktreeDir])
+    await git(['-C', mainDir, 'commit', '--quiet', '--allow-empty', '-m', 'init'])
+    await git(['-C', mainDir, 'worktree', 'add', '--quiet', '-b', 'wt', worktreeDir])
 
     const { stdout } = await runInstall(worktreeDir)
 
     assert.match(stdout, /Git hooks enabled/)
-    assert.equal(await readHooksPath(worktreeDir), join(worktreeDir, '.githooks'))
+    assert.equal(await readHooksPath(worktreeDir), '.githooks')
+    assert.equal(await readHooksPath(mainDir), '.githooks')
   })
 })
 
 test('does nothing outside a git repository', async () => {
   await withTempProject(async (projectDir) => {
+    const { stdout } = await runInstall(projectDir)
+
+    assert.equal(stdout, '')
+  })
+})
+
+test('does nothing when .git points at a git directory that no longer exists', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(join(projectDir, '.git'), 'gitdir: /gone/.git/worktrees/x\n')
+
     const { stdout } = await runInstall(projectDir)
 
     assert.equal(stdout, '')

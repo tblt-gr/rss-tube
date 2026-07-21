@@ -11,15 +11,15 @@
 `dev` and `main` are never pushed to directly — everything goes through a pull request.
 
 A versioned `pre-push` hook enforces this locally. `pnpm install` at the repository root points
-`core.hooksPath` at `.githooks/`; run `./scripts/install-git-hooks.sh` to enable it manually. It is
-a client-side net only: `git push --no-verify` and any clone where the hook was never installed go
-straight through.
+`core.hooksPath` at `.githooks` — a relative path, so every worktree runs its own checked-out copy
+of the hook. Run `./scripts/install-git-hooks.sh` to enable it manually. The hook only guards this
+repository: pushing `main` to a fork or to a backup remote is left alone. It is a client-side net
+only: `git push --no-verify` and any clone where the hook was never installed go straight through.
 
-The release fast-forward from `dev` to `main` is the one legitimate direct push. It must stay a real
-fast-forward — never add `--force`:
+The release from `dev` to `main` is the one legitimate direct push:
 
 ```bash
-RSSTUBE_ALLOW_DIRECT_PUSH=1 git push origin origin/dev:refs/heads/main
+RSSTUBE_ALLOW_DIRECT_PUSH=1 git push origin origin/dev:refs/heads/main --force
 ```
 
 The bypass only unlocks `main`; `dev` stays blocked whatever the environment says.
@@ -33,8 +33,8 @@ Settings → Branches:
   `build` and `audit` status checks; require branches to be up to date; keep the administrator
   bypass enabled so the sole maintainer can merge their own PRs while third-party PRs still need a
   code owner approval; forbid force pushes and deletions.
-- `main`: require the same status checks, forbid force pushes and deletions, but do not require a
-  pull request so the release fast-forward keeps working.
+- `main`: require the same status checks and forbid deletions, but do not require a pull request and
+  keep force pushes allowed for administrators, so the release above keeps working.
 
 `.github/CODEOWNERS` declares `@tblt-gr` as the owner of the whole repository.
 
