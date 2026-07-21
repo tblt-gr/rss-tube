@@ -127,6 +127,25 @@ describe('ChannelPage', () => {
     } as unknown as ReturnType<typeof useRefreshChannelMetadata>)
   })
 
+  it('toggles the channel actions menu on successive trigger clicks', async () => {
+    const user = userEvent.setup()
+    renderChannelPage()
+
+    const trigger = screen.getByRole('button', { name: 'channelPage.actions' })
+
+    await user.click(trigger)
+    expect(screen.queryByRole('menu'), 'click 1').not.toBeNull()
+
+    await user.click(trigger)
+    expect(screen.queryByRole('menu'), 'click 2').toBeNull()
+
+    await user.click(trigger)
+    expect(screen.queryByRole('menu'), 'click 3').not.toBeNull()
+
+    await user.click(trigger)
+    expect(screen.queryByRole('menu'), 'click 4').toBeNull()
+  })
+
   it('refreshes channel metadata from the channel actions menu', async () => {
     const user = userEvent.setup()
     renderChannelPage()

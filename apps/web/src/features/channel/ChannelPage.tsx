@@ -249,9 +249,10 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                   label={t('channelPage.actions')}
                   aria-haspopup="true"
                   aria-expanded={channelMenuAnchor !== null}
-                  onClick={(e) =>
-                    setChannelMenuAnchor((prev) => (prev === e.currentTarget ? null : e.currentTarget))
-                  }
+                  onClick={(e) => {
+                    const trigger = e.currentTarget
+                    setChannelMenuAnchor((prev) => (prev === trigger ? null : trigger))
+                  }}
                 />
               </div>
             )}
