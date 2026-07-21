@@ -1,0 +1,40 @@
+#!/bin/sh
+set -eu
+
+enforced=1
+
+case "${1:-}" in
+  '' | origin) ;;
+  *)
+    case "${2:-}" in
+      *[/:]tblt-gr/rss-tube | *[/:]tblt-gr/rss-tube.git) ;;
+      *) enforced=0 ;;
+    esac
+    ;;
+esac
+
+blocked=''
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  [ "$enforced" = 1 ] || continue
+
+  case "$remote_ref" in
+    refs/heads/main)
+      if [ "${RSSTUBE_ALLOW_DIRECT_PUSH:-}" = "1" ]; then
+        continue
+      fi
+      ;;
+    refs/heads/dev) ;;
+    *) continue ;;
+  esac
+
+  blocked=${remote_ref#refs/heads/}
+done
+
+if [ -n "$blocked" ]; then
+  printf '%s\n' "Direct push to '$blocked' is blocked: open a pull request instead." >&2
+  printf '%s\n' "Release fast-forward: RSSTUBE_ALLOW_DIRECT_PUSH=1 git push origin origin/dev:refs/heads/main --force" >&2
+  exit 1
+fi
+
+exit 0

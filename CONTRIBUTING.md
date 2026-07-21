@@ -6,6 +6,38 @@
 - Naming: `feat/short-description` or `fix/short-description`
 - One branch per issue — never mix multiple issues
 
+## Branch protection
+
+`dev` and `main` are never pushed to directly — everything goes through a pull request.
+
+A versioned `pre-push` hook enforces this locally. `pnpm install` at the repository root points
+`core.hooksPath` at `.githooks` — a relative path, so every worktree runs its own checked-out copy
+of the hook. Run `./scripts/install-git-hooks.sh` to enable it manually. The hook only guards this
+repository: pushing `main` to a fork or to a backup remote is left alone. It is a client-side net
+only: `git push --no-verify` and any clone where the hook was never installed go straight through.
+
+The release from `dev` to `main` is the one legitimate direct push:
+
+```bash
+RSSTUBE_ALLOW_DIRECT_PUSH=1 git push origin origin/dev:refs/heads/main --force
+```
+
+The bypass only unlocks `main`; `dev` stays blocked whatever the environment says.
+
+Server-side protection is not available while the repository is private on a Free plan (the branch
+protection and ruleset APIs both answer `403 Upgrade to GitHub Pro`). `CODEOWNERS` is inert on that
+plan too — no review is requested automatically. Once the plan allows it, apply in
+Settings → Branches:
+
+- `dev`: require a pull request, 1 approval, review from Code Owners, and the `lint`, `test`,
+  `build` and `audit` status checks; require branches to be up to date; keep the administrator
+  bypass enabled so the sole maintainer can merge their own PRs while third-party PRs still need a
+  code owner approval; forbid force pushes and deletions.
+- `main`: require the same status checks and forbid deletions, but do not require a pull request and
+  keep force pushes allowed for administrators, so the release above keeps working.
+
+`.github/CODEOWNERS` declares `@tblt-gr` as the owner of the whole repository.
+
 ## Commits
 
 Follow [Conventional Commits](https://www.conventionalcommits.org/):

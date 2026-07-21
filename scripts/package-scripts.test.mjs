@@ -11,6 +11,13 @@ test('dev:api applies database migrations before starting the API watcher', () =
   )
 })
 
+test('prepare installs the tracked git hooks without ever failing the install', () => {
+  assert.equal(
+    packageJson.scripts.prepare,
+    'if [ -f ./scripts/install-git-hooks.sh ]; then sh ./scripts/install-git-hooks.sh || true; fi',
+  )
+})
+
 test('docker:backup delegates to the backup script', () => {
   assert.equal(packageJson.scripts['docker:backup'], './scripts/backup.sh docker')
 })
