@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -29,6 +29,10 @@ function parseEnv(content) {
       .filter((line) => line && !line.startsWith('#'))
       .map((line) => line.split(/=(.*)/s).slice(0, 2)),
   )
+}
+
+async function mode(path) {
+  return ((await stat(path)).mode & 0o777).toString(8)
 }
 
 function runEnsureDevEnv(projectDir) {
@@ -63,6 +67,18 @@ test('creates .env.dev with generated secrets', async () => {
       `postgresql://rsstube:${values.POSTGRES_PASSWORD}@localhost:5432/rsstube`,
     )
     assert.equal(values.GOOGLE_API_KEY, '')
+    assert.equal(await mode(join(projectDir, '.env.dev')), '600')
+  })
+})
+
+test('restricts the permissions of an existing .env.dev', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(join(projectDir, '.env.dev.example'), 'POSTGRES_PASSWORD=changeme\n')
+    await writeFile(join(projectDir, '.env.dev'), 'POSTGRES_PASSWORD=existing\n', { mode: 0o644 })
+
+    await runEnsureDevEnv(projectDir)
+
+    assert.equal(await mode(join(projectDir, '.env.dev')), '600')
   })
 })
 

@@ -9,6 +9,7 @@ template_file="$project_dir/.env.dev.example"
 . "$script_dir/lib/env.sh"
 
 if [ -f "$env_file" ]; then
+  restrict_env_file "$env_file"
   printf '%s\n' ".env.dev already exists; keeping existing values."
   exit 0
 fi
@@ -16,6 +17,7 @@ fi
 postgres_password=$(generate_secret)
 
 cp "$template_file" "$env_file"
+restrict_env_file "$env_file"
 set_env_value "POSTGRES_PASSWORD" "$postgres_password" "$env_file"
 set_env_value "JWT_SECRET" "$(generate_secret)" "$env_file"
 set_env_value "TOTP_ENCRYPTION_KEY" "$(generate_secret)" "$env_file"

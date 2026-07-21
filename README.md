@@ -147,6 +147,12 @@ by default), for example `backups/docker-20260713-102530/`, containing:
 `./scripts/clear.sh <docker|dev>` runs this backup before tearing the stack down, so a destructive
 cleanup never loses the database or the generated secrets. `backups/` is git-ignored.
 
+Backups carry the database and the generated secrets in clear text, so every directory and file
+written by the backup scripts is restricted to its owner (`700` and `600`). Automatic dumps are
+produced by a container running as root and are handed back to the owner of the backup directory,
+so they stay readable by the account that runs the restore below. Backups created before this
+applies keep their original permissions.
+
 Restore a dump into a running stack:
 
 ```bash

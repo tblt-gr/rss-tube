@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
+umask 077
 
-backup_dir="/backups"
+backup_dir="${RSSTUBE_BACKUP_DIR:-/backups}"
 interval="${BACKUP_INTERVAL_SECONDS:-86400}"
 retention_days="${BACKUP_RETENTION_DAYS:-30}"
 
@@ -20,6 +21,7 @@ run_backup() {
 
   if pg_dump -h postgres -U "$POSTGRES_USER" "$POSTGRES_DB" >"$dump_file" &&
     gzip -c "$dump_file" >"$target"; then
+    chown "$(stat -c '%u:%g' "$backup_dir")" "$target" 2>/dev/null || true
     echo "Backed up the database to $target"
   else
     rm -f "$target"

@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 077
 
 script_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 project_dir="${RSSTUBE_PROJECT_DIR:-$(CDPATH= cd "$script_dir/.." && pwd)}"
