@@ -21,4 +21,22 @@ describe('useContextMenuState', () => {
     expect(result.current.anchor).toBeNull()
     expect(result.current.data).toBeNull()
   })
+
+  it('closes when reopened from the same anchor', () => {
+    const { result } = renderHook(() => useContextMenuState<number>())
+    const anchor = document.createElement('button')
+    const otherAnchor = document.createElement('button')
+
+    act(() => result.current.open(anchor, 42))
+    act(() => result.current.open(anchor, 42))
+
+    expect(result.current.isOpen).toBe(false)
+
+    act(() => result.current.open(anchor, 42))
+    act(() => result.current.open(otherAnchor, 7))
+
+    expect(result.current.isOpen).toBe(true)
+    expect(result.current.anchor).toBe(otherAnchor)
+    expect(result.current.data).toBe(7)
+  })
 })

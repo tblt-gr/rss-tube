@@ -1,5 +1,6 @@
 import { forwardRef } from 'react'
 import { Icon, type IconName } from '@/components/ui/icon/Icon'
+import { usePressRing } from '@/hooks/use-press-ring'
 import styles from './Button.module.css'
 
 export type ButtonVariant =
@@ -17,17 +18,28 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ variant = 'secondary-outline', icon, type = 'button', className, children, ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type}
-      className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
-      {...props}
-    >
-      {icon && <Icon name={icon} aria-hidden />}
-      {children}
-    </button>
-  ),
+  (
+    { variant = 'secondary-outline', icon, type = 'button', className, children, onClick, ...props },
+    ref,
+  ) => {
+    const triggerPressRing = usePressRing()
+
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
+        onClick={(event) => {
+          triggerPressRing(event)
+          onClick?.(event)
+        }}
+        {...props}
+      >
+        {icon && <Icon name={icon} aria-hidden />}
+        {children}
+      </button>
+    )
+  },
 )
 
 Button.displayName = 'Button'

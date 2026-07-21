@@ -150,16 +150,14 @@ export function ContextMenu({
   }, [anchor, offset, placement])
 
   return (
-    <>
-      <div className={styles.overlay} onClick={handleClose} />
-      <div
-        ref={menuRef}
-        id={id}
-        className={styles.menu}
-        role="menu"
-        aria-label={label}
-        style={width ? { width } : undefined}
-      >
+    <div
+      ref={menuRef}
+      id={id}
+      className={styles.menu}
+      role="menu"
+      aria-label={label}
+      style={width ? { width } : undefined}
+    >
         {items.map((entry, i) =>
           isSeparator(entry) ? (
             <div key={i} className={styles.separator} />
@@ -185,7 +183,6 @@ export function ContextMenu({
             </button>
           ),
         )}
-      </div>
-    </>
+    </div>
   )
 }

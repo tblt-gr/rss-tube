@@ -34,6 +34,7 @@
 }
 
 .listItem {
+  position: relative;
   display: flex;
   align-items: center;
   width: 100%;
@@ -51,6 +52,56 @@
 
 .listItem:hover {
   background: var(--hover-color);
+}
+
+.listItem::before,
+.listItem::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.listItem::before {
+  background: currentColor;
+  transition: opacity 150ms ease-out;
+}
+
+.listItem::after {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.listItem:active::before {
+  opacity: 0.2;
+  transition-duration: 0ms;
+}
+
+.listItem:global(.press-ring-active)::after {
+  animation: pressRing 500ms ease-out;
+}
+
+@keyframes pressRing {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listItem::before {
+    transition: none;
+  }
+
+  .listItem:global(.press-ring-active)::after {
+    animation: none;
+  }
 }
 
 .listItemActive {

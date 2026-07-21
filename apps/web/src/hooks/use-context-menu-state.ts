@@ -9,7 +9,7 @@ export function useContextMenuState<T>() {
   const [state, setState] = useState<ContextMenuState<T> | null>(null)
 
   const open = useCallback((anchor: HTMLElement, data: T) => {
-    setState({ anchor, data })
+    setState((prev) => (prev?.anchor === anchor ? null : { anchor, data }))
   }, [])
 
   const close = useCallback(() => {

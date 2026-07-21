@@ -1,5 +1,6 @@
 import { ButtonHTMLAttributes } from 'react'
 import { Icon, IconName } from '@/components/ui/icon/Icon'
+import { usePressRing } from '@/hooks/use-press-ring'
 import styles from './IconButton.module.css'
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -20,11 +21,13 @@ export function IconButton({
   size = 'md',
   className,
   disabled,
+  onClick,
   ...props
 }: IconButtonProps) {
   const buttonClasses = [styles.iconButton, styles[variant], styles[size], className]
     .filter(Boolean)
     .join(' ')
+  const triggerPressRing = usePressRing()
 
   return (
     <button
@@ -33,6 +36,10 @@ export function IconButton({
       title={title ?? label}
       disabled={disabled || spinning}
       type="button"
+      onClick={(event) => {
+        triggerPressRing(event)
+        onClick?.(event)
+      }}
       {...props}
     >
       <Icon name={icon} spinning={spinning} />
