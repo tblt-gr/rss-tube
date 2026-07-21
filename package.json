@@ -5,6 +5,7 @@
   "version": "2.3.0",
   "private": true,
   "scripts": {
+    "prepare": "if [ -f ./scripts/install-git-hooks.sh ]; then sh ./scripts/install-git-hooks.sh; fi",
     "dev:db": "./scripts/ensure-dev-env.sh && docker compose --env-file .env.dev -f docker-compose.dev.yml up",
     "dev:api": "./scripts/ensure-dev-env.sh && pnpm --filter api exec prisma migrate deploy && pnpm --filter api dev",
     "dev:web": "./scripts/ensure-dev-env.sh && pnpm --filter web dev",
