@@ -1,14 +1,66 @@
 .iconButton {
+  position: relative;
   border-radius: var(--border-radius-round);
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
+  background-clip: padding-box;
   border: none;
   cursor: pointer;
   transition: background var(--transition-hover);
   padding: 0;
   flex-shrink: 0;
+}
+
+.iconButton::before,
+.iconButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.iconButton::before {
+  background: currentColor;
+  transition: opacity 150ms ease-out;
+}
+
+.iconButton::after {
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.iconButton:active:not(:disabled)::before {
+  opacity: 0.2;
+  transition-duration: 0ms;
+}
+
+.iconButton:global(.press-ring-active):not(:disabled)::after {
+  animation: pressRing 500ms ease-out;
+}
+
+@keyframes pressRing {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconButton::before {
+    transition: none;
+  }
+
+  .iconButton:global(.press-ring-active)::after {
+    animation: none;
+  }
 }
 
 .sm {
@@ -87,6 +139,11 @@
 
 .transparent {
   color: var(--text-primary);
+}
+
+.transparent::before,
+.transparent::after {
+  content: none;
 }
 
 .iconButton:disabled {

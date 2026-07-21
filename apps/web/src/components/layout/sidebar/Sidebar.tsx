@@ -14,6 +14,7 @@ import { Icon, type IconName } from '@/components/ui/icon/Icon'
 import type { PlaylistType } from '@shared/schemas/playlist.schema'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'
 import { compareTextInsensitive } from '@/lib/text-sort'
+import { usePressRing } from '@/hooks/use-press-ring'
 import { ChannelAvatar } from '@/components/ui/channel-avatar/ChannelAvatar'
 import styles from './Sidebar.module.css'
 
@@ -112,6 +113,7 @@ export function Sidebar({
   const location = useLocation()
   const playerState = usePlayerStore((s) => s.playerState)
   const minimize = usePlayerStore((s) => s.minimize)
+  const triggerPressRing = usePressRing()
 
   const mutedCategoryIds = useMemo(
     () => new Set(categories.filter((c: Category) => c.muted).map((c: Category) => c.id)),
@@ -204,6 +206,7 @@ export function Sidebar({
     <nav
       className={`${styles.sidebar}${!isOpen ? ` ${styles.hidden}` : ''}${isOverlay ? ` ${styles.overlay}` : ''}`}
       aria-label={t('sidebar.navAriaLabel')}
+      onClick={triggerPressRing}
     >
       <div className={styles.section}>
         <button
