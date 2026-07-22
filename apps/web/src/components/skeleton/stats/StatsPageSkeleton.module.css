@@ -59,11 +59,13 @@
 }
 
 .itemThumbnail {
+  display: block;
   width: 100px;
   aspect-ratio: 16 / 9;
 }
 
 .itemAvatar {
+  display: block;
   width: var(--avatar-size-xl);
   height: var(--avatar-size-xl);
 }
