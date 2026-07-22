@@ -100,8 +100,8 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const handlePullRefresh = useCallback(() => {
     if (isRefreshing) return
     setPullTriggered(true)
-    trigger()
-  }, [isRefreshing, trigger])
+    trigger(activeCategoryId ? { categoryId: activeCategoryId } : {})
+  }, [isRefreshing, trigger, activeCategoryId])
   const { pullDistance } = usePullToRefresh({
     onRefresh: handlePullRefresh,
     enabled: isMobile,

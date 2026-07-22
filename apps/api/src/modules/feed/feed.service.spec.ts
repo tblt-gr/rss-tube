@@ -432,6 +432,34 @@ describe('FeedService', () => {
     })
   })
 
+  describe('refreshCategory', () => {
+    it('should only query channels belonging to the category', async () => {
+      prisma.channel.findMany.mockResolvedValue([makeChannel()])
+      rss.fetchChannelVideos.mockResolvedValue([])
+
+      await service.refreshCategory(7)
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { muted: false, categories: { some: { categoryId: 7 } } },
+        }),
+      )
+    })
+
+    it('should force-refresh recently fetched channels of the category', async () => {
+      const recentDate = new Date(Date.now() - 5 * 60 * 1000)
+      prisma.channel.findMany.mockResolvedValue([makeChannel({ lastFetchedAt: recentDate })])
+      rss.fetchChannelVideos.mockResolvedValue([makeEntry()])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.createMany.mockResolvedValue({ count: 1 })
+
+      const result = await service.refreshCategory(7, true)
+
+      expect(result.newVideos).toBe(1)
+      expect(events.emitRefreshComplete).toHaveBeenCalledWith(1)
+    })
+  })
+
   describe('channel filters', () => {
     it('should not create videos excluded by a BLACKLIST filter', async () => {
       const channels = [

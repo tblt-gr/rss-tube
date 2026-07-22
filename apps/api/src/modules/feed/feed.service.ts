@@ -54,7 +54,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
 
   async refreshAll(
     force = false,
-    options: { youtubeChannelId?: string } = {},
+    options: { youtubeChannelId?: string; categoryId?: number } = {},
   ): Promise<{ newVideos: number }> {
     if (this.refreshInProgress) {
       this.logger.warn('Refresh already in progress, skipping')
@@ -69,6 +69,9 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
         where: {
           muted: false,
           ...(options.youtubeChannelId ? { youtubeId: options.youtubeChannelId } : {}),
+          ...(options.categoryId
+            ? { categories: { some: { categoryId: options.categoryId } } }
+            : {}),
         },
         orderBy: { name: 'asc' },
         include: { filters: true },
@@ -145,6 +148,10 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
     force = false,
   ): Promise<{ newVideos: number }> {
     return this.refreshAll(force, { youtubeChannelId })
+  }
+
+  async refreshCategory(categoryId: number, force = false): Promise<{ newVideos: number }> {
+    return this.refreshAll(force, { categoryId })
   }
 
   isRefreshInProgress(): boolean {
