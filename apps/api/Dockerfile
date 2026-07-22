@@ -2,7 +2,7 @@ FROM node:22-alpine AS base
 RUN corepack enable pnpm
 WORKDIR /app
 
-# ---- Dépendances ----
+# ---- Dependencies ----
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json ./apps/api/package.json

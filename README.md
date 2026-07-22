@@ -220,6 +220,14 @@ create `.env.dev` automatically if it is missing. Adjust the generated files as 
 
 > **Security — `GOOGLE_API_KEY`:** the YouTube Data API v3 expects the key in the query string, so it can surface in any upstream proxy or CDN log. Restrict it in the Google Cloud console before use: limit it to the **YouTube Data API v3** only, and add an **IP restriction** on the server outbound address. The API never logs a query string — outbound URLs are logged as origin and path only, and the API warns at startup when a key is configured — but a key that leaks elsewhere stays harmless only if it is restricted.
 
+> **Security — TLS and `Strict-Transport-Security`:** the bundled nginx serves plain HTTP inside the
+> Docker network and deliberately sends no HSTS header — it also strips the one helmet sets on
+> proxied API responses, so no response leaving the stack pins the domain. Terminating TLS and
+> emitting `Strict-Transport-Security` are the responsibility of the front reverse proxy, which is
+> the only layer that knows whether `includeSubDomains` is safe for the deployment. Note that
+> `Cross-Origin-Opener-Policy`, which the web container does send, only takes effect in a secure
+> context: over plain HTTP browsers ignore it.
+
 ```bash
 openssl rand -hex 32   # generate a token manually
 ```
