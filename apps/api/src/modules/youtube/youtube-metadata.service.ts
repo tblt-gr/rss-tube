@@ -1,9 +1,10 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { Injectable, Logger, NotFoundException, type OnModuleInit } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import axios from 'axios'
 import { ErrorCode } from '@shared/errors'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import { BROWSER_USER_AGENT } from '@lib/http-constants'
+import { describeHttpError } from '@lib/error-redaction'
 
 const INT32_MAX = 2_147_483_647
 
@@ -21,18 +22,22 @@ function isTrustedMetaHost(hostname: string | undefined | null): boolean {
 function isTrustedMetaUrl(url: string): boolean {
   if (!URL.canParse(url)) return false
   const parsed = new URL(url)
-  return (
-    parsed.protocol === 'https:' &&
-    parsed.port === '' &&
-    isTrustedMetaHost(parsed.hostname)
-  )
+  return parsed.protocol === 'https:' && parsed.port === '' && isTrustedMetaHost(parsed.hostname)
 }
 
 @Injectable()
-export class YoutubeMetadataService {
+export class YoutubeMetadataService implements OnModuleInit {
   private readonly logger = new Logger(YoutubeMetadataService.name)
 
   constructor(private readonly configService: ConfigService) {}
+
+  onModuleInit(): void {
+    if (this.configService.get<string>('GOOGLE_API_KEY')) {
+      this.logger.warn(
+        'GOOGLE_API_KEY is configured — restrict it in the Google Cloud console to the YouTube Data API v3, with an IP restriction on the server outbound address',
+      )
+    }
+  }
 
   async fetchVideoMetadata(youtubeId: string): Promise<{
     title: string
@@ -87,7 +92,9 @@ export class YoutubeMetadataService {
           }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' })
           channelAvatarUrl = chRes.data.items?.[0]?.snippet?.thumbnails?.default?.url ?? null
         } catch (err) {
-          this.logger.warn(`Failed to fetch channel avatar for ${snippet.channelId}: ${err}`)
+          this.logger.warn(
+            `Failed to fetch channel avatar for ${snippet.channelId}: ${describeHttpError(err)}`,
+          )
         }
 
         const rawViewCount = item.statistics?.viewCount
@@ -109,7 +116,9 @@ export class YoutubeMetadataService {
               : null,
         }
       } catch (err) {
-        this.logger.warn(`Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${err}`)
+        this.logger.warn(
+          `Failed to fetch YouTube Data API metadata for video ${youtubeId}: ${describeHttpError(err)}`,
+        )
       }
     }
 
@@ -151,7 +160,9 @@ export class YoutubeMetadataService {
         viewCount: null,
       }
     } catch (err) {
-      this.logger.warn(`Failed to fetch oEmbed metadata for video ${youtubeId}: ${err}`)
+      this.logger.warn(
+        `Failed to fetch oEmbed metadata for video ${youtubeId}: ${describeHttpError(err)}`,
+      )
     }
 
     throw new NotFoundException({ code: ErrorCode.YOUTUBE_VIDEO_NOT_FOUND })
@@ -206,8 +217,7 @@ export class YoutubeMetadataService {
   }
 
   private extractBannerUrl(html: string): string | null {
-    const sourceRegex =
-      /"url":"(https?:\/\/[^"]+?)"\s*,\s*"width":(\d+)\s*,\s*"height":(\d+)/g
+    const sourceRegex = /"url":"(https?:\/\/[^"]+?)"\s*,\s*"width":(\d+)\s*,\s*"height":(\d+)/g
     const candidates: Array<{ url: string; width: number }> = []
     for (const match of html.matchAll(sourceRegex)) {
       const url = match[1].replace(/\\\//g, '/').replace(/\\u0026/g, '&')

@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
 import type { ConfigService } from '@nestjs/config'
+import { Logger } from '@nestjs/common'
 import axios from 'axios'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 
@@ -150,9 +151,123 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     const config = mockedAxiosGet.mock.calls[0][1] as {
       beforeRedirect: (options: { hostname?: string }) => void
     }
-    expect(() => config.beforeRedirect({ hostname: 'evil.example.com' })).toThrow(
-      /untrusted host/,
-    )
+    expect(() => config.beforeRedirect({ hostname: 'evil.example.com' })).toThrow(/untrusted host/)
     expect(() => config.beforeRedirect({ hostname: undefined })).toThrow(/untrusted host/)
+  })
+})
+
+describe('YoutubeMetadataService.fetchVideoMetadata logging', () => {
+  const API_KEY = 'AIzaSyTOPSECRET'
+  let service: YoutubeMetadataService
+  let warn: MockedFunction<Logger['warn']>
+
+  function axiosFailure(url: string, status?: number) {
+    return Object.assign(new Error(`Request failed on ${url}`), {
+      isAxiosError: true,
+      code: 'ERR_BAD_REQUEST',
+      config: { url },
+      response: status != null ? { status } : undefined,
+    })
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {}) as MockedFunction<
+      Logger['warn']
+    >
+    const configService = {
+      get: vi.fn((key: string) => (key === 'GOOGLE_API_KEY' ? API_KEY : undefined)),
+    }
+    service = new YoutubeMetadataService(configService as unknown as ConfigService)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  function loggedMessages(): string[] {
+    return warn.mock.calls.map((call) => String(call[0]))
+  }
+
+  it('reminds the operator to restrict the key when one is configured', () => {
+    service.onModuleInit()
+
+    expect(loggedMessages()).toEqual([
+      'GOOGLE_API_KEY is configured — restrict it in the Google Cloud console to the YouTube Data API v3, with an IP restriction on the server outbound address',
+    ])
+  })
+
+  it('stays silent at startup when no key is configured', () => {
+    const withoutKey = new YoutubeMetadataService({
+      get: vi.fn().mockReturnValue(undefined),
+    } as unknown as ConfigService)
+
+    withoutKey.onModuleInit()
+
+    expect(loggedMessages()).toEqual([])
+  })
+
+  it('never logs the API key or the request URL when the Data API call fails', async () => {
+    mockedAxiosGet
+      .mockRejectedValueOnce(
+        axiosFailure(`https://www.googleapis.com/youtube/v3/videos?id=vid1&key=${API_KEY}`, 403),
+      )
+      .mockRejectedValueOnce(new Error('oembed down'))
+
+    await expect(service.fetchVideoMetadata('vid1')).rejects.toThrow()
+
+    const messages = loggedMessages()
+    expect(messages).toHaveLength(2)
+    expect(messages[0]).toBe(
+      'Failed to fetch YouTube Data API metadata for video vid1: AxiosError code=ERR_BAD_REQUEST status=403: Request failed on https://www.googleapis.com/youtube/v3/videos?[REDACTED]',
+    )
+    for (const message of messages) {
+      expect(message).not.toContain(API_KEY)
+      expect(message).not.toContain('key=')
+    }
+  })
+
+  it('never logs the API key when the channel avatar call fails', async () => {
+    mockedAxiosGet
+      .mockResolvedValueOnce({
+        data: {
+          items: [
+            {
+              snippet: {
+                title: 'Title',
+                description: 'Description',
+                channelId: 'UC123',
+                channelTitle: 'Channel',
+                publishedAt: '2026-01-01T00:00:00Z',
+                thumbnails: { medium: { url: 'https://i.ytimg.com/vi/vid1/mq.jpg' } },
+              },
+            },
+          ],
+        },
+      })
+      .mockRejectedValueOnce(
+        axiosFailure(`https://www.googleapis.com/youtube/v3/channels?id=UC123&key=${API_KEY}`, 500),
+      )
+
+    const result = await service.fetchVideoMetadata('vid1')
+
+    expect(result.channelAvatarUrl).toBeNull()
+    expect(loggedMessages()).toEqual([
+      'Failed to fetch channel avatar for UC123: AxiosError code=ERR_BAD_REQUEST status=500: Request failed on https://www.googleapis.com/youtube/v3/channels?[REDACTED]',
+    ])
+  })
+
+  it('redacts a secret leaking through a non-axios error message', async () => {
+    mockedAxiosGet
+      .mockRejectedValueOnce(new Error(`boom https://www.googleapis.com/v3?key=${API_KEY}`))
+      .mockRejectedValueOnce(new Error('oembed down'))
+
+    await expect(service.fetchVideoMetadata('vid1')).rejects.toThrow()
+
+    const messages = loggedMessages()
+    expect(messages[0]).toBe(
+      'Failed to fetch YouTube Data API metadata for video vid1: Error: boom https://www.googleapis.com/v3?[REDACTED]',
+    )
+    expect(messages[1]).toBe('Failed to fetch oEmbed metadata for video vid1: Error: oembed down')
   })
 })
