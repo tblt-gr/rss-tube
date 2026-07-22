@@ -5,7 +5,7 @@
   },
   "include": ["src"],
   "exclude": [
-    "src/config/nginx-csp.spec.ts",
+    "src/config/nginx-headers.spec.ts",
     "src/features/player/Player.module.css.spec.ts",
     "src/styles/global.spec.ts"
   ]
