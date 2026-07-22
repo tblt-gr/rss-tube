@@ -81,6 +81,7 @@ jobs:
         with:
           node-version: 22
       - run: pnpm audit --audit-level=high
+      - run: pnpm audit:overrides
 
   ci:
     needs: [lint, test, build, audit]
