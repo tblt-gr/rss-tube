@@ -2,7 +2,7 @@ name: rsstube
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
     container_name: rsstube_postgres
     restart: unless-stopped
     environment:
@@ -11,6 +11,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: '${POSTGRES_CPU_LIMIT:-1.0}'
+          memory: ${POSTGRES_MEMORY_LIMIT:-1g}
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
       interval: 5s
@@ -20,7 +25,7 @@ services:
       - rsstube_network
 
   backup:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
     container_name: rsstube_backup
     restart: unless-stopped
     environment:
@@ -36,6 +41,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '${BACKUP_CPU_LIMIT:-0.5}'
+          memory: ${BACKUP_MEMORY_LIMIT:-256m}
     networks:
       - rsstube_network
 
@@ -65,6 +75,11 @@ services:
       postgres:
         condition: service_healthy
     command: sh -c "npx prisma migrate deploy && node dist/apps/api/src/main"
+    deploy:
+      resources:
+        limits:
+          cpus: '${API_CPU_LIMIT:-1.5}'
+          memory: ${API_MEMORY_LIMIT:-1g}
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/health').then(r=>{if(!r.ok)throw r.status}).catch(()=>process.exit(1))\""]
       interval: 10s
@@ -88,6 +103,11 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: '${WEB_CPU_LIMIT:-0.5}'
+          memory: ${WEB_MEMORY_LIMIT:-128m}
     healthcheck:
       test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:80/']
       interval: 10s
