@@ -19,7 +19,7 @@ vi.mock('@/api/auth', () => ({
 }))
 
 vi.mock('@/lib/socket', () => ({
-  socket: { connect: vi.fn(), disconnect: vi.fn() },
+  socket: { connect: vi.fn(), disconnect: vi.fn(), on: vi.fn(), off: vi.fn() },
 }))
 
 vi.mock('@/hooks/use-media-query', () => ({

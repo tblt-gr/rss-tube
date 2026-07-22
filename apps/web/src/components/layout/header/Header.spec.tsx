@@ -1,12 +1,14 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { Header } from '@/components/layout/header/Header'
 
+const { triggerMock } = vi.hoisted(() => ({ triggerMock: vi.fn() }))
+
 vi.mock('@/hooks/use-refresh', () => ({
   useRefresh: () => ({
-    trigger: vi.fn(),
+    trigger: triggerMock,
     isRefreshing: false,
     progress: { current: 0, total: 0 },
     error: null,
@@ -14,14 +16,17 @@ vi.mock('@/hooks/use-refresh', () => ({
   }),
 }))
 
-function renderHeader(route = '/') {
+function renderHeader(route = '/', activeCategoryId: number | null = null) {
   return render(
     <MemoryRouter
       initialEntries={[route]}
       future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
     >
       <Routes>
-        <Route path="*" element={<Header onMenuToggle={vi.fn()} />} />
+        <Route
+          path="*"
+          element={<Header onMenuToggle={vi.fn()} activeCategoryId={activeCategoryId} />}
+        />
       </Routes>
     </MemoryRouter>,
   )
@@ -131,5 +136,35 @@ describe('Header', () => {
     await user.keyboard('{Escape}')
 
     expect(screen.queryByRole('button', { name: /header.backButton/i })).not.toBeInTheDocument()
+  })
+
+  describe('refresh button', () => {
+    beforeEach(() => {
+      triggerMock.mockClear()
+    })
+
+    it('refreshes the whole feed on subscriptions route', async () => {
+      renderHeader('/subscriptions')
+
+      await user.click(screen.getByRole('button', { name: /header.refreshButton/i }))
+
+      expect(triggerMock).toHaveBeenCalledWith({})
+    })
+
+    it('refreshes only the channel on channel route', async () => {
+      renderHeader('/channel/UC_test')
+
+      await user.click(screen.getByRole('button', { name: /header.refreshButton/i }))
+
+      expect(triggerMock).toHaveBeenCalledWith({ channelId: 'UC_test' })
+    })
+
+    it('refreshes only the category on a category route', async () => {
+      renderHeader('/subscriptions/tech', 7)
+
+      await user.click(screen.getByRole('button', { name: /header.refreshButton/i }))
+
+      expect(triggerMock).toHaveBeenCalledWith({ categoryId: 7 })
+    })
   })
 })

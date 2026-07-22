@@ -4,6 +4,7 @@ import { generateSlug } from '@shared/slug'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { BREAKPOINT_QUERY } from '@/lib/breakpoints'
 import { usePageTitle } from '@/hooks/use-page-title'
+import { useRefreshEvents } from '@/hooks/use-refresh'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import {
@@ -95,6 +96,7 @@ function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
   useScrollToTopOnRouteChange()
+  useRefreshEvents()
 
   const mainNavIndex = MAIN_NAV_PATHS.findIndex((path) =>
     path === '/'
@@ -153,7 +155,7 @@ function AppLayout() {
 
   return (
     <>
-      <Header onMenuToggle={toggleSidebar} />
+      <Header onMenuToggle={toggleSidebar} activeCategoryId={activeCategoryId} />
       {sidebarIsOverlay && (
         <div
           style={{ position: 'fixed', inset: 0, zIndex: 54 }}

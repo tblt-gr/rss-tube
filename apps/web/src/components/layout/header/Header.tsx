@@ -15,9 +15,10 @@ const noop = () => {}
 
 interface HeaderProps {
   onMenuToggle: () => void
+  activeCategoryId?: number | null
 }
 
-export function Header({ onMenuToggle }: HeaderProps) {
+export function Header({ onMenuToggle, activeCategoryId = null }: HeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
@@ -144,7 +145,15 @@ export function Header({ onMenuToggle }: HeaderProps) {
                 <IconButton
                   icon="refresh"
                   label={t('header.refreshButton')}
-                  onClick={() => trigger(channelId)}
+                  onClick={() =>
+                    trigger(
+                      channelId
+                        ? { channelId }
+                        : activeCategoryId
+                          ? { categoryId: activeCategoryId }
+                          : {},
+                    )
+                  }
                   spinning={isRefreshing}
                 />
               )}
