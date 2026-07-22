@@ -9,6 +9,9 @@
 .card {
   flex: 0 0 var(--feed-card-width, 280px);
   min-width: 0;
+}
+
+.cardInner {
   display: flex;
   flex-direction: column;
   padding: var(--mosaic-video-card-padding);
@@ -30,9 +33,32 @@
   height: 100%;
 }
 
-.info {
+.titleRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
   margin-top: var(--spacing-md);
+}
+
+.avatar {
+  display: block;
+  width: var(--avatar-size-md);
+  height: var(--avatar-size-md);
+  margin-right: var(--spacing-md);
+  flex-shrink: 0;
+}
+
+.menuSpacer {
+  display: block;
+  width: var(--item-size-md);
+  height: var(--item-size-md);
+  margin: -6px -8px 0 2px;
+}
+
+.info {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
+  margin-right: var(--spacing-xl);
+  min-width: 0;
 }

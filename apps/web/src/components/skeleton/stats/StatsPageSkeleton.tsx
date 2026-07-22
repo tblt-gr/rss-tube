@@ -19,15 +19,20 @@ function RankingSection({ type }: { type: 'videos' | 'channels' }) {
           <div key={i} className={styles.rankingItem}>
             <Skeleton width={14} height={14} />
             {type === 'videos' ? (
-              <Skeleton width={40} height={28} borderRadius="var(--border-radius-sm)" />
+              <span className={styles.itemThumbnail}>
+                <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-sm)" />
+              </span>
             ) : (
-              <Skeleton width={40} height={40} borderRadius="50%" />
+              <span className={styles.itemAvatar}>
+                <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
+              </span>
             )}
             <div className={styles.itemInfo}>
-              <Skeleton width="75%" height={13} />
+              <Skeleton width="75%" height={16} />
+              <Skeleton width="45%" height={14} />
               <div className={styles.barTrack} />
             </div>
-            <Skeleton width={52} height={13} />
+            <Skeleton width={52} height={12} />
           </div>
         ))}
       </div>
@@ -41,8 +46,8 @@ export function StatsPageSkeleton() {
       <div className={styles.summaryGrid}>
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className={styles.summaryCard}>
-            <Skeleton width="60%" height={32} />
-            <Skeleton width="80%" height={13} />
+            <Skeleton width="60%" height={20} />
+            <Skeleton width="80%" height={14} />
           </div>
         ))}
       </div>
@@ -53,13 +58,13 @@ export function StatsPageSkeleton() {
       </div>
 
       <div className={styles.categorySection}>
-        <Skeleton width={160} height={20} />
+        <Skeleton width={160} height={18} />
         <div className={styles.categoryList}>
           {Array.from({ length: CATEGORY_ITEMS }, (_, i) => (
             <div key={i} className={styles.categoryItem}>
-              <Skeleton width={140} height={13} />
+              <Skeleton width={140} height={16} />
               <div className={styles.barTrack} />
-              <Skeleton width={52} height={13} />
+              <Skeleton width={52} height={14} />
             </div>
           ))}
         </div>

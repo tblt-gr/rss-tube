@@ -8,7 +8,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--spacing-md);
-  margin-bottom: var(--spacing-xl);
+  margin-top: var(--spacing-xl);
 }
 
 .summaryCard {
@@ -36,32 +36,43 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
   gap: var(--spacing-md);
 }
 
 .metricButtons {
   display: flex;
-  gap: var(--spacing-xs);
+  gap: var(--spacing-sm);
 }
 
 .rankingList {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
 }
 
 .rankingItem {
   display: grid;
-  grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+  grid-template-columns: 24px auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-lg);
+}
+
+.itemThumbnail {
+  width: 100px;
+  aspect-ratio: 16 / 9;
+}
+
+.itemAvatar {
+  width: var(--avatar-size-xl);
+  height: var(--avatar-size-xl);
 }
 
 .itemInfo {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
+  min-width: 0;
 }
 
 .barTrack {
@@ -102,6 +113,24 @@
 
 @media (--breakpoint-sm) {
   .summaryGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rankingSection {
+    padding: var(--spacing-md);
+  }
+
+  .rankingItem {
+    grid-template-columns: 16px auto minmax(0, 1fr) auto;
+    gap: var(--spacing-sm);
+  }
+
+  .itemThumbnail {
+    width: 72px;
+  }
+
+  .itemAvatar {
+    width: var(--avatar-size-lg);
+    height: var(--avatar-size-lg);
   }
 }

@@ -6,12 +6,14 @@ interface PlaylistViewSkeletonProps {
   videoCount?: number
   withSidePanel?: boolean
   isProtected?: boolean
+  withPositionColumn?: boolean
 }
 
 export function PlaylistViewSkeleton({
   videoCount = DEFAULT_PAGE_LIMIT,
   withSidePanel = true,
   isProtected = false,
+  withPositionColumn = withSidePanel,
 }: PlaylistViewSkeletonProps) {
   return (
     <div aria-hidden="true" className={styles.layout}>
@@ -19,7 +21,12 @@ export function PlaylistViewSkeleton({
         <div className={styles.sidePanel} data-testid="playlist-skeleton-side-panel">
           <div className={styles.sidePanelContent}>
             <div data-testid="playlist-skeleton-thumbnail">
-              <Skeleton width="100%" height={176} borderRadius="var(--border-radius-lg)" />
+              <Skeleton
+                width="100%"
+                height="auto"
+                borderRadius="var(--border-radius-lg)"
+                className={styles.sideThumbnail}
+              />
             </div>
             <div className={styles.title}>
               <Skeleton width="70%" height={24} />
@@ -58,8 +65,12 @@ export function PlaylistViewSkeleton({
           </div>
         )}
         {Array.from({ length: videoCount }, (_, i) => (
-          <div key={i} className={styles.videoItem} data-testid="playlist-skeleton-video-item">
-            <Skeleton width={14} height={14} className={styles.position} />
+          <div
+            key={i}
+            className={`${styles.videoItem}${withPositionColumn ? ` ${styles.withPosition}` : ''}`}
+            data-testid="playlist-skeleton-video-item"
+          >
+            {withPositionColumn && <Skeleton width={14} height={14} className={styles.position} />}
             <div data-testid="playlist-skeleton-video-thumbnail">
               <Skeleton
                 width="100%"
@@ -69,9 +80,11 @@ export function PlaylistViewSkeleton({
               />
             </div>
             <div className={styles.videoInfo}>
-              <Skeleton width="80%" height={14} />
-              <Skeleton width="50%" height={12} />
+              <Skeleton width="80%" height={16} />
+              <Skeleton width="50%" height={14} />
+              <Skeleton width="35%" height={14} />
             </div>
+            <span className={styles.menuSpacer} />
           </div>
         ))}
       </div>

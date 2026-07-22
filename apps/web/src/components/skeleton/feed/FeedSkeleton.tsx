@@ -25,16 +25,22 @@ export function FeedSkeleton({
               <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-lg)" />
             </div>
           </div>
-          <div className={styles.info}>
-            <span data-testid="feed-skeleton-text">
-              <Skeleton width="100%" height={14} />
+          <div className={styles.titleRow}>
+            <span className={styles.avatar} data-testid="feed-skeleton-avatar">
+              <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
             </span>
-            <span data-testid="feed-skeleton-text">
-              <Skeleton width="75%" height={14} />
-            </span>
-            <span data-testid="feed-skeleton-text">
-              <Skeleton width="50%" height={12} />
-            </span>
+            <div className={styles.info}>
+              <span data-testid="feed-skeleton-text">
+                <Skeleton width="100%" height={16} />
+              </span>
+              <span data-testid="feed-skeleton-text">
+                <Skeleton width="75%" height={16} />
+              </span>
+              <span data-testid="feed-skeleton-text">
+                <Skeleton width="50%" height={14} />
+              </span>
+            </div>
+            <span className={styles.menuSpacer} />
           </div>
         </div>
       ))}

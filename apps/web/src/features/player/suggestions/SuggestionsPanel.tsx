@@ -80,16 +80,18 @@ export function SuggestionsPanel({
 
   if (isLoading) {
     return (
-      <div className={styles.panel}>
+      <div className={`${styles.panel} ${styles.skeletonList}`}>
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className={styles.skeletonItem} aria-hidden="true">
             <div className={styles.skeletonThumb}>
               <Skeleton width="100%" height="100%" />
             </div>
             <div className={styles.skeletonInfo}>
-              <Skeleton width="80%" height={13} />
-              <Skeleton width="50%" height={12} />
+              <Skeleton width="80%" height={14} />
+              <Skeleton width="50%" height={14} />
+              <Skeleton width="35%" height={14} />
             </div>
+            <span className={styles.skeletonMenu} />
           </div>
         ))}
       </div>
