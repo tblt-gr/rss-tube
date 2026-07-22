@@ -19,6 +19,7 @@ import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.servic
 import { EventsGateway } from '@websocket/events.gateway'
 import { videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
+import { describeHttpError } from '@lib/error-redaction'
 
 const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
 
@@ -289,7 +290,9 @@ export class VideosService {
               updated++
             } catch (error) {
               failed++
-              this.logger.warn(`Metadata backfill failed for video "${video.youtubeId}": ${error}`)
+              this.logger.warn(
+                `Metadata backfill failed for video "${video.youtubeId}": ${describeHttpError(error)}`,
+              )
             } finally {
               processed++
               this.events.emitVideosMetadataProgress(processed, total, video.title)
@@ -306,7 +309,7 @@ export class VideosService {
         `External video metadata backfill complete: ${updated} updated, ${failed} failed`,
       )
     } catch (error) {
-      this.logger.error(`External video metadata backfill aborted: ${error}`)
+      this.logger.error(`External video metadata backfill aborted: ${describeHttpError(error)}`)
     } finally {
       const cancelled = this.metadataBackfillCancelRequested
       this.metadataBackfillInProgress = false

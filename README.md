@@ -218,6 +218,8 @@ create `.env.dev` automatically if it is missing. Adjust the generated files as 
 
 > **Security — `TRUST_PROXY`:** the login rate limiter keys on the client IP. With `TRUST_PROXY=true` that IP comes from the `X-Forwarded-For` header, which is safe only behind a reverse proxy that **overwrites** it (the bundled nginx does, and the API exposes no port outside the Docker network). Never expose the API directly with `TRUST_PROXY=true`, and never place it behind a proxy that **appends** to `X-Forwarded-For` instead of replacing it — a client could otherwise spoof the header, rotate the rate-limit key indefinitely, and brute-force the login. Set `TRUST_PROXY=false` when the API is reachable directly.
 
+> **Security — `GOOGLE_API_KEY`:** the YouTube Data API v3 expects the key in the query string, so it can surface in any upstream proxy or CDN log. Restrict it in the Google Cloud console before use: limit it to the **YouTube Data API v3** only, and add an **IP restriction** on the server outbound address. The API never logs a query string — outbound URLs are logged as origin and path only, and the API warns at startup when a key is configured — but a key that leaks elsewhere stays harmless only if it is restricted.
+
 ```bash
 openssl rand -hex 32   # generate a token manually
 ```

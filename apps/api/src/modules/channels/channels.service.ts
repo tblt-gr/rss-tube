@@ -26,6 +26,7 @@ import { EventsGateway } from '@websocket/events.gateway'
 import { toRssUrl } from '@lib/youtube-utils'
 import { compareTextInsensitive } from '@lib/text-sort'
 import { applyGlobalFilters } from '@modules/feed/filter-entries'
+import { describeHttpError } from '@lib/error-redaction'
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -359,10 +360,7 @@ export class ChannelsService {
 
     await this.prisma.video.updateMany({
       where: {
-        OR: [
-          { channelId: channel.id },
-          { channelId: null, channelYoutubeId: channel.youtubeId },
-        ],
+        OR: [{ channelId: channel.id }, { channelId: null, channelYoutubeId: channel.youtubeId }],
       },
       data: { channelName: name, channelAvatarUrl: avatarUrl },
     })
@@ -404,7 +402,9 @@ export class ChannelsService {
               updated++
             } catch (error) {
               failed++
-              this.logger.warn(`Metadata refresh failed for "${channel.name}": ${error}`)
+              this.logger.warn(
+                `Metadata refresh failed for "${channel.name}": ${describeHttpError(error)}`,
+              )
             } finally {
               processed++
               this.events.emitChannelsMetadataProgress(processed, total, channel.name)
@@ -419,7 +419,7 @@ export class ChannelsService {
 
       this.logger.log(`Channel metadata refresh complete: ${updated} updated, ${failed} failed`)
     } catch (error) {
-      this.logger.error(`Channel metadata refresh aborted: ${error}`)
+      this.logger.error(`Channel metadata refresh aborted: ${describeHttpError(error)}`)
     } finally {
       const cancelled = this.metadataRefreshCancelRequested
       this.metadataRefreshInProgress = false

@@ -79,6 +79,8 @@ gh pr merge <number> --squash --delete-branch
 - Classes: PascalCase — functions/variables: camelCase
 - Unused vars prefixed with `_`
 - No inline comments unless the reason is non-obvious
+- Never log a raw axios error (`${err}`) — outbound URLs may carry credentials in their query
+  string. Use `describeHttpError` from `apps/api/src/lib/error-redaction.ts`
 
 ## Accessibility
 
