@@ -18,7 +18,7 @@ export function SidebarSkeleton({ count = 4 }: SidebarSkeletonProps) {
             />
           </span>
           <span data-testid="sidebar-skeleton-text">
-            <Skeleton width={120} height={14} />
+            <Skeleton width={120} height={21} />
           </span>
         </div>
       ))}

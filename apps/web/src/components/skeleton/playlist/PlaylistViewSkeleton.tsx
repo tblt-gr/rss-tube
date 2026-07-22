@@ -29,10 +29,10 @@ export function PlaylistViewSkeleton({
               />
             </div>
             <div className={styles.title}>
-              <Skeleton width="70%" height={24} />
+              <Skeleton width="70%" height={36} />
             </div>
             <div className={styles.meta}>
-              <Skeleton width="40%" height={12} />
+              <Skeleton width="40%" height={18} />
             </div>
             {isProtected ? (
               <>
@@ -70,7 +70,7 @@ export function PlaylistViewSkeleton({
             className={`${styles.videoItem}${withPositionColumn ? ` ${styles.withPosition}` : ''}`}
             data-testid="playlist-skeleton-video-item"
           >
-            {withPositionColumn && <Skeleton width={14} height={14} className={styles.position} />}
+            {withPositionColumn && <Skeleton width={14} height={21} className={styles.position} />}
             <div data-testid="playlist-skeleton-video-thumbnail">
               <Skeleton
                 width="100%"
@@ -80,9 +80,9 @@ export function PlaylistViewSkeleton({
               />
             </div>
             <div className={styles.videoInfo}>
-              <Skeleton width="80%" height={16} />
-              <Skeleton width="50%" height={14} />
-              <Skeleton width="35%" height={14} />
+              <Skeleton width="80%" height={22} />
+              <Skeleton width="50%" height={21} />
+              <Skeleton width="35%" height={21} />
             </div>
             <span className={styles.menuSpacer} />
           </div>

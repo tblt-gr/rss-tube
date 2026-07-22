@@ -171,7 +171,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   return (
     <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
-      {showChannelHeaderSkeleton && <div className={styles.bannerSkeleton} aria-hidden="true" />}
       {bannerUrl && (
         <img
           className={styles.banner}
@@ -202,7 +201,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                 )}
               </div>
               <div data-testid="channel-header-skeleton-count">
-                <Skeleton width={90} height={14} />
+                <Skeleton width={90} height={21} />
               </div>
             </div>
             <div className={styles.headerActions}>
@@ -284,7 +283,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         </div>
       )}
 
-      {isLoading && <FeedSkeleton columnCount={columnCount} />}
+      {isLoading && <FeedSkeleton columnCount={columnCount} showChannelName={false} />}
 
       {!isLoading && !error && data && data.videos.length === 0 && (
         <p className={styles.emptyState}>{t('channelPage.emptyState')}</p>

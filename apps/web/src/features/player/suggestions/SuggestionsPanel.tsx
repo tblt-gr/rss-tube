@@ -87,9 +87,9 @@ export function SuggestionsPanel({
               <Skeleton width="100%" height="100%" />
             </div>
             <div className={styles.skeletonInfo}>
-              <Skeleton width="80%" height={14} />
-              <Skeleton width="50%" height={14} />
-              <Skeleton width="35%" height={14} />
+              <Skeleton width="80%" height={21} />
+              <Skeleton width="50%" height={21} />
+              <Skeleton width="35%" height={21} />
             </div>
             <span className={styles.skeletonMenu} />
           </div>

@@ -114,14 +114,6 @@
   margin-top: var(--spacing-xs);
 }
 
-.bannerSkeleton {
-  width: 100%;
-  aspect-ratio: 6 / 1;
-  border-radius: var(--border-radius-xl);
-  background: var(--bg-secondary);
-  margin-bottom: var(--spacing-xl);
-}
-
 .avatarSkeleton {
   width: var(--avatar-size-giant);
   height: var(--avatar-size-giant);
@@ -138,7 +130,7 @@
   display: block;
   width: 220px;
   max-width: 100%;
-  height: var(--font-size-3xl);
+  height: calc(var(--font-size-3xl) * 1.5);
 }
 
 .headerTextSkeleton {
@@ -239,11 +231,6 @@
     margin-bottom: var(--spacing-lg);
   }
 
-  .bannerSkeleton {
-    aspect-ratio: 4 / 1;
-    margin-bottom: var(--spacing-lg);
-  }
-
   .header {
     gap: var(--spacing-md);
     padding-bottom: var(--spacing-lg);
@@ -260,7 +247,7 @@
   }
 
   .channelNameBarSkeleton {
-    height: var(--font-size-xl);
+    height: calc(var(--font-size-xl) * 1.5);
   }
 
   .avatarInitial {
