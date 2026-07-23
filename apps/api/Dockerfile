@@ -1,4 +1,4 @@
-FROM node:22-alpine AS base
+FROM node:22-alpine@sha256:16e22a550f3863206a3f701448c45f7912c6896a62de43add43bb9c86130c3e2 AS base
 RUN corepack enable pnpm
 WORKDIR /app
 
@@ -9,6 +9,13 @@ COPY apps/api/package.json ./apps/api/package.json
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/shared/package.json ./packages/shared/package.json
 RUN pnpm install --frozen-lockfile --filter api --filter shared --prod=false
+
+# ---- Production dependencies ----
+FROM base AS prod-deps
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json ./apps/api/package.json
+COPY packages/shared/package.json ./packages/shared/package.json
+RUN pnpm install --frozen-lockfile --filter api --filter shared --prod
 
 # ---- Build ----
 FROM base AS builder
@@ -27,12 +34,15 @@ RUN pnpm build
 # ---- Runner ----
 FROM base AS runner
 ENV NODE_ENV=production
+# The bundled npm ships vulnerable transitive packages; npx runs the Prisma CLI
+RUN npm install -g npm@latest
 WORKDIR /app/apps/api
 COPY --from=builder /app/apps/api/dist ./dist
-COPY --from=builder /app/apps/api/node_modules ./node_modules
-COPY --from=builder /app/node_modules /app/node_modules
+COPY --from=prod-deps /app/apps/api/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules /app/node_modules
 COPY --from=builder /app/apps/api/prisma ./prisma
 COPY --from=builder /app/apps/api/prisma.config.ts ./prisma.config.ts
+RUN npx prisma generate
 # Ensure node user can write to prisma engines
 RUN chown -R node:node /app
 USER node
