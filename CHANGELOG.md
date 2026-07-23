@@ -9,6 +9,7 @@ and this project adheres to [Conventional Commits](https://www.conventionalcommi
 
 ### Features
 
+- Generate versioned CHANGELOG from conventional commits
 - Model search_vector tsvector column in schema (#473)
 - Add loading skeletons for the settings tabs, and refactor channelHeader skeleton (#471)
 - Refresh only the active category from the header button (#464)
