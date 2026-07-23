@@ -56,6 +56,9 @@ services:
       target: runner
     container_name: rsstube_api
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -98,8 +101,12 @@ services:
         VITE_API_URL: ${VITE_API_URL:-/api}
     container_name: rsstube_web
     restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
     ports:
-      - '${WEB_PORT:-8080}:80'
+      - '${WEB_PORT:-8080}:8080'
     depends_on:
       api:
         condition: service_healthy
@@ -109,7 +116,7 @@ services:
           cpus: '${WEB_CPU_LIMIT:-0.5}'
           memory: ${WEB_MEMORY_LIMIT:-128m}
     healthcheck:
-      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:80/']
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/']
       interval: 10s
       timeout: 5s
       retries: 5

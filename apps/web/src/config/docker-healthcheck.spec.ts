@@ -14,11 +14,11 @@ describe('web container healthcheck', () => {
     expect(healthcheck).not.toBe('')
     expect(probe).toContain('wget')
     expect(probe).toContain('--spider')
-    expect(probe).toContain('http://127.0.0.1:80/')
+    expect(probe).toContain('http://127.0.0.1:8080/')
   })
 
   it('probes the address family nginx listens on', () => {
-    expect(nginxConfig).toMatch(/^\s*listen 80;$/m)
+    expect(nginxConfig).toMatch(/^\s*listen 8080;$/m)
     expect(probe).not.toContain('localhost')
   })
 
