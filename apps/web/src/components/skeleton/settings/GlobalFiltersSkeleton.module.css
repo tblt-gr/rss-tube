@@ -1,0 +1,48 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-xl);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (--breakpoint-lg) {
+  .list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (--breakpoint-md) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-xl);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.menuSpacer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.expressionList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}

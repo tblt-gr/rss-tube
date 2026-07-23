@@ -15,6 +15,7 @@ import { EditChannelDialog } from '@/features/channel/dialogs/EditChannelDialog'
 import { DeleteChannelDialog } from '@/features/channel/dialogs/DeleteChannelDialog'
 import { ChannelFiltersDialog } from '@/features/channel/dialogs/ChannelFiltersDialog'
 import { ChannelAvatarLink } from '@/components/ui/channel-avatar-link/ChannelAvatarLink'
+import { ChannelListSkeleton } from '@/components/skeleton/settings/ChannelListSkeleton'
 import styles from './ChannelsTab.module.css'
 
 function ChannelFiltersPreview({ filters = [] }: { filters?: ChannelFilter[] }) {
@@ -86,7 +87,7 @@ export function ChannelList() {
     onDelete: setDeletingChannel,
   })
 
-  if (isLoading) return <p className={styles.loading}>{t('common.loading')}</p>
+  if (isLoading) return <ChannelListSkeleton />
 
   if (channels.length === 0)
     return <p className={styles.emptyState}>{t('channelsTab.emptyState')}</p>

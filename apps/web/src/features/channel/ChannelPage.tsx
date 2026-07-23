@@ -13,8 +13,8 @@ import { useChannelActionsMenu } from '@/hooks/use-channel-actions-menu'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
 import { Icon } from '@/components/ui/icon/Icon'
-import { Skeleton } from '@/components/skeleton/Skeleton'
 import { FeedSkeleton } from '@/components/skeleton/feed/FeedSkeleton'
+import { ChannelHeaderSkeleton } from '@/components/skeleton/channel/ChannelHeaderSkeleton'
 import { FeedGrid } from '@/features/feed/feed-grid/FeedGrid'
 import { Chip } from '@/components/ui/chip/Chip'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
@@ -171,52 +171,18 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   return (
     <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
-      {bannerUrl && (
-        <img
-          className={styles.banner}
-          src={bannerUrl}
-          alt={t('channelPage.bannerAlt', { name: channel?.name ?? '' })}
-        />
-      )}
-      <div className={styles.header}>
-        {showChannelHeaderSkeleton ? (
-          <>
-            <div className={styles.avatarSkeleton} data-testid="channel-header-skeleton-avatar">
-              <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
-            </div>
-            <div className={styles.headerTextSkeleton}>
-              <div
-                className={styles.channelNameSkeleton}
-                data-testid="channel-header-skeleton-title"
-              >
-                <span className={styles.channelNameBarSkeleton}>
-                  <Skeleton width="100%" height="100%" />
-                </span>
-                {!isMobile && (
-                  <Skeleton
-                    width="var(--item-size-md)"
-                    height="var(--item-size-md)"
-                    borderRadius="var(--border-radius-round)"
-                  />
-                )}
-              </div>
-              <div data-testid="channel-header-skeleton-count">
-                <Skeleton width={90} height={21} />
-              </div>
-            </div>
-            <div className={styles.headerActions}>
-              {!isMobile && (
-                <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
-                  <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
-                </div>
-              )}
-              <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
-                <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
+      {showChannelHeaderSkeleton ? (
+        <ChannelHeaderSkeleton />
+      ) : (
+        <>
+          {bannerUrl && (
+            <img
+              className={styles.banner}
+              src={bannerUrl}
+              alt={t('channelPage.bannerAlt', { name: channel?.name ?? '' })}
+            />
+          )}
+          <div className={styles.header}>
             {avatarUrl ? (
               <img
                 className={styles.avatar}
@@ -265,9 +231,9 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                 />
               </div>
             )}
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
 
       {channel && (
         <div className={styles.chipBar} role="toolbar" aria-label={t('channelPage.sortLabel')}>
