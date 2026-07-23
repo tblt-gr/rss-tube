@@ -71,28 +71,30 @@ model ChannelFilter {
 }
 
 model Video {
-  id                    Int            @id @default(autoincrement())
-  youtubeId             String         @unique @map("youtube_id") @db.VarChar(20)
-  channelId             Int?           @map("channel_id")
-  channelName           String         @default("") @map("channel_name") @db.VarChar(255)
-  channelYoutubeId      String?        @map("channel_youtube_id") @db.VarChar(50)
-  channelAvatarUrl      String?        @map("channel_avatar_url") @db.VarChar(500)
-  title                 String         @db.VarChar(500)
-  description           String?        @db.Text
-  publishedAt           DateTime       @map("published_at")
+  id                    Int                      @id @default(autoincrement())
+  youtubeId             String                   @unique @map("youtube_id") @db.VarChar(20)
+  channelId             Int?                     @map("channel_id")
+  channelName           String                   @default("") @map("channel_name") @db.VarChar(255)
+  channelYoutubeId      String?                  @map("channel_youtube_id") @db.VarChar(50)
+  channelAvatarUrl      String?                  @map("channel_avatar_url") @db.VarChar(500)
+  title                 String                   @db.VarChar(500)
+  description           String?                  @db.Text
+  publishedAt           DateTime                 @map("published_at")
   duration              Int?
-  viewCount             Int?           @map("view_count")
-  isHidden              Boolean        @default(false) @map("is_hidden")
-  isShort               Boolean        @default(false) @map("is_short")
-  isLive                Boolean        @default(false) @map("is_live")
-  watchedAt             DateTime?      @map("watched_at")
-  savedPosition         Int?           @map("saved_position")
-  createdAt             DateTime       @default(now()) @map("created_at")
-  channel               Channel?       @relation(fields: [channelId], references: [id], onDelete: SetNull)
+  viewCount             Int?                     @map("view_count")
+  isHidden              Boolean                  @default(false) @map("is_hidden")
+  isShort               Boolean                  @default(false) @map("is_short")
+  isLive                Boolean                  @default(false) @map("is_live")
+  watchedAt             DateTime?                @map("watched_at")
+  savedPosition         Int?                     @map("saved_position")
+  createdAt             DateTime                 @default(now()) @map("created_at")
+  // Generated tsvector column (migration 20260503000001); populated and GIN-indexed by SQL, not managed by Prisma
+  searchVector          Unsupported("tsvector")? @default(dbgenerated("(setweight(to_tsvector('simple'::regconfig, (COALESCE(title, ''::character varying))::text), 'A'::\"char\") || setweight(to_tsvector('simple'::regconfig, COALESCE(description, ''::text)), 'B'::\"char\"))")) @map("search_vector")
+  channel               Channel?                 @relation(fields: [channelId], references: [id], onDelete: SetNull)
   playlistItems         PlaylistItem[]
   markers               Marker[]
   progress              VideoProgress?
-  thumbnailForPlaylists Playlist[]     @relation("PlaylistThumbnail")
+  thumbnailForPlaylists Playlist[]               @relation("PlaylistThumbnail")
   watchSessions         WatchSession[]
 
   @@index([channelId])
@@ -101,6 +103,7 @@ model Video {
   @@index([isHidden])
   @@index([watchedAt])
   @@index([isHidden, isShort, isLive, publishedAt])
+  @@index([searchVector], map: "videos_search_vector_gin", type: Gin)
   @@map("videos")
 }
 
@@ -212,19 +215,19 @@ model WatchSession {
 }
 
 model User {
-  id                 Int            @id @default(1)
-  username           String         @unique @db.VarChar(100)
-  passwordHash       String         @map("password_hash") @db.VarChar(255)
-  tokenVersion       Int            @default(0) @map("token_version")
-  totpSecret         String?        @map("totp_secret")
-  totpPendingSecret  String?        @map("totp_pending_secret")
-  totpEnabled        Boolean        @default(false) @map("totp_enabled")
-  totpRecoveryCodes  String[]       @map("totp_recovery_codes")
-  totpLastUsedStep   Int?           @map("totp_last_used_step")
-  totpResetApplied   Boolean        @default(false) @map("totp_reset_applied")
-  createdAt          DateTime       @default(now()) @map("created_at")
-  updatedAt          DateTime       @updatedAt @map("updated_at")
-  refreshTokens      RefreshToken[]
+  id                Int            @id @default(1)
+  username          String         @unique @db.VarChar(100)
+  passwordHash      String         @map("password_hash") @db.VarChar(255)
+  tokenVersion      Int            @default(0) @map("token_version")
+  totpSecret        String?        @map("totp_secret")
+  totpPendingSecret String?        @map("totp_pending_secret")
+  totpEnabled       Boolean        @default(false) @map("totp_enabled")
+  totpRecoveryCodes String[]       @map("totp_recovery_codes")
+  totpLastUsedStep  Int?           @map("totp_last_used_step")
+  totpResetApplied  Boolean        @default(false) @map("totp_reset_applied")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+  refreshTokens     RefreshToken[]
 
   @@map("users")
 }
