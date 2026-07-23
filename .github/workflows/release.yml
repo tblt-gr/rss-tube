@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -53,8 +57,8 @@ jobs:
           git switch -c "$BRANCH"
           git add CHANGELOG.md
           git commit -m "chore(changelog): update for ${TAG}"
-          git push --force-with-lease origin "$BRANCH"
-          if ! gh pr view "$BRANCH" >/dev/null 2>&1; then
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq '.[].number')" ]; then
             gh pr create --base dev --head "$BRANCH" \
               --title "chore(changelog): update for ${TAG}" \
               --body "Automated changelog regeneration for \`${TAG}\`."
