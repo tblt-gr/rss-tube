@@ -10,6 +10,7 @@ import { Dialog } from '@/components/ui/dialog/Dialog'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions'
 import { GlobalFilterForm } from '@/features/settings/global-filters/GlobalFilterForm'
+import { GlobalFiltersSkeleton } from '@/components/skeleton/settings/GlobalFiltersSkeleton'
 import styles from './GlobalFiltersTab.module.css'
 
 export function GlobalFiltersTab() {
@@ -52,7 +53,7 @@ export function GlobalFiltersTab() {
       </div>
 
       {isLoading ? (
-        <p className={styles.emptyState}>{t('common.loading')}</p>
+        <GlobalFiltersSkeleton />
       ) : filters.length === 0 ? (
         <p className={styles.emptyState}>{t('globalFiltersTab.emptyState')}</p>
       ) : (

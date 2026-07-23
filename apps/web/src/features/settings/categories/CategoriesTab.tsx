@@ -17,6 +17,7 @@ import { CreateCategoryDialog } from '@/features/settings/categories/dialogs/Cre
 import { RenameCategoryDialog } from '@/features/settings/categories/dialogs/RenameCategoryDialog'
 import { DeleteCategoryDialog } from '@/features/settings/categories/dialogs/DeleteCategoryDialog'
 import { ManageCategoryChannelsDialog } from '@/features/settings/categories/dialogs/ManageCategoryChannelsDialog'
+import { CategoriesListSkeleton } from '@/components/skeleton/settings/CategoriesListSkeleton'
 import styles from './CategoriesTab.module.css'
 
 type ActiveDialog = 'create' | 'rename' | 'delete' | 'manageChannels' | null
@@ -132,18 +133,12 @@ export function CategoriesTab() {
     ]
   }, [actionsCategory, handleToggleMute, openDialog, t])
 
-  if (isLoading) {
-    return (
-      <div className={styles.container}>
-        <p className={styles.emptyState}>{t('common.loading')}</p>
-      </div>
-    )
-  }
-
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <span className={styles.count}>{t('categoriesTab.count', { count: sorted.length })}</span>
+        <span className={styles.count}>
+          {!isLoading && t('categoriesTab.count', { count: sorted.length })}
+        </span>
         <Button
           icon="add-circle"
           aria-label={t('categoriesTab.createButton')}
@@ -154,7 +149,9 @@ export function CategoriesTab() {
         </Button>
       </div>
 
-      {sorted.length === 0 ? (
+      {isLoading ? (
+        <CategoriesListSkeleton />
+      ) : sorted.length === 0 ? (
         <p className={styles.emptyState}>{t('categoriesTab.emptyState')}</p>
       ) : (
         <ul className={styles.list} role="list" {...getContainerProps()}>
