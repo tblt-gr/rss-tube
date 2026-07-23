@@ -19,12 +19,23 @@
   font-size: var(--font-size-md);
 }
 
+.skeletonList {
+  margin: 0 calc(-1 * var(--spacing-sm));
+}
+
 .skeletonItem {
   display: grid;
-  grid-template-columns: var(--large-thumbnail-width) auto;
+  grid-template-columns: var(--large-thumbnail-width) minmax(0, 1fr) auto;
   padding: var(--spacing-sm);
-  align-items: center;
+  align-items: start;
   gap: var(--spacing-sm);
+}
+
+.skeletonMenu {
+  display: block;
+  width: var(--item-size-md);
+  height: var(--item-size-md);
+  margin-top: auto;
 }
 
 .skeletonThumb {
@@ -37,8 +48,8 @@
 .skeletonInfo {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
-  padding: 0 var(--spacing-sm);
+  gap: var(--spacing-xs);
+  min-width: 0;
 }
 
 @media (--breakpoint-md) {

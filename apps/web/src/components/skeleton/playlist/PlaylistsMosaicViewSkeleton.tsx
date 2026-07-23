@@ -27,9 +27,9 @@ export function PlaylistsMosaicViewSkeleton({
               </div>
             </div>
             <div className={styles.info}>
-              <Skeleton width="80%" height={14} />
-              <Skeleton width="50%" height={12} />
-              <Skeleton width="40%" height={12} />
+              <Skeleton width="80%" height={24} />
+              <Skeleton width="50%" height={21} />
+              <Skeleton width="40%" height={21} />
             </div>
           </div>
         ))}

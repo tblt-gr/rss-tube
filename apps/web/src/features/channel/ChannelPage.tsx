@@ -171,7 +171,6 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
 
   return (
     <PageContainer sidebarOpen={sidebarOpen} mobileFlushTop>
-      {showChannelHeaderSkeleton && <div className={styles.bannerSkeleton} aria-hidden="true" />}
       {bannerUrl && (
         <img
           className={styles.banner}
@@ -182,27 +181,37 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       <div className={styles.header}>
         {showChannelHeaderSkeleton ? (
           <>
-            <div data-testid="channel-header-skeleton-avatar">
-              <Skeleton width={56} height={56} borderRadius="var(--border-radius-round)" />
+            <div className={styles.avatarSkeleton} data-testid="channel-header-skeleton-avatar">
+              <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
             </div>
             <div className={styles.headerTextSkeleton}>
               <div
                 className={styles.channelNameSkeleton}
                 data-testid="channel-header-skeleton-title"
               >
-                <Skeleton width={220} height={22} />
-                <Skeleton width={32} height={32} borderRadius="var(--border-radius-round)" />
+                <span className={styles.channelNameBarSkeleton}>
+                  <Skeleton width="100%" height="100%" />
+                </span>
+                {!isMobile && (
+                  <Skeleton
+                    width="var(--item-size-md)"
+                    height="var(--item-size-md)"
+                    borderRadius="var(--border-radius-round)"
+                  />
+                )}
               </div>
               <div data-testid="channel-header-skeleton-count">
-                <Skeleton width={90} height={14} />
+                <Skeleton width={90} height={21} />
               </div>
             </div>
             <div className={styles.headerActions}>
+              {!isMobile && (
+                <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
+                  <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
+                </div>
+              )}
               <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
-                <Skeleton width={40} height={40} borderRadius="var(--border-radius-round)" />
-              </div>
-              <div className={styles.actionSkeleton} data-testid="channel-header-skeleton-action">
-                <Skeleton width={40} height={40} borderRadius="var(--border-radius-round)" />
+                <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-round)" />
               </div>
             </div>
           </>
@@ -274,7 +283,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
         </div>
       )}
 
-      {isLoading && <FeedSkeleton columnCount={columnCount} />}
+      {isLoading && <FeedSkeleton columnCount={columnCount} showChannelName={false} />}
 
       {!isLoading && !error && data && data.videos.length === 0 && (
         <p className={styles.emptyState}>{t('channelPage.emptyState')}</p>

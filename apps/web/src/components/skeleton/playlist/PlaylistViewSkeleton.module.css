@@ -1,17 +1,26 @@
 .layout {
   display: flex;
+  flex: 1;
+  min-height: 0;
   gap: var(--spacing-xs);
 }
 
 .sidePanel {
   width: var(--playlist-side-panel-width);
   flex-shrink: 0;
+  align-self: flex-start;
+  height: calc(100vh - var(--header-height) - var(--spacing-xl) * 2);
   border-radius: var(--border-radius-xl);
   overflow: hidden;
 }
 
 .sidePanelContent {
   padding: var(--spacing-xl);
+}
+
+.sideThumbnail {
+  display: block;
+  aspect-ratio: 16 / 9;
 }
 
 .title {
@@ -70,10 +79,21 @@
 
 .videoItem {
   display: grid;
-  grid-template-columns: 36px var(--list-thumbnail-width, 200px) auto;
+  grid-template-columns: var(--list-thumbnail-width, 200px) minmax(0, 1fr) 50px;
   align-items: center;
   padding: var(--spacing-sm) 0;
   gap: var(--spacing-sm);
+}
+
+.withPosition {
+  grid-template-columns: 36px var(--list-thumbnail-width, 200px) minmax(0, 1fr) auto;
+}
+
+.menuSpacer {
+  display: block;
+  width: var(--item-size-md);
+  height: var(--item-size-md);
+  justify-self: end;
 }
 
 @media (--breakpoint-sm) {
@@ -115,6 +135,11 @@
 
   .sidePanel {
     width: 100%;
+    height: auto;
+  }
+
+  .sidePanelContent {
+    padding: var(--container-margin);
   }
 
   .sortButton {

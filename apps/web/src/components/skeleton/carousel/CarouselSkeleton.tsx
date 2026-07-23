@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { Skeleton } from '@/components/skeleton/Skeleton'
+import { VideoCardSkeleton } from '@/components/skeleton/video-card/VideoCardSkeleton'
 import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 import { getResponsiveFeedColumnCount } from '@/lib/responsive-feed-columns'
 import styles from './CarouselSkeleton.module.css'
@@ -49,15 +49,8 @@ export function CarouselSkeleton({
     >
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className={styles.card} data-testid="carousel-skeleton-card">
-          <div className={styles.thumbnailWrapper}>
-            <div className={styles.thumbnail}>
-              <Skeleton width="100%" height="100%" borderRadius="var(--border-radius-lg)" />
-            </div>
-          </div>
-          <div className={styles.info}>
-            <Skeleton width="100%" height={14} />
-            <Skeleton width="75%" height={14} />
-            <Skeleton width="50%" height={12} />
+          <div className={styles.cardInner}>
+            <VideoCardSkeleton />
           </div>
         </div>
       ))}
