@@ -6,11 +6,16 @@
   height: calc(100% - var(--header-height));
   background: var(--bg-primary);
   z-index: 2;
-  overflow-y: scroll;
+  overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
   user-select: none;
+}
+
+.sidebar::-webkit-scrollbar-button {
+  display: none;
 }
 
 .sidebar:hover {
