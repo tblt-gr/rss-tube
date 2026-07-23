@@ -34,15 +34,16 @@ topo_order = false
 sort_commits = "newest"
 
 commit_parsers = [
+  { message = '^\w+\(ci\)', skip = true },
+  { message = "^ci", skip = true },
+  { message = "^chore", skip = true },
+  { message = "^test", skip = true },
+  { message = "^build", skip = true },
   { message = "^feat", group = "<!-- 0 -->Features" },
   { message = "^fix", group = "<!-- 1 -->Bug Fixes" },
   { message = "^perf", group = "<!-- 2 -->Performance" },
   { message = "^refactor", group = "<!-- 3 -->Refactor" },
   { message = "^docs", group = "<!-- 4 -->Documentation" },
-  { message = "^ci", skip = true },
-  { message = "^chore", skip = true },
-  { message = "^test", skip = true },
-  { message = "^build", skip = true },
   { message = "^revert", group = "<!-- 5 -->Reverts" },
   { message = ".*", skip = true },
 ]
