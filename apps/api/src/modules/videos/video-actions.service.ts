@@ -11,10 +11,8 @@ import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.servic
 import { EventsGateway } from '@websocket/events.gateway'
 import { videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
-import { findExistingVideoDto } from '@modules/videos/video-lookup'
+import { findExistingVideoDto, YOUTUBE_ID_REGEX } from '@modules/videos/video-lookup'
 import { describeHttpError } from '@lib/error-redaction'
-
-const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 

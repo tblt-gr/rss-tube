@@ -12,31 +12,18 @@ function createMockPrisma() {
   return {
     video: {
       findUnique: vi.fn(),
-      findFirst: vi.fn(),
       findMany: vi.fn(),
       count: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
-      updateMany: vi.fn(),
-      delete: vi.fn(),
     },
-    videoProgress: {
-      upsert: vi.fn(),
-    },
-    category: {
-      findMany: vi.fn().mockResolvedValue([]),
-    },
-    $transaction: vi.fn().mockImplementation((queries: Promise<unknown>[]) => Promise.all(queries)),
     $queryRaw: vi.fn(),
   }
 }
 
 function createMockPlaylists() {
   return {
-    addVideoToPlaylist: vi.fn(),
-    removeVideoFromPlaylist: vi.fn(),
     resolveLikedVideoIds: vi.fn().mockResolvedValue(new Set<number>()),
-    findExistingChannel: vi.fn().mockResolvedValue(null),
   }
 }
 

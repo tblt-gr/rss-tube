@@ -9,10 +9,8 @@ import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 import { rawRowToDto, videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
-import { findExistingVideoDto } from '@modules/videos/video-lookup'
+import { findExistingVideoDto, YOUTUBE_ID_REGEX } from '@modules/videos/video-lookup'
 import type { RawSuggestionRow } from '@modules/videos/video-row.types'
-
-const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
 
 type RawVideoRow = RawSuggestionRow & { rank: number }
 

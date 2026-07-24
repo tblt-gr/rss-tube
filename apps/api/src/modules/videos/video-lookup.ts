@@ -4,6 +4,8 @@ import type { PlaylistsService } from '@modules/playlists/playlists.service'
 import { videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
 
+export const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
+
 export async function findExistingVideoDto(
   prisma: PrismaService,
   playlists: PlaylistsService,
