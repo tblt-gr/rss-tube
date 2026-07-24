@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import type { VideosService } from '@modules/videos/videos.service'
+import type { SuggestionsService } from '@modules/videos/suggestions.service'
 import { startTestDatabase, type TestDatabase } from './postgres-container'
 import {
-  buildVideosService,
+  buildSuggestionsService,
   createChannel,
   createCategory,
   createVideo,
@@ -16,13 +16,13 @@ function daysAgo(n: number): Date {
   return new Date(Date.now() - n * DAY)
 }
 
-describe('VideosService suggestions (integration)', () => {
+describe('SuggestionsService (integration)', () => {
   let db: TestDatabase
-  let service: VideosService
+  let service: SuggestionsService
 
   beforeAll(async () => {
     db = await startTestDatabase()
-    service = buildVideosService(db.prisma)
+    service = buildSuggestionsService(db.prisma)
   })
 
   afterAll(async () => {

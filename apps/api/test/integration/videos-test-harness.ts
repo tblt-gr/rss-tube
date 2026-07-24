@@ -1,21 +1,27 @@
 import type { PrismaClient } from '@prisma/client'
 import { VideosService } from '@modules/videos/videos.service'
+import { SuggestionsService } from '@modules/videos/suggestions.service'
+
+const emptyPlaylists = {
+  resolveLikedVideoIds: async () => new Set<number>(),
+}
 
 export function buildVideosService(prisma: PrismaClient): VideosService {
-  const playlists = {
-    resolveLikedVideoIds: async () => new Set<number>(),
-  }
   const youtubeMetadata = {}
   const events = {}
   const configService = { get: () => undefined }
 
   return new VideosService(
     prisma as never,
-    playlists as never,
+    emptyPlaylists as never,
     youtubeMetadata as never,
     events as never,
     configService as never,
   )
+}
+
+export function buildSuggestionsService(prisma: PrismaClient): SuggestionsService {
+  return new SuggestionsService(prisma as never, emptyPlaylists as never)
 }
 
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
