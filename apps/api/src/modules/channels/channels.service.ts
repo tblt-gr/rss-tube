@@ -403,8 +403,8 @@ export class ChannelsService {
             )
           }
         },
-        onProgress: (processed, total, channel) => {
-          this.events.emitChannelsMetadataProgress(processed, total, channel.name)
+        onProgress: (processed, progressTotal, channel) => {
+          this.events.emitChannelsMetadataProgress(processed, progressTotal, channel.name)
         },
       })
 

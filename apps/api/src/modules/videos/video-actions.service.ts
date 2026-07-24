@@ -134,8 +134,8 @@ export class VideoActionsService {
             )
           }
         },
-        onProgress: (processed, total, video) => {
-          this.events.emitVideosMetadataProgress(processed, total, video.title)
+        onProgress: (processed, progressTotal, video) => {
+          this.events.emitVideosMetadataProgress(processed, progressTotal, video.title)
         },
       })
 
