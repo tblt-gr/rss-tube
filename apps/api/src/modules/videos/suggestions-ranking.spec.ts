@@ -268,6 +268,22 @@ describe('assembleDefaultSuggestions', () => {
     expect(ids).toEqual(expect.arrayContaining([100, 900]))
   })
 
+  it('pads demoted category videos in when fresh ones run out', () => {
+    const rows = assembleDefaultSuggestions({
+      channelRows: [],
+      otherRows: [],
+      categoryRows: [
+        ...makeCatRows(200, 2, 5),
+        { ...makeRow({ id: 900, watched_at: new Date() }), suggestion_category_id: 5 },
+      ],
+      categories: [{ id: 5 }],
+      ...base,
+    })
+    const ids = rows.map((r) => r.id)
+    expect(ids).toHaveLength(3)
+    expect(ids).toEqual(expect.arrayContaining([200, 201, 900]))
+  })
+
   it('excludes watched videos when enough fresh ones exist', () => {
     const rows = assembleDefaultSuggestions({
       channelRows: [...makeRows(100, 10), makeRow({ id: 900, watched_at: new Date() })],
