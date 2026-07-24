@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import pLimit from 'p-limit'
+import { runBoundedBatch } from '@common/batch/run-bounded-batch'
 import type {
   Channel,
   ChannelListQuery,
@@ -27,8 +27,6 @@ import { toRssUrl } from '@lib/youtube-utils'
 import { compareTextInsensitive } from '@lib/text-sort'
 import { applyGlobalFilters } from '@modules/feed/filter-entries'
 import { describeHttpError } from '@lib/error-redaction'
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 type ChannelMetadataInput = {
   id: number
@@ -389,33 +387,26 @@ export class ChannelsService {
 
       const concurrency = this.configService.get<number>('CHANNEL_METADATA_CONCURRENCY') ?? 1
       const delayMs = this.configService.get<number>('CHANNEL_METADATA_DELAY_MS') ?? 1000
-      const limit = pLimit(concurrency)
 
-      let processed = 0
-
-      await Promise.all(
-        channels.map((channel, index) =>
-          limit(async () => {
-            if (this.metadataRefreshCancelRequested) return
-            try {
-              await this.applyChannelMetadata(channel as ChannelMetadataInput)
-              updated++
-            } catch (error) {
-              failed++
-              this.logger.warn(
-                `Metadata refresh failed for "${channel.name}": ${describeHttpError(error)}`,
-              )
-            } finally {
-              processed++
-              this.events.emitChannelsMetadataProgress(processed, total, channel.name)
-            }
-
-            if (delayMs > 0 && index < channels.length - 1) {
-              await sleep(delayMs)
-            }
-          }),
-        ),
-      )
+      await runBoundedBatch(channels, {
+        concurrency,
+        delayMs,
+        isCancelled: () => this.metadataRefreshCancelRequested,
+        onItem: async (channel) => {
+          try {
+            await this.applyChannelMetadata(channel as ChannelMetadataInput)
+            updated++
+          } catch (error) {
+            failed++
+            this.logger.warn(
+              `Metadata refresh failed for "${channel.name}": ${describeHttpError(error)}`,
+            )
+          }
+        },
+        onProgress: (processed, progressTotal, channel) => {
+          this.events.emitChannelsMetadataProgress(processed, progressTotal, channel.name)
+        },
+      })
 
       this.logger.log(`Channel metadata refresh complete: ${updated} updated, ${failed} failed`)
     } catch (error) {

@@ -50,6 +50,16 @@ export class AuthController {
     this.cookiePath = this.configService.get('REFRESH_COOKIE_PATH') ?? '/'
   }
 
+  private setRefreshCookie(reply: FastifyReply, refreshToken: string): void {
+    reply.setCookie(REFRESH_COOKIE, refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: this.cookiePath,
+      maxAge: this.authService.getRefreshMaxAgeSeconds(),
+    })
+  }
+
   @Get('status')
   @Public()
   async getStatus() {
@@ -79,13 +89,7 @@ export class AuthController {
       body.otp,
     )
 
-    reply.setCookie(REFRESH_COOKIE, refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      path: this.cookiePath,
-      maxAge: this.authService.getRefreshMaxAgeSeconds(),
-    })
+    this.setRefreshCookie(reply, refreshToken)
 
     return recoveryUsed ? { accessToken, recoveryUsed } : { accessToken }
   }
@@ -107,13 +111,7 @@ export class AuthController {
 
     const { accessToken, refreshToken } = await this.authService.refresh(rawToken)
 
-    reply.setCookie(REFRESH_COOKIE, refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      path: this.cookiePath,
-      maxAge: this.authService.getRefreshMaxAgeSeconds(),
-    })
+    this.setRefreshCookie(reply, refreshToken)
 
     return { accessToken }
   }

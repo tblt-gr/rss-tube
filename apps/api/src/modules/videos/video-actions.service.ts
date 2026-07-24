@@ -1,10 +1,10 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Prisma } from '@prisma/client'
-import pLimit from 'p-limit'
 import type { SavePositionDto, Video } from '@shared/schemas/video.schema'
 import { LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
+import { runBoundedBatch } from '@common/batch/run-bounded-batch'
 import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
@@ -13,8 +13,6 @@ import { videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
 import { findExistingVideoDto, YOUTUBE_ID_REGEX } from '@modules/videos/video-lookup'
 import { describeHttpError } from '@lib/error-redaction'
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 @Injectable()
 export class VideoActionsService {
@@ -98,55 +96,48 @@ export class VideoActionsService {
 
       const concurrency = this.configService.get<number>('CHANNEL_METADATA_CONCURRENCY') ?? 1
       const delayMs = this.configService.get<number>('CHANNEL_METADATA_DELAY_MS') ?? 1000
-      const limit = pLimit(concurrency)
 
-      let processed = 0
+      await runBoundedBatch(videos, {
+        concurrency,
+        delayMs,
+        isCancelled: () => this.metadataBackfillCancelRequested,
+        onItem: async (video) => {
+          try {
+            const metadata = await this.youtubeMetadata.fetchVideoMetadata(video.youtubeId)
+            const channelId =
+              video.channelId ??
+              (await this.playlists.findExistingChannel({
+                name: metadata.authorName,
+                youtubeId: metadata.channelYoutubeId,
+                avatarUrl: metadata.channelAvatarUrl,
+              }))
 
-      await Promise.all(
-        videos.map((video, index) =>
-          limit(async () => {
-            if (this.metadataBackfillCancelRequested) return
-            try {
-              const metadata = await this.youtubeMetadata.fetchVideoMetadata(video.youtubeId)
-              const channelId =
-                video.channelId ??
-                (await this.playlists.findExistingChannel({
-                  name: metadata.authorName,
-                  youtubeId: metadata.channelYoutubeId,
-                  avatarUrl: metadata.channelAvatarUrl,
-                }))
-
-              await this.prisma.video.update({
-                where: { id: video.id },
-                data: {
-                  channelId,
-                  channelName: metadata.authorName,
-                  channelYoutubeId: metadata.channelYoutubeId || null,
-                  channelAvatarUrl: metadata.channelAvatarUrl,
-                  title: metadata.title,
-                  description: metadata.description,
-                  publishedAt: metadata.publishedAt,
-                  duration: metadata.duration,
-                  viewCount: metadata.viewCount,
-                },
-              })
-              updated++
-            } catch (error) {
-              failed++
-              this.logger.warn(
-                `Metadata backfill failed for video "${video.youtubeId}": ${describeHttpError(error)}`,
-              )
-            } finally {
-              processed++
-              this.events.emitVideosMetadataProgress(processed, total, video.title)
-            }
-
-            if (delayMs > 0 && index < videos.length - 1) {
-              await sleep(delayMs)
-            }
-          }),
-        ),
-      )
+            await this.prisma.video.update({
+              where: { id: video.id },
+              data: {
+                channelId,
+                channelName: metadata.authorName,
+                channelYoutubeId: metadata.channelYoutubeId || null,
+                channelAvatarUrl: metadata.channelAvatarUrl,
+                title: metadata.title,
+                description: metadata.description,
+                publishedAt: metadata.publishedAt,
+                duration: metadata.duration,
+                viewCount: metadata.viewCount,
+              },
+            })
+            updated++
+          } catch (error) {
+            failed++
+            this.logger.warn(
+              `Metadata backfill failed for video "${video.youtubeId}": ${describeHttpError(error)}`,
+            )
+          }
+        },
+        onProgress: (processed, progressTotal, video) => {
+          this.events.emitVideosMetadataProgress(processed, progressTotal, video.title)
+        },
+      })
 
       this.logger.log(
         `External video metadata backfill complete: ${updated} updated, ${failed} failed`,

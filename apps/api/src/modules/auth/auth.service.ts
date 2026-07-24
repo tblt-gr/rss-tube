@@ -89,6 +89,12 @@ export class AuthService implements OnModuleInit {
     return this.authEnabled
   }
 
+  private assertAuthEnabled(): void {
+    if (!this.authEnabled) {
+      throw new ForbiddenException()
+    }
+  }
+
   async getStatus(): Promise<AuthStatusResponse> {
     const user = await this.prisma.user.findFirst({ select: { id: true } })
     return {
@@ -128,9 +134,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async setup(username: string, password: string): Promise<void> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
     const count = await this.prisma.user.count()
     if (count > 0) {
       throw new ForbiddenException({ code: ErrorCode.SETUP_ALREADY_DONE })
@@ -155,9 +159,7 @@ export class AuthService implements OnModuleInit {
     password: string,
     otp?: string,
   ): Promise<{ accessToken: string; refreshToken: string; recoveryUsed?: boolean }> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
 
     const user = await this.prisma.user.findFirst()
 
@@ -235,9 +237,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async totpSetup(userId: number): Promise<TotpSetupResponse> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user) {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
@@ -255,9 +255,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async totpVerify(userId: number, otp: string): Promise<{ recoveryCodes: string[] }> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user) {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
@@ -290,9 +288,7 @@ export class AuthService implements OnModuleInit {
   }
 
   private async assertTotpEnabledUser(userId: number, currentPassword: string) {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     const passwordMatch = await compare(currentPassword, user?.passwordHash ?? this.dummyHash)
     if (!user || !passwordMatch) {
@@ -333,9 +329,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async refresh(rawRefreshToken: string): Promise<{ accessToken: string; refreshToken: string }> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
 
     const tokenHash = sha256(rawRefreshToken)
 
@@ -382,9 +376,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async logout(rawRefreshToken: string): Promise<void> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
 
     const tokenHash = sha256(rawRefreshToken)
     await this.prisma.refreshToken.updateMany({
@@ -394,9 +386,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async getMe(userId: number): Promise<MeResponse> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
     const user = await this.prisma.user.findUnique({ where: { id: userId } })
     if (!user) {
       throw new UnauthorizedException({ code: ErrorCode.UNAUTHORIZED })
@@ -409,9 +399,7 @@ export class AuthService implements OnModuleInit {
     newUsername: string,
     currentPassword: string,
   ): Promise<MeResponse> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true, totpEnabled: true },
@@ -439,9 +427,7 @@ export class AuthService implements OnModuleInit {
     currentPassword: string,
     newPassword: string,
   ): Promise<void> {
-    if (!this.authEnabled) {
-      throw new ForbiddenException()
-    }
+    this.assertAuthEnabled()
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, passwordHash: true },

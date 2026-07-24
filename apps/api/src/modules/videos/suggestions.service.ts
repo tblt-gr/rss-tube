@@ -6,6 +6,7 @@ import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { rawRowToDto } from '@modules/videos/video.mapper'
 import { assembleDefaultSuggestions, SUGGESTIONS_LIMIT } from '@modules/videos/suggestions-ranking'
+import { VIDEO_ROW_COLUMNS } from '@modules/videos/video.select'
 import type { RawCategoryRow, RawSuggestionRow } from '@modules/videos/video-row.types'
 
 const SUGGESTIONS_POOL = 40
@@ -90,12 +91,7 @@ export class SuggestionsService {
     const runQuery = (filter: Prisma.Sql, order: Prisma.Sql, limit = SUGGESTIONS_LIMIT) =>
       this.prisma.$queryRaw<RawSuggestionRow[]>(
         Prisma.sql`
-          SELECT
-            v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-            COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-            v.title, v.description,
-            v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
-            v.is_live, v.watched_at, v.saved_position, v.created_at
+          SELECT ${VIDEO_ROW_COLUMNS}
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
           WHERE ${baseWhere} ${filter}
@@ -142,11 +138,8 @@ export class SuggestionsService {
                   created_at, suggestion_category_id
                 FROM (
                   SELECT
-                    v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-                    COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-                    v.title, v.description, v.published_at, v.duration, v.view_count,
-                    v.is_hidden, v.is_short, v.is_live, v.watched_at, v.saved_position,
-                    v.created_at, vcc.category_id AS suggestion_category_id,
+                    ${VIDEO_ROW_COLUMNS},
+                    vcc.category_id AS suggestion_category_id,
                     ROW_NUMBER() OVER (
                       PARTITION BY vcc.category_id
                       ORDER BY (v.watched_at IS NOT NULL), v.published_at DESC
