@@ -28,10 +28,14 @@ import {
   type MaterializeExternalVideoDto,
 } from '@shared/schemas/video.schema'
 import { VideosService } from '@modules/videos/videos.service'
+import { SuggestionsService } from '@modules/videos/suggestions.service'
 
 @Controller('videos')
 export class VideosController {
-  constructor(private readonly videosService: VideosService) {}
+  constructor(
+    private readonly videosService: VideosService,
+    private readonly suggestions: SuggestionsService,
+  ) {}
 
   @Get()
   async findAll(
@@ -80,7 +84,7 @@ export class VideosController {
     @Param('id', ParseIntPipe) id: number,
     @Query(new ZodValidationPipe(VideoSuggestionsQuerySchema)) query: VideoSuggestionsQuery,
   ): Promise<VideoSuggestionsResponse> {
-    return this.videosService.findSuggestions(id, query)
+    return this.suggestions.findSuggestions(id, query)
   }
 
   @Get('external/:youtubeId')
