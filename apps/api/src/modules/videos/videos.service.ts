@@ -8,7 +8,7 @@ import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 import { rawRowToDto, videoToDto } from '@modules/videos/video.mapper'
-import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
+import { CHANNEL_SUMMARY_SELECT, VIDEO_ROW_COLUMNS } from '@modules/videos/video.select'
 import { findExistingVideoDto, YOUTUBE_ID_REGEX } from '@modules/videos/video-lookup'
 import type { RawSuggestionRow } from '@modules/videos/video-row.types'
 
@@ -103,11 +103,7 @@ export class VideosService {
     const [rows, countRows] = await Promise.all([
       this.prisma.$queryRaw<RawVideoRow[]>(
         Prisma.sql`
-          SELECT v.id, v.youtube_id, v.channel_id, v.channel_name, v.channel_avatar_url,
-                 COALESCE(c.youtube_id, v.channel_youtube_id) AS channel_youtube_id,
-                 v.title, v.description,
-                 v.published_at, v.duration, v.view_count, v.is_hidden, v.is_short,
-                 v.is_live, v.watched_at, v.saved_position, v.created_at,
+          SELECT ${VIDEO_ROW_COLUMNS},
                  ts_rank(v.search_vector, to_tsquery('simple', ${tsQuery})) AS rank
           FROM videos v
           LEFT JOIN channels c ON c.id = v.channel_id
