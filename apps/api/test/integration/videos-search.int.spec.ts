@@ -59,9 +59,16 @@ describe('VideosService search (FTS integration)', () => {
       description: 'A deep dive into telescopes',
       channelId: channel.id,
     })
+    await createVideo(db.prisma, {
+      youtubeId: 'bbbbbbbbbbb',
+      title: 'Cooking pasta',
+      description: 'A recipe with tomatoes',
+      channelId: channel.id,
+    })
 
     const res = await service.findAll(query({ q: 'telescope' }))
 
+    expect(res.total).toBe(1)
     expect(res.videos.map((v) => v.youtubeId)).toEqual(['aaaaaaaaaaa'])
   })
 

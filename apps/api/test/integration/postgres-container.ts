@@ -21,7 +21,7 @@ export async function startTestDatabase(): Promise<TestDatabase> {
   execFileSync(prismaBin, ['migrate', 'deploy'], {
     cwd: apiRoot,
     env: { ...process.env, DATABASE_URL: connectionString },
-    stdio: 'ignore',
+    stdio: 'inherit',
   })
 
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })

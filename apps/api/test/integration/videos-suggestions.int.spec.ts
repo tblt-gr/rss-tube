@@ -232,5 +232,87 @@ describe('VideosService suggestions (integration)', () => {
       expect(res.videos.map((v) => v.youtubeId)).not.toContain('sourcevid01')
       expect(new Set(res.videos.map((v) => v.id)).size).toBe(res.videos.length)
     })
+
+    it('reserves per-category quota against a dominant source channel', async () => {
+      const space = await createCategory(db.prisma, { name: 'Space' })
+      const tech = await createCategory(db.prisma, { name: 'Tech' })
+      const chanA = await createChannel(db.prisma, { name: 'Alpha' })
+      const chanB = await createChannel(db.prisma, { name: 'Bravo' })
+      const chanC = await createChannel(db.prisma, { name: 'Charlie' })
+      await linkChannelCategory(db.prisma, chanA.id, space.id)
+      await linkChannelCategory(db.prisma, chanA.id, tech.id)
+      await linkChannelCategory(db.prisma, chanB.id, space.id)
+      await linkChannelCategory(db.prisma, chanC.id, tech.id)
+
+      const source = await createVideo(db.prisma, {
+        youtubeId: 'sourcevid01',
+        title: 'source',
+        channelId: chanA.id,
+      })
+      for (let i = 0; i < 20; i++) {
+        await createVideo(db.prisma, {
+          youtubeId: `alpha${String(i).padStart(6, '0')}`,
+          title: `alpha ${i}`,
+          channelId: chanA.id,
+          publishedAt: daysAgo(i + 1),
+        })
+      }
+      for (let i = 0; i < 10; i++) {
+        await createVideo(db.prisma, {
+          youtubeId: `bravo${String(i).padStart(6, '0')}`,
+          title: `bravo ${i}`,
+          channelId: chanB.id,
+          publishedAt: daysAgo(i + 1),
+        })
+        await createVideo(db.prisma, {
+          youtubeId: `charl${String(i).padStart(6, '0')}`,
+          title: `charlie ${i}`,
+          channelId: chanC.id,
+          publishedAt: daysAgo(i + 1),
+        })
+      }
+
+      const res = await service.findSuggestions(source.id)
+
+      const bravo = res.videos.filter((v) => v.channelId === chanB.id).length
+      const charlie = res.videos.filter((v) => v.channelId === chanC.id).length
+
+      expect(res.videos.length).toBe(20)
+      expect(bravo).toBeGreaterThanOrEqual(3)
+      expect(charlie).toBeGreaterThanOrEqual(3)
+    })
+
+    it('pads watched videos in after fresh ones when fresh are scarce', async () => {
+      const chanA = await createChannel(db.prisma, { name: 'Alpha' })
+      const source = await createVideo(db.prisma, {
+        youtubeId: 'sourcevid01',
+        title: 'source',
+        channelId: chanA.id,
+      })
+      for (let i = 1; i <= 3; i++) {
+        await createVideo(db.prisma, {
+          youtubeId: `freshvid00${i}`,
+          title: `fresh ${i}`,
+          channelId: chanA.id,
+          publishedAt: daysAgo(i),
+        })
+      }
+      for (let i = 1; i <= 2; i++) {
+        await createVideo(db.prisma, {
+          youtubeId: `watchvid00${i}`,
+          title: `watched ${i}`,
+          channelId: chanA.id,
+          publishedAt: daysAgo(i),
+          watchedAt: new Date(),
+        })
+      }
+
+      const res = await service.findSuggestions(source.id)
+      const ids = res.videos.map((v) => v.youtubeId)
+
+      expect(ids).toHaveLength(5)
+      expect(ids.slice(0, 3).sort()).toEqual(['freshvid001', 'freshvid002', 'freshvid003'])
+      expect(ids.slice(3).sort()).toEqual(['watchvid001', 'watchvid002'])
+    })
   })
 })
