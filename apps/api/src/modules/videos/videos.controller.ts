@@ -28,12 +28,14 @@ import {
   type MaterializeExternalVideoDto,
 } from '@shared/schemas/video.schema'
 import { VideosService } from '@modules/videos/videos.service'
+import { VideoActionsService } from '@modules/videos/video-actions.service'
 import { SuggestionsService } from '@modules/videos/suggestions.service'
 
 @Controller('videos')
 export class VideosController {
   constructor(
     private readonly videosService: VideosService,
+    private readonly videoActions: VideoActionsService,
     private readonly suggestions: SuggestionsService,
   ) {}
 
@@ -50,7 +52,7 @@ export class VideosController {
     @Param('id', ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(SavePositionSchema)) body: SavePositionDto,
   ): Promise<void> {
-    return this.videosService.updatePosition(id, body)
+    return this.videoActions.updatePosition(id, body)
   }
 
   @Patch(':id/hide')
@@ -58,25 +60,25 @@ export class VideosController {
     @Param('id', ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(HideVideoSchema)) body: HideVideoDto,
   ): Promise<Video> {
-    return this.videosService.hide(id, body.isHidden)
+    return this.videoActions.hide(id, body.isHidden)
   }
 
   @Post(':id/like')
   @HttpCode(HttpStatus.NO_CONTENT)
   async likeVideo(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.videosService.likeVideo(id)
+    return this.videoActions.likeVideo(id)
   }
 
   @Delete(':id/like')
   @HttpCode(HttpStatus.NO_CONTENT)
   async unlikeVideo(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.videosService.unlikeVideo(id)
+    return this.videoActions.unlikeVideo(id)
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteVideo(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.videosService.delete(id)
+    return this.videoActions.delete(id)
   }
 
   @Get(':id/suggestions')
@@ -96,18 +98,18 @@ export class VideosController {
   async materializeExternalVideo(
     @Body(new ZodValidationPipe(MaterializeExternalVideoSchema)) body: MaterializeExternalVideoDto,
   ): Promise<Video> {
-    return this.videosService.materializeExternalVideo(body.youtubeId)
+    return this.videoActions.materializeExternalVideo(body.youtubeId)
   }
 
   @Post('backfill-metadata')
   @HttpCode(HttpStatus.ACCEPTED)
   backfillMetadata(): void {
-    void this.videosService.backfillExternalMetadata()
+    void this.videoActions.backfillExternalMetadata()
   }
 
   @Post('backfill-metadata/cancel')
   @HttpCode(HttpStatus.ACCEPTED)
   cancelBackfillMetadata(): void {
-    this.videosService.cancelBackfillExternalMetadata()
+    this.videoActions.cancelBackfillExternalMetadata()
   }
 }

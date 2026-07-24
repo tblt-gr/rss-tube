@@ -8,16 +8,8 @@ const emptyPlaylists = {
 
 export function buildVideosService(prisma: PrismaClient): VideosService {
   const youtubeMetadata = {}
-  const events = {}
-  const configService = { get: () => undefined }
 
-  return new VideosService(
-    prisma as never,
-    emptyPlaylists as never,
-    youtubeMetadata as never,
-    events as never,
-    configService as never,
-  )
+  return new VideosService(prisma as never, emptyPlaylists as never, youtubeMetadata as never)
 }
 
 export function buildSuggestionsService(prisma: PrismaClient): SuggestionsService {
