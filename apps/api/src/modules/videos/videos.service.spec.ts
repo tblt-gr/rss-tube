@@ -90,7 +90,6 @@ describe('VideosService', () => {
     emitVideosMetadataComplete: ReturnType<typeof vi.fn>
   }
   let configService: { get: ReturnType<typeof vi.fn> }
-  let suggestions: { findSuggestions: ReturnType<typeof vi.fn> }
 
   beforeEach(() => {
     prisma = createMockPrisma()
@@ -108,27 +107,13 @@ describe('VideosService', () => {
         return undefined
       }),
     }
-    suggestions = { findSuggestions: vi.fn() }
     service = new VideosService(
       prisma as never,
       playlists as never,
       youtube as never,
       events as never,
       configService as never,
-      suggestions as never,
     )
-  })
-
-  describe('findSuggestions', () => {
-    it('should delegate to SuggestionsService with the same arguments', async () => {
-      const expected = { videos: [], channel: null, categories: [], hasResume: false }
-      suggestions.findSuggestions.mockResolvedValue(expected)
-
-      const result = await service.findSuggestions(7, { source: 'channel' })
-
-      expect(suggestions.findSuggestions).toHaveBeenCalledWith(7, { source: 'channel' })
-      expect(result).toBe(expected)
-    })
   })
 
   describe('getExternalVideoMetadata', () => {

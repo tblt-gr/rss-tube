@@ -7,8 +7,6 @@ import type {
   Video,
   VideoListQuery,
   VideoListResponse,
-  VideoSuggestionsQuery,
-  VideoSuggestionsResponse,
 } from '@shared/schemas/video.schema'
 import { EPHEMERAL_VIDEO_ID, LIKES_SLUG } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
@@ -19,8 +17,7 @@ import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.servic
 import { EventsGateway } from '@websocket/events.gateway'
 import { rawRowToDto, videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
-import { SuggestionsService } from '@modules/videos/suggestions.service'
-import type { RawSuggestionRow } from '@modules/videos/suggestions-ranking'
+import type { RawSuggestionRow } from '@modules/videos/video-row.types'
 import { describeHttpError } from '@lib/error-redaction'
 
 const YOUTUBE_ID_REGEX = /^[\w-]{11}$/
@@ -41,7 +38,6 @@ export class VideosService {
     private readonly youtubeMetadata: YoutubeMetadataService,
     private readonly events: EventsGateway,
     private readonly configService: ConfigService,
-    private readonly suggestions: SuggestionsService,
   ) {}
 
   private async findExistingVideoDto(youtubeId: string): Promise<Video | null> {
@@ -454,12 +450,5 @@ export class VideosService {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
     await this.prisma.video.delete({ where: { id } })
-  }
-
-  async findSuggestions(
-    videoId: number,
-    query: VideoSuggestionsQuery = {},
-  ): Promise<VideoSuggestionsResponse> {
-    return this.suggestions.findSuggestions(videoId, query)
   }
 }

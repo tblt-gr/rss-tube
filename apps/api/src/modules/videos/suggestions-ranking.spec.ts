@@ -8,9 +8,8 @@ import {
   sampleByRecency,
   stableUniform,
   SUGGESTIONS_LIMIT,
-  type RawCategoryRow,
-  type RawSuggestionRow,
 } from '@modules/videos/suggestions-ranking'
+import type { RawCategoryRow, RawSuggestionRow } from '@modules/videos/video-row.types'
 
 function makeRow(overrides: Partial<RawSuggestionRow> = {}): RawSuggestionRow {
   return {

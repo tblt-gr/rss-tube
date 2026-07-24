@@ -1,6 +1,6 @@
 import type { Video } from '@shared/schemas/video.schema'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
-import type { RawSuggestionRow } from '@modules/videos/suggestions-ranking'
+import type { RawSuggestionRow } from '@modules/videos/video-row.types'
 
 export type VideoWithChannel = {
   id: number

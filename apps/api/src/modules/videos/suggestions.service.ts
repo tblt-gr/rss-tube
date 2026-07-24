@@ -5,12 +5,8 @@ import { ErrorCode } from '@shared/errors'
 import { PrismaService } from '@database/prisma.service'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { rawRowToDto } from '@modules/videos/video.mapper'
-import {
-  assembleDefaultSuggestions,
-  SUGGESTIONS_LIMIT,
-  type RawCategoryRow,
-  type RawSuggestionRow,
-} from '@modules/videos/suggestions-ranking'
+import { assembleDefaultSuggestions, SUGGESTIONS_LIMIT } from '@modules/videos/suggestions-ranking'
+import type { RawCategoryRow, RawSuggestionRow } from '@modules/videos/video-row.types'
 
 const SUGGESTIONS_POOL = 40
 
