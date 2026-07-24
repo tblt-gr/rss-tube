@@ -1,5 +1,6 @@
 import type { Video } from '@shared/schemas/video.schema'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
+import type { RawSuggestionRow } from '@modules/videos/suggestions-ranking'
 
 export type VideoWithChannel = {
   id: number
@@ -48,4 +49,37 @@ export function videoToDto(video: VideoWithChannel, isLiked = false): Video {
     createdAt: video.createdAt.toISOString(),
     isLiked,
   }
+}
+
+export function rawRowToDto(row: RawSuggestionRow, isLiked = false): Video {
+  return videoToDto(
+    {
+      id: row.id,
+      youtubeId: row.youtube_id,
+      channelId: row.channel_id,
+      channelName: row.channel_name,
+      channelYoutubeId: row.channel_youtube_id,
+      channelAvatarUrl: row.channel_avatar_url,
+      title: row.title,
+      description: row.description,
+      publishedAt: row.published_at,
+      duration: row.duration,
+      viewCount: row.view_count,
+      isHidden: row.is_hidden,
+      isShort: row.is_short,
+      isLive: row.is_live,
+      watchedAt: row.watched_at,
+      savedPosition: row.saved_position,
+      createdAt: row.created_at,
+      channel:
+        row.channel_youtube_id != null && row.channel_youtube_id !== ''
+          ? {
+              name: row.channel_name,
+              youtubeId: row.channel_youtube_id,
+              avatarUrl: row.channel_avatar_url,
+            }
+          : null,
+    },
+    isLiked,
+  )
 }
