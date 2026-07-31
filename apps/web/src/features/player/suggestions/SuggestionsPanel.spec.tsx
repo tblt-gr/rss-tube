@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import { SuggestionsPanel } from '@/features/player/suggestions/SuggestionsPanel'
 import type { Video } from '@shared/schemas/video.schema'
 import { useVideoSuggestions } from '@/api/videos'
@@ -56,7 +56,7 @@ function renderPanel(props?: {
 }) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <QueryClientProvider client={queryClient}>
         <SuggestionsPanel
           videoId={props?.videoId ?? 1}

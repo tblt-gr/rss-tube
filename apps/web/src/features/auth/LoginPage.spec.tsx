@@ -12,7 +12,7 @@ vi.mock('@/api/auth', () => ({
   login: (...args: unknown[]) => mockLogin(...args),
 }))
 
-vi.mock('react-router-dom', () => ({
+vi.mock('react-router', () => ({
   useNavigate: () => mockNavigate,
 }))
 

@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useShallow } from 'zustand/react/shallow'
 import type { Video } from '@shared/schemas/video.schema'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'

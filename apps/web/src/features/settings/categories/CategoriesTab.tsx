@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import type { Category } from '@shared/schemas/category.schema'
 import { generateSlug } from '@shared/slug'
 import { useCategories, useReorderCategories, useSetCategoryMute } from '@/api/categories'

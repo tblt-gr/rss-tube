@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { Icon } from '@/components/ui/icon/Icon'
 import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import styles from './NotFound.module.css'

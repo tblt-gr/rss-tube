@@ -1,14 +1,11 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav/MobileBottomNav'
 
 function renderNav(initialPath: string) {
   return render(
-    <MemoryRouter
-      initialEntries={[initialPath]}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-    >
+    <MemoryRouter initialEntries={[initialPath]}>
       <MobileBottomNav />
     </MemoryRouter>,
   )

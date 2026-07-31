@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HistoryItem } from '@shared/schemas/watch-session.schema'
 import type { Video } from '@shared/schemas/video.schema'
@@ -108,7 +108,7 @@ function makeHistoryItem(overrides: Partial<HistoryItem> = {}): HistoryItem {
 
 function renderHistoryPage() {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <HistoryPage />
     </MemoryRouter>,
   )

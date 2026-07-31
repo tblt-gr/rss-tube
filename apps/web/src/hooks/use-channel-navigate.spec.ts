@@ -5,7 +5,7 @@ import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 
 const mockNavigate = vi.fn()
 
-vi.mock('react-router-dom', () => ({
+vi.mock('react-router', () => ({
   useNavigate: () => mockNavigate,
 }))
 

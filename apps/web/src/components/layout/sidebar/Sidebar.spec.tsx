@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { useChannels } from '@/api/channels'
 import { usePlaylists } from '@/api/playlists'
@@ -36,7 +36,7 @@ const mockUseCategories = vi.mocked(useCategories)
 
 function renderSidebar(activeCategoryId: number | null = null) {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <Sidebar
         isOpen
         activeCategoryId={activeCategoryId}
@@ -179,7 +179,7 @@ describe('Sidebar — primary navigation', () => {
   it('navigates to subscriptions from the Subscriptions item', async () => {
     const user = userEvent.setup()
     const { getByText } = render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Sidebar isOpen activeCategoryId={null} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
         <Routes>
           <Route path="/" element={null} />
@@ -323,7 +323,7 @@ describe('Sidebar — channel filtering by category', () => {
       return <div data-testid="location">{`${location.pathname}${location.search}`}</div>
     }
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Sidebar isOpen activeCategoryId={null} onAddChannel={vi.fn()} onAddPlaylist={vi.fn()} />
         <LocationDisplay />
       </MemoryRouter>,

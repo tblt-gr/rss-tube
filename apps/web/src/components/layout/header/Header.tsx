@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useMatch, useNavigate } from 'react-router'
 import { useRefresh } from '@/hooks/use-refresh'
 import { useDebounce } from '@/hooks/use-debounce'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'

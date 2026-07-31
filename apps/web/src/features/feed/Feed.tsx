@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router'
 import type { Video } from '@shared/schemas/video.schema'
 import { generateSlug } from '@shared/slug'
 import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'

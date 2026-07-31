@@ -77,7 +77,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "npx prisma migrate deploy && node dist/apps/api/src/main"
+    command: sh -c "./node_modules/.bin/prisma migrate deploy && node dist/apps/api/src/main"
     deploy:
       resources:
         limits:

@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { CarouselSection } from '@/components/ui/carousel-section/CarouselSection'
@@ -55,7 +55,7 @@ describe('CarouselSection', () => {
     const user = userEvent.setup()
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <CarouselSection
           sectionId="latest"
           title="Latest"

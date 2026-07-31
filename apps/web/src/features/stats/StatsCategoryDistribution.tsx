@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { formatWatchTime } from '@/lib/format-duration'
 import { generateSlug } from '@shared/slug'
 import type { CategoryDistributionItem } from '@shared/schemas/stats.schema'

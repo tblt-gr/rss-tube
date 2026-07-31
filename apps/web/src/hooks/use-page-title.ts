@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useMatch } from 'react-router-dom'
+import { useLocation, useMatch } from 'react-router'
 import { generateSlug } from '@shared/slug'
 import { useCategories } from '@/api/categories'
 import { useChannelByYoutubeId } from '@/api/channels'

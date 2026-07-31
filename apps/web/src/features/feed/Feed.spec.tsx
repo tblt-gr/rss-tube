@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import type { Category } from '@shared/schemas/category.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { Video } from '@shared/schemas/video.schema'

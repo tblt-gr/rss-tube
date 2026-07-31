@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import type { PlaylistWithVideos } from '@shared/schemas/playlist.schema'
@@ -151,7 +151,7 @@ describe('Home', () => {
 
   it('renders three recent video sections with see all links', () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -167,7 +167,7 @@ describe('Home', () => {
 
   it('requests latest feed videos with the same default filters as feed and orders playlist videos by added date', () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -184,7 +184,7 @@ describe('Home', () => {
     mockSettings = { feedColumns: 1, hideWatchedGlobal: true }
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -195,7 +195,7 @@ describe('Home', () => {
   it('moves carousel forward and disables navigation at the start', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -230,7 +230,7 @@ describe('Home', () => {
     const user = userEvent.setup()
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -247,7 +247,7 @@ describe('Home', () => {
 
   it('shows action buttons on video card when hovered', async () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -272,7 +272,7 @@ describe('Home', () => {
 
   it('does not show hide button in watch later and liked sections', () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -299,7 +299,7 @@ describe('Home', () => {
     )
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -325,7 +325,7 @@ describe('Home', () => {
     )
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -347,7 +347,7 @@ describe('Home', () => {
     )
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -365,7 +365,7 @@ describe('Home', () => {
     } as unknown as ReturnType<typeof useFeedVideos>)
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -392,7 +392,7 @@ describe('Home', () => {
     )
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -406,7 +406,7 @@ describe('Home', () => {
   it('hides video from context menu only in latest videos section', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
@@ -431,7 +431,7 @@ describe('Home', () => {
   it('offers undo when hiding a latest video from the context menu', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Home />
       </MemoryRouter>,
     )
