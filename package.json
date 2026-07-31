@@ -18,9 +18,11 @@
     "docker:build": "docker compose --env-file .env.docker build",
     "docker:logs": "docker compose --env-file .env.docker logs -f",
     "docker:backup": "./scripts/backup.sh docker",
+    "docker:restore": "./scripts/restore.sh docker",
     "docker:clear": "./scripts/clear.sh docker",
     "dev:down": "docker compose --env-file .env.dev -f docker-compose.dev.yml down",
     "dev:backup": "./scripts/backup.sh dev",
+    "dev:restore": "./scripts/restore.sh dev",
     "dev:clear": "./scripts/clear.sh dev"
   },
   "devDependencies": {
