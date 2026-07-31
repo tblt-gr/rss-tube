@@ -15,7 +15,7 @@ import {
   useLocation,
   useMatch,
   useNavigate,
-} from 'react-router-dom'
+} from 'react-router'
 import { Header } from '@/components/layout/header/Header'
 import { Sidebar } from '@/components/layout/sidebar/Sidebar'
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav/MobileBottomNav'
@@ -232,7 +232,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <BrowserRouter>
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>

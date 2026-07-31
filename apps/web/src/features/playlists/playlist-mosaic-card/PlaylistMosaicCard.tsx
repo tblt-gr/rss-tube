@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import type { Playlist } from '@shared/schemas/playlist.schema'
 import { playlistDetailQueryOptions } from '@/api/playlists'
 import { getPlaylistDisplayName } from '@/lib/playlist-display-name'

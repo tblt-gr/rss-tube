@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from 'react-router'
 import type { Video } from '@shared/schemas/video.schema'
 import { MarkersPage } from '@/features/markers/MarkersPage'
 
@@ -144,7 +144,7 @@ function renderWithProviders() {
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <MarkersPage sidebarOpen={true} />
       </MemoryRouter>
     </QueryClientProvider>,

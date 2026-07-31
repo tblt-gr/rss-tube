@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 
 export function useChannelNavigate(): (youtubeChannelId: string) => void {

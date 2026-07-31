@@ -17,7 +17,7 @@ vi.mock('@/api/auth', () => ({
   useRegenerateRecoveryCodes: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
-vi.mock('react-router-dom', () => ({
+vi.mock('react-router', () => ({
   useNavigate: () => mockNavigate,
 }))
 

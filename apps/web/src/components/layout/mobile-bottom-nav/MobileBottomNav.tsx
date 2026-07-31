@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router'
 import { Icon, type IconName } from '@/components/ui/icon/Icon'
 import { MAIN_NAV_PATHS } from '@/lib/constants'
 import styles from './MobileBottomNav.module.css'

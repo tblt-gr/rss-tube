@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useScrollToTopOnRouteChange } from '@/hooks/use-scroll-to-top-on-route-change'
 
@@ -25,10 +25,7 @@ describe('useScrollToTopOnRouteChange', () => {
     const user = userEvent.setup()
 
     render(
-      <MemoryRouter
-        initialEntries={['/subscriptions']}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
+      <MemoryRouter initialEntries={['/subscriptions']}>
         <Routes>
           <Route path="/subscriptions" element={<ScrollProbe />} />
           <Route path="/channel/:id" element={<ScrollProbe />} />

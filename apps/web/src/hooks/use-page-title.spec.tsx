@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { usePageTitle } from '@/hooks/use-page-title'
@@ -33,10 +33,7 @@ function PageTitleProbe() {
 
 function renderRoute(initialEntry: string) {
   return render(
-    <MemoryRouter
-      initialEntries={[initialEntry]}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-    >
+    <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
         <Route path="*" element={<PageTitleProbe />} />
       </Routes>
@@ -151,10 +148,7 @@ describe('usePageTitle', () => {
       usePlayerStore.setState({ playerState: PLAYER_STATE.MINI })
     })
     rerender(
-      <MemoryRouter
-        initialEntries={['/subscriptions']}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
+      <MemoryRouter initialEntries={['/subscriptions']}>
         <Routes>
           <Route path="*" element={<PageTitleProbe />} />
         </Routes>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { memo, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useResetPlaylistThumbnail } from '@/api/playlists'
 import { useToastStore } from '@/stores/toast-store'

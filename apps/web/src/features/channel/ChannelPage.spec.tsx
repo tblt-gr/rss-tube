@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { Video } from '@shared/schemas/video.schema'
@@ -96,10 +96,7 @@ function makeChannel(overrides: Partial<Channel> = {}): Channel {
 
 function renderChannelPage() {
   return render(
-    <MemoryRouter
-      initialEntries={['/channels/UCfresh']}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-    >
+    <MemoryRouter initialEntries={['/channels/UCfresh']}>
       <Routes>
         <Route path="/channels/:id" element={<ChannelPage />} />
       </Routes>
@@ -389,10 +386,7 @@ describe('ChannelPage', () => {
   it('redirects to subscriptions after deleting the current channel', async () => {
     const user = userEvent.setup()
     render(
-      <MemoryRouter
-        initialEntries={['/channels/UCfresh']}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
+      <MemoryRouter initialEntries={['/channels/UCfresh']}>
         <Routes>
           <Route path="/channels/:id" element={<ChannelPage />} />
           <Route path="/subscriptions" element={<div>subscriptions page</div>} />

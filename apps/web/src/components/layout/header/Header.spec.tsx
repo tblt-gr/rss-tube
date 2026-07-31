@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { Header } from '@/components/layout/header/Header'
 
 const { triggerMock } = vi.hoisted(() => ({ triggerMock: vi.fn() }))
@@ -18,10 +18,7 @@ vi.mock('@/hooks/use-refresh', () => ({
 
 function renderHeader(route = '/', activeCategoryId: number | null = null) {
   return render(
-    <MemoryRouter
-      initialEntries={[route]}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-    >
+    <MemoryRouter initialEntries={[route]}>
       <Routes>
         <Route
           path="*"
@@ -45,7 +42,7 @@ describe('Header', () => {
     const onMenuToggle = vi.fn()
 
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <Header onMenuToggle={onMenuToggle} />
       </MemoryRouter>,
     )
