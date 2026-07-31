@@ -23,7 +23,10 @@ async function withTempProject(run) {
   }
 }
 
-async function createFakeDocker(projectDir, { postgresRunning = true, apiRunning = true } = {}) {
+async function createFakeDocker(
+  projectDir,
+  { postgresRunning = true, apiRunning = true, restoreFails = false, appliedMigration = '' } = {},
+) {
   const binDir = join(projectDir, 'bin')
   await mkdir(binDir, { recursive: true })
 
@@ -35,7 +38,8 @@ async function createFakeDocker(projectDir, { postgresRunning = true, apiRunning
     `  *"--quiet api"*) ${apiRunning ? 'echo api-id' : 'exit 0'} ;;`,
     `  *"--quiet backup"*) ${apiRunning ? 'echo backup-id' : 'exit 0'} ;;`,
     '  *pg_dump*) echo "-- dump" ;;',
-    '  *"DROP SCHEMA"*) : ;;',
+    `  *_prisma_migrations*) ${appliedMigration ? `echo ${appliedMigration}` : 'exit 1'} ;;`,
+    `  *single-transaction*) cat >>"$RSSTUBE_PSQL_INPUT"; ${restoreFails ? 'exit 1' : 'exit 0'} ;;`,
     '  *exec*) cat >>"$RSSTUBE_PSQL_INPUT" ;;',
     'esac',
   ]
@@ -80,15 +84,16 @@ async function writeGzippedBackup(projectDir, name = 'database-20260731-112505.s
   return backupPath
 }
 
-test('pipes a gzipped backup into psql after recreating the schema', async () => {
+const SCHEMA_RESET = 'DROP SCHEMA IF EXISTS public CASCADE;\nCREATE SCHEMA public;\n'
+
+test('recreates the schema and replays the backup in a single transaction', async () => {
   await withTempProject(async (projectDir) => {
     const backupPath = await writeGzippedBackup(projectDir)
 
     const { psqlInput, dockerLog, stdout } = await runRestore(projectDir, [backupPath, '--yes'])
 
-    assert.equal(psqlInput, DUMP)
-    assert.match(dockerLog, /DROP SCHEMA IF EXISTS public CASCADE/)
-    assert.match(dockerLog, /CREATE SCHEMA public/)
+    assert.equal(psqlInput, SCHEMA_RESET + DUMP)
+    assert.match(dockerLog, /--single-transaction/)
     assert.match(stdout, /Restored the docker database/)
   })
 })
@@ -100,10 +105,46 @@ test('accepts a plain SQL dump and a backup directory', async () => {
     await writeFile(join(backupDir, 'database.sql'), DUMP)
 
     const fromDirectory = await runRestore(projectDir, [backupDir, '--yes'])
-    assert.equal(fromDirectory.psqlInput, DUMP)
+    assert.equal(fromDirectory.psqlInput, SCHEMA_RESET + DUMP)
 
     const fromFile = await runRestore(projectDir, [join(backupDir, 'database.sql'), '--yes'])
-    assert.equal(fromFile.psqlInput, DUMP)
+    assert.equal(fromFile.psqlInput, SCHEMA_RESET + DUMP)
+  })
+})
+
+test('reports the rollback and still restarts the writers when psql fails', async () => {
+  await withTempProject(async (projectDir) => {
+    const backupPath = await writeGzippedBackup(projectDir)
+
+    await assert.rejects(
+      runRestore(projectDir, [backupPath, '--yes'], { restoreFails: true }),
+      (error) => {
+        assert.match(error.stderr, /rolled back/)
+        assert.match(error.stdout, /Started api backup again/)
+
+        return true
+      },
+    )
+  })
+})
+
+test('warns when the backup carries a migration the checkout does not have', async () => {
+  await withTempProject(async (projectDir) => {
+    const backupPath = await writeGzippedBackup(projectDir)
+
+    const ahead = await runRestore(projectDir, [backupPath, '--yes'], {
+      appliedMigration: '29990101000000_from_the_future',
+    })
+    assert.match(ahead.stderr, /the schema is ahead of the code/)
+
+    await mkdir(join(projectDir, 'apps/api/prisma/migrations/20260301000000_init'), {
+      recursive: true,
+    })
+
+    const known = await runRestore(projectDir, [backupPath, '--yes'], {
+      appliedMigration: '20260301000000_init',
+    })
+    assert.doesNotMatch(known.stderr, /ahead of the code/)
   })
 })
 
@@ -132,7 +173,7 @@ test('stops the writers while the database is replaced, then starts them again',
 
     const stopIndex = dockerLog.indexOf('stop api backup')
     const startIndex = dockerLog.indexOf('start api backup')
-    const restoreIndex = dockerLog.indexOf('DROP SCHEMA')
+    const restoreIndex = dockerLog.indexOf('single-transaction')
 
     assert.ok(stopIndex >= 0 && startIndex >= 0)
     assert.ok(stopIndex < restoreIndex)

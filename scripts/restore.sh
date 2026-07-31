@@ -85,20 +85,31 @@ if [ -n "$paused" ]; then
   echo "Stopped$paused while the database is being replaced."
 fi
 
-stream_backup() {
+stream_restore() {
+  printf '%s\n' 'DROP SCHEMA IF EXISTS public CASCADE;' 'CREATE SCHEMA public;'
+
   case "$archive" in
     *.gz) gzip -dc "$archive" ;;
     *) cat "$archive" ;;
   esac
 }
 
-psql='psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -q -o /dev/null'
+psql='psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1'
 restored="yes"
 
-if ! $compose exec -T postgres sh -c "$psql -c 'DROP SCHEMA IF EXISTS public CASCADE' -c 'CREATE SCHEMA public'"; then
+if ! stream_restore | $compose exec -T postgres sh -c "$psql --single-transaction -q -o /dev/null"; then
   restored="no"
-elif ! stream_backup | $compose exec -T postgres sh -c "$psql"; then
-  restored="no"
+fi
+
+if [ "$restored" = "yes" ]; then
+  latest=$($compose exec -T postgres sh -c \
+    "$psql -tAc 'SELECT migration_name FROM _prisma_migrations ORDER BY migration_name DESC LIMIT 1'" \
+    2>/dev/null | tr -d '\r')
+
+  if [ -n "$latest" ] && [ ! -d "apps/api/prisma/migrations/$latest" ]; then
+    printf '%s\n' "Warning: the backup stops at migration $latest, which this checkout does not know." >&2
+    printf '%s\n' "Warning: the schema is ahead of the code; update the checkout before using the API." >&2
+  fi
 fi
 
 if [ -n "$paused" ]; then
@@ -108,7 +119,7 @@ if [ -n "$paused" ]; then
 fi
 
 if [ "$restored" != "yes" ]; then
-  printf '%s\n' "Restore failed; see the error above. The pre-restore backup is in the backups directory." >&2
+  printf '%s\n' "Restore failed and was rolled back: the database still holds what it held before." >&2
   exit 1
 fi
 

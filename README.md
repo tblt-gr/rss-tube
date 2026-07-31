@@ -165,11 +165,16 @@ to skip the prompt, which is required when running unattended. It then:
 
 1. runs `backup.sh` first, so the state being replaced is always recoverable
 2. stops the `api` and `backup` containers, so nothing writes during the restore
-3. drops and recreates the `public` schema, then pipes the backup into `psql`
+3. drops and recreates the `public` schema and replays the backup, all in a single transaction
 4. starts the stopped containers again
 
+Step 3 is atomic: a backup that fails halfway through is rolled back, and the database keeps exactly
+what it held before. A failed restore exits 1 and the containers are started again either way.
+
 The API applies `prisma migrate deploy` on startup, so a backup taken on an older schema is migrated
-forward automatically.
+forward automatically. A backup taken on a *newer* schema than the checkout cannot be migrated
+backwards, so the script warns when the restored `_prisma_migrations` mentions a migration the
+checkout does not have.
 
 Backups carry the database and the generated secrets in clear text, so every directory and file
 written by the backup scripts is restricted to its owner (`700` and `600`). Automatic dumps are
