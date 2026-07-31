@@ -26,6 +26,14 @@ test('dev:backup delegates to the backup script', () => {
   assert.equal(packageJson.scripts['dev:backup'], './scripts/backup.sh dev')
 })
 
+test('docker:restore delegates to the restore script', () => {
+  assert.equal(packageJson.scripts['docker:restore'], './scripts/restore.sh docker')
+})
+
+test('dev:restore delegates to the restore script', () => {
+  assert.equal(packageJson.scripts['dev:restore'], './scripts/restore.sh dev')
+})
+
 test('docker:clear delegates to the clear script', () => {
   assert.equal(packageJson.scripts['docker:clear'], './scripts/clear.sh docker')
 })

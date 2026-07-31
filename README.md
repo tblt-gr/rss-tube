@@ -102,6 +102,7 @@ pnpm docker:down   # stop and remove containers
 pnpm docker:build  # rebuild images without restarting
 pnpm docker:logs   # follow container logs
 pnpm docker:backup # dump the database and copy .env.docker into backups/
+pnpm docker:restore backups/database-20260713-102530.sql.gz # replace the database with a backup
 pnpm docker:clear  # backup, then destructive cleanup: containers, project volumes, .env.docker and unused Docker data
 ```
 
@@ -114,6 +115,7 @@ Every command above wraps a POSIX shell script, so Docker can also be driven wit
 ./scripts/docker-up.sh
 ./scripts/docker-down.sh
 ./scripts/backup.sh docker
+./scripts/restore.sh docker backups/database-20260713-102530.sql.gz
 ./scripts/clear.sh docker
 ```
 
@@ -146,6 +148,33 @@ by default), for example `backups/docker-20260713-102530/`, containing:
 
 `./scripts/clear.sh <docker|dev>` runs this backup before tearing the stack down, so a destructive
 cleanup never loses the database or the generated secrets. `backups/` is git-ignored.
+
+### Restoring a backup
+
+`./scripts/restore.sh <docker|dev> <backup> [--yes]` replaces the whole database with a backup. The
+backup can be any of the three shapes the project produces:
+
+```bash
+./scripts/restore.sh docker backups/database-20260713-102530.sql.gz  # automatic daily dump
+./scripts/restore.sh docker backups/docker-20260713-102530           # manual backup directory
+./scripts/restore.sh docker backups/docker-20260713-102530/database.sql
+```
+
+Postgres must be running. The script asks for confirmation before touching anything — pass `--yes`
+to skip the prompt, which is required when running unattended. It then:
+
+1. runs `backup.sh` first, so the state being replaced is always recoverable
+2. stops the `api` and `backup` containers, so nothing writes during the restore
+3. drops and recreates the `public` schema and replays the backup, all in a single transaction
+4. starts the stopped containers again
+
+Step 3 is atomic: a backup that fails halfway through is rolled back, and the database keeps exactly
+what it held before. A failed restore exits 1 and the containers are started again either way.
+
+The API applies `prisma migrate deploy` on startup, so a backup taken on an older schema is migrated
+forward automatically. A backup taken on a *newer* schema than the checkout cannot be migrated
+backwards, so the script warns when the restored `_prisma_migrations` mentions a migration the
+checkout does not have.
 
 Backups carry the database and the generated secrets in clear text, so every directory and file
 written by the backup scripts is restricted to its owner (`700` and `600`). Automatic dumps are
