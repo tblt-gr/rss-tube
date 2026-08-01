@@ -38,9 +38,21 @@ Settings → Branches:
 
 `.github/CODEOWNERS` declares `@tblt-gr` as the owner of the whole repository.
 
+## Local hooks
+
+[Lefthook](https://lefthook.dev) runs two additional hooks, declared in `lefthook.yml` and enabled
+by the same `core.hooksPath=.githooks` setup as `pre-push`:
+
+- `pre-commit`: runs Prettier and ESLint with `--fix` on staged files only, in parallel
+- `commit-msg`: runs `commitlint` against the message, rejecting anything that isn't a valid
+  Conventional Commit
+
+Like `pre-push`, both are a client-side net only — `git commit --no-verify` skips them.
+
 ## Commits
 
-Follow [Conventional Commits](https://www.conventionalcommits.org/):
+Follow [Conventional Commits](https://www.conventionalcommits.org/), enforced locally by the
+`commit-msg` hook and by `commitlint.config.js`:
 
 ```
 feat: add subscription filter
@@ -60,6 +72,7 @@ All commit messages in English.
 - One PR per issue
 - Title follows conventional commit format
 - Link the related issue in the PR description
+- Fill in `.github/PULL_REQUEST_TEMPLATE.md` — it is pre-filled when opening a PR
 
 ### Merging
 
@@ -110,6 +123,7 @@ const { t } = useTranslation()
 
 When writing GitHub issues:
 
+- Use the `bug` or `feature` issue form under `.github/ISSUE_TEMPLATE/`
 - Describe the expected behavior and acceptance criteria
 - Do not list specific files — the codebase evolves and file lists go stale fast
 - Write in English
