@@ -1,10 +1,6 @@
 pre-commit:
-  parallel: true
+  parallel: false
   commands:
-    prettier:
-      glob: '*.{js,jsx,ts,tsx,json,css,md,yml,yaml}'
-      run: pnpm exec prettier --write {staged_files}
-      stage_fixed: true
     eslint-api:
       root: 'apps/api/'
       glob: '*.ts'
@@ -14,6 +10,10 @@ pre-commit:
       root: 'apps/web/'
       glob: '*.{ts,tsx}'
       run: pnpm --filter web exec eslint --fix {staged_files}
+      stage_fixed: true
+    prettier:
+      glob: '*.{js,jsx,ts,tsx,json,css,md,yml,yaml}'
+      run: pnpm exec prettier --write {staged_files}
       stage_fixed: true
 
 commit-msg:
