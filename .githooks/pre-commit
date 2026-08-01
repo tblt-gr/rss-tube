@@ -1,6 +1,0 @@
-#!/bin/sh
-set -eu
-
-command -v pnpm >/dev/null 2>&1 || exit 0
-
-pnpm exec lefthook run pre-commit
