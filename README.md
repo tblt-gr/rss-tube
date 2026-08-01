@@ -2,6 +2,7 @@
 <h4 align="center">A self-hosted YouTube channel tracker powered by RSS feeds.</h4>
 
 <p align="center">
+<a href="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml"><img src="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white"></a>
 <a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white"></a>
 <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black"></a>
@@ -27,7 +28,7 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 ## Screenshots
 
 | Feed                                                                                   | Player                                                                                   |
-|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | <img src=".github/assets/screenshots/feed.png" alt="Feed view" width="100%">           | <img src=".github/assets/screenshots/player.png" alt="Player view" width="100%">         |
 | Channels                                                                               | Filters                                                                                  |
 | <img src=".github/assets/screenshots/channel.png" alt="Channels view" width="100%">    | <img src=".github/assets/screenshots/filters.png" alt="Filters view" width="100%">       |
@@ -38,7 +39,7 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 | History                                                                                | Statistics                                                                               |
 | <img src=".github/assets/screenshots/history.png" alt="History view" width="100%">     | <img src=".github/assets/screenshots/statistics.png" alt="Statistics view" width="100%"> |
 | Account                                                                                | Login                                                                                    |
-| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">    | <img src=".github/assets/screenshots/login.png" alt="Login view" width="100%">           |
+| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">     | <img src=".github/assets/screenshots/login.png" alt="Login view" width="100%">           |
 | Settings                                                                               | Mobile                                                                                   |
 | <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%">   | <img src=".github/assets/screenshots/mobile_mode.png" alt="Mobile mode" width="100%">    |
 
@@ -59,7 +60,7 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 ## Stack
 
 | Layer    | Technology                                                  |
-|----------|-------------------------------------------------------------|
+| -------- | ----------------------------------------------------------- |
 | API      | NestJS 10 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO  |
 | Frontend | React 19 · Vite 5 · TanStack Query · Zustand · React Router |
 | Shared   | Zod schemas (API ↔ web)                                     |
@@ -68,7 +69,7 @@ Subscribe to YouTube channels via RSS, no account required. Organize, filter, an
 ## Endpoints
 
 | Service    | Dev                     | Docker                               |
-|------------|-------------------------|--------------------------------------|
+| ---------- | ----------------------- | ------------------------------------ |
 | Web        | `http://localhost:5173` | `http://localhost:${WEB_PORT:-8080}` |
 | API        | `http://localhost:3000` | proxied through `/api`               |
 | WebSocket  | `ws://localhost:3000`   | proxied through `/socket.io`         |
@@ -130,7 +131,7 @@ follows the stack to any VPS.
 Configure it in `.env.docker`:
 
 | Variable                  | Default     | Description                                   |
-|---------------------------|-------------|-----------------------------------------------|
+| ------------------------- | ----------- | --------------------------------------------- |
 | `BACKUP_PATH`             | `./backups` | Where backups are written, on the host        |
 | `BACKUP_INTERVAL_SECONDS` | `86400`     | Delay between two backups (86400 = daily)     |
 | `BACKUP_RETENTION_DAYS`   | `30`        | Automatic backups older than this are deleted |
@@ -172,7 +173,7 @@ Step 3 is atomic: a backup that fails halfway through is rolled back, and the da
 what it held before. A failed restore exits 1 and the containers are started again either way.
 
 The API applies `prisma migrate deploy` on startup, so a backup taken on an older schema is migrated
-forward automatically. A backup taken on a *newer* schema than the checkout cannot be migrated
+forward automatically. A backup taken on a _newer_ schema than the checkout cannot be migrated
 backwards, so the script warns when the restored `_prisma_migrations` mentions a migration the
 checkout does not have.
 
@@ -228,7 +229,7 @@ Real environment files are ignored by Git:
 create `.env.dev` automatically if it is missing. Adjust the generated files as needed.
 
 | Scope       | Variable              | Description                                                                                                         | Default                                                           |
-|-------------|-----------------------|---------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | Docker only | `POSTGRES_USER`       | PostgreSQL user inside Docker                                                                                       | `rsstube`                                                         |
 | Docker only | `POSTGRES_PASSWORD`   | PostgreSQL password inside Docker                                                                                   | generated by `./scripts/docker-up.sh`                             |
 | Docker only | `POSTGRES_DB`         | PostgreSQL database inside Docker                                                                                   | `rsstube`                                                         |
