@@ -28,11 +28,11 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.1",
     "@commitlint/config-conventional": "^21.2.0",
-    "@typescript-eslint/eslint-plugin": "^8.0.0",
-    "@typescript-eslint/parser": "^8.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.66.0",
+    "@typescript-eslint/parser": "^8.66.0",
     "eslint": "^9.0.0",
     "lefthook": "^2.1.10",
-    "prettier": "^3.3.3"
+    "prettier": "^3.9.6"
   },
   "pnpm": {
     "auditConfig": {
