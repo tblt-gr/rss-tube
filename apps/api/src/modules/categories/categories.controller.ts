@@ -13,18 +13,20 @@ import {
 } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
+  CategoryListQueryDto,
+  CreateCategoryDto,
+  ReorderCategoriesDto,
+  SetCategoryChannelsDto,
+  SetCategoryMuteDto,
+  UpdateCategoryDto,
+} from '@common/openapi/openapi.dto'
+import {
   type Category,
-  type CategoryListQuery,
   CategoryListQuerySchema,
-  type CreateCategoryDto,
   CreateCategorySchema,
-  type ReorderCategoriesDto,
   ReorderCategoriesSchema,
-  type SetCategoryChannelsDto,
   SetCategoryChannelsSchema,
-  type SetCategoryMuteDto,
   SetCategoryMuteSchema,
-  type UpdateCategoryDto,
   UpdateCategorySchema,
 } from '@shared/schemas/category.schema'
 import { CategoriesService } from '@modules/categories/categories.service'
@@ -35,7 +37,7 @@ export class CategoriesController {
 
   @Get()
   async findAll(
-    @Query(new ZodValidationPipe(CategoryListQuerySchema)) query: CategoryListQuery,
+    @Query(new ZodValidationPipe(CategoryListQuerySchema)) query: CategoryListQueryDto,
   ): Promise<Category[]> {
     return this.categoriesService.findAll(query)
   }

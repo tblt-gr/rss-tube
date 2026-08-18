@@ -11,12 +11,11 @@ import {
   Post,
 } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
+import { CreateChannelFilterDto, UpdateChannelFilterDto } from '@common/openapi/openapi.dto'
 import {
   CreateChannelFilterSchema,
   UpdateChannelFilterSchema,
   type ChannelFilter,
-  type CreateChannelFilterDto,
-  type UpdateChannelFilterDto,
 } from '@shared/schemas/channel-filter.schema'
 import { ChannelFiltersService } from '@modules/channel-filters/channel-filters.service'
 
@@ -25,9 +24,7 @@ export class ChannelFiltersController {
   constructor(private readonly channelFiltersService: ChannelFiltersService) {}
 
   @Get()
-  async getFilters(
-    @Param('channelId', ParseIntPipe) channelId: number,
-  ): Promise<ChannelFilter[]> {
+  async getFilters(@Param('channelId', ParseIntPipe) channelId: number): Promise<ChannelFilter[]> {
     return this.channelFiltersService.findAll(channelId)
   }
 

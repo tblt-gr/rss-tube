@@ -13,15 +13,17 @@ import {
 } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
+  ChannelListQueryDto,
+  CreateChannelDto,
+  DeleteChannelDto,
+  UpdateChannelDto,
+} from '@common/openapi/openapi.dto'
+import {
   type Channel,
   ChannelListQuerySchema,
-  type ChannelListQuery,
   type ChannelListResponse,
-  type CreateChannelDto,
   CreateChannelSchema,
-  type DeleteChannelDto,
   DeleteChannelSchema,
-  type UpdateChannelDto,
   UpdateChannelSchema,
 } from '@shared/schemas/channel.schema'
 import { ChannelsService } from '@modules/channels/channels.service'
@@ -39,7 +41,7 @@ export class ChannelsController {
 
   @Get()
   async findAll(
-    @Query(new ZodValidationPipe(ChannelListQuerySchema)) query: ChannelListQuery,
+    @Query(new ZodValidationPipe(ChannelListQuerySchema)) query: ChannelListQueryDto,
   ): Promise<Channel[] | ChannelListResponse> {
     return this.channelsService.findAll(query)
   }

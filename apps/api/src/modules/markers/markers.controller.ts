@@ -11,13 +11,8 @@ import {
   Post,
 } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
-import {
-  type CreateMarkerDto,
-  CreateMarkerSchema,
-  type Marker,
-  type UpdateMarkerDto,
-  UpdateMarkerSchema,
-} from '@shared/schemas/marker.schema'
+import { CreateMarkerDto, UpdateMarkerDto } from '@common/openapi/openapi.dto'
+import { CreateMarkerSchema, type Marker, UpdateMarkerSchema } from '@shared/schemas/marker.schema'
 import { MarkersService } from '@modules/markers/markers.service'
 
 @Controller('videos/:videoId/markers')

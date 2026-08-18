@@ -14,6 +14,17 @@ import {
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import { ParseSlugPipe } from '@common/pipes/parse-slug.pipe'
 import {
+  AddExternalVideoToPlaylistDto,
+  AddVideoToPlaylistDto,
+  CreatePlaylistDto,
+  MoveVideoInPlaylistDto,
+  PlaylistDetailQueryDto,
+  PlaylistListQueryDto,
+  ReorderPlaylistDto,
+  SetPlaylistThumbnailDto,
+  UpdatePlaylistDto,
+} from '@common/openapi/openapi.dto'
+import {
   CreatePlaylistSchema,
   UpdatePlaylistSchema,
   AddVideoToPlaylistSchema,
@@ -23,20 +34,11 @@ import {
   PlaylistDetailQuerySchema,
   PlaylistListQuerySchema,
   type Playlist,
-  type PlaylistListQuery,
   type PlaylistListResponse,
   type PlaylistWithVideos,
-  type PlaylistDetailQuery,
   type PlaylistDetailResponse,
-  type CreatePlaylistDto,
-  type UpdatePlaylistDto,
-  type AddVideoToPlaylistDto,
-  type AddExternalVideoToPlaylistDto,
   type PlaylistVideoResponse,
-  type MoveVideoInPlaylistDto,
-  type SetPlaylistThumbnailDto,
   ReorderPlaylistSchema,
-  type ReorderPlaylistDto,
 } from '@shared/schemas/playlist.schema'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 
@@ -53,7 +55,7 @@ export class PlaylistsController {
 
   @Get()
   async findAll(
-    @Query(new ZodValidationPipe(PlaylistListQuerySchema)) query: PlaylistListQuery,
+    @Query(new ZodValidationPipe(PlaylistListQuerySchema)) query: PlaylistListQueryDto,
   ): Promise<Playlist[] | PlaylistListResponse> {
     return this.playlistsService.findAll(query)
   }
@@ -74,7 +76,7 @@ export class PlaylistsController {
   @Get(':slug')
   async findOne(
     @Param('slug', ParseSlugPipe) slug: string,
-    @Query(new ZodValidationPipe(PlaylistDetailQuerySchema)) query: PlaylistDetailQuery,
+    @Query(new ZodValidationPipe(PlaylistDetailQuerySchema)) query: PlaylistDetailQueryDto,
   ): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
     return this.playlistsService.findOne(slug, query)
   }

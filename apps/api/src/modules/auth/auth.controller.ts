@@ -21,19 +21,21 @@ import type { Env } from '@config/env.schema'
 import type { JwtPayload } from '@modules/auth/auth.service'
 import { AuthService } from '@modules/auth/auth.service'
 import {
-  type LoginBody,
+  LoginBodyDto,
+  SetupBodyDto,
+  TotpDisableBodyDto,
+  TotpRegenerateBodyDto,
+  TotpVerifyBodyDto,
+  UpdatePasswordBodyDto,
+  UpdateUsernameBodyDto,
+} from '@common/openapi/openapi.dto'
+import {
   LoginBodySchema,
-  type SetupBody,
   SetupBodySchema,
-  type TotpDisableBody,
   TotpDisableBodySchema,
-  type TotpRegenerateBody,
   TotpRegenerateBodySchema,
-  type TotpVerifyBody,
   TotpVerifyBodySchema,
-  type UpdatePasswordBody,
   UpdatePasswordBodySchema,
-  type UpdateUsernameBody,
   UpdateUsernameBodySchema,
 } from '@shared/schemas/auth.schema'
 
@@ -70,7 +72,7 @@ export class AuthController {
   @Public()
   @HttpCode(HttpStatus.CREATED)
   async setup(
-    @Body(new ZodValidationPipe(SetupBodySchema)) body: SetupBody,
+    @Body(new ZodValidationPipe(SetupBodySchema)) body: SetupBodyDto,
   ): Promise<{ ok: boolean }> {
     await this.authService.setup(body.username, body.password)
     return { ok: true }
@@ -80,7 +82,7 @@ export class AuthController {
   @Public()
   @HttpCode(HttpStatus.OK)
   async login(
-    @Body(new ZodValidationPipe(LoginBodySchema)) body: LoginBody,
+    @Body(new ZodValidationPipe(LoginBodySchema)) body: LoginBodyDto,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     const { accessToken, refreshToken, recoveryUsed } = await this.authService.login(
@@ -139,7 +141,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async changeUsername(
     @CurrentUser() user: JwtPayload,
-    @Body(new ZodValidationPipe(UpdateUsernameBodySchema)) body: UpdateUsernameBody,
+    @Body(new ZodValidationPipe(UpdateUsernameBodySchema)) body: UpdateUsernameBodyDto,
   ) {
     return this.authService.changeUsername(user.sub, body.username, body.currentPassword)
   }
@@ -148,7 +150,7 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async changePassword(
     @CurrentUser() user: JwtPayload,
-    @Body(new ZodValidationPipe(UpdatePasswordBodySchema)) body: UpdatePasswordBody,
+    @Body(new ZodValidationPipe(UpdatePasswordBodySchema)) body: UpdatePasswordBodyDto,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     await this.authService.changePassword(user.sub, body.currentPassword, body.newPassword)
@@ -165,7 +167,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async totpVerify(
     @CurrentUser() user: JwtPayload,
-    @Body(new ZodValidationPipe(TotpVerifyBodySchema)) body: TotpVerifyBody,
+    @Body(new ZodValidationPipe(TotpVerifyBodySchema)) body: TotpVerifyBodyDto,
   ) {
     return this.authService.totpVerify(user.sub, body.otp)
   }
@@ -174,7 +176,7 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async totpDisable(
     @CurrentUser() user: JwtPayload,
-    @Body(new ZodValidationPipe(TotpDisableBodySchema)) body: TotpDisableBody,
+    @Body(new ZodValidationPipe(TotpDisableBodySchema)) body: TotpDisableBodyDto,
   ) {
     await this.authService.totpDisable(user.sub, body.currentPassword)
   }
@@ -183,7 +185,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async regenerateRecoveryCodes(
     @CurrentUser() user: JwtPayload,
-    @Body(new ZodValidationPipe(TotpRegenerateBodySchema)) body: TotpRegenerateBody,
+    @Body(new ZodValidationPipe(TotpRegenerateBodySchema)) body: TotpRegenerateBodyDto,
   ) {
     return this.authService.regenerateRecoveryCodes(user.sub, body.currentPassword)
   }

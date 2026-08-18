@@ -1,6 +1,9 @@
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common'
+import { ApiBody, ApiProduces } from '@nestjs/swagger'
 import type { FastifyReply } from 'fastify'
+import { createZodDto } from 'nestjs-zod'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
+import { UpdateSettingsDto } from '@common/openapi/openapi.dto'
 import {
   type AppDump,
   AppDumpSchema,
@@ -10,7 +13,6 @@ import {
 import {
   type Settings,
   type SettingsExport,
-  type UpdateSettingsDto,
   UpdateSettingsSchema,
 } from '@shared/schemas/settings.schema'
 import { z } from 'zod'
@@ -21,6 +23,10 @@ const ImportAllBodySchema = z
     importOptions: ImportOptionsSchema,
   })
   .passthrough()
+
+class ImportAllBodyDto extends createZodDto(
+  AppDumpSchema.extend({ importOptions: ImportOptionsSchema }),
+) {}
 
 @Controller('data')
 export class DataController {
@@ -66,6 +72,8 @@ export class DataController {
   }
 
   @Post('import-all-stream')
+  @ApiBody({ type: ImportAllBodyDto })
+  @ApiProduces('text/event-stream')
   async importAllStream(@Body() rawBody: unknown, @Res() res: FastifyReply): Promise<void> {
     const parsed = this.parseImportBody(rawBody)
     if (!parsed.ok) {

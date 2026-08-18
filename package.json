@@ -36,6 +36,11 @@
     "prettier": "^3.3.3"
   },
   "pnpm": {
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "@fastify/static": ">=10.1.2"
+      }
+    },
     "auditConfig": {
       "ignoreGhsas": [
         "GHSA-mh99-v99m-4gvg"

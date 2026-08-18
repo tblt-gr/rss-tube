@@ -13,15 +13,17 @@ import {
 } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
+  CloseSessionDto,
+  HeartbeatSessionDto,
+  HistoryListQueryDto,
+  OpenSessionDto,
+} from '@common/openapi/openapi.dto'
+import {
   CloseSessionSchema,
   HeartbeatSessionSchema,
   HistoryListQuerySchema,
   OpenSessionSchema,
-  type CloseSessionDto,
-  type HeartbeatSessionDto,
-  type HistoryListQuery,
   type HistoryListResponse,
-  type OpenSessionDto,
   type OpenSessionResponse,
 } from '@shared/schemas/watch-session.schema'
 import { HistoryService } from '@modules/history/history.service'
@@ -58,7 +60,7 @@ export class HistoryController {
 
   @Get()
   async getHistory(
-    @Query(new ZodValidationPipe(HistoryListQuerySchema)) query: HistoryListQuery,
+    @Query(new ZodValidationPipe(HistoryListQuerySchema)) query: HistoryListQueryDto,
   ): Promise<HistoryListResponse> {
     return this.historyService.findHistory(query)
   }

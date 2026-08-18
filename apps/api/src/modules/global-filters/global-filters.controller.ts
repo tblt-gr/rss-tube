@@ -11,12 +11,11 @@ import {
   Post,
 } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
+import { CreateGlobalFilterDto, UpdateGlobalFilterDto } from '@common/openapi/openapi.dto'
 import {
   CreateGlobalFilterSchema,
   UpdateGlobalFilterSchema,
   type GlobalFilter,
-  type CreateGlobalFilterDto,
-  type UpdateGlobalFilterDto,
 } from '@shared/schemas/global-filter.schema'
 import { GlobalFiltersService } from '@modules/global-filters/global-filters.service'
 

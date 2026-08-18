@@ -1,10 +1,7 @@
 import { Body, Controller, Get, Patch } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
-import {
-  UpdateSettingsSchema,
-  type Settings,
-  type UpdateSettingsDto,
-} from '@shared/schemas/settings.schema'
+import { UpdateSettingsDto } from '@common/openapi/openapi.dto'
+import { UpdateSettingsSchema, type Settings } from '@shared/schemas/settings.schema'
 import { SettingsService } from '@modules/settings/settings.service'
 
 @Controller('settings')

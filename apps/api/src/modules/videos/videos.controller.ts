@@ -13,19 +13,21 @@ import {
 } from '@nestjs/common'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
+  HideVideoDto,
+  MaterializeExternalVideoDto,
+  SavePositionDto,
+  VideoListQueryDto,
+  VideoSuggestionsQueryDto,
+} from '@common/openapi/openapi.dto'
+import {
   VideoListQuerySchema,
   HideVideoSchema,
   SavePositionSchema,
   MaterializeExternalVideoSchema,
   VideoSuggestionsQuerySchema,
-  type VideoListQuery,
   type VideoListResponse,
-  type VideoSuggestionsQuery,
   type VideoSuggestionsResponse,
   type Video,
-  type HideVideoDto,
-  type SavePositionDto,
-  type MaterializeExternalVideoDto,
 } from '@shared/schemas/video.schema'
 import { VideosService } from '@modules/videos/videos.service'
 import { VideoActionsService } from '@modules/videos/video-actions.service'
@@ -41,7 +43,7 @@ export class VideosController {
 
   @Get()
   async findAll(
-    @Query(new ZodValidationPipe(VideoListQuerySchema)) query: VideoListQuery,
+    @Query(new ZodValidationPipe(VideoListQuerySchema)) query: VideoListQueryDto,
   ): Promise<VideoListResponse> {
     return this.videosService.findAll(query)
   }
@@ -84,7 +86,7 @@ export class VideosController {
   @Get(':id/suggestions')
   async getSuggestions(
     @Param('id', ParseIntPipe) id: number,
-    @Query(new ZodValidationPipe(VideoSuggestionsQuerySchema)) query: VideoSuggestionsQuery,
+    @Query(new ZodValidationPipe(VideoSuggestionsQuerySchema)) query: VideoSuggestionsQueryDto,
   ): Promise<VideoSuggestionsResponse> {
     return this.suggestions.findSuggestions(id, query)
   }
