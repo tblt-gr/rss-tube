@@ -28,6 +28,12 @@ export const AuthStatusResponseSchema = z.object({
 
 export type AuthStatusResponse = z.infer<typeof AuthStatusResponseSchema>
 
+export const SetupResponseSchema = z.object({
+  ok: z.boolean(),
+})
+
+export type SetupResponse = z.infer<typeof SetupResponseSchema>
+
 export const LoginResponseSchema = z.object({
   accessToken: z.string(),
   recoveryUsed: z.boolean().optional(),

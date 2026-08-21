@@ -10,6 +10,14 @@ import {
   Res,
   UnauthorizedException,
 } from '@nestjs/common'
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger'
 import { FastifyReply } from 'fastify'
 import { ErrorCode } from '@shared/errors'
 import { ConfigService } from '@nestjs/config'
@@ -21,11 +29,17 @@ import type { Env } from '@config/env.schema'
 import type { JwtPayload } from '@modules/auth/auth.service'
 import { AuthService } from '@modules/auth/auth.service'
 import {
+  AuthStatusResponseDto,
   LoginBodyDto,
+  LoginResponseDto,
+  MeResponseDto,
   SetupBodyDto,
+  SetupResponseDto,
   TotpDisableBodyDto,
   TotpRegenerateBodyDto,
+  TotpSetupResponseDto,
   TotpVerifyBodyDto,
+  TotpVerifyResponseDto,
   UpdatePasswordBodyDto,
   UpdateUsernameBodyDto,
 } from '@common/openapi/openapi.dto'
@@ -42,6 +56,7 @@ import {
 const REFRESH_COOKIE = 'refresh_token'
 
 @Controller('auth')
+@ApiTags('auth')
 export class AuthController {
   private readonly cookiePath: string
 
@@ -64,6 +79,7 @@ export class AuthController {
 
   @Get('status')
   @Public()
+  @ApiOkResponse({ type: AuthStatusResponseDto })
   async getStatus() {
     return this.authService.getStatus()
   }
@@ -71,6 +87,8 @@ export class AuthController {
   @Post('setup')
   @Public()
   @HttpCode(HttpStatus.CREATED)
+  @ApiBody({ type: SetupBodyDto })
+  @ApiCreatedResponse({ type: SetupResponseDto })
   async setup(
     @Body(new ZodValidationPipe(SetupBodySchema)) body: SetupBodyDto,
   ): Promise<{ ok: boolean }> {
@@ -81,6 +99,7 @@ export class AuthController {
   @Post('login')
   @Public()
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: LoginResponseDto })
   async login(
     @Body(new ZodValidationPipe(LoginBodySchema)) body: LoginBodyDto,
     @Res({ passthrough: true }) reply: FastifyReply,
@@ -99,6 +118,7 @@ export class AuthController {
   @Post('refresh')
   @Public()
   @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ type: LoginResponseDto })
   async refresh(
     @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
@@ -121,6 +141,7 @@ export class AuthController {
   @Post('logout')
   @Public()
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async logout(
     @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
@@ -133,12 +154,16 @@ export class AuthController {
   }
 
   @Get('me')
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: MeResponseDto })
   async getMe(@CurrentUser() user: JwtPayload) {
     return this.authService.getMe(user.sub)
   }
 
   @Patch('account/username')
   @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: MeResponseDto })
   async changeUsername(
     @CurrentUser() user: JwtPayload,
     @Body(new ZodValidationPipe(UpdateUsernameBodySchema)) body: UpdateUsernameBodyDto,
@@ -148,6 +173,8 @@ export class AuthController {
 
   @Patch('account/password')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
   async changePassword(
     @CurrentUser() user: JwtPayload,
     @Body(new ZodValidationPipe(UpdatePasswordBodySchema)) body: UpdatePasswordBodyDto,
@@ -159,12 +186,16 @@ export class AuthController {
 
   @Post('totp/setup')
   @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: TotpSetupResponseDto })
   async totpSetup(@CurrentUser() user: JwtPayload) {
     return this.authService.totpSetup(user.sub)
   }
 
   @Post('totp/verify')
   @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: TotpVerifyResponseDto })
   async totpVerify(
     @CurrentUser() user: JwtPayload,
     @Body(new ZodValidationPipe(TotpVerifyBodySchema)) body: TotpVerifyBodyDto,
@@ -174,6 +205,8 @@ export class AuthController {
 
   @Post('totp/disable')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth()
+  @ApiNoContentResponse()
   async totpDisable(
     @CurrentUser() user: JwtPayload,
     @Body(new ZodValidationPipe(TotpDisableBodySchema)) body: TotpDisableBodyDto,
@@ -183,6 +216,8 @@ export class AuthController {
 
   @Post('totp/regenerate-recovery-codes')
   @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: TotpVerifyResponseDto })
   async regenerateRecoveryCodes(
     @CurrentUser() user: JwtPayload,
     @Body(new ZodValidationPipe(TotpRegenerateBodySchema)) body: TotpRegenerateBodyDto,

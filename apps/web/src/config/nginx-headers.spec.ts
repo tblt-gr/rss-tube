@@ -41,6 +41,11 @@ describe('nginx security headers', () => {
     expect(nginxConfig).toContain('include /etc/nginx/conf.d/security-headers.conf')
   })
 
+  it('blocks the API documentation path and all of its sub-routes', () => {
+    expect(nginxConfig).toMatch(/location = \/api\/docs\s*{\s*return 404;/)
+    expect(nginxConfig).toMatch(/location \^~ \/api\/docs\/\s*{\s*return 404;/)
+  })
+
   it('re-includes the security headers in every location declaring its own add_header', () => {
     const blocks = locationBlocks.filter((block) => block.includes('add_header'))
 

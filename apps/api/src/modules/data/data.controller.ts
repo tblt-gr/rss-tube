@@ -1,9 +1,23 @@
-import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common'
-import { ApiBody, ApiProduces } from '@nestjs/swagger'
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res } from '@nestjs/common'
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiBody,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger'
 import type { FastifyReply } from 'fastify'
 import { createZodDto } from 'nestjs-zod'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
-import { UpdateSettingsDto } from '@common/openapi/openapi.dto'
+import {
+  AppDumpResponseDto,
+  SettingsExportResponseDto,
+  SettingsResponseDto,
+  UpdateSettingsDto,
+} from '@common/openapi/openapi.dto'
+import { ApiErrorResponseDto } from '@config/openapi'
+import { ErrorCode } from '@shared/errors'
 import {
   type AppDump,
   AppDumpSchema,
@@ -29,16 +43,20 @@ class ImportAllBodyDto extends createZodDto(
 ) {}
 
 @Controller('data')
+@ApiBearerAuth()
+@ApiTags('data')
 export class DataController {
   constructor(private readonly dataService: DataService) {}
 
   @Get('export-settings')
+  @ApiOkResponse({ type: SettingsExportResponseDto })
   async exportSettings(): Promise<SettingsExport> {
     return this.dataService.exportSettings()
   }
 
   @Post('import-settings')
   @HttpCode(200)
+  @ApiOkResponse({ type: SettingsResponseDto })
   async importSettings(
     @Body(new ZodValidationPipe(UpdateSettingsSchema)) dto: UpdateSettingsDto,
   ): Promise<Settings> {
@@ -46,38 +64,48 @@ export class DataController {
   }
 
   @Get('export-all')
+  @ApiOkResponse({ type: AppDumpResponseDto })
   async exportAll(): Promise<AppDump> {
     return this.dataService.exportAll()
   }
 
   @Post('reset-all')
   @HttpCode(204)
+  @ApiNoContentResponse()
   async resetAll(): Promise<void> {
     return this.dataService.resetAll()
   }
 
   private parseImportBody(
     rawBody: unknown,
-  ): { ok: true; dump: AppDump; importOptions: ImportOptions } | { ok: false; message: string } {
+  ): { ok: true; dump: AppDump; importOptions: ImportOptions } | { ok: false } {
     const bodyParsed = ImportAllBodySchema.safeParse(rawBody)
     if (!bodyParsed.success) {
-      return { ok: false, message: 'Invalid import options' }
+      return { ok: false }
     }
     const { importOptions, ...dumpRaw } = bodyParsed.data
     const dumpParsed = AppDumpSchema.safeParse(dumpRaw)
     if (!dumpParsed.success) {
-      return { ok: false, message: 'Invalid import data' }
+      return { ok: false }
     }
     return { ok: true, dump: dumpParsed.data, importOptions }
   }
 
   @Post('import-all-stream')
+  @HttpCode(HttpStatus.OK)
   @ApiBody({ type: ImportAllBodyDto })
-  @ApiProduces('text/event-stream')
+  @ApiOkResponse({
+    description: 'Server-sent progress, completion, or error events',
+    content: { 'text/event-stream': { schema: { type: 'string' } } },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorResponseDto })
   async importAllStream(@Body() rawBody: unknown, @Res() res: FastifyReply): Promise<void> {
     const parsed = this.parseImportBody(rawBody)
     if (!parsed.ok) {
-      await res.status(400).send({ message: parsed.message })
+      await res.status(HttpStatus.BAD_REQUEST).send({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: { code: ErrorCode.INVALID_IMPORT_DATA },
+      })
       return
     }
     const { dump, importOptions } = parsed

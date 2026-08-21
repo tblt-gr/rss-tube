@@ -1,5 +1,5 @@
 import type { INestApplication } from '@nestjs/common'
-import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger'
+import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger'
 import { cleanupOpenApiDoc, createZodDto } from 'nestjs-zod'
 import { z } from 'zod'
 
@@ -17,7 +17,7 @@ const ApiErrorResponseSchema = z.object({
   ]),
 })
 
-class ApiErrorResponseDto extends createZodDto(ApiErrorResponseSchema) {}
+export class ApiErrorResponseDto extends createZodDto(ApiErrorResponseSchema) {}
 
 export function isOpenApiEnabled(nodeEnv: string | undefined): boolean {
   return nodeEnv === 'development'

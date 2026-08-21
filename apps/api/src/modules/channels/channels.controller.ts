@@ -11,9 +11,21 @@ import {
   Post,
   Query,
 } from '@nestjs/common'
+import {
+  ApiAcceptedResponse,
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiExtraModels,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
   ChannelListQueryDto,
+  ChannelListResponseDto,
+  ChannelResponseDto,
   CreateChannelDto,
   DeleteChannelDto,
   UpdateChannelDto,
@@ -29,10 +41,14 @@ import {
 import { ChannelsService } from '@modules/channels/channels.service'
 
 @Controller('channels')
+@ApiBearerAuth()
+@ApiTags('channels')
+@ApiExtraModels(ChannelResponseDto, ChannelListResponseDto)
 export class ChannelsController {
   constructor(private readonly channelsService: ChannelsService) {}
 
   @Post()
+  @ApiCreatedResponse({ type: ChannelResponseDto })
   async create(
     @Body(new ZodValidationPipe(CreateChannelSchema)) body: CreateChannelDto,
   ): Promise<Channel> {
@@ -40,6 +56,14 @@ export class ChannelsController {
   }
 
   @Get()
+  @ApiOkResponse({
+    schema: {
+      oneOf: [
+        { type: 'array', items: { $ref: getSchemaPath(ChannelResponseDto) } },
+        { $ref: getSchemaPath(ChannelListResponseDto) },
+      ],
+    },
+  })
   async findAll(
     @Query(new ZodValidationPipe(ChannelListQuerySchema)) query: ChannelListQueryDto,
   ): Promise<Channel[] | ChannelListResponse> {
@@ -47,16 +71,19 @@ export class ChannelsController {
   }
 
   @Get('by-youtube-id/:youtubeId')
+  @ApiOkResponse({ type: ChannelResponseDto })
   async findByYoutubeId(@Param('youtubeId') youtubeId: string): Promise<Channel> {
     return this.channelsService.findByYoutubeId(youtubeId)
   }
 
   @Get(':id')
+  @ApiOkResponse({ type: ChannelResponseDto })
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<Channel> {
     return this.channelsService.findOne(id)
   }
 
   @Patch(':id')
+  @ApiOkResponse({ type: ChannelResponseDto })
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(UpdateChannelSchema)) body: UpdateChannelDto,
@@ -66,23 +93,27 @@ export class ChannelsController {
 
   @Post('refresh-all-metadata')
   @HttpCode(HttpStatus.ACCEPTED)
+  @ApiAcceptedResponse()
   refreshAllMetadata(): void {
     void this.channelsService.refreshAllMetadata()
   }
 
   @Post('refresh-all-metadata/cancel')
   @HttpCode(HttpStatus.ACCEPTED)
+  @ApiAcceptedResponse()
   cancelRefreshAllMetadata(): void {
     this.channelsService.cancelRefreshAllMetadata()
   }
 
   @Post(':id/refresh-metadata')
+  @ApiCreatedResponse({ type: ChannelResponseDto })
   async refreshMetadata(@Param('id', ParseIntPipe) id: number): Promise<Channel> {
     return this.channelsService.refreshMetadata(id)
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async remove(
     @Param('id', ParseIntPipe) id: number,
     @Body(new ZodValidationPipe(DeleteChannelSchema)) body: DeleteChannelDto,

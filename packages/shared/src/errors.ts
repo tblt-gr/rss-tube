@@ -32,6 +32,7 @@ export const ErrorCode = {
   TOTP_ALREADY_ENABLED: 'TOTP_ALREADY_ENABLED',
   TOTP_NOT_ENABLED: 'TOTP_NOT_ENABLED',
   TOTP_SETUP_REQUIRED: 'TOTP_SETUP_REQUIRED',
+  INVALID_IMPORT_DATA: 'INVALID_IMPORT_DATA',
 } as const
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode]
