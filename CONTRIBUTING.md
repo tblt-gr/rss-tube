@@ -1,5 +1,9 @@
 # Contributing
 
+By participating in this project, you agree to follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
+Do not report security vulnerabilities through public issues or pull requests; follow the
+[Security Policy](./SECURITY.md) instead.
+
 ## Branches
 
 - Always branch from `dev`, never from `main`

@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/tblt-gr/rss-tube/security/policy
+    about: Read the security policy and report vulnerabilities privately. Do not open a public issue.
   - name: Question or discussion
     url: https://github.com/tblt-gr/rss-tube/discussions
     about: For questions that are not a bug report or a feature request.

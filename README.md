@@ -19,7 +19,8 @@
 <a href="#quick-start">Quick Start</a> &bull;
 <a href="#configuration">Configuration</a> &bull;
 <a href="#development">Development</a> &bull;
-<a href="#troubleshooting">Troubleshooting</a>
+<a href="#troubleshooting">Troubleshooting</a> &bull;
+<a href="#contributing">Contributing</a>
 </p>
 <hr>
 
@@ -288,6 +289,12 @@ docker compose --env-file .env.docker down
 ```
 
 **CORS error (web on `:8080` blocked by API):** Set `CORS_ORIGIN=http://localhost:8080` in `.env.docker`, then restart containers.
+
+## Contributing
+
+Contributions are welcome. Read the [contributing guidelines](./CONTRIBUTING.md) and the
+[Code of Conduct](./CODE_OF_CONDUCT.md) before participating. Report suspected vulnerabilities
+privately by following the [Security Policy](./SECURITY.md).
 
 ## Improve experience
 
