@@ -2,7 +2,7 @@
   "name": "web",
   "license": "MIT",
   "author": "tblt-gr",
-  "version": "2.4.1",
+  "version": "2.4.3",
   "private": true,
   "type": "module",
   "scripts": {
