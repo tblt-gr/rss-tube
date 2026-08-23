@@ -89,16 +89,25 @@ gh pr merge <number> --squash --delete-branch
 
 ## Releases
 
-Create releases only from a commit already merged into `main` with a successful `CI gate`. The
-release workflow also requires the tag to match the root package version. Create annotated, signed
-tags and never move a published tag:
+Prepare the version bump from its own branch. This updates every workspace package and creates a
+`chore: bump package version to vX.Y.Z` commit:
+
+```bash
+pnpm release:prepare 2.5.0
+```
+
+Open and merge the pull request, then wait for a successful `CI gate`. Update `main` and create the
+annotated, signed tag from the merged commit:
 
 ```bash
 git switch main
 git pull --ff-only
-git tag -s v2.5.0 -m "rss-tube v2.5.0"
+pnpm release:tag
 git push origin v2.5.0
 ```
+
+The release workflow requires the tag to match the root package version. Never move a published
+tag.
 
 ## Code style
 
