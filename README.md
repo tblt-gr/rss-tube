@@ -287,6 +287,31 @@ pnpm --filter api exec prisma migrate dev --name <name>    # create a new migrat
 pnpm --filter api exec prisma studio                       # GUI
 ```
 
+### Preparing a release
+
+From a clean release branch based on the latest `main`, prepare the next stable version with:
+
+```bash
+pnpm release:prepare 2.5.0
+```
+
+The command requires a strict `MAJOR.MINOR.PATCH` version newer than the current one. It updates the
+version in the root, API, web and shared `package.json` files, then creates the conventional commit
+`chore: bump package version to v2.5.0`. It deliberately does not create a tag before the pull
+request is merged, because squash merge produces the final commit on `main`.
+
+After the pull request is merged and the `CI gate` succeeds, update `main`, create the signed tag
+from the package version, and push it:
+
+```bash
+git switch main
+git pull --ff-only
+pnpm release:tag
+git push origin v2.5.0
+```
+
+See the [release contribution guide](./CONTRIBUTING.md#releases) for all validations and steps.
+
 ## Troubleshooting
 
 **Container name conflict:**
