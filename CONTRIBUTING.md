@@ -51,8 +51,8 @@ If `core.hooksPath` ever ends up pointing at `<git-dir>/hooks` — lefthook rese
 run with `--reset-hooks-path` — the install script reclaims it on the next `pnpm install`. Any other
 value is left untouched and reported, since it likely belongs to you.
 
-Like `pre-push`, both are a client-side net only — `git commit --no-verify` skips them. Commit
-messages are re-checked server-side by the `commitlint` CI job on every pull request.
+Like `pre-push`, both are a client-side net only — `git commit --no-verify` skips them. CI validates
+the pull request title because it becomes the final commit message after the required squash merge.
 
 ## Commits
 

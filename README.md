@@ -3,16 +3,18 @@
 
 <p align="center">
 <a href="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml"><img src="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-<a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white"></a>
-<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white"></a>
-<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black"></a>
-<a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white"></a>
-<a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+<a href="https://github.com/tblt-gr/rss-tube/releases"><img src="https://img.shields.io/github/v/release/tblt-gr/rss-tube?sort=semver" alt="Latest release"></a>
+<a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.5"></a>
+<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white" alt="NestJS 10"></a>
+<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
+<a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white" alt="Prisma 7"></a>
+<a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
 <hr>
 <p align="center">
+<a href="#status">Status</a> &bull;
 <a href="#screenshots">Screenshots</a> &bull;
 <a href="#features">Features</a> &bull;
 <a href="#stack">Stack</a> &bull;
@@ -25,6 +27,12 @@
 <hr>
 
 Subscribe to YouTube channels via RSS, no account required. Organize, filter, and watch from a unified interface. Optional YouTube Data API enrichment is used when manually adding external videos.
+
+## Status
+
+RssTube is stable and actively maintained. The latest supported release is available from
+[GitHub Releases](https://github.com/tblt-gr/rss-tube/releases/latest); unreleased commits on `main`
+are not supported for production deployments.
 
 ## Screenshots
 
@@ -314,4 +322,4 @@ www.youtube.com##.ytmEmbedsInfoPanelRendererHost
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) © 2026 tblt-gr.
