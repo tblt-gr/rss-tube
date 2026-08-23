@@ -1,10 +1,8 @@
 version: 2
 
 updates:
-  # Version updates, raised against dev.
   - package-ecosystem: npm
     directory: /
-    target-branch: dev
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -19,7 +17,6 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
-    target-branch: dev
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -33,7 +30,6 @@ updates:
 
   - package-ecosystem: docker
     directory: /apps/api
-    target-branch: dev
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -43,7 +39,6 @@ updates:
 
   - package-ecosystem: docker
     directory: /apps/web
-    target-branch: dev
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
@@ -53,59 +48,9 @@ updates:
 
   - package-ecosystem: docker-compose
     directory: /
-    target-branch: dev
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore
-      include: scope
-
-  # Security updates, raised against the default branch (main).
-  # They ignore any block that sets target-branch, so these blocks exist to give
-  # them a matching configuration. open-pull-requests-limit: 0 disables version
-  # updates here, leaving security updates as the only source of pull requests.
-  - package-ecosystem: npm
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-    commit-message:
-      prefix: fix
-      include: scope
-
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-    commit-message:
-      prefix: ci
-      include: scope
-
-  - package-ecosystem: docker
-    directory: /apps/api
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-    commit-message:
-      prefix: fix
-      include: scope
-
-  - package-ecosystem: docker
-    directory: /apps/web
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-    commit-message:
-      prefix: fix
-      include: scope
-
-  - package-ecosystem: docker-compose
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-    commit-message:
-      prefix: fix
       include: scope
