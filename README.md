@@ -3,7 +3,7 @@
 
 <p align="center">
 <a href="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml"><img src="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-<a href="https://github.com/tblt-gr/rss-tube/releases"><img src="https://img.shields.io/github/v/release/tblt-gr/rss-tube?sort=semver" alt="Latest release"></a>
+<a href="https://github.com/tblt-gr/rss-tube/releases"><img src="https://img.shields.io/badge/release-v2.4.3-blue" alt="Release v2.4.3"></a>
 <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.5"></a>
 <a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white" alt="NestJS 10"></a>
 <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
