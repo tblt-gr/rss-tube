@@ -20,7 +20,7 @@ Closes #
 - [ ] Accessibility checked (semantic HTML, ARIA, keyboard nav, focus management) if `.tsx`/`.jsx`/`.css` files changed
 - [ ] `pnpm lint`, `pnpm test` and `pnpm build` pass locally
 - [ ] No unrelated issue mixed into this PR
-- [ ] This PR targets `dev`, and its branch was created from `dev`
+- [ ] This PR targets `main`, and its branch was created from an up-to-date `main`
 
 ## How to test
 

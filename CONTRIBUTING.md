@@ -6,13 +6,14 @@ Do not report security vulnerabilities through public issues or pull requests; f
 
 ## Branches
 
-- Always branch from `dev`, never from `main`
-- Naming: `feat/short-description` or `fix/short-description`
+- Always branch from an up-to-date `main`
+- Naming: `feat/short-description`, `fix/short-description`, `docs/short-description` or
+  `chore/short-description`
 - One branch per issue — never mix multiple issues
 
 ## Branch protection
 
-`dev` and `main` are never pushed to directly — everything goes through a pull request.
+`main` is never pushed to directly — everything goes through a pull request.
 
 A versioned `pre-push` hook enforces this locally. `pnpm install` at the repository root points
 `core.hooksPath` at `.githooks` — a relative path, so every worktree runs its own checked-out copy
@@ -20,25 +21,12 @@ of the hook. Run `./scripts/install-git-hooks.sh` to enable it manually. The hoo
 repository: pushing `main` to a fork or to a backup remote is left alone. It is a client-side net
 only: `git push --no-verify` and any clone where the hook was never installed go straight through.
 
-The release from `dev` to `main` is the one legitimate direct push:
-
-```bash
-RSSTUBE_ALLOW_DIRECT_PUSH=1 git push origin origin/dev:refs/heads/main --force
-```
-
-The bypass only unlocks `main`; `dev` stays blocked whatever the environment says.
-
 Server-side protection is not available while the repository is private on a Free plan (the branch
-protection and ruleset APIs both answer `403 Upgrade to GitHub Pro`). `CODEOWNERS` is inert on that
-plan too — no review is requested automatically. Once the plan allows it, apply in
-Settings → Branches:
-
-- `dev`: require a pull request, 1 approval, review from Code Owners, and the `lint`, `test`,
-  `build` and `audit` status checks; require branches to be up to date; keep the administrator
-  bypass enabled so the sole maintainer can merge their own PRs while third-party PRs still need a
-  code owner approval; forbid force pushes and deletions.
-- `main`: require the same status checks and forbid deletions, but do not require a pull request and
-  keep force pushes allowed for administrators, so the release above keeps working.
+protection and ruleset APIs both answer `403 Upgrade to GitHub Pro`). The intended protection is
+versioned in `.github/rulesets/main.json` so it can be applied as soon as the repository plan allows
+it. It requires pull requests, a green `CI gate`, up-to-date branches, resolved conversations,
+squash merges and linear history, with no permanent bypass. Until then, the hook remains only a
+client-side safety net.
 
 `.github/CODEOWNERS` declares `@tblt-gr` as the owner of the whole repository.
 
@@ -85,7 +73,7 @@ All commit messages in English.
 
 ## Pull Requests
 
-- Target branch: `dev` (never `main`)
+- Target branch: `main`
 - One PR per issue
 - Title follows conventional commit format
 - Link the related issue in the PR description
@@ -97,6 +85,19 @@ PRs are merged with **squash merge** only:
 
 ```bash
 gh pr merge <number> --squash --delete-branch
+```
+
+## Releases
+
+Create releases only from a commit already merged into `main` with a successful `CI gate`. The
+release workflow also requires the tag to match the root package version. Create annotated, signed
+tags and never move a published tag:
+
+```bash
+git switch main
+git pull --ff-only
+git tag -s v2.5.0 -m "rss-tube v2.5.0"
+git push origin v2.5.0
 ```
 
 ## Code style

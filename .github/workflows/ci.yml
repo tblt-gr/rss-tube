@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
 
 concurrency:
@@ -162,6 +162,7 @@ jobs:
           exit-code: '1'
 
   ci:
+    name: CI gate
     needs: [commitlint, lint, test, integration, build, audit, image-scan]
     runs-on: ubuntu-latest
     timeout-minutes: 5

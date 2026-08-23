@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Security fixes are provided for the latest released version of RssTube. The `dev` branch contains
-work in progress and is not supported for production deployments.
+Security fixes are provided for the latest released version of RssTube. Unreleased commits on
+`main` are not supported for production deployments.
 
 | Version        | Supported |
 | -------------- | --------- |
