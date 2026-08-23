@@ -1,5 +1,4 @@
 legacy/
-docs/
 TECH.md
 STYLE.md
 ISSUES.md
@@ -59,9 +58,6 @@ coverage/
 /.githooks/commit-msg
 
 # AI
-.claude
 .codex
 .ollamassist
 .agents
-CLAUDE.md
-AGENTS.md
