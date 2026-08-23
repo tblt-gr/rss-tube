@@ -3,16 +3,18 @@
 
 <p align="center">
 <a href="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml"><img src="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-<a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white"></a>
-<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white"></a>
-<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black"></a>
-<a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white"></a>
-<a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white"></a>
-<a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+<a href="https://github.com/tblt-gr/rss-tube/releases/latest"><img src="https://img.shields.io/github/v/release/tblt-gr/rss-tube?sort=semver&amp;display_name=tag" alt="Latest release"></a>
+<a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.5"></a>
+<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white" alt="NestJS 10"></a>
+<a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
+<a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white" alt="Prisma 7"></a>
+<a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16"></a>
+<a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
 <hr>
 <p align="center">
+<a href="#status">Status</a> &bull;
 <a href="#screenshots">Screenshots</a> &bull;
 <a href="#features">Features</a> &bull;
 <a href="#stack">Stack</a> &bull;
@@ -25,6 +27,12 @@
 <hr>
 
 Subscribe to YouTube channels via RSS, no account required. Organize, filter, and watch from a unified interface. Optional YouTube Data API enrichment is used when manually adding external videos.
+
+## Status
+
+RssTube is stable and actively maintained. The latest supported release is available from
+[GitHub Releases](https://github.com/tblt-gr/rss-tube/releases/latest); unreleased commits on `main`
+are not supported for production deployments.
 
 ## Screenshots
 
@@ -279,6 +287,31 @@ pnpm --filter api exec prisma migrate dev --name <name>    # create a new migrat
 pnpm --filter api exec prisma studio                       # GUI
 ```
 
+### Preparing a release
+
+From a clean release branch based on the latest `main`, prepare the next stable version with:
+
+```bash
+pnpm release:prepare 2.5.0
+```
+
+The command requires a strict `MAJOR.MINOR.PATCH` version newer than the current one. It updates the
+version in the root, API, web and shared `package.json` files, then creates the conventional commit
+`chore: bump package version to v2.5.0`. It deliberately does not create a tag before the pull
+request is merged, because squash merge produces the final commit on `main`.
+
+After the pull request is merged and the `CI gate` succeeds, update `main`, create the signed tag
+from the package version, and push it:
+
+```bash
+git switch main
+git pull --ff-only
+pnpm release:tag
+git push origin v2.5.0
+```
+
+See the [release contribution guide](./CONTRIBUTING.md#releases) for all validations and steps.
+
 ## Troubleshooting
 
 **Container name conflict:**
@@ -314,4 +347,4 @@ www.youtube.com##.ytmEmbedsInfoPanelRendererHost
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) © 2026 tblt-gr.

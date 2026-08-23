@@ -51,8 +51,8 @@ If `core.hooksPath` ever ends up pointing at `<git-dir>/hooks` — lefthook rese
 run with `--reset-hooks-path` — the install script reclaims it on the next `pnpm install`. Any other
 value is left untouched and reported, since it likely belongs to you.
 
-Like `pre-push`, both are a client-side net only — `git commit --no-verify` skips them. Commit
-messages are re-checked server-side by the `commitlint` CI job on every pull request.
+Like `pre-push`, both are a client-side net only — `git commit --no-verify` skips them. CI validates
+the pull request title because it becomes the final commit message after the required squash merge.
 
 ## Commits
 
@@ -89,16 +89,56 @@ gh pr merge <number> --squash --delete-branch
 
 ## Releases
 
-Create releases only from a commit already merged into `main` with a successful `CI gate`. The
-release workflow also requires the tag to match the root package version. Create annotated, signed
-tags and never move a published tag:
+### Prepare the version commit
+
+Start from an up-to-date `main` and create a dedicated branch:
 
 ```bash
 git switch main
 git pull --ff-only
-git tag -s v2.5.0 -m "rss-tube v2.5.0"
+git switch -c chore/release-v2.5.0
+```
+
+Run the preparation command with the next stable version. Both `2.5.0` and `v2.5.0` are accepted:
+
+```bash
+pnpm release:prepare 2.5.0
+```
+
+Before changing anything, the command verifies that:
+
+- the argument uses the `MAJOR.MINOR.PATCH` format;
+- the Git worktree is clean;
+- all workspace packages currently have the same version;
+- the requested version is newer than the current version;
+- the corresponding local Git tag does not already exist.
+
+It then updates the `version` field in the root, API, web and shared `package.json` files, stages
+only those files, and creates this commit automatically:
+
+```text
+chore: bump package version to v2.5.0
+```
+
+This command does not create or push the tag. Push the branch, open a pull request and merge it with
+the required squash strategy so the final version commit belongs to `main`.
+
+### Create the release tag
+
+After the pull request is merged and its `CI gate` succeeds, update `main` and create the annotated,
+signed tag from the merged commit:
+
+```bash
+git switch main
+git pull --ff-only
+pnpm release:tag
 git push origin v2.5.0
 ```
+
+`pnpm release:tag` requires a clean worktree on `main`, checks that every package version matches,
+and creates `v2.5.0` from the version found in the root `package.json`. The release workflow then
+checks that the tag belongs to `main`, matches the package version and has a successful `CI gate`
+before publishing the GitHub Release. Never move a published tag.
 
 ## Code style
 

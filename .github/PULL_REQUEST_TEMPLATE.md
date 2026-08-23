@@ -25,3 +25,7 @@ Closes #
 ## How to test
 
 <!-- Steps a reviewer can follow to verify the change manually. -->
+
+## Risks and rollback
+
+<!-- Security, data, compatibility, deployment risks, and how to recover if applicable. -->
