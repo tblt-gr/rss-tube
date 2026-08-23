@@ -89,56 +89,37 @@ gh pr merge <number> --squash --delete-branch
 
 ## Releases
 
-### Prepare the version commit
-
-Start from an up-to-date `main` and create a dedicated branch:
+Releases are started manually by the repository owner from a clean, up-to-date `main`:
 
 ```bash
 git switch main
 git pull --ff-only
-git switch -c chore/release-v2.5.0
+pnpm release 2.5.0
 ```
 
-Run the preparation command with the next stable version. Both `2.5.0` and `v2.5.0` are accepted:
-
-```bash
-pnpm release:prepare 2.5.0
-```
-
-Before changing anything, the command verifies that:
+Both `2.5.0` and `v2.5.0` are accepted. Before making any remote change, the command verifies that:
 
 - the argument uses the `MAJOR.MINOR.PATCH` format;
 - the Git worktree is clean;
+- the current branch is `main` and exactly matches `origin/main`;
+- GitHub CLI is authenticated as the repository owner;
 - all workspace packages currently have the same version;
-- the requested version is newer than the current version;
-- the corresponding local Git tag does not already exist.
+- the requested version is not older than the current version;
+- the release branch and local or remote tag do not already exist.
 
-It then updates the `version` field in the root, API, web and shared `package.json` files, stages
-only those files, and creates this commit automatically:
+After explicit confirmation, the script performs the complete release workflow:
 
-```text
-chore: bump package version to v2.5.0
-```
+1. Create and push `chore/release-v2.5.0`.
+2. Update the root, API, web and shared package versions.
+3. Commit the changes as `chore: bump package version to v2.5.0`.
+4. Open the pull request and post the required structured review comment.
+5. Wait for the pull request checks, then squash merge and delete the release branch.
+6. Return to `main`, pull the merged commit and wait for its own `CI gate` to succeed.
+7. Create the annotated, signed `v2.5.0` tag and push it to trigger the GitHub Release workflow.
 
-This command does not create or push the tag. Push the branch, open a pull request and merge it with
-the required squash strategy so the final version commit belongs to `main`.
-
-### Create the release tag
-
-After the pull request is merged and its `CI gate` succeeds, update `main` and create the annotated,
-signed tag from the merged commit:
-
-```bash
-git switch main
-git pull --ff-only
-pnpm release:tag
-git push origin v2.5.0
-```
-
-`pnpm release:tag` requires a clean worktree on `main`, checks that every package version matches,
-and creates `v2.5.0` from the version found in the root `package.json`. The release workflow then
-checks that the tag belongs to `main`, matches the package version and has a successful `CI gate`
-before publishing the GitHub Release. Never move a published tag.
+If the version commit is already merged but the tag has not been created, running the same command
+again resumes at the CI and tag step. A failure stops the script without bypassing branch protection
+or CI. Never move a published tag.
 
 ## Code style
 

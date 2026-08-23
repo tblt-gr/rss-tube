@@ -18,12 +18,8 @@ test('prepare installs the tracked git hooks without ever failing the install', 
   )
 })
 
-test('release:prepare delegates to the release preparation command', () => {
-  assert.equal(packageJson.scripts['release:prepare'], './scripts/release.sh prepare')
-})
-
-test('release:tag delegates to the release tagging command', () => {
-  assert.equal(packageJson.scripts['release:tag'], './scripts/release.sh tag')
+test('release delegates to the complete release workflow', () => {
+  assert.equal(packageJson.scripts.release, './scripts/release.sh')
 })
 
 test('docker:backup delegates to the backup script', () => {
