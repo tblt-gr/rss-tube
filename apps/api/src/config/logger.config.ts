@@ -4,6 +4,8 @@ import type { Options } from 'pino-http'
 
 export const requestIdHeader = 'x-request-id'
 
+type LogLevel = 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent'
+
 const sensitiveFields = ['password', 'otp', 'token', 'refreshToken']
 const sensitiveFieldNames = new Set(sensitiveFields.map((field) => field.toLowerCase()))
 const redactionPaths = sensitiveFields.flatMap((field) => [
@@ -69,8 +71,15 @@ export function propagateRequestId(
   done()
 }
 
-export function createPinoHttpOptions(nodeEnv: string | undefined): Options {
+function defaultLogLevel(nodeEnv: string | undefined): LogLevel {
+  if (nodeEnv === 'development') return 'debug'
+  if (nodeEnv === 'test') return 'silent'
+  return 'info'
+}
+
+export function createPinoHttpOptions(nodeEnv: string | undefined, logLevel?: LogLevel): Options {
   return {
+    level: logLevel ?? defaultLogLevel(nodeEnv),
     transport:
       nodeEnv === 'development'
         ? {
@@ -78,6 +87,28 @@ export function createPinoHttpOptions(nodeEnv: string | undefined): Options {
           }
         : undefined,
     quietReqLogger: true,
+    quietResLogger: true,
+    customLogLevel(_request, response, error) {
+      if (error || response.statusCode >= 500) return 'error'
+      if (response.statusCode >= 400) return 'warn'
+      return nodeEnv === 'production' ? 'silent' : 'info'
+    },
+    customSuccessObject(request, response, value) {
+      return {
+        req: { method: request.method, url: redactRequestUrl(request.url) },
+        res: { statusCode: response.statusCode },
+        responseTime: value.responseTime,
+      }
+    },
+    customErrorObject(request, response, error, value) {
+      return {
+        req: { method: request.method, url: redactRequestUrl(request.url) },
+        res: { statusCode: response.statusCode },
+        err: error,
+        responseTime: value.responseTime,
+      }
+    },
+    wrapSerializers: false,
     serializers: {
       req(request) {
         return {
@@ -85,6 +116,12 @@ export function createPinoHttpOptions(nodeEnv: string | undefined): Options {
           url: redactRequestUrl(request.url),
           query: undefined,
         }
+      },
+      res(response) {
+        return { statusCode: response.statusCode }
+      },
+      err(error) {
+        return { type: error.name, message: error.message, stack: error.stack }
       },
     },
     formatters: {

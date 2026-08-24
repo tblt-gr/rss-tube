@@ -34,7 +34,10 @@ import { StatsModule } from '@modules/stats/stats.module'
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService<Env>) => ({
-        pinoHttp: createPinoHttpOptions(configService.get('NODE_ENV')),
+        pinoHttp: createPinoHttpOptions(
+          configService.get('NODE_ENV'),
+          configService.get('LOG_LEVEL'),
+        ),
       }),
     }),
     ScheduleModule.forRoot(),
