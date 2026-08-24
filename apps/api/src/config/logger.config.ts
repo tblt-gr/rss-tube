@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto'
+import type { FastifyReply, FastifyRequest, HookHandlerDoneFunction } from 'fastify'
 import type { Options } from 'pino-http'
+
+export const requestIdHeader = 'x-request-id'
 
 const sensitiveFields = ['password', 'otp', 'token', 'refreshToken']
 const sensitiveFieldNames = new Set(sensitiveFields.map((field) => field.toLowerCase()))
@@ -32,6 +35,9 @@ function redactSensitiveFields(value: unknown, seen = new WeakMap<object, unknow
     return redacted
   }
 
+  const prototype = Object.getPrototypeOf(value)
+  if (prototype !== Object.prototype && prototype !== null) return value
+
   const redacted: Record<string, unknown> = {}
   seen.set(value, redacted)
 
@@ -48,6 +54,19 @@ function redactRequestUrl(url: string | undefined): string | undefined {
   if (!url) return url
   const queryIndex = url.indexOf('?')
   return queryIndex === -1 ? url : `${url.slice(0, queryIndex)}?[REDACTED]`
+}
+
+export function generateRequestId(): string {
+  return randomUUID()
+}
+
+export function propagateRequestId(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  done: HookHandlerDoneFunction,
+): void {
+  reply.header(requestIdHeader, request.id)
+  done()
 }
 
 export function createPinoHttpOptions(nodeEnv: string | undefined): Options {
@@ -74,10 +93,11 @@ export function createPinoHttpOptions(nodeEnv: string | undefined): Options {
       },
     },
     genReqId(request, response) {
-      const header = request.headers['x-request-id']
-      const requestId = typeof header === 'string' && header.length > 0 ? header : randomUUID()
+      const header = request.headers[requestIdHeader]
+      const requestId =
+        typeof header === 'string' && header.length > 0 ? header : generateRequestId()
 
-      response.setHeader('x-request-id', requestId)
+      response.setHeader(requestIdHeader, requestId)
       return requestId
     },
     redact: {

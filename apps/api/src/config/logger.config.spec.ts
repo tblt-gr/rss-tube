@@ -1,8 +1,45 @@
 import { EventEmitter } from 'node:events'
 import { Writable } from 'node:stream'
+import { Controller, Get, Logger as NestLogger } from '@nestjs/common'
+import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
+import { Test } from '@nestjs/testing'
+import { Logger as PinoLogger, LoggerModule } from 'nestjs-pino'
 import pinoHttp from 'pino-http'
 import { describe, expect, it, vi } from 'vitest'
-import { createPinoHttpOptions } from './logger.config'
+import {
+  createPinoHttpOptions,
+  generateRequestId,
+  propagateRequestId,
+  requestIdHeader,
+} from './logger.config'
+
+@Controller()
+class RequestIdTestController {
+  private readonly logger = new NestLogger(RequestIdTestController.name)
+
+  @Get()
+  get(): { ok: true } {
+    this.logger.log('request-scoped log')
+    return { ok: true }
+  }
+}
+
+class TestResponse extends EventEmitter {
+  statusCode = 200
+  readonly responseHeaders = new Map<string, string>()
+
+  get headersSent(): boolean {
+    return true
+  }
+
+  setHeader(name: string, value: string): void {
+    this.responseHeaders.set(name, value)
+  }
+
+  getHeaders(): Record<string, string> {
+    return Object.fromEntries(this.responseHeaders)
+  }
+}
 
 describe('createPinoHttpOptions', () => {
   it('redacts request credentials and sensitive fields from log output', () => {
@@ -60,17 +97,7 @@ describe('createPinoHttpOptions', () => {
       url: '/health?token=query-token-secret&safe=value',
       socket: { remoteAddress: '127.0.0.1', remotePort: 12345 },
     })
-    const responseHeaders = new Map<string, string>()
-    const response = Object.assign(new EventEmitter(), {
-      statusCode: 200,
-      headersSent: true,
-      setHeader(name: string, value: string) {
-        responseHeaders.set(name, value)
-      },
-      getHeaders() {
-        return Object.fromEntries(responseHeaders)
-      },
-    })
+    const response = new TestResponse()
 
     middleware(request as never, response as never)
     const requestLogger = request as typeof request & {
@@ -86,13 +113,19 @@ describe('createPinoHttpOptions', () => {
       .split('\n')
       .map((line) => JSON.parse(line) as Record<string, unknown>)
 
-    expect(responseHeaders.get('x-request-id')).toBe('incoming-request-id')
+    expect(response.responseHeaders.get('x-request-id')).toBe('incoming-request-id')
     expect(output).not.toContain('query-token-secret')
     expect(output).not.toContain('service-token-secret')
     expect(logs).not.toHaveLength(0)
     expect(logs.every((log) => log.reqId === 'incoming-request-id')).toBe(true)
     expect(logs.find((log) => log.req)).toMatchObject({
       req: { url: '/health?[REDACTED]' },
+    })
+    expect(logs.find((log) => log.res)).toMatchObject({
+      res: {
+        statusCode: 200,
+        headers: { 'x-request-id': 'incoming-request-id' },
+      },
     })
   })
 
@@ -112,5 +145,48 @@ describe('createPinoHttpOptions', () => {
       target: 'pino-pretty',
     })
     expect(createPinoHttpOptions('production').transport).toBeUndefined()
+  })
+
+  it('propagates request ids to Nest logs through the Fastify adapter', async () => {
+    let output = ''
+    const stream = new Writable({
+      write(chunk, _encoding, callback) {
+        output += chunk.toString()
+        callback()
+      },
+    })
+    const moduleRef = await Test.createTestingModule({
+      imports: [LoggerModule.forRoot({ pinoHttp: [createPinoHttpOptions('production'), stream] })],
+      controllers: [RequestIdTestController],
+    }).compile()
+    const app = moduleRef.createNestApplication<NestFastifyApplication>(
+      new FastifyAdapter({ genReqId: generateRequestId, requestIdHeader }),
+      { bufferLogs: true },
+    )
+    app.useLogger(app.get(PinoLogger))
+    app.getHttpAdapter().getInstance().addHook('onRequest', propagateRequestId)
+    await app.init()
+
+    const propagated = await app.inject({
+      method: 'GET',
+      url: '/',
+      headers: { 'x-request-id': 'fastify-request-id' },
+    })
+    const generated = await app.inject({ method: 'GET', url: '/' })
+    await app.close()
+    const requestLogs = output
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .filter((log) => log.msg === 'request-scoped log')
+
+    expect(propagated.headers['x-request-id']).toBe('fastify-request-id')
+    expect(propagated.json()).toEqual({ ok: true })
+    expect(generated.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/)
+    expect(generated.json()).toEqual({ ok: true })
+    expect(requestLogs).toEqual([
+      expect.objectContaining({ reqId: 'fastify-request-id' }),
+      expect.objectContaining({ reqId: generated.headers['x-request-id'] }),
+    ])
   })
 })

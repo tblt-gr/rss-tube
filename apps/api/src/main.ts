@@ -9,6 +9,7 @@ import { AppModule } from './app.module'
 import { GlobalExceptionFilter } from '@common/filters/global-exception.filter'
 import { setupOpenApi } from '@config/openapi'
 import type { Env } from '@config/env.schema'
+import { generateRequestId, propagateRequestId, requestIdHeader } from '@config/logger.config'
 
 const NORMAL_BODY_LIMIT = 1024 * 1024
 const IMPORT_BODY_LIMIT = 100 * 1024 * 1024
@@ -21,12 +22,15 @@ async function bootstrap() {
     AppModule,
     new FastifyAdapter({
       bodyLimit: NORMAL_BODY_LIMIT,
+      genReqId: generateRequestId,
+      requestIdHeader,
       trustProxy,
     }),
     { bufferLogs: true },
   )
 
   app.useLogger(app.get(Logger))
+  app.getHttpAdapter().getInstance().addHook('onRequest', propagateRequestId)
 
   app
     .getHttpAdapter()
