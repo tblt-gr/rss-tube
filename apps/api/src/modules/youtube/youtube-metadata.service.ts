@@ -5,8 +5,11 @@ import { ErrorCode } from '@shared/errors'
 import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import { BROWSER_USER_AGENT } from '@lib/http-constants'
 import { describeHttpError } from '@lib/error-redaction'
+import { CircuitBreaker } from '@common/resilience/circuit-breaker'
 
 const INT32_MAX = 2_147_483_647
+const YOUTUBE_FAILURE_THRESHOLD = 3
+const YOUTUBE_CIRCUIT_RESET_MS = 30_000
 
 const TRUSTED_META_HOSTS = new Set([
   'www.youtube.com',
@@ -28,6 +31,10 @@ function isTrustedMetaUrl(url: string): boolean {
 @Injectable()
 export class YoutubeMetadataService implements OnModuleInit {
   private readonly logger = new Logger(YoutubeMetadataService.name)
+  private readonly youtubeCircuit = new CircuitBreaker({
+    failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
+    resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
+  })
 
   constructor(private readonly configService: ConfigService) {}
 
@@ -55,23 +62,25 @@ export class YoutubeMetadataService implements OnModuleInit {
     if (apiKey) {
       try {
         const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet,contentDetails,statistics&key=${apiKey}`
-        const response = await axios.get<{
-          items: Array<{
-            snippet: {
-              title: string
-              description: string
-              channelId: string
-              channelTitle: string
-              publishedAt: string
-              thumbnails: {
-                medium?: { url: string }
-                high?: { url: string }
+        const response = await this.youtubeCircuit.execute(() =>
+          axios.get<{
+            items: Array<{
+              snippet: {
+                title: string
+                description: string
+                channelId: string
+                channelTitle: string
+                publishedAt: string
+                thumbnails: {
+                  medium?: { url: string }
+                  high?: { url: string }
+                }
               }
-            }
-            contentDetails?: { duration?: string }
-            statistics?: { viewCount?: string }
-          }>
-        }>(dataApiUrl, { timeout: 10_000, maxRedirects: 0, responseType: 'json' })
+              contentDetails?: { duration?: string }
+              statistics?: { viewCount?: string }
+            }>
+          }>(dataApiUrl, { timeout: 10_000, maxRedirects: 0, responseType: 'json' }),
+        )
 
         const item = response.data.items?.[0]
         if (!item) {
@@ -87,9 +96,11 @@ export class YoutubeMetadataService implements OnModuleInit {
         let channelAvatarUrl: string | null = null
         try {
           const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?id=${snippet.channelId}&part=snippet&key=${apiKey}`
-          const chRes = await axios.get<{
-            items: Array<{ snippet: { thumbnails: { default?: { url: string } } } }>
-          }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' })
+          const chRes = await this.youtubeCircuit.execute(() =>
+            axios.get<{
+              items: Array<{ snippet: { thumbnails: { default?: { url: string } } } }>
+            }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' }),
+          )
           channelAvatarUrl = chRes.data.items?.[0]?.snippet?.thumbnails?.default?.url ?? null
         } catch (err) {
           this.logger.warn(
@@ -124,11 +135,13 @@ export class YoutubeMetadataService implements OnModuleInit {
 
     try {
       const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${youtubeId}&format=json`
-      const response = await axios.get<{
-        title: string
-        author_name: string
-        author_url: string
-      }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 })
+      const response = await this.youtubeCircuit.execute(() =>
+        axios.get<{
+          title: string
+          author_name: string
+          author_url: string
+        }>(oembedUrl, { timeout: 10_000, maxRedirects: 0 }),
+      )
 
       let channelYoutubeId = ''
       let channelYoutubeUrl: string | null = null
@@ -188,19 +201,21 @@ export class YoutubeMetadataService implements OnModuleInit {
     }
 
     try {
-      const response = await axios.get<string>(channelPageUrl, {
-        timeout: 10_000,
-        maxRedirects: 3,
-        beforeRedirect: (options) => {
-          if (!isTrustedMetaHost(options.hostname)) {
-            throw new Error(`Blocked redirect to untrusted host: ${options.hostname}`)
-          }
-        },
-        headers: {
-          'User-Agent': BROWSER_USER_AGENT,
-          Accept: 'text/html',
-        },
-      })
+      const response = await this.youtubeCircuit.execute(() =>
+        axios.get<string>(channelPageUrl, {
+          timeout: 10_000,
+          maxRedirects: 3,
+          beforeRedirect: (options) => {
+            if (!isTrustedMetaHost(options.hostname)) {
+              throw new Error(`Blocked redirect to untrusted host: ${options.hostname}`)
+            }
+          },
+          headers: {
+            'User-Agent': BROWSER_USER_AGENT,
+            Accept: 'text/html',
+          },
+        }),
+      )
       const html = response.data
       const canonicalMatch = html.match(
         /<link[^>]+rel="canonical"[^>]+href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]+)"/,

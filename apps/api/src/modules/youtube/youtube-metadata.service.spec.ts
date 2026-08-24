@@ -38,9 +38,13 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
   let service: YoutubeMetadataService
 
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     const configService = { get: vi.fn().mockReturnValue(undefined) }
     service = new YoutubeMetadataService(configService as unknown as ConfigService)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('extracts the widest banner from the old c4TabbedHeader layout', async () => {
@@ -126,6 +130,38 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
   })
 
+  it('opens the circuit after consecutive failures and closes it after a successful probe', async () => {
+    vi.useFakeTimers()
+    service = new YoutubeMetadataService({
+      get: vi.fn().mockReturnValue(undefined),
+    } as unknown as ConfigService)
+    mockedAxiosGet.mockRejectedValue(new Error('YouTube unavailable'))
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await expect(service.resolveChannelMeta(CHANNEL_URL)).resolves.toEqual({
+        channelId: null,
+        avatarUrl: null,
+        bannerUrl: null,
+      })
+    }
+
+    await service.resolveChannelMeta(CHANNEL_URL)
+    expect(mockedAxiosGet).toHaveBeenCalledTimes(3)
+
+    await vi.advanceTimersByTimeAsync(30_000)
+    mockedAxiosGet
+      .mockResolvedValueOnce({ data: makePage() })
+      .mockResolvedValueOnce({ data: makePage() })
+
+    await expect(service.resolveChannelMeta(CHANNEL_URL)).resolves.toMatchObject({
+      channelId: 'UC123',
+    })
+    await expect(service.resolveChannelMeta(CHANNEL_URL)).resolves.toMatchObject({
+      channelId: 'UC123',
+    })
+    expect(mockedAxiosGet).toHaveBeenCalledTimes(5)
+  })
+
   it('keeps up to 3 redirects and guards them with a host allowlist', async () => {
     mockedAxiosGet.mockResolvedValueOnce({ data: makePage() })
 
@@ -171,7 +207,7 @@ describe('YoutubeMetadataService.fetchVideoMetadata logging', () => {
   }
 
   beforeEach(() => {
-    vi.clearAllMocks()
+    vi.resetAllMocks()
     warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {}) as MockedFunction<
       Logger['warn']
     >
