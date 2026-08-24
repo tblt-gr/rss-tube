@@ -1,0 +1,222 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useSettings, useUpdateSettings } from '@/api/settings'
+import { useToastStore } from '@/stores/toast-store'
+import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import type {
+  FeedFormErrors,
+  FeedFormValues,
+  InterfaceFormErrors,
+  InterfaceFormValues,
+} from '@/features/settings/config/config-types'
+
+export function useSettingsForm() {
+  const { t } = useTranslation()
+  const { data: settings } = useSettings()
+  const { mutate: saveSettings } = useUpdateSettings()
+  const push = useToastStore((state) => state.push)
+  const [feedForm, setFeedForm] = useState<FeedFormValues>({
+    refreshIntervalMinutes: '15',
+    feedPeriodDays: '30',
+    hideNoDescriptionGlobal: false,
+    autoDeleteEnabled: false,
+    hideWatchedGlobal: false,
+    skipShortsOnImport: true,
+  })
+  const [interfaceForm, setInterfaceForm] = useState<InterfaceFormValues>({
+    feedColumns: '4',
+    defaultPlaybackSpeed: 1,
+  })
+  const [feedErrors, setFeedErrors] = useState<FeedFormErrors>({})
+  const [interfaceErrors, setInterfaceErrors] = useState<InterfaceFormErrors>({})
+  const [isFeedSaving, setIsFeedSaving] = useState(false)
+  const [isInterfaceSaving, setIsInterfaceSaving] = useState(false)
+  const hasInitialized = useRef(false)
+  const savedSettingsRef = useRef<Settings | undefined>(undefined)
+  const savingCountRef = useRef(0)
+  const feedSavingCountRef = useRef(0)
+  const interfaceSavingCountRef = useRef(0)
+  const debounceTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+
+  useEffect(() => {
+    if (!settings || hasInitialized.current) return
+    hasInitialized.current = true
+    savedSettingsRef.current = settings
+    setFeedForm({
+      refreshIntervalMinutes: String(settings.refreshIntervalMinutes),
+      feedPeriodDays: String(settings.feedPeriodDays),
+      hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
+      autoDeleteEnabled: settings.autoDeleteEnabled,
+      hideWatchedGlobal: settings.hideWatchedGlobal,
+      skipShortsOnImport: settings.skipShortsOnImport,
+    })
+    setInterfaceForm({
+      feedColumns: String(settings.feedColumns),
+      defaultPlaybackSpeed: settings.defaultPlaybackSpeed,
+    })
+  }, [settings])
+
+  useEffect(() => {
+    const timers = debounceTimersRef.current
+    return () => Object.values(timers).forEach(clearTimeout)
+  }, [])
+
+  const resetSettingsState = useCallback(() => {
+    hasInitialized.current = false
+    savedSettingsRef.current = undefined
+  }, [])
+
+  const revertToSaved = useCallback(() => {
+    const saved = savedSettingsRef.current
+    if (!saved) return
+    setFeedForm({
+      refreshIntervalMinutes: String(saved.refreshIntervalMinutes),
+      feedPeriodDays: String(saved.feedPeriodDays),
+      hideNoDescriptionGlobal: saved.hideNoDescriptionGlobal,
+      autoDeleteEnabled: saved.autoDeleteEnabled,
+      hideWatchedGlobal: saved.hideWatchedGlobal,
+      skipShortsOnImport: saved.skipShortsOnImport,
+    })
+    setInterfaceForm({
+      feedColumns: String(saved.feedColumns),
+      defaultPlaybackSpeed: saved.defaultPlaybackSpeed,
+    })
+    setFeedErrors({})
+    setInterfaceErrors({})
+  }, [])
+
+  const save = useCallback(
+    (dto: UpdateSettingsDto, section: 'feed' | 'interface') => {
+      const sectionCountRef = section === 'feed' ? feedSavingCountRef : interfaceSavingCountRef
+      const setSaving = section === 'feed' ? setIsFeedSaving : setIsInterfaceSaving
+      savingCountRef.current++
+      sectionCountRef.current++
+      setSaving(true)
+      saveSettings(dto, {
+        onSuccess: (newSettings) => {
+          savedSettingsRef.current = newSettings
+          savingCountRef.current--
+          sectionCountRef.current--
+          if (sectionCountRef.current === 0) setSaving(false)
+        },
+        onError: () => {
+          savingCountRef.current--
+          sectionCountRef.current--
+          if (sectionCountRef.current === 0) setSaving(false)
+          push(t('configTab.saveError'), 'error')
+          if (savingCountRef.current === 0) revertToSaved()
+        },
+      })
+    },
+    [push, revertToSaved, saveSettings, t],
+  )
+
+  const saveDebounced = useCallback(
+    (field: string, dto: UpdateSettingsDto, section: 'feed' | 'interface') => {
+      clearTimeout(debounceTimersRef.current[field])
+      debounceTimersRef.current[field] = setTimeout(() => save(dto, section), 500)
+    },
+    [save],
+  )
+
+  function handleRefreshIntervalChange(value: string) {
+    setFeedForm((previous) => ({ ...previous, refreshIntervalMinutes: value }))
+    const number = parseInt(value, 10)
+    if (isNaN(number) || number < 5) {
+      setFeedErrors((previous) => ({
+        ...previous,
+        refreshIntervalMinutes: t('configTab.validationMinRefresh'),
+      }))
+      clearTimeout(debounceTimersRef.current.refreshIntervalMinutes)
+      return
+    }
+    if (number > 1440) {
+      setFeedErrors((previous) => ({
+        ...previous,
+        refreshIntervalMinutes: t('configTab.validationMaxRefresh'),
+      }))
+      clearTimeout(debounceTimersRef.current.refreshIntervalMinutes)
+      return
+    }
+    setFeedErrors((previous) => ({ ...previous, refreshIntervalMinutes: undefined }))
+    saveDebounced('refreshIntervalMinutes', { refreshIntervalMinutes: number }, 'feed')
+  }
+
+  function handleFeedPeriodChange(value: string) {
+    setFeedForm((previous) => ({ ...previous, feedPeriodDays: value }))
+    const number = parseInt(value, 10)
+    if (isNaN(number) || number < 1) {
+      setFeedErrors((previous) => ({
+        ...previous,
+        feedPeriodDays: t('configTab.validationMinPeriod'),
+      }))
+      clearTimeout(debounceTimersRef.current.feedPeriodDays)
+      return
+    }
+    if (number > 365) {
+      setFeedErrors((previous) => ({
+        ...previous,
+        feedPeriodDays: t('configTab.validationMaxPeriod'),
+      }))
+      clearTimeout(debounceTimersRef.current.feedPeriodDays)
+      return
+    }
+    setFeedErrors((previous) => ({ ...previous, feedPeriodDays: undefined }))
+    saveDebounced('feedPeriodDays', { feedPeriodDays: number }, 'feed')
+  }
+
+  function handleFeedColumnsChange(value: string) {
+    setInterfaceForm((previous) => ({ ...previous, feedColumns: value }))
+    const number = parseInt(value, 10)
+    if (isNaN(number) || number < 1) {
+      setInterfaceErrors((previous) => ({
+        ...previous,
+        feedColumns: t('configTab.validationMinFeedColumns'),
+      }))
+      clearTimeout(debounceTimersRef.current.feedColumns)
+      return
+    }
+    if (number > 8) {
+      setInterfaceErrors((previous) => ({
+        ...previous,
+        feedColumns: t('configTab.validationMaxFeedColumns'),
+      }))
+      clearTimeout(debounceTimersRef.current.feedColumns)
+      return
+    }
+    setInterfaceErrors((previous) => ({ ...previous, feedColumns: undefined }))
+    saveDebounced('feedColumns', { feedColumns: number }, 'interface')
+  }
+
+  function handlePlaybackSpeedChange(value: number) {
+    setInterfaceForm((previous) => ({ ...previous, defaultPlaybackSpeed: value }))
+    saveDebounced('defaultPlaybackSpeed', { defaultPlaybackSpeed: value }, 'interface')
+  }
+
+  function handleFeedToggle(
+    field: keyof Pick<
+      FeedFormValues,
+      'hideNoDescriptionGlobal' | 'autoDeleteEnabled' | 'hideWatchedGlobal' | 'skipShortsOnImport'
+    >,
+    checked: boolean,
+  ) {
+    setFeedForm((previous) => ({ ...previous, [field]: checked }))
+    save({ [field]: checked }, 'feed')
+  }
+
+  return {
+    settings,
+    feedForm,
+    interfaceForm,
+    feedErrors,
+    interfaceErrors,
+    isFeedSaving,
+    isInterfaceSaving,
+    handleRefreshIntervalChange,
+    handleFeedPeriodChange,
+    handleFeedColumnsChange,
+    handlePlaybackSpeedChange,
+    handleFeedToggle,
+    resetSettingsState,
+  }
+}
