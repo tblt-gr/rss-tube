@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { Options } from 'pino-http'
 
 const sensitiveFields = ['password', 'otp', 'token', 'refreshToken']
+const sensitiveFieldNames = new Set(sensitiveFields.map((field) => field.toLowerCase()))
 const redactionPaths = sensitiveFields.flatMap((field) => [
   field,
   `*.${field}`,
@@ -10,22 +11,78 @@ const redactionPaths = sensitiveFields.flatMap((field) => [
   `*.*.*.*.${field}`,
 ])
 
-export const pinoHttpOptions: Options = {
-  transport:
-    process.env.NODE_ENV === 'development'
-      ? {
-          target: 'pino-pretty',
-        }
-      : undefined,
-  genReqId(request, response) {
-    const header = request.headers['x-request-id']
-    const requestId = typeof header === 'string' && header.length > 0 ? header : randomUUID()
+function redactSensitiveFields(value: unknown, seen = new WeakMap<object, unknown>()): unknown {
+  if (typeof value !== 'object' || value === null) return value
+  if (
+    value instanceof Error ||
+    value instanceof Date ||
+    value instanceof RegExp ||
+    Buffer.isBuffer(value)
+  ) {
+    return value
+  }
 
-    response.setHeader('x-request-id', requestId)
-    return requestId
-  },
-  redact: {
-    paths: ['req.headers.authorization', 'req.headers.cookie', ...redactionPaths],
-    censor: '[REDACTED]',
-  },
+  const cached = seen.get(value)
+  if (cached) return cached
+
+  if (Array.isArray(value)) {
+    const redacted: unknown[] = []
+    seen.set(value, redacted)
+    value.forEach((nestedValue) => redacted.push(redactSensitiveFields(nestedValue, seen)))
+    return redacted
+  }
+
+  const redacted: Record<string, unknown> = {}
+  seen.set(value, redacted)
+
+  Object.entries(value).forEach(([key, nestedValue]) => {
+    redacted[key] = sensitiveFieldNames.has(key.toLowerCase())
+      ? '[REDACTED]'
+      : redactSensitiveFields(nestedValue, seen)
+  })
+
+  return redacted
+}
+
+function redactRequestUrl(url: string | undefined): string | undefined {
+  if (!url) return url
+  const queryIndex = url.indexOf('?')
+  return queryIndex === -1 ? url : `${url.slice(0, queryIndex)}?[REDACTED]`
+}
+
+export function createPinoHttpOptions(nodeEnv: string | undefined): Options {
+  return {
+    transport:
+      nodeEnv === 'development'
+        ? {
+            target: 'pino-pretty',
+          }
+        : undefined,
+    quietReqLogger: true,
+    serializers: {
+      req(request) {
+        return {
+          ...request,
+          url: redactRequestUrl(request.url),
+          query: undefined,
+        }
+      },
+    },
+    formatters: {
+      log(object) {
+        return redactSensitiveFields(object) as Record<string, unknown>
+      },
+    },
+    genReqId(request, response) {
+      const header = request.headers['x-request-id']
+      const requestId = typeof header === 'string' && header.length > 0 ? header : randomUUID()
+
+      response.setHeader('x-request-id', requestId)
+      return requestId
+    },
+    redact: {
+      paths: ['req.headers.authorization', 'req.headers.cookie', ...redactionPaths],
+      censor: '[REDACTED]',
+    },
+  }
 }
