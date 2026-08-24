@@ -165,12 +165,6 @@ describe('application OpenAPI document', () => {
         },
       },
     })
-    const videoQueryParameters = document.paths['/videos']?.get?.parameters as {
-      name: string
-    }[]
-    expect(videoQueryParameters.map(({ name }) => name)).toEqual(
-      expect.arrayContaining(['page', 'limit', 'categoryId', 'hideWatched', 'sort']),
-    )
   })
 
   it('documents alternative and streaming responses', () => {

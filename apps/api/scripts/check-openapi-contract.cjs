@@ -80,6 +80,11 @@ async function main() {
     )
 
     for (const { key, path, operation } of operations) {
+      const parameterKeys = (operation.parameters ?? []).map(
+        (parameter) => `${parameter.in}:${parameter.name}`,
+      )
+      assert.equal(new Set(parameterKeys).size, parameterKeys.length, key)
+
       const expectedPathParameters = [...path.matchAll(/\{([^}]+)\}/g)]
         .map((match) => match[1])
         .sort()
@@ -95,6 +100,35 @@ async function main() {
       .map((parameter) => parameter.name)
       .sort()
     assert.deepEqual(channelQueryParameters, ['limit', 'page', 'search'])
+
+    const videoQueryParameters = document.paths['/videos'].get.parameters.filter(
+      (parameter) => parameter.in === 'query',
+    )
+    assert.deepEqual(
+      videoQueryParameters.map((parameter) => parameter.name).sort(),
+      [
+        'categoryId',
+        'channelId',
+        'hideLive',
+        'hideShorts',
+        'hideWatched',
+        'includeHidden',
+        'includeMuted',
+        'limit',
+        'order',
+        'page',
+        'q',
+        'sort',
+      ],
+    )
+    assert.deepEqual(
+      videoQueryParameters.find((parameter) => parameter.name === 'sort').schema.enum,
+      ['publishedAt', 'createdAt', 'viewCount'],
+    )
+    assert.deepEqual(
+      videoQueryParameters.find((parameter) => parameter.name === 'order').schema.enum,
+      ['asc', 'desc'],
+    )
 
     assert.deepEqual(document.paths['/auth/refresh'].post.security, [{ refreshCookie: [] }])
     assert.ok(document.paths['/auth/login'].post.responses['200'].headers['Set-Cookie'])

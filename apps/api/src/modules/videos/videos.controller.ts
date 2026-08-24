@@ -17,7 +17,6 @@ import {
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
-  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
@@ -56,7 +55,6 @@ export class VideosController {
   ) {}
 
   @Get()
-  @ApiQuery({ type: VideoListQueryDto })
   @ApiOkResponse({ type: VideoListResponseDto })
   async findAll(
     @Query(new ZodValidationPipe(VideoListQuerySchema)) query: VideoListQueryDto,
