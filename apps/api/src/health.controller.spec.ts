@@ -21,7 +21,7 @@ describe('HealthController', () => {
     await expect(healthCheck).rejects.toBeInstanceOf(ServiceUnavailableException)
     await expect(healthCheck).rejects.toMatchObject({
       status: 503,
-      response: { status: 'error', database: 'unavailable' },
+      response: { status: 'error' },
     })
   })
 })

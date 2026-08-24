@@ -12,13 +12,13 @@ export class HealthController {
   @Get()
   @Public()
   @ApiOkResponse({ type: HealthResponseDto })
-  @ApiServiceUnavailableResponse({ description: 'Database is unavailable' })
+  @ApiServiceUnavailableResponse({ description: 'Service is unavailable' })
   async check(): Promise<{ status: 'ok' }> {
     try {
       await this.prisma.$queryRaw`SELECT 1`
       return { status: 'ok' }
     } catch {
-      throw new ServiceUnavailableException({ status: 'error', database: 'unavailable' })
+      throw new ServiceUnavailableException({ status: 'error' })
     }
   }
 }
