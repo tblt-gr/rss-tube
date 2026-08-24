@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
 import { RssService } from '@modules/feed/rss.service'
 import axios from 'axios'
 
@@ -91,7 +91,11 @@ describe('RssService', () => {
 
   beforeEach(() => {
     service = new RssService()
-    vi.clearAllMocks()
+    vi.resetAllMocks()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('should parse video entries from RSS feed', async () => {
@@ -160,6 +164,29 @@ describe('RssService', () => {
     await expect(service.fetchChannelVideos('https://example.com/feed')).rejects.toThrow(
       'Network Error',
     )
+  })
+
+  it('should open the YouTube circuit after consecutive failures and retry after cooldown', async () => {
+    vi.useFakeTimers()
+    service = new RssService()
+    mockedAxiosGet.mockRejectedValue(new Error('YouTube unavailable'))
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await expect(service.fetchChannelVideos('https://example.com/feed')).rejects.toThrow(
+        'YouTube unavailable',
+      )
+    }
+
+    await expect(service.fetchChannelVideos('https://example.com/feed')).rejects.toThrow(
+      'External service circuit is open',
+    )
+    expect(mockedAxiosGet).toHaveBeenCalledTimes(3)
+
+    await vi.advanceTimersByTimeAsync(30_000)
+    mockedAxiosGet.mockResolvedValueOnce({ data: EMPTY_RSS_XML })
+
+    await expect(service.fetchChannelVideos('https://example.com/feed')).resolves.toEqual([])
+    expect(mockedAxiosGet).toHaveBeenCalledTimes(4)
   })
 
   it('should parse viewCount from media:statistics', async () => {

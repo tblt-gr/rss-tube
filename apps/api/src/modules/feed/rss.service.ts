@@ -4,6 +4,11 @@ import axios, { AxiosError } from 'axios'
 import { XMLParser } from 'fast-xml-parser'
 import { z } from 'zod'
 import { BROWSER_USER_AGENT } from '@lib/http-constants'
+import { CircuitBreaker } from '@common/resilience/circuit-breaker'
+import { isTransientHttpFailure } from '@common/resilience/http-failure'
+
+const YOUTUBE_FAILURE_THRESHOLD = 3
+const YOUTUBE_CIRCUIT_RESET_MS = 30_000
 
 const RssEntrySchema = z.object({
   'yt:videoId': z.string().min(1),
@@ -54,30 +59,38 @@ function isYoutubeShortUrl(href: string | null): boolean {
 @Injectable()
 export class RssService {
   private readonly logger = new Logger(RssService.name)
+  private readonly youtubeCircuit = new CircuitBreaker({
+    failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
+    resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
+    shouldCountFailure: isTransientHttpFailure,
+  })
   private readonly parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: '@_',
   })
 
   async fetchChannelVideos(rssUrl: string): Promise<RssVideoEntry[]> {
-    let response
-    try {
-      response = await axios.get<string>(rssUrl, {
-        timeout: 15_000,
-        maxContentLength: 5 * 1024 * 1024,
-        maxBodyLength: 5 * 1024 * 1024,
-        headers: {
-          'User-Agent': BROWSER_USER_AGENT,
-          Accept: 'application/xml, text/xml, */*',
-        },
-      })
-    } catch (err) {
-      if (err instanceof AxiosError && err.response?.status === 404) {
-        this.logger.warn(`RSS feed not found: ${rssUrl}`)
-        return []
+    const response = await this.youtubeCircuit.execute(async () => {
+      try {
+        return await axios.get<string>(rssUrl, {
+          timeout: 15_000,
+          maxContentLength: 5 * 1024 * 1024,
+          maxBodyLength: 5 * 1024 * 1024,
+          headers: {
+            'User-Agent': BROWSER_USER_AGENT,
+            Accept: 'application/xml, text/xml, */*',
+          },
+        })
+      } catch (err) {
+        if (err instanceof AxiosError && err.response?.status === 404) {
+          this.logger.warn(`RSS feed not found: ${rssUrl}`)
+          return null
+        }
+        throw err
       }
-      throw err
-    }
+    })
+
+    if (!response) return []
 
     const parsed = this.parser.parse(response.data)
     const feed = parsed?.feed
