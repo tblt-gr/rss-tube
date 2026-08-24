@@ -594,6 +594,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findMany).toHaveBeenCalledWith({
         where: undefined,
+        orderBy: [{ nameSort: 'asc' }, { id: 'asc' }],
         include: expect.objectContaining({
           categories: true,
           filters: expect.objectContaining({
@@ -607,16 +608,19 @@ describe('ChannelsService', () => {
       expect(result[1].name).toBe('Beta')
     })
 
-    it('should order channel names ignoring case and accents', async () => {
+    it('should delegate case-insensitive and accent-insensitive ordering to the database', async () => {
       const channels = [
-        makeChannel({ id: 1, name: 'zebra' }),
-        makeChannel({ id: 2, name: 'Élucide' }),
         makeChannel({ id: 3, name: 'eclair' }),
+        makeChannel({ id: 2, name: 'Élucide' }),
+        makeChannel({ id: 1, name: 'zebra' }),
       ]
       prisma.channel.findMany.mockResolvedValue(channels)
 
       const result = await service.findAll()
 
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: [{ nameSort: 'asc' }, { id: 'asc' }] }),
+      )
       expect(result.map((c) => c.name)).toEqual(['eclair', 'Élucide', 'zebra'])
     })
 
@@ -666,18 +670,16 @@ describe('ChannelsService', () => {
       const allChannels = Array.from({ length: 35 }, (_, i) =>
         makeChannel({ id: i + 1, name: `Channel ${String(i + 1).padStart(2, '0')}` }),
       )
-      prisma.channel.findMany.mockResolvedValueOnce(
-        allChannels.map((c) => ({ id: c.id, name: c.name })),
-      )
-      prisma.channel.findMany.mockResolvedValueOnce(allChannels.slice(30, 35))
+      prisma.$transaction.mockResolvedValue([35, allChannels.slice(30, 35)])
 
       const result = await service.findAll({ page: 2, limit: 30 })
 
-      expect(prisma.channel.findMany).not.toHaveBeenCalledWith(
-        expect.objectContaining({ skip: expect.anything() }),
-      )
-      expect(prisma.channel.findMany).toHaveBeenNthCalledWith(2, {
-        where: { id: { in: [31, 32, 33, 34, 35] } },
+      expect(prisma.channel.count).toHaveBeenCalledWith({ where: undefined })
+      expect(prisma.channel.findMany).toHaveBeenCalledWith({
+        where: undefined,
+        orderBy: [{ nameSort: 'asc' }, { id: 'asc' }],
+        skip: 30,
+        take: 30,
         include: expect.objectContaining({
           categories: true,
           filters: expect.objectContaining({
@@ -686,6 +688,7 @@ describe('ChannelsService', () => {
           }),
         }),
       })
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1)
       expect(result).toMatchObject({
         page: 2,
         total: 35,
@@ -721,7 +724,9 @@ describe('ChannelsService', () => {
       prisma.channel.findUnique.mockResolvedValueOnce(channel)
       prisma.channel.findUnique.mockResolvedValue(updated)
       prisma.channel.update.mockResolvedValue(updated)
-      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma))
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) =>
+        fn(prisma),
+      )
 
       const result = await service.update(1, { name: 'Renamed Channel', filterShorts: true })
 
@@ -739,7 +744,9 @@ describe('ChannelsService', () => {
       prisma.channel.findUnique.mockResolvedValueOnce(channel)
       prisma.channel.findUnique.mockResolvedValue(updated)
       prisma.channel.update.mockResolvedValue(updated)
-      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma))
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<unknown>) =>
+        fn(prisma),
+      )
 
       const result = await service.update(1, { filterLive: true })
 
@@ -800,10 +807,7 @@ describe('ChannelsService', () => {
       expect(prisma.video.createMany).not.toHaveBeenCalled()
       expect(prisma.video.updateMany).toHaveBeenCalledWith({
         where: {
-          OR: [
-            { channelId: 1 },
-            { channelId: null, channelYoutubeId: 'UC123' },
-          ],
+          OR: [{ channelId: 1 }, { channelId: null, channelYoutubeId: 'UC123' }],
         },
         data: { channelName: 'Fresh Name', channelAvatarUrl: 'https://yt3.ggpht.com/fresh.jpg' },
       })
@@ -861,9 +865,7 @@ describe('ChannelsService', () => {
 
   describe('refreshAllMetadata', () => {
     beforeEach(() => {
-      config.get.mockImplementation((key: string) =>
-        key === 'CHANNEL_METADATA_DELAY_MS' ? 0 : 1,
-      )
+      config.get.mockImplementation((key: string) => (key === 'CHANNEL_METADATA_DELAY_MS' ? 0 : 1))
     })
 
     it('should refresh every non-muted channel and emit a completion summary', async () => {

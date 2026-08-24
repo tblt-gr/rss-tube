@@ -232,28 +232,24 @@ export class ChannelsService {
         : undefined
 
     if (query.page !== undefined) {
-      const allChannels = await this.prisma.channel.findMany({
-        where: nameFilter,
-        select: { id: true, name: true },
-      })
-      allChannels.sort((a, b) => compareTextInsensitive(a.name, b.name))
-      const total = allChannels.length
-      const start = (query.page - 1) * query.limit
-      const pageIds = allChannels.slice(start, start + query.limit).map((c) => c.id)
-      const pageChannels = await this.prisma.channel.findMany({
-        where: { id: { in: pageIds } },
-        include: {
-          categories: true,
-          filters: {
-            orderBy: { createdAt: 'asc' },
-            take: 3,
+      const [total, channels] = await this.prisma.$transaction([
+        this.prisma.channel.count({ where: nameFilter }),
+        this.prisma.channel.findMany({
+          where: nameFilter,
+          orderBy: [{ nameSort: 'asc' }, { id: 'asc' }],
+          skip: (query.page - 1) * query.limit,
+          take: query.limit,
+          include: {
+            categories: true,
+            filters: {
+              orderBy: { createdAt: 'asc' },
+              take: 3,
+            },
           },
-        },
-      })
-      const order = new Map(pageIds.map((id, index) => [id, index]))
-      pageChannels.sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+        }),
+      ])
       return {
-        channels: pageChannels.map((c) => this.toDto(c)),
+        channels: channels.map((c) => this.toDto(c)),
         page: query.page,
         totalPages: Math.ceil(total / query.limit),
         total,
@@ -262,6 +258,7 @@ export class ChannelsService {
 
     const channels = await this.prisma.channel.findMany({
       where: nameFilter,
+      orderBy: [{ nameSort: 'asc' }, { id: 'asc' }],
       include: {
         categories: true,
         filters: {
@@ -270,7 +267,6 @@ export class ChannelsService {
         },
       },
     })
-    channels.sort((a, b) => compareTextInsensitive(a.name, b.name))
     return channels.map((c) => this.toDto(c))
   }
 

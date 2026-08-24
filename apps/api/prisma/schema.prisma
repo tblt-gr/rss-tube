@@ -20,6 +20,7 @@ model Category {
 model Channel {
   id            Int               @id @default(autoincrement())
   name          String            @db.VarChar(255)
+  nameSort      String            @default(dbgenerated("\"name\"")) @map("name_sort") @db.VarChar(255)
   youtubeId     String?           @unique @map("youtube_id") @db.VarChar(50)
   avatarUrl     String?           @map("avatar_url") @db.VarChar(500)
   bannerUrl     String?           @map("banner_url") @db.VarChar(500)
@@ -33,6 +34,7 @@ model Channel {
   videos        Video[]
   filters       ChannelFilter[]
 
+  @@index([nameSort, id])
   @@map("channels")
 }
 
