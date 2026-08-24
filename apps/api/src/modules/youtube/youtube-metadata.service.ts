@@ -31,13 +31,51 @@ function isTrustedMetaUrl(url: string): boolean {
 
 function shouldCountDataApiFailure(error: unknown): boolean {
   const status = getHttpErrorStatus(error)
-  return status === 401 || status === 403 || isTransientHttpFailure(error)
+  return (
+    status === 401 ||
+    status === 403 ||
+    (status === 400 && hasDataApiErrorReason(error, 'API_KEY_INVALID')) ||
+    isTransientHttpFailure(error)
+  )
+}
+
+function hasDataApiErrorReason(error: unknown, expectedReason: string): boolean {
+  if (typeof error !== 'object' || error === null || !('response' in error)) return false
+  const response = error.response
+  if (typeof response !== 'object' || response === null || !('data' in response)) return false
+  const data = response.data
+  if (typeof data !== 'object' || data === null || !('error' in data)) return false
+  const apiError = data.error
+  if (typeof apiError !== 'object' || apiError === null) return false
+
+  const reasonGroups = [
+    'details' in apiError ? apiError.details : undefined,
+    'errors' in apiError ? apiError.errors : undefined,
+  ]
+
+  return reasonGroups.some((entries) => {
+    return (
+      Array.isArray(entries) &&
+      entries.some(
+        (entry) =>
+          typeof entry === 'object' &&
+          entry !== null &&
+          'reason' in entry &&
+          entry.reason === expectedReason,
+      )
+    )
+  })
 }
 
 @Injectable()
 export class YoutubeMetadataService implements OnModuleInit {
   private readonly logger = new Logger(YoutubeMetadataService.name)
-  private readonly dataApiCircuit = new CircuitBreaker({
+  private readonly videoDataApiCircuit = new CircuitBreaker({
+    failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
+    resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
+    shouldCountFailure: shouldCountDataApiFailure,
+  })
+  private readonly channelAvatarDataApiCircuit = new CircuitBreaker({
     failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
     resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
     shouldCountFailure: shouldCountDataApiFailure,
@@ -79,7 +117,7 @@ export class YoutubeMetadataService implements OnModuleInit {
     if (apiKey) {
       try {
         const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet,contentDetails,statistics&key=${apiKey}`
-        const response = await this.dataApiCircuit.execute(() =>
+        const response = await this.videoDataApiCircuit.execute(() =>
           axios.get<{
             items: Array<{
               snippet: {
@@ -113,7 +151,7 @@ export class YoutubeMetadataService implements OnModuleInit {
         let channelAvatarUrl: string | null = null
         try {
           const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?id=${snippet.channelId}&part=snippet&key=${apiKey}`
-          const chRes = await this.dataApiCircuit.execute(() =>
+          const chRes = await this.channelAvatarDataApiCircuit.execute(() =>
             axios.get<{
               items: Array<{ snippet: { thumbnails: { default?: { url: string } } } }>
             }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' }),

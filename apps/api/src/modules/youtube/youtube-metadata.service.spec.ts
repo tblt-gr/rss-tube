@@ -219,12 +219,12 @@ describe('YoutubeMetadataService.fetchVideoMetadata logging', () => {
   let service: YoutubeMetadataService
   let warn: MockedFunction<Logger['warn']>
 
-  function axiosFailure(url: string, status?: number) {
+  function axiosFailure(url: string, status?: number, data?: unknown) {
     return Object.assign(new Error(`Request failed on ${url}`), {
       isAxiosError: true,
       code: 'ERR_BAD_REQUEST',
       config: { url },
-      response: status != null ? { status } : undefined,
+      response: status != null ? { status, data } : undefined,
     })
   }
 
@@ -312,6 +312,82 @@ describe('YoutubeMetadataService.fetchVideoMetadata logging', () => {
     const urls = mockedAxiosGet.mock.calls.map(([url]) => String(url))
     expect(urls.filter((url) => url.includes('googleapis.com/youtube/v3/videos'))).toHaveLength(3)
     expect(urls.filter((url) => url.includes('youtube.com/oembed'))).toHaveLength(4)
+  })
+
+  it('counts API_KEY_INVALID responses toward the Data API circuit threshold', async () => {
+    const oEmbedResponse = {
+      data: {
+        title: 'Fallback title',
+        author_name: 'Fallback channel',
+        author_url: 'https://www.youtube.com/channel/UC123',
+      },
+    }
+    const invalidKeyResponse = {
+      error: {
+        details: [{ reason: 'API_KEY_INVALID' }],
+      },
+    }
+
+    mockedAxiosGet
+      .mockRejectedValueOnce(
+        axiosFailure('https://www.googleapis.com/youtube/v3/videos', 400, invalidKeyResponse),
+      )
+      .mockResolvedValueOnce(oEmbedResponse)
+      .mockRejectedValueOnce(
+        axiosFailure('https://www.googleapis.com/youtube/v3/videos', 400, invalidKeyResponse),
+      )
+      .mockResolvedValueOnce(oEmbedResponse)
+      .mockRejectedValueOnce(
+        axiosFailure('https://www.googleapis.com/youtube/v3/videos', 400, invalidKeyResponse),
+      )
+      .mockResolvedValueOnce(oEmbedResponse)
+      .mockResolvedValueOnce(oEmbedResponse)
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      await expect(service.fetchVideoMetadata(`vid${attempt}`)).resolves.toMatchObject({
+        title: 'Fallback title',
+      })
+    }
+
+    const urls = mockedAxiosGet.mock.calls.map(([url]) => String(url))
+    expect(urls.filter((url) => url.includes('googleapis.com/youtube/v3/videos'))).toHaveLength(3)
+    expect(urls.filter((url) => url.includes('youtube.com/oembed'))).toHaveLength(4)
+  })
+
+  it('isolates repeated channel avatar failures from successful video metadata calls', async () => {
+    mockedAxiosGet.mockImplementation(async (url) => {
+      if (String(url).includes('googleapis.com/youtube/v3/videos')) {
+        return {
+          data: {
+            items: [
+              {
+                snippet: {
+                  title: 'Title',
+                  description: 'Description',
+                  channelId: 'UC123',
+                  channelTitle: 'Channel',
+                  publishedAt: '2026-01-01T00:00:00Z',
+                  thumbnails: { medium: { url: 'https://i.ytimg.com/vi/video/mq.jpg' } },
+                },
+              },
+            ],
+          },
+        }
+      }
+
+      throw axiosFailure('https://www.googleapis.com/youtube/v3/channels', 500)
+    })
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      await expect(service.fetchVideoMetadata(`vid${attempt}`)).resolves.toMatchObject({
+        title: 'Title',
+        channelAvatarUrl: null,
+      })
+    }
+
+    const urls = mockedAxiosGet.mock.calls.map(([url]) => String(url))
+    expect(urls.filter((url) => url.includes('googleapis.com/youtube/v3/videos'))).toHaveLength(4)
+    expect(urls.filter((url) => url.includes('googleapis.com/youtube/v3/channels'))).toHaveLength(3)
   })
 
   it('never logs the API key when the channel avatar call fails', async () => {
