@@ -85,6 +85,11 @@ if [ -n "$paused" ]; then
   echo "Stopped$paused while the database is being replaced."
 fi
 
+if [ "$mode" = "docker" ] && [ -n "$($compose ps --status running --quiet migrate 2>/dev/null)" ]; then
+  $compose stop migrate >/dev/null
+  echo "Stopped migrate while the database is being replaced."
+fi
+
 stream_restore() {
   printf '%s\n' 'DROP SCHEMA IF EXISTS public CASCADE;' 'CREATE SCHEMA public;'
 
@@ -112,14 +117,37 @@ if [ "$restored" = "yes" ]; then
   fi
 fi
 
-if [ -n "$paused" ]; then
+migrated="skipped"
+
+if [ "$restored" = "yes" ] && [ "$mode" = "docker" ]; then
+  migrated="yes"
+
+  if ! $compose up --no-deps --force-recreate --abort-on-container-exit --exit-code-from migrate migrate; then
+    migrated="no"
+  fi
+fi
+
+resumed=""
+
+for service in $paused; do
+  if [ "$migrated" != "no" ] || [ "$service" != "api" ]; then
+    resumed="$resumed $service"
+  fi
+done
+
+if [ -n "$resumed" ]; then
   # shellcheck disable=SC2086
-  $compose start $paused >/dev/null
-  echo "Started$paused again."
+  $compose start $resumed >/dev/null
+  echo "Started$resumed again."
 fi
 
 if [ "$restored" != "yes" ]; then
   printf '%s\n' "Restore failed and was rolled back: the database still holds what it held before." >&2
+  exit 1
+fi
+
+if [ "$migrated" = "no" ]; then
+  printf '%s\n' "Restore succeeded, but database migration failed: the API remains stopped." >&2
   exit 1
 fi
 
