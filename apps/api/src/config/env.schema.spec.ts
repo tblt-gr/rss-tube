@@ -43,9 +43,14 @@ describe('validateEnv', () => {
   })
 
   it('allows AUTH_ENABLED=true in production', () => {
-    const env = validateEnv({ ...WITH_AUTH, NODE_ENV: 'production' })
+    const env = validateEnv({ ...WITH_AUTH, NODE_ENV: 'production', LOG_LEVEL: 'error' })
 
     expect(env.AUTH_ENABLED).toBe(true)
+    expect(env.LOG_LEVEL).toBe('error')
+  })
+
+  it('rejects an invalid log level', () => {
+    expect(() => validateEnv({ ...WITH_AUTH, LOG_LEVEL: 'verbose' })).toThrow(/LOG_LEVEL/)
   })
 
   it('still requires JWT_SECRET and TOTP_ENCRYPTION_KEY when AUTH_ENABLED=true', () => {

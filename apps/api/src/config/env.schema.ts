@@ -3,6 +3,7 @@ import { z } from 'zod'
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
     PORT: z.coerce.number().int().positive().default(3000),
     DATABASE_URL: z.string().url(),
     CORS_ORIGIN: z.string().default('http://localhost:5173'),

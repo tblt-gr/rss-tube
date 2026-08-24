@@ -90,7 +90,7 @@ describe('createPinoHttpOptions', () => {
         callback()
       },
     })
-    const middleware = pinoHttp(createPinoHttpOptions('production'), stream)
+    const middleware = pinoHttp(createPinoHttpOptions('test', 'trace'), stream)
     const request = Object.assign(new EventEmitter(), {
       headers: { 'x-request-id': 'incoming-request-id' },
       method: 'GET',
@@ -98,6 +98,7 @@ describe('createPinoHttpOptions', () => {
       socket: { remoteAddress: '127.0.0.1', remotePort: 12345 },
     })
     const response = new TestResponse()
+    response.responseHeaders.set('content-security-policy', "default-src 'self'")
 
     middleware(request as never, response as never)
     const requestLogger = request as typeof request & {
@@ -119,14 +120,12 @@ describe('createPinoHttpOptions', () => {
     expect(logs).not.toHaveLength(0)
     expect(logs.every((log) => log.reqId === 'incoming-request-id')).toBe(true)
     expect(logs.find((log) => log.req)).toMatchObject({
-      req: { url: '/health?[REDACTED]' },
+      req: { method: 'GET', url: '/health?[REDACTED]' },
     })
     expect(logs.find((log) => log.res)).toMatchObject({
-      res: {
-        statusCode: 200,
-        headers: { 'x-request-id': 'incoming-request-id' },
-      },
+      res: { statusCode: 200 },
     })
+    expect(output).not.toContain('content-security-policy')
   })
 
   it('generates a request id when the incoming header is absent', () => {
@@ -141,10 +140,28 @@ describe('createPinoHttpOptions', () => {
   })
 
   it('uses pretty output only in development', () => {
-    expect(createPinoHttpOptions('development').transport).toMatchObject({
+    const developmentOptions = createPinoHttpOptions('development')
+
+    expect(developmentOptions.level).toBe('debug')
+    expect(developmentOptions.transport).toMatchObject({
       target: 'pino-pretty',
     })
+    expect(createPinoHttpOptions('production').level).toBe('info')
     expect(createPinoHttpOptions('production').transport).toBeUndefined()
+    expect(createPinoHttpOptions('test').level).toBe('silent')
+    expect(createPinoHttpOptions('production', 'error').level).toBe('error')
+  })
+
+  it('silences successful HTTP requests in production and keeps failures', () => {
+    const options = createPinoHttpOptions('production')
+    const customLogLevel = options.customLogLevel
+
+    expect(customLogLevel?.({} as never, { statusCode: 201 } as never)).toBe('silent')
+    expect(customLogLevel?.({} as never, { statusCode: 404 } as never)).toBe('warn')
+    expect(customLogLevel?.({} as never, { statusCode: 500 } as never)).toBe('error')
+    expect(customLogLevel?.({} as never, { statusCode: 200 } as never, new Error('boom'))).toBe(
+      'error',
+    )
   })
 
   it('propagates request ids to Nest logs through the Fastify adapter', async () => {
