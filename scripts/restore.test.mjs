@@ -25,7 +25,14 @@ async function withTempProject(run) {
 
 async function createFakeDocker(
   projectDir,
-  { postgresRunning = true, apiRunning = true, restoreFails = false, appliedMigration = '' } = {},
+  {
+    postgresRunning = true,
+    apiRunning = true,
+    migrateRunning = false,
+    restoreFails = false,
+    migrationFails = false,
+    appliedMigration = '',
+  } = {},
 ) {
   const binDir = join(projectDir, 'bin')
   await mkdir(binDir, { recursive: true })
@@ -37,9 +44,11 @@ async function createFakeDocker(
     `  *"--quiet postgres"*) ${postgresRunning ? 'echo postgres-id' : 'exit 0'} ;;`,
     `  *"--quiet api"*) ${apiRunning ? 'echo api-id' : 'exit 0'} ;;`,
     `  *"--quiet backup"*) ${apiRunning ? 'echo backup-id' : 'exit 0'} ;;`,
+    `  *"--quiet migrate"*) ${migrateRunning ? 'echo migrate-id' : 'exit 0'} ;;`,
     '  *pg_dump*) echo "-- dump" ;;',
     `  *_prisma_migrations*) ${appliedMigration ? `echo ${appliedMigration}` : 'exit 1'} ;;`,
     `  *single-transaction*) cat >>"$RSSTUBE_PSQL_INPUT"; ${restoreFails ? 'exit 1' : 'exit 0'} ;;`,
+    `  *"exit-code-from migrate migrate"*) ${migrationFails ? 'exit 1' : 'exit 0'} ;;`,
     '  *exec*) cat >>"$RSSTUBE_PSQL_INPUT" ;;',
     'esac',
   ]
@@ -174,10 +183,48 @@ test('stops the writers while the database is replaced, then starts them again',
     const stopIndex = dockerLog.indexOf('stop api backup')
     const startIndex = dockerLog.indexOf('start api backup')
     const restoreIndex = dockerLog.indexOf('single-transaction')
+    const migrateIndex = dockerLog.indexOf('exit-code-from migrate migrate')
 
     assert.ok(stopIndex >= 0 && startIndex >= 0)
     assert.ok(stopIndex < restoreIndex)
-    assert.ok(restoreIndex < startIndex)
+    assert.ok(restoreIndex < migrateIndex)
+    assert.ok(migrateIndex < startIndex)
+  })
+})
+
+test('stops an active migrator before restoring the database', async () => {
+  await withTempProject(async (projectDir) => {
+    const backupPath = await writeGzippedBackup(projectDir)
+
+    const { dockerLog } = await runRestore(projectDir, [backupPath, '--yes'], {
+      migrateRunning: true,
+    })
+
+    const stopIndex = dockerLog.indexOf('stop migrate')
+    const restoreIndex = dockerLog.indexOf('single-transaction')
+    const migrateIndex = dockerLog.indexOf('exit-code-from migrate migrate')
+
+    assert.ok(stopIndex >= 0)
+    assert.ok(stopIndex < restoreIndex)
+    assert.ok(restoreIndex < migrateIndex)
+  })
+})
+
+test('keeps the API stopped when migration fails after a successful restore', async () => {
+  await withTempProject(async (projectDir) => {
+    const backupPath = await writeGzippedBackup(projectDir)
+
+    await assert.rejects(
+      runRestore(projectDir, [backupPath, '--yes'], { migrationFails: true }),
+      (error) => {
+        assert.match(error.stderr, /database migration failed/)
+        assert.match(error.stdout, /Started backup again/)
+        assert.doesNotMatch(error.stdout, /Started api/)
+        assert.equal(error.code, 1)
+
+        return true
+      },
+    )
   })
 })
 
