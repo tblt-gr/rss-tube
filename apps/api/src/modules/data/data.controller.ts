@@ -3,6 +3,7 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiBody,
+  ApiExtraModels,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiTags,
@@ -12,6 +13,9 @@ import { createZodDto } from 'nestjs-zod'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import {
   AppDumpResponseDto,
+  ImportCompleteEventDto,
+  ImportErrorEventDto,
+  ImportProgressEventDto,
   SettingsExportResponseDto,
   SettingsResponseDto,
   UpdateSettingsDto,
@@ -45,6 +49,7 @@ class ImportAllBodyDto extends createZodDto(
 @Controller('data')
 @ApiBearerAuth()
 @ApiTags('data')
+@ApiExtraModels(ImportProgressEventDto, ImportCompleteEventDto, ImportErrorEventDto)
 export class DataController {
   constructor(private readonly dataService: DataService) {}
 
@@ -95,8 +100,32 @@ export class DataController {
   @HttpCode(HttpStatus.OK)
   @ApiBody({ type: ImportAllBodyDto })
   @ApiOkResponse({
-    description: 'Server-sent progress, completion, or error events',
-    content: { 'text/event-stream': { schema: { type: 'string' } } },
+    description:
+      'Server-sent events. The progress, complete, and error data payloads use ImportProgressEventDto, ImportCompleteEventDto, and ImportErrorEventDto respectively.',
+    content: {
+      'text/event-stream': {
+        schema: {
+          type: 'string',
+          description: 'UTF-8 SSE frames separated by a blank line.',
+        },
+        examples: {
+          progress: {
+            summary: 'Import step completed',
+            value:
+              'event: progress\ndata: {"type":"videos","videos":{"created":3,"skipped":1},"videoProgress":{"upserted":3}}\n\n',
+          },
+          complete: {
+            summary: 'Import completed',
+            value:
+              'event: complete\ndata: {"categories":{"created":1,"skipped":0},"channels":{"created":2,"skipped":0},"globalFilters":{"created":0,"skipped":0},"playlists":{"created":1,"skipped":0,"renamed":0},"videos":{"created":3,"skipped":1},"markers":{"created":0,"skipped":0},"watchSessions":{"created":0},"videoProgress":{"upserted":3},"settings":{"applied":true}}\n\n',
+          },
+          error: {
+            summary: 'Import failed after the stream started',
+            value: 'event: error\ndata: {"message":"Import failed"}\n\n',
+          },
+        },
+      },
+    },
   })
   @ApiBadRequestResponse({ type: ApiErrorResponseDto })
   async importAllStream(@Body() rawBody: unknown, @Res() res: FastifyReply): Promise<void> {

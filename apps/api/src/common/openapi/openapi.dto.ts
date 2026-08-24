@@ -1,4 +1,5 @@
 import { createZodDto } from 'nestjs-zod'
+import { z } from 'zod'
 import {
   AuthStatusResponseSchema,
   LoginBodySchema,
@@ -90,7 +91,11 @@ import {
   VideoSuggestionsQuerySchema,
   VideoSuggestionsResponseSchema,
 } from '@shared/schemas/video.schema'
-import { AppDumpSchema } from '@shared/schemas/data.schema'
+import {
+  AppDumpSchema,
+  ImportDataTypeSchema,
+  ImportSummarySchema,
+} from '@shared/schemas/data.schema'
 import { RefreshResultSchema } from '@shared/schemas/feed.schema'
 import { HealthResponseSchema } from '@shared/schemas/health.schema'
 
@@ -177,5 +182,10 @@ export class VideoListResponseDto extends createZodDto(VideoListResponseSchema) 
 export class VideoSuggestionsResponseDto extends createZodDto(VideoSuggestionsResponseSchema) {}
 
 export class AppDumpResponseDto extends createZodDto(AppDumpSchema) {}
+export class ImportProgressEventDto extends createZodDto(
+  ImportSummarySchema.partial().extend({ type: ImportDataTypeSchema }),
+) {}
+export class ImportCompleteEventDto extends createZodDto(ImportSummarySchema) {}
+export class ImportErrorEventDto extends createZodDto(z.object({ message: z.string() })) {}
 export class RefreshResultResponseDto extends createZodDto(RefreshResultSchema) {}
 export class HealthResponseDto extends createZodDto(HealthResponseSchema) {}

@@ -13,9 +13,11 @@ import {
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
 } from '@nestjs/swagger'
 import { FastifyReply } from 'fastify'
@@ -28,6 +30,7 @@ import { Public } from '@common/decorators/public.decorator'
 import type { Env } from '@config/env.schema'
 import type { JwtPayload } from '@modules/auth/auth.service'
 import { AuthService } from '@modules/auth/auth.service'
+import { REFRESH_COOKIE_NAME, REFRESH_COOKIE_SECURITY_NAME } from '@modules/auth/auth.constants'
 import {
   AuthStatusResponseDto,
   LoginBodyDto,
@@ -53,8 +56,6 @@ import {
   UpdateUsernameBodySchema,
 } from '@shared/schemas/auth.schema'
 
-const REFRESH_COOKIE = 'refresh_token'
-
 @Controller('auth')
 @ApiTags('auth')
 export class AuthController {
@@ -68,7 +69,7 @@ export class AuthController {
   }
 
   private setRefreshCookie(reply: FastifyReply, refreshToken: string): void {
-    reply.setCookie(REFRESH_COOKIE, refreshToken, {
+    reply.setCookie(REFRESH_COOKIE_NAME, refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
@@ -99,7 +100,18 @@ export class AuthController {
   @Post('login')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOkResponse({ type: LoginResponseDto })
+  @ApiOperation({
+    description: 'Returns an access token and stores the refresh token in an HTTP-only cookie.',
+  })
+  @ApiOkResponse({
+    type: LoginResponseDto,
+    headers: {
+      'Set-Cookie': {
+        description: 'Sets the HTTP-only refresh_token cookie.',
+        schema: { type: 'string' },
+      },
+    },
+  })
   async login(
     @Body(new ZodValidationPipe(LoginBodySchema)) body: LoginBodyDto,
     @Res({ passthrough: true }) reply: FastifyReply,
@@ -118,9 +130,21 @@ export class AuthController {
   @Post('refresh')
   @Public()
   @HttpCode(HttpStatus.OK)
-  @ApiOkResponse({ type: LoginResponseDto })
+  @ApiCookieAuth(REFRESH_COOKIE_SECURITY_NAME)
+  @ApiOperation({
+    description: 'Rotates the refresh_token cookie and returns a new access token.',
+  })
+  @ApiOkResponse({
+    type: LoginResponseDto,
+    headers: {
+      'Set-Cookie': {
+        description: 'Replaces the HTTP-only refresh_token cookie with the rotated token.',
+        schema: { type: 'string' },
+      },
+    },
+  })
   async refresh(
-    @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
+    @Cookie(REFRESH_COOKIE_NAME) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     if (!this.authService.isAuthEnabled()) {
@@ -141,16 +165,26 @@ export class AuthController {
   @Post('logout')
   @Public()
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse()
+  @ApiOperation({
+    description: 'Revokes the refresh token when present and clears its HTTP-only cookie.',
+  })
+  @ApiNoContentResponse({
+    headers: {
+      'Set-Cookie': {
+        description: 'Clears the refresh_token cookie.',
+        schema: { type: 'string' },
+      },
+    },
+  })
   async logout(
-    @Cookie(REFRESH_COOKIE) rawToken: string | undefined,
+    @Cookie(REFRESH_COOKIE_NAME) rawToken: string | undefined,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     if (rawToken && this.authService.isAuthEnabled()) {
       await this.authService.logout(rawToken)
     }
 
-    reply.clearCookie(REFRESH_COOKIE, { path: this.cookiePath })
+    reply.clearCookie(REFRESH_COOKIE_NAME, { path: this.cookiePath })
   }
 
   @Get('me')
@@ -174,14 +208,24 @@ export class AuthController {
   @Patch('account/password')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiBearerAuth()
-  @ApiNoContentResponse()
+  @ApiOperation({
+    description: 'Changes the password, revokes existing sessions, and clears the refresh cookie.',
+  })
+  @ApiNoContentResponse({
+    headers: {
+      'Set-Cookie': {
+        description: 'Clears the refresh_token cookie.',
+        schema: { type: 'string' },
+      },
+    },
+  })
   async changePassword(
     @CurrentUser() user: JwtPayload,
     @Body(new ZodValidationPipe(UpdatePasswordBodySchema)) body: UpdatePasswordBodyDto,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
     await this.authService.changePassword(user.sub, body.currentPassword, body.newPassword)
-    reply.clearCookie(REFRESH_COOKIE, { path: this.cookiePath })
+    reply.clearCookie(REFRESH_COOKIE_NAME, { path: this.cookiePath })
   }
 
   @Post('totp/setup')

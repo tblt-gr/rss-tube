@@ -7,7 +7,6 @@ import { ApiBody } from '@nestjs/swagger'
 import { createZodDto } from 'nestjs-zod'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { AppModule } from '../app.module'
 import { createOpenApiDocument, setupOpenApi } from '@config/openapi'
 
 class ExampleBodyDto extends createZodDto(
@@ -40,9 +39,9 @@ const PUBLIC_OPERATIONS = new Set([
   'GET /auth/status',
   'POST /auth/setup',
   'POST /auth/login',
-  'POST /auth/refresh',
   'POST /auth/logout',
 ])
+const COOKIE_AUTH_OPERATIONS = new Set(['POST /auth/refresh'])
 
 function listOperations(document: OpenAPIObject): DocumentOperation[] {
   return Object.entries(document.paths).flatMap(([path, pathItem]) =>
@@ -72,6 +71,7 @@ describe('application OpenAPI document', () => {
     process.env.AUTH_ENABLED = 'false'
     process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/rsstube_test'
 
+    const { AppModule } = await import('../app.module')
     app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), {
       logger: false,
       preview: true,
@@ -92,7 +92,9 @@ describe('application OpenAPI document', () => {
   it('requires Bearer authentication on every protected route and on no public route', () => {
     for (const { method, path, operation } of listOperations(document)) {
       const key = `${method} ${path}`
-      if (PUBLIC_OPERATIONS.has(key)) {
+      if (COOKIE_AUTH_OPERATIONS.has(key)) {
+        expect(operation.security, key).toEqual([{ refreshCookie: [] }])
+      } else if (PUBLIC_OPERATIONS.has(key)) {
         expect(operation.security, key).toBeUndefined()
       } else {
         expect(operation.security, key).toEqual([{ bearer: [] }])
@@ -135,6 +137,11 @@ describe('application OpenAPI document', () => {
         message: { oneOf: expect.any(Array) },
       },
     })
+    expect(document.components?.securitySchemes?.refreshCookie).toMatchObject({
+      type: 'apiKey',
+      in: 'cookie',
+      name: 'refresh_token',
+    })
   })
 
   it('keeps Zod request constraints in the generated input schemas', () => {
@@ -151,7 +158,13 @@ describe('application OpenAPI document', () => {
         password: { type: 'string', minLength: 8 },
       },
     })
-
+    expect(document.components?.schemas?.SetupBodyDto).toMatchObject({
+      properties: {
+        password: {
+          description: 'At least 8 characters and at most 72 UTF-8 bytes',
+        },
+      },
+    })
     const videoQueryParameters = document.paths['/videos']?.get?.parameters as {
       name: string
     }[]
@@ -170,7 +183,21 @@ describe('application OpenAPI document', () => {
 
     const streamResponses = document.paths['/data/import-all-stream']?.post?.responses
     expect(streamResponses?.['200']).toMatchObject({
-      content: { 'text/event-stream': { schema: { type: 'string' } } },
+      content: {
+        'text/event-stream': {
+          schema: { type: 'string' },
+          examples: {
+            progress: expect.any(Object),
+            complete: expect.any(Object),
+            error: expect.any(Object),
+          },
+        },
+      },
+    })
+    expect(document.components?.schemas).toMatchObject({
+      ImportProgressEventDto: expect.any(Object),
+      ImportCompleteEventDto: expect.any(Object),
+      ImportErrorEventDto: expect.any(Object),
     })
     expect(streamResponses?.['400']).toMatchObject({
       content: {
@@ -186,6 +213,22 @@ describe('application OpenAPI document', () => {
     expect(document.paths['/channels/refresh-all-metadata']?.post?.responses['202']).toBeDefined()
     expect(document.paths['/videos/{id}/like']?.post?.responses['204']).toBeDefined()
     expect(document.paths['/auth/logout']?.post?.responses['204']).toBeDefined()
+  })
+
+  it('documents the refresh cookie lifecycle', () => {
+    expect(document.paths['/auth/login']?.post?.responses['200']).toMatchObject({
+      headers: { 'Set-Cookie': expect.any(Object) },
+    })
+    expect(document.paths['/auth/refresh']?.post).toMatchObject({
+      security: [{ refreshCookie: [] }],
+      responses: { '200': { headers: { 'Set-Cookie': expect.any(Object) } } },
+    })
+    expect(document.paths['/auth/logout']?.post?.responses['204']).toMatchObject({
+      headers: { 'Set-Cookie': expect.any(Object) },
+    })
+    expect(document.paths['/auth/account/password']?.patch?.responses['204']).toMatchObject({
+      headers: { 'Set-Cookie': expect.any(Object) },
+    })
   })
 })
 

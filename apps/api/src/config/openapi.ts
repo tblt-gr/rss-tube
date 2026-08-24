@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common'
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger'
 import { cleanupOpenApiDoc, createZodDto } from 'nestjs-zod'
 import { z } from 'zod'
+import { REFRESH_COOKIE_NAME, REFRESH_COOKIE_SECURITY_NAME } from '@modules/auth/auth.constants'
 
 export const OPENAPI_PATH = 'docs'
 
@@ -29,6 +30,14 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
     .setDescription('HTTP API for RSSTube clients')
     .setVersion('1.0.0')
     .addBearerAuth()
+    .addCookieAuth(
+      REFRESH_COOKIE_NAME,
+      {
+        type: 'apiKey',
+        description: 'HTTP-only refresh token cookie issued and rotated by the authentication API',
+      },
+      REFRESH_COOKIE_SECURITY_NAME,
+    )
     .addGlobalResponse({
       status: 'default',
       description: 'Error response',

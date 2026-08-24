@@ -5,7 +5,8 @@ export const SetupBodySchema = z.object({
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .refine((v) => new TextEncoder().encode(v).length <= 72, 'Password must be at most 72 bytes'),
+    .refine((v) => new TextEncoder().encode(v).length <= 72, 'Password must be at most 72 bytes')
+    .describe('At least 8 characters and at most 72 UTF-8 bytes'),
 })
 
 export type SetupBody = z.infer<typeof SetupBodySchema>
@@ -61,8 +62,9 @@ export const UpdatePasswordBodySchema = z
     newPassword: z
       .string()
       .min(8, 'Password must be at least 8 characters')
-      .refine((v) => new TextEncoder().encode(v).length <= 72, 'Password must be at most 72 bytes'),
-    confirmPassword: z.string().min(1),
+      .refine((v) => new TextEncoder().encode(v).length <= 72, 'Password must be at most 72 bytes')
+      .describe('At least 8 characters and at most 72 UTF-8 bytes'),
+    confirmPassword: z.string().min(1).describe('Must match newPassword'),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
     message: 'Passwords do not match',
