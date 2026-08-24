@@ -1,0 +1,26 @@
+import type { PlayerStore } from '@/stores/player-store.types'
+
+export const selectPlayerView = (state: PlayerStore) => ({
+  currentVideo: state.currentVideo,
+  playerState: state.playerState,
+  queue: state.queue,
+  currentPosition: state.currentPosition,
+  queueSourceName: state.queueSourceName,
+  queueSourceSlug: state.queueSourceSlug,
+  isPlaying: state.isPlaying,
+  setPlayerState: state.setPlayerState,
+  minimize: state.minimize,
+  miniCorner: state.miniCorner,
+  setMiniCorner: state.setMiniCorner,
+  close: state.close,
+  playNext: state.playNext,
+  playPrev: state.playPrev,
+  savePosition: state.savePosition,
+  patchCurrentVideo: state.patchCurrentVideo,
+  setIsPlaying: state.setIsPlaying,
+  setTogglePlayback: state.setTogglePlayback,
+  setSeekTo: state.setSeekTo,
+  setGetCurrentTime: state.setGetCurrentTime,
+  setGetDuration: state.setGetDuration,
+  removeFromQueue: state.removeFromQueue,
+})
