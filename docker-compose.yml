@@ -49,6 +49,25 @@ services:
     networks:
       - rsstube_network
 
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runner
+    container_name: rsstube_migrate
+    restart: 'no'
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ./node_modules/.bin/prisma migrate deploy
+    networks:
+      - rsstube_network
+
   api:
     build:
       context: .
@@ -76,16 +95,20 @@ services:
       TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY}
       TOTP_RESET: ${TOTP_RESET:-false}
     depends_on:
-      postgres:
-        condition: service_healthy
-    command: sh -c "./node_modules/.bin/prisma migrate deploy && node dist/apps/api/src/main"
+      migrate:
+        condition: service_completed_successfully
+    command: node dist/apps/api/src/main
     deploy:
       resources:
         limits:
           cpus: '${API_CPU_LIMIT:-1.5}'
           memory: ${API_MEMORY_LIMIT:-1g}
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/health').then(r=>{if(!r.ok)throw r.status}).catch(()=>process.exit(1))\""]
+      test:
+        [
+          'CMD-SHELL',
+          'node -e "fetch(''http://localhost:3000/health'').then(r=>{if(!r.ok)throw r.status}).catch(()=>process.exit(1))"',
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
