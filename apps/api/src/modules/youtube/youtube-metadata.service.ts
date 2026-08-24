@@ -6,6 +6,7 @@ import { buildYoutubeThumbnailUrl } from '@shared/youtube-thumbnails'
 import { BROWSER_USER_AGENT } from '@lib/http-constants'
 import { describeHttpError } from '@lib/error-redaction'
 import { CircuitBreaker } from '@common/resilience/circuit-breaker'
+import { getHttpErrorStatus, isTransientHttpFailure } from '@common/resilience/http-failure'
 
 const INT32_MAX = 2_147_483_647
 const YOUTUBE_FAILURE_THRESHOLD = 3
@@ -28,12 +29,28 @@ function isTrustedMetaUrl(url: string): boolean {
   return parsed.protocol === 'https:' && parsed.port === '' && isTrustedMetaHost(parsed.hostname)
 }
 
+function shouldCountDataApiFailure(error: unknown): boolean {
+  const status = getHttpErrorStatus(error)
+  return status === 401 || status === 403 || isTransientHttpFailure(error)
+}
+
 @Injectable()
 export class YoutubeMetadataService implements OnModuleInit {
   private readonly logger = new Logger(YoutubeMetadataService.name)
-  private readonly youtubeCircuit = new CircuitBreaker({
+  private readonly dataApiCircuit = new CircuitBreaker({
     failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
     resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
+    shouldCountFailure: shouldCountDataApiFailure,
+  })
+  private readonly oEmbedCircuit = new CircuitBreaker({
+    failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
+    resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
+    shouldCountFailure: isTransientHttpFailure,
+  })
+  private readonly channelPageCircuit = new CircuitBreaker({
+    failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
+    resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
+    shouldCountFailure: isTransientHttpFailure,
   })
 
   constructor(private readonly configService: ConfigService) {}
@@ -62,7 +79,7 @@ export class YoutubeMetadataService implements OnModuleInit {
     if (apiKey) {
       try {
         const dataApiUrl = `https://www.googleapis.com/youtube/v3/videos?id=${youtubeId}&part=snippet,contentDetails,statistics&key=${apiKey}`
-        const response = await this.youtubeCircuit.execute(() =>
+        const response = await this.dataApiCircuit.execute(() =>
           axios.get<{
             items: Array<{
               snippet: {
@@ -96,7 +113,7 @@ export class YoutubeMetadataService implements OnModuleInit {
         let channelAvatarUrl: string | null = null
         try {
           const channelsUrl = `https://www.googleapis.com/youtube/v3/channels?id=${snippet.channelId}&part=snippet&key=${apiKey}`
-          const chRes = await this.youtubeCircuit.execute(() =>
+          const chRes = await this.dataApiCircuit.execute(() =>
             axios.get<{
               items: Array<{ snippet: { thumbnails: { default?: { url: string } } } }>
             }>(channelsUrl, { timeout: 8_000, maxRedirects: 0, responseType: 'json' }),
@@ -135,7 +152,7 @@ export class YoutubeMetadataService implements OnModuleInit {
 
     try {
       const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${youtubeId}&format=json`
-      const response = await this.youtubeCircuit.execute(() =>
+      const response = await this.oEmbedCircuit.execute(() =>
         axios.get<{
           title: string
           author_name: string
@@ -201,7 +218,7 @@ export class YoutubeMetadataService implements OnModuleInit {
     }
 
     try {
-      const response = await this.youtubeCircuit.execute(() =>
+      const response = await this.channelPageCircuit.execute(() =>
         axios.get<string>(channelPageUrl, {
           timeout: 10_000,
           maxRedirects: 3,

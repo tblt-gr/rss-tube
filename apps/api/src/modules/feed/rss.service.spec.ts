@@ -177,7 +177,9 @@ describe('RssService', () => {
       )
     }
 
-    await expect(service.fetchChannelVideos('https://example.com/feed')).resolves.toEqual([])
+    await expect(service.fetchChannelVideos('https://example.com/feed')).rejects.toThrow(
+      'External service circuit is open',
+    )
     expect(mockedAxiosGet).toHaveBeenCalledTimes(3)
 
     await vi.advanceTimersByTimeAsync(30_000)

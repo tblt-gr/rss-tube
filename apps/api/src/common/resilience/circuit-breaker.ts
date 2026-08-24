@@ -2,6 +2,7 @@ export interface CircuitBreakerOptions {
   failureThreshold: number
   resetTimeoutMs: number
   now?: () => number
+  shouldCountFailure?: (error: unknown) => boolean
 }
 
 export class CircuitOpenError extends Error {
@@ -45,6 +46,12 @@ export class CircuitBreaker {
       this.openUntil = 0
       return result
     } catch (error) {
+      if (this.options.shouldCountFailure && !this.options.shouldCountFailure(error)) {
+        this.consecutiveFailures = 0
+        this.openUntil = 0
+        throw error
+      }
+
       this.consecutiveFailures += 1
       if (this.consecutiveFailures >= this.options.failureThreshold) {
         this.openUntil = this.now() + this.options.resetTimeoutMs

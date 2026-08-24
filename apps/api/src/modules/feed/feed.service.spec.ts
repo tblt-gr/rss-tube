@@ -324,6 +324,11 @@ describe('FeedService', () => {
 
     expect(result.newVideos).toBe(1)
     expect(events.emitRefreshProgress).toHaveBeenCalledTimes(2)
+    expect(prisma.channel.update).toHaveBeenCalledOnce()
+    expect(prisma.channel.update).toHaveBeenCalledWith({
+      where: { id: 2 },
+      data: { lastFetchedAt: expect.any(Date) },
+    })
   })
 
   it('should skip channels fetched less than 30 minutes ago', async () => {

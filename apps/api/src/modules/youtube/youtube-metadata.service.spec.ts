@@ -130,6 +130,28 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
   })
 
+  it('does not open the circuit for not-found channel pages', async () => {
+    const notFound = Object.assign(new Error('not found'), { response: { status: 404 } })
+    mockedAxiosGet
+      .mockRejectedValueOnce(notFound)
+      .mockRejectedValueOnce(notFound)
+      .mockRejectedValueOnce(notFound)
+      .mockResolvedValueOnce({ data: makePage() })
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await expect(service.resolveChannelMeta(CHANNEL_URL)).resolves.toEqual({
+        channelId: null,
+        avatarUrl: null,
+        bannerUrl: null,
+      })
+    }
+
+    await expect(service.resolveChannelMeta(CHANNEL_URL)).resolves.toMatchObject({
+      channelId: 'UC123',
+    })
+    expect(mockedAxiosGet).toHaveBeenCalledTimes(4)
+  })
+
   it('opens the circuit after consecutive failures and closes it after a successful probe', async () => {
     vi.useFakeTimers()
     service = new YoutubeMetadataService({
@@ -261,6 +283,35 @@ describe('YoutubeMetadataService.fetchVideoMetadata logging', () => {
       expect(message).not.toContain(API_KEY)
       expect(message).not.toContain('key=')
     }
+  })
+
+  it('keeps the Data API circuit open when the oEmbed fallback succeeds', async () => {
+    const oEmbedResponse = {
+      data: {
+        title: 'Fallback title',
+        author_name: 'Fallback channel',
+        author_url: 'https://www.youtube.com/channel/UC123',
+      },
+    }
+
+    mockedAxiosGet
+      .mockRejectedValueOnce(axiosFailure('https://www.googleapis.com/youtube/v3/videos', 403))
+      .mockResolvedValueOnce(oEmbedResponse)
+      .mockRejectedValueOnce(axiosFailure('https://www.googleapis.com/youtube/v3/videos', 403))
+      .mockResolvedValueOnce(oEmbedResponse)
+      .mockRejectedValueOnce(axiosFailure('https://www.googleapis.com/youtube/v3/videos', 403))
+      .mockResolvedValueOnce(oEmbedResponse)
+      .mockResolvedValueOnce(oEmbedResponse)
+
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      await expect(service.fetchVideoMetadata(`vid${attempt}`)).resolves.toMatchObject({
+        title: 'Fallback title',
+      })
+    }
+
+    const urls = mockedAxiosGet.mock.calls.map(([url]) => String(url))
+    expect(urls.filter((url) => url.includes('googleapis.com/youtube/v3/videos'))).toHaveLength(3)
+    expect(urls.filter((url) => url.includes('youtube.com/oembed'))).toHaveLength(4)
   })
 
   it('never logs the API key when the channel avatar call fails', async () => {

@@ -4,7 +4,8 @@ import axios, { AxiosError } from 'axios'
 import { XMLParser } from 'fast-xml-parser'
 import { z } from 'zod'
 import { BROWSER_USER_AGENT } from '@lib/http-constants'
-import { CircuitBreaker, CircuitOpenError } from '@common/resilience/circuit-breaker'
+import { CircuitBreaker } from '@common/resilience/circuit-breaker'
+import { isTransientHttpFailure } from '@common/resilience/http-failure'
 
 const YOUTUBE_FAILURE_THRESHOLD = 3
 const YOUTUBE_CIRCUIT_RESET_MS = 30_000
@@ -61,6 +62,7 @@ export class RssService {
   private readonly youtubeCircuit = new CircuitBreaker({
     failureThreshold: YOUTUBE_FAILURE_THRESHOLD,
     resetTimeoutMs: YOUTUBE_CIRCUIT_RESET_MS,
+    shouldCountFailure: isTransientHttpFailure,
   })
   private readonly parser = new XMLParser({
     ignoreAttributes: false,
@@ -68,34 +70,25 @@ export class RssService {
   })
 
   async fetchChannelVideos(rssUrl: string): Promise<RssVideoEntry[]> {
-    let response
-    try {
-      response = await this.youtubeCircuit.execute(async () => {
-        try {
-          return await axios.get<string>(rssUrl, {
-            timeout: 15_000,
-            maxContentLength: 5 * 1024 * 1024,
-            maxBodyLength: 5 * 1024 * 1024,
-            headers: {
-              'User-Agent': BROWSER_USER_AGENT,
-              Accept: 'application/xml, text/xml, */*',
-            },
-          })
-        } catch (err) {
-          if (err instanceof AxiosError && err.response?.status === 404) {
-            this.logger.warn(`RSS feed not found: ${rssUrl}`)
-            return null
-          }
-          throw err
+    const response = await this.youtubeCircuit.execute(async () => {
+      try {
+        return await axios.get<string>(rssUrl, {
+          timeout: 15_000,
+          maxContentLength: 5 * 1024 * 1024,
+          maxBodyLength: 5 * 1024 * 1024,
+          headers: {
+            'User-Agent': BROWSER_USER_AGENT,
+            Accept: 'application/xml, text/xml, */*',
+          },
+        })
+      } catch (err) {
+        if (err instanceof AxiosError && err.response?.status === 404) {
+          this.logger.warn(`RSS feed not found: ${rssUrl}`)
+          return null
         }
-      })
-    } catch (err) {
-      if (err instanceof CircuitOpenError) {
-        this.logger.warn(`Skipping RSS feed while YouTube circuit is open: ${rssUrl}`)
-        return []
+        throw err
       }
-      throw err
-    }
+    })
 
     if (!response) return []
 
