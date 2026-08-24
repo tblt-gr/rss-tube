@@ -85,6 +85,8 @@ export const PlaylistVideoIdsResponseSchema = z.object({
   ids: z.array(z.number().int().positive()),
 })
 
+export const PlaylistNamesResponseSchema = z.array(z.string())
+
 export const CreatePlaylistSchema = z.object({
   name: z.string().min(1).max(255),
 })
@@ -125,6 +127,7 @@ export type PlaylistListResponse = z.infer<typeof PlaylistListResponseSchema>
 export type PlaylistDetailQuery = z.infer<typeof PlaylistDetailQuerySchema>
 export type PlaylistDetailResponse = z.infer<typeof PlaylistDetailResponseSchema>
 export type PlaylistVideoIdsResponse = z.infer<typeof PlaylistVideoIdsResponseSchema>
+export type PlaylistNamesResponse = z.infer<typeof PlaylistNamesResponseSchema>
 export type CreatePlaylistDto = z.infer<typeof CreatePlaylistSchema>
 export type UpdatePlaylistDto = z.infer<typeof UpdatePlaylistSchema>
 export type AddVideoToPlaylistDto = z.infer<typeof AddVideoToPlaylistSchema>

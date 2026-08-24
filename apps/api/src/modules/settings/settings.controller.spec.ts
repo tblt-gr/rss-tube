@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { SettingsController } from '@modules/settings/settings.controller'
+import { SettingsService } from '@modules/settings/settings.service'
 
 vi.mock('@nestjs/common', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@nestjs/common')>()
@@ -19,12 +21,10 @@ vi.mock('@common/pipes/zod-validation.pipe', () => ({
   },
 }))
 
-vi.mock('@shared/schemas/settings.schema', () => ({
-  UpdateSettingsSchema: {},
-}))
-
-import { SettingsController } from '@modules/settings/settings.controller'
-import { SettingsService } from '@modules/settings/settings.service'
+vi.mock('@shared/schemas/settings.schema', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@shared/schemas/settings.schema')>()
+  return { ...actual, UpdateSettingsSchema: {} }
+})
 
 function createMockSettingsService() {
   return {

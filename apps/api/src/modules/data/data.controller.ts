@@ -1,6 +1,27 @@
-import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res } from '@nestjs/common'
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiBody,
+  ApiExtraModels,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger'
 import type { FastifyReply } from 'fastify'
+import { createZodDto } from 'nestjs-zod'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
+import {
+  AppDumpResponseDto,
+  ImportCompleteEventDto,
+  ImportErrorEventDto,
+  ImportProgressEventDto,
+  SettingsExportResponseDto,
+  SettingsResponseDto,
+  UpdateSettingsDto,
+} from '@common/openapi/openapi.dto'
+import { ApiErrorResponseDto } from '@config/openapi'
+import { ErrorCode } from '@shared/errors'
 import {
   type AppDump,
   AppDumpSchema,
@@ -10,7 +31,6 @@ import {
 import {
   type Settings,
   type SettingsExport,
-  type UpdateSettingsDto,
   UpdateSettingsSchema,
 } from '@shared/schemas/settings.schema'
 import { z } from 'zod'
@@ -22,17 +42,26 @@ const ImportAllBodySchema = z
   })
   .passthrough()
 
+class ImportAllBodyDto extends createZodDto(
+  AppDumpSchema.extend({ importOptions: ImportOptionsSchema }),
+) {}
+
 @Controller('data')
+@ApiBearerAuth()
+@ApiTags('data')
+@ApiExtraModels(ImportProgressEventDto, ImportCompleteEventDto, ImportErrorEventDto)
 export class DataController {
   constructor(private readonly dataService: DataService) {}
 
   @Get('export-settings')
+  @ApiOkResponse({ type: SettingsExportResponseDto })
   async exportSettings(): Promise<SettingsExport> {
     return this.dataService.exportSettings()
   }
 
   @Post('import-settings')
   @HttpCode(200)
+  @ApiOkResponse({ type: SettingsResponseDto })
   async importSettings(
     @Body(new ZodValidationPipe(UpdateSettingsSchema)) dto: UpdateSettingsDto,
   ): Promise<Settings> {
@@ -40,36 +69,72 @@ export class DataController {
   }
 
   @Get('export-all')
+  @ApiOkResponse({ type: AppDumpResponseDto })
   async exportAll(): Promise<AppDump> {
     return this.dataService.exportAll()
   }
 
   @Post('reset-all')
   @HttpCode(204)
+  @ApiNoContentResponse()
   async resetAll(): Promise<void> {
     return this.dataService.resetAll()
   }
 
   private parseImportBody(
     rawBody: unknown,
-  ): { ok: true; dump: AppDump; importOptions: ImportOptions } | { ok: false; message: string } {
+  ): { ok: true; dump: AppDump; importOptions: ImportOptions } | { ok: false } {
     const bodyParsed = ImportAllBodySchema.safeParse(rawBody)
     if (!bodyParsed.success) {
-      return { ok: false, message: 'Invalid import options' }
+      return { ok: false }
     }
     const { importOptions, ...dumpRaw } = bodyParsed.data
     const dumpParsed = AppDumpSchema.safeParse(dumpRaw)
     if (!dumpParsed.success) {
-      return { ok: false, message: 'Invalid import data' }
+      return { ok: false }
     }
     return { ok: true, dump: dumpParsed.data, importOptions }
   }
 
   @Post('import-all-stream')
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: ImportAllBodyDto })
+  @ApiOkResponse({
+    description:
+      'Server-sent events. The progress, complete, and error data payloads use ImportProgressEventDto, ImportCompleteEventDto, and ImportErrorEventDto respectively.',
+    content: {
+      'text/event-stream': {
+        schema: {
+          type: 'string',
+          description: 'UTF-8 SSE frames separated by a blank line.',
+        },
+        examples: {
+          progress: {
+            summary: 'Import step completed',
+            value:
+              'event: progress\ndata: {"type":"videos","videos":{"created":3,"skipped":1},"videoProgress":{"upserted":3}}\n\n',
+          },
+          complete: {
+            summary: 'Import completed',
+            value:
+              'event: complete\ndata: {"categories":{"created":1,"skipped":0},"channels":{"created":2,"skipped":0},"globalFilters":{"created":0,"skipped":0},"playlists":{"created":1,"skipped":0,"renamed":0},"videos":{"created":3,"skipped":1},"markers":{"created":0,"skipped":0},"watchSessions":{"created":0},"videoProgress":{"upserted":3},"settings":{"applied":true}}\n\n',
+          },
+          error: {
+            summary: 'Import failed after the stream started',
+            value: 'event: error\ndata: {"message":"Import failed"}\n\n',
+          },
+        },
+      },
+    },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorResponseDto })
   async importAllStream(@Body() rawBody: unknown, @Res() res: FastifyReply): Promise<void> {
     const parsed = this.parseImportBody(rawBody)
     if (!parsed.ok) {
-      await res.status(400).send({ message: parsed.message })
+      await res.status(HttpStatus.BAD_REQUEST).send({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: { code: ErrorCode.INVALID_IMPORT_DATA },
+      })
       return
     }
     const { dump, importOptions } = parsed

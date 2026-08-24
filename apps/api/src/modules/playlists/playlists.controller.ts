@@ -11,40 +11,67 @@ import {
   Post,
   Query,
 } from '@nestjs/common'
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiExtraModels,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger'
 import { ZodValidationPipe } from '@common/pipes/zod-validation.pipe'
 import { ParseSlugPipe } from '@common/pipes/parse-slug.pipe'
 import {
-  CreatePlaylistSchema,
-  UpdatePlaylistSchema,
-  AddVideoToPlaylistSchema,
+  AddExternalVideoToPlaylistDto,
+  AddVideoToPlaylistDto,
+  CreatePlaylistDto,
+  MoveVideoInPlaylistDto,
+  PlaylistDetailQueryDto,
+  PlaylistDetailResponseDto,
+  PlaylistListQueryDto,
+  PlaylistListResponseDto,
+  PlaylistNamesResponseDto,
+  PlaylistResponseDto,
+  PlaylistVideoIdsResponseDto,
+  PlaylistVideoResponseDto,
+  PlaylistWithVideosResponseDto,
+  ReorderPlaylistDto,
+  SetPlaylistThumbnailDto,
+  UpdatePlaylistDto,
+} from '@common/openapi/openapi.dto'
+import {
   AddExternalVideoToPlaylistSchema,
+  AddVideoToPlaylistSchema,
+  CreatePlaylistSchema,
   MoveVideoInPlaylistSchema,
-  SetPlaylistThumbnailSchema,
-  PlaylistDetailQuerySchema,
-  PlaylistListQuerySchema,
   type Playlist,
-  type PlaylistListQuery,
-  type PlaylistListResponse,
-  type PlaylistWithVideos,
-  type PlaylistDetailQuery,
+  PlaylistDetailQuerySchema,
   type PlaylistDetailResponse,
-  type CreatePlaylistDto,
-  type UpdatePlaylistDto,
-  type AddVideoToPlaylistDto,
-  type AddExternalVideoToPlaylistDto,
+  PlaylistListQuerySchema,
+  type PlaylistListResponse,
   type PlaylistVideoResponse,
-  type MoveVideoInPlaylistDto,
-  type SetPlaylistThumbnailDto,
+  type PlaylistWithVideos,
   ReorderPlaylistSchema,
-  type ReorderPlaylistDto,
+  SetPlaylistThumbnailSchema,
+  UpdatePlaylistSchema,
 } from '@shared/schemas/playlist.schema'
 import { PlaylistsService } from '@modules/playlists/playlists.service'
 
 @Controller('playlists')
+@ApiBearerAuth()
+@ApiTags('playlists')
+@ApiExtraModels(
+  PlaylistResponseDto,
+  PlaylistListResponseDto,
+  PlaylistWithVideosResponseDto,
+  PlaylistDetailResponseDto,
+)
 export class PlaylistsController {
   constructor(private readonly playlistsService: PlaylistsService) {}
 
   @Post()
+  @ApiCreatedResponse({ type: PlaylistResponseDto })
   async create(
     @Body(new ZodValidationPipe(CreatePlaylistSchema)) body: CreatePlaylistDto,
   ): Promise<Playlist> {
@@ -52,13 +79,22 @@ export class PlaylistsController {
   }
 
   @Get()
+  @ApiOkResponse({
+    schema: {
+      oneOf: [
+        { type: 'array', items: { $ref: getSchemaPath(PlaylistResponseDto) } },
+        { $ref: getSchemaPath(PlaylistListResponseDto) },
+      ],
+    },
+  })
   async findAll(
-    @Query(new ZodValidationPipe(PlaylistListQuerySchema)) query: PlaylistListQuery,
+    @Query(new ZodValidationPipe(PlaylistListQuerySchema)) query: PlaylistListQueryDto,
   ): Promise<Playlist[] | PlaylistListResponse> {
     return this.playlistsService.findAll(query)
   }
 
   @Get('containing-video/:videoId')
+  @ApiOkResponse({ type: PlaylistNamesResponseDto })
   async findPlaylistsContainingVideo(
     @Param('videoId', ParseIntPipe) videoId: number,
   ): Promise<string[]> {
@@ -66,20 +102,30 @@ export class PlaylistsController {
   }
 
   @Get(':slug/video-ids')
+  @ApiOkResponse({ type: PlaylistVideoIdsResponseDto })
   async findVideoIds(@Param('slug', ParseSlugPipe) slug: string): Promise<{ ids: number[] }> {
     const ids = await this.playlistsService.findVideoIds(slug)
     return { ids }
   }
 
   @Get(':slug')
+  @ApiOkResponse({
+    schema: {
+      oneOf: [
+        { $ref: getSchemaPath(PlaylistWithVideosResponseDto) },
+        { $ref: getSchemaPath(PlaylistDetailResponseDto) },
+      ],
+    },
+  })
   async findOne(
     @Param('slug', ParseSlugPipe) slug: string,
-    @Query(new ZodValidationPipe(PlaylistDetailQuerySchema)) query: PlaylistDetailQuery,
+    @Query(new ZodValidationPipe(PlaylistDetailQuerySchema)) query: PlaylistDetailQueryDto,
   ): Promise<PlaylistWithVideos | PlaylistDetailResponse> {
     return this.playlistsService.findOne(slug, query)
   }
 
   @Patch(':slug')
+  @ApiOkResponse({ type: PlaylistResponseDto })
   async update(
     @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(UpdatePlaylistSchema)) body: UpdatePlaylistDto,
@@ -89,11 +135,13 @@ export class PlaylistsController {
 
   @Delete(':slug')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async remove(@Param('slug', ParseSlugPipe) slug: string): Promise<void> {
     return this.playlistsService.remove(slug)
   }
 
   @Post(':slug/videos')
+  @ApiCreatedResponse({ type: PlaylistVideoResponseDto })
   async addVideo(
     @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(AddVideoToPlaylistSchema)) body: AddVideoToPlaylistDto,
@@ -103,6 +151,7 @@ export class PlaylistsController {
 
   @Delete(':slug/videos/:videoId')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async removeVideo(
     @Param('slug', ParseSlugPipe) slug: string,
     @Param('videoId', ParseIntPipe) videoId: number,
@@ -111,6 +160,7 @@ export class PlaylistsController {
   }
 
   @Post(':slug/videos/external')
+  @ApiCreatedResponse({ type: PlaylistVideoResponseDto })
   async addExternalVideo(
     @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(AddExternalVideoToPlaylistSchema))
@@ -121,6 +171,7 @@ export class PlaylistsController {
 
   @Patch(':slug/videos/reorder')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async reorderVideos(
     @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(ReorderPlaylistSchema)) body: ReorderPlaylistDto,
@@ -130,6 +181,7 @@ export class PlaylistsController {
 
   @Patch(':slug/videos/:videoId/position')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async moveVideo(
     @Param('slug', ParseSlugPipe) slug: string,
     @Param('videoId', ParseIntPipe) videoId: number,
@@ -140,6 +192,7 @@ export class PlaylistsController {
 
   @Patch(':slug/thumbnail')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async setThumbnail(
     @Param('slug', ParseSlugPipe) slug: string,
     @Body(new ZodValidationPipe(SetPlaylistThumbnailSchema)) body: SetPlaylistThumbnailDto,
@@ -149,6 +202,7 @@ export class PlaylistsController {
 
   @Delete(':slug/thumbnail')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse()
   async resetThumbnail(@Param('slug', ParseSlugPipe) slug: string): Promise<void> {
     return this.playlistsService.resetThumbnail(slug)
   }

@@ -1,10 +1,13 @@
 import { NestFactory } from '@nestjs/core'
+import { ConfigService } from '@nestjs/config'
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import cookie from '@fastify/cookie'
 import { AppModule } from './app.module'
 import { GlobalExceptionFilter } from '@common/filters/global-exception.filter'
+import { setupOpenApi } from '@config/openapi'
+import type { Env } from '@config/env.schema'
 
 const NORMAL_BODY_LIMIT = 1024 * 1024
 const IMPORT_BODY_LIMIT = 100 * 1024 * 1024
@@ -72,6 +75,9 @@ async function bootstrap() {
   })
 
   app.useGlobalFilters(new GlobalExceptionFilter())
+
+  const configService = app.get(ConfigService<Env>)
+  setupOpenApi(app, configService.get('NODE_ENV'))
 
   const port = process.env.PORT ?? 3000
   await app.listen(port, '0.0.0.0')
