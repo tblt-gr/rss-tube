@@ -2,8 +2,10 @@ import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
 import { APP_GUARD } from '@nestjs/core'
 import { ScheduleModule } from '@nestjs/schedule'
+import { LoggerModule } from 'nestjs-pino'
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard'
 import { validateEnv } from '@config/env.schema'
+import { pinoHttpOptions } from '@config/logger.config'
 import { PrismaModule } from '@database/prisma.module'
 import { HealthController } from './health.controller'
 import { AuthModule } from '@modules/auth/auth.module'
@@ -28,6 +30,7 @@ import { StatsModule } from '@modules/stats/stats.module'
       validate: validateEnv,
       envFilePath: ['.env', '../../.env.dev', '../../.env'],
     }),
+    LoggerModule.forRoot({ pinoHttp: pinoHttpOptions }),
     ScheduleModule.forRoot(),
     PrismaModule,
     AuthModule,

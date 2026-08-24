@@ -4,6 +4,7 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
 import cookie from '@fastify/cookie'
+import { Logger } from 'nestjs-pino'
 import { AppModule } from './app.module'
 import { GlobalExceptionFilter } from '@common/filters/global-exception.filter'
 import { setupOpenApi } from '@config/openapi'
@@ -20,10 +21,12 @@ async function bootstrap() {
     AppModule,
     new FastifyAdapter({
       bodyLimit: NORMAL_BODY_LIMIT,
-      logger: process.env.NODE_ENV !== 'production',
       trustProxy,
     }),
+    { bufferLogs: true },
   )
+
+  app.useLogger(app.get(Logger))
 
   app
     .getHttpAdapter()
@@ -81,7 +84,7 @@ async function bootstrap() {
 
   const port = process.env.PORT ?? 3000
   await app.listen(port, '0.0.0.0')
-  console.log(`API running on port ${port}`)
+  app.get(Logger).log(`API running on port ${port}`)
 }
 
 bootstrap()
