@@ -34,6 +34,8 @@ RUN pnpm build
 # ---- Runner ----
 FROM base AS runner
 ENV NODE_ENV=production
+# The pinned digest lags behind Alpine security updates, so refresh its packages
+RUN apk upgrade --no-cache
 # Every npm release bundles a vulnerable brace-expansion; nothing here needs npm,
 # so drop it and call the Prisma CLI straight from node_modules/.bin
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
