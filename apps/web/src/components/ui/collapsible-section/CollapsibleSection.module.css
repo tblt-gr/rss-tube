@@ -47,7 +47,9 @@
 
 .body {
   max-height: var(--collapsible-section-max-height);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
   border-bottom-left-radius: calc(var(--border-radius-lg) - 1px);
@@ -55,11 +57,7 @@
 }
 
 .body:hover {
-  scrollbar-color:  var(--scrollbar-color) transparent;
-}
-
-.list {
-  max-height: var(--collapsible-section-max-height);
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 @media (--breakpoint-md) {
