@@ -56,8 +56,7 @@ export function Header({ onMenuToggle, activeCategoryId = null }: HeaderProps) {
 
   const isMarkersPage = location.pathname === '/markers'
   const isSubscriptionsPage = location.pathname === '/subscriptions'
-  const isSubscriptionsFeed =
-    isSubscriptionsPage || location.pathname.startsWith('/subscriptions/')
+  const isSubscriptionsFeed = isSubscriptionsPage || location.pathname.startsWith('/subscriptions/')
   const isHomePage = location.pathname === '/'
   const channelMatch = useMatch('/channel/:id')
   const channelId = channelMatch?.params.id
@@ -137,7 +136,13 @@ export function Header({ onMenuToggle, activeCategoryId = null }: HeaderProps) {
                 onClick={onMenuToggle}
               />
 
-              <Link className={styles.logo} to="/">
+              <Link
+                className={styles.logo}
+                to="/"
+                onClick={() => {
+                  if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
+                }}
+              >
                 <Logo />
               </Link>
 
