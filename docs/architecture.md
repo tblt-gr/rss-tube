@@ -199,7 +199,7 @@ own than to configure.
 
 ## 6. Data model
 
-Fourteen models, defined in `apps/api/prisma/schema.prisma`. Code is `camelCase`, the database is
+Thirteen models, defined in `apps/api/prisma/schema.prisma`. Code is `camelCase`, the database is
 `snake_case` through `@map()`, tables through `@@map("plural")`.
 
 | Model             | Table                | Holds                                                                                  |

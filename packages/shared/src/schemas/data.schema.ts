@@ -150,7 +150,7 @@ export const ImportSummarySchema = z.object({
   videos: z.object({ created: z.number(), skipped: z.number() }),
   markers: z.object({ created: z.number(), skipped: z.number() }),
   watchSessions: z.object({ created: z.number() }),
-  videoProgress: z.object({ upserted: z.number() }),
+  videosUpdated: z.number(),
   settings: z.object({ applied: z.boolean() }),
 })
 export type ImportSummary = z.infer<typeof ImportSummarySchema>

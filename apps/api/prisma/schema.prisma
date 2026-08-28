@@ -95,7 +95,6 @@ model Video {
   channel               Channel?                 @relation(fields: [channelId], references: [id], onDelete: SetNull)
   playlistItems         PlaylistItem[]
   markers               Marker[]
-  progress              VideoProgress?
   thumbnailForPlaylists Playlist[]               @relation("PlaylistThumbnail")
   watchSessions         WatchSession[]
 
@@ -169,19 +168,6 @@ model Settings {
   skipShortsOnImport      Boolean @default(true) @map("skip_shorts_on_import")
 
   @@map("settings")
-}
-
-model VideoProgress {
-  id        Int       @id @default(autoincrement())
-  videoId   Int       @unique @map("video_id")
-  position  Int       @default(0)
-  duration  Int?
-  watchedAt DateTime? @map("watched_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  video     Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
-
-  @@map("video_progress")
 }
 
 model GlobalFilter {
