@@ -112,12 +112,12 @@ export class DataController {
           progress: {
             summary: 'Import step completed',
             value:
-              'event: progress\ndata: {"type":"videos","videos":{"created":3,"skipped":1},"videoProgress":{"upserted":3}}\n\n',
+              'event: progress\ndata: {"type":"videos","videos":{"created":3,"skipped":1},"videosUpdated":3}\n\n',
           },
           complete: {
             summary: 'Import completed',
             value:
-              'event: complete\ndata: {"categories":{"created":1,"skipped":0},"channels":{"created":2,"skipped":0},"globalFilters":{"created":0,"skipped":0},"playlists":{"created":1,"skipped":0,"renamed":0},"videos":{"created":3,"skipped":1},"markers":{"created":0,"skipped":0},"watchSessions":{"created":0},"videoProgress":{"upserted":3},"settings":{"applied":true}}\n\n',
+              'event: complete\ndata: {"categories":{"created":1,"skipped":0},"channels":{"created":2,"skipped":0},"globalFilters":{"created":0,"skipped":0},"playlists":{"created":1,"skipped":0,"renamed":0},"videos":{"created":3,"skipped":1},"markers":{"created":0,"skipped":0},"watchSessions":{"created":0},"videosUpdated":3,"settings":{"applied":true}}\n\n',
           },
           error: {
             summary: 'Import failed after the stream started',

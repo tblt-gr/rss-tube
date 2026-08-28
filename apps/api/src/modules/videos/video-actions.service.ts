@@ -185,35 +185,16 @@ export class VideoActionsService {
     const watchedAt = isWatched ? (existing.watchedAt ?? new Date()) : undefined
 
     try {
-      await this.prisma.$transaction([
-        this.prisma.videoProgress.upsert({
-          where: { videoId: id },
-          create: {
-            videoId: id,
-            position: dto.position,
-            duration: dto.duration,
-            watchedAt: watchedAt ?? null,
-          },
-          update: {
-            position: dto.position,
-            ...(dto.duration != null ? { duration: dto.duration } : {}),
-            ...(watchedAt != null ? { watchedAt } : {}),
-          },
-        }),
-        this.prisma.video.update({
-          where: { id },
-          data: {
-            savedPosition: dto.position,
-            ...(dto.duration != null ? { duration: dto.duration } : {}),
-            ...(watchedAt != null ? { watchedAt } : {}),
-          },
-        }),
-      ])
+      await this.prisma.video.update({
+        where: { id },
+        data: {
+          savedPosition: dto.position,
+          ...(dto.duration != null ? { duration: dto.duration } : {}),
+          ...(watchedAt != null ? { watchedAt } : {}),
+        },
+      })
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        (error.code === 'P2003' || error.code === 'P2025')
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
       }
       throw error

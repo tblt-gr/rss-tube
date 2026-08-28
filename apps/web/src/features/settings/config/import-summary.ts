@@ -12,7 +12,7 @@ export function createEmptyImportSummary(): ImportSummary {
     videos: { created: 0, skipped: 0 },
     markers: { created: 0, skipped: 0 },
     watchSessions: { created: 0 },
-    videoProgress: { upserted: 0 },
+    videosUpdated: 0,
     settings: { applied: false },
   }
 }
@@ -57,9 +57,9 @@ export function pushImportTypeToast(
     case 'watchSessionsAndProgress': {
       const params = {
         created: summary.watchSessions.created,
-        upserted: summary.videoProgress.upserted,
+        updated: summary.videosUpdated,
       }
-      if (params.created + params.upserted > 0)
+      if (params.created + params.updated > 0)
         push(t('importOptionsDialog.importSuccessWatchSessions', params))
       break
     }

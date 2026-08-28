@@ -63,7 +63,7 @@ export class DataImportService {
       videos: { created: 0, skipped: 0 },
       markers: { created: 0, skipped: 0 },
       watchSessions: { created: 0 },
-      videoProgress: { upserted: 0 },
+      videosUpdated: 0,
       settings: { applied: false },
     }
 
@@ -106,7 +106,7 @@ export class DataImportService {
           onProgress?.('globalFilters', { globalFilters: summary.globalFilters })
 
           await this.importVideos(ctx, dump)
-          onProgress?.('videos', { videos: summary.videos, videoProgress: summary.videoProgress })
+          onProgress?.('videos', { videos: summary.videos, videosUpdated: summary.videosUpdated })
 
           await this.importMarkers(ctx, dump)
           onProgress?.('markers', { markers: summary.markers })
@@ -335,10 +335,7 @@ export class DataImportService {
     return []
   }
 
-  private assertChannelCategoriesKnown(
-    ctx: ImportContext,
-    ch: AppDump['channels'][number],
-  ): void {
+  private assertChannelCategoriesKnown(ctx: ImportContext, ch: AppDump['channels'][number]): void {
     for (const catName of this.channelCategoryNames(ch)) {
       if (!ctx.categoryNameToId.has(catName)) {
         throw new BadRequestException(`Unknown category: ${catName}`)
@@ -439,7 +436,7 @@ export class DataImportService {
             where: { youtubeId: v.youtubeId },
             data: { watchedAt: new Date(v.watchedAt), savedPosition: v.savedPosition },
           })
-          summary.videoProgress.upserted++
+          summary.videosUpdated++
         }
         summary.videos.skipped++
       } else {

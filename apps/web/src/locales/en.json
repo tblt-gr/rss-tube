@@ -820,7 +820,7 @@
     "importSuccessPlaylists": "Playlists: {{created}} created, {{skipped}} skipped, {{renamed}} renamed",
     "importSuccessVideos": "Videos: {{created}} imported, {{skipped}} skipped",
     "importSuccessMarkers": "Markers: {{created}} imported, {{skipped}} skipped",
-    "importSuccessWatchSessions": "Watch sessions: {{created}} created, {{upserted}} progress updated",
+    "importSuccessWatchSessions": "Watch sessions: {{created}} created, {{updated}} videos updated",
     "importSuccessSettings": "Settings applied",
     "requiresVideos": "requires Videos"
   },

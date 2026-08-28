@@ -18,7 +18,7 @@ export function buildSuggestionsService(prisma: PrismaClient): SuggestionsServic
 
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE videos, channels, categories, channel_categories, video_progress RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE videos, channels, categories, channel_categories RESTART IDENTITY CASCADE',
   )
 }
 
