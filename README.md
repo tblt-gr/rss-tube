@@ -5,7 +5,7 @@
 <a href="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml"><img src="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 <a href="https://github.com/tblt-gr/rss-tube/releases/latest"><img src="https://img.shields.io/github/v/release/tblt-gr/rss-tube?sort=semver&amp;display_name=tag" alt="Latest release"></a>
 <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.5"></a>
-<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-10-E0234E?logo=nestjs&logoColor=white" alt="NestJS 10"></a>
+<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white" alt="NestJS 11"></a>
 <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
 <a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white" alt="Prisma 7"></a>
 <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16"></a>
@@ -14,19 +14,23 @@
 
 <hr>
 <p align="center">
-<a href="#status">Status</a> &bull;
 <a href="#screenshots">Screenshots</a> &bull;
 <a href="#features">Features</a> &bull;
 <a href="#stack">Stack</a> &bull;
-<a href="#quick-start">Quick Start</a> &bull;
+<a href="#quick-start-with-docker">Quick Start</a> &bull;
 <a href="#configuration">Configuration</a> &bull;
+<a href="#backups">Backups</a> &bull;
 <a href="#development">Development</a> &bull;
 <a href="#troubleshooting">Troubleshooting</a> &bull;
+<a href="#documentation">Documentation</a> &bull;
 <a href="#contributing">Contributing</a>
 </p>
 <hr>
 
-Subscribe to YouTube channels via RSS, no account required. Organize, filter, and watch from a unified interface. Optional YouTube Data API enrichment is used when manually adding external videos.
+Subscribe to YouTube channels through their public RSS feeds — **no Google account, no API key
+required**. Organize them into categories, filter out what you don't want to see, and watch
+everything from one interface, on your own server. Self-hosted, single-user, one `docker compose`
+away.
 
 ## Status
 
@@ -70,41 +74,53 @@ are not supported for production deployments.
 
 | Layer    | Technology                                                  |
 | -------- | ----------------------------------------------------------- |
-| API      | NestJS 10 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO  |
-| Frontend | React 19 · Vite 5 · TanStack Query · Zustand · React Router |
+| API      | NestJS 11 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO  |
+| Frontend | React 19 · Vite 6 · TanStack Query · Zustand · React Router |
 | Shared   | Zod schemas (API ↔ web)                                     |
 | Infra    | Docker Compose · Nginx · Node 22                            |
 
-## Endpoints
-
-| Service    | Dev                     | Docker                               |
-| ---------- | ----------------------- | ------------------------------------ |
-| Web        | `http://localhost:5173` | `http://localhost:${WEB_PORT:-8080}` |
-| API        | `http://localhost:3000` | proxied through `/api`               |
-| WebSocket  | `ws://localhost:3000`   | proxied through `/socket.io`         |
-| PostgreSQL | `localhost:5432`        | internal only                        |
-
 ## Quick Start with Docker
 
+**Requirements:** Docker Engine with the Compose v2 plugin (`docker compose version`) and a POSIX
+shell. Node and pnpm are **not** needed — they are only used by the development commands further
+down.
+
 ```bash
+git clone https://github.com/tblt-gr/rss-tube.git
+cd rss-tube
 ./scripts/docker-up.sh
 ```
 
-The first run creates `.env.docker` from `.env.docker.example`, generates `POSTGRES_PASSWORD`,
-`JWT_SECRET` and `TOTP_ENCRYPTION_KEY`, then starts Docker Compose with `--env-file .env.docker`.
-Set `TOTP_ENCRYPTION_KEY` (32+ chars) before starting when `AUTH_ENABLED=true`.
+That's the whole install. The script needs no arguments and no prior configuration:
 
-Open `http://localhost:8080`. Migrations run automatically on API startup.
+1. It creates `.env.docker` from `.env.docker.example` and **generates `POSTGRES_PASSWORD`,
+   `JWT_SECRET` and `TOTP_ENCRYPTION_KEY` for you** — there is nothing to fill in by hand.
+2. It runs `docker compose --env-file .env.docker up --build`. The first build pulls and compiles
+   both images, so expect a few minutes. **It stays in the foreground and streams the logs** —
+   that is normal, not a hang. `Ctrl+C` stops the stack; `pnpm docker:up` behaves the same way.
+3. Containers start in order: PostgreSQL becomes healthy, the one-shot `migrate` service applies
+   `prisma migrate deploy` and exits, then the API, then the web server.
 
-In Docker, the API is only reachable on the internal Docker network. The web container exposes the
-app on `WEB_PORT` and Nginx proxies browser requests from `/api` and `/socket.io` to the API
-container. `http://localhost:3000` is not published by Docker Compose.
+Then open **`http://localhost:8080`**. On the very first visit the app takes you to a **setup page**
+to create your account — pick a username and password, and you land on an empty feed, ready to
+subscribe to your first channel. Two-factor authentication is optional and can be enabled later from
+Settings → Account.
 
-Docker Compose builds the API `DATABASE_URL` internally with the `postgres` service hostname.
-This Docker quickstart requires Docker Compose and a POSIX shell only. Node and pnpm are not
-required unless you use the development commands below.
+Nothing else is published on the host: the API and the database are reachable only from inside the
+Docker network, and nginx proxies `/api` and `/socket.io` to the API container.
+`http://localhost:3000` is deliberately not exposed.
 
-Developer wrapper:
+### Managing the stack
+
+```bash
+./scripts/docker-up.sh                                                # start, and upgrade after a git pull
+./scripts/docker-down.sh                                              # stop and remove containers, keep the data
+./scripts/backup.sh docker                                            # dump the database and copy .env.docker into backups/
+./scripts/restore.sh docker backups/database-20260713-102530.sql.gz   # replace the database with a backup
+./scripts/clear.sh docker                                             # backup, then wipe containers, volumes and .env.docker
+```
+
+Developer wrapper, if you have Node and pnpm:
 
 ```bash
 pnpm docker:up     # same script, requires Node and pnpm
@@ -119,15 +135,94 @@ pnpm docker:clear  # backup, then destructive cleanup: containers, project volum
 `pnpm docker:clear` also works when `.env.docker` has already been removed by falling back to
 `.env.docker.example`.
 
-Every command above wraps a POSIX shell script, so Docker can also be driven without Node or pnpm:
+## Quick Start for Development
 
 ```bash
-./scripts/docker-up.sh
-./scripts/docker-down.sh
-./scripts/backup.sh docker
-./scripts/restore.sh docker backups/database-20260713-102530.sql.gz
-./scripts/clear.sh docker
+pnpm install    # Install dependencies
+pnpm dev:db     # Creates .env.dev if missing, then starts PostgreSQL
+pnpm dev:api    # Applies migrations, then starts API watch mode
+pnpm dev:web    # Vite dev server with --mode dev
+pnpm dev:down   # stop dev containers, keep volumes
+pnpm dev:backup # dump the database and copy .env.dev into backups/
+pnpm dev:clear  # backup, then destructive cleanup: containers, project volumes and .env.dev
+
+pnpm build      # Build all packages
+pnpm lint       # Lint all packages
+pnpm test       # Test all packages
 ```
+
+The first dev script you run creates `.env.dev` from `.env.dev.example`, generates `JWT_SECRET`,
+`POSTGRES_PASSWORD`, `TOTP_ENCRYPTION_KEY`, and updates `DATABASE_URL` to use that password through the host port:
+
+```bash
+DATABASE_URL=postgresql://rsstube:<POSTGRES_PASSWORD>@localhost:5432/rsstube
+```
+
+## Configuration
+
+Real environment files are ignored by Git:
+
+- `.env.dev` for local API, Vite and Prisma development
+- `.env.docker` for full Docker deployment
+
+`./scripts/docker-up.sh` creates `.env.docker` automatically if it is missing. The dev scripts
+create `.env.dev` automatically if it is missing. Adjust the generated files as needed.
+
+| Scope       | Variable                       | Description                                                                                                         | Default                                                           |
+| ----------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Docker only | `POSTGRES_USER`                | PostgreSQL user inside Docker                                                                                       | `rsstube`                                                         |
+| Docker only | `POSTGRES_PASSWORD`            | PostgreSQL password inside Docker                                                                                   | generated by `./scripts/docker-up.sh`                             |
+| Docker only | `POSTGRES_DB`                  | PostgreSQL database inside Docker                                                                                   | `rsstube`                                                         |
+| Docker only | `WEB_PORT`                     | Host port for the web container                                                                                     | `8080`                                                            |
+| Local dev   | `DATABASE_URL`                 | Prisma connection string through the host port                                                                      | —                                                                 |
+| Local dev   | `VITE_API_URL`                 | API URL used by Vite                                                                                                | `http://localhost:3000`                                           |
+| Shared      | `AUTH_ENABLED`                 | Enable JWT authentication. Set to `false` to disable (single-user, trusted network only)                            | `true`                                                            |
+| Shared      | `JWT_SECRET`                   | Secret key for signing access tokens (32+ chars, required when `AUTH_ENABLED=true`)                                 | generated by dev scripts                                          |
+| Shared      | `JWT_EXPIRY`                   | Access token lifetime                                                                                               | `15m`                                                             |
+| Shared      | `JWT_REFRESH_EXPIRY`           | Refresh token lifetime (cookie TTL)                                                                                 | `30d`                                                             |
+| Shared      | `TOTP_ENCRYPTION_KEY`          | Secret key for encrypting TOTP secrets at rest (32+ chars, required when `AUTH_ENABLED=true`)                       | —                                                                 |
+| Shared      | `TOTP_RESET`                   | One-shot emergency 2FA reset on startup. Remove after use                                                           | `false`                                                           |
+| Shared      | `TRUST_PROXY`                  | Derive the client IP from `X-Forwarded-For`. Enable only behind a trusted reverse proxy that overwrites that header | `true`                                                            |
+| Shared      | `GOOGLE_API_KEY`               | Optional YouTube Data API v3 key for richer external video metadata, including descriptions                         | —                                                                 |
+| Shared      | `CORS_ORIGIN`                  | Allowed origin for CORS                                                                                             | `http://localhost:5173` in dev, `http://localhost:8080` in Docker |
+| Shared      | `NODE_ENV`                     | `development`, `production` or `test`                                                                               | `development`                                                     |
+| Shared      | `PORT`                         | API listening port                                                                                                  | `3000`                                                            |
+| Shared      | `LOG_LEVEL`                    | pino level (`fatal` … `trace`, `silent`). Overrides the level derived from `NODE_ENV`                               | derived from `NODE_ENV`                                           |
+| Shared      | `ALLOW_INSECURE_NO_AUTH`       | Required acknowledgement to start with `AUTH_ENABLED=false` in production. The API refuses to boot otherwise        | `false`                                                           |
+| Shared      | `REFRESH_COOKIE_PATH`          | Path the refresh-token cookie is scoped to                                                                          | `/` in dev, `/api/auth` in Docker                                 |
+| Shared      | `RSS_CONCURRENCY`              | Channels refreshed in parallel (1–10). Kept low on purpose: YouTube throttles aggressive RSS polling                | `1`                                                               |
+| Shared      | `CHANNEL_METADATA_CONCURRENCY` | Channel metadata lookups in parallel (1–10)                                                                         | `1`                                                               |
+| Shared      | `CHANNEL_METADATA_DELAY_MS`    | Delay between two metadata lookups                                                                                  | `1000`                                                            |
+
+The RSS refresh interval and the feed retention period are **not** environment variables: they are
+`refreshIntervalMinutes` and `feedPeriodDays` in the `settings` table, edited from the Settings page.
+`apps/api/src/config/env.schema.ts` validates every variable above at startup and refuses to boot on
+an invalid or too-weak value.
+
+> **Security — `TRUST_PROXY`:** the login rate limiter keys on the client IP. With `TRUST_PROXY=true` that IP comes from the `X-Forwarded-For` header, which is safe only behind a reverse proxy that **overwrites** it (the bundled nginx does, and the API exposes no port outside the Docker network). Never expose the API directly with `TRUST_PROXY=true`, and never place it behind a proxy that **appends** to `X-Forwarded-For` instead of replacing it — a client could otherwise spoof the header, rotate the rate-limit key indefinitely, and brute-force the login. Set `TRUST_PROXY=false` when the API is reachable directly.
+
+> **Security — `GOOGLE_API_KEY`:** the YouTube Data API v3 expects the key in the query string, so it can surface in any upstream proxy or CDN log. Restrict it in the Google Cloud console before use: limit it to the **YouTube Data API v3** only, and add an **IP restriction** on the server outbound address. The API never logs a query string — outbound URLs are logged as origin and path only, and the API warns at startup when a key is configured — but a key that leaks elsewhere stays harmless only if it is restricted.
+
+> **Security — TLS and `Strict-Transport-Security`:** the bundled nginx serves plain HTTP inside the
+> Docker network and deliberately sends no HSTS header — it also strips the one helmet sets on
+> proxied API responses, so no response leaving the stack pins the domain. Terminating TLS and
+> emitting `Strict-Transport-Security` are the responsibility of the front reverse proxy, which is
+> the only layer that knows whether `includeSubDomains` is safe for the deployment. Note that
+> `Cross-Origin-Opener-Policy`, which the web container does send, only takes effect in a secure
+> context: over plain HTTP browsers ignore it.
+
+```bash
+openssl rand -hex 32   # generate a token manually
+```
+
+## Endpoints
+
+| Service    | Dev                     | Docker                               |
+| ---------- | ----------------------- | ------------------------------------ |
+| Web        | `http://localhost:5173` | `http://localhost:${WEB_PORT:-8080}` |
+| API        | `http://localhost:3000` | proxied through `/api`               |
+| WebSocket  | `ws://localhost:3000`   | proxied through `/socket.io`         |
+| PostgreSQL | `localhost:5432`        | internal only                        |
 
 ## Backups
 
@@ -181,8 +276,9 @@ to skip the prompt, which is required when running unattended. It then:
 Step 3 is atomic: a backup that fails halfway through is rolled back, and the database keeps exactly
 what it held before. A failed restore exits 1 and the containers are started again either way.
 
-The API applies `prisma migrate deploy` on startup, so a backup taken on an older schema is migrated
-forward automatically. A backup taken on a _newer_ schema than the checkout cannot be migrated
+The `migrate` service applies `prisma migrate deploy` before the API starts, so a backup taken on an
+older schema is migrated forward automatically. A backup taken on a _newer_ schema than the checkout
+cannot be migrated
 backwards, so the script warns when the restored `_prisma_migrations` mentions a migration the
 checkout does not have.
 
@@ -202,73 +298,6 @@ docker compose --env-file .env.docker exec -T postgres \
 # automatic backup
 gunzip -c backups/database-<timestamp>.sql.gz | \
   docker compose --env-file .env.docker exec -T postgres psql -U rsstube rsstube
-```
-
-## Quick Start for Development
-
-```bash
-pnpm install    # Install dependencies
-pnpm dev:db     # Creates .env.dev if missing, then starts PostgreSQL
-pnpm dev:api    # Applies migrations, then starts API watch mode
-pnpm dev:web    # Vite dev server with --mode dev
-pnpm dev:down   # stop dev containers, keep volumes
-pnpm dev:backup # dump the database and copy .env.dev into backups/
-pnpm dev:clear  # backup, then destructive cleanup: containers, project volumes and .env.dev
-
-pnpm build      # Build all packages
-pnpm lint       # Lint all packages
-pnpm test       # Test all packages
-```
-
-The first dev script you run creates `.env.dev` from `.env.dev.example`, generates `JWT_SECRET`,
-`POSTGRES_PASSWORD`, `TOTP_ENCRYPTION_KEY`, and updates `DATABASE_URL` to use that password through the host port:
-
-```bash
-DATABASE_URL=postgresql://rsstube:<POSTGRES_PASSWORD>@localhost:5432/rsstube
-```
-
-## Configuration
-
-Real environment files are ignored by Git:
-
-- `.env.dev` for local API, Vite and Prisma development
-- `.env.docker` for full Docker deployment
-
-`./scripts/docker-up.sh` creates `.env.docker` automatically if it is missing. The dev scripts
-create `.env.dev` automatically if it is missing. Adjust the generated files as needed.
-
-| Scope       | Variable              | Description                                                                                                         | Default                                                           |
-| ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Docker only | `POSTGRES_USER`       | PostgreSQL user inside Docker                                                                                       | `rsstube`                                                         |
-| Docker only | `POSTGRES_PASSWORD`   | PostgreSQL password inside Docker                                                                                   | generated by `./scripts/docker-up.sh`                             |
-| Docker only | `POSTGRES_DB`         | PostgreSQL database inside Docker                                                                                   | `rsstube`                                                         |
-| Docker only | `WEB_PORT`            | Host port for the web container                                                                                     | `8080`                                                            |
-| Local dev   | `DATABASE_URL`        | Prisma connection string through the host port                                                                      | —                                                                 |
-| Local dev   | `VITE_API_URL`        | API URL used by Vite                                                                                                | `http://localhost:3000`                                           |
-| Shared      | `AUTH_ENABLED`        | Enable JWT authentication. Set to `false` to disable (single-user, trusted network only)                            | `true`                                                            |
-| Shared      | `JWT_SECRET`          | Secret key for signing access tokens (32+ chars, required when `AUTH_ENABLED=true`)                                 | generated by dev scripts                                          |
-| Shared      | `JWT_EXPIRY`          | Access token lifetime                                                                                               | `15m`                                                             |
-| Shared      | `JWT_REFRESH_EXPIRY`  | Refresh token lifetime (cookie TTL)                                                                                 | `30d`                                                             |
-| Shared      | `TOTP_ENCRYPTION_KEY` | Secret key for encrypting TOTP secrets at rest (32+ chars, required when `AUTH_ENABLED=true`)                       | —                                                                 |
-| Shared      | `TOTP_RESET`          | One-shot emergency 2FA reset on startup. Remove after use                                                           | `false`                                                           |
-| Shared      | `TRUST_PROXY`         | Derive the client IP from `X-Forwarded-For`. Enable only behind a trusted reverse proxy that overwrites that header | `true`                                                            |
-| Shared      | `GOOGLE_API_KEY`      | Optional YouTube Data API v3 key for richer external video metadata, including descriptions                         | —                                                                 |
-| Shared      | `CORS_ORIGIN`         | Allowed origin for CORS                                                                                             | `http://localhost:5173` in dev, `http://localhost:8080` in Docker |
-
-> **Security — `TRUST_PROXY`:** the login rate limiter keys on the client IP. With `TRUST_PROXY=true` that IP comes from the `X-Forwarded-For` header, which is safe only behind a reverse proxy that **overwrites** it (the bundled nginx does, and the API exposes no port outside the Docker network). Never expose the API directly with `TRUST_PROXY=true`, and never place it behind a proxy that **appends** to `X-Forwarded-For` instead of replacing it — a client could otherwise spoof the header, rotate the rate-limit key indefinitely, and brute-force the login. Set `TRUST_PROXY=false` when the API is reachable directly.
-
-> **Security — `GOOGLE_API_KEY`:** the YouTube Data API v3 expects the key in the query string, so it can surface in any upstream proxy or CDN log. Restrict it in the Google Cloud console before use: limit it to the **YouTube Data API v3** only, and add an **IP restriction** on the server outbound address. The API never logs a query string — outbound URLs are logged as origin and path only, and the API warns at startup when a key is configured — but a key that leaks elsewhere stays harmless only if it is restricted.
-
-> **Security — TLS and `Strict-Transport-Security`:** the bundled nginx serves plain HTTP inside the
-> Docker network and deliberately sends no HSTS header — it also strips the one helmet sets on
-> proxied API responses, so no response leaving the stack pins the domain. Terminating TLS and
-> emitting `Strict-Transport-Security` are the responsibility of the front reverse proxy, which is
-> the only layer that knows whether `includeSubDomains` is safe for the deployment. Note that
-> `Cross-Origin-Opener-Policy`, which the web container does send, only takes effect in a secure
-> context: over plain HTTP browsers ignore it.
-
-```bash
-openssl rand -hex 32   # generate a token manually
 ```
 
 ## Development
@@ -318,6 +347,17 @@ docker compose --env-file .env.docker down
 ```
 
 **CORS error (web on `:8080` blocked by API):** Set `CORS_ORIGIN=http://localhost:8080` in `.env.docker`, then restart containers.
+
+## Documentation
+
+| Document                                         | Content                                                                                              |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| [`docs/architecture.md`](./docs/architecture.md) | Runtime topology, modules, refresh and auth flows, realtime events, data model, accepted constraints |
+| [`docs/design.md`](docs/design.md)               | Design system: themes, tokens, breakpoints, layout, shared components                                |
+| [`docs/runbook.md`](./docs/runbook.md)           | Deploy, upgrade, backup/restore, secret rotation, 2FA reset, TLS, troubleshooting                    |
+| [`docs/security.md`](./docs/security.md)         | Threat model, sessions, rate limits, secrets, HTTP headers, supply chain                             |
+| [`docs/adr/`](./docs/adr/)                       | Architecture Decision Records                                                                        |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md)           | Repository layout, path aliases, SPA routes, code and git conventions                                |
 
 ## Contributing
 
