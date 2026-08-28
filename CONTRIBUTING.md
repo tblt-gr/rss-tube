@@ -4,6 +4,62 @@ By participating in this project, you agree to follow the [Code of Conduct](./CO
 Do not report security vulnerabilities through public issues or pull requests; follow the
 [Security Policy](./SECURITY.md) instead.
 
+Before writing code, read the reference documentation under [`docs/`](./docs/) — the
+[documentation index](./README.md#documentation) says which file owns what. Frontend work starts with
+[`docs/design.md`](docs/design.md).
+
+## Repository layout
+
+pnpm monorepo. Node >= 22.22, pnpm >= 9.
+
+```
+rss-tube/
+├── apps/
+│   ├── api/                        # NestJS · Fastify · Prisma
+│   │   ├── prisma/                 # schema.prisma + migrations
+│   │   └── src/
+│   │       ├── main.ts             # Fastify bootstrap: helmet, rate limit, CORS, OpenAPI
+│   │       ├── app.module.ts       # root module, JwtAuthGuard as APP_GUARD
+│   │       ├── common/             # decorators · filters · guards · pipes · resilience · search
+│   │       ├── config/             # env.schema · logger.config · openapi · defaults
+│   │       ├── database/           # PrismaModule / PrismaService
+│   │       ├── lib/                # error-redaction · http-constants · text-sort · youtube-utils
+│   │       ├── modules/            # 15 feature modules
+│   │       └── websocket/          # EventsGateway (Socket.IO)
+│   └── web/                        # React 19 · Vite · TanStack Query · Zustand
+│       ├── nginx.conf              # production server + reverse proxy
+│       ├── security-headers.conf   # security headers (source of truth)
+│       ├── proxy-hide-headers.conf # mirror of the above, for proxied responses
+│       └── src/
+│           ├── api/                # TanStack Query hooks, one file per domain
+│           ├── components/         # layout/ · ui/ · skeleton/
+│           ├── features/           # one folder per feature area
+│           ├── hooks/ lib/ stores/ styles/ locales/
+├── packages/shared/                # Zod schemas + constants shared by api and web
+├── docs/                           # architecture · runbook · security · adr/
+├── scripts/                        # docker-up · backup · restore · clear · release · hooks
+├── docker-compose.yml              # postgres · backup · migrate · api · web
+└── docker-compose.dev.yml          # PostgreSQL only, for local development
+```
+
+### Path aliases
+
+| Alias                                                                      | Resolves to                   |
+| -------------------------------------------------------------------------- | ----------------------------- |
+| `@/*`                                                                      | `apps/web/src/*`              |
+| `@shared/*`                                                                | `packages/shared/src/*`       |
+| `@common/*` `@config/*` `@database/*` `@lib/*` `@modules/*` `@websocket/*` | subfolders of `apps/api/src/` |
+
+On the API side, imports need the `.js` extension (compiled ESM), and `@shared/*` resolves with
+commonjs module resolution — never import directly `from 'shared'`.
+
+### SPA routes
+
+`/` `/watch` `/subscriptions` `/subscriptions/:categorySlug` `/playlists` `/playlists/:slug`
+`/history` `/statistics` `/markers` `/channel/:id` `/settings` (tabs `channels`, `categories`,
+`configurations`, `filters`, `account`), `*` → NotFound. `/login`, `/logout` and `/setup` live
+outside the app shell.
+
 ## Branches
 
 - Always branch from an up-to-date `main`
@@ -133,6 +189,35 @@ or CI. Never move a published tag.
 - No inline comments unless the reason is non-obvious
 - Never log a raw axios error (`${err}`) — outbound URLs may carry credentials in their query
   string. Use `describeHttpError` from `apps/api/src/lib/error-redaction.ts`
+
+## Documentation
+
+**If a change alters behaviour, the documentation changes in the same pull request.** A doc update
+is never a follow-up ticket.
+
+What to update, depending on what moved:
+
+| Change                                                              | Update                   |
+| ------------------------------------------------------------------- | ------------------------ |
+| Prisma model, module, request flow, realtime event, state ownership | `docs/architecture.md`   |
+| Design token, breakpoint, shared UI primitive, layout rule          | `docs/design.md`         |
+| Deployment, backup, secret, TLS or recovery procedure               | `docs/runbook.md`        |
+| Auth, rate limit, HTTP header, secret handling                      | `docs/security.md`       |
+| A structural decision that is hard to reverse                       | a new ADR in `docs/adr/` |
+| Environment variable, user-facing feature or command                | `README.md`              |
+| Directory layout, path alias, SPA route, code convention            | this file                |
+
+Three rules keep these documents honest:
+
+- **The code is the source of truth.** These files describe what the application _is_ — never a
+  planned state, never an external model. A divergence is a bug in the document.
+- **Never restate a value the code owns.** `docs/design.md` references design tokens by name;
+  `apps/web/src/styles/variables.css` is their only definition. The same goes for environment
+  defaults, which live in `apps/api/src/config/env.schema.ts`.
+- **One fact, one document.** Each row above names the single place a fact belongs. Repeating it
+  elsewhere guarantees the two copies will disagree; link instead.
+
+An ADR is not edited when the decision changes: write a new one and mark the old one superseded.
 
 ## Accessibility
 

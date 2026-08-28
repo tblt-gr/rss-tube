@@ -1,8 +1,3 @@
-legacy/
-TECH.md
-STYLE.md
-ISSUES.md
-
 # Env
 .env
 .env.dev
@@ -61,3 +56,4 @@ coverage/
 .codex
 .ollamassist
 .agents
+.claude

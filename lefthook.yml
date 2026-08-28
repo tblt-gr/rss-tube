@@ -13,6 +13,10 @@ pre-commit:
       stage_fixed: true
     prettier:
       glob: '*.{js,jsx,ts,tsx,json,css,md,yml,yaml}'
+      # CLAUDE.md is a symlink to AGENTS.md; Prettier exits 2 on a symlink passed
+      # explicitly, and formatting the target covers it anyway.
+      exclude:
+        - 'CLAUDE.md'
       run: pnpm exec prettier --write {staged_files}
       stage_fixed: true
 
