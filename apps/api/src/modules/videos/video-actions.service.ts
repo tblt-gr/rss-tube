@@ -194,10 +194,7 @@ export class VideoActionsService {
         },
       })
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        (error.code === 'P2003' || error.code === 'P2025')
-      ) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
         throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
       }
       throw error
