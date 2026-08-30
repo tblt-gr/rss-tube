@@ -169,7 +169,8 @@ After explicit confirmation, the script performs the complete release workflow:
 2. Update the root, API, web and shared package versions.
 3. Commit the changes as `chore: bump package version to v2.5.0`.
 4. Open the pull request and post the required structured review comment.
-5. Wait for the pull request checks, then squash merge and delete the release branch.
+5. Wait for the pull request checks, then request an automatic squash merge and delete the release
+   branch once every base branch requirement is met.
 6. Return to `main`, pull the merged commit and wait for its own `CI gate` to succeed.
 7. Create the annotated, signed `v2.5.0` tag and push it to trigger the GitHub Release workflow.
 
