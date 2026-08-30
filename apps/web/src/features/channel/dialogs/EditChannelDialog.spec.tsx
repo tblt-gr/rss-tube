@@ -108,6 +108,39 @@ describe('EditChannelDialog', () => {
     )
   })
 
+  it('submits the edited banner URL', async () => {
+    const user = userEvent.setup()
+    render(<EditChannelDialog channel={channel} onClose={vi.fn()} />)
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'editChannelDialog.bannerLabel' }),
+      'https://example.com/banner.jpg',
+    )
+    await user.click(screen.getByRole('button', { name: 'editChannelDialog.saveButton' }))
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ bannerUrl: 'https://example.com/banner.jpg' }),
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    )
+  })
+
+  it('submits null when the banner URL is empty', async () => {
+    const user = userEvent.setup()
+    const channelWithBanner = {
+      ...channel,
+      bannerUrl: 'https://example.com/current-banner.jpg',
+    }
+    render(<EditChannelDialog channel={channelWithBanner} onClose={vi.fn()} />)
+
+    await user.clear(screen.getByRole('textbox', { name: 'editChannelDialog.bannerLabel' }))
+    await user.click(screen.getByRole('button', { name: 'editChannelDialog.saveButton' }))
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ bannerUrl: null }),
+      expect.objectContaining({ onSuccess: expect.any(Function) }),
+    )
+  })
+
   it('submits with the selected categoryIds', async () => {
     mockCategories = categories
     const user = userEvent.setup()

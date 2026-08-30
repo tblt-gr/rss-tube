@@ -19,6 +19,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
   const push = useToastStore((s) => s.push)
   const [name, setName] = useState(channel.name)
   const [avatarUrl, setAvatarUrl] = useState(channel.avatarUrl ?? '')
+  const [bannerUrl, setBannerUrl] = useState(channel.bannerUrl ?? '')
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<Set<number>>(
     new Set(channel.categoryIds),
   )
@@ -45,6 +46,7 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
         id: channel.id,
         name: name.trim(),
         avatarUrl: avatarUrl.trim() || null,
+        bannerUrl: bannerUrl.trim() || null,
         categoryIds: Array.from(selectedCategoryIds),
       },
       {
@@ -89,6 +91,14 @@ export function EditChannelDialog({ channel, onClose }: EditChannelDialogProps) 
           type="text"
           value={avatarUrl}
           onChange={(e) => setAvatarUrl(e.target.value)}
+          bg="var(--bg-surface)"
+        />
+        <Input
+          id="edit-channel-banner"
+          label={t('editChannelDialog.bannerLabel')}
+          type="text"
+          value={bannerUrl}
+          onChange={(e) => setBannerUrl(e.target.value)}
           bg="var(--bg-surface)"
         />
         {categories.length > 0 && (
