@@ -218,7 +218,10 @@ test('runs the branch, pull request, merge, CI and signed tag workflow', async (
       assert.match(ghLog, /pr create/)
       assert.match(ghLog, /pr comment/)
       assert.match(ghLog, /pr checks/)
-      assert.match(ghLog, /pr merge/)
+      assert.match(
+        ghLog,
+        /pr merge .* --squash --delete-branch --auto --match-head-commit [0-9a-f]+/,
+      )
       assert.match(ghLog, /check-runs/)
     } finally {
       await fakeCommands.cleanup()

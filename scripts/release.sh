@@ -218,7 +218,7 @@ create_release_pr() {
     '- None identified in this version-only change.')"
 
   wait_for_pr_checks "$pr_url"
-  gh pr merge "$pr_url" --squash --delete-branch --match-head-commit "$release_commit"
+  gh pr merge "$pr_url" --squash --delete-branch --auto --match-head-commit "$release_commit"
   wait_for_pr_merge "$pr_url"
 
   git switch main
