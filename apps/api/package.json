@@ -2,7 +2,7 @@
   "name": "api",
   "license": "MIT",
   "author": "tblt-gr",
-  "version": "2.4.4",
+  "version": "2.5.0",
   "private": true,
   "scripts": {
     "build": "nest build && tsc-alias -p tsconfig.build.json",
