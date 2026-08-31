@@ -7,5 +7,13 @@ export default defineConfig({
   },
   test: {
     exclude: [...configDefaults.exclude, '**/*.int.spec.ts'],
+    coverage: {
+      thresholds: {
+        statements: 80,
+        branches: 73,
+        functions: 68,
+        lines: 80,
+      },
+    },
   },
 })

@@ -100,5 +100,13 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
     exclude: [...configDefaults.exclude, 'e2e/**'],
+    coverage: {
+      thresholds: {
+        statements: 62,
+        branches: 57,
+        functions: 57,
+        lines: 63,
+      },
+    },
   },
 })
