@@ -13,7 +13,7 @@
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "pnpm --filter api build && pnpm build && playwright test"
+    "test:e2e": "pnpm --filter api build && VITE_API_URL=/api pnpm build && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/roboto": "^5.2.10",
