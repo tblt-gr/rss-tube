@@ -178,10 +178,12 @@ The OpenAPI UI is not exposed: nginx returns 404 for `/api/docs` and `/api/docs/
 - `pnpm.overrides` pins patched versions of transitive dependencies; `pnpm audit:overrides` verifies
   the list has not gone stale, and it runs in CI.
 - The `audit` job runs `pnpm audit`; `image-scan` scans the built api and web images.
+- The `coverage` job enforces the api thresholds and reports web threshold failures without blocking
+  the pipeline.
 - The PostgreSQL image is pinned by digest, not by tag.
 - Dependabot is configured in `.github/dependabot.yml`.
-- The `CI gate` job aggregates `lint`, `test`, `build`, `audit`, `integration` and `image-scan`, and
-  is the required status check.
+- The `CI gate` job aggregates `lint`, `test`, `coverage`, `build`, `audit`, `integration` and
+  `image-scan`, and is the required status check.
 
 ## 9. Repository controls
 
