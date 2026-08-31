@@ -113,9 +113,10 @@ test('a fresh instance goes from first-run setup to a two-factor sign-in', async
     await page.getByLabel(LABEL.recoveryCode, { exact: true }).fill(recoveryCodes[0].trim())
     await page.getByRole('button', { name: BUTTON.signIn }).click()
 
-    await expect(page).toHaveURL('/')
+    // The toast is pushed before the redirect and auto-dismisses, so it has to be asserted first.
     await expect(
       page.getByText(/Vous vous êtes connecté avec un code de récupération/),
     ).toBeVisible()
+    await expect(page).toHaveURL('/')
   })
 })

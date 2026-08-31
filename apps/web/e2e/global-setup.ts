@@ -1,17 +1,17 @@
-import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { createConnection } from 'node:net'
 import { resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
+import { startMigratedPostgres } from '../../api/test/postgres'
 import { API_PORT, API_URL, WEB_URL } from './stack'
 
 const apiRoot = resolve(import.meta.dirname, '../../api')
-const prismaBin = resolve(apiRoot, 'node_modules/.bin/prisma')
 const apiEntrypoint = 'dist/apps/api/src/main.js'
 
 const HEALTH_TIMEOUT_MS = 60_000
 const HEALTH_POLL_MS = 500
 const PORT_PROBE_TIMEOUT_MS = 1_000
+const TEARDOWN_KILL_MS = 5_000
 
 function isPortTaken(port: number): Promise<boolean> {
   return new Promise((done) => {
@@ -41,6 +41,17 @@ async function waitForApi(): Promise<void> {
   throw new Error(`The API did not become healthy on ${API_URL} within ${HEALTH_TIMEOUT_MS}ms`)
 }
 
+// Racing this against waitForApi surfaces a bootstrap failure with its real cause instead of
+// polling a dead port for the whole health timeout.
+function bootFailure(api: ChildProcess): Promise<never> {
+  return new Promise<never>((_, reject) => {
+    api.once('error', reject)
+    api.once('exit', (code, signal) => {
+      reject(new Error(`The API exited before becoming healthy (code ${code}, signal ${signal})`))
+    })
+  })
+}
+
 function startApi(databaseUrl: string): ChildProcess {
   return spawn(process.execPath, [apiEntrypoint], {
     cwd: apiRoot,
@@ -62,8 +73,9 @@ function startApi(databaseUrl: string): ChildProcess {
   })
 }
 
-// `detached` makes the API its own process group, so one signal reaches the Nest process and
-// anything it spawned, even when the run is interrupted.
+// `detached` groups the API with anything it spawns, so a single signal reaps the whole tree. It
+// also puts that group out of reach of a Ctrl-C aimed at the runner, which is why an interrupted
+// run leaks the API and why the port probe below has to exist.
 function stopApi(api: ChildProcess, signal: NodeJS.Signals): void {
   if (api.pid === undefined) return
   try {
@@ -71,6 +83,21 @@ function stopApi(api: ChildProcess, signal: NodeJS.Signals): void {
   } catch {
     api.kill(signal)
   }
+}
+
+function waitForExit(api: ChildProcess): Promise<void> {
+  if (api.exitCode !== null || api.signalCode !== null) return Promise.resolve()
+  return new Promise((done) => {
+    api.once('exit', () => done())
+  })
+}
+
+async function shutdownApi(api: ChildProcess): Promise<void> {
+  const exited = waitForExit(api)
+  stopApi(api, 'SIGTERM')
+  const kill = setTimeout(() => stopApi(api, 'SIGKILL'), TEARDOWN_KILL_MS)
+  await exited
+  clearTimeout(kill)
 }
 
 export default async function globalSetup(): Promise<() => Promise<void>> {
@@ -81,21 +108,12 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     )
   }
 
-  const container: StartedPostgreSqlContainer = await new PostgreSqlContainer(
-    'postgres:16-alpine',
-  ).start()
-  const databaseUrl = container.getConnectionUri()
+  const { container, connectionString } = await startMigratedPostgres(apiRoot)
 
-  execFileSync(prismaBin, ['migrate', 'deploy'], {
-    cwd: apiRoot,
-    env: { ...process.env, DATABASE_URL: databaseUrl },
-    stdio: 'inherit',
-  })
-
-  const api = startApi(databaseUrl)
+  const api = startApi(connectionString)
 
   try {
-    await waitForApi()
+    await Promise.race([waitForApi(), bootFailure(api)])
   } catch (error) {
     stopApi(api, 'SIGKILL')
     await container.stop()
@@ -103,7 +121,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   }
 
   return async () => {
-    stopApi(api, 'SIGTERM')
+    await shutdownApi(api)
     await container.stop()
   }
 }

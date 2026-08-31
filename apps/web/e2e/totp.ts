@@ -28,5 +28,7 @@ export async function totpCodeAfter(secret: string, usedStep: number): Promise<T
     secret: OTPAuth.Secret.fromBase32(secret),
   })
 
-  return { step: currentStep(), code: totp.generate() }
+  const step = currentStep()
+
+  return { step, code: totp.generate({ timestamp: step * PERIOD * 1000 }) }
 }

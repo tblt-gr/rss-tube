@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { resolve } from 'path'
 import { readFileSync } from 'fs'
+import { WEB_PORT } from './e2e/stack'
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'))
 
@@ -78,7 +79,7 @@ export default defineConfig({
     proxy,
   },
   preview: {
-    port: 4173,
+    port: WEB_PORT,
     proxy,
   },
   build: {
