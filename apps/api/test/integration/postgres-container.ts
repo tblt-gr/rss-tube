@@ -1,8 +1,8 @@
-import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { PrismaClient } from '@prisma/client'
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql'
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql'
+import { startMigratedPostgres } from '../postgres'
 
 export type TestDatabase = {
   container: StartedPostgreSqlContainer
@@ -11,18 +11,10 @@ export type TestDatabase = {
   stop: () => Promise<void>
 }
 
-const apiRoot = resolve(import.meta.dirname, '../..')
-const prismaBin = resolve(apiRoot, 'node_modules/.bin/prisma')
-
 export async function startTestDatabase(): Promise<TestDatabase> {
-  const container = await new PostgreSqlContainer('postgres:16-alpine').start()
-  const connectionString = container.getConnectionUri()
-
-  execFileSync(prismaBin, ['migrate', 'deploy'], {
-    cwd: apiRoot,
-    env: { ...process.env, DATABASE_URL: connectionString },
-    stdio: 'inherit',
-  })
+  const { container, connectionString } = await startMigratedPostgres(
+    resolve(import.meta.dirname, '../..'),
+  )
 
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
   await prisma.$connect()

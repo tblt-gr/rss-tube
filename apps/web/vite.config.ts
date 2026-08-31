@@ -1,10 +1,26 @@
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { resolve } from 'path'
 import { readFileSync } from 'fs'
+import { WEB_PORT } from './e2e/stack'
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8'))
+
+const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:3000'
+
+const proxy = {
+  '/api': {
+    target: apiTarget,
+    changeOrigin: true,
+    rewrite: (path: string) => path.replace(/^\/api/, ''),
+  },
+  '/socket.io': {
+    target: apiTarget,
+    changeOrigin: true,
+    ws: true,
+  },
+}
 
 export default defineConfig({
   envDir: '../../',
@@ -60,18 +76,11 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
-      '/socket.io': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        ws: true,
-      },
-    },
+    proxy,
+  },
+  preview: {
+    port: WEB_PORT,
+    proxy,
   },
   build: {
     outDir: 'dist',
@@ -90,5 +99,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 })
