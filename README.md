@@ -149,7 +149,13 @@ pnpm dev:clear  # backup, then destructive cleanup: containers, project volumes 
 pnpm build      # Build all packages
 pnpm lint       # Lint all packages
 pnpm test       # Test all packages
+
+pnpm --filter api test:int  # API integration tests, on a throwaway PostgreSQL container
+pnpm --filter web test:e2e  # Playwright setup/login/2FA journey, on a throwaway stack
 ```
+
+`test:int` and `test:e2e` both need a running Docker daemon. `test:e2e` also needs the Playwright
+browser once: `pnpm --filter web exec playwright install chromium`.
 
 The first dev script you run creates `.env.dev` from `.env.dev.example`, generates `JWT_SECRET`,
 `POSTGRES_PASSWORD`, `TOTP_ENCRYPTION_KEY`, and updates `DATABASE_URL` to use that password through the host port:

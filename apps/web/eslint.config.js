@@ -3,7 +3,7 @@ import tsparser from '@typescript-eslint/parser'
 
 export default [
   {
-    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    files: ['src/**/*.ts', 'src/**/*.tsx', 'e2e/**/*.ts', 'playwright.config.ts'],
     languageOptions: {
       parser: tsparser,
       parserOptions: {
