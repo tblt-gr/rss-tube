@@ -2,7 +2,7 @@
   "name": "rss-tube",
   "license": "MIT",
   "author": "tblt-gr",
-  "version": "2.5.2",
+  "version": "2.5.3",
   "private": true,
   "scripts": {
     "prepare": "if [ -f ./scripts/install-git-hooks.sh ]; then sh ./scripts/install-git-hooks.sh || true; fi",
