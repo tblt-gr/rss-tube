@@ -237,6 +237,10 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
 
   it('shows "Reset thumbnail" menu item when thumbnailUrl is set', async () => {
     const user = userEvent.setup()
+    mockUseInfinitePlaylistReturn = {
+      ...mockUseInfinitePlaylistReturn,
+      playlist: mockPlaylistMeta,
+    }
     renderWithProviders()
 
     const optionsButton = screen.getByRole('button', { name: 'playlistView.optionsAriaLabel' })
@@ -262,6 +266,10 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
 
   it('calls resetThumbnail and closes menu on click', async () => {
     const user = userEvent.setup()
+    mockUseInfinitePlaylistReturn = {
+      ...mockUseInfinitePlaylistReturn,
+      playlist: mockPlaylistMeta,
+    }
     renderWithProviders()
 
     const optionsButton = screen.getByRole('button', { name: 'playlistView.optionsAriaLabel' })
@@ -279,6 +287,10 @@ describe('PlaylistView — Reset thumbnail menu item', () => {
 
   it('pushes thumbnailReset toast on success', async () => {
     const user = userEvent.setup()
+    mockUseInfinitePlaylistReturn = {
+      ...mockUseInfinitePlaylistReturn,
+      playlist: mockPlaylistMeta,
+    }
     renderWithProviders()
 
     const optionsButton = screen.getByRole('button', { name: 'playlistView.optionsAriaLabel' })

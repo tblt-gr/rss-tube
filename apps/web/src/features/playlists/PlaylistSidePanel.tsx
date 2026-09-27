@@ -91,6 +91,22 @@ export const PlaylistSidePanel = memo(function PlaylistSidePanel({
         label: t('playlistView.addAllToMenuItem'),
         onClick: () => setShowAddAllTo(true),
       },
+      ...(playlist.thumbnailUrl
+        ? [
+            {
+              icon: <Icon name="image" aria-hidden />,
+              label: t('playlistView.resetThumbnail'),
+              onClick: () =>
+                resetThumbnail(
+                  { playlistSlug: playlist.slug },
+                  {
+                    onSuccess: () => push(t('toast.thumbnailReset')),
+                    onError: () => push(t('common.error'), 'error'),
+                  },
+                ),
+            },
+          ]
+        : []),
       { separator: true as const },
       {
         icon: <Icon name="delete" aria-hidden />,
