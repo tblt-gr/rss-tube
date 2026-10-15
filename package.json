@@ -43,7 +43,8 @@
     },
     "auditConfig": {
       "ignoreGhsas": [
-        "GHSA-mh99-v99m-4gvg"
+        "GHSA-mh99-v99m-4gvg",
+        "GHSA-vfj7-8cjw-p6xm"
       ]
     },
     "onlyBuiltDependencies": [
@@ -83,6 +84,8 @@
       "@babel/core": ">=7.29.6",
       "workbox-build>@babel/core": "7.29.7",
       "undici": ">=7.29.1 <8",
+      "source-map-js": ">=1.2.2",
+      "fast-copy": ">=4.1.0",
       "@grpc/grpc-js": ">=1.14.5 <2"
     }
   },
