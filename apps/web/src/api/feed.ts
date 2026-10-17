@@ -128,6 +128,7 @@ export function useHideVideo() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
+      queryClient.invalidateQueries({ queryKey: queryKeys.categories.list() })
     },
   })
 }
