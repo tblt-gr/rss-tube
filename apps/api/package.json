@@ -2,7 +2,7 @@
   "name": "api",
   "license": "MIT",
   "author": "tblt-gr",
-  "version": "2.5.6",
+  "version": "2.5.7",
   "private": true,
   "scripts": {
     "build": "nest build && node scripts/rewrite-path-aliases.cjs",
