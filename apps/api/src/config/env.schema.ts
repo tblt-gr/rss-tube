@@ -14,11 +14,11 @@ export const envSchema = z
     AUTH_ENABLED: z
       .string()
       .transform((v) => v !== 'false' && v !== '0')
-      .default('true'),
+      .prefault('true'),
     ALLOW_INSECURE_NO_AUTH: z
       .string()
       .transform((v) => v === 'true' || v === '1')
-      .default('false'),
+      .prefault('false'),
     JWT_SECRET: z.string().optional(),
     JWT_EXPIRY: z
       .string()
@@ -31,13 +31,13 @@ export const envSchema = z
     TRUST_PROXY: z
       .string()
       .transform((v) => v === 'true' || v === '1')
-      .default('false'),
+      .prefault('false'),
     REFRESH_COOKIE_PATH: z.string().default('/'),
     TOTP_ENCRYPTION_KEY: z.string().optional(),
     TOTP_RESET: z
       .string()
       .transform((v) => v === 'true' || v === '1')
-      .default('false'),
+      .prefault('false'),
   })
   .superRefine((data, ctx) => {
     if (data.AUTH_ENABLED) {
