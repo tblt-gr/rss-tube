@@ -18,6 +18,10 @@ export class CategoriesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: CategoryListQuery = {}): Promise<Category[]> {
+    const visibleVideos: Prisma.VideoWhereInput = {
+      isHidden: false,
+      ...(query.hideWatched ? { watchedAt: null } : {}),
+    }
     const categories = await this.prisma.category.findMany({
       orderBy: { position: 'asc' },
       include: {
@@ -27,7 +31,7 @@ export class CategoriesService {
           select: {
             channel: {
               select: {
-                _count: { select: { videos: { where: { isHidden: false } } } },
+                _count: { select: { videos: { where: visibleVideos } } },
               },
             },
           },

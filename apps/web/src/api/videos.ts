@@ -176,6 +176,7 @@ export function useUpdateVideoPosition() {
       )
       if (isWatched) {
         queryClient.invalidateQueries({ queryKey: queryKeys.videos.all })
+        queryClient.invalidateQueries({ queryKey: queryKeys.categories.all })
       }
     },
     onError: (err) => {

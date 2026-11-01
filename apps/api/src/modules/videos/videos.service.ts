@@ -93,7 +93,7 @@ export class VideosService {
         AND (${includeMuted}::boolean IS TRUE OR c.id IS NULL OR c.muted = false)
         AND (${categoryId}::int IS NULL OR EXISTS (SELECT 1 FROM channel_categories cc WHERE cc.channel_id = c.id AND cc.category_id = ${categoryId}))
         AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
-        AND (${hideWatched}::boolean IS FALSE OR v.watched_at IS NULL)
+        AND (${hideWatched && !includeHidden}::boolean IS FALSE OR v.watched_at IS NULL)
         AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
         AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
         AND v.channel_id IS NOT NULL
@@ -158,7 +158,7 @@ export class VideosService {
       where.channelId = query.channelId
     }
 
-    if (query.hideWatched) {
+    if (query.hideWatched && !query.includeHidden) {
       where.watchedAt = null
     }
 
