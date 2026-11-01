@@ -54,6 +54,8 @@
       "prisma"
     ],
     "overrides": {
+      "minimatch": ">=11.0.1",
+      "glob": ">=14.0.2",
       "deepmerge-ts": ">=8.0.0",
       "flatted": ">=3.4.2",
       "socket.io-parser": ">=4.2.7",
