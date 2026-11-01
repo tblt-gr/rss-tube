@@ -134,7 +134,7 @@ describe('application OpenAPI document', () => {
       required: ['statusCode', 'message'],
       properties: {
         statusCode: { type: 'integer' },
-        message: { oneOf: expect.any(Array) },
+        message: { anyOf: expect.any(Array) },
       },
     })
     expect(document.components?.securitySchemes?.refreshCookie).toMatchObject({
