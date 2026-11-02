@@ -172,7 +172,7 @@ export class VideoActionsService {
 
     const updated = await this.prisma.video.update({
       where: { id },
-      data: { isHidden, ...(clearWatched ? { watchedAt: null } : {}) },
+      data: { isHidden, ...(clearWatched ? { watchedAt: null, savedPosition: null } : {}) },
       include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
     })
 
