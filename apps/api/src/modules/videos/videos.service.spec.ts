@@ -133,6 +133,32 @@ describe('VideosService', () => {
       expect(result.videos[0].isLiked).toBe(true)
     })
 
+    it('should present watched videos as hidden when hideWatched and includeHidden are set', async () => {
+      prisma.video.findMany.mockResolvedValue([
+        makeVideo({ id: 1, watchedAt: new Date('2024-02-01') }),
+        makeVideo({ id: 2 }),
+      ])
+      prisma.video.count.mockResolvedValue(2)
+
+      const result = await service.findAll({
+        page: 1,
+        limit: 30,
+        hideWatched: true,
+        includeHidden: true,
+      })
+
+      expect(result.videos.map((v) => v.isHidden)).toEqual([true, false])
+    })
+
+    it('should keep isHidden untouched when includeHidden is not set', async () => {
+      prisma.video.findMany.mockResolvedValue([makeVideo({ watchedAt: new Date('2024-02-01') })])
+      prisma.video.count.mockResolvedValue(1)
+
+      const result = await service.findAll({ page: 1, limit: 30, hideWatched: true })
+
+      expect(result.videos[0].isHidden).toBe(false)
+    })
+
     it('should compute isLiked: false when video is not in likes playlist', async () => {
       prisma.video.findMany.mockResolvedValue([makeVideo()])
       prisma.video.count.mockResolvedValue(1)
