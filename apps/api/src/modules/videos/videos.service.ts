@@ -125,7 +125,9 @@ export class VideosService {
     const total = Number(countRows[0].count)
 
     const likedVideoIds = await this.playlists.resolveLikedVideoIds(rows.map((r) => r.id))
-    const videos = rows.map((row) => rawRowToDto(row, likedVideoIds.has(row.id)))
+    const videos = rows.map((row) =>
+      presentWatchedAsHidden(rawRowToDto(row, likedVideoIds.has(row.id)), query),
+    )
 
     return {
       videos,
@@ -189,11 +191,18 @@ export class VideosService {
     const likedVideoIds = await this.playlists.resolveLikedVideoIds(videos.map((v) => v.id))
 
     return {
-      videos: videos.map((v) => videoToDto(v, likedVideoIds.has(v.id))),
+      videos: videos.map((v) =>
+        presentWatchedAsHidden(videoToDto(v, likedVideoIds.has(v.id)), query),
+      ),
       total,
       page: query.page,
       limit: query.limit,
       totalPages: Math.ceil(total / query.limit),
     }
   }
+}
+
+function presentWatchedAsHidden(video: Video, query: VideoListQuery): Video {
+  if (!query.hideWatched || !query.includeHidden || video.watchedAt == null) return video
+  return { ...video, isHidden: true }
 }

@@ -499,7 +499,7 @@
     "sectionInterface": "Interface",
     "sectionData": "Data",
     "hideWatchedLabel": "Hide watched videos",
-    "hideWatchedHint": "Watched videos are only filtered from the display. Turn this option off to see them again; the \"Hide\" button remains permanent.",
+    "hideWatchedHint": "Watched videos are removed from the feed. They stay visible, dimmed, in the hidden videos filter; \"Show in feed\" marks them as unwatched again.",
     "exportSettingsButton": "Export settings",
     "exportSettingsLoading": "Exporting…",
     "importSettingsButton": "Import settings",

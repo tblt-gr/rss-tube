@@ -164,9 +164,15 @@ export class VideoActionsService {
       throw new NotFoundException({ code: ErrorCode.VIDEO_NOT_FOUND })
     }
 
+    const settings = await this.prisma.settings.findUnique({
+      where: { id: 1 },
+      select: { hideWatchedGlobal: true },
+    })
+    const clearWatched = !isHidden && settings?.hideWatchedGlobal === true
+
     const updated = await this.prisma.video.update({
       where: { id },
-      data: { isHidden },
+      data: { isHidden, ...(clearWatched ? { watchedAt: null } : {}) },
       include: { channel: { select: CHANNEL_SUMMARY_SELECT } },
     })
 

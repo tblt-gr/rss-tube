@@ -499,7 +499,7 @@
     "sectionInterface": "Interface",
     "sectionData": "Données",
     "hideWatchedLabel": "Masquer les vidéos regardées",
-    "hideWatchedHint": "Les vidéos regardées sont seulement filtrées de l'affichage. Désactivez cette option pour les revoir ; le bouton \"Masquer\" reste permanent.",
+    "hideWatchedHint": "Les vidéos regardées sont retirées du flux. Elles restent visibles, grisées, via le filtre des vidéos masquées ; « Réafficher » les remet comme non regardées.",
     "exportSettingsButton": "Exporter les paramètres",
     "exportSettingsLoading": "Export en cours…",
     "importSettingsButton": "Importer les paramètres",
