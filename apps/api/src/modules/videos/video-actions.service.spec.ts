@@ -20,6 +20,9 @@ function createMockPrisma() {
       updateMany: vi.fn(),
       delete: vi.fn(),
     },
+    settings: {
+      findUnique: vi.fn().mockResolvedValue({ hideWatchedGlobal: false }),
+    },
     $transaction: vi.fn().mockImplementation((queries: Promise<unknown>[]) => Promise.all(queries)),
   }
 }
@@ -169,6 +172,43 @@ describe('VideoActionsService', () => {
         data: { isHidden: true },
         include: { channel: { select: { name: true, youtubeId: true, avatarUrl: true } } },
       })
+    })
+
+    it('should clear watchedAt and savedPosition when unhiding with hideWatchedGlobal on', async () => {
+      prisma.settings.findUnique.mockResolvedValue({ hideWatchedGlobal: true })
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ isHidden: true }))
+      prisma.video.update.mockResolvedValue(makeVideo())
+
+      await service.hide(1, false)
+
+      expect(prisma.video.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: { isHidden: false, watchedAt: null, savedPosition: null },
+        }),
+      )
+    })
+
+    it('should keep watchedAt when unhiding with hideWatchedGlobal off', async () => {
+      prisma.video.findUnique.mockResolvedValue(makeVideo({ isHidden: true }))
+      prisma.video.update.mockResolvedValue(makeVideo())
+
+      await service.hide(1, false)
+
+      expect(prisma.video.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { isHidden: false } }),
+      )
+    })
+
+    it('should not clear watchedAt when hiding', async () => {
+      prisma.settings.findUnique.mockResolvedValue({ hideWatchedGlobal: true })
+      prisma.video.findUnique.mockResolvedValue(makeVideo())
+      prisma.video.update.mockResolvedValue(makeVideo({ isHidden: true }))
+
+      await service.hide(1, true)
+
+      expect(prisma.video.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: { isHidden: true } }),
+      )
     })
 
     it('should return isLiked: false for hidden video update', async () => {
