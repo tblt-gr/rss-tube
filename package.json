@@ -19,6 +19,7 @@
     "docker:build": "docker compose --env-file .env.docker build",
     "docker:logs": "docker compose --env-file .env.docker logs -f",
     "docker:backup": "./scripts/backup.sh docker",
+    "docker:backups:export": "./scripts/export-backups.sh",
     "docker:restore": "./scripts/restore.sh docker",
     "docker:clear": "./scripts/clear.sh docker",
     "dev:down": "docker compose --env-file .env.dev -f docker-compose.dev.yml down",

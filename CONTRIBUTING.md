@@ -36,6 +36,7 @@ rss-tube/
 │           ├── features/           # one folder per feature area
 │           ├── hooks/ lib/ stores/ styles/ locales/
 ├── packages/shared/                # Zod schemas + constants shared by api and web
+├── docker/backup/                  # image of the backup service: postgres + backup-loop.sh
 ├── docs/                           # architecture · runbook · security · adr/
 ├── scripts/                        # docker-up · backup · restore · clear · release · hooks
 ├── docker-compose.yml              # postgres · backup · migrate · api · web
