@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { chmod, mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { execFile, spawn } from 'node:child_process'
+import { chmod, mkdir, mkdtemp, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -85,5 +85,92 @@ test('writes gzipped dumps readable by their owner only', async () => {
     } finally {
       process.kill(-child.pid, 'SIGKILL')
     }
+  })
+})
+
+async function writeDump(backupDir, name, ageSeconds) {
+  const path = join(backupDir, name)
+  const modified = new Date(Date.now() - ageSeconds * 1000)
+
+  await writeFile(path, 'dump')
+  await utimes(path, modified, modified)
+}
+
+function probeHealth(backupDir, interval) {
+  return new Promise((resolveProbe) => {
+    execFile(
+      scriptPath,
+      ['healthcheck'],
+      {
+        timeout: 5000,
+        env: {
+          ...process.env,
+          RSSTUBE_BACKUP_DIR: backupDir,
+          BACKUP_INTERVAL_SECONDS: String(interval),
+        },
+      },
+      (error, stdout, stderr) =>
+        resolveProbe({ code: error ? error.code : 0, output: stdout + stderr }),
+    )
+  })
+}
+
+async function withBackupDir(run) {
+  await withTempProject(async (projectDir) => {
+    const backupDir = join(projectDir, 'backups')
+    await mkdir(backupDir)
+
+    await run(backupDir)
+  })
+}
+
+test('healthcheck passes while the newest dump is younger than twice the interval', async () => {
+  await withBackupDir(async (backupDir) => {
+    await writeDump(backupDir, 'database-20260731-112505.sql.gz', 150)
+
+    const { code } = await probeHealth(backupDir, 100)
+
+    assert.equal(code, 0)
+  })
+})
+
+test('healthcheck fails once the newest dump is older than twice the interval', async () => {
+  await withBackupDir(async (backupDir) => {
+    await writeDump(backupDir, 'database-20260731-112505.sql.gz', 250)
+
+    const { code, output } = await probeHealth(backupDir, 100)
+
+    assert.equal(code, 1)
+    assert.match(output, /Newest backup is \d+s old; the limit is 200s\./)
+  })
+})
+
+test('healthcheck fails when no dump exists yet', async () => {
+  await withBackupDir(async (backupDir) => {
+    const { code, output } = await probeHealth(backupDir, 100)
+
+    assert.equal(code, 1)
+    assert.match(output, /No backup found/)
+  })
+})
+
+test('healthcheck judges the newest dump, not the oldest', async () => {
+  await withBackupDir(async (backupDir) => {
+    await writeDump(backupDir, 'database-20260101-000000.sql.gz', 100000)
+    await writeDump(backupDir, 'database-20260731-112505.sql.gz', 10)
+
+    const { code } = await probeHealth(backupDir, 100)
+
+    assert.equal(code, 0)
+  })
+})
+
+test('healthcheck only reads the backup directory', async () => {
+  await withBackupDir(async (backupDir) => {
+    await writeDump(backupDir, 'database-20260731-112505.sql.gz', 250)
+
+    await probeHealth(backupDir, 100)
+
+    assert.deepEqual(await readdir(backupDir), ['database-20260731-112505.sql.gz'])
   })
 })

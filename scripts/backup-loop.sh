@@ -6,8 +6,6 @@ backup_dir="${RSSTUBE_BACKUP_DIR:-/backups}"
 interval="${BACKUP_INTERVAL_SECONDS:-86400}"
 retention_days="${BACKUP_RETENTION_DAYS:-30}"
 
-mkdir -p "$backup_dir"
-
 latest_backup_age() {
   latest=$(ls -t "$backup_dir"/database-*.sql.gz 2>/dev/null | head -n1)
   [ -n "$latest" ] || return 1
@@ -39,6 +37,27 @@ prune_backups() {
     echo "Removed $removed backup(s) older than $retention_days days."
   fi
 }
+
+check_health() {
+  max_age=$((interval * 2))
+
+  if ! age=$(latest_backup_age); then
+    echo "No backup found in $backup_dir." >&2
+    return 1
+  fi
+
+  if [ "$age" -ge "$max_age" ]; then
+    echo "Newest backup is ${age}s old; the limit is ${max_age}s." >&2
+    return 1
+  fi
+}
+
+if [ "${1:-}" = "healthcheck" ]; then
+  check_health || exit 1
+  exit 0
+fi
+
+mkdir -p "$backup_dir"
 
 while true; do
   age=$(latest_backup_age || echo "")

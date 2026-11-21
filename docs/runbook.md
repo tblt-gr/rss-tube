@@ -56,12 +56,14 @@ against a newer schema requires restoring a backup taken before the migration.
 
 ## 3. Backup and restore
 
-Automatic daily dumps are produced by the `backup` service into `BACKUP_PATH` (`./backups`), pruned
-after `BACKUP_RETENTION_DAYS`. Manual backups and restores are documented in full in the
-[README](../README.md#backups). The essentials:
+Automatic daily dumps are produced by the `backup` service into the `rsstube_backups` volume (or
+into `BACKUP_PATH` when it is set), pruned after `BACKUP_RETENTION_DAYS`. The volume, the host-path
+option, manual backups and restores are documented in full in the [README](../README.md#backups).
+The essentials:
 
 ```bash
 ./scripts/backup.sh docker                                            # database + .env.docker
+./scripts/export-backups.sh                                           # automatic dumps, out of the volume
 ./scripts/restore.sh docker backups/database-20260713-102530.sql.gz   # asks for confirmation
 ./scripts/restore.sh docker backups/docker-20260713-102530 --yes      # unattended
 ```
@@ -75,6 +77,15 @@ Backups contain the database **and** the generated secrets in clear text. The sc
 
 Restoring a dump taken on a _newer_ schema than the current checkout cannot work — the script warns
 when `_prisma_migrations` in the dump mentions a migration the checkout does not have.
+
+To move an install whose `.env.docker` still sets `BACKUP_PATH=./backups` (the old template default)
+onto the volume, remove that line and recreate the service:
+
+```bash
+docker compose --env-file .env.docker up -d --build backup
+```
+
+The dumps already in `./backups` stay there; the service no longer prunes them.
 
 ## 4. Secret rotation
 
@@ -212,6 +223,22 @@ with exponential backoff before failing. Check the `postgres` healthcheck and th
 **`migrate` exits non-zero.** The API will not start. Read `docker compose logs migrate`, fix the
 schema drift, and re-run `./scripts/docker-up.sh`. Do not work around it by starting the API alone.
 
+**`rsstube_backup` is `unhealthy`.** No dump is newer than twice `BACKUP_INTERVAL_SECONDS`. Read the
+reason of the last probes, then the loop's own messages:
+
+```bash
+docker inspect --format '{{json .State.Health}}' rsstube_backup
+docker compose --env-file .env.docker logs backup
+```
+
+A failing `pg_dump` is logged as `Backup failed; keeping the previous backups.` and is retried only
+after a full interval; fix the cause (for instance a `POSTGRES_PASSWORD` that no longer matches the
+role, §4), then `docker compose --env-file .env.docker restart backup` to dump at once.
+
+**`rsstube_backup` is `Exited (127)` with `not a directory` in the mount error.** Docker Desktop on
+WSL2 restarted the container before it served a host bind mount. Remove `BACKUP_PATH` from
+`.env.docker` and recreate the service as in §3.
+
 **Container name conflict.** `docker compose --env-file .env.docker down`, then
 `./scripts/docker-up.sh`.
 
@@ -227,3 +254,6 @@ HTTPS origin when behind a front proxy, not `http://localhost:8080`), then recre
 Takes a backup first, then removes containers, project volumes, `.env.docker` and unused Docker data.
 It is the only supported way to wipe an instance; it works even when `.env.docker` is already gone by
 falling back to `.env.docker.example`.
+
+The automatic dumps live in the `rsstube_backups` volume, which goes with the other project volumes.
+Run `./scripts/export-backups.sh` first to keep them.

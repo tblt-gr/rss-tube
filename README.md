@@ -116,6 +116,7 @@ Docker network, and nginx proxies `/api` and `/socket.io` to the API container.
 ./scripts/docker-up.sh                                                # start, and upgrade after a git pull
 ./scripts/docker-down.sh                                              # stop and remove containers, keep the data
 ./scripts/backup.sh docker                                            # dump the database and copy .env.docker into backups/
+./scripts/export-backups.sh                                           # copy the automatic dumps out of their volume into backups/
 ./scripts/restore.sh docker backups/database-20260713-102530.sql.gz   # replace the database with a backup
 ./scripts/clear.sh docker                                             # backup, then wipe containers, volumes and .env.docker
 ```
@@ -128,12 +129,14 @@ pnpm docker:down   # stop and remove containers
 pnpm docker:build  # rebuild images without restarting
 pnpm docker:logs   # follow container logs
 pnpm docker:backup # dump the database and copy .env.docker into backups/
+pnpm docker:backups:export # copy the automatic dumps out of their volume into backups/
 pnpm docker:restore backups/database-20260713-102530.sql.gz # replace the database with a backup
 pnpm docker:clear  # backup, then destructive cleanup: containers, project volumes, .env.docker and unused Docker data
 ```
 
 `pnpm docker:clear` also works when `.env.docker` has already been removed by falling back to
-`.env.docker.example`.
+`.env.docker.example`. It removes the `rsstube_backups` volume with the other project volumes, so
+run `pnpm docker:backups:export` first to keep the automatic dumps.
 
 ## Quick Start for Development
 
@@ -238,18 +241,32 @@ openssl rand -hex 32   # generate a token manually
 
 The Docker stack ships a `backup` service that dumps the database once a day and deletes the dumps
 that exceed the retention window. It starts with `pnpm docker:up` and needs no host cron, so it
-follows the stack to any VPS.
+follows the stack to any VPS. The dumps live in the `rsstube_backups` Docker volume, so the service
+has no bind mount to wait for when Docker restarts its containers.
 
 Configure it in `.env.docker`:
 
-| Variable                  | Default     | Description                                   |
-| ------------------------- | ----------- | --------------------------------------------- |
-| `BACKUP_PATH`             | `./backups` | Where backups are written, on the host        |
-| `BACKUP_INTERVAL_SECONDS` | `86400`     | Delay between two backups (86400 = daily)     |
-| `BACKUP_RETENTION_DAYS`   | `30`        | Automatic backups older than this are deleted |
+| Variable                  | Default                          | Description                                                                                         |
+| ------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `BACKUP_PATH`             | unset (`rsstube_backups` volume) | Host directory to write the dumps to instead. Also where manual backups go (`./backups` when unset) |
+| `BACKUP_INTERVAL_SECONDS` | `86400`                          | Delay between two backups (86400 = daily)                                                           |
+| `BACKUP_RETENTION_DAYS`   | `30`                             | Automatic backups older than this are deleted                                                       |
 
-Each run writes `database-<timestamp>.sql.gz` into `BACKUP_PATH`. A failed dump is logged and leaves
-the previous backups untouched.
+Each run writes `database-<timestamp>.sql.gz`. A failed dump is logged and leaves the previous
+backups untouched.
+
+`pnpm docker:backups:export` copies the dumps out of the volume into `./backups`, readable by your
+account only, which is where the restore commands below expect them. With `BACKUP_PATH` set the
+dumps are already on the host and the command says so.
+
+**Host directory.** Set `BACKUP_PATH` to an absolute path (or one starting with `./`) to keep the
+dumps on the host, for example on a VPS. A host path is a bind mount: on Docker Desktop with WSL2,
+Docker restarts its containers before it serves bind mounts from the Linux distribution, so
+`rsstube_backup` stays `Exited (127)` and no dump is written. Keep the volume there.
+
+**Stalled loop.** The service reports `unhealthy` in `docker ps` once no dump is newer than twice
+`BACKUP_INTERVAL_SECONDS`. `docker inspect --format '{{json .State.Health}}' rsstube_backup` shows
+why.
 
 ### Manual backups
 
@@ -273,6 +290,9 @@ backup can be any of the three shapes the project produces:
 ./scripts/restore.sh docker backups/docker-20260713-102530/database.sql
 ```
 
+The automatic dumps are in the `rsstube_backups` volume, not on the host: run
+`pnpm docker:backups:export` first to get the `backups/database-<timestamp>.sql.gz` file.
+
 Postgres must be running. The script asks for confirmation before touching anything — pass `--yes`
 to skip the prompt, which is required when running unattended. It then:
 
@@ -292,9 +312,10 @@ checkout does not have.
 
 Backups carry the database and the generated secrets in clear text, so every directory and file
 written by the backup scripts is restricted to its owner (`700` and `600`). Automatic dumps are
-produced by a container running as root and are handed back to the owner of the backup directory,
-so they stay readable by the account that runs the restore below. Backups created before this
-applies keep their original permissions.
+produced by a container running as root. In a host directory they are handed back to the owner of
+that directory; in the volume they stay root-owned until `pnpm docker:backups:export` copies them
+to the account that runs the restore below. Backups created before this applies keep their original
+permissions.
 
 Restore a dump into a running stack:
 
