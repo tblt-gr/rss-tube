@@ -19,7 +19,7 @@
     "@fontsource-variable/roboto": "^5.2.10",
     "@tanstack/react-query": "^5.56.0",
     "@tanstack/react-query-devtools": "^5.56.0",
-    "i18next": "^26.0.1",
+    "i18next": "^26.7.2",
     "qrcode": "^1.5.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
