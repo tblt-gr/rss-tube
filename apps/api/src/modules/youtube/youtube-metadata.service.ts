@@ -12,21 +12,34 @@ const INT32_MAX = 2_147_483_647
 const YOUTUBE_FAILURE_THRESHOLD = 3
 const YOUTUBE_CIRCUIT_RESET_MS = 30_000
 
-const TRUSTED_META_HOSTS = new Set([
-  'www.youtube.com',
-  'youtube.com',
+const CHANNEL_PAGE_HOSTS = new Set(['www.youtube.com', 'youtube.com'])
+const CHANNEL_PAGE_PREFIXES = ['/@', '/channel/', '/c/', '/user/']
+
+const TRUSTED_REDIRECT_HOSTS = new Set([
+  ...CHANNEL_PAGE_HOSTS,
   'consent.youtube.com',
   'consent.google.com',
 ])
 
-function isTrustedMetaHost(hostname: string | undefined | null): boolean {
-  return TRUSTED_META_HOSTS.has((hostname ?? '').toLowerCase())
+function isTrustedRedirectHost(hostname: string | undefined | null): boolean {
+  return TRUSTED_REDIRECT_HOSTS.has((hostname ?? '').toLowerCase())
 }
 
-function isTrustedMetaUrl(url: string): boolean {
-  if (!URL.canParse(url)) return false
-  const parsed = new URL(url)
-  return parsed.protocol === 'https:' && parsed.port === '' && isTrustedMetaHost(parsed.hostname)
+function toChannelPageUrl(url: string): string | null {
+  if (!URL.canParse(url)) return null
+  const { protocol, port, hostname, pathname } = new URL(url)
+  if (protocol !== 'https:' || port !== '' || !CHANNEL_PAGE_HOSTS.has(hostname)) return null
+
+  const prefix = CHANNEL_PAGE_PREFIXES.find((candidate) => pathname.startsWith(candidate))
+  if (!prefix) return null
+  const name = pathname.slice(prefix.length).replace(/\/$/, '')
+  if (!name || name.includes('/')) return null
+
+  try {
+    return `https://www.youtube.com${prefix}${encodeURIComponent(decodeURIComponent(name))}`
+  } catch {
+    return null
+  }
 }
 
 function shouldCountDataApiFailure(error: unknown): boolean {
@@ -251,17 +264,18 @@ export class YoutubeMetadataService implements OnModuleInit {
   async resolveChannelMeta(
     channelPageUrl: string,
   ): Promise<{ channelId: string | null; avatarUrl: string | null; bannerUrl: string | null }> {
-    if (!isTrustedMetaUrl(channelPageUrl)) {
+    const pageUrl = toChannelPageUrl(channelPageUrl)
+    if (pageUrl === null) {
       return { channelId: null, avatarUrl: null, bannerUrl: null }
     }
 
     try {
       const response = await this.channelPageCircuit.execute(() =>
-        axios.get<string>(channelPageUrl, {
+        axios.get<string>(pageUrl, {
           timeout: 10_000,
           maxRedirects: 3,
           beforeRedirect: (options) => {
-            if (!isTrustedMetaHost(options.hostname)) {
+            if (!isTrustedRedirectHost(options.hostname)) {
               throw new Error(`Blocked redirect to untrusted host: ${options.hostname}`)
             }
           },

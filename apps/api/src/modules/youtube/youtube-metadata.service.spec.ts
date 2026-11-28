@@ -110,16 +110,47 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
 
-  it('accepts any trusted entry host, not only www.youtube.com', async () => {
-    for (const url of [
-      'https://youtube.com/channel/UC123',
-      'https://consent.youtube.com/channel/UC123',
+  it('rebuilds the channel page URL on www.youtube.com from its prefix and encoded name', async () => {
+    mockedAxiosGet.mockResolvedValue({ data: makePage() })
+
+    await service.resolveChannelMeta('https://youtube.com/@handle?view=1#about')
+    await service.resolveChannelMeta('https://user:secret@www.youtube.com/channel/UC_a-1/')
+    await service.resolveChannelMeta('https://www.youtube.com/c/Caf%C3%A9')
+    await service.resolveChannelMeta('https://www.youtube.com/user/a%2Fb')
+
+    expect(mockedAxiosGet.mock.calls.map(([url]) => url)).toEqual([
+      'https://www.youtube.com/@handle',
+      'https://www.youtube.com/channel/UC_a-1',
+      'https://www.youtube.com/c/Caf%C3%A9',
+      'https://www.youtube.com/user/a%2Fb',
+    ])
+  })
+
+  it('rejects paths that are not a channel page without any request', async () => {
+    for (const path of [
+      '',
+      'watch?v=abc',
+      '@',
+      'channel/',
+      '@handle/videos',
+      '/evil.example.com',
+      '@%E0%A4%A',
     ]) {
-      mockedAxiosGet.mockResolvedValueOnce({ data: makePage() })
-      const result = await service.resolveChannelMeta(url)
-      expect(result.channelId).toBe('UC123')
+      const result = await service.resolveChannelMeta(`https://www.youtube.com/${path}`)
+      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
     }
-    expect(mockedAxiosGet).toHaveBeenCalledTimes(2)
+    expect(mockedAxiosGet).not.toHaveBeenCalled()
+  })
+
+  it('rejects redirect-only hosts as entry URLs', async () => {
+    for (const url of [
+      'https://consent.youtube.com/channel/UC123',
+      'https://consent.google.com/channel/UC123',
+    ]) {
+      const result = await service.resolveChannelMeta(url)
+      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
+    }
+    expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
 
   it('returns null fields when the request fails', async () => {
