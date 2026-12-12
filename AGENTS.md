@@ -25,17 +25,20 @@ There is no `pnpm dev`. Docker: `pnpm docker:up` / `docker:down` / `docker:logs`
 **One fact lives in exactly one document.** Never copy a value between files — link to it. If a
 change alters behaviour, update the owning document in the same pull request.
 
-| Owner                                            | Owns                                                                                      |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| [`docs/architecture.md`](./docs/architecture.md) | Modules, request flows, realtime events, Prisma models, why the system is single-instance |
-| [`docs/design.md`](docs/design.md)               | Design system — **read before any frontend work**                                         |
-| [`docs/security.md`](./docs/security.md)         | Threat model, sessions, rate limits, HTTP headers                                         |
-| [`docs/runbook.md`](./docs/runbook.md)           | Deploy, backup, secret rotation, 2FA reset, TLS                                           |
-| [`docs/adr/`](./docs/adr/)                       | Structural decisions                                                                      |
-| [`CONTRIBUTING.md`](./CONTRIBUTING.md)           | Repo layout, aliases, routes, code style, git workflow, a11y, i18n                        |
-| [`README.md`](./README.md)                       | Environment variables, stack, commands, backups                                           |
-| `apps/web/src/styles/variables.css`              | Every design token value                                                                  |
-| `apps/api/src/config/env.schema.ts`              | Every environment variable and its default                                                |
+| Owner                                              | Owns                                                                                      |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`docs/architecture.md`](./docs/architecture.md)   | Modules, request flows, realtime events, Prisma models, why the system is single-instance |
+| [`docs/design.md`](docs/design.md)                 | Design system — **read before any frontend work**                                         |
+| [`docs/security.md`](./docs/security.md)           | Threat model, sessions, rate limits, HTTP headers                                         |
+| [`docs/runbook.md`](./docs/runbook.md)             | Deploy, backup, secret rotation, 2FA reset, TLS                                           |
+| [`docs/adr/`](./docs/adr/)                         | Structural decisions                                                                      |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md)             | Development setup, repo layout, aliases, routes, code style, git workflow, a11y, i18n     |
+| [`README.md`](./README.md)                         | Features, stack, quick start, version badges (bump them with any major upgrade)           |
+| [`docs/installation.md`](./docs/installation.md)   | Docker install, stack commands, endpoints, troubleshooting                                |
+| [`docs/configuration.md`](./docs/configuration.md) | Environment variables                                                                     |
+| [`docs/backups.md`](./docs/backups.md)             | Automatic and manual backups, restore                                                     |
+| `apps/web/src/styles/variables.css`                | Every design token value                                                                  |
+| `apps/api/src/config/env.schema.ts`                | Every environment variable and its default                                                |
 
 ## Never violate
 
@@ -69,7 +72,7 @@ The rules most often broken here. Everything else is in `CONTRIBUTING.md`.
 Deliberate choices that look like bugs — read the linked section before changing them:
 `RSS_CONCURRENCY` defaulting to 1 and the single-instance constraint
 ([architecture](./docs/architecture.md#3-feed-refresh-flow)), the refresh interval living in the
-`settings` table rather than the environment ([README](./README.md#configuration)), the
+`settings` table rather than the environment ([configuration](./docs/configuration.md)), the
 `security-headers.conf` / `proxy-hide-headers.conf` mirror
 ([security](./docs/security.md#6-http-security-headers)), and `TOTP_ENCRYPTION_KEY` rotation
 ([runbook](./docs/runbook.md#4-secret-rotation)).
