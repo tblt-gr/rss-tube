@@ -8,7 +8,7 @@ export type MigratedPostgres = {
 }
 
 export async function startMigratedPostgres(apiRoot: string): Promise<MigratedPostgres> {
-  const container = await new PostgreSqlContainer('postgres:16-alpine').start()
+  const container = await new PostgreSqlContainer('postgres:18-alpine').start()
   const connectionString = container.getConnectionUri()
 
   try {

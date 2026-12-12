@@ -2,7 +2,7 @@ name: rsstube-dev
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     container_name: rsstube_postgres_dev
     restart: unless-stopped
     environment:
@@ -12,7 +12,7 @@ services:
     ports:
       - '5432:5432'
     volumes:
-      - postgres_dev_data:/var/lib/postgresql/data
+      - postgres18_dev_data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-rsstube}']
       interval: 5s
@@ -22,8 +22,8 @@ services:
       - rsstube_dev_network
 
 volumes:
-  postgres_dev_data:
-    name: rsstube_postgres_dev_data
+  postgres18_dev_data:
+    name: rsstube_postgres18_dev_data
 
 networks:
   rsstube_dev_network:
