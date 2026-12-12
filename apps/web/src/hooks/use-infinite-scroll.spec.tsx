@@ -42,6 +42,7 @@ describe('useInfiniteScroll', () => {
     class MockIntersectionObserver implements IntersectionObserver {
       readonly root = null
       readonly rootMargin = ''
+      readonly scrollMargin = ''
       readonly thresholds = [0.1]
 
       constructor(cb: IntersectionCallback) {
