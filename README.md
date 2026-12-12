@@ -14,7 +14,7 @@
 
 <hr>
 <p align="center">
-<a href="#screenshots">Screenshots</a> &bull;
+<a href="#demo">Demo</a> &bull;
 <a href="#features">Features</a> &bull;
 <a href="#stack">Stack</a> &bull;
 <a href="#quick-start-with-docker">Quick Start</a> &bull;
@@ -32,17 +32,17 @@ required**. Organize them into categories, filter out what you don't want to see
 everything from one interface, on your own server. Self-hosted, single-user, one `docker compose`
 away.
 
+## Demo
+
+https://github.com/user-attachments/assets/c37ef943-0082-4523-b8bf-f57cfb47ce2f
+
+Browse every screen, grouped by feature, in the [screenshot gallery](./docs/screenshots.md).
+
 ## Status
 
 RssTube is stable and actively maintained. The latest supported release is available from
 [GitHub Releases](https://github.com/tblt-gr/rss-tube/releases/latest); unreleased commits on `main`
 are not supported for production deployments.
-
-## Screenshots
-
-https://github.com/user-attachments/assets/c37ef943-0082-4523-b8bf-f57cfb47ce2f
-
-Browse every screen, grouped by feature, in the [screenshot gallery](./docs/screenshots.md).
 
 ## Features
 
