@@ -40,6 +40,8 @@ are not supported for production deployments.
 
 ## Screenshots
 
+https://github.com/user-attachments/assets/c37ef943-0082-4523-b8bf-f57cfb47ce2f
+
 Browse every screen, grouped by feature, in the [screenshot gallery](./docs/screenshots.md).
 
 ## Features
