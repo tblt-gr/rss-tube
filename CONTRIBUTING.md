@@ -10,7 +10,7 @@ Before writing code, read the reference documentation under [`docs/`](./docs/) â
 
 ## Repository layout
 
-pnpm monorepo. Node >= 22.22, pnpm >= 9.
+pnpm monorepo. Node >= 26, pnpm >= 9.
 
 ```
 rss-tube/

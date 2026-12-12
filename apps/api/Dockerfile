@@ -1,5 +1,5 @@
-FROM node:22-alpine@sha256:16e22a550f3863206a3f701448c45f7912c6896a62de43add43bb9c86130c3e2 AS base
-RUN corepack enable pnpm
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS base
+RUN npm install --global corepack@0.37.0 && corepack enable pnpm
 WORKDIR /app
 
 # ---- Dependencies ----
@@ -37,8 +37,8 @@ ENV NODE_ENV=production
 # The pinned digest lags behind Alpine security updates, so refresh its packages
 RUN apk upgrade --no-cache
 # Every npm release bundles a vulnerable brace-expansion; nothing here needs npm,
-# so drop it and call the Prisma CLI straight from node_modules/.bin
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+# nor Corepack or pnpm, so drop them and call the Prisma CLI straight from node_modules/.bin
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/pnpm /usr/local/bin/pnpx
 WORKDIR /app/apps/api
 COPY --from=builder /app/apps/api/dist ./dist
 COPY --from=prod-deps /app/apps/api/node_modules ./node_modules

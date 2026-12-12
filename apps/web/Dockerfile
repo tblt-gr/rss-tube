@@ -1,5 +1,5 @@
-FROM node:22-alpine@sha256:16e22a550f3863206a3f701448c45f7912c6896a62de43add43bb9c86130c3e2 AS base
-RUN corepack enable pnpm
+FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS base
+RUN npm install --global corepack@0.37.0 && corepack enable pnpm
 WORKDIR /app
 
 # ---- Dependencies ----

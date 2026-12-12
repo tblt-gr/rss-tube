@@ -77,7 +77,7 @@ are not supported for production deployments.
 | API      | NestJS 12 · Fastify · Prisma 7 · PostgreSQL 18 · Socket.IO  |
 | Frontend | React 19 · Vite 6 · TanStack Query · Zustand · React Router |
 | Shared   | Zod schemas (API ↔ web)                                     |
-| Infra    | Docker Compose · Nginx · Node 22                            |
+| Infra    | Docker Compose · Nginx · Node 26                            |
 
 ## Quick Start with Docker
 
