@@ -5,7 +5,7 @@
 <a href="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml"><img src="https://github.com/tblt-gr/rss-tube/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
 <a href="https://github.com/tblt-gr/rss-tube/releases/latest"><img src="https://img.shields.io/github/v/release/tblt-gr/rss-tube?sort=semver&amp;display_name=tag" alt="Latest release"></a>
 <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript 6.0"></a>
-<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white" alt="NestJS 11"></a>
+<a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white" alt="NestJS 12"></a>
 <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
 <a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white" alt="Prisma 7"></a>
 <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 18"></a>
@@ -74,7 +74,7 @@ are not supported for production deployments.
 
 | Layer    | Technology                                                  |
 | -------- | ----------------------------------------------------------- |
-| API      | NestJS 11 · Fastify · Prisma 7 · PostgreSQL 18 · Socket.IO  |
+| API      | NestJS 12 · Fastify · Prisma 7 · PostgreSQL 18 · Socket.IO  |
 | Frontend | React 19 · Vite 6 · TanStack Query · Zustand · React Router |
 | Shared   | Zod schemas (API ↔ web)                                     |
 | Infra    | Docker Compose · Nginx · Node 22                            |
