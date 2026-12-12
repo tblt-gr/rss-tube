@@ -135,6 +135,19 @@ All commit messages in English.
 - Title follows conventional commit format
 - Link the related issue in the PR description
 - Fill in `.github/PULL_REQUEST_TEMPLATE.md` — it is pre-filled when opening a PR
+- Set the milestone of the next release, the open `vX.Y.0` milestone. If none is open, ask the
+  maintainer before opening the PR
+- Add the labels that describe the change, so the release notes and the milestone stay readable
+
+| The PR…                                             | Labels                                                                                                |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| adds or improves a feature (`feat`)                 | `enhancement`                                                                                         |
+| fixes a bug (`fix`)                                 | `bug`                                                                                                 |
+| improves performance (`perf`)                       | `perf`                                                                                                |
+| restructures code without changing behaviour        | `refactor`                                                                                            |
+| changes documentation only (`docs`)                 | `documentation`                                                                                       |
+| updates or patches a dependency                     | `dependencies`, plus `javascript`, `docker`, `docker_compose` or `github_actions` for what it touches |
+| fixes a vulnerability or hardens a security control | `security`, in addition to the labels above                                                           |
 
 ### Merging
 
