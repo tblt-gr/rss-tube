@@ -88,3 +88,22 @@ set_env_value() {
   mv "$tmp_file" "$file"
   restrict_env_file "$file"
 }
+
+refuse_unmigrated_volume() {
+  legacy="$1"
+  current="$2"
+
+  command -v docker >/dev/null 2>&1 || return 0
+  docker volume inspect "$legacy" >/dev/null 2>&1 || return 0
+
+  if docker volume inspect "$current" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  printf '%s\n' "Refusing to start: the volume $legacy holds a PostgreSQL 16 database, but" >&2
+  printf '%s\n' "$current does not exist yet. PostgreSQL 18 cannot read the old volume, so" >&2
+  printf '%s\n' "starting now would give you an empty database." >&2
+  printf '%s\n' "Follow \"Upgrading PostgreSQL 16 to 18\" in docs/runbook.md to carry your data over," >&2
+  printf '%s\n' "or run 'docker volume create $current' to start from scratch on purpose." >&2
+  exit 1
+}

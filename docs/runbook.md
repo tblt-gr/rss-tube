@@ -54,6 +54,69 @@ first when the release contains a migration:
 **Downgrades are not supported.** Prisma migrations only move forward; rolling back to an older image
 against a newer schema requires restoring a backup taken before the migration.
 
+### Upgrading PostgreSQL 16 to 18
+
+Releases that ship PostgreSQL 18 store the database in a **new** volume, `rsstube_postgres18_data`,
+mounted at `/var/lib/postgresql` (the official 18 image keeps its data in a versioned subdirectory
+there). PostgreSQL cannot open a 16 cluster, and the old volume is never mounted by the new stack, so
+the data has to be carried over with a dump. The old volume `rsstube_postgres_data` is left untouched
+and is your rollback.
+
+`./scripts/docker-up.sh` refuses to start while the old volume exists and the new one does not, so an
+upgrade cannot land on an empty database by accident. Run these steps from the **old** checkout, then
+move to the new one where indicated. Allow a few minutes of downtime.
+
+```bash
+./scripts/backup.sh docker
+docker compose --env-file .env.docker down
+git pull --ff-only
+docker compose --env-file .env.docker build
+docker compose --env-file .env.docker up -d --wait postgres
+./scripts/restore.sh docker backups/docker-<timestamp> --yes
+./scripts/docker-up.sh
+```
+
+1. `backup.sh` writes the plain SQL dump `backups/docker-<timestamp>/database.sql` (and prints its
+   path). Any earlier dump taken on PostgreSQL 16, including the automatic `database-*.sql.gz` ones
+   from `./scripts/export-backups.sh`, restores into 18 the same way.
+2. `down` stops the containers and keeps every volume.
+3. `up -d --wait postgres` creates the empty 18 volume and starts only the database.
+4. `restore.sh` replays the dump and runs `migrate`, as in §3.
+5. `docker-up.sh` starts the rest of the stack.
+
+Check the result before trusting it: log in, then compare row counts with the old database.
+
+```bash
+docker compose --env-file .env.docker exec postgres sh -c \
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT version()" \
+   -c "SELECT count(*) FROM videos"'
+```
+
+Keep `rsstube_postgres_data` for as long as you want a way back, then remove it with
+`docker volume rm rsstube_postgres_data`. `./scripts/clear.sh docker` does not touch it.
+
+**Rollback.** Stop the stack, return to the previous version and start it again; it mounts the old
+volume, which still holds the database as it was when you stopped it:
+
+```bash
+docker compose --env-file .env.docker down
+git checkout <previous-tag>
+./scripts/docker-up.sh
+```
+
+Anything written after the upgrade is not in the old volume, and it cannot be carried back: a dump
+taken on 18 does not load into 16 (`unrecognized configuration parameter "transaction_timeout"`).
+Decide on the rollback before the new stack has taken writes you care about, and keep the 16 dump from
+step 1.
+
+**Development database.** `pnpm dev:db` refuses to start for the same reason, with
+`rsstube_postgres_dev_data` and `rsstube_postgres18_dev_data`. To keep your dev data, take
+`./scripts/backup.sh dev`, run `docker compose --env-file .env.dev -f docker-compose.dev.yml down`,
+update, start the database with
+`docker compose --env-file .env.dev -f docker-compose.dev.yml up -d --wait postgres`, then
+`./scripts/restore.sh dev backups/dev-<timestamp> --yes`. To start from scratch instead, run
+`docker volume create rsstube_postgres18_dev_data` and then `pnpm dev:db`.
+
 ## 3. Backup and restore
 
 Automatic daily dumps are produced by the `backup` service into the `rsstube_backups` volume (or

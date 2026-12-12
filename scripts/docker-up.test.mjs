@@ -43,7 +43,14 @@ async function createFakeDocker(projectDir) {
 
   await writeFile(
     dockerPath,
-    ['#!/bin/sh', 'printf "%s\\n" "$*" > "$RSSTUBE_DOCKER_ARGS_LOG"'].join('\n'),
+    [
+      '#!/bin/sh',
+      'if [ "$1 $2" = "volume inspect" ]; then',
+      '  case " ${RSSTUBE_FAKE_VOLUMES:-} " in *" $3 "*) exit 0 ;; esac',
+      '  exit 1',
+      'fi',
+      'printf "%s\\n" "$*" > "$RSSTUBE_DOCKER_ARGS_LOG"',
+    ].join('\n'),
   )
   await chmod(dockerPath, 0o755)
 
@@ -100,6 +107,53 @@ test('creates .env.docker from template with generated secrets and starts compos
     assert.equal(values.CORS_ORIGIN, 'http://localhost:8080')
     assert.equal(dockerArgs.trim(), 'compose --env-file .env.docker up --build')
     assert.equal(await mode(join(projectDir, '.env.docker')), '600')
+  })
+})
+
+test('refuses to start on an empty database when only the PostgreSQL 16 volume exists', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      'POSTGRES_PASSWORD=generated_by_docker_up\n',
+    )
+
+    await assert.rejects(
+      runDockerUp(projectDir, { RSSTUBE_FAKE_VOLUMES: 'rsstube_postgres_data' }),
+      (error) => {
+        assert.match(error.stderr, /Upgrading PostgreSQL 16 to 18/)
+        assert.match(error.stderr, /docker volume create rsstube_postgres18_data/)
+        return true
+      },
+    )
+    await assert.rejects(readFile(join(projectDir, 'docker-args.log'), 'utf8'), { code: 'ENOENT' })
+  })
+})
+
+test('starts once the PostgreSQL 18 volume exists next to the old one', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      'POSTGRES_PASSWORD=generated_by_docker_up\n',
+    )
+
+    const dockerArgs = await runDockerUp(projectDir, {
+      RSSTUBE_FAKE_VOLUMES: 'rsstube_postgres_data rsstube_postgres18_data',
+    })
+
+    assert.equal(dockerArgs.trim(), 'compose --env-file .env.docker up --build')
+  })
+})
+
+test('starts on a fresh install where neither volume exists', async () => {
+  await withTempProject(async (projectDir) => {
+    await writeFile(
+      join(projectDir, '.env.docker.example'),
+      'POSTGRES_PASSWORD=generated_by_docker_up\n',
+    )
+
+    const dockerArgs = await runDockerUp(projectDir)
+
+    assert.equal(dockerArgs.trim(), 'compose --env-file .env.docker up --build')
   })
 })
 

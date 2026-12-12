@@ -44,5 +44,7 @@ fi
 
 restrict_env_file "$env_file"
 
+refuse_unmigrated_volume rsstube_postgres_data rsstube_postgres18_data
+
 cd "$project_dir"
 docker compose --env-file .env.docker up --build

@@ -8,6 +8,8 @@ template_file="$project_dir/.env.dev.example"
 
 . "$script_dir/lib/env.sh"
 
+refuse_unmigrated_volume rsstube_postgres_dev_data rsstube_postgres18_dev_data
+
 if [ -f "$env_file" ]; then
   restrict_env_file "$env_file"
   printf '%s\n' ".env.dev already exists; keeping existing values."

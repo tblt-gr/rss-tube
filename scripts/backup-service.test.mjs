@@ -29,7 +29,7 @@ test('starts the backup image from the same pinned postgres image as the databas
   const database = compose.match(/^ {2}postgres:\n(?:.*\n)*? {4}image: (\S+)$/m)?.[1]
   const base = dockerfile.match(/^FROM (\S+)/m)?.[1]
 
-  assert.match(database, /^postgres:16-alpine@sha256:[a-f0-9]{64}$/)
+  assert.match(database, /^postgres:18-alpine@sha256:[a-f0-9]{64}$/)
   assert.equal(base, database)
 })
 
@@ -37,7 +37,7 @@ test('has no bind mount unless BACKUP_PATH opts into one', () => {
   const mounts = [...servicesSection.matchAll(/^ {6}- (\S+:\/\S+)$/gm)].map((match) => match[1])
 
   assert.deepEqual(mounts, [
-    'postgres_data:/var/lib/postgresql/data',
+    'postgres18_data:/var/lib/postgresql',
     '${BACKUP_PATH:-backups}:/backups',
   ])
 })

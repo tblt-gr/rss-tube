@@ -8,7 +8,7 @@
 <a href="https://nestjs.com/"><img src="https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white" alt="NestJS 11"></a>
 <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19"></a>
 <a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white" alt="Prisma 7"></a>
-<a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 16"></a>
+<a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 18"></a>
 <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
@@ -74,7 +74,7 @@ are not supported for production deployments.
 
 | Layer    | Technology                                                  |
 | -------- | ----------------------------------------------------------- |
-| API      | NestJS 11 · Fastify · Prisma 7 · PostgreSQL 16 · Socket.IO  |
+| API      | NestJS 11 · Fastify · Prisma 7 · PostgreSQL 18 · Socket.IO  |
 | Frontend | React 19 · Vite 6 · TanStack Query · Zustand · React Router |
 | Shared   | Zod schemas (API ↔ web)                                     |
 | Infra    | Docker Compose · Nginx · Node 22                            |
