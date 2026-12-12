@@ -14,7 +14,6 @@
 
 <hr>
 <p align="center">
-<a href="#demo">Demo</a> &bull;
 <a href="#features">Features</a> &bull;
 <a href="#stack">Stack</a> &bull;
 <a href="#quick-start-with-docker">Quick Start</a> &bull;
@@ -31,8 +30,6 @@ Subscribe to YouTube channels through their public RSS feeds — **no Google acc
 required**. Organize them into categories, filter out what you don't want to see, and watch
 everything from one interface, on your own server. Self-hosted, single-user, one `docker compose`
 away.
-
-## Demo
 
 https://github.com/user-attachments/assets/c37ef943-0082-4523-b8bf-f57cfb47ce2f
 
