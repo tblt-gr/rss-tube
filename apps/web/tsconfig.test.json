@@ -1,7 +1,7 @@
 {
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
-    "types": ["vitest/globals", "@testing-library/jest-dom", "youtube"]
+    "types": ["vitest/globals", "@testing-library/jest-dom/vitest", "youtube"]
   },
   "include": ["src"],
   "exclude": [
