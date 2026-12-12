@@ -1,7 +1,7 @@
 # Runbook
 
-Operational procedures for a running instance. Installation and day-to-day commands live in the
-[README](../README.md); this file covers what to do when something has to change or has gone wrong.
+Operational procedures for a running instance. Installation and day-to-day commands live in
+[`installation.md`](installation.md); this file covers what to do when something has to change or has gone wrong.
 
 Every command assumes the repository root and the Docker deployment
 (`docker compose --env-file .env.docker …`). Development equivalents use `.env.dev` and
@@ -121,7 +121,7 @@ update, start the database with
 
 Automatic daily dumps are produced by the `backup` service into the `rsstube_backups` volume (or
 into `BACKUP_PATH` when it is set), pruned after `BACKUP_RETENTION_DAYS`. The volume, the host-path
-option, manual backups and restores are documented in full in the [README](../README.md#backups).
+option, manual backups and restores are documented in full in [`backups.md`](backups.md).
 The essentials:
 
 ```bash

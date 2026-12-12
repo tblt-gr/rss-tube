@@ -8,6 +8,59 @@ Before writing code, read the reference documentation under [`docs/`](./docs/) â
 [documentation index](./README.md#documentation) says which file owns what. Frontend work starts with
 [`docs/design.md`](docs/design.md).
 
+## Development setup
+
+```bash
+pnpm install    # Install dependencies
+pnpm dev:db     # Creates .env.dev if missing, then starts PostgreSQL
+pnpm dev:api    # Applies migrations, then starts API watch mode
+pnpm dev:web    # Vite dev server with --mode dev
+pnpm dev:down   # stop dev containers, keep volumes
+pnpm dev:backup # dump the database and copy .env.dev into backups/
+pnpm dev:clear  # backup, then destructive cleanup: containers, project volumes and .env.dev
+
+pnpm build      # Build all packages
+pnpm lint       # Lint all packages
+pnpm test       # Test all packages
+
+pnpm --filter api test:int  # API integration tests, on a throwaway PostgreSQL container
+pnpm --filter web test:e2e  # Playwright setup/login/2FA journey, on a throwaway stack
+```
+
+`test:int` and `test:e2e` both need a running Docker daemon and a generated Prisma client
+(`pnpm --filter api exec prisma generate`, once per clone). `test:e2e` also needs the Playwright
+browser once: `pnpm --filter web exec playwright install chromium`.
+
+The first dev script you run creates `.env.dev` from `.env.dev.example`, generates `JWT_SECRET`,
+`POSTGRES_PASSWORD`, `TOTP_ENCRYPTION_KEY`, and updates `DATABASE_URL` to use that password through the host port:
+
+```bash
+DATABASE_URL=postgresql://rsstube:<POSTGRES_PASSWORD>@localhost:5432/rsstube
+```
+
+Use `.env.dev` for local development. `pnpm dev:db`, `pnpm dev:api`, and `pnpm dev:web` create it if
+missing. `pnpm dev:api` applies existing Prisma migrations before starting the API watcher. The API
+and Prisma config load `.env.dev` before `.env`, and Vite loads it through `pnpm dev:web` with
+`--mode dev`.
+
+### Endpoints
+
+| Service    | Dev                     |
+| ---------- | ----------------------- |
+| Web        | `http://localhost:5173` |
+| API        | `http://localhost:3000` |
+| WebSocket  | `ws://localhost:3000`   |
+| PostgreSQL | `localhost:5432`        |
+
+### Migrations
+
+```bash
+pnpm --filter api exec prisma migrate deploy               # apply existing migrations
+pnpm --filter api exec prisma generate                     # generate Prisma Client
+pnpm --filter api exec prisma migrate dev --name <name>    # create a new migration
+pnpm --filter api exec prisma studio                       # GUI
+```
+
 ## Repository layout
 
 pnpm monorepo. Node >= 26, pnpm >= 9.
@@ -212,15 +265,20 @@ is never a follow-up ticket.
 
 What to update, depending on what moved:
 
-| Change                                                              | Update                   |
-| ------------------------------------------------------------------- | ------------------------ |
-| Prisma model, module, request flow, realtime event, state ownership | `docs/architecture.md`   |
-| Design token, breakpoint, shared UI primitive, layout rule          | `docs/design.md`         |
-| Deployment, backup, secret, TLS or recovery procedure               | `docs/runbook.md`        |
-| Auth, rate limit, HTTP header, secret handling                      | `docs/security.md`       |
-| A structural decision that is hard to reverse                       | a new ADR in `docs/adr/` |
-| Environment variable, user-facing feature or command                | `README.md`              |
-| Directory layout, path alias, SPA route, code convention            | this file                |
+| Change                                                                          | Update                                       |
+| ------------------------------------------------------------------------------- | -------------------------------------------- |
+| Prisma model, module, request flow, realtime event, state ownership             | `docs/architecture.md`                       |
+| Design token, breakpoint, shared UI primitive, layout rule                      | `docs/design.md`                             |
+| Deployment, secret, TLS or recovery procedure                                   | `docs/runbook.md`                            |
+| Backup or restore behaviour                                                     | `docs/backups.md`                            |
+| Auth, rate limit, HTTP header, secret handling                                  | `docs/security.md`                           |
+| A structural decision that is hard to reverse                                   | a new ADR in `docs/adr/`                     |
+| Environment variable                                                            | `docs/configuration.md`                      |
+| Install step, stack command, endpoint                                           | `docs/installation.md`                       |
+| User-facing feature                                                             | `README.md`                                  |
+| Major version of TypeScript, NestJS, React, Prisma, PostgreSQL, Vite or Node.js | the version badges at the top of `README.md` |
+| Development command                                                             | this file                                    |
+| Directory layout, path alias, SPA route, code convention                        | this file                                    |
 
 Three rules keep these documents honest:
 
