@@ -14,7 +14,6 @@
 
 <hr>
 <p align="center">
-<a href="#screenshots">Screenshots</a> &bull;
 <a href="#features">Features</a> &bull;
 <a href="#stack">Stack</a> &bull;
 <a href="#quick-start-with-docker">Quick Start</a> &bull;
@@ -32,29 +31,15 @@ required**. Organize them into categories, filter out what you don't want to see
 everything from one interface, on your own server. Self-hosted, single-user, one `docker compose`
 away.
 
+https://github.com/user-attachments/assets/c37ef943-0082-4523-b8bf-f57cfb47ce2f
+
+Browse every screen, grouped by feature, in the [screenshot gallery](./docs/screenshots.md).
+
 ## Status
 
 RssTube is stable and actively maintained. The latest supported release is available from
 [GitHub Releases](https://github.com/tblt-gr/rss-tube/releases/latest); unreleased commits on `main`
 are not supported for production deployments.
-
-## Screenshots
-
-| Feed                                                                                   | Player                                                                                   |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| <img src=".github/assets/screenshots/feed.png" alt="Feed view" width="100%">           | <img src=".github/assets/screenshots/player.png" alt="Player view" width="100%">         |
-| Channels                                                                               | Filters                                                                                  |
-| <img src=".github/assets/screenshots/channel.png" alt="Channels view" width="100%">    | <img src=".github/assets/screenshots/filters.png" alt="Filters view" width="100%">       |
-| Playlists                                                                              | Playlist                                                                                 |
-| <img src=".github/assets/screenshots/playlists.png" alt="Playlists view" width="100%"> | <img src=".github/assets/screenshots/playlist.png" alt="Playlist view" width="100%">     |
-| Markers                                                                                | Categories                                                                               |
-| <img src=".github/assets/screenshots/markers.png" alt="Markers view" width="100%">     | <img src=".github/assets/screenshots/categories.png" alt="Categories view" width="100%"> |
-| History                                                                                | Statistics                                                                               |
-| <img src=".github/assets/screenshots/history.png" alt="History view" width="100%">     | <img src=".github/assets/screenshots/statistics.png" alt="Statistics view" width="100%"> |
-| Account                                                                                | Login                                                                                    |
-| <img src=".github/assets/screenshots/account.png" alt="Account view" width="100%">     | <img src=".github/assets/screenshots/login.png" alt="Login view" width="100%">           |
-| Settings                                                                               | Mobile                                                                                   |
-| <img src=".github/assets/screenshots/settings.png" alt="Settings view" width="100%">   | <img src=".github/assets/screenshots/mobile_mode.png" alt="Mobile mode" width="100%">    |
 
 ## Features
 
@@ -383,6 +368,7 @@ docker compose --env-file .env.docker down
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | [`docs/architecture.md`](./docs/architecture.md) | Runtime topology, modules, refresh and auth flows, realtime events, data model, accepted constraints |
 | [`docs/design.md`](docs/design.md)               | Design system: themes, tokens, breakpoints, layout, shared components                                |
+| [`docs/screenshots.md`](./docs/screenshots.md)   | Screenshot gallery of every screen, grouped by feature                                               |
 | [`docs/runbook.md`](./docs/runbook.md)           | Deploy, upgrade, backup/restore, secret rotation, 2FA reset, TLS, troubleshooting                    |
 | [`docs/security.md`](./docs/security.md)         | Threat model, sessions, rate limits, secrets, HTTP headers, supply chain                             |
 | [`docs/adr/`](./docs/adr/)                       | Architecture Decision Records                                                                        |
