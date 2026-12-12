@@ -29,7 +29,7 @@ ENV VITE_API_URL=$VITE_API_URL
 RUN pnpm build
 
 # ---- Runner (Nginx, unprivileged) ----
-FROM quay.io/nginx/nginx-unprivileged:1.30-alpine-slim@sha256:b0e2380aaf8e6e64528e8e3bd2ca580c358b510388395d65aead739a0eb56b7b AS runner
+FROM quay.io/nginx/nginx-unprivileged:1.30-alpine-slim@sha256:169b069632fc542f6cee7a4bc7df2c50c27364faa26df14a0fbff44ea2092607 AS runner
 USER root
 # The pinned digest lags behind Alpine security updates, so refresh its packages
 RUN apk upgrade --no-cache
