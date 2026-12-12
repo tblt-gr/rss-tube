@@ -56,8 +56,10 @@ The rules most often broken here. Everything else is in `CONTRIBUTING.md`.
 
 - Do exactly what the ticket asks — no extra feature, no opportunistic refactor. One ticket covers
   backend **and** frontend; never ship half.
-- One branch and one PR per issue. After opening a PR, post a structured review comment on it
-  (Critical / Warnings / Suggestions / Pre-existing issues). Resolve a thread once its fix is pushed.
+- One branch and one PR per issue. Give every PR the next release milestone and the labels that
+  match its type ([CONTRIBUTING](./CONTRIBUTING.md#pull-requests)). After opening a PR, post a
+  structured review comment on it (Critical / Warnings / Suggestions / Pre-existing issues). Resolve
+  a thread once its fix is pushed.
 - On merge: close the issue and move the ticket to Done.
 - Do not open a GitHub issue unless explicitly asked.
 - Do not commit agent-generated scratch `.md` files. Delete a worktree once its work is pushed.
