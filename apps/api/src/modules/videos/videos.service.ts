@@ -73,7 +73,7 @@ export class VideosService {
     const channelId = query.channelId ?? null
     const includeHidden = query.includeHidden ?? false
     const includeMuted = query.includeMuted ?? false
-    const hideWatched = query.hideWatched ?? false
+    const excludeWatched = shouldExcludeWatched(query)
     const hideShorts = query.hideShorts ?? false
     const hideLive = query.hideLive ?? false
     const limit = query.limit
@@ -93,7 +93,7 @@ export class VideosService {
         AND (${includeMuted}::boolean IS TRUE OR c.id IS NULL OR c.muted = false)
         AND (${categoryId}::int IS NULL OR EXISTS (SELECT 1 FROM channel_categories cc WHERE cc.channel_id = c.id AND cc.category_id = ${categoryId}))
         AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
-        AND (${hideWatched && !includeHidden}::boolean IS FALSE OR v.watched_at IS NULL)
+        AND (${excludeWatched}::boolean IS FALSE OR v.watched_at IS NULL)
         AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
         AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
         AND v.channel_id IS NOT NULL
@@ -160,7 +160,7 @@ export class VideosService {
       where.channelId = query.channelId
     }
 
-    if (query.hideWatched && !query.includeHidden) {
+    if (shouldExcludeWatched(query)) {
       where.watchedAt = null
     }
 
@@ -200,6 +200,10 @@ export class VideosService {
       totalPages: Math.ceil(total / query.limit),
     }
   }
+}
+
+function shouldExcludeWatched(query: VideoListQuery): boolean {
+  return Boolean(query.excludeWatched || (query.hideWatched && !query.includeHidden))
 }
 
 function presentWatchedAsHidden(video: Video, query: VideoListQuery): Video {
