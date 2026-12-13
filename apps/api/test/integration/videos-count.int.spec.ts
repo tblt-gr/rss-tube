@@ -60,6 +60,17 @@ describe('VideosService count (integration)', () => {
     await expect(service.count({ q: 'garden' })).resolves.toEqual({ total: 2 })
   })
 
+  it('leaves out visible videos that have no linked channel', async () => {
+    await createVideo(db.prisma, {
+      youtubeId: 'eeeeeeeeeee',
+      title: 'Gardening detached',
+      channelId: null,
+    })
+
+    await expect(service.count({})).resolves.toEqual({ total: 2 })
+    await expect(service.count({ q: 'garden' })).resolves.toEqual({ total: 2 })
+  })
+
   it('respects hideWatched with and without a search query', async () => {
     await expect(service.count({ hideWatched: true })).resolves.toEqual({ total: 1 })
     await expect(service.count({ q: 'garden', hideWatched: true })).resolves.toEqual({ total: 1 })

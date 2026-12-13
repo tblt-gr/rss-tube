@@ -119,7 +119,10 @@ export class VideosService {
   }
 
   async count(query: VideoCountQuery): Promise<VideoCountResponse> {
-    if (!query.q) return { total: await this.prisma.video.count({ where: listWhere(query) }) }
+    if (!query.q) {
+      const where = { ...listWhere(query), channelId: { not: null } }
+      return { total: await this.prisma.video.count({ where }) }
+    }
 
     const tsQuery = buildPrefixTsQuery(query.q)
     if (tsQuery === '') return { total: 0 }

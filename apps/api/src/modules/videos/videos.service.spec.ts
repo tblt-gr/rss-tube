@@ -234,14 +234,18 @@ describe('VideosService', () => {
   })
 
   describe('count', () => {
-    it('should count visible videos of unmuted or detached channels', async () => {
+    it('should count visible videos of unmuted channels only', async () => {
       prisma.video.count.mockResolvedValue(1128)
 
       const result = await service.count({})
 
       expect(result).toEqual({ total: 1128 })
       expect(prisma.video.count).toHaveBeenCalledWith({
-        where: { OR: [{ channelId: null }, { channel: { muted: false } }], isHidden: false },
+        where: {
+          OR: [{ channelId: null }, { channel: { muted: false } }],
+          isHidden: false,
+          channelId: { not: null },
+        },
       })
       expect(prisma.video.findMany).not.toHaveBeenCalled()
     })
@@ -256,6 +260,7 @@ describe('VideosService', () => {
           OR: [{ channelId: null }, { channel: { muted: false } }],
           isHidden: false,
           watchedAt: null,
+          channelId: { not: null },
         },
       })
     })

@@ -193,7 +193,8 @@ the query cache.
 
 The counts in the feed category bar are computed by the API: per category by `/categories`, and for
 the _All_ chip by `/videos/count`, which counts each video once even when its channel sits in several
-categories. Both are cached under the same category query key, so one invalidation refreshes them
+categories and leaves out videos that have no linked channel, even though the feed still lists them.
+Both are cached under the same category query key, so one invalidation refreshes them
 together.
 
 Realtime updates arrive over Socket.IO and invalidate query keys. The app never polls.
