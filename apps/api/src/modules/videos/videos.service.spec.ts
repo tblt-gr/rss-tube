@@ -159,6 +159,17 @@ describe('VideosService', () => {
       expect(result.videos[0].isHidden).toBe(false)
     })
 
+    it('should filter watched videos out when excludeWatched overrides includeHidden', async () => {
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.video.count.mockResolvedValue(0)
+
+      await service.findAll({ page: 1, limit: 30, includeHidden: true, excludeWatched: true })
+
+      expect(prisma.video.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: expect.objectContaining({ watchedAt: null }) }),
+      )
+    })
+
     it('should compute isLiked: false when video is not in likes playlist', async () => {
       prisma.video.findMany.mockResolvedValue([makeVideo()])
       prisma.video.count.mockResolvedValue(1)

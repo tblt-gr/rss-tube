@@ -46,6 +46,7 @@ are not supported for production deployments.
 - **Filters**: whitelist/blacklist on title/description, per-channel and global
 - **Playlists, Watch Later and Liked Videos** with thumbnails and ordering
 - **Integrated player**: saved position, playback speed, editable markers
+- **Channel page** with sorting, search and a toggle to hide watched videos
 - **Import/export** with selective import, merge mode and per-step progress
 - **Settings**: auto-save on change and channel search
 - **Real-time** WebSocket updates on refresh

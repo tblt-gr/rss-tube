@@ -38,6 +38,7 @@ export const VideoListQuerySchema = z.object({
   includeHidden: QueryBooleanSchema.optional(),
   includeMuted: QueryBooleanSchema.optional(),
   hideWatched: QueryBooleanSchema.optional(),
+  excludeWatched: QueryBooleanSchema.optional(),
   hideShorts: QueryBooleanSchema.optional(),
   hideLive: QueryBooleanSchema.optional(),
   q: z.string().trim().min(1).max(200).optional(),

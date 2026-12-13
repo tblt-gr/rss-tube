@@ -669,6 +669,9 @@
     "avatarAlt": "{{name}} avatar",
     "bannerAlt": "{{name}} banner",
     "emptyState": "No videos for this channel.",
+    "allWatchedState": "All videos have been watched.",
+    "hideWatched": "Hide watched videos",
+    "toolbarLabel": "Sort and filter videos",
     "openOnYoutube": "Open on YouTube",
     "actions": "Channel actions",
     "muteButton": "Mute",
@@ -681,7 +684,6 @@
     "editButton": "Edit",
     "deleteButton": "Delete",
     "searchPlaceholder": "Search in {{name}}",
-    "sortLabel": "Sort videos",
     "sortRecent": "Most recent",
     "sortPopular": "Popular",
     "sortOldest": "Oldest"

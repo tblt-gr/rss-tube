@@ -109,6 +109,7 @@ async function main() {
       [
         'categoryId',
         'channelId',
+        'excludeWatched',
         'hideLive',
         'hideShorts',
         'hideWatched',
