@@ -365,11 +365,10 @@ describe('PlaylistView — Sort', () => {
 
     const sortButton = screen.getByRole('button', { name: 'playlistView.sortAriaLabel' })
     const icon = sortButton.querySelector('svg')
-    const path = sortButton.querySelector('path')
 
     expect(sortButton.textContent).toBe('playlistView.sort.dateAddedNewest')
     expect(icon).toBe(sortButton.lastElementChild)
-    expect(path).toHaveAttribute('d', 'M7.41 7.84L12 12.42l4.59-4.58L18 9.25l-6 6-6-6z')
+    expect(icon).toHaveAttribute('data-icon', 'chevron-down')
   })
 
   it('opens sort menu when sort button is clicked', async () => {
