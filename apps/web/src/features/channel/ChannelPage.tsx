@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import type { Channel } from '@shared/schemas/channel.schema'
 import { useChannelByYoutubeId } from '@/api/channels'
-import { useInfiniteFeedVideos } from '@/api/feed'
+import { useFeedVideos, useInfiniteFeedVideos } from '@/api/feed'
 import { useSettings } from '@/api/settings'
 import { usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
@@ -58,6 +58,11 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   const [deletingChannel, setDeletingChannel] = useState<Channel | null>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [sortBy, setSortBy] = useState<SortOption>('recent')
+  const [watchedFilter, setWatchedFilter] = useState({ channel: youtubeChannelId, hide: false })
+  if (watchedFilter.channel !== youtubeChannelId) {
+    setWatchedFilter({ channel: youtubeChannelId, hide: false })
+  }
+  const hideWatched = watchedFilter.hide
 
   const queueNext = usePlayerStore((s) => s.queueNext)
   const push = useToastStore((s) => s.push)
@@ -76,23 +81,34 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
   useSetSearchPlaceholder(
     channel?.name ? t('channelPage.searchPlaceholder', { name: channel.name }) : undefined,
   )
+  const channelQuery = {
+    page: 1,
+    channelId: channel?.id,
+    includeHidden: true,
+    includeMuted: true,
+    q: searchQuery || undefined,
+  }
+  const { data: channelTotals } = useFeedVideos(
+    { ...channelQuery, limit: 1 },
+    { enabled: channel !== undefined },
+  )
+  const channelTotal = channelTotals?.total ?? 0
   const {
     data,
     isLoading,
+    isPlaceholderData,
     error,
     fetchNextPage,
     hasNextPage = false,
     isFetchingNextPage = false,
   } = useInfiniteFeedVideos(
     {
-      page: 1,
+      ...channelQuery,
       limit: DEFAULT_PAGE_LIMIT,
-      channelId: channel?.id,
-      includeHidden: true,
-      includeMuted: true,
-      q: searchQuery || undefined,
       sort: SORT_QUERY[sortBy].sort,
       order: SORT_QUERY[sortBy].order,
+      hideWatched: hideWatched || undefined,
+      excludeWatched: hideWatched || undefined,
     },
     { enabled: channel !== undefined },
   )
@@ -202,7 +218,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
                 )}
               </div>
               <div className={styles.videoCount}>
-                {t('channelPage.videoCount', { count: data?.total ?? 0 })}
+                {t('channelPage.videoCount', { count: channelTotal })}
               </div>
             </div>
             {channel && (
@@ -236,7 +252,7 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
       )}
 
       {channel && (
-        <div className={styles.chipBar} role="toolbar" aria-label={t('channelPage.sortLabel')}>
+        <div className={styles.chipBar} role="toolbar" aria-label={t('channelPage.toolbarLabel')}>
           <Chip active={sortBy === 'recent'} onClick={() => setSortBy('recent')}>
             {t('channelPage.sortRecent')}
           </Chip>
@@ -246,13 +262,24 @@ export function ChannelPage({ sidebarOpen = true }: ChannelPageProps) {
           <Chip active={sortBy === 'oldest'} onClick={() => setSortBy('oldest')}>
             {t('channelPage.sortOldest')}
           </Chip>
+          <span className={styles.chipSeparator} aria-hidden="true" />
+          <Chip
+            active={hideWatched}
+            onClick={() => setWatchedFilter({ channel: youtubeChannelId, hide: !hideWatched })}
+          >
+            {t('channelPage.hideWatched')}
+          </Chip>
         </div>
       )}
 
       {isLoading && <FeedSkeleton columnCount={columnCount} showChannelName={false} />}
 
-      {!isLoading && !error && data && data.videos.length === 0 && (
-        <p className={styles.emptyState}>{t('channelPage.emptyState')}</p>
+      {!isLoading && !isPlaceholderData && !error && data && data.videos.length === 0 && (
+        <p className={styles.emptyState}>
+          {hideWatched && channelTotal > 0
+            ? t('channelPage.allWatchedState')
+            : t('channelPage.emptyState')}
+        </p>
       )}
 
       {!error && data && data.videos.length > 0 && (
