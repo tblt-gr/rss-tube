@@ -233,6 +233,56 @@ describe('VideosService', () => {
     })
   })
 
+  describe('count', () => {
+    it('should count visible videos of unmuted channels only', async () => {
+      prisma.video.count.mockResolvedValue(1128)
+
+      const result = await service.count({})
+
+      expect(result).toEqual({ total: 1128 })
+      expect(prisma.video.count).toHaveBeenCalledWith({
+        where: {
+          OR: [{ channelId: null }, { channel: { muted: false } }],
+          isHidden: false,
+          channelId: { not: null },
+        },
+      })
+      expect(prisma.video.findMany).not.toHaveBeenCalled()
+    })
+
+    it('should exclude watched videos when hideWatched is set', async () => {
+      prisma.video.count.mockResolvedValue(3)
+
+      await service.count({ hideWatched: true })
+
+      expect(prisma.video.count).toHaveBeenCalledWith({
+        where: {
+          OR: [{ channelId: null }, { channel: { muted: false } }],
+          isHidden: false,
+          watchedAt: null,
+          channelId: { not: null },
+        },
+      })
+    })
+
+    it('should count search matches without fetching rows', async () => {
+      prisma.$queryRaw.mockResolvedValueOnce([{ count: BigInt(7) }])
+
+      const result = await service.count({ q: 'garden' })
+
+      expect(result).toEqual({ total: 7 })
+      expect(prisma.$queryRaw).toHaveBeenCalledTimes(1)
+      expect(prisma.video.count).not.toHaveBeenCalled()
+    })
+
+    it('should return zero when the search query has no usable token', async () => {
+      const result = await service.count({ q: '!!!' })
+
+      expect(result).toEqual({ total: 0 })
+      expect(prisma.$queryRaw).not.toHaveBeenCalled()
+    })
+  })
+
   describe('findAll with search query', () => {
     it('should use searchVideos when query.q is provided', async () => {
       const videoRow = {

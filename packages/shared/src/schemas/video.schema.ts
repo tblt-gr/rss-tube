@@ -46,6 +46,12 @@ export const VideoListQuerySchema = z.object({
   order: z.enum(['asc', 'desc']).optional(),
 })
 
+export const VideoCountQuerySchema = VideoListQuerySchema.pick({ q: true, hideWatched: true })
+
+export const VideoCountResponseSchema = z.object({
+  total: z.number().int().nonnegative(),
+})
+
 export const VideoListResponseSchema = z.object({
   videos: z.array(VideoSchema),
   total: z.number().int().nonnegative(),
@@ -96,6 +102,8 @@ export type HideVideoDto = z.infer<typeof HideVideoSchema>
 export type MaterializeExternalVideoDto = z.infer<typeof MaterializeExternalVideoSchema>
 export type SavePositionDto = z.infer<typeof SavePositionSchema>
 export type VideoListQuery = z.infer<typeof VideoListQuerySchema>
+export type VideoCountQuery = z.infer<typeof VideoCountQuerySchema>
+export type VideoCountResponse = z.infer<typeof VideoCountResponseSchema>
 export type VideoListResponse = z.infer<typeof VideoListResponseSchema>
 export type VideoSuggestionsQuery = z.infer<typeof VideoSuggestionsQuerySchema>
 export type VideoSuggestionsResponse = z.infer<typeof VideoSuggestionsResponseSchema>

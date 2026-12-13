@@ -66,7 +66,7 @@ expose no controller.
 | `channel-filters` | `/channels/:channelId/filters`         | Per-channel whitelist/blacklist filters                                 |
 | `global-filters`  | `/global-filters`                      | Filters applied to every channel                                        |
 | `feed`            | `/feed`                                | RSS refresh, scheduling, realtime progress                              |
-| `videos`          | `/videos`                              | Read, hide, progress, suggestions, search                               |
+| `videos`          | `/videos`                              | Read, count, hide, progress, suggestions, search                        |
 | `markers`         | `/videos/:videoId/markers`, `/markers` | Per-video markers and global list                                       |
 | `playlists`       | `/playlists`                           | Playlists, Watch Later, Likes, item ordering                            |
 | `history`         | `/history`                             | Watch history, sessions, purge                                          |
@@ -190,6 +190,12 @@ State is split along one rule: **TanStack Query owns everything the server knows
 everything only the browser knows.** Server data is never mirrored into a Zustand store; client
 concerns — player queue, theme, toasts, refresh progress, the in-memory access token — never live in
 the query cache.
+
+The counts in the feed category bar are computed by the API: per category by `/categories`, and for
+the _All_ chip by `/videos/count`, which counts each video once even when its channel sits in several
+categories and leaves out videos that have no linked channel, even though the feed still lists them.
+Both are cached under the same category query key, so one invalidation refreshes them
+together.
 
 Realtime updates arrive over Socket.IO and invalidate query keys. The app never polls.
 
