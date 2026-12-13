@@ -6,7 +6,7 @@ YouTube embed player. There is no Google account, no multi-tenancy and no horizo
 
 This document covers the shape of the system and why it has that shape. Dependency versions are read
 from the `package.json` files, environment variables from
-[`README.md`](../README.md#configuration) and `apps/api/src/config/env.schema.ts`, repository layout
+[`configuration.md`](configuration.md) and `apps/api/src/config/env.schema.ts`, repository layout
 and conventions from [`CONTRIBUTING.md`](../CONTRIBUTING.md#repository-layout), and the design system
 from [`design.md`](design.md).
 
