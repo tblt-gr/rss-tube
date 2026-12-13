@@ -75,11 +75,13 @@ export class DataExportService {
           field: f.field,
           mode: f.mode,
           expressions: f.expressions,
+          isEnabled: f.isEnabled,
         })),
       })),
       globalFilters: globalFilters.map((f) => ({
         field: f.field,
         expressions: f.expressions,
+        isEnabled: f.isEnabled,
       })),
       playlists: playlists.map((p) => ({
         name: p.name,

@@ -18,6 +18,7 @@ const channelFilters: ChannelFilter[] = [
     field: 'TITLE',
     mode: 'BLACKLIST',
     expressions: ['ads'],
+    isEnabled: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
@@ -27,6 +28,7 @@ const channelFilters: ChannelFilter[] = [
     field: 'DESCRIPTION',
     mode: 'WHITELIST',
     expressions: ['tutorial'],
+    isEnabled: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
@@ -36,6 +38,7 @@ const channelFilters: ChannelFilter[] = [
     field: 'TITLE',
     mode: 'BLACKLIST',
     expressions: ['sponsor'],
+    isEnabled: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
@@ -87,6 +90,7 @@ vi.mock('@/hooks/use-infinite-scroll', () => ({
 vi.mock('@/api/channel-filters', () => ({
   useChannelFilters: () => useChannelFiltersMock(),
   useDeleteChannelFilter: () => ({ mutate: vi.fn() }),
+  useUpdateChannelFilter: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 
 vi.mock('@/stores/toast-store', () => ({

@@ -95,12 +95,12 @@ sequenceDiagram
 
     Sched->>Feed: every Settings.refreshIntervalMinutes
     Feed->>Feed: skip if a refresh is already running
-    Feed->>DB: load unmuted channels + their filters
+    Feed->>DB: load unmuted channels + enabled channel and global filters
     loop per channel, p-limit(RSS_CONCURRENCY)
         Feed->>Feed: skip if fetched < 30 min ago (unless force)
         Feed->>Rss: GET the channel RSS feed
         Rss-->>Feed: parsed entries
-        Feed->>Feed: apply channel filters, then global filters
+        Feed->>Feed: apply enabled channel filters, then enabled global filters
         Feed->>DB: upsert new videos, update lastFetchedAt
         Feed->>Ws: refresh:progress { current, total }
         Ws-->>Web: socket event
@@ -213,8 +213,8 @@ Thirteen models, defined in `apps/api/prisma/schema.prisma`. Code is `camelCase`
 | `Category`        | `categories`         | Channel categories (`position`, `muted`)                                               |
 | `Channel`         | `channels`           | Channels (generated `nameSort`, avatar/banner, shorts and live flags, `lastFetchedAt`) |
 | `ChannelCategory` | `channel_categories` | Channel ↔ category join table                                                          |
-| `ChannelFilter`   | `channel_filters`    | Per-channel filter (`field`, `mode`, `expressions[]`)                                  |
-| `GlobalFilter`    | `global_filters`     | Filter applied to every channel                                                        |
+| `ChannelFilter`   | `channel_filters`    | Per-channel filter (`field`, `mode`, `expressions[]`, `isEnabled`)                     |
+| `GlobalFilter`    | `global_filters`     | Filter applied to every channel (`field`, `expressions[]`, `isEnabled`)                |
 | `Video`           | `videos`             | Videos + generated `search_vector` (tsvector, GIN index)                               |
 | `Marker`          | `markers`            | Timestamped markers on a video                                                         |
 | `Playlist`        | `playlists`          | Playlists (unique `slug`, `type`, thumbnail)                                           |
@@ -241,8 +241,9 @@ already reads, while `WatchSession` records what actually happened (start, heart
 duration, completion state) and feeds `/stats` and `/history` — see
 [ADR 0005](./adr/0005-playback-position-on-video.md).
 Filters exist at two levels, `ChannelFilter` and `GlobalFilter`, both applied at insert time during
-refresh. `Settings` is a singleton row, not an environment file, because these values are edited
-from the UI.
+refresh. Both persist `isEnabled`: only enabled filters take part in ingestion (refreshes and the
+initial import on subscription), and toggling one never changes videos already stored. `Settings` is a
+singleton row, not an environment file, because these values are edited from the UI.
 
 ## 7. Search
 

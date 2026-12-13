@@ -64,6 +64,7 @@ model ChannelFilter {
   field       FilterField
   mode        FilterMode
   expressions String[]
+  isEnabled   Boolean     @default(true) @map("is_enabled")
   createdAt   DateTime    @default(now()) @map("created_at")
   updatedAt   DateTime    @updatedAt @map("updated_at")
   channel     Channel     @relation(fields: [channelId], references: [id], onDelete: Cascade)
@@ -174,6 +175,7 @@ model GlobalFilter {
   id          Int         @id @default(autoincrement())
   field       FilterField
   expressions String[]
+  isEnabled   Boolean     @default(true) @map("is_enabled")
   createdAt   DateTime    @default(now()) @map("created_at")
   updatedAt   DateTime    @updatedAt @map("updated_at")
 
