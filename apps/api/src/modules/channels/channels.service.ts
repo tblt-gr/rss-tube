@@ -13,6 +13,7 @@ import type {
   ChannelListResponse,
   CreateChannelDto,
   DeleteChannelDto,
+  ResolveChannelResponse,
   UpdateChannelDto,
 } from '@shared/schemas/channel.schema'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
@@ -27,6 +28,12 @@ import { toRssUrl } from '@lib/youtube-utils'
 import { compareTextInsensitive } from '@lib/text-sort'
 import { applyGlobalFilters } from '@modules/feed/filter-entries'
 import { describeHttpError } from '@lib/error-redaction'
+import { isYoutubeHandle } from '@shared/youtube-id'
+
+type ResolvedChannelInput = {
+  youtubeId: string
+  pageName?: string | null
+}
 
 type ChannelMetadataInput = {
   id: number
@@ -34,6 +41,13 @@ type ChannelMetadataInput = {
   name: string
   avatarUrl: string | null
   bannerUrl: string | null
+}
+
+const ENABLED_FILTERS = { where: { isEnabled: true } }
+const ENABLED_FILTER_PREVIEWS = {
+  ...ENABLED_FILTERS,
+  orderBy: { createdAt: 'asc' as const },
+  take: 3,
 }
 
 @Injectable()
@@ -53,7 +67,7 @@ export class ChannelsService {
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
-    const youtubeId = await this.resolveYoutubeId(dto.input)
+    const youtubeId = (await this.resolveYoutubeId(dto.input))?.youtubeId
     if (!youtubeId) {
       throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
     }
@@ -112,7 +126,9 @@ export class ChannelsService {
     periodDate.setDate(periodDate.getDate() - settings.feedPeriodDays)
 
     const periodFiltered = entries.filter((e) => e.publishedAt >= periodDate)
-    const globalFilters = await this.prisma.globalFilter.findMany()
+    const globalFilters = await this.prisma.globalFilter.findMany({
+      where: { isEnabled: true },
+    })
     const filtered = applyGlobalFilters(
       periodFiltered,
       globalFilters as { field: 'TITLE' | 'DESCRIPTION'; expressions: string[] }[],
@@ -133,7 +149,7 @@ export class ChannelsService {
 
     const channelWithCategories = await this.prisma.channel.findUnique({
       where: { id: channel.id },
-      include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+      include: { categories: true, filters: ENABLED_FILTER_PREVIEWS },
     })
     return this.toDto(channelWithCategories!)
   }
@@ -182,38 +198,59 @@ export class ChannelsService {
     }
   }
 
-  private async resolveYoutubeId(input: string): Promise<string | null> {
+  async resolve(input: string): Promise<ResolveChannelResponse> {
+    const resolved = await this.resolveYoutubeId(input)
+    if (!resolved) {
+      throw new NotFoundException({ code: ErrorCode.CHANNEL_UNRESOLVABLE })
+    }
+
+    const { youtubeId, pageName } = resolved
+    const stored = await this.prisma.channel.findUnique({
+      where: { youtubeId },
+      select: { name: true },
+    })
+    if (stored) return { youtubeChannelId: youtubeId, name: stored.name }
+
+    const name =
+      pageName !== undefined
+        ? pageName
+        : (
+            await this.youtubeMetadata.resolveChannelMeta(
+              `https://www.youtube.com/channel/${youtubeId}`,
+            )
+          ).name
+    return { youtubeChannelId: youtubeId, name }
+  }
+
+  private async resolveYoutubeId(input: string): Promise<ResolvedChannelInput | null> {
     const trimmed = input.trim()
 
     if (/^UC[\w-]+$/.test(trimmed)) {
-      return trimmed
+      return { youtubeId: trimmed }
     }
 
-    if (/^@[\w.-]+$/.test(trimmed)) {
-      const channelMeta = await this.youtubeMetadata.resolveChannelMeta(
-        `https://www.youtube.com/${trimmed}`,
-      )
-      return channelMeta.channelId
+    if (trimmed.startsWith('@') && !trimmed.includes('/') && isYoutubeHandle(trimmed)) {
+      return this.resolveFromChannelPage(`https://www.youtube.com/${trimmed}`)
     }
 
     try {
       const parsed = new URL(trimmed)
       const rssChannelId = parsed.searchParams.get('channel_id')
       if (rssChannelId && /^UC[\w-]+$/.test(rssChannelId)) {
-        return rssChannelId
+        return { youtubeId: rssChannelId }
       }
 
       const channelMatch = parsed.pathname.match(/^\/channel\/(UC[\w-]+)\/?$/)
       if (channelMatch) {
-        return channelMatch[1]
+        return { youtubeId: channelMatch[1] }
       }
 
       if (parsed.hostname === 'youtube.com' || parsed.hostname === 'www.youtube.com') {
-        const handleMatch = parsed.pathname.match(/^\/@[\w.-]+\/?$/)
-        if (handleMatch) {
+        const handle = /^\/(@[^/]+)\/?$/.exec(parsed.pathname)?.[1]
+        const isNamedPath = /^\/(?:c|user)\/[^/]+\/?$/.test(parsed.pathname)
+        if (isNamedPath || (handle !== undefined && isYoutubeHandle(handle))) {
           parsed.hostname = 'www.youtube.com'
-          const channelMeta = await this.youtubeMetadata.resolveChannelMeta(parsed.href)
-          return channelMeta.channelId
+          return await this.resolveFromChannelPage(parsed.href)
         }
       }
     } catch {
@@ -221,6 +258,11 @@ export class ChannelsService {
     }
 
     return null
+  }
+
+  private async resolveFromChannelPage(pageUrl: string): Promise<ResolvedChannelInput | null> {
+    const { channelId, name } = await this.youtubeMetadata.resolveChannelMeta(pageUrl)
+    return channelId ? { youtubeId: channelId, pageName: name } : null
   }
 
   async findAll(
@@ -241,10 +283,7 @@ export class ChannelsService {
           take: query.limit,
           include: {
             categories: true,
-            filters: {
-              orderBy: { createdAt: 'asc' },
-              take: 3,
-            },
+            filters: ENABLED_FILTER_PREVIEWS,
           },
         }),
       ])
@@ -261,10 +300,7 @@ export class ChannelsService {
       orderBy: [{ nameSort: 'asc' }, { id: 'asc' }],
       include: {
         categories: true,
-        filters: {
-          orderBy: { createdAt: 'asc' },
-          take: 3,
-        },
+        filters: ENABLED_FILTER_PREVIEWS,
       },
     })
     return channels.map((c) => this.toDto(c))
@@ -273,7 +309,7 @@ export class ChannelsService {
   async findOne(id: number): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({
       where: { id },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -308,7 +344,7 @@ export class ChannelsService {
       }
       return tx.channel.findUnique({
         where: { id },
-        include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+        include: { categories: true, filters: ENABLED_FILTER_PREVIEWS },
       })
     })
     return this.toDto(channelWithCategories!)
@@ -317,7 +353,7 @@ export class ChannelsService {
   async refreshMetadata(id: number): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({
       where: { id },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -349,7 +385,7 @@ export class ChannelsService {
         avatarUrl,
         bannerUrl,
       },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
 
     await this.prisma.video.updateMany({
@@ -472,7 +508,7 @@ export class ChannelsService {
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({
       where: { youtubeId: youtubeChannelId },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -496,6 +532,7 @@ export class ChannelsService {
       field: 'TITLE' | 'DESCRIPTION'
       mode: 'WHITELIST' | 'BLACKLIST'
       expressions: string[]
+      isEnabled: boolean
       createdAt: Date
       updatedAt: Date
     }[]
@@ -517,6 +554,7 @@ export class ChannelsService {
         field: filter.field,
         mode: filter.mode,
         expressions: filter.expressions,
+        isEnabled: filter.isEnabled,
         createdAt: filter.createdAt.toISOString(),
         updatedAt: filter.updatedAt.toISOString(),
       })),

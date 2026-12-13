@@ -1,6 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
-import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
+import type {
+  Video,
+  VideoCountQuery,
+  VideoCountResponse,
+  VideoListQuery,
+  VideoListResponse,
+} from '@shared/schemas/video.schema'
 import { EPHEMERAL_VIDEO_ID } from '@shared/constants'
 import { ErrorCode } from '@shared/errors'
 import { buildPrefixTsQuery } from '@common/search/ts-query'
@@ -9,7 +15,8 @@ import { PlaylistsService } from '@modules/playlists/playlists.service'
 import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.service'
 import { rawRowToDto, videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT, VIDEO_ROW_COLUMNS } from '@modules/videos/video.select'
-import { findExistingVideoDto, YOUTUBE_ID_REGEX } from '@modules/videos/video-lookup'
+import { findExistingVideoDto } from '@modules/videos/video-lookup'
+import { YOUTUBE_ID_REGEX } from '@shared/youtube-id'
 import type { RawSuggestionRow } from '@modules/videos/video-row.types'
 
 type RawVideoRow = RawSuggestionRow & { rank: number }
@@ -69,13 +76,6 @@ export class VideosService {
       }
     }
 
-    const categoryId = query.categoryId ?? null
-    const channelId = query.channelId ?? null
-    const includeHidden = query.includeHidden ?? false
-    const includeMuted = query.includeMuted ?? false
-    const hideWatched = query.hideWatched ?? false
-    const hideShorts = query.hideShorts ?? false
-    const hideLive = query.hideLive ?? false
     const limit = query.limit
     const offset = (query.page - 1) * query.limit
     const direction = query.order === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`
@@ -88,19 +88,9 @@ export class VideosService {
             ? Prisma.sql`v.published_at ${direction}`
             : Prisma.sql`rank DESC`
 
-    const where = Prisma.sql`
-      WHERE (${includeHidden}::boolean IS TRUE OR v.is_hidden = false)
-        AND (${includeMuted}::boolean IS TRUE OR c.id IS NULL OR c.muted = false)
-        AND (${categoryId}::int IS NULL OR EXISTS (SELECT 1 FROM channel_categories cc WHERE cc.channel_id = c.id AND cc.category_id = ${categoryId}))
-        AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
-        AND (${hideWatched && !includeHidden}::boolean IS FALSE OR v.watched_at IS NULL)
-        AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
-        AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
-        AND v.channel_id IS NOT NULL
-        AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
-    `
+    const where = searchWhere(query, tsQuery)
 
-    const [rows, countRows] = await Promise.all([
+    const [rows, total] = await Promise.all([
       this.prisma.$queryRaw<RawVideoRow[]>(
         Prisma.sql`
           SELECT ${VIDEO_ROW_COLUMNS},
@@ -112,17 +102,8 @@ export class VideosService {
           LIMIT ${limit} OFFSET ${offset}
         `,
       ),
-      this.prisma.$queryRaw<[{ count: bigint }]>(
-        Prisma.sql`
-          SELECT count(*) AS count
-          FROM videos v
-          LEFT JOIN channels c ON c.id = v.channel_id
-          ${where}
-        `,
-      ),
+      this.countSearchMatches(where),
     ])
-
-    const total = Number(countRows[0].count)
 
     const likedVideoIds = await this.playlists.resolveLikedVideoIds(rows.map((r) => r.id))
     const videos = rows.map((row) =>
@@ -138,39 +119,32 @@ export class VideosService {
     }
   }
 
+  async count(query: VideoCountQuery): Promise<VideoCountResponse> {
+    if (!query.q) {
+      const where = { ...listWhere(query), channelId: { not: null } }
+      return { total: await this.prisma.video.count({ where }) }
+    }
+
+    const tsQuery = buildPrefixTsQuery(query.q)
+    if (tsQuery === '') return { total: 0 }
+    return { total: await this.countSearchMatches(searchWhere(query, tsQuery)) }
+  }
+
+  private async countSearchMatches(where: Prisma.Sql): Promise<number> {
+    const rows = await this.prisma.$queryRaw<[{ count: bigint }]>(
+      Prisma.sql`
+        SELECT count(*) AS count
+        FROM videos v
+        LEFT JOIN channels c ON c.id = v.channel_id
+        ${where}
+      `,
+    )
+    return Number(rows[0].count)
+  }
+
   async findAll(query: VideoListQuery): Promise<VideoListResponse> {
     if (query.q) return this.searchVideos(query)
-    const where: Prisma.VideoWhereInput = {}
-
-    if (!query.includeMuted) {
-      where.OR = [{ channelId: null }, { channel: { muted: false } }]
-    }
-
-    if (!query.includeHidden) {
-      where.isHidden = false
-    }
-
-    if (query.categoryId) {
-      where.channel = query.includeMuted
-        ? { categories: { some: { categoryId: query.categoryId } } }
-        : { categories: { some: { categoryId: query.categoryId } }, muted: false }
-    }
-
-    if (query.channelId) {
-      where.channelId = query.channelId
-    }
-
-    if (query.hideWatched && !query.includeHidden) {
-      where.watchedAt = null
-    }
-
-    if (query.hideShorts) {
-      where.isShort = false
-    }
-
-    if (query.hideLive) {
-      where.isLive = false
-    }
+    const where = listWhere(query)
 
     const [videos, total] = await Promise.all([
       this.prisma.video.findMany({
@@ -200,6 +174,70 @@ export class VideosService {
       totalPages: Math.ceil(total / query.limit),
     }
   }
+}
+
+type FeedFilters = Omit<VideoListQuery, 'page' | 'limit'>
+
+function searchWhere(query: FeedFilters, tsQuery: string): Prisma.Sql {
+  const categoryId = query.categoryId ?? null
+  const channelId = query.channelId ?? null
+  const includeHidden = query.includeHidden ?? false
+  const includeMuted = query.includeMuted ?? false
+  const excludeWatched = shouldExcludeWatched(query)
+  const hideShorts = query.hideShorts ?? false
+  const hideLive = query.hideLive ?? false
+
+  return Prisma.sql`
+    WHERE (${includeHidden}::boolean IS TRUE OR v.is_hidden = false)
+      AND (${includeMuted}::boolean IS TRUE OR c.id IS NULL OR c.muted = false)
+      AND (${categoryId}::int IS NULL OR EXISTS (SELECT 1 FROM channel_categories cc WHERE cc.channel_id = c.id AND cc.category_id = ${categoryId}))
+      AND (${channelId}::int IS NULL OR v.channel_id = ${channelId})
+      AND (${excludeWatched}::boolean IS FALSE OR v.watched_at IS NULL)
+      AND (${hideShorts}::boolean IS FALSE OR v.is_short = false)
+      AND (${hideLive}::boolean IS FALSE OR v.is_live = false)
+      AND v.channel_id IS NOT NULL
+      AND v.search_vector @@ to_tsquery('simple', ${tsQuery})
+  `
+}
+
+function listWhere(query: FeedFilters): Prisma.VideoWhereInput {
+  const where: Prisma.VideoWhereInput = {}
+
+  if (!query.includeMuted) {
+    where.OR = [{ channelId: null }, { channel: { muted: false } }]
+  }
+
+  if (!query.includeHidden) {
+    where.isHidden = false
+  }
+
+  if (query.categoryId) {
+    where.channel = query.includeMuted
+      ? { categories: { some: { categoryId: query.categoryId } } }
+      : { categories: { some: { categoryId: query.categoryId } }, muted: false }
+  }
+
+  if (query.channelId) {
+    where.channelId = query.channelId
+  }
+
+  if (shouldExcludeWatched(query)) {
+    where.watchedAt = null
+  }
+
+  if (query.hideShorts) {
+    where.isShort = false
+  }
+
+  if (query.hideLive) {
+    where.isLive = false
+  }
+
+  return where
+}
+
+function shouldExcludeWatched(query: FeedFilters): boolean {
+  return Boolean(query.excludeWatched || (query.hideWatched && !query.includeHidden))
 }
 
 function presentWatchedAsHidden(video: Video, query: VideoListQuery): Video {

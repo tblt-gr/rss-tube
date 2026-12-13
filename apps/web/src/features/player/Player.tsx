@@ -17,6 +17,7 @@ import { PlayerSidePanel } from '@/features/player/PlayerSidePanel'
 import { PlayerVideoSection } from '@/features/player/PlayerVideoSection'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { useCurrentPlayback } from '@/features/player/hooks/use-current-playback'
+import { useDescriptionLinks } from '@/features/player/hooks/use-description-links'
 import { usePlayerActions } from '@/features/player/hooks/use-player-actions'
 import { usePlaybackRate } from '@/features/player/hooks/use-playback-rate'
 import { usePlayerKeyboard } from '@/features/player/hooks/use-player-keyboard'
@@ -69,6 +70,10 @@ export function Player() {
   })
   const suggestions = usePlayerSuggestions()
   const { playbackRate, stepRate } = usePlaybackRate()
+  const descriptionLinks = useDescriptionLinks({
+    onPlayVideo: suggestions.handleSuggestionPlay,
+    navigateToChannel,
+  })
   const currentPlayback = useCurrentPlayback(player.currentVideo?.id ?? null)
 
   const handleClose = useCallback(() => {
@@ -219,6 +224,7 @@ export function Player() {
         onAddMarker={markers.handleAddMarker}
         onSaveToPlaylist={actions.handleMaterializedSaveToPlaylist}
         onTimecodeClick={handleTimecodeClick}
+        onYoutubeLinkClick={descriptionLinks.handleYoutubeLinkClick}
         onNavigateToChannel={navigateToChannel}
         setVideoError={setVideoError}
         setShowDeleteConfirm={setShowDeleteConfirm}

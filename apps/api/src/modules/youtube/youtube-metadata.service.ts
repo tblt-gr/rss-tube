@@ -42,6 +42,18 @@ function toChannelPageUrl(url: string): string | null {
   }
 }
 
+const HTML_ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value.replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => HTML_ENTITIES[entity])
+}
+
 function shouldCountDataApiFailure(error: unknown): boolean {
   const status = getHttpErrorStatus(error)
   return (
@@ -261,12 +273,15 @@ export class YoutubeMetadataService implements OnModuleInit {
     return total > 0 ? total : null
   }
 
-  async resolveChannelMeta(
-    channelPageUrl: string,
-  ): Promise<{ channelId: string | null; avatarUrl: string | null; bannerUrl: string | null }> {
+  async resolveChannelMeta(channelPageUrl: string): Promise<{
+    channelId: string | null
+    avatarUrl: string | null
+    bannerUrl: string | null
+    name: string | null
+  }> {
     const pageUrl = toChannelPageUrl(channelPageUrl)
     if (pageUrl === null) {
-      return { channelId: null, avatarUrl: null, bannerUrl: null }
+      return { channelId: null, avatarUrl: null, bannerUrl: null, name: null }
     }
 
     try {
@@ -294,9 +309,11 @@ export class YoutubeMetadataService implements OnModuleInit {
       const rawAvatarUrl = avatarMatch?.[1] ?? null
       const avatarUrl = rawAvatarUrl?.startsWith('https://') ? rawAvatarUrl : null
       const bannerUrl = this.extractBannerUrl(html)
-      return { channelId, avatarUrl, bannerUrl }
+      const titleMatch = html.match(/<meta[^>]+property="og:title"[^>]+content="([^"]+)"/)
+      const name = channelId && titleMatch ? decodeHtmlEntities(titleMatch[1]) : null
+      return { channelId, avatarUrl, bannerUrl, name }
     } catch {
-      return { channelId: null, avatarUrl: null, bannerUrl: null }
+      return { channelId: null, avatarUrl: null, bannerUrl: null, name: null }
     }
   }
 

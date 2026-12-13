@@ -6,6 +6,11 @@ import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 
 interface FilterRowActionsProps {
+  isEnabled: boolean
+  isToggling: boolean
+  onToggle: () => void
+  enableLabel: string
+  disableLabel: string
   onEdit: () => void
   onDelete: () => void
   editLabel: string
@@ -14,6 +19,11 @@ interface FilterRowActionsProps {
 }
 
 export function FilterRowActions({
+  isEnabled,
+  isToggling,
+  onToggle,
+  enableLabel,
+  disableLabel,
   onEdit,
   onDelete,
   editLabel,
@@ -32,13 +42,29 @@ export function FilterRowActions({
         onClick: onEdit,
       },
       {
+        icon: <Icon name={isEnabled ? 'hide' : 'unhide'} aria-hidden />,
+        label: isEnabled ? disableLabel : enableLabel,
+        disabled: isToggling,
+        onClick: onToggle,
+      },
+      {
         icon: <Icon name="delete" aria-hidden />,
         label: deleteLabel,
         tone: 'danger',
         onClick: onDelete,
       },
     ],
-    [editLabel, deleteLabel, onEdit, onDelete],
+    [
+      isEnabled,
+      isToggling,
+      enableLabel,
+      disableLabel,
+      editLabel,
+      deleteLabel,
+      onEdit,
+      onToggle,
+      onDelete,
+    ],
   )
 
   return (

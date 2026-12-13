@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GlobalFilter } from '@shared/schemas/global-filter.schema'
-import { useDeleteGlobalFilter, useGlobalFilters } from '@/api/global-filters'
+import {
+  useDeleteGlobalFilter,
+  useGlobalFilters,
+  useUpdateGlobalFilter,
+} from '@/api/global-filters'
 import { useToastStore } from '@/stores/toast-store'
 import { Button } from '@/components/ui/button/Button'
 import { Card } from '@/components/ui/card/Card'
@@ -18,6 +22,7 @@ export function GlobalFiltersTab() {
   const push = useToastStore((s) => s.push)
   const { data: filters = [], isLoading } = useGlobalFilters()
   const { mutate: deleteFilter, isPending: isDeletingFilter } = useDeleteGlobalFilter()
+  const { mutate: updateFilter, isPending: isTogglingFilter } = useUpdateGlobalFilter()
 
   const [addingFilter, setAddingFilter] = useState(false)
   const [editingFilter, setEditingFilter] = useState<GlobalFilter | null>(null)
@@ -32,6 +37,16 @@ export function GlobalFiltersTab() {
       },
       onError: () => push(t('common.error'), 'error'),
     })
+  }
+
+  const handleToggle = (filter: GlobalFilter) => {
+    updateFilter(
+      { id: filter.id, dto: { isEnabled: !filter.isEnabled } },
+      {
+        onSuccess: () => push(t(filter.isEnabled ? 'toast.filterDisabled' : 'toast.filterEnabled')),
+        onError: () => push(t('common.error'), 'error'),
+      },
+    )
   }
 
   const fieldLabel = (field: GlobalFilter['field']) =>
@@ -61,9 +76,26 @@ export function GlobalFiltersTab() {
           {filters.map((filter) => (
             <Card as="li" key={filter.id} className={styles.filterRow}>
               <div className={styles.filterRowHeader}>
-                <span className={styles.filterMeta}>{fieldLabel(filter.field)}</span>
+                <span
+                  className={[styles.filterMeta, filter.isEnabled ? '' : styles.filterMetaDisabled]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {fieldLabel(filter.field)}
+                  {!filter.isEnabled && (
+                    <>
+                      {' — '}
+                      <span>{t('globalFiltersTab.disabledStatus')}</span>
+                    </>
+                  )}
+                </span>
                 <div className={styles.filterActions}>
                   <FilterRowActions
+                    isEnabled={filter.isEnabled}
+                    isToggling={isTogglingFilter}
+                    onToggle={() => handleToggle(filter)}
+                    enableLabel={t('globalFiltersTab.enableFilter')}
+                    disableLabel={t('globalFiltersTab.disableFilter')}
                     onEdit={() => setEditingFilter(filter)}
                     onDelete={() => setDeletingFilter(filter)}
                     editLabel={t('globalFiltersTab.editFilter')}
@@ -74,7 +106,9 @@ export function GlobalFiltersTab() {
               </div>
               <div className={styles.expressionList}>
                 {filter.expressions.map((expr) => (
-                  <Chip key={expr}>{expr}</Chip>
+                  <Chip key={expr} muted={!filter.isEnabled}>
+                    {expr}
+                  </Chip>
                 ))}
               </div>
             </Card>

@@ -322,6 +322,7 @@ export class DataImportService {
         field: filter.field,
         mode: filter.mode,
         expressions: filter.expressions,
+        isEnabled: filter.isEnabled,
       }))
       for (const batch of this.chunk(filterData)) {
         await tx.channelFilter.createMany({ data: batch })
@@ -364,7 +365,7 @@ export class DataImportService {
           expressionCount: gf.expressions.length,
         })
         await tx.globalFilter.create({
-          data: { field: gf.field, expressions: gf.expressions },
+          data: { field: gf.field, expressions: gf.expressions, isEnabled: gf.isEnabled },
         })
         summary.globalFilters.created++
       }
@@ -385,7 +386,7 @@ export class DataImportService {
         summary.globalFilters.skipped++
       } else {
         await tx.globalFilter.create({
-          data: { field: gf.field, expressions: gf.expressions },
+          data: { field: gf.field, expressions: gf.expressions, isEnabled: gf.isEnabled },
         })
         summary.globalFilters.created++
       }

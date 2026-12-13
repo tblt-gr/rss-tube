@@ -109,6 +109,7 @@ function makeChannelFilter(
     field: 'TITLE' | 'DESCRIPTION'
     mode: 'WHITELIST' | 'BLACKLIST'
     expressions: string[]
+    isEnabled: boolean
     createdAt: Date
     updatedAt: Date
   }> = {},
@@ -116,6 +117,7 @@ function makeChannelFilter(
   return {
     id: 1,
     channelId: 1,
+    isEnabled: true,
     field: 'TITLE' as const,
     mode: 'BLACKLIST' as const,
     expressions: ['ads'],
@@ -243,6 +245,7 @@ describe('ChannelsService', () => {
 
       await service.create(dto)
 
+      expect(prisma.globalFilter.findMany).toHaveBeenCalledWith({ where: { isEnabled: true } })
       expect(feedService.upsertChannelVideos).toHaveBeenCalledWith(
         expect.anything(),
         [expect.objectContaining({ youtubeId: cleanEntry.youtubeId })],
@@ -658,6 +661,35 @@ describe('ChannelsService', () => {
       ])
     })
 
+    it.each([
+      ['unpaginated', undefined],
+      ['paginated', 1],
+    ])('should preview enabled filters only (%s)', async (_label, page) => {
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.$transaction.mockResolvedValue([0, []])
+
+      await service.findAll(page ? { page, limit: 30 } : undefined)
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: {
+            categories: true,
+            filters: { where: { isEnabled: true }, orderBy: { createdAt: 'asc' }, take: 3 },
+          },
+        }),
+      )
+    })
+
+    it('should expose the enabled state in filter previews', async () => {
+      prisma.channel.findMany.mockResolvedValue([
+        { ...makeChannel(), filters: [makeChannelFilter()] },
+      ])
+
+      const result = (await service.findAll()) as { filterPreviews?: unknown[] }[]
+
+      expect(result[0].filterPreviews).toEqual([expect.objectContaining({ isEnabled: true })])
+    })
+
     it('should return empty array when no channels exist', async () => {
       prisma.channel.findMany.mockResolvedValue([])
 
@@ -1054,7 +1086,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findUnique).toHaveBeenCalledWith({
         where: { youtubeId: 'UC123' },
-        include: { categories: true, filters: true },
+        include: { categories: true, filters: { where: { isEnabled: true } } },
       })
       expect(result.id).toBe(1)
       expect(result.youtubeChannelId).toBe('UC123')
@@ -1064,6 +1096,97 @@ describe('ChannelsService', () => {
       prisma.channel.findUnique.mockResolvedValue(null)
 
       await expect(service.findByYoutubeId('UCnotfound')).rejects.toThrow(NotFoundException)
+    })
+  })
+
+  describe('resolve', () => {
+    const meta = { channelId: 'UCabc', avatarUrl: null, bannerUrl: null, name: 'Page Name' }
+
+    beforeEach(() => {
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue(meta)
+      prisma.channel.findUnique.mockResolvedValue(null)
+    })
+
+    it.each([
+      ['@handle', 'https://www.youtube.com/@handle'],
+      ['https://youtube.com/@handle', 'https://www.youtube.com/@handle'],
+      ['https://www.youtube.com/@Jos%C3%A9', 'https://www.youtube.com/@Jos%C3%A9'],
+      ['@José', 'https://www.youtube.com/@José'],
+      ['https://www.youtube.com/c/SomeName', 'https://www.youtube.com/c/SomeName'],
+      ['https://youtube.com/user/SomeName/', 'https://www.youtube.com/user/SomeName/'],
+    ])('resolves %s from a single channel page request', async (input, pageUrl) => {
+      await expect(service.resolve(input)).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: 'Page Name',
+      })
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledTimes(1)
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledWith(pageUrl)
+    })
+
+    it('reads the name of an unsubscribed channel id from its page', async () => {
+      await expect(service.resolve('UCabc')).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: 'Page Name',
+      })
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledWith(
+        'https://www.youtube.com/channel/UCabc',
+      )
+    })
+
+    it('prefers the stored channel name and skips the request for a channel id', async () => {
+      prisma.channel.findUnique.mockResolvedValue({ name: 'Stored Name' })
+
+      await expect(service.resolve('UCabc')).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: 'Stored Name',
+      })
+
+      expect(prisma.channel.findUnique).toHaveBeenCalledWith({
+        where: { youtubeId: 'UCabc' },
+        select: { name: true },
+      })
+      expect(youtubeMetadata.resolveChannelMeta).not.toHaveBeenCalled()
+    })
+
+    it('returns a null name when the page has none', async () => {
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({ ...meta, name: null })
+
+      await expect(service.resolve('UCabc')).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: null,
+      })
+    })
+
+    it.each([
+      'not a channel',
+      'https://example.com/c/SomeName',
+      'https://example.com/user/SomeName',
+      'https://www.youtube.com/c/',
+      'https://www.youtube.com/c/SomeName/videos',
+      'https://www.youtube.com/watch?v=abc',
+    ])('rejects %s as unresolvable without any request', async (input) => {
+      await expect(service.resolve(input)).rejects.toThrow(NotFoundException)
+      expect(youtubeMetadata.resolveChannelMeta).not.toHaveBeenCalled()
+    })
+
+    it('throws a dedicated not-found error when the page yields no channel id', async () => {
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({ ...meta, channelId: null })
+
+      await expect(service.resolve('@unknown')).rejects.toMatchObject({
+        status: 404,
+        response: { code: 'CHANNEL_UNRESOLVABLE' },
+      })
+    })
+
+    it('creates nothing', async () => {
+      await service.resolve('@handle')
+
+      expect(prisma.channel.create).not.toHaveBeenCalled()
+      expect(prisma.channel.update).not.toHaveBeenCalled()
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
+      expect(feedService.upsertChannelVideos).not.toHaveBeenCalled()
     })
   })
 })

@@ -11,7 +11,8 @@ import { YoutubeMetadataService } from '@modules/youtube/youtube-metadata.servic
 import { EventsGateway } from '@websocket/events.gateway'
 import { videoToDto } from '@modules/videos/video.mapper'
 import { CHANNEL_SUMMARY_SELECT } from '@modules/videos/video.select'
-import { findExistingVideoDto, YOUTUBE_ID_REGEX } from '@modules/videos/video-lookup'
+import { findExistingVideoDto } from '@modules/videos/video-lookup'
+import { YOUTUBE_ID_REGEX } from '@shared/youtube-id'
 import { describeHttpError } from '@lib/error-redaction'
 
 @Injectable()
