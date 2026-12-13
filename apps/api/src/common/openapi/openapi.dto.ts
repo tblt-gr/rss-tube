@@ -85,6 +85,8 @@ import {
   HideVideoSchema,
   MaterializeExternalVideoSchema,
   SavePositionSchema,
+  VideoCountQuerySchema,
+  VideoCountResponseSchema,
   VideoListQuerySchema,
   VideoListResponseSchema,
   VideoSchema,
@@ -173,11 +175,13 @@ export class StatsQueryDto extends createZodDto(StatsQuerySchema) {}
 export class StatsResponseDto extends createZodDto(StatsResponseSchema) {}
 
 export class VideoListQueryDto extends createZodDto(VideoListQuerySchema) {}
+export class VideoCountQueryDto extends createZodDto(VideoCountQuerySchema) {}
 export class SavePositionDto extends createZodDto(SavePositionSchema) {}
 export class HideVideoDto extends createZodDto(HideVideoSchema) {}
 export class VideoSuggestionsQueryDto extends createZodDto(VideoSuggestionsQuerySchema) {}
 export class MaterializeExternalVideoDto extends createZodDto(MaterializeExternalVideoSchema) {}
 export class VideoResponseDto extends createZodDto(VideoSchema) {}
+export class VideoCountResponseDto extends createZodDto(VideoCountResponseSchema) {}
 export class VideoListResponseDto extends createZodDto(VideoListResponseSchema) {}
 export class VideoSuggestionsResponseDto extends createZodDto(VideoSuggestionsResponseSchema) {}
 

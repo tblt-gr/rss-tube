@@ -55,7 +55,21 @@ vi.mock('@/hooks/use-media-query', () => ({
   useMediaQuery: () => mockIsMobile,
 }))
 
+let mockVideoTotal: number | undefined
+let mockLanguage = 'fr'
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: mockLanguage },
+  }),
+  initReactI18next: { type: '3rdParty', init: vi.fn() },
+}))
+
 vi.mock('@/api/feed', () => ({
+  useFeedVideoTotal: () => ({
+    data: mockVideoTotal === undefined ? undefined : { total: mockVideoTotal },
+  }),
   useInfiniteFeedVideos: vi.fn(),
   useHideVideo: () => ({ mutate: vi.fn() }),
 }))
@@ -505,5 +519,68 @@ describe('Feed — channel strip (mobile)', () => {
     expect(mockUseInfiniteFeedVideos).toHaveBeenLastCalledWith(
       expect.objectContaining({ channelId: undefined }),
     )
+  })
+})
+
+describe('Feed — category bar counts', () => {
+  beforeEach(() => {
+    mockUseInfiniteFeedVideos.mockReset()
+    mockCategories = [
+      {
+        id: 1,
+        name: 'Music',
+        position: 0,
+        muted: false,
+        channelCount: 1,
+        videoCount: 1128,
+        createdAt: '2024-01-01T00:00:00.000Z',
+      },
+    ]
+    mockCategoriesLoading = false
+    mockChannels = []
+    mockIsMobile = false
+    mockSettings = undefined
+    mockVideoTotal = 2345
+    mockLanguage = 'fr'
+    useSearchStore.setState({ searchQuery: '', searchPlaceholder: null })
+    mockUseInfiniteFeedVideos.mockReturnValue({
+      data: { videos: [mockVideo], page: 1, totalPages: 1, total: 1, limit: 30 },
+      isLoading: false,
+      isError: false,
+      error: null,
+    } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+  })
+
+  function chipLabels() {
+    return screen.getAllByRole('button').map((button) => button.textContent)
+  }
+
+  it('shows the total on the All chip and formats every count in the current language', () => {
+    renderFeed()
+
+    expect(chipLabels()).toContain('feed.chipAll (2\u202f345)')
+    expect(chipLabels()).toContain('Music (1\u202f128)')
+  })
+
+  it('reformats the counts when the language changes', () => {
+    const { rerender } = renderFeed()
+
+    mockLanguage = 'en'
+    rerender(
+      <MemoryRouter>
+        <Feed activeCategoryId={null} />
+      </MemoryRouter>,
+    )
+
+    expect(chipLabels()).toContain('feed.chipAll (2,345)')
+    expect(chipLabels()).toContain('Music (1,128)')
+  })
+
+  it('shows the All chip without a count until the total is loaded', () => {
+    mockVideoTotal = undefined
+
+    renderFeed()
+
+    expect(chipLabels()).toContain('feed.chipAll')
   })
 })

@@ -70,7 +70,7 @@ async function main() {
     const document = createOpenApiDocument(app)
     const operations = listOperations(document)
 
-    assert.equal(operations.length, 83)
+    assert.equal(operations.length, 84)
     assert.deepEqual(
       operations
         .filter(({ operation }) => operation.requestBody)
@@ -109,6 +109,7 @@ async function main() {
       [
         'categoryId',
         'channelId',
+        'excludeWatched',
         'hideLive',
         'hideShorts',
         'hideWatched',

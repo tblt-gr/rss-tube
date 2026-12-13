@@ -61,6 +61,12 @@
   margin-bottom: var(--spacing-xl);
 }
 
+.chipSeparator {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border-color);
+}
+
 .avatar {
   width: var(--avatar-size-giant);
   height: var(--avatar-size-giant);

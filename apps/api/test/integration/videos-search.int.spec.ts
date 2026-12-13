@@ -196,6 +196,62 @@ describe('VideosService search (FTS integration)', () => {
     })
   })
 
+  describe('excludeWatched on a channel', () => {
+    const variants: Partial<VideoListQuery>[] = [undefined, 'rocket'].flatMap((q) =>
+      (['publishedAt', 'viewCount'] as const).flatMap((sort) =>
+        (['asc', 'desc'] as const).map((order) => ({ q, sort, order })),
+      ),
+    )
+
+    it.each(variants)('drops only watched videos with %o', async (variant) => {
+      const channel = await createChannel(db.prisma, { name: 'Muted', muted: true })
+      const other = await createChannel(db.prisma, { name: 'Other' })
+      const watchedAt = new Date('2026-02-01T00:00:00Z')
+      const videos = [
+        { youtubeId: 'fresh000001', channelId: channel.id },
+        { youtubeId: 'started0001', channelId: channel.id, savedPosition: 42 },
+        { youtubeId: 'hidden00001', channelId: channel.id, isHidden: true },
+        { youtubeId: 'watched0001', channelId: channel.id, watchedAt },
+        { youtubeId: 'hidwatch001', channelId: channel.id, watchedAt, isHidden: true },
+        { youtubeId: 'elsewhere01', channelId: other.id },
+      ]
+      for (const video of videos) {
+        await createVideo(db.prisma, { ...video, title: 'rocket' })
+      }
+
+      const res = await service.findAll(
+        query({
+          ...variant,
+          channelId: channel.id,
+          includeHidden: true,
+          includeMuted: true,
+          hideWatched: true,
+          excludeWatched: true,
+          limit: 2,
+        }),
+      )
+      const nextPage = await service.findAll(
+        query({
+          ...variant,
+          channelId: channel.id,
+          includeHidden: true,
+          includeMuted: true,
+          hideWatched: true,
+          excludeWatched: true,
+          limit: 2,
+          page: 2,
+        }),
+      )
+
+      expect(res.total).toBe(3)
+      expect([...res.videos, ...nextPage.videos].map((v) => v.youtubeId).sort()).toEqual([
+        'fresh000001',
+        'hidden00001',
+        'started0001',
+      ])
+    })
+  })
+
   describe('sort', () => {
     it('ranks title matches above description matches by default', async () => {
       const channel = await createChannel(db.prisma, { name: 'Chan' })

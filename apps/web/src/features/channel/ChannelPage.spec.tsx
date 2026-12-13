@@ -1,17 +1,25 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Channel } from '@shared/schemas/channel.schema'
 import type { Video } from '@shared/schemas/video.schema'
 import { ChannelPage } from '@/features/channel/ChannelPage'
 import { useChannelByYoutubeId, useRefreshChannelMetadata } from '@/api/channels'
-import { useInfiniteFeedVideos } from '@/api/feed'
+import { useFeedVideos, useInfiniteFeedVideos } from '@/api/feed'
 
 const mockPush = vi.fn()
 const mockRefreshMetadata = vi.fn()
 const mockDeleteChannel = vi.fn()
 let mockSettings: { feedColumns?: number } | undefined
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key: string, opts?: { count?: number }) =>
+      opts?.count === undefined ? key : `${key} ${opts.count}`,
+  }),
+  initReactI18next: { type: '3rdParty', init: vi.fn() },
+}))
 
 vi.mock('@/stores/player-store', () => ({
   usePlayerStore: (selector: (s: { queueNext: () => void; addToQueue: () => void }) => unknown) =>
@@ -31,6 +39,7 @@ vi.mock('@/api/channels', () => ({
 }))
 
 vi.mock('@/api/feed', () => ({
+  useFeedVideos: vi.fn(),
   useInfiniteFeedVideos: vi.fn(),
 }))
 
@@ -76,6 +85,7 @@ vi.mock('@/features/feed/feed-grid/FeedGrid', () => ({
 const mockUseChannelByYoutubeId = vi.mocked(useChannelByYoutubeId)
 const mockUseRefreshChannelMetadata = vi.mocked(useRefreshChannelMetadata)
 const mockUseInfiniteFeedVideos = vi.mocked(useInfiniteFeedVideos)
+const mockUseFeedVideos = vi.mocked(useFeedVideos)
 
 function makeChannel(overrides: Partial<Channel> = {}): Channel {
   return {
@@ -104,6 +114,37 @@ function renderChannelPage() {
   )
 }
 
+function mockFeed(total: number, isPlaceholderData = false) {
+  mockUseInfiniteFeedVideos.mockReturnValue({
+    data: { videos: [], page: 1, totalPages: 1, total, limit: 30 },
+    isLoading: false,
+    isPlaceholderData,
+    error: null,
+  } as unknown as ReturnType<typeof useInfiniteFeedVideos>)
+}
+
+function lastFeedParams() {
+  return mockUseInfiniteFeedVideos.mock.lastCall?.[0]
+}
+
+function hideWatchedToggle() {
+  return screen.getByRole('button', { name: 'channelPage.hideWatched' })
+}
+
+function ChannelSwitcher() {
+  const navigate = useNavigate()
+  return (
+    <>
+      <button type="button" onClick={() => navigate('/channels/UCother')}>
+        go to other
+      </button>
+      <button type="button" onClick={() => navigate('/channels/UCfresh')}>
+        go to fresh
+      </button>
+    </>
+  )
+}
+
 describe('ChannelPage', () => {
   beforeEach(() => {
     mockPush.mockReset()
@@ -122,6 +163,128 @@ describe('ChannelPage', () => {
       mutate: mockRefreshMetadata,
       isPending: false,
     } as unknown as ReturnType<typeof useRefreshChannelMetadata>)
+    mockUseFeedVideos.mockReset()
+    mockUseFeedVideos.mockReturnValue({
+      data: { videos: [], page: 1, totalPages: 0, total: 0, limit: 1 },
+    } as unknown as ReturnType<typeof useFeedVideos>)
+  })
+
+  describe('hide watched toggle', () => {
+    it('is off by default and keeps watched videos in the list', () => {
+      renderChannelPage()
+
+      expect(hideWatchedToggle()).toHaveAttribute('aria-pressed', 'false')
+      expect(lastFeedParams()).not.toHaveProperty('hideWatched', true)
+      expect(lastFeedParams()).not.toHaveProperty('excludeWatched', true)
+    })
+
+    it('requests unwatched videos when on and everything again when off', async () => {
+      const user = userEvent.setup()
+      renderChannelPage()
+
+      await user.click(hideWatchedToggle())
+
+      expect(hideWatchedToggle()).toHaveAttribute('aria-pressed', 'true')
+      expect(lastFeedParams()).toMatchObject({
+        channelId: 42,
+        includeHidden: true,
+        includeMuted: true,
+        hideWatched: true,
+        excludeWatched: true,
+      })
+
+      await user.click(hideWatchedToggle())
+
+      expect(hideWatchedToggle()).toHaveAttribute('aria-pressed', 'false')
+      expect(lastFeedParams()?.hideWatched).toBeUndefined()
+      expect(lastFeedParams()?.excludeWatched).toBeUndefined()
+    })
+
+    it('is operable from the keyboard and survives a sort change', async () => {
+      const user = userEvent.setup()
+      renderChannelPage()
+
+      hideWatchedToggle().focus()
+      await user.keyboard('{Enter}')
+      await user.click(screen.getByRole('button', { name: 'channelPage.sortOldest' }))
+
+      expect(lastFeedParams()).toMatchObject({ hideWatched: true, order: 'asc' })
+    })
+
+    it('resets when the page is reopened', async () => {
+      const user = userEvent.setup()
+      const { unmount } = renderChannelPage()
+      await user.click(hideWatchedToggle())
+
+      unmount()
+      renderChannelPage()
+
+      expect(hideWatchedToggle()).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    it('resets when navigating to another channel and back', async () => {
+      const user = userEvent.setup()
+      render(
+        <MemoryRouter initialEntries={['/channels/UCfresh']}>
+          <ChannelSwitcher />
+          <Routes>
+            <Route path="/channels/:id" element={<ChannelPage />} />
+          </Routes>
+        </MemoryRouter>,
+      )
+      await user.click(hideWatchedToggle())
+
+      await user.click(screen.getByRole('button', { name: 'go to other' }))
+      expect(hideWatchedToggle()).toHaveAttribute('aria-pressed', 'false')
+
+      await user.click(screen.getByRole('button', { name: 'go to fresh' }))
+      expect(hideWatchedToggle()).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    it('shows a dedicated empty state when every video has been watched', async () => {
+      const user = userEvent.setup()
+      mockFeed(0)
+      mockUseFeedVideos.mockReturnValue({
+        data: { videos: [], page: 1, totalPages: 12, total: 12, limit: 1 },
+      } as unknown as ReturnType<typeof useFeedVideos>)
+      renderChannelPage()
+
+      await user.click(hideWatchedToggle())
+
+      expect(screen.getByText('channelPage.allWatchedState')).toBeInTheDocument()
+      expect(screen.queryByText('channelPage.emptyState')).not.toBeInTheDocument()
+    })
+
+    it('keeps the generic empty state when the channel has no video to hide', async () => {
+      const user = userEvent.setup()
+      renderChannelPage()
+
+      await user.click(hideWatchedToggle())
+
+      expect(screen.getByText('channelPage.emptyState')).toBeInTheDocument()
+      expect(screen.queryByText('channelPage.allWatchedState')).not.toBeInTheDocument()
+    })
+
+    it('shows no empty state while the previous list is still displayed', () => {
+      mockFeed(0, true)
+      renderChannelPage()
+
+      expect(screen.queryByText('channelPage.emptyState')).not.toBeInTheDocument()
+      expect(screen.queryByText('channelPage.allWatchedState')).not.toBeInTheDocument()
+    })
+
+    it('keeps the channel total in the header', async () => {
+      const user = userEvent.setup()
+      mockFeed(3)
+      mockUseFeedVideos.mockReturnValue({
+        data: { videos: [], page: 1, totalPages: 12, total: 12, limit: 1 },
+      } as unknown as ReturnType<typeof useFeedVideos>)
+      renderChannelPage()
+
+      await user.click(hideWatchedToggle())
+
+      expect(screen.getByText('channelPage.videoCount 12')).toBeInTheDocument()
+    })
   })
 
   it('toggles the channel actions menu on successive trigger clicks', async () => {

@@ -1,11 +1,18 @@
 import {
   type InfiniteData,
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import type { Video, VideoListQuery, VideoListResponse } from '@shared/schemas/video.schema'
+import type {
+  Video,
+  VideoCountQuery,
+  VideoCountResponse,
+  VideoListQuery,
+  VideoListResponse,
+} from '@shared/schemas/video.schema'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
@@ -60,7 +67,7 @@ function includesHidden(queryKey: readonly unknown[]): boolean {
     : false
 }
 
-function buildSearchParams(params: VideoListQuery): string {
+function buildSearchParams(params: VideoListQuery | VideoCountQuery): string {
   const entries = Object.entries(params).filter(([_, v]) => v !== undefined)
   return new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString()
 }
@@ -102,6 +109,18 @@ export function useInfiniteFeedVideos(params: VideoListQuery, options?: { enable
         }
       : undefined,
   }
+}
+
+export function useFeedVideoTotal(params: VideoCountQuery) {
+  const queryString = buildSearchParams(params)
+
+  return useQuery({
+    queryKey: queryKeys.categories.videoTotal(params),
+    queryFn: () =>
+      api.get<VideoCountResponse>(`/videos/count${queryString ? `?${queryString}` : ''}`),
+    staleTime: QUERY_STALE_TIMES.stableResource,
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useHideVideo() {
