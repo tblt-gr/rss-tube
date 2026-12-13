@@ -115,10 +115,7 @@
   },
   "player": {
     "playbackSpeed": {
-      "button": "Vitesse de lecture : {{rate}}",
-      "title": "Vitesse de lecture",
-      "normal": "Normale",
-      "feedback": "Vitesse {{rate}}"
+      "feedback": "Vitesse {{rate}}×"
     },
     "regionLabel": "Lecteur vidéo",
     "close": "Fermer le lecteur",

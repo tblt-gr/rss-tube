@@ -1,16 +1,13 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { Player } from '@/features/player/Player'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
-import styles from '@/features/player/Player.module.css'
 
 const mocks = vi.hoisted(() => ({
   settings: { defaultPlaybackSpeed: 1.25, hideWatchedGlobal: false },
-  setPlaybackRate: vi.fn(),
   embed: null as {
     videoId: string
     playbackRate: number
@@ -41,7 +38,6 @@ vi.mock('@/features/player/youtube-embed/YouTubeEmbed', async () => {
           seekTo: vi.fn(),
           getCurrentTime: () => 0,
           getDuration: () => 0,
-          setPlaybackRate: mocks.setPlaybackRate,
         })
       }, [])
       return <div />
@@ -105,8 +101,6 @@ const makeVideo = (id: number): Video => ({
   isLiked: false,
 })
 
-const BUTTON = /^player\.playbackSpeed\.button/
-
 function renderPlayer() {
   return render(
     <QueryClientProvider client={new QueryClient()}>
@@ -121,10 +115,6 @@ function renderPlayer() {
   )
 }
 
-function area(container: HTMLElement, className: string) {
-  return within(container.getElementsByClassName(className)[0] as HTMLElement)
-}
-
 function press(key: string, target: Element = document.body, init: KeyboardEventInit = {}) {
   act(() => {
     fireEvent.keyDown(target, { key, shiftKey: true, ...init })
@@ -136,7 +126,6 @@ const rate = () => mocks.embed?.playbackRate
 describe('player playback speed', () => {
   beforeEach(() => {
     mocks.settings.defaultPlaybackSpeed = 1.25
-    mocks.setPlaybackRate.mockReset()
     mocks.embed = null
     const queue = [makeVideo(1), makeVideo(2)]
     usePlayerStore.setState({
@@ -157,46 +146,10 @@ describe('player playback speed', () => {
   })
 
   it('starts from the default speed of the settings', () => {
-    const { container } = renderPlayer()
+    renderPlayer()
 
     expect(rate()).toBe(1.25)
-    expect(
-      area(container, styles.channelRow).getByRole('button', { name: BUTTON }),
-    ).toHaveTextContent('1.25×')
-  })
-
-  it.each([
-    ['expanded player', PLAYER_STATE.FULLSCREEN, 'channelRow'],
-    ['mini player', PLAYER_STATE.MINI, 'miniControls'],
-  ])('applies the step chosen from the menu of the %s', async (_, playerState, className) => {
-    const user = userEvent.setup()
-    usePlayerStore.setState({ playerState })
-    const { container } = renderPlayer()
-    const button = area(container, styles[className]).getByRole('button', { name: BUTTON })
-
-    await user.click(button)
-    const items = screen.getAllByRole('menuitemradio')
-    expect(items.map((item) => item.textContent)).toEqual([
-      '0.25×',
-      '0.5×',
-      '0.75×',
-      'player.playbackSpeed.normal',
-      '1.25×',
-      '1.5×',
-      '1.75×',
-      '2×',
-    ])
-    expect(screen.getByRole('menuitemradio', { name: '1.25×' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
-    await user.click(screen.getByRole('menuitemradio', { name: '1.5×' }))
-
-    expect(mocks.setPlaybackRate).toHaveBeenCalledWith(1.5)
-    expect(button).toHaveTextContent('1.5×')
-    expect(button).toHaveAccessibleName('player.playbackSpeed.button 1.5×')
-    expect(rate()).toBe(1.5)
-    expect(mocks.settings.defaultPlaybackSpeed).toBe(1.25)
+    expect(screen.queryByRole('button', { name: /playbackSpeed/ })).not.toBeInTheDocument()
   })
 
   it('keeps following the default speed when the player only echoes it back', () => {
@@ -220,14 +173,11 @@ describe('player playback speed', () => {
   })
 
   it('follows a speed chosen inside the YouTube player', () => {
-    const { container } = renderPlayer()
+    renderPlayer()
 
     act(() => mocks.embed?.onPlaybackRateChange(1.75))
 
-    expect(
-      area(container, styles.channelRow).getByRole('button', { name: BUTTON }),
-    ).toHaveTextContent('1.75×')
-    expect(mocks.setPlaybackRate).not.toHaveBeenCalled()
+    expect(rate()).toBe(1.75)
   })
 
   it.each([PLAYER_STATE.FULLSCREEN, PLAYER_STATE.MINI])(
@@ -244,7 +194,7 @@ describe('player playback speed', () => {
       expect(rate()).toBe(1.5)
       press(',')
       expect(rate()).toBe(1.25)
-      expect(mocks.setPlaybackRate).toHaveBeenLastCalledWith(1.25)
+      expect(mocks.settings.defaultPlaybackSpeed).toBe(1.25)
     },
   )
 
@@ -298,24 +248,9 @@ describe('player playback speed', () => {
     expect(status).toBeEmptyDOMElement()
 
     press('>')
-    expect(status).toHaveTextContent('player.playbackSpeed.feedback 1.5×')
+    expect(status).toHaveTextContent('player.playbackSpeed.feedback 1.5')
 
     act(() => vi.advanceTimersByTime(2000))
     expect(status).toBeEmptyDOMElement()
-  })
-
-  it('closes only the speed menu on Escape', async () => {
-    const user = userEvent.setup()
-    usePlayerStore.setState({ playerState: PLAYER_STATE.MINI })
-    const { container } = renderPlayer()
-    const button = area(container, styles.miniControls).getByRole('button', { name: BUTTON })
-    await user.click(button)
-
-    await user.keyboard('{Escape}')
-
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
-    expect(button).toHaveFocus()
-    expect(usePlayerStore.getState().playerState).toBe(PLAYER_STATE.MINI)
-    expect(usePlayerStore.getState().currentVideo).not.toBeNull()
   })
 })

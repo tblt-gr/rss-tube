@@ -200,14 +200,7 @@ export function Player() {
         isMobilePlayer={isMobilePlayer}
         onPlaybackEnd={handlePlaybackEnd}
         onStateChange={handleStateChange}
-        onPlayerReady={({
-          togglePlayPause,
-          seekTo,
-          getCurrentTime,
-          getDuration,
-          setPlaybackRate,
-        }) => {
-          player.setSetPlaybackRate(setPlaybackRate)
+        onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
           player.setTogglePlayback(togglePlayPause)
           player.setSeekTo(seekTo)
           player.setGetCurrentTime(getCurrentTime)

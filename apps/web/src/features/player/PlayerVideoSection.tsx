@@ -19,7 +19,6 @@ interface PlayerControls {
   seekTo: (seconds: number) => void
   getCurrentTime: () => number
   getDuration: () => number
-  setPlaybackRate: (rate: number) => void
 }
 
 interface PlayerVideoSectionProps {
@@ -90,7 +89,7 @@ export function PlayerVideoSection({
   setShowDeleteConfirm,
 }: PlayerVideoSectionProps) {
   const { t } = useTranslation()
-  const syncPlaybackRate = usePlayerStore((s) => s.syncPlaybackRate)
+  const setPlaybackRate = usePlayerStore((s) => s.setPlaybackRate)
 
   return (
     <div className={`${styles.videoSection}${!isPlaying ? ` ${styles.controlsVisible}` : ''}`}>
@@ -105,7 +104,7 @@ export function PlayerVideoSection({
             onEnd={onPlaybackEnd}
             onStateChange={onStateChange}
             onPlaybackRateChange={(rate) => {
-              if (rate !== playbackRate) syncPlaybackRate(rate)
+              if (rate !== playbackRate) setPlaybackRate(rate)
             }}
             onPlayerReady={onPlayerReady}
             onMaxRetriesReached={() => {

@@ -12,12 +12,7 @@ export const createPlayerSlice: StateCreator<PlayerStore, [], [], PlayerSlice> =
   playbackRate: null,
   playbackRateNotice: null,
 
-  setPlaybackRate: (rate) => {
-    set({ playbackRate: rate })
-    playerPlaybackBridge.setPlaybackRate(rate)
-  },
-  setSetPlaybackRate: playerPlaybackBridge.setSetPlaybackRate,
-  syncPlaybackRate: (rate) => set({ playbackRate: rate }),
+  setPlaybackRate: (rate) => set({ playbackRate: rate }),
   announcePlaybackRate: (rate) => set({ playbackRateNotice: { rate } }),
   clearPlaybackRateNotice: () => set({ playbackRateNotice: null }),
 

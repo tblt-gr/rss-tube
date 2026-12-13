@@ -2,7 +2,6 @@ import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Video } from '@shared/schemas/video.schema'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
-import { PlaybackRateMenu } from '@/features/player/playback-rate/PlaybackRateMenu'
 import { QueuePanel } from '@/features/player/queue/QueuePanel'
 import styles from './Player.module.css'
 
@@ -57,7 +56,6 @@ export function MiniPlayerControls({
             </div>
           )}
         </div>
-        <PlaybackRateMenu placement="top-end" />
         {hasMiniQueue && (
           <IconButton
             variant="primary"

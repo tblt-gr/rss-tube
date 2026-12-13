@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button/Button'
 import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { Icon } from '@/components/ui/icon/Icon'
 import { ContextMenu, type ContextMenuEntry } from '@/components/ui/context-menu/ContextMenu'
-import { PlaybackRateMenu } from '@/features/player/playback-rate/PlaybackRateMenu'
 import { useContextMenuState } from '@/hooks/use-context-menu-state'
 import styles from './Player.module.css'
 
@@ -63,7 +62,6 @@ export function ChannelActions({
 
     return (
       <div className={styles.channelActions}>
-        <PlaybackRateMenu placement="bottom-end" />
         <IconButton
           variant="primary"
           className={`${styles.iconButton}${video.isLiked ? ` ${styles.iconButtonActive}` : ''}`}
@@ -102,7 +100,6 @@ export function ChannelActions({
 
   return (
     <div className={styles.channelActions}>
-      <PlaybackRateMenu placement="bottom-end" />
       <IconButton
         variant="secondary"
         className={styles.iconButton}

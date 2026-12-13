@@ -23,7 +23,6 @@ interface YouTubeEmbedProps {
     seekTo: (seconds: number) => void
     getCurrentTime: () => number
     getDuration: () => number
-    setPlaybackRate: (rate: number) => void
   }) => void
   onMaxRetriesReached?: () => void
 }
@@ -114,7 +113,6 @@ export function YouTubeEmbed({
             },
             getCurrentTime: () => playerRef.current?.getCurrentTime() ?? 0,
             getDuration: () => playerRef.current?.getDuration() ?? 0,
-            setPlaybackRate: applyRate,
           })
         },
         onPlaybackRateChange: (e: YT.OnPlaybackRateChangeEvent) => {

@@ -22,14 +22,10 @@ class FakePlayer {
 }
 
 async function renderReadyEmbed(props: Partial<Parameters<typeof YouTubeEmbed>[0]> = {}) {
-  let setRate: (rate: number) => void = () => undefined
-  const onPlayerReady = vi.fn((controls: { setPlaybackRate: (rate: number) => void }) => {
-    setRate = controls.setPlaybackRate
-  })
-  const view = render(<YouTubeEmbed videoId="first" onPlayerReady={onPlayerReady} {...props} />)
+  const view = render(<YouTubeEmbed videoId="first" {...props} />)
   await waitFor(() => expect(events).toBeDefined())
   act(() => events.onReady())
-  return { view, setRate: (rate: number) => setRate(rate) }
+  return view
 }
 
 describe('YouTubeEmbed playback rate', () => {
@@ -43,16 +39,16 @@ describe('YouTubeEmbed playback rate', () => {
     vi.unstubAllGlobals()
   })
 
-  it('exposes a setPlaybackRate control that drives the player', async () => {
-    const { setRate } = await renderReadyEmbed()
+  it('applies a new rate to the player', async () => {
+    const view = await renderReadyEmbed({ playbackRate: 1 })
 
-    setRate(1.5)
+    view.rerender(<YouTubeEmbed videoId="first" playbackRate={1.5} />)
 
     expect(player.setPlaybackRate).toHaveBeenLastCalledWith(1.5)
   })
 
   it('keeps the current rate when the video changes', async () => {
-    const { view } = await renderReadyEmbed({ playbackRate: 1.25 })
+    const view = await renderReadyEmbed({ playbackRate: 1.25 })
     view.rerender(<YouTubeEmbed videoId="first" playbackRate={1.75} />)
     player.setPlaybackRate.mockClear()
 
@@ -72,9 +68,9 @@ describe('YouTubeEmbed playback rate', () => {
   })
 
   it('does not send a rate back to the player that just reported or received it', async () => {
-    const { view, setRate } = await renderReadyEmbed({ playbackRate: 1 })
-    setRate(1.25)
-    setRate(1.5)
+    const view = await renderReadyEmbed({ playbackRate: 1 })
+    view.rerender(<YouTubeEmbed videoId="first" playbackRate={1.25} />)
+    view.rerender(<YouTubeEmbed videoId="first" playbackRate={1.5} />)
     player.setPlaybackRate.mockClear()
 
     act(() => events.onPlaybackRateChange({ data: 1.25 }))

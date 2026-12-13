@@ -19,5 +19,5 @@ export function usePlaybackRate() {
     [playbackRate, setPlaybackRate, announcePlaybackRate],
   )
 
-  return { playbackRate, setPlaybackRate, stepRate }
+  return { playbackRate, stepRate }
 }

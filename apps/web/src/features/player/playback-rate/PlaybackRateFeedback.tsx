@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatPlaybackRate } from '@/lib/playback-rate'
 import { usePlayerStore } from '@/stores/player-store'
 import styles from './PlaybackRate.module.css'
 
@@ -21,7 +20,7 @@ export function PlaybackRateFeedback() {
     <div className={styles.feedback} role="status">
       {notice && (
         <span className={styles.feedbackText}>
-          {t('player.playbackSpeed.feedback', { rate: formatPlaybackRate(notice.rate) })}
+          {t('player.playbackSpeed.feedback', { rate: notice.rate })}
         </span>
       )}
     </div>
