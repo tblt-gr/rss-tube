@@ -199,6 +199,14 @@ describe('player playback speed', () => {
     expect(mocks.settings.defaultPlaybackSpeed).toBe(1.25)
   })
 
+  it('keeps following the default speed when the player only echoes it back', () => {
+    renderPlayer()
+
+    act(() => mocks.embed?.onPlaybackRateChange(1.25))
+
+    expect(usePlayerStore.getState().playbackRate).toBeNull()
+  })
+
   it('keeps the speed across videos and player states', () => {
     renderPlayer()
     press('>')

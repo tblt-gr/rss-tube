@@ -101,7 +101,9 @@ export function PlayerVideoSection({
             playbackRate={playbackRate}
             onEnd={onPlaybackEnd}
             onStateChange={onStateChange}
-            onPlaybackRateChange={syncPlaybackRate}
+            onPlaybackRateChange={(rate) => {
+              if (rate !== playbackRate) syncPlaybackRate(rate)
+            }}
             onPlayerReady={onPlayerReady}
             onMaxRetriesReached={() => {
               if (currentPosition < queueLength - 1) onPlayNext()
