@@ -1066,4 +1066,93 @@ describe('ChannelsService', () => {
       await expect(service.findByYoutubeId('UCnotfound')).rejects.toThrow(NotFoundException)
     })
   })
+
+  describe('resolve', () => {
+    const meta = { channelId: 'UCabc', avatarUrl: null, bannerUrl: null, name: 'Page Name' }
+
+    beforeEach(() => {
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue(meta)
+      prisma.channel.findUnique.mockResolvedValue(null)
+    })
+
+    it.each([
+      ['@handle', 'https://www.youtube.com/@handle'],
+      ['https://youtube.com/@handle', 'https://www.youtube.com/@handle'],
+      ['https://www.youtube.com/c/SomeName', 'https://www.youtube.com/c/SomeName'],
+      ['https://youtube.com/user/SomeName/', 'https://www.youtube.com/user/SomeName/'],
+    ])('resolves %s from a single channel page request', async (input, pageUrl) => {
+      await expect(service.resolve(input)).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: 'Page Name',
+      })
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledTimes(1)
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledWith(pageUrl)
+    })
+
+    it('reads the name of an unsubscribed channel id from its page', async () => {
+      await expect(service.resolve('UCabc')).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: 'Page Name',
+      })
+
+      expect(youtubeMetadata.resolveChannelMeta).toHaveBeenCalledWith(
+        'https://www.youtube.com/channel/UCabc',
+      )
+    })
+
+    it('prefers the stored channel name and skips the request for a channel id', async () => {
+      prisma.channel.findUnique.mockResolvedValue({ name: 'Stored Name' })
+
+      await expect(service.resolve('UCabc')).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: 'Stored Name',
+      })
+
+      expect(prisma.channel.findUnique).toHaveBeenCalledWith({
+        where: { youtubeId: 'UCabc' },
+        select: { name: true },
+      })
+      expect(youtubeMetadata.resolveChannelMeta).not.toHaveBeenCalled()
+    })
+
+    it('returns a null name when the page has none', async () => {
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({ ...meta, name: null })
+
+      await expect(service.resolve('UCabc')).resolves.toEqual({
+        youtubeChannelId: 'UCabc',
+        name: null,
+      })
+    })
+
+    it.each([
+      'not a channel',
+      'https://example.com/c/SomeName',
+      'https://example.com/user/SomeName',
+      'https://www.youtube.com/c/',
+      'https://www.youtube.com/c/SomeName/videos',
+      'https://www.youtube.com/watch?v=abc',
+    ])('rejects %s as unresolvable without any request', async (input) => {
+      await expect(service.resolve(input)).rejects.toThrow(NotFoundException)
+      expect(youtubeMetadata.resolveChannelMeta).not.toHaveBeenCalled()
+    })
+
+    it('throws a dedicated not-found error when the page yields no channel id', async () => {
+      youtubeMetadata.resolveChannelMeta.mockResolvedValue({ ...meta, channelId: null })
+
+      await expect(service.resolve('@unknown')).rejects.toMatchObject({
+        status: 404,
+        response: { code: 'CHANNEL_UNRESOLVABLE' },
+      })
+    })
+
+    it('creates nothing', async () => {
+      await service.resolve('@handle')
+
+      expect(prisma.channel.create).not.toHaveBeenCalled()
+      expect(prisma.channel.update).not.toHaveBeenCalled()
+      expect(rss.fetchChannelVideos).not.toHaveBeenCalled()
+      expect(feedService.upsertChannelVideos).not.toHaveBeenCalled()
+    })
+  })
 })

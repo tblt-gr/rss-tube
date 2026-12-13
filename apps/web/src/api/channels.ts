@@ -10,6 +10,7 @@ import type {
   ChannelListResponse,
   CreateChannelDto,
   DeleteChannelDto,
+  ResolveChannelResponse,
   UpdateChannelDto,
 } from '@shared/schemas/channel.schema'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
@@ -68,6 +69,13 @@ export function useChannelByYoutubeId(youtubeId: string | null) {
     queryFn: () => api.get<Channel>(`/channels/by-youtube-id/${youtubeId}`),
     staleTime: QUERY_STALE_TIMES.stableResource,
     enabled: youtubeId !== null,
+  })
+}
+
+export function useResolveChannel() {
+  return useMutation({
+    mutationFn: (input: string) =>
+      api.get<ResolveChannelResponse>(`/channels/resolve?${new URLSearchParams({ input })}`),
   })
 }
 

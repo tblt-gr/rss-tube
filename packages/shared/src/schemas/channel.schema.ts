@@ -30,6 +30,15 @@ export const ChannelListResponseSchema = z.object({
   total: z.number().int().nonnegative(),
 })
 
+export const ResolveChannelQuerySchema = z.object({
+  input: z.string().trim().min(1).max(255),
+})
+
+export const ResolveChannelResponseSchema = z.object({
+  youtubeChannelId: z.string(),
+  name: z.string().nullable(),
+})
+
 const uniqueIds = (ids: number[]) => new Set(ids).size === ids.length
 
 export const CreateChannelSchema = z.object({
@@ -71,6 +80,8 @@ export const DeleteChannelSchema = z.object({
 export type Channel = z.infer<typeof ChannelSchema>
 export type ChannelListQuery = z.infer<typeof ChannelListQuerySchema>
 export type ChannelListResponse = z.infer<typeof ChannelListResponseSchema>
+export type ResolveChannelQuery = z.infer<typeof ResolveChannelQuerySchema>
+export type ResolveChannelResponse = z.infer<typeof ResolveChannelResponseSchema>
 export type CreateChannelDto = z.infer<typeof CreateChannelSchema>
 export type UpdateChannelDto = z.infer<typeof UpdateChannelSchema>
 export type DeleteChannelDto = z.infer<typeof DeleteChannelSchema>

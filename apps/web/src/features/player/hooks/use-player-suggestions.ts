@@ -8,8 +8,8 @@ export function usePlayerSuggestions() {
   const { t } = useTranslation()
   const push = useToastStore((state) => state.push)
 
-  const handleSuggestionPlay = useCallback((video: Video) => {
-    usePlayerStore.getState().queueNext(video)
+  const handleSuggestionPlay = useCallback((video: Video, startPosition?: number) => {
+    usePlayerStore.getState().queueNext(video, startPosition)
   }, [])
 
   const handleSuggestionAddToQueue = useCallback(

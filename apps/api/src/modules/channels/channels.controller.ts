@@ -28,6 +28,8 @@ import {
   ChannelResponseDto,
   CreateChannelDto,
   DeleteChannelDto,
+  ResolveChannelQueryDto,
+  ResolveChannelResponseDto,
   UpdateChannelDto,
 } from '@common/openapi/openapi.dto'
 import {
@@ -36,6 +38,8 @@ import {
   type ChannelListResponse,
   CreateChannelSchema,
   DeleteChannelSchema,
+  ResolveChannelQuerySchema,
+  type ResolveChannelResponse,
   UpdateChannelSchema,
 } from '@shared/schemas/channel.schema'
 import { ChannelsService } from '@modules/channels/channels.service'
@@ -74,6 +78,14 @@ export class ChannelsController {
   @ApiOkResponse({ type: ChannelResponseDto })
   async findByYoutubeId(@Param('youtubeId') youtubeId: string): Promise<Channel> {
     return this.channelsService.findByYoutubeId(youtubeId)
+  }
+
+  @Get('resolve')
+  @ApiOkResponse({ type: ResolveChannelResponseDto })
+  async resolve(
+    @Query(new ZodValidationPipe(ResolveChannelQuerySchema)) query: ResolveChannelQueryDto,
+  ): Promise<ResolveChannelResponse> {
+    return this.channelsService.resolve(query.input)
   }
 
   @Get(':id')

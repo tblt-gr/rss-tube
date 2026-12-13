@@ -45,7 +45,8 @@ are not supported for production deployments.
 - **Categories** with reorder, mute and multi-category membership per channel
 - **Filters**: whitelist/blacklist on title/description, per-channel and global
 - **Playlists, Watch Later and Liked Videos** with thumbnails and ordering
-- **Integrated player**: saved position, playback speed, editable markers
+- **Integrated player**: saved position, playback speed, editable markers, and YouTube video and
+  channel links from descriptions opened in-app
 - **Import/export** with selective import, merge mode and per-step progress
 - **Settings**: auto-save on change and channel search
 - **Real-time** WebSocket updates on refresh

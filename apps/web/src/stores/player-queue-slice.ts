@@ -30,10 +30,10 @@ export const createPlayerQueueSlice: StateCreator<PlayerStore, [], [], PlayerQue
   shuffleRemainingIds: [],
   shuffleHistory: [],
 
-  queueNext: (video) => {
+  queueNext: (video, startPosition) => {
     const { currentVideo, queue, currentPosition, playerState } = get()
     if (playerState === PLAYER_STATE.HIDDEN || !currentVideo || queue.length <= 1) {
-      get().play(video)
+      get().play(video, startPosition)
       return
     }
     const existingIndex = queue.findIndex((queuedVideo) => queuedVideo.id === video.id)
@@ -69,6 +69,7 @@ export const createPlayerQueueSlice: StateCreator<PlayerStore, [], [], PlayerQue
       queuePage: 0,
       queueHasMore: false,
       queueTotal: nextQueue.length,
+      pendingStart: startPosition ?? null,
     })
   },
 

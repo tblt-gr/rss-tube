@@ -1,7 +1,8 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { parseTokens } from '@/lib/description-parser'
+import type { YoutubeLink } from '@/lib/youtube'
 import { isColorNearBackground, useDominantColor } from '@/hooks/use-dominant-color'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import styles from './VideoDescription.module.css'
@@ -14,6 +15,7 @@ interface VideoDescriptionProps {
   description: string | null
   header?: ReactNode
   onTimecodeClick: (seconds: number) => void
+  onYoutubeLinkClick?: (link: YoutubeLink) => void
   className?: string
   thumbnailUrl?: string | null
 }
@@ -34,6 +36,7 @@ export function VideoDescription({
   description,
   header,
   onTimecodeClick,
+  onYoutubeLinkClick,
   className,
   thumbnailUrl,
 }: VideoDescriptionProps) {
@@ -60,6 +63,15 @@ export function VideoDescription({
 
   const isCollapsed = isTruncatable && !expanded
 
+  const handleLinkClick = (event: MouseEvent, link?: YoutubeLink) => {
+    if (!link || !onYoutubeLinkClick) return
+    const isModified = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+    if (event.button !== 0 || isModified) return
+    event.preventDefault()
+    event.stopPropagation()
+    onYoutubeLinkClick(link)
+  }
+
   if (!description && !header) return null
 
   return (
@@ -84,6 +96,7 @@ export function VideoDescription({
               target="_blank"
               rel="noopener noreferrer"
               className={styles.link}
+              onClick={(event) => handleLinkClick(event, token.youtube)}
             >
               {token.content}
             </a>

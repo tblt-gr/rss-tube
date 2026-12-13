@@ -524,3 +524,57 @@ describe('usePlayerStore — repeat and shuffle', () => {
     expect(shuffleRemainingIds).toHaveLength(1)
   })
 })
+
+describe('usePlayerStore — queueNext with a start position', () => {
+  beforeEach(() => {
+    usePlayerStore.setState({
+      currentVideo: null,
+      playerState: 'hidden',
+      queue: [],
+      currentPosition: 0,
+      pendingStart: null,
+    })
+  })
+
+  it('sets the pending start when the video replaces the queue', () => {
+    resetStore([v1], 0)
+    act(() => {
+      usePlayerStore.getState().queueNext(v2, 90)
+    })
+    const { queue, currentVideo, pendingStart, playerState } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([2])
+    expect(currentVideo?.id).toBe(2)
+    expect(pendingStart).toBe(90)
+    expect(playerState).toBe('mini')
+  })
+
+  it('sets the pending start when the video is inserted after the current one', () => {
+    resetStore([v1, v2], 0)
+    act(() => {
+      usePlayerStore.getState().queueNext(v3, 90)
+    })
+    const { queue, currentVideo, pendingStart } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([1, 3, 2])
+    expect(currentVideo?.id).toBe(3)
+    expect(pendingStart).toBe(90)
+  })
+
+  it('clears a stale pending start when inserting without an offset', () => {
+    resetStore([v1, v2], 0)
+    usePlayerStore.setState({ pendingStart: 42 })
+    act(() => {
+      usePlayerStore.getState().queueNext(v3)
+    })
+    expect(usePlayerStore.getState().pendingStart).toBeNull()
+  })
+
+  it('leaves the pending start alone when the video is already current', () => {
+    resetStore([v1, v2], 0)
+    act(() => {
+      usePlayerStore.getState().queueNext(v1, 90)
+    })
+    const { queue, pendingStart } = usePlayerStore.getState()
+    expect(queue.map((v) => v.id)).toEqual([1, 2])
+    expect(pendingStart).toBeNull()
+  })
+})

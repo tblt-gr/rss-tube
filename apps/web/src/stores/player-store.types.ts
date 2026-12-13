@@ -60,7 +60,7 @@ export interface PlayerQueueSlice {
   shuffleEnabled: boolean
   shuffleRemainingIds: number[]
   shuffleHistory: number[]
-  queueNext: (video: Video) => void
+  queueNext: (video: Video, startPosition?: number) => void
   addToQueue: (video: Video) => boolean
   insertIntoQueue: (video: Video, index: number) => void
   setQueue: (

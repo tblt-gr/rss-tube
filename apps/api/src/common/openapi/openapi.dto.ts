@@ -35,6 +35,8 @@ import {
   ChannelSchema,
   CreateChannelSchema,
   DeleteChannelSchema,
+  ResolveChannelQuerySchema,
+  ResolveChannelResponseSchema,
   UpdateChannelSchema,
 } from '@shared/schemas/channel.schema'
 import {
@@ -131,6 +133,8 @@ export class UpdateChannelDto extends createZodDto(UpdateChannelSchema) {}
 export class DeleteChannelDto extends createZodDto(DeleteChannelSchema) {}
 export class ChannelResponseDto extends createZodDto(ChannelSchema) {}
 export class ChannelListResponseDto extends createZodDto(ChannelListResponseSchema) {}
+export class ResolveChannelQueryDto extends createZodDto(ResolveChannelQuerySchema) {}
+export class ResolveChannelResponseDto extends createZodDto(ResolveChannelResponseSchema) {}
 
 export class CreateGlobalFilterDto extends createZodDto(CreateGlobalFilterSchema) {}
 export class UpdateGlobalFilterDto extends createZodDto(UpdateGlobalFilterSchema) {}

@@ -8,6 +8,7 @@ import {
   useCreateChannel,
   useDeleteChannel,
   useRefreshChannelMetadata,
+  useResolveChannel,
 } from '@/api/channels'
 
 const mocks = vi.hoisted(() => ({
@@ -185,5 +186,24 @@ describe('channel query invalidation', () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.channels.detail(42) })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.categories.list() })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.videos.all })
+  })
+
+  it('resolves a channel link through the encoded query parameter', async () => {
+    const resolved = { youtubeChannelId: 'UCabc', name: 'Some Channel' }
+    mocks.get.mockResolvedValue(resolved)
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    })
+
+    const { result } = renderHook(() => useResolveChannel(), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await expect(result.current.mutateAsync('https://www.youtube.com/@handle')).resolves.toEqual(
+      resolved,
+    )
+    expect(mocks.get).toHaveBeenCalledWith(
+      '/channels/resolve?input=https%3A%2F%2Fwww.youtube.com%2F%40handle',
+    )
   })
 })

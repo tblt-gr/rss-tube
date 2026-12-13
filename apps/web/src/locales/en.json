@@ -585,6 +585,7 @@
     "playlistDeleted": "Playlist deleted",
     "playlistRenamed": "Playlist renamed to {{name}}",
     "externalVideoAdded": "{{title}} added to {{playlistName}}",
+    "descriptionLinkError": "Unable to open this link",
     "videoHidden": "Hidden",
     "undo": "Undo",
     "channelAdded": "Channel {{name}} added",

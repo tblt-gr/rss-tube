@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { VideoDescription } from '@/features/player/video-description/VideoDescription'
@@ -69,5 +69,79 @@ describe('VideoDescription', () => {
     await user.click(container.firstElementChild as HTMLElement)
 
     expect(screen.getByText(LONG_DESCRIPTION)).toBeInTheDocument()
+  })
+
+  describe('YouTube links', () => {
+    const URL_VIDEO = 'https://youtu.be/s3RdriI6sa0?t=90'
+    const video = { kind: 'video', youtubeId: 's3RdriI6sa0', startSeconds: 90 }
+
+    function renderLinks(description: string, onYoutubeLinkClick = vi.fn()) {
+      const view = render(
+        <VideoDescription
+          description={description}
+          onTimecodeClick={vi.fn()}
+          onYoutubeLinkClick={onYoutubeLinkClick}
+        />,
+      )
+      return { ...view, onYoutubeLinkClick }
+    }
+
+    it('keeps the anchor pointing to the original URL', () => {
+      renderLinks(`See ${URL_VIDEO}`)
+
+      const link = screen.getByRole('link', { name: URL_VIDEO })
+      expect(link).toHaveAttribute('href', URL_VIDEO)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    })
+
+    it('intercepts a plain primary click', () => {
+      const { onYoutubeLinkClick } = renderLinks(`See ${URL_VIDEO}`)
+
+      const notPrevented = fireEvent.click(screen.getByRole('link'))
+
+      expect(notPrevented).toBe(false)
+      expect(onYoutubeLinkClick).toHaveBeenCalledWith(video)
+    })
+
+    it.each([
+      ['ctrl', { ctrlKey: true }],
+      ['meta', { metaKey: true }],
+      ['shift', { shiftKey: true }],
+      ['alt', { altKey: true }],
+      ['middle button', { button: 1 }],
+    ])('keeps the browser default on a %s click', (_name, init) => {
+      const { onYoutubeLinkClick } = renderLinks(`See ${URL_VIDEO}`)
+
+      const notPrevented = fireEvent.click(screen.getByRole('link'), init)
+
+      expect(notPrevented).toBe(true)
+      expect(onYoutubeLinkClick).not.toHaveBeenCalled()
+    })
+
+    it('keeps the browser default without a handler', () => {
+      render(<VideoDescription description={URL_VIDEO} onTimecodeClick={vi.fn()} />)
+
+      expect(fireEvent.click(screen.getByRole('link'))).toBe(true)
+    })
+
+    it('leaves other links and hashtags untouched', () => {
+      const { onYoutubeLinkClick } = renderLinks('https://example.com #music')
+
+      for (const link of screen.getAllByRole('link')) {
+        expect(fireEvent.click(link)).toBe(true)
+      }
+      expect(onYoutubeLinkClick).not.toHaveBeenCalled()
+    })
+
+    it('does not expand a collapsed description when a link is clicked', () => {
+      const description = `${URL_VIDEO} ${LONG_DESCRIPTION}`
+      const { onYoutubeLinkClick } = renderLinks(description)
+
+      fireEvent.click(screen.getByRole('link'))
+
+      expect(onYoutubeLinkClick).toHaveBeenCalledOnce()
+      expect(screen.getByRole('button', { name: 'player.descriptionShowMore' })).toBeInTheDocument()
+    })
   })
 })
