@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Video } from '@shared/schemas/video.schema'
 import { ApiError } from '@/lib/api'
+import type { YoutubeLink } from '@/lib/youtube'
 import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { Player } from '@/features/player/Player'
 import styles from './Player.module.css'
@@ -22,6 +23,12 @@ const mockState = vi.hoisted(() => ({
   pushToast: vi.fn(),
   youtubeEmbedProps: null as { onEnd?: () => void } | null,
   playerSidePanelProps: null as { onPlayVideo?: (video: Video) => void } | null,
+  videoDescriptionProps: null as { onYoutubeLinkClick?: (link: YoutubeLink) => void } | null,
+}))
+
+vi.mock('@/api/channels', () => ({
+  useChannels: () => ({ data: [], isLoading: false }),
+  useResolveChannel: () => ({ mutateAsync: vi.fn() }),
 }))
 
 vi.mock('@/hooks/use-focus-trap', () => ({
@@ -107,7 +114,10 @@ vi.mock('./youtube-embed/YouTubeEmbed', () => ({
 }))
 
 vi.mock('./video-description/VideoDescription', () => ({
-  VideoDescription: () => <div>video-description</div>,
+  VideoDescription: (props: { onYoutubeLinkClick?: (link: YoutubeLink) => void }) => {
+    mockState.videoDescriptionProps = props
+    return <div>video-description</div>
+  },
 }))
 
 vi.mock('@/components/ui/collapsible-section/CollapsibleSection', () => ({
@@ -213,6 +223,7 @@ describe('Player', () => {
     mockState.pushToast.mockReset()
     mockState.youtubeEmbedProps = null
     mockState.playerSidePanelProps = null
+    mockState.videoDescriptionProps = null
 
     usePlayerStore.setState({
       currentVideo: video,
@@ -277,6 +288,22 @@ describe('Player', () => {
     expect(queue.map((video) => video.id)).toEqual([2])
     expect(currentVideo?.id).toBe(2)
     expect(currentPosition).toBe(0)
+  })
+
+  it('plays a video link clicked in the description at its offset', async () => {
+    renderPlayer()
+
+    await act(async () => {
+      mockState.videoDescriptionProps?.onYoutubeLinkClick?.({
+        kind: 'video',
+        youtubeId: 's3RdriI6sa0',
+        startSeconds: 90,
+      })
+    })
+
+    const { currentVideo, pendingStart } = usePlayerStore.getState()
+    expect(currentVideo?.id).toBe(55)
+    expect(pendingStart).toBe(90)
   })
 
   it('materializes an ephemeral video on the first action and clears the ephemeral flag', async () => {

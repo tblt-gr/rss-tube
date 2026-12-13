@@ -62,7 +62,7 @@ expose no controller.
 | ----------------- | -------------------------------------- | ----------------------------------------------------------------------- |
 | `auth`            | `/auth`                                | First-run setup, login, refresh, logout, account, TOTP + recovery codes |
 | `categories`      | `/categories`                          | Category CRUD, ordering, mute, channel membership                       |
-| `channels`        | `/channels`                            | Channel CRUD, subscription, metadata, pagination                        |
+| `channels`        | `/channels`                            | Channel CRUD, subscription, URL resolution, metadata, pagination        |
 | `channel-filters` | `/channels/:channelId/filters`         | Per-channel whitelist/blacklist filters                                 |
 | `global-filters`  | `/global-filters`                      | Filters applied to every channel                                        |
 | `feed`            | `/feed`                                | RSS refresh, scheduling, realtime progress                              |

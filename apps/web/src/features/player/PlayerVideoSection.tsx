@@ -9,6 +9,7 @@ import { ChannelSubscriptionButton } from '@/features/player/ChannelSubscription
 import { DeleteVideoDialog } from '@/features/player/DeleteVideoDialog'
 import { VideoDescription } from '@/features/player/video-description/VideoDescription'
 import { YouTubeEmbed } from '@/features/player/youtube-embed/YouTubeEmbed'
+import type { YoutubeLink } from '@/lib/youtube'
 import styles from './Player.module.css'
 
 interface PlayerControls {
@@ -46,6 +47,7 @@ interface PlayerVideoSectionProps {
   onAddMarker: () => void
   onSaveToPlaylist: (video: Video) => void
   onTimecodeClick: (seconds: number) => void
+  onYoutubeLinkClick: (link: YoutubeLink) => void
   onNavigateToChannel: (youtubeId: string, channelName: string) => void
   setVideoError: Dispatch<SetStateAction<boolean>>
   setShowDeleteConfirm: Dispatch<SetStateAction<boolean>>
@@ -79,6 +81,7 @@ export function PlayerVideoSection({
   onAddMarker,
   onSaveToPlaylist,
   onTimecodeClick,
+  onYoutubeLinkClick,
   onNavigateToChannel,
   setVideoError,
   setShowDeleteConfirm,
@@ -223,6 +226,7 @@ export function PlayerVideoSection({
           header={videoMeta ? <div className={styles.descriptionMeta}>{videoMeta}</div> : null}
           description={currentVideo.description}
           onTimecodeClick={onTimecodeClick}
+          onYoutubeLinkClick={onYoutubeLinkClick}
           thumbnailUrl={currentVideo.thumbnailUrl}
         />
       </div>

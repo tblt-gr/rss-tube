@@ -70,7 +70,7 @@ async function main() {
     const document = createOpenApiDocument(app)
     const operations = listOperations(document)
 
-    assert.equal(operations.length, 84)
+    assert.equal(operations.length, 85)
     assert.deepEqual(
       operations
         .filter(({ operation }) => operation.requestBody)
@@ -100,6 +100,11 @@ async function main() {
       .map((parameter) => parameter.name)
       .sort()
     assert.deepEqual(channelQueryParameters, ['limit', 'page', 'search'])
+
+    const resolveQueryParameters = document.paths['/channels/resolve'].get.parameters
+      .filter((parameter) => parameter.in === 'query')
+      .map((parameter) => parameter.name)
+    assert.deepEqual(resolveQueryParameters, ['input'])
 
     const videoQueryParameters = document.paths['/videos'].get.parameters.filter(
       (parameter) => parameter.in === 'query',

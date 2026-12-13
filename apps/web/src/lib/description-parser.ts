@@ -1,8 +1,11 @@
+import { parseYoutubeLink, type YoutubeLink } from '@/lib/youtube'
+
 export type DescriptionToken = {
   type: 'text' | 'url' | 'hashtag' | 'timecode'
   content: string
   href?: string
   seconds?: number
+  youtube?: YoutubeLink
 }
 
 const TOKEN_REGEX =
@@ -31,7 +34,8 @@ export function parseTokens(text: string): DescriptionToken[] {
     const raw = m[0]
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
       const match = raw.replace(/[.,!?)\]]+$/, '')
-      tokens.push({ type: 'url', content: match, href: match })
+      const youtube = parseYoutubeLink(match)
+      tokens.push({ type: 'url', content: match, href: match, ...(youtube && { youtube }) })
     } else if (raw.startsWith('#')) {
       tokens.push({
         type: 'hashtag',
@@ -64,4 +68,3 @@ export function extractChapters(text: string): Array<{ seconds: number; label: s
   }
   return chapters
 }
-

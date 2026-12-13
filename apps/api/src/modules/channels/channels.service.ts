@@ -13,6 +13,7 @@ import type {
   ChannelListResponse,
   CreateChannelDto,
   DeleteChannelDto,
+  ResolveChannelResponse,
   UpdateChannelDto,
 } from '@shared/schemas/channel.schema'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
@@ -27,6 +28,12 @@ import { toRssUrl } from '@lib/youtube-utils'
 import { compareTextInsensitive } from '@lib/text-sort'
 import { applyGlobalFilters } from '@modules/feed/filter-entries'
 import { describeHttpError } from '@lib/error-redaction'
+import { isYoutubeHandle } from '@shared/youtube-id'
+
+type ResolvedChannelInput = {
+  youtubeId: string
+  pageName?: string | null
+}
 
 type ChannelMetadataInput = {
   id: number
@@ -60,7 +67,7 @@ export class ChannelsService {
   ) {}
 
   async create(dto: CreateChannelDto): Promise<Channel> {
-    const youtubeId = await this.resolveYoutubeId(dto.input)
+    const youtubeId = (await this.resolveYoutubeId(dto.input))?.youtubeId
     if (!youtubeId) {
       throw new BadRequestException({ code: ErrorCode.INVALID_CHANNEL_URL })
     }
@@ -191,38 +198,59 @@ export class ChannelsService {
     }
   }
 
-  private async resolveYoutubeId(input: string): Promise<string | null> {
+  async resolve(input: string): Promise<ResolveChannelResponse> {
+    const resolved = await this.resolveYoutubeId(input)
+    if (!resolved) {
+      throw new NotFoundException({ code: ErrorCode.CHANNEL_UNRESOLVABLE })
+    }
+
+    const { youtubeId, pageName } = resolved
+    const stored = await this.prisma.channel.findUnique({
+      where: { youtubeId },
+      select: { name: true },
+    })
+    if (stored) return { youtubeChannelId: youtubeId, name: stored.name }
+
+    const name =
+      pageName !== undefined
+        ? pageName
+        : (
+            await this.youtubeMetadata.resolveChannelMeta(
+              `https://www.youtube.com/channel/${youtubeId}`,
+            )
+          ).name
+    return { youtubeChannelId: youtubeId, name }
+  }
+
+  private async resolveYoutubeId(input: string): Promise<ResolvedChannelInput | null> {
     const trimmed = input.trim()
 
     if (/^UC[\w-]+$/.test(trimmed)) {
-      return trimmed
+      return { youtubeId: trimmed }
     }
 
-    if (/^@[\w.-]+$/.test(trimmed)) {
-      const channelMeta = await this.youtubeMetadata.resolveChannelMeta(
-        `https://www.youtube.com/${trimmed}`,
-      )
-      return channelMeta.channelId
+    if (trimmed.startsWith('@') && !trimmed.includes('/') && isYoutubeHandle(trimmed)) {
+      return this.resolveFromChannelPage(`https://www.youtube.com/${trimmed}`)
     }
 
     try {
       const parsed = new URL(trimmed)
       const rssChannelId = parsed.searchParams.get('channel_id')
       if (rssChannelId && /^UC[\w-]+$/.test(rssChannelId)) {
-        return rssChannelId
+        return { youtubeId: rssChannelId }
       }
 
       const channelMatch = parsed.pathname.match(/^\/channel\/(UC[\w-]+)\/?$/)
       if (channelMatch) {
-        return channelMatch[1]
+        return { youtubeId: channelMatch[1] }
       }
 
       if (parsed.hostname === 'youtube.com' || parsed.hostname === 'www.youtube.com') {
-        const handleMatch = parsed.pathname.match(/^\/@[\w.-]+\/?$/)
-        if (handleMatch) {
+        const handle = /^\/(@[^/]+)\/?$/.exec(parsed.pathname)?.[1]
+        const isNamedPath = /^\/(?:c|user)\/[^/]+\/?$/.test(parsed.pathname)
+        if (isNamedPath || (handle !== undefined && isYoutubeHandle(handle))) {
           parsed.hostname = 'www.youtube.com'
-          const channelMeta = await this.youtubeMetadata.resolveChannelMeta(parsed.href)
-          return channelMeta.channelId
+          return await this.resolveFromChannelPage(parsed.href)
         }
       }
     } catch {
@@ -230,6 +258,11 @@ export class ChannelsService {
     }
 
     return null
+  }
+
+  private async resolveFromChannelPage(pageUrl: string): Promise<ResolvedChannelInput | null> {
+    const { channelId, name } = await this.youtubeMetadata.resolveChannelMeta(pageUrl)
+    return channelId ? { youtubeId: channelId, pageName: name } : null
   }
 
   async findAll(

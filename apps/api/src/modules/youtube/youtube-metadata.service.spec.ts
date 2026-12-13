@@ -59,6 +59,32 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     )
   })
 
+  it('extracts the channel name from og:title and decodes its entities', async () => {
+    const page = makePage().replace(
+      '<meta property="og:image"',
+      '<meta property="og:title" content="Tom &amp; Jerry&#39;s &quot;show&quot; &amp;lt;">\n<meta property="og:image"',
+    )
+    mockedAxiosGet.mockResolvedValueOnce({ data: page })
+
+    const result = await service.resolveChannelMeta(CHANNEL_URL)
+
+    expect(result.name).toBe('Tom & Jerry\'s "show" &lt;')
+  })
+
+  it('returns a null name without og:title', async () => {
+    mockedAxiosGet.mockResolvedValueOnce({ data: makePage() })
+
+    await expect(service.resolveChannelMeta(CHANNEL_URL)).resolves.toMatchObject({ name: null })
+  })
+
+  it('ignores the og:title of a page that is not a channel', async () => {
+    mockedAxiosGet.mockResolvedValueOnce({
+      data: '<meta property="og:title" content="Before you continue">',
+    })
+
+    await expect(service.resolveChannelMeta(CHANNEL_URL)).resolves.toMatchObject({ name: null })
+  })
+
   it('extracts the banner from the new imageBannerViewModel layout', async () => {
     mockedAxiosGet.mockResolvedValueOnce({ data: makePage(NEW_LAYOUT_BANNER) })
 
@@ -91,7 +117,7 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
   it('returns null fields when the page does not match the expected origin', async () => {
     const result = await service.resolveChannelMeta('https://example.com/channel/UC123')
 
-    expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
+    expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null, name: null })
     expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
 
@@ -105,7 +131,7 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
     ]
     for (const url of urls) {
       const result = await service.resolveChannelMeta(url)
-      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
+      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null, name: null })
     }
     expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
@@ -137,7 +163,7 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
       '@%E0%A4%A',
     ]) {
       const result = await service.resolveChannelMeta(`https://www.youtube.com/${path}`)
-      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
+      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null, name: null })
     }
     expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
@@ -148,7 +174,7 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
       'https://consent.google.com/channel/UC123',
     ]) {
       const result = await service.resolveChannelMeta(url)
-      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
+      expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null, name: null })
     }
     expect(mockedAxiosGet).not.toHaveBeenCalled()
   })
@@ -158,7 +184,7 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
 
     const result = await service.resolveChannelMeta(CHANNEL_URL)
 
-    expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null })
+    expect(result).toEqual({ channelId: null, avatarUrl: null, bannerUrl: null, name: null })
   })
 
   it('does not open the circuit for not-found channel pages', async () => {
@@ -174,6 +200,7 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
         channelId: null,
         avatarUrl: null,
         bannerUrl: null,
+        name: null,
       })
     }
 
@@ -195,6 +222,7 @@ describe('YoutubeMetadataService.resolveChannelMeta', () => {
         channelId: null,
         avatarUrl: null,
         bannerUrl: null,
+        name: null,
       })
     }
 

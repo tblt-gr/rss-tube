@@ -591,6 +591,7 @@
     "playlistDeleted": "Playlist supprimée",
     "playlistRenamed": "Playlist renommée en {{name}}",
     "externalVideoAdded": "{{title}} ajouté dans {{playlistName}}",
+    "descriptionLinkError": "Impossible d'ouvrir ce lien",
     "videoHidden": "Masquée",
     "undo": "Annuler",
     "channelAdded": "La chaîne {{name}} a été ajoutée",

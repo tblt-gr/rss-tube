@@ -54,6 +54,32 @@ describe('parseTokens', () => {
     expect(comma.find((t) => t.type === 'url')?.href).toBe('https://example.com/path?q=1')
   })
 
+  it('classifies a YouTube video link and keeps the original URL', () => {
+    const url = 'https://youtu.be/s3RdriI6sa0?t=1m30s&si=abc'
+    const tokens = parseTokens(`Watch ${url}.`)
+    expect(tokens[1]).toEqual({
+      type: 'url',
+      content: url,
+      href: url,
+      youtube: { kind: 'video', youtubeId: 's3RdriI6sa0', startSeconds: 90 },
+    })
+  })
+
+  it('classifies a YouTube channel link after stripping trailing punctuation', () => {
+    const [, token] = parseTokens('(https://www.youtube.com/@MatthieuLouvet)')
+    expect(token.youtube).toEqual({
+      kind: 'channelUrl',
+      url: 'https://www.youtube.com/@MatthieuLouvet',
+    })
+  })
+
+  it('leaves other URLs and hashtags unclassified', () => {
+    const tokens = parseTokens(
+      'https://example.com https://www.youtube.com/playlist?list=PL1 #music 1:30',
+    )
+    expect(tokens.filter((token) => 'youtube' in token)).toEqual([])
+  })
+
   it('detects hashtag token', () => {
     const tokens = parseTokens('Tags: #music #rock')
     expect(tokens).toEqual([
