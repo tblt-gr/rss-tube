@@ -116,5 +116,8 @@ privately by following the [Security Policy](./SECURITY.md).
 
 [MIT](./LICENSE) © 2026 tblt-gr.
 
+Interface icons are [Material Symbols](https://github.com/google/material-design-icons) by Google,
+licensed under [Apache 2.0](./apps/web/src/components/ui/icon/LICENSE.material-symbols).
+
 RssTube is not affiliated with, endorsed by or sponsored by YouTube or Google. YouTube is a
 trademark of Google LLC.

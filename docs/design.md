@@ -159,6 +159,15 @@ overlay and the `press-ring` animation, both disabled under `prefers-reduced-mot
 `components/ui/icon-button/` — the circular counterpart (`--border-radius-round`), same pressed and
 ring treatment.
 
+### Icons (`components/ui/icon/`)
+
+Every icon is a [Material Symbols Rounded](https://fonts.google.com/icons) symbol (weight 400,
+optical size 24), inlined as path data on the `0 -960 960 960` view box and licensed under
+[Apache 2.0](../apps/web/src/components/ui/icon/LICENSE.material-symbols). Add an icon by copying
+the path from `@material-symbols/svg-400`; never take artwork from another set. Active or toggled
+states use the filled variant of the symbol (`-fill`, or `_on-fill` for shuffle and repeat, whose
+plain fill is identical to the outline). Playback transport controls are always filled.
+
 ### Chips (`components/ui/chip/`)
 
 Height `--item-size-sm`, `--border-radius-md`, `--bg-elevated` background, `--font-size-md` / 500.
