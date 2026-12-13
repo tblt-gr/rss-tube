@@ -17,11 +17,13 @@ interface YouTubeEmbedProps {
   onReady?: () => void
   onEnd?: () => void
   onStateChange?: (state: number) => void
+  onPlaybackRateChange?: (rate: number) => void
   onPlayerReady?: (controls: {
     togglePlayPause: () => void
     seekTo: (seconds: number) => void
     getCurrentTime: () => number
     getDuration: () => number
+    setPlaybackRate: (rate: number) => void
   }) => void
   onMaxRetriesReached?: () => void
 }
@@ -51,13 +53,22 @@ export function YouTubeEmbed({
   onReady,
   onEnd,
   onStateChange,
+  onPlaybackRateChange,
   onPlayerReady,
   onMaxRetriesReached,
 }: YouTubeEmbedProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YT.Player | null>(null)
-  const callbacksRef = useRef({ onReady, onEnd, onStateChange, onPlayerReady, onMaxRetriesReached })
-  callbacksRef.current = { onReady, onEnd, onStateChange, onPlayerReady, onMaxRetriesReached }
+  const callbacks = {
+    onReady,
+    onEnd,
+    onStateChange,
+    onPlaybackRateChange,
+    onPlayerReady,
+    onMaxRetriesReached,
+  }
+  const callbacksRef = useRef(callbacks)
+  callbacksRef.current = callbacks
   const videoIdRef = useRef(videoId)
   videoIdRef.current = videoId
   const playbackRateRef = useRef(playbackRate)
@@ -66,6 +77,14 @@ export function YouTubeEmbed({
   const retryCountRef = useRef(0)
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const maxRetriesFiredRef = useRef(false)
+  const knownRateRef = useRef<number | null>(null)
+
+  const applyRate = useCallback((rate: number) => {
+    const player = playerRef.current
+    if (!player || typeof player.setPlaybackRate !== 'function') return
+    knownRateRef.current = rate
+    player.setPlaybackRate(rate)
+  }, [])
 
   const initPlayer = useCallback(() => {
     if (!containerRef.current) return
@@ -78,7 +97,7 @@ export function YouTubeEmbed({
       },
       events: {
         onReady: () => {
-          playerRef.current?.setPlaybackRate(playbackRateRef.current)
+          applyRate(playbackRateRef.current)
           callbacksRef.current.onReady?.()
           callbacksRef.current.onPlayerReady?.({
             togglePlayPause: () => {
@@ -95,7 +114,12 @@ export function YouTubeEmbed({
             },
             getCurrentTime: () => playerRef.current?.getCurrentTime() ?? 0,
             getDuration: () => playerRef.current?.getDuration() ?? 0,
+            setPlaybackRate: applyRate,
           })
+        },
+        onPlaybackRateChange: (e: YT.OnPlaybackRateChangeEvent) => {
+          knownRateRef.current = e.data
+          callbacksRef.current.onPlaybackRateChange?.(e.data)
         },
         onStateChange: (e: YT.OnStateChangeEvent) => {
           callbacksRef.current.onStateChange?.(e.data)
@@ -152,15 +176,14 @@ export function YouTubeEmbed({
     const player = playerRef.current
     if (player && typeof player.loadVideoById === 'function') {
       player.loadVideoById(videoId)
-      player.setPlaybackRate(playbackRateRef.current)
+      applyRate(playbackRateRef.current)
     }
   }, [videoId])
 
+  // A rate the player already has must not be sent back: a late echo would otherwise bounce
+  // between the app and the player.
   useEffect(() => {
-    const player = playerRef.current
-    if (player && typeof player.setPlaybackRate === 'function') {
-      player.setPlaybackRate(playbackRate)
-    }
+    if (knownRateRef.current !== playbackRate) applyRate(playbackRate)
   }, [playbackRate])
 
   return <div ref={containerRef} className={styles.container} />

@@ -1,0 +1,42 @@
+.menu {
+  display: flex;
+  flex-shrink: 0;
+}
+
+/* The narrowest mini player has no room left for its title next to this button. */
+@media (--breakpoint-xs) {
+  .mini {
+    display: none;
+  }
+}
+
+.button {
+  justify-content: center;
+  min-width: calc(var(--icons-size-md) + var(--spacing-3xl));
+  padding: 0 var(--spacing-md);
+}
+
+.check {
+  display: inline-flex;
+  width: var(--icons-size-md);
+}
+
+.feedback {
+  position: absolute;
+  top: var(--spacing-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.feedbackText {
+  display: block;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--border-radius-3xl);
+  background: var(--overlay-dark);
+  color: #fff;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  white-space: nowrap;
+}

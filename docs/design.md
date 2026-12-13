@@ -204,6 +204,10 @@ One component, two states driven by `data-state`.
 - **Fullscreen**: fixed under the header, video column plus a side column of
   `--player-queue-width` hosting the queue, chapters, markers, suggestions and description panels.
 
+The playback speed button (`playback-rate/`) sits first in the channel actions and in the mini
+controls bar, where it is hidden below `--breakpoint-xs` to keep the title readable. A speed changed
+by keyboard is confirmed by a short-lived pill centred at the top of the video, in a `status` region.
+
 Related tokens: `--mini-controls-height`, `--queue-thumnail-height`, `--large-thumbnail-width`.
 
 ### Playlists (`features/playlists/`)

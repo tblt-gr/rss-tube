@@ -19,6 +19,7 @@ export const selectPlayerView = (state: PlayerStore) => ({
   patchCurrentVideo: state.patchCurrentVideo,
   setIsPlaying: state.setIsPlaying,
   setTogglePlayback: state.setTogglePlayback,
+  setSetPlaybackRate: state.setSetPlaybackRate,
   setSeekTo: state.setSeekTo,
   setGetCurrentTime: state.setGetCurrentTime,
   setGetDuration: state.setGetDuration,

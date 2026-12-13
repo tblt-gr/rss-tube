@@ -18,6 +18,7 @@ import { PlayerVideoSection } from '@/features/player/PlayerVideoSection'
 import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dialog/SubscribeConfirmDialog'
 import { useCurrentPlayback } from '@/features/player/hooks/use-current-playback'
 import { usePlayerActions } from '@/features/player/hooks/use-player-actions'
+import { usePlaybackRate } from '@/features/player/hooks/use-playback-rate'
 import { usePlayerKeyboard } from '@/features/player/hooks/use-player-keyboard'
 import { usePlayerMarkers } from '@/features/player/hooks/use-player-markers'
 import { usePlayerPlayback } from '@/features/player/hooks/use-player-playback'
@@ -67,6 +68,7 @@ export function Player() {
     materializeVideo: actions.materializeVideo,
   })
   const suggestions = usePlayerSuggestions()
+  const { playbackRate, stepRate } = usePlaybackRate()
   const currentPlayback = useCurrentPlayback(player.currentVideo?.id ?? null)
 
   const handleClose = useCallback(() => {
@@ -150,6 +152,7 @@ export function Player() {
     handleClose,
     handleMinimize,
     handleFullscreen,
+    stepRate,
   })
 
   useEffect(() => {
@@ -178,7 +181,7 @@ export function Player() {
     >
       <PlayerVideoSection
         currentVideo={currentVideo}
-        playbackRate={settings?.defaultPlaybackSpeed ?? 1}
+        playbackRate={playbackRate}
         currentPosition={player.currentPosition}
         queueLength={player.queue.length}
         isPlaying={player.isPlaying}
@@ -192,7 +195,14 @@ export function Player() {
         isMobilePlayer={isMobilePlayer}
         onPlaybackEnd={handlePlaybackEnd}
         onStateChange={handleStateChange}
-        onPlayerReady={({ togglePlayPause, seekTo, getCurrentTime, getDuration }) => {
+        onPlayerReady={({
+          togglePlayPause,
+          seekTo,
+          getCurrentTime,
+          getDuration,
+          setPlaybackRate,
+        }) => {
+          player.setSetPlaybackRate(setPlaybackRate)
           player.setTogglePlayback(togglePlayPause)
           player.setSeekTo(seekTo)
           player.setGetCurrentTime(getCurrentTime)

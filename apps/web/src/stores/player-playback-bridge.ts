@@ -3,6 +3,7 @@ let seekTo: ((seconds: number) => void) | null = null
 let getCurrentTime: (() => number) | null = null
 let getDuration: (() => number) | null = null
 let loadMoreQueue: (() => void) | null = null
+let setPlaybackRate: ((rate: number) => void) | null = null
 
 export const playerPlaybackBridge = {
   clear() {
@@ -10,6 +11,7 @@ export const playerPlaybackBridge = {
     seekTo = null
     getCurrentTime = null
     getDuration = null
+    setPlaybackRate = null
   },
   getCurrentTime: () => getCurrentTime?.() ?? 0,
   getDuration: () => getDuration?.() ?? 0,
@@ -23,6 +25,10 @@ export const playerPlaybackBridge = {
   },
   setLoadMoreQueue: (fn: (() => void) | null) => {
     loadMoreQueue = fn
+  },
+  setPlaybackRate: (rate: number) => setPlaybackRate?.(rate),
+  setSetPlaybackRate: (fn: ((rate: number) => void) | null) => {
+    setPlaybackRate = fn
   },
   setSeekTo: (fn: ((seconds: number) => void) | null) => {
     seekTo = fn
