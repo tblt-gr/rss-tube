@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { Video } from '@shared/schemas/video.schema'
 import { generateSlug } from '@shared/slug'
-import { useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
+import { useFeedVideoTotal, useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { useCategories } from '@/api/categories'
 import { useChannels } from '@/api/channels'
 import { useSettings } from '@/api/settings'
@@ -24,6 +24,7 @@ import { useSetSearchPlaceholder } from '@/hooks/use-search-placeholder'
 import { useVideoActions } from '@/hooks/use-video-actions'
 import { DEFAULT_PAGE_LIMIT } from '@shared/constants'
 import { getPreferredFeedColumns } from '@/lib/feed-columns-cache'
+import { formatCount } from '@/lib/format-count'
 import { Chip } from '@/components/ui/chip/Chip'
 import { PageContainer } from '@/components/layout/page-container/PageContainer'
 import { ChannelStrip } from '@/features/feed/channel-strip/ChannelStrip'
@@ -39,7 +40,7 @@ interface FeedProps {
 }
 
 export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const searchQuery = useSearchStore((s) => s.searchQuery)
   const resetSearch = useSearchStore((s) => s.reset)
@@ -57,6 +58,10 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
   const { mutate: hideVideo } = useHideVideo()
   const { data: settings } = useSettings()
   const { data: categories = [] } = useCategories({
+    q: searchQuery || undefined,
+    hideWatched: settings?.hideWatchedGlobal || undefined,
+  })
+  const { data: videoTotal } = useFeedVideoTotal({
     q: searchQuery || undefined,
     hideWatched: settings?.hideWatchedGlobal || undefined,
   })
@@ -272,6 +277,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
           )}
           <Chip active={activeCategoryId === null} onClick={() => handleCategoryChange(null)}>
             {t('feed.chipAll')}
+            {videoTotal && ` (${formatCount(videoTotal.total, i18n.language)})`}
           </Chip>
           {categories.map((category) => (
             <Chip
@@ -280,7 +286,7 @@ export function Feed({ sidebarOpen = true, activeCategoryId }: FeedProps) {
               muted={category.muted}
               onClick={() => handleCategoryChange(category.id)}
             >
-              {category.name} ({category.videoCount})
+              {category.name} ({formatCount(category.videoCount, i18n.language)})
             </Chip>
           ))}
           <Chip active={showHidden} onClick={() => setShowHidden((value) => !value)}>

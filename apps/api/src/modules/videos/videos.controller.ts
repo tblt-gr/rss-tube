@@ -24,6 +24,8 @@ import {
   HideVideoDto,
   MaterializeExternalVideoDto,
   SavePositionDto,
+  VideoCountQueryDto,
+  VideoCountResponseDto,
   VideoListQueryDto,
   VideoListResponseDto,
   VideoResponseDto,
@@ -35,6 +37,8 @@ import {
   MaterializeExternalVideoSchema,
   SavePositionSchema,
   type Video,
+  VideoCountQuerySchema,
+  type VideoCountResponse,
   VideoListQuerySchema,
   type VideoListResponse,
   VideoSuggestionsQuerySchema,
@@ -60,6 +64,14 @@ export class VideosController {
     @Query(new ZodValidationPipe(VideoListQuerySchema)) query: VideoListQueryDto,
   ): Promise<VideoListResponse> {
     return this.videosService.findAll(query)
+  }
+
+  @Get('count')
+  @ApiOkResponse({ type: VideoCountResponseDto })
+  async count(
+    @Query(new ZodValidationPipe(VideoCountQuerySchema)) query: VideoCountQueryDto,
+  ): Promise<VideoCountResponse> {
+    return this.videosService.count(query)
   }
 
   @Patch(':id/position')
