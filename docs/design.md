@@ -204,6 +204,9 @@ One component, two states driven by `data-state`.
 - **Fullscreen**: fixed under the header, video column plus a side column of
   `--player-queue-width` hosting the queue, chapters, markers, suggestions and description panels.
 
+The playback speed has no button (`Shift + >` / `Shift + <`). A change is confirmed by a short-lived
+pill centred at the top of the video, in a `status` region (`playback-rate/`).
+
 Related tokens: `--mini-controls-height`, `--queue-thumnail-height`, `--large-thumbnail-width`.
 
 ### Playlists (`features/playlists/`)

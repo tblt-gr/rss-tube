@@ -9,6 +9,12 @@ export const createPlayerSlice: StateCreator<PlayerStore, [], [], PlayerSlice> =
   miniCorner: 'bottom-right',
   isPlaying: false,
   pendingStart: null,
+  playbackRate: null,
+  playbackRateNotice: null,
+
+  setPlaybackRate: (rate) => set({ playbackRate: rate }),
+  announcePlaybackRate: (rate) => set({ playbackRateNotice: { rate } }),
+  clearPlaybackRateNotice: () => set({ playbackRateNotice: null }),
 
   play: (video, startPosition) => {
     const { queue, playerState } = get()
@@ -64,6 +70,7 @@ export const createPlayerSlice: StateCreator<PlayerStore, [], [], PlayerSlice> =
   close: () => {
     playerPlaybackBridge.clear()
     set({
+      playbackRateNotice: null,
       currentVideo: null,
       playerState: PLAYER_STATE.HIDDEN,
       queue: [],

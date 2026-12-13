@@ -114,6 +114,9 @@
     "next": "Next"
   },
   "player": {
+    "playbackSpeed": {
+      "feedback": "Speed {{rate}}×"
+    },
     "regionLabel": "Video player",
     "close": "Close player",
     "closeConfirm": "There are videos in your queue. Close the player?",

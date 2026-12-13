@@ -1,0 +1,19 @@
+.feedback {
+  position: absolute;
+  top: var(--spacing-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.feedbackText {
+  display: block;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--border-radius-3xl);
+  background: var(--overlay-dark);
+  color: #fff;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  white-space: nowrap;
+}

@@ -26,6 +26,11 @@ export interface PlayerSlice {
   miniCorner: Corner
   isPlaying: boolean
   pendingStart: number | null
+  playbackRate: number | null
+  playbackRateNotice: { rate: number } | null
+  setPlaybackRate: (rate: number) => void
+  announcePlaybackRate: (rate: number) => void
+  clearPlaybackRateNotice: () => void
   play: (video: Video, startPosition?: number) => void
   playExternal: (video: Video) => void
   setPlayerState: (state: PlayerState) => void

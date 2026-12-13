@@ -19,6 +19,7 @@ import { SubscribeConfirmDialog } from '@/features/player/subscribe-confirm-dial
 import { useCurrentPlayback } from '@/features/player/hooks/use-current-playback'
 import { useDescriptionLinks } from '@/features/player/hooks/use-description-links'
 import { usePlayerActions } from '@/features/player/hooks/use-player-actions'
+import { usePlaybackRate } from '@/features/player/hooks/use-playback-rate'
 import { usePlayerKeyboard } from '@/features/player/hooks/use-player-keyboard'
 import { usePlayerMarkers } from '@/features/player/hooks/use-player-markers'
 import { usePlayerPlayback } from '@/features/player/hooks/use-player-playback'
@@ -68,6 +69,7 @@ export function Player() {
     materializeVideo: actions.materializeVideo,
   })
   const suggestions = usePlayerSuggestions()
+  const { playbackRate, stepRate } = usePlaybackRate()
   const descriptionLinks = useDescriptionLinks({
     onPlayVideo: suggestions.handleSuggestionPlay,
     navigateToChannel,
@@ -155,6 +157,7 @@ export function Player() {
     handleClose,
     handleMinimize,
     handleFullscreen,
+    stepRate,
   })
 
   useEffect(() => {
@@ -183,7 +186,7 @@ export function Player() {
     >
       <PlayerVideoSection
         currentVideo={currentVideo}
-        playbackRate={settings?.defaultPlaybackSpeed ?? 1}
+        playbackRate={playbackRate}
         currentPosition={player.currentPosition}
         queueLength={player.queue.length}
         isPlaying={player.isPlaying}

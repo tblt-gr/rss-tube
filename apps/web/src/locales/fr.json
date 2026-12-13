@@ -114,6 +114,9 @@
     "next": "Suivant"
   },
   "player": {
+    "playbackSpeed": {
+      "feedback": "Vitesse {{rate}}×"
+    },
     "regionLabel": "Lecteur vidéo",
     "close": "Fermer le lecteur",
     "closeConfirm": "Des vidéos sont en file d'attente. Fermer le lecteur ?",

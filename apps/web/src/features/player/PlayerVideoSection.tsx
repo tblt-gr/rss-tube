@@ -7,9 +7,11 @@ import { IconButton } from '@/components/ui/icon-button/IconButton'
 import { ChannelActions } from '@/features/player/ChannelActions'
 import { ChannelSubscriptionButton } from '@/features/player/ChannelSubscriptionButton'
 import { DeleteVideoDialog } from '@/features/player/DeleteVideoDialog'
+import { PlaybackRateFeedback } from '@/features/player/playback-rate/PlaybackRateFeedback'
 import { VideoDescription } from '@/features/player/video-description/VideoDescription'
 import { YouTubeEmbed } from '@/features/player/youtube-embed/YouTubeEmbed'
 import type { YoutubeLink } from '@/lib/youtube'
+import { usePlayerStore } from '@/stores/player-store'
 import styles from './Player.module.css'
 
 interface PlayerControls {
@@ -87,6 +89,7 @@ export function PlayerVideoSection({
   setShowDeleteConfirm,
 }: PlayerVideoSectionProps) {
   const { t } = useTranslation()
+  const setPlaybackRate = usePlayerStore((s) => s.setPlaybackRate)
 
   return (
     <div className={`${styles.videoSection}${!isPlaying ? ` ${styles.controlsVisible}` : ''}`}>
@@ -100,12 +103,16 @@ export function PlayerVideoSection({
             playbackRate={playbackRate}
             onEnd={onPlaybackEnd}
             onStateChange={onStateChange}
+            onPlaybackRateChange={(rate) => {
+              if (rate !== playbackRate) setPlaybackRate(rate)
+            }}
             onPlayerReady={onPlayerReady}
             onMaxRetriesReached={() => {
               if (currentPosition < queueLength - 1) onPlayNext()
               else setVideoError(true)
             }}
           />
+          <PlaybackRateFeedback />
           {videoError && (
             <div className={styles.videoErrorOverlay} role="alert">
               <p>{t('player.videoError')}</p>
