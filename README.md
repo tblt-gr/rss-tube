@@ -47,6 +47,7 @@ are not supported for production deployments.
 - **Playlists, Watch Later and Liked Videos** with thumbnails and ordering
 - **Integrated player**: saved position, playback speed, editable markers, and YouTube video and
   channel links from descriptions opened in-app
+- **Channel page** with sorting, search and a toggle to hide watched videos
 - **Import/export** with selective import, merge mode and per-step progress
 - **Settings**: auto-save on change and channel search
 - **Real-time** WebSocket updates on refresh

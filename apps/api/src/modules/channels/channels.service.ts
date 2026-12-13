@@ -42,6 +42,13 @@ type ChannelMetadataInput = {
   bannerUrl: string | null
 }
 
+const ENABLED_FILTERS = { where: { isEnabled: true } }
+const ENABLED_FILTER_PREVIEWS = {
+  ...ENABLED_FILTERS,
+  orderBy: { createdAt: 'asc' as const },
+  take: 3,
+}
+
 @Injectable()
 export class ChannelsService {
   private readonly logger = new Logger(ChannelsService.name)
@@ -118,7 +125,9 @@ export class ChannelsService {
     periodDate.setDate(periodDate.getDate() - settings.feedPeriodDays)
 
     const periodFiltered = entries.filter((e) => e.publishedAt >= periodDate)
-    const globalFilters = await this.prisma.globalFilter.findMany()
+    const globalFilters = await this.prisma.globalFilter.findMany({
+      where: { isEnabled: true },
+    })
     const filtered = applyGlobalFilters(
       periodFiltered,
       globalFilters as { field: 'TITLE' | 'DESCRIPTION'; expressions: string[] }[],
@@ -139,7 +148,7 @@ export class ChannelsService {
 
     const channelWithCategories = await this.prisma.channel.findUnique({
       where: { id: channel.id },
-      include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+      include: { categories: true, filters: ENABLED_FILTER_PREVIEWS },
     })
     return this.toDto(channelWithCategories!)
   }
@@ -271,10 +280,7 @@ export class ChannelsService {
           take: query.limit,
           include: {
             categories: true,
-            filters: {
-              orderBy: { createdAt: 'asc' },
-              take: 3,
-            },
+            filters: ENABLED_FILTER_PREVIEWS,
           },
         }),
       ])
@@ -291,10 +297,7 @@ export class ChannelsService {
       orderBy: [{ nameSort: 'asc' }, { id: 'asc' }],
       include: {
         categories: true,
-        filters: {
-          orderBy: { createdAt: 'asc' },
-          take: 3,
-        },
+        filters: ENABLED_FILTER_PREVIEWS,
       },
     })
     return channels.map((c) => this.toDto(c))
@@ -303,7 +306,7 @@ export class ChannelsService {
   async findOne(id: number): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({
       where: { id },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -338,7 +341,7 @@ export class ChannelsService {
       }
       return tx.channel.findUnique({
         where: { id },
-        include: { categories: true, filters: { orderBy: { createdAt: 'asc' }, take: 3 } },
+        include: { categories: true, filters: ENABLED_FILTER_PREVIEWS },
       })
     })
     return this.toDto(channelWithCategories!)
@@ -347,7 +350,7 @@ export class ChannelsService {
   async refreshMetadata(id: number): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({
       where: { id },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -379,7 +382,7 @@ export class ChannelsService {
         avatarUrl,
         bannerUrl,
       },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
 
     await this.prisma.video.updateMany({
@@ -502,7 +505,7 @@ export class ChannelsService {
   async findByYoutubeId(youtubeChannelId: string): Promise<Channel> {
     const channel = await this.prisma.channel.findUnique({
       where: { youtubeId: youtubeChannelId },
-      include: { categories: true, filters: true },
+      include: { categories: true, filters: ENABLED_FILTERS },
     })
     if (!channel) {
       throw new NotFoundException({ code: ErrorCode.CHANNEL_NOT_FOUND })
@@ -526,6 +529,7 @@ export class ChannelsService {
       field: 'TITLE' | 'DESCRIPTION'
       mode: 'WHITELIST' | 'BLACKLIST'
       expressions: string[]
+      isEnabled: boolean
       createdAt: Date
       updatedAt: Date
     }[]
@@ -547,6 +551,7 @@ export class ChannelsService {
         field: filter.field,
         mode: filter.mode,
         expressions: filter.expressions,
+        isEnabled: filter.isEnabled,
         createdAt: filter.createdAt.toISOString(),
         updatedAt: filter.updatedAt.toISOString(),
       })),

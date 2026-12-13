@@ -78,6 +78,10 @@
   color: var(--text-primary);
 }
 
+.filterMetaDisabled {
+  color: var(--text-secondary);
+}
+
 .filterActions {
   display: flex;
   gap: var(--spacing-xs);

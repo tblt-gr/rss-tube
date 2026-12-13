@@ -40,10 +40,7 @@ export class GlobalFiltersService {
     try {
       await this.prisma.globalFilter.delete({ where: { id } })
     } catch (e) {
-      if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === 'P2025'
-      ) {
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025') {
         throw new NotFoundException({ code: ErrorCode.FILTER_NOT_FOUND })
       }
       throw e
@@ -54,6 +51,7 @@ export class GlobalFiltersService {
     id: number
     field: string
     expressions: string[]
+    isEnabled: boolean
     createdAt: Date
     updatedAt: Date
   }): GlobalFilter {
@@ -61,6 +59,7 @@ export class GlobalFiltersService {
       id: filter.id,
       field: filter.field as GlobalFilter['field'],
       expressions: filter.expressions,
+      isEnabled: filter.isEnabled,
       createdAt: filter.createdAt.toISOString(),
       updatedAt: filter.updatedAt.toISOString(),
     }

@@ -24,6 +24,7 @@ function makeFilter(overrides: Partial<Record<string, unknown>> = {}) {
     field: 'TITLE',
     mode: 'BLACKLIST',
     expressions: ['spam'],
+    isEnabled: true,
     createdAt: new Date('2024-01-01T00:00:00Z'),
     updatedAt: new Date('2024-01-01T00:00:00Z'),
     ...overrides,
@@ -73,6 +74,33 @@ describe('ChannelFiltersService', () => {
     })
   })
 
+  describe('isEnabled', () => {
+    it('lists enabled and disabled filters with their state', async () => {
+      prisma.channel.findUnique.mockResolvedValue({ id: 10 })
+      prisma.channelFilter.findMany.mockResolvedValue([
+        makeFilter({ id: 1 }),
+        makeFilter({ id: 2, isEnabled: false }),
+      ])
+
+      const result = await service.findAll(10)
+
+      expect(result.map((f) => f.isEnabled)).toEqual([true, false])
+    })
+
+    it.each([true, false])('persists and returns isEnabled %s', async (isEnabled) => {
+      prisma.channelFilter.findFirst.mockResolvedValue(makeFilter({ isEnabled: !isEnabled }))
+      prisma.channelFilter.update.mockResolvedValue(makeFilter({ isEnabled }))
+
+      const result = await service.update(10, 1, { isEnabled })
+
+      expect(result.isEnabled).toBe(isEnabled)
+      expect(prisma.channelFilter.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: { isEnabled },
+      })
+    })
+  })
+
   describe('create', () => {
     it('creates a filter for the channel', async () => {
       prisma.channel.findUnique.mockResolvedValue({ id: 10 })
@@ -119,7 +147,9 @@ describe('ChannelFiltersService', () => {
     it('throws NotFoundException if filter does not belong to channel', async () => {
       prisma.channelFilter.findFirst.mockResolvedValue(null)
 
-      await expect(service.update(10, 999, { expressions: ['test'] })).rejects.toThrow(NotFoundException)
+      await expect(service.update(10, 999, { expressions: ['test'] })).rejects.toThrow(
+        NotFoundException,
+      )
     })
   })
 

@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Channel } from '@shared/schemas/channel.schema.ts'
 import type { ChannelFilter } from '@shared/schemas/channel-filter.schema.ts'
-import { useChannelFilters, useDeleteChannelFilter } from '@/api/channel-filters.ts'
+import {
+  useChannelFilters,
+  useDeleteChannelFilter,
+  useUpdateChannelFilter,
+} from '@/api/channel-filters.ts'
 import { useToastStore } from '@/stores/toast-store.ts'
 import { DeleteFilterDialog } from '@/features/settings/components/DeleteFilterDialog.tsx'
 import { FilterRowActions } from '@/features/settings/components/FilterRowActions.tsx'
@@ -23,6 +27,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
   const push = useToastStore((s) => s.push)
   const { data: filters = [], isLoading } = useChannelFilters(channel.id)
   const { mutate: deleteFilter, isPending: isDeletingFilter } = useDeleteChannelFilter(channel.id)
+  const { mutate: updateFilter, isPending: isTogglingFilter } = useUpdateChannelFilter(channel.id)
 
   const [addingFilter, setAddingFilter] = useState(false)
   const [editingFilter, setEditingFilter] = useState<ChannelFilter | null>(null)
@@ -58,6 +63,16 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
       },
       onError: () => push(t('common.error'), 'error'),
     })
+  }
+
+  const handleToggle = (filter: ChannelFilter) => {
+    updateFilter(
+      { filterId: filter.id, dto: { isEnabled: !filter.isEnabled } },
+      {
+        onSuccess: () => push(t(filter.isEnabled ? 'toast.filterDisabled' : 'toast.filterEnabled')),
+        onError: () => push(t('common.error'), 'error'),
+      },
+    )
   }
 
   const fieldLabel = (field: ChannelFilter['field']) =>
@@ -108,11 +123,29 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
                 ) : (
                   <>
                     <div className={styles.filterRowHeader}>
-                      <span className={styles.filterMeta}>
+                      <span
+                        className={[
+                          styles.filterMeta,
+                          filter.isEnabled ? '' : styles.filterMetaDisabled,
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
                         {fieldLabel(filter.field)} — {modeLabel(filter.mode)}
+                        {!filter.isEnabled && (
+                          <>
+                            {' — '}
+                            <span>{t('channelFiltersDialog.disabledStatus')}</span>
+                          </>
+                        )}
                       </span>
                       <div className={styles.filterActions}>
                         <FilterRowActions
+                          isEnabled={filter.isEnabled}
+                          isToggling={isTogglingFilter}
+                          onToggle={() => handleToggle(filter)}
+                          enableLabel={t('channelFiltersDialog.enableFilter')}
+                          disableLabel={t('channelFiltersDialog.disableFilter')}
                           onEdit={() => setEditingFilter(filter)}
                           onDelete={() => setDeletingFilter(filter)}
                           editLabel={t('channelFiltersDialog.editFilter')}
@@ -123,7 +156,7 @@ export function ChannelFiltersDialog({ channel, onClose }: ChannelFiltersDialogP
                     </div>
                     <div className={styles.expressionList}>
                       {filter.expressions.map((expr) => (
-                        <Chip key={expr} noHover className={styles.chip}>
+                        <Chip key={expr} noHover muted={!filter.isEnabled} className={styles.chip}>
                           {expr}
                         </Chip>
                       ))}

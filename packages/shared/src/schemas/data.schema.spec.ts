@@ -68,3 +68,35 @@ describe('AppDumpSchema', () => {
     expect(result.success).toBe(false)
   })
 })
+
+describe('filter enabled state in dumps', () => {
+  const dumpWith = (extra: { isEnabled?: boolean }) =>
+    AppDumpSchema.parse({
+      ...baseDump,
+      channels: [
+        {
+          name: 'Channel',
+          youtubeId: 'UCvalid',
+          avatarUrl: null,
+          muted: false,
+          lastFetchedAt: null,
+          filters: [{ field: 'TITLE', mode: 'BLACKLIST', expressions: ['ads'], ...extra }],
+        },
+      ],
+      globalFilters: [{ field: 'TITLE', expressions: ['spam'], ...extra }],
+    })
+
+  it('imports filters of older v1 dumps as enabled', () => {
+    const dump = dumpWith({})
+
+    expect(dump.channels[0].filters[0].isEnabled).toBe(true)
+    expect(dump.globalFilters[0].isEnabled).toBe(true)
+  })
+
+  it('preserves a disabled state', () => {
+    const dump = dumpWith({ isEnabled: false })
+
+    expect(dump.channels[0].filters[0].isEnabled).toBe(false)
+    expect(dump.globalFilters[0].isEnabled).toBe(false)
+  })
+})

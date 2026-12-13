@@ -66,7 +66,7 @@ expose no controller.
 | `channel-filters` | `/channels/:channelId/filters`         | Per-channel whitelist/blacklist filters                                 |
 | `global-filters`  | `/global-filters`                      | Filters applied to every channel                                        |
 | `feed`            | `/feed`                                | RSS refresh, scheduling, realtime progress                              |
-| `videos`          | `/videos`                              | Read, hide, progress, suggestions, search                               |
+| `videos`          | `/videos`                              | Read, count, hide, progress, suggestions, search                        |
 | `markers`         | `/videos/:videoId/markers`, `/markers` | Per-video markers and global list                                       |
 | `playlists`       | `/playlists`                           | Playlists, Watch Later, Likes, item ordering                            |
 | `history`         | `/history`                             | Watch history, sessions, purge                                          |
@@ -95,12 +95,12 @@ sequenceDiagram
 
     Sched->>Feed: every Settings.refreshIntervalMinutes
     Feed->>Feed: skip if a refresh is already running
-    Feed->>DB: load unmuted channels + their filters
+    Feed->>DB: load unmuted channels + enabled channel and global filters
     loop per channel, p-limit(RSS_CONCURRENCY)
         Feed->>Feed: skip if fetched < 30 min ago (unless force)
         Feed->>Rss: GET the channel RSS feed
         Rss-->>Feed: parsed entries
-        Feed->>Feed: apply channel filters, then global filters
+        Feed->>Feed: apply enabled channel filters, then enabled global filters
         Feed->>DB: upsert new videos, update lastFetchedAt
         Feed->>Ws: refresh:progress { current, total }
         Ws-->>Web: socket event
@@ -191,6 +191,12 @@ everything only the browser knows.** Server data is never mirrored into a Zustan
 concerns — player queue, theme, toasts, refresh progress, the in-memory access token — never live in
 the query cache.
 
+The counts in the feed category bar are computed by the API: per category by `/categories`, and for
+the _All_ chip by `/videos/count`, which counts each video once even when its channel sits in several
+categories and leaves out videos that have no linked channel, even though the feed still lists them.
+Both are cached under the same category query key, so one invalidation refreshes them
+together.
+
 Realtime updates arrive over Socket.IO and invalidate query keys. The app never polls.
 
 The API client is a small `fetch` wrapper rather than a library: it needs exactly one non-trivial
@@ -207,8 +213,8 @@ Thirteen models, defined in `apps/api/prisma/schema.prisma`. Code is `camelCase`
 | `Category`        | `categories`         | Channel categories (`position`, `muted`)                                               |
 | `Channel`         | `channels`           | Channels (generated `nameSort`, avatar/banner, shorts and live flags, `lastFetchedAt`) |
 | `ChannelCategory` | `channel_categories` | Channel ↔ category join table                                                          |
-| `ChannelFilter`   | `channel_filters`    | Per-channel filter (`field`, `mode`, `expressions[]`)                                  |
-| `GlobalFilter`    | `global_filters`     | Filter applied to every channel                                                        |
+| `ChannelFilter`   | `channel_filters`    | Per-channel filter (`field`, `mode`, `expressions[]`, `isEnabled`)                     |
+| `GlobalFilter`    | `global_filters`     | Filter applied to every channel (`field`, `expressions[]`, `isEnabled`)                |
 | `Video`           | `videos`             | Videos + generated `search_vector` (tsvector, GIN index)                               |
 | `Marker`          | `markers`            | Timestamped markers on a video                                                         |
 | `Playlist`        | `playlists`          | Playlists (unique `slug`, `type`, thumbnail)                                           |
@@ -235,8 +241,9 @@ already reads, while `WatchSession` records what actually happened (start, heart
 duration, completion state) and feeds `/stats` and `/history` — see
 [ADR 0005](./adr/0005-playback-position-on-video.md).
 Filters exist at two levels, `ChannelFilter` and `GlobalFilter`, both applied at insert time during
-refresh. `Settings` is a singleton row, not an environment file, because these values are edited
-from the UI.
+refresh. Both persist `isEnabled`: only enabled filters take part in ingestion (refreshes and the
+initial import on subscription), and toggling one never changes videos already stored. `Settings` is a
+singleton row, not an environment file, because these values are edited from the UI.
 
 ## 7. Search
 

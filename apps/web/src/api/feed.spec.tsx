@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Category } from '@shared/schemas/category.schema'
 import type { Video, VideoListResponse } from '@shared/schemas/video.schema'
 import { useCategories } from '@/api/categories'
-import { useFeedVideos, useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
+import { useFeedVideos, useFeedVideoTotal, useHideVideo, useInfiniteFeedVideos } from '@/api/feed'
 import { queryKeys } from '@/lib/query-keys'
 
 const mocks = vi.hoisted(() => ({
@@ -94,6 +94,31 @@ describe('useHideVideo', () => {
     },
   )
 
+  it.each([
+    { action: 'hiding', isHidden: true, initialTotal: 2, updatedTotal: 1 },
+    { action: 'unhiding', isHidden: false, initialTotal: 1, updatedTotal: 2 },
+  ])(
+    'refreshes the feed total after $action a video',
+    async ({ isHidden, initialTotal, updatedTotal }) => {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      })
+      queryClient.setQueryData(queryKeys.categories.videoTotal({}), { total: initialTotal })
+      mocks.patch.mockResolvedValue({ ...video, isHidden })
+      mocks.get.mockResolvedValue({ total: updatedTotal })
+
+      const { result } = renderHook(
+        () => ({ videoTotal: useFeedVideoTotal({}), hideVideo: useHideVideo() }),
+        { wrapper: createWrapper(queryClient) },
+      )
+
+      act(() => result.current.hideVideo.mutate({ id: video.id, isHidden }))
+
+      await waitFor(() => expect(result.current.videoTotal.data?.total).toBe(updatedTotal))
+      expect(mocks.get).toHaveBeenCalledWith('/videos/count')
+    },
+  )
+
   it('keeps category counts and restores the video cache when the mutation fails', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
@@ -127,6 +152,18 @@ describe('useHideVideo', () => {
 describe('feed queries', () => {
   beforeEach(() => {
     mocks.get.mockReset()
+  })
+
+  it('requests the feed total with the search query and hide watched filter', async () => {
+    mocks.get.mockResolvedValue({ total: 4 })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
+    const { result } = renderHook(() => useFeedVideoTotal({ q: 'garden', hideWatched: true }), {
+      wrapper: createWrapper(queryClient),
+    })
+
+    await waitFor(() => expect(result.current.data?.total).toBe(4))
+    expect(mocks.get).toHaveBeenCalledWith('/videos/count?q=garden&hideWatched=true')
   })
 
   it('keeps infinite feed cache separate from single-page feed cache', async () => {
