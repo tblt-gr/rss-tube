@@ -84,7 +84,7 @@ describe('application OpenAPI document', () => {
   })
 
   it('generates the specification from the real AppModule without starting the application', () => {
-    expect(listOperations(document)).toHaveLength(83)
+    expect(listOperations(document)).toHaveLength(84)
     expect(document.paths['/videos']?.get).toBeDefined()
     expect(document.paths['/data/import-all-stream']?.post).toBeDefined()
   })
