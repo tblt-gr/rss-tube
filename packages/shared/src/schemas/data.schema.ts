@@ -23,6 +23,7 @@ export const ChannelFilterDumpSchema = z
     field: FilterFieldSchema,
     mode: FilterModeSchema,
     expressions: z.array(z.string().min(1).max(200)),
+    isEnabled: z.boolean().optional().default(true),
   })
   .strip()
 
@@ -46,6 +47,7 @@ export const GlobalFilterDumpSchema = z
   .object({
     field: FilterFieldSchema,
     expressions: z.array(z.string().min(1).max(200)),
+    isEnabled: z.boolean().optional().default(true),
   })
   .strip()
 

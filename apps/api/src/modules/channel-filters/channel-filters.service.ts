@@ -74,6 +74,7 @@ export class ChannelFiltersService {
     field: string
     mode: string
     expressions: string[]
+    isEnabled: boolean
     createdAt: Date
     updatedAt: Date
   }): ChannelFilter {
@@ -83,6 +84,7 @@ export class ChannelFiltersService {
       field: filter.field as ChannelFilter['field'],
       mode: filter.mode as ChannelFilter['mode'],
       expressions: filter.expressions,
+      isEnabled: filter.isEnabled,
       createdAt: filter.createdAt.toISOString(),
       updatedAt: filter.updatedAt.toISOString(),
     }

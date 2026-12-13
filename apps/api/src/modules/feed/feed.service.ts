@@ -5,10 +5,7 @@ import pLimit from 'p-limit'
 import { PrismaService } from '@database/prisma.service'
 import { RssService, type RssVideoEntry } from '@modules/feed/rss.service'
 import { EventsGateway } from '@websocket/events.gateway'
-import {
-  DEFAULT_FEED_PERIOD_DAYS,
-  DEFAULT_REFRESH_INTERVAL_MINUTES,
-} from '@config/defaults'
+import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '@config/defaults'
 import { applyChannelFilters, applyGlobalFilters } from '@modules/feed/filter-entries'
 import { YOUTUBE_CHANNEL_FEED_URL } from '@lib/youtube-utils'
 const RSS_MIN_FETCH_INTERVAL_MS = 30 * 60 * 1000 // 30 minutes
@@ -74,7 +71,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
             : {}),
         },
         orderBy: { name: 'asc' },
-        include: { filters: true },
+        include: { filters: { where: { isEnabled: true } } },
       })
 
       const totalChannels = channels.length
@@ -85,7 +82,7 @@ export class FeedService implements OnModuleInit, OnModuleDestroy {
       const periodDate = new Date()
       periodDate.setDate(periodDate.getDate() - periodDays)
 
-      const globalFilters = await this.prisma.globalFilter.findMany()
+      const globalFilters = await this.prisma.globalFilter.findMany({ where: { isEnabled: true } })
       const hideNoDescription = settings?.hideNoDescriptionGlobal ?? false
       const skipShortsOnImport = settings?.skipShortsOnImport ?? true
 

@@ -359,6 +359,9 @@
     "cancelFilter": "Annuler",
     "deleteFilter": "Supprimer ce filtre",
     "editFilter": "Modifier",
+    "enableFilter": "Activer le filtre",
+    "disableFilter": "Désactiver le filtre",
+    "disabledStatus": "Désactivé",
     "applyOnRefreshHint": "Les filtres s'appliquent au prochain rafraîchissement.",
     "actionsMenuLabel": "Actions du filtre"
   },
@@ -444,6 +447,9 @@
     "cancelFilter": "Annuler",
     "deleteFilter": "Supprimer ce filtre",
     "editFilter": "Modifier",
+    "enableFilter": "Activer le filtre",
+    "disableFilter": "Désactiver le filtre",
+    "disabledStatus": "Désactivé",
     "actionsMenuLabel": "Actions du filtre"
   },
   "configTab": {
@@ -617,6 +623,8 @@
     "markerDeleted": "Marqueur supprimé",
     "filterCreated": "Filtre créé",
     "filterUpdated": "Filtre mis à jour",
+    "filterEnabled": "Filtre activé",
+    "filterDisabled": "Filtre désactivé",
     "filterDeleted": "Filtre supprimé",
     "addedToQueue": "Ajoutée à la file d'attente",
     "alreadyInQueue": "Déjà présente dans la file d'attente",

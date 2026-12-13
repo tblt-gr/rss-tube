@@ -465,6 +465,23 @@ describe('FeedService', () => {
     })
   })
 
+  describe('disabled filters', () => {
+    it.each([
+      ['a full refresh', () => service.refreshAll()],
+      ['a single channel refresh', () => service.refreshSingleChannel('UC_test', true)],
+      ['a category refresh', () => service.refreshCategory(3, true)],
+    ])('loads only enabled filters during %s', async (_label, refresh) => {
+      prisma.channel.findMany.mockResolvedValue([])
+
+      await refresh()
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ include: { filters: { where: { isEnabled: true } } } }),
+      )
+      expect(prisma.globalFilter.findMany).toHaveBeenCalledWith({ where: { isEnabled: true } })
+    })
+  })
+
   describe('channel filters', () => {
     it('should not create videos excluded by a BLACKLIST filter', async () => {
       const channels = [

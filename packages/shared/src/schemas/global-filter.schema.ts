@@ -5,6 +5,7 @@ export const GlobalFilterSchema = z.object({
   id: z.number().int().positive(),
   field: FilterFieldSchema,
   expressions: z.array(z.string().min(1).max(200)),
+  isEnabled: z.boolean(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 })
@@ -26,6 +27,7 @@ export const UpdateGlobalFilterSchema = z
   .object({
     field: FilterFieldSchema.optional(),
     expressions: expressionsSchema.optional(),
+    isEnabled: z.boolean().optional(),
   })
   .refine((data) => Object.values(data).some((v) => v !== undefined), {
     message: 'At least one field must be provided',

@@ -83,6 +83,10 @@
   color: var(--text-primary);
 }
 
+.filterMetaDisabled {
+  color: var(--text-secondary);
+}
+
 .filterActions {
   display: flex;
   gap: var(--spacing-xs);
@@ -93,7 +97,6 @@
   flex-wrap: wrap;
   gap: var(--spacing-sm);
 }
-
 
 .filterForm {
   display: flex;

@@ -453,6 +453,92 @@ describe('DataService', () => {
     })
   })
 
+  describe('filter enabled state', () => {
+    const importedChannel = (youtubeId: string, isEnabled: boolean) => ({
+      name: 'Channel A',
+      youtubeId,
+      avatarUrl: null,
+      categoryNames: [],
+      muted: false,
+      filterShorts: false,
+      filterLive: false,
+      lastFetchedAt: null,
+      filters: [
+        { field: 'TITLE' as const, mode: 'BLACKLIST' as const, expressions: ['ads'], isEnabled },
+      ],
+    })
+
+    beforeEach(() => {
+      prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {
+        await fn(prisma)
+      })
+      prisma.playlist.findMany.mockResolvedValue([])
+      prisma.playlist.findFirst.mockResolvedValue(null)
+      prisma.category.findMany.mockResolvedValue([])
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.video.findMany.mockResolvedValue([])
+      prisma.globalFilter.findMany.mockResolvedValue([])
+      prisma.channel.create.mockResolvedValue({ id: 7 })
+      prisma.settings.upsert.mockResolvedValue({})
+    })
+
+    it('exports the enabled state of channel and global filters', async () => {
+      settingsService.findOne.mockResolvedValue(makeSettings())
+      prisma.category.findMany.mockResolvedValue([])
+      prisma.channel.findMany.mockResolvedValue([
+        {
+          ...importedChannel('UCchannelA', false),
+          id: 10,
+          bannerUrl: null,
+          categories: [],
+        },
+      ])
+      prisma.globalFilter.findMany.mockResolvedValue([
+        { field: 'TITLE', expressions: ['spam'], isEnabled: false },
+      ])
+      prisma.watchSession.findMany.mockResolvedValue([])
+
+      const result = await service.exportAll()
+
+      expect(result.channels[0].filters[0].isEnabled).toBe(false)
+      expect(result.globalFilters[0].isEnabled).toBe(false)
+    })
+
+    it.each<ImportOptions['mode']>(['replace', 'merge'])(
+      'restores the enabled state on %s imports',
+      async (mode) => {
+        const dump = makeDump({
+          channels: [importedChannel('UCchannelA', false)],
+          globalFilters: [{ field: 'TITLE', expressions: ['spam'], isEnabled: false }],
+        })
+
+        await service.importAll(dump, {
+          mode,
+          types: ['categoriesAndChannels', 'globalFilters'],
+        })
+
+        expect(prisma.channelFilter.createMany).toHaveBeenCalledWith({
+          data: [expect.objectContaining({ channelId: 7, isEnabled: false })],
+        })
+        expect(prisma.globalFilter.create).toHaveBeenCalledWith({
+          data: { field: 'TITLE', expressions: ['spam'], isEnabled: false },
+        })
+      },
+    )
+
+    it('keeps the existing row untouched when a merged global filter already exists', async () => {
+      prisma.globalFilter.findMany.mockResolvedValue([{ field: 'TITLE', expressions: ['spam'] }])
+      const dump = makeDump({
+        globalFilters: [{ field: 'TITLE', expressions: ['spam'], isEnabled: false }],
+      })
+
+      const result = await service.importAll(dump, { mode: 'merge', types: ['globalFilters'] })
+
+      expect(prisma.globalFilter.create).not.toHaveBeenCalled()
+      expect(result.globalFilters.skipped).toBe(1)
+    })
+  })
+
   describe('importAll', () => {
     it('should run inside a transaction', async () => {
       const dump = makeDump()
@@ -751,7 +837,9 @@ describe('DataService', () => {
       prisma.channel.findMany.mockResolvedValue([])
       prisma.channel.create.mockResolvedValue({ id: 1, name: 'Orphan Channel' })
 
-      await expect(service.importAll(dump, mergeOptions)).rejects.toThrow('Unknown category: NonExistent')
+      await expect(service.importAll(dump, mergeOptions)).rejects.toThrow(
+        'Unknown category: NonExistent',
+      )
     })
 
     it('should skip channelCategory when no categories assigned', async () => {
@@ -1351,9 +1439,7 @@ describe('DataService', () => {
         types: ['playlists'],
       }
       const dump = makeDump({
-        playlists: [
-          { name: 'My List', slug: 'my-list', type: 'DEFAULT', items: [] },
-        ],
+        playlists: [{ name: 'My List', slug: 'my-list', type: 'DEFAULT', items: [] }],
       })
 
       prisma.$transaction.mockImplementation(async (fn: (tx: typeof prisma) => Promise<void>) => {

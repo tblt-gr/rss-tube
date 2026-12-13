@@ -109,6 +109,7 @@ function makeChannelFilter(
     field: 'TITLE' | 'DESCRIPTION'
     mode: 'WHITELIST' | 'BLACKLIST'
     expressions: string[]
+    isEnabled: boolean
     createdAt: Date
     updatedAt: Date
   }> = {},
@@ -116,6 +117,7 @@ function makeChannelFilter(
   return {
     id: 1,
     channelId: 1,
+    isEnabled: true,
     field: 'TITLE' as const,
     mode: 'BLACKLIST' as const,
     expressions: ['ads'],
@@ -243,6 +245,7 @@ describe('ChannelsService', () => {
 
       await service.create(dto)
 
+      expect(prisma.globalFilter.findMany).toHaveBeenCalledWith({ where: { isEnabled: true } })
       expect(feedService.upsertChannelVideos).toHaveBeenCalledWith(
         expect.anything(),
         [expect.objectContaining({ youtubeId: cleanEntry.youtubeId })],
@@ -658,6 +661,35 @@ describe('ChannelsService', () => {
       ])
     })
 
+    it.each([
+      ['unpaginated', undefined],
+      ['paginated', 1],
+    ])('should preview enabled filters only (%s)', async (_label, page) => {
+      prisma.channel.findMany.mockResolvedValue([])
+      prisma.$transaction.mockResolvedValue([0, []])
+
+      await service.findAll(page ? { page, limit: 30 } : undefined)
+
+      expect(prisma.channel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: {
+            categories: true,
+            filters: { where: { isEnabled: true }, orderBy: { createdAt: 'asc' }, take: 3 },
+          },
+        }),
+      )
+    })
+
+    it('should expose the enabled state in filter previews', async () => {
+      prisma.channel.findMany.mockResolvedValue([
+        { ...makeChannel(), filters: [makeChannelFilter()] },
+      ])
+
+      const result = (await service.findAll()) as { filterPreviews?: unknown[] }[]
+
+      expect(result[0].filterPreviews).toEqual([expect.objectContaining({ isEnabled: true })])
+    })
+
     it('should return empty array when no channels exist', async () => {
       prisma.channel.findMany.mockResolvedValue([])
 
@@ -1054,7 +1086,7 @@ describe('ChannelsService', () => {
 
       expect(prisma.channel.findUnique).toHaveBeenCalledWith({
         where: { youtubeId: 'UC123' },
-        include: { categories: true, filters: true },
+        include: { categories: true, filters: { where: { isEnabled: true } } },
       })
       expect(result.id).toBe(1)
       expect(result.youtubeChannelId).toBe('UC123')
