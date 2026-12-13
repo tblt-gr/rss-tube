@@ -40,6 +40,15 @@ describe('normalizeYoutubeChannelInput', () => {
     )
   })
 
+  it.each([
+    ['https://www.youtube.com/c/SomeName', 'https://www.youtube.com/c/SomeName'],
+    ['https://youtube.com/user/SomeName/videos', 'https://www.youtube.com/user/SomeName'],
+    ['@José', '@José'],
+    ['https://www.youtube.com/@José', 'https://www.youtube.com/@Jos%C3%A9'],
+  ])('accepts %s', (input, expected) => {
+    expect(normalizeYoutubeChannelInput(input)).toBe(expected)
+  })
+
   it('rejects unsupported input', () => {
     expect(normalizeYoutubeChannelInput('https://example.com/channel')).toBeNull()
   })
@@ -113,6 +122,7 @@ describe('parseYoutubeLink', () => {
 
   it.each([
     ['https://www.youtube.com/@MatthieuLouvet', '@MatthieuLouvet'],
+    ['https://www.youtube.com/@Jos%C3%A9', '@Jos%C3%A9'],
     ['http://youtube.com/@Matthieu.Louvet-2/', '@Matthieu.Louvet-2'],
     ['https://m.youtube.com/@handle/videos?view=0#top', '@handle'],
     ['https://www.youtube.com/@handle/community', '@handle'],

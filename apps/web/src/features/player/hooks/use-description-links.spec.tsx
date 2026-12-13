@@ -278,4 +278,83 @@ describe('useDescriptionLinks', () => {
       expect(mocks.navigate).not.toHaveBeenCalled()
     })
   })
+
+  describe('when the player is closed while a link is resolving', () => {
+    function deferred<T>() {
+      let resolve!: (value: T) => void
+      const promise = new Promise<T>((done) => {
+        resolve = done
+      })
+      return { promise, resolve }
+    }
+
+    it('does not reopen the player for a video link', async () => {
+      const materialization = deferred<Video>()
+      mocks.materialize.mockReturnValue(materialization.promise)
+      const { result } = renderLinks()
+
+      await act(async () => {
+        const opening = result.current.handleYoutubeLinkClick(videoLink())
+        usePlayerStore.getState().close()
+        materialization.resolve(makeVideo(9, TARGET_ID))
+        await opening
+      })
+
+      expect(usePlayerStore.getState().playerState).toBe(PLAYER_STATE.HIDDEN)
+      expect(usePlayerStore.getState().currentVideo).toBeNull()
+    })
+
+    it('does not replace a video the user moved to meanwhile', async () => {
+      const materialization = deferred<Video>()
+      mocks.materialize.mockReturnValue(materialization.promise)
+      const { result } = renderLinks()
+
+      await act(async () => {
+        const opening = result.current.handleYoutubeLinkClick(videoLink())
+        usePlayerStore.getState().play(makeVideo(2))
+        materialization.resolve(makeVideo(9, TARGET_ID))
+        await opening
+      })
+
+      expect(usePlayerStore.getState().currentVideo?.id).toBe(2)
+    })
+
+    it('does not navigate once the user has opened another page', async () => {
+      const resolution = deferred<{ youtubeChannelId: string; name: string }>()
+      mocks.resolve.mockReturnValue(resolution.promise)
+      const { result } = renderLinks()
+
+      await act(async () => {
+        const opening = result.current.handleYoutubeLinkClick({
+          kind: 'channelUrl',
+          url: 'https://www.youtube.com/@someone',
+        })
+        window.history.pushState({}, '', '/history')
+        resolution.resolve({ youtubeChannelId: 'UCsomeone', name: 'Someone' })
+        await opening
+      })
+      window.history.pushState({}, '', '/')
+
+      expect(result.current.pendingChannel).toBeNull()
+    })
+
+    it('does not navigate for a channel link', async () => {
+      const resolution = deferred<{ youtubeChannelId: string; name: string }>()
+      mocks.resolve.mockReturnValue(resolution.promise)
+      const { result } = renderLinks()
+
+      await act(async () => {
+        const opening = result.current.handleYoutubeLinkClick({
+          kind: 'channelUrl',
+          url: 'https://www.youtube.com/@someone',
+        })
+        usePlayerStore.getState().close()
+        resolution.resolve({ youtubeChannelId: 'UCsomeone', name: 'Someone' })
+        await opening
+      })
+
+      expect(mocks.navigate).not.toHaveBeenCalled()
+      expect(result.current.pendingChannel).toBeNull()
+    })
+  })
 })

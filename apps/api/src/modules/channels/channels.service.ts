@@ -28,6 +28,7 @@ import { toRssUrl } from '@lib/youtube-utils'
 import { compareTextInsensitive } from '@lib/text-sort'
 import { applyGlobalFilters } from '@modules/feed/filter-entries'
 import { describeHttpError } from '@lib/error-redaction'
+import { isYoutubeHandle } from '@shared/youtube-id'
 
 type ResolvedChannelInput = {
   youtubeId: string
@@ -228,7 +229,7 @@ export class ChannelsService {
       return { youtubeId: trimmed }
     }
 
-    if (/^@[\w.-]+$/.test(trimmed)) {
+    if (trimmed.startsWith('@') && !trimmed.includes('/') && isYoutubeHandle(trimmed)) {
       return this.resolveFromChannelPage(`https://www.youtube.com/${trimmed}`)
     }
 
@@ -245,7 +246,9 @@ export class ChannelsService {
       }
 
       if (parsed.hostname === 'youtube.com' || parsed.hostname === 'www.youtube.com') {
-        if (/^\/(?:@[\w.-]+|(?:c|user)\/[^/]+)\/?$/.test(parsed.pathname)) {
+        const handle = /^\/(@[^/]+)\/?$/.exec(parsed.pathname)?.[1]
+        const isNamedPath = /^\/(?:c|user)\/[^/]+\/?$/.test(parsed.pathname)
+        if (isNamedPath || (handle !== undefined && isYoutubeHandle(handle))) {
           parsed.hostname = 'www.youtube.com'
           return await this.resolveFromChannelPage(parsed.href)
         }

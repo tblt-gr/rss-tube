@@ -4,7 +4,7 @@ import type { Video } from '@shared/schemas/video.schema'
 import { useChannels, useResolveChannel } from '@/api/channels'
 import { useMaterializeExternalVideo } from '@/api/videos'
 import type { YoutubeLink } from '@/lib/youtube'
-import { usePlayerStore } from '@/stores/player-store'
+import { PLAYER_STATE, usePlayerStore } from '@/stores/player-store'
 import { useToastStore } from '@/stores/toast-store'
 
 type VideoLink = Extract<YoutubeLink, { kind: 'video' }>
@@ -20,6 +20,17 @@ function seekIfCurrent({ youtubeId, startSeconds }: VideoLink): boolean {
   if (currentVideo?.youtubeId !== youtubeId) return false
   if (startSeconds !== null) seekTo(startSeconds)
   return true
+}
+
+function watchUserMovingOn() {
+  const { currentVideo } = usePlayerStore.getState()
+  const path = window.location.pathname
+  let changed = false
+  const stop = usePlayerStore.subscribe((state) => {
+    changed ||=
+      state.playerState === PLAYER_STATE.HIDDEN || state.currentVideo?.id !== currentVideo?.id
+  })
+  return { hasMovedOn: () => changed || window.location.pathname !== path, stop }
 }
 
 function lastSegment(link: ChannelLink): string {
@@ -53,14 +64,16 @@ export function useDescriptionLinks({
     async (link: VideoLink) => {
       if (isVideoPendingRef.current || seekIfCurrent(link)) return
       isVideoPendingRef.current = true
+      const user = watchUserMovingOn()
       try {
         const video = await materializeExternalVideo(link.youtubeId)
-        if (!seekIfCurrent(link)) {
+        if (!seekIfCurrent(link) && !user.hasMovedOn()) {
           onPlayVideo({ ...video, isEphemeral: false }, link.startSeconds ?? undefined)
         }
       } catch {
-        push(t('toast.descriptionLinkError'), 'error')
+        if (!user.hasMovedOn()) push(t('toast.descriptionLinkError'), 'error')
       } finally {
+        user.stop()
         isVideoPendingRef.current = false
       }
     },
@@ -80,14 +93,18 @@ export function useDescriptionLinks({
         }
       }
       isChannelPendingRef.current = true
+      const user = watchUserMovingOn()
       try {
         const { youtubeChannelId, name } = await resolveChannel(
           link.kind === 'channel' ? link.youtubeChannelId : link.url,
         )
-        navigateRef.current(youtubeChannelId, name ?? lastSegment(link))
+        if (!user.hasMovedOn()) {
+          navigateRef.current(youtubeChannelId, name ?? lastSegment(link))
+        }
       } catch {
-        push(t('toast.descriptionLinkError'), 'error')
+        if (!user.hasMovedOn()) push(t('toast.descriptionLinkError'), 'error')
       } finally {
+        user.stop()
         isChannelPendingRef.current = false
       }
     },

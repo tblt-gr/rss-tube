@@ -28,8 +28,11 @@ function decodeHtml(value: string): string {
 
 function truncateAtWordBoundary(text: string, limit: number): string {
   const sliced = text.slice(0, limit)
-  const lastSpace = sliced.lastIndexOf(' ')
-  return (lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced).trimEnd()
+  const lastBreak = sliced.search(/\s\S*$/)
+  if (lastBreak > 0) return sliced.slice(0, lastBreak).trimEnd()
+
+  const leadingUrl = /^https?:\/\/\S+/.exec(text)
+  return leadingUrl && leadingUrl[0].length > limit ? leadingUrl[0] : sliced
 }
 
 export function VideoDescription({

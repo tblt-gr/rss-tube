@@ -86,6 +86,22 @@ describe('VideoDescription', () => {
       return { ...view, onYoutubeLinkClick }
     }
 
+    it('never cuts a URL that follows a line break when collapsed', () => {
+      const url = 'https://www.youtube.com/@a-rather-long-channel-handle'
+      renderLinks(`${'word\n'.repeat(36)}${url}\n${'word\n'.repeat(20)}`)
+
+      for (const link of screen.queryAllByRole('link')) {
+        expect(link).toHaveAttribute('href', url)
+      }
+    })
+
+    it('keeps a long URL whole when nothing precedes it', () => {
+      const url = `https://www.youtube.com/@${'a'.repeat(220)}`
+      renderLinks(`${url} and more`)
+
+      expect(screen.getByRole('link')).toHaveAttribute('href', url)
+    })
+
     it('keeps the anchor pointing to the original URL', () => {
       renderLinks(`See ${URL_VIDEO}`)
 

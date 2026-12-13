@@ -1,4 +1,4 @@
-import { YOUTUBE_ID_REGEX } from '@shared/youtube-id'
+import { isYoutubeHandle, YOUTUBE_ID_REGEX } from '@shared/youtube-id'
 
 export function extractYoutubeChannelId(input: string): string | null {
   const trimmed = input.trim()
@@ -36,21 +36,12 @@ export function normalizeYoutubeChannelInput(input: string): string | null {
   }
 
   const trimmed = input.trim()
-  if (/^@[\w.-]+$/.test(trimmed)) {
-    return trimmed
+  if (trimmed.startsWith('@')) {
+    return !trimmed.includes('/') && isYoutubeHandle(trimmed) ? trimmed : null
   }
 
-  try {
-    const url = new URL(trimmed)
-    const isYoutubeHost = url.hostname === 'www.youtube.com' || url.hostname === 'youtube.com'
-    if (isYoutubeHost && /^\/@[\w.-]+\/?$/.test(url.pathname)) {
-      return `https://www.youtube.com${url.pathname.replace(/\/$/, '')}`
-    }
-  } catch {
-    return null
-  }
-
-  return null
+  const link = parseYoutubeLink(trimmed)
+  return link?.kind === 'channelUrl' ? link.url : null
 }
 
 export type YoutubeLink =
@@ -108,7 +99,7 @@ function toChannelLink(segments: string[]): YoutubeLink | null {
   if (segments.length > nameLength + 1 || (tab !== undefined && !CHANNEL_TABS.has(tab))) return null
 
   if (isHandle) {
-    return /^@[\w.-]+$/.test(segments[0])
+    return isYoutubeHandle(segments[0])
       ? { kind: 'channelUrl', url: `https://www.youtube.com/${segments[0]}` }
       : null
   }

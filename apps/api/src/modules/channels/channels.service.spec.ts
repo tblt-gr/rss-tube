@@ -1110,6 +1110,8 @@ describe('ChannelsService', () => {
     it.each([
       ['@handle', 'https://www.youtube.com/@handle'],
       ['https://youtube.com/@handle', 'https://www.youtube.com/@handle'],
+      ['https://www.youtube.com/@Jos%C3%A9', 'https://www.youtube.com/@Jos%C3%A9'],
+      ['@José', 'https://www.youtube.com/@José'],
       ['https://www.youtube.com/c/SomeName', 'https://www.youtube.com/c/SomeName'],
       ['https://youtube.com/user/SomeName/', 'https://www.youtube.com/user/SomeName/'],
     ])('resolves %s from a single channel page request', async (input, pageUrl) => {
