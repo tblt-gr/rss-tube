@@ -255,7 +255,7 @@
   --border-light: #2e2e2e;
   --text-primary: #f1f1f1;
   --text-secondary: #aaaaaa;
-  --accent: #3890ff;
+  --accent: #ff5226;
   --on-accent: #0f0f0f;
   --danger: #ff5226;
   --on-danger: #0f0f0f;
@@ -263,7 +263,7 @@
   --hover-danger-color: rgba(255, 0, 0, 0.12);
   --scrollbar-color: #717171;
   --progress-fill: linear-gradient(90deg, #f03000 80%, #ff2791);
-  --logo-tile: #065fd4;
+  --logo-tile: #cc0000;
 }
 
 [data-palette='classic'][data-theme='light'] {
@@ -277,12 +277,12 @@
   --border-light: #e0e0e0;
   --text-primary: #0f0f0f;
   --text-secondary: #606060;
-  --accent: #065fd4;
+  --accent: #cc0000;
   --on-accent: #ffffff;
   --danger: #cc0000;
   --on-danger: #ffffff;
   --hover-color: #e5e5e5;
   --scrollbar-color: #aaaaaa;
   --progress-fill: linear-gradient(90deg, #cc0000 80%, #ff2791);
-  --logo-tile: #065fd4;
+  --logo-tile: #cc0000;
 }

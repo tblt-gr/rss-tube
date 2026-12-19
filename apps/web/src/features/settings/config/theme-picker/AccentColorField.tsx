@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button/Button'
-import { isHexColor } from '@/lib/color-contrast'
+import { Input } from '@/components/ui/input/Input'
+import { isHexColor, parseHexInput } from '@/lib/color-contrast'
 import { useThemeStore, type Theme } from '@/stores/theme-store'
 import styles from './AccentColorField.module.css'
 
@@ -28,6 +29,23 @@ export function AccentColorField({ onChange }: AccentColorFieldProps) {
     [accentColor, palette, mode],
   )
 
+  const displayedColor = accentColor ?? themeAccent ?? FALLBACK_COLOR
+  const [hexDraft, setHexDraft] = useState(displayedColor)
+  const [syncedColor, setSyncedColor] = useState(displayedColor)
+  const [hexTouched, setHexTouched] = useState(false)
+  if (displayedColor !== syncedColor) {
+    setSyncedColor(displayedColor)
+    setHexDraft(displayedColor)
+    setHexTouched(false)
+  }
+  const hexInvalid = hexTouched && parseHexInput(hexDraft) === null
+
+  function handleHexChange(value: string) {
+    setHexDraft(value)
+    const color = parseHexInput(value)
+    if (color && color !== displayedColor) onChange(color)
+  }
+
   const adjustedModes = customAccent
     ? MODES.filter((mode) => customAccent[mode].accent !== customAccent.source)
     : []
@@ -43,8 +61,21 @@ export function AccentColorField({ onChange }: AccentColorFieldProps) {
           className={styles.picker}
           type="color"
           aria-describedby={adjustedModes.length > 0 ? 'accent-color-adjustments' : undefined}
-          value={accentColor ?? themeAccent ?? FALLBACK_COLOR}
+          value={displayedColor}
           onChange={(event) => onChange(event.target.value)}
+        />
+        <Input
+          id="accent-color-hex"
+          label={t('themePicker.accentHexLabel')}
+          containerClassName={styles.hex}
+          value={hexDraft}
+          maxLength={7}
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(event) => handleHexChange(event.target.value)}
+          onBlur={() => setHexTouched(true)}
+          errorText={hexInvalid ? t('themePicker.accentHexInvalid') : undefined}
+          bg="var(--bg-primary)"
         />
         <span className={styles.status}>
           {t(accentColor ? 'themePicker.accentCustom' : 'themePicker.accentFromTheme')}

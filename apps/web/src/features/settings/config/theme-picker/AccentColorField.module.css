@@ -31,6 +31,10 @@
   outline-offset: 2px;
 }
 
+.hex {
+  width: var(--field-min-width);
+}
+
 .status {
   font-size: var(--font-size-md);
   color: var(--text-secondary);

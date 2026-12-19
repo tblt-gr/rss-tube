@@ -6,6 +6,7 @@ import {
   isHexColor,
   minContrast,
   normalizeHex,
+  parseHexInput,
   readableOn,
 } from '@/lib/color-contrast'
 
@@ -60,5 +61,16 @@ describe('readableOn', () => {
   it('picks white on dark fills and black on light fills', () => {
     expect(readableOn('#1a237e')).toBe('#ffffff')
     expect(readableOn('#ffeb3b')).toBe('#000000')
+  })
+})
+
+describe('parseHexInput', () => {
+  it('accepts six hex digits, with or without the hash, in any case', () => {
+    expect(parseHexInput('#1A237E')).toBe('#1a237e')
+    expect(parseHexInput(' 00897b ')).toBe('#00897b')
+  })
+
+  it.each(['#abc', '#1a237', '#1a237e0', 'red', ''])('rejects %j', (value) => {
+    expect(parseHexInput(value)).toBeNull()
   })
 })

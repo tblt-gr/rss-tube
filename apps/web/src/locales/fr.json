@@ -718,7 +718,9 @@
     "accentCustom": "Accent personnalisé",
     "accentReset": "Revenir à l'accent du thème",
     "accentAdjustedDark": "Ajustée à {{color}} en mode sombre pour rester lisible",
-    "accentAdjustedLight": "Ajustée à {{color}} en mode clair pour rester lisible"
+    "accentAdjustedLight": "Ajustée à {{color}} en mode clair pour rester lisible",
+    "accentHexLabel": "Code hexadécimal",
+    "accentHexInvalid": "Saisissez une couleur au format #RRGGBB"
   },
   "search": {
     "placeholder": "Rechercher",

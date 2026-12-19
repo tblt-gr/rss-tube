@@ -82,4 +82,34 @@ describe('ThemePicker', () => {
 
     expect(onAccentColorChange).toHaveBeenCalledWith(null)
   })
+
+  it('applies a valid hex code typed in, with or without the hash', () => {
+    const { onAccentColorChange } = renderPicker()
+    const hex = screen.getByLabelText('themePicker.accentHexLabel')
+
+    fireEvent.change(hex, { target: { value: '1A237E' } })
+    expect(onAccentColorChange).toHaveBeenLastCalledWith('#1a237e')
+
+    fireEvent.change(hex, { target: { value: '#00897b' } })
+    expect(onAccentColorChange).toHaveBeenLastCalledWith('#00897b')
+  })
+
+  it('ignores an incomplete hex code and flags it once the field is left', () => {
+    const { onAccentColorChange } = renderPicker()
+    const hex = screen.getByLabelText('themePicker.accentHexLabel')
+
+    fireEvent.change(hex, { target: { value: '#1a2' } })
+    expect(onAccentColorChange).not.toHaveBeenCalled()
+    expect(screen.queryByText('themePicker.accentHexInvalid')).not.toBeInTheDocument()
+
+    fireEvent.blur(hex)
+    expect(screen.getByRole('alert')).toHaveTextContent('themePicker.accentHexInvalid')
+  })
+
+  it('shows the colour picked with the picker in the hex field', () => {
+    useThemeStore.setState({ accentColor: '#1a237e', customAccent })
+    renderPicker()
+
+    expect(screen.getByLabelText('themePicker.accentHexLabel')).toHaveValue('#1a237e')
+  })
 })

@@ -55,23 +55,26 @@ ones that differ: the blocks also match nested elements, which is what lets a pr
 painted in another palette than the page. A shared `:root, [data-palette]` block derives the hover
 tints and `--progress-fill` from `--accent` and `--danger`; a palette may override them.
 
-| Palette     | Character                                                                                      |
-| ----------- | ---------------------------------------------------------------------------------------------- |
-| **Ember**   | Default. Accent from the logo tile (RSS orange), neutrals leaning slightly warm                |
-| **Tide**    | Teal accent, cool green-grey neutrals                                                          |
-| **Ink**     | Indigo accent, cool blue-grey neutrals                                                         |
-| **Classic** | The palette RssTube used before its own identity: neutral greys, blue accent, red progress bar |
+| Palette     | Character                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| **Ember**   | Default. Accent from the logo tile (RSS orange), neutrals leaning slightly warm           |
+| **Tide**    | Teal accent, cool green-grey neutrals                                                     |
+| **Ink**     | Indigo accent, cool blue-grey neutrals                                                    |
+| **Classic** | The palette RssTube used before its own identity: neutral greys and its red as the accent |
 
 Classic reproduces colours only: it keeps the RssTube logo, and its name and UI never refer to
 another product. Its pre-identity values are kept as they were, except where they failed WCAG AA in
 the dark mode:
 
-| Token (dark mode) | Original value                | Why it was adjusted                                      |
-| ----------------- | ----------------------------- | -------------------------------------------------------- |
-| `--accent`        | `#338cff`                     | 4.45:1 on `--bg-elevated`                                |
-| `--danger`        | `#f03000`                     | 3.6:1 as text on the surfaces                            |
-| `--on-danger`     | white                         | 4.1:1 on the danger fill, and lower once it is lightened |
-| `--on-accent`     | white (checkbox tick, switch) | 3.3:1 on the accent fill                                 |
+| Token (dark mode) | Original value | Why it was adjusted                                      |
+| ----------------- | -------------- | -------------------------------------------------------- |
+| `--accent`        | `#f03000`      | 3.6:1 as text on the surfaces                            |
+| `--danger`        | `#f03000`      | 3.6:1 as text on the surfaces                            |
+| `--on-accent`     | white          | 4.1:1 on the red fill, and lower once it is lightened    |
+| `--on-danger`     | white          | 4.1:1 on the danger fill, and lower once it is lightened |
+
+Classic's accent is the original red, so accent and destructive actions share a colour there, as
+they did before; its logo tile is the light-mode red.
 
 The progress bar keeps the original red gradient: it is a graphic, held to 3:1, which it meets.
 

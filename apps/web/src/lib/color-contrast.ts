@@ -5,10 +5,16 @@ type Rgb = [number, number, number]
 type Hsl = [number, number, number]
 
 const HEX_COLOR = /^#([0-9a-f]{6}|[0-9a-f]{3})$/i
+const HEX_INPUT = /^#?([0-9a-f]{6})$/i
 const LIGHTNESS_STEP = 0.005
 
 export function isHexColor(value: string): boolean {
   return HEX_COLOR.test(value.trim())
+}
+
+export function parseHexInput(value: string): string | null {
+  const match = HEX_INPUT.exec(value.trim())
+  return match ? `#${match[1].toLowerCase()}` : null
 }
 
 function toRgb(hex: string): Rgb {
