@@ -4,8 +4,10 @@ import { Card } from '@/components/ui/card/Card'
 import { Icon } from '@/components/ui/icon/Icon'
 import { Input } from '@/components/ui/input/Input'
 import { Select } from '@/components/ui/select/Select'
+import { ThemePicker } from '@/features/settings/config/theme-picker/ThemePicker'
 import { ThemeToggle } from '@/features/settings/config/theme-toggle/ThemeToggle'
 import { saveLanguage, type SupportedLanguage } from '@/lib/i18n'
+import type { ThemePalette } from '@shared/schemas/settings.schema'
 import type {
   InterfaceFormErrors,
   InterfaceFormValues,
@@ -18,6 +20,8 @@ interface InterfaceSettingsProps {
   isSaving: boolean
   onFeedColumnsChange: (value: string) => void
   onPlaybackSpeedChange: (value: number) => void
+  onThemePaletteChange: (palette: ThemePalette) => void
+  onAccentColorChange: (color: string | null) => void
 }
 
 export function InterfaceSettings({
@@ -26,6 +30,8 @@ export function InterfaceSettings({
   isSaving,
   onFeedColumnsChange,
   onPlaybackSpeedChange,
+  onThemePaletteChange,
+  onAccentColorChange,
 }: InterfaceSettingsProps) {
   const { t, i18n } = useTranslation()
 
@@ -52,6 +58,10 @@ export function InterfaceSettings({
           <label className={styles.label}>{t('themeToggle.label')}</label>
           <ThemeToggle />
         </div>
+        <ThemePicker
+          onPaletteChange={onThemePaletteChange}
+          onAccentColorChange={onAccentColorChange}
+        />
         <div className={styles.languageField}>
           <Select
             id="language-select"

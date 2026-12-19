@@ -188,8 +188,15 @@ main.tsx → App.tsx
 
 State is split along one rule: **TanStack Query owns everything the server knows, Zustand owns
 everything only the browser knows.** Server data is never mirrored into a Zustand store; client
-concerns — player queue, theme, toasts, refresh progress, the in-memory access token — never live in
-the query cache.
+concerns — player queue, dark/light mode, toasts, refresh progress, the in-memory access token — never
+live in the query cache.
+
+One exception: the colour theme and custom accent (`Settings.themePalette`, `Settings.accentColor`)
+are persisted server-side so they follow the user across devices, but `theme-store.ts` holds the
+applied copy. It has to paint the page before React mounts and before any request returns, so it
+restores the last applied appearance from `localStorage` (`rsstube_appearance`), then takes the
+server value once per session from the first `/settings` response, and again after a settings
+import or reset. Changes made in the settings page are applied to the store first, then saved.
 
 The counts in the feed category bar are computed by the API: per category by `/categories`, and for
 the _All_ chip by `/videos/count`, which counts each video once even when its channel sits in several

@@ -4,6 +4,7 @@ import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { QUERY_STALE_TIMES } from '@/lib/query-cache'
 import { setCachedFeedColumns } from '@/lib/feed-columns-cache'
+import { useThemeStore } from '@/stores/theme-store'
 
 export function useSettings() {
   return useQuery({
@@ -11,6 +12,10 @@ export function useSettings() {
     queryFn: async () => {
       const settings = await api.get<Settings>('/settings')
       setCachedFeedColumns(settings.feedColumns)
+      useThemeStore.getState().syncFromSettings({
+        palette: settings.themePalette,
+        accentColor: settings.accentColor,
+      })
       return settings
     },
     staleTime: QUERY_STALE_TIMES.settings,

@@ -707,6 +707,19 @@
     "switchToLight": "Passer en mode clair",
     "switchToDark": "Passer en mode sombre"
   },
+  "themePicker": {
+    "label": "Thème de couleurs",
+    "palette_ember": "Braise",
+    "palette_tide": "Marée",
+    "palette_ink": "Encre",
+    "palette_classic": "Classique",
+    "accentLabel": "Couleur d'accent",
+    "accentFromTheme": "Accent du thème",
+    "accentCustom": "Accent personnalisé",
+    "accentReset": "Revenir à l'accent du thème",
+    "accentAdjustedDark": "Ajustée à {{color}} en mode sombre pour rester lisible",
+    "accentAdjustedLight": "Ajustée à {{color}} en mode clair pour rester lisible"
+  },
   "search": {
     "placeholder": "Rechercher",
     "ariaLabel": "Rechercher",

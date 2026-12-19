@@ -15,7 +15,7 @@
 
 | File                                | Role                                                               |
 | ----------------------------------- | ------------------------------------------------------------------ |
-| `styles/variables.css`              | All design tokens, plus their responsive and light-theme overrides |
+| `styles/variables.css`              | All design tokens, their responsive overrides and every palette    |
 | `styles/media.css`                  | `@custom-media` breakpoints, resolved at build time                |
 | `styles/global.css`                 | Reset, base typography, link/button/list normalisation, scrollbars |
 | `styles/responsive-feed-grid.css`   | Shared `.responsiveGrid` used by every video grid                  |
@@ -30,30 +30,94 @@
 
 ## 2. Theming
 
-Two themes, dark first:
+Appearance has two independent axes: a **mode** (dark or light) and a **palette** (the colour theme),
+plus an optional **custom accent** layered on top of the palette.
 
-- Dark is the default. `:root` defines `color-scheme: dark` and the full token set.
-- Light overrides the colour tokens under `[data-theme='light']` with `color-scheme: light`.
-- `theme-store.ts` writes `data-theme` on `<html>` and persists the choice in `localStorage`
-  (`rsstube_theme`) through `safe-storage.ts`. The attribute is set before React mounts, so there is
-  no flash of the wrong theme.
+- Dark is the default mode. The ThemeToggle switches it; `theme-store.ts` writes `data-theme` on
+  `<html>` and keeps the choice in `localStorage` (`rsstube_theme`) through `safe-storage.ts`. The
+  mode is per device.
+- The palette is written as `data-palette` on `<html>`. Ember is the default, and `:root` carries it
+  so the page is painted correctly before any attribute is set.
+- Palette and custom accent are saved in the user settings, so they follow the user across devices,
+  and cached in `localStorage` (`rsstube_appearance`) so they are applied before React mounts —
+  there is no flash of the previous theme. How the cache and the server value meet is described in
+  [architecture](./architecture.md#5-frontend-shape).
 
 Only colour tokens are themed. Dimensions, typography, spacing, radii and transitions are shared by
-both themes.
+every palette and both modes.
 
-### Palette
+### Palettes
 
-The palette is called **Ember**. Its accent comes from the logo tile (RSS orange) and its neutrals
-lean slightly warm, so that nothing in the interface borrows YouTube's greys, link blue or red.
+`variables.css` defines each palette as two blocks: `[data-palette='<name>']` for the dark mode and
+`[data-palette='<name>'][data-theme='light']` for the light mode (Ember uses `:root` and
+`[data-theme='light']`). Every block defines the **full** set of colour tokens below, not just the
+ones that differ: the blocks also match nested elements, which is what lets a preview thumbnail be
+painted in another palette than the page. A shared `:root, [data-palette]` block derives the hover
+tints and `--progress-fill` from `--accent` and `--danger`; a palette may override them.
+
+| Palette     | Character                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| **Ember**   | Default. Accent from the logo tile (RSS orange), neutrals leaning slightly warm                |
+| **Tide**    | Teal accent, cool green-grey neutrals                                                          |
+| **Ink**     | Indigo accent, cool blue-grey neutrals                                                         |
+| **Classic** | The palette RssTube used before its own identity: neutral greys, blue accent, red progress bar |
+
+Classic reproduces colours only: it keeps the RssTube logo, and its name and UI never refer to
+another product. Its pre-identity values are kept as they were, except where they failed WCAG AA in
+the dark mode:
+
+| Token (dark mode) | Original value                | Why it was adjusted                                      |
+| ----------------- | ----------------------------- | -------------------------------------------------------- |
+| `--accent`        | `#338cff`                     | 4.45:1 on `--bg-elevated`                                |
+| `--danger`        | `#f03000`                     | 3.6:1 as text on the surfaces                            |
+| `--on-danger`     | white                         | 4.1:1 on the danger fill, and lower once it is lightened |
+| `--on-accent`     | white (checkbox tick, switch) | 3.3:1 on the accent fill                                 |
+
+The progress bar keeps the original red gradient: it is a graphic, held to 3:1, which it meets.
+
+**Adding a palette**: add its name to `THEME_PALETTES` (`packages/shared`), add its two blocks to
+`variables.css` with every colour token, and add `themePicker.palette_<name>` to both locale files.
+The palette test (`styles/palettes.spec.ts`) then checks it like the others; no migration is needed,
+the column is a plain string.
+
+### Custom accent
+
+The user can pick their own accent colour in Settings. `lib/accent-color.ts` derives, from that one
+colour and the surfaces of the selected palette (read from the palette's own tokens at runtime):
+
+- `--accent` for each mode, adjusting only its HSL lightness — lighter in dark mode, darker in light
+  mode — until it reaches 4.5:1 on every surface from `--bg-primary` to `--bg-elevated`. That also
+  covers icons and focus indicators (3:1);
+- `--on-accent` for each mode, black or white, whichever contrasts more;
+- `--logo-tile`, darkened until the white glyph reaches 3:1.
+
+These are set as inline custom properties on `<html>`, so they win over the palette while preview
+thumbnails, which declare their own tokens, keep showing the presets. When a mode needs an adjusted
+value, the settings page says so and shows it. Hover tints and the progress bar follow the custom
+accent because they derive from `--accent`; Classic's progress bar stays red.
+
+### What follows the theme
+
+| Surface                                                                     | Follows | How                                                                                    |
+| --------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------- |
+| In-app logo (header, login, setup, previews)                                | Yes     | Inline lockup whose tile is filled with `--logo-tile`                                  |
+| Browser tab favicon                                                         | Yes     | SVG `data:` URL built from the master with that tile, where SVG favicons are supported |
+| Browser UI colour (`theme-color` meta)                                      | Yes     | Set to the same tile colour                                                            |
+| Installed PWA icons, maskable and apple-touch icons, manifest `theme_color` | No      | Fixed at build and captured at install: the Ember mark                                 |
+| README logo                                                                 | No      | Static image                                                                           |
+
+### Contrast
 
 - **One brand colour.** `--accent` carries links, focus, toggles, progress bars and accent actions.
   `--danger` is reserved for destructive actions and errors, and never decorates.
-- **Contrast.** In both themes, `--text-primary`, `--text-secondary`, `--accent` and `--danger` reach
-  WCAG AA (4.5:1) on every surface from `--bg-primary` to `--bg-elevated`, and `--on-accent` /
-  `--on-danger` reach it on their fill. Check any new colour pair against the same bar: 4.5:1 for
-  text, 3:1 for icons, control boundaries and focus indicators.
+- **Contrast.** In every palette and both modes, `--text-primary`, `--text-secondary`, `--accent`
+  and `--danger` reach WCAG AA (4.5:1) on every surface from `--bg-primary` to `--bg-elevated`,
+  `--on-accent` / `--on-danger` reach it on their fill, and the white logo glyph reaches 3:1 on
+  `--logo-tile`. `styles/palettes.spec.ts` asserts these ratios for every predefined palette. Check
+  any new colour pair against the same bar: 4.5:1 for text, 3:1 for icons, control boundaries and
+  focus indicators.
 - **Fills.** Anything drawn on top of an `--accent` or `--danger` fill uses `--on-accent` or
-  `--on-danger`, never a literal white: the accent is light in the dark theme and dark in the light
+  `--on-danger`, never a literal white: the accent is light in the dark mode and dark in the light
   one.
 
 ### Colour tokens
@@ -76,6 +140,8 @@ lean slightly warm, so that nothing in the interface borrows YouTube's greys, li
 | `--hover-primary-color` / `--hover-danger-color` | Hover for accent and destructive controls                                            |
 | `--overlay-dark` / `--overlay-button`            | Now-playing overlay / buttons over thumbnails                                        |
 | `--scrollbar-color`                              | Scrollbar thumb on hover                                                             |
+| `--progress-fill`                                | Progress bars (`components/ui/progress-bar/`); a colour or a gradient                |
+| `--logo-tile`                                    | Tile of the in-app logo, the favicon and the `theme-color` meta                      |
 
 `--box-shadow` carries the shared shadow.
 
@@ -272,16 +338,22 @@ The mark is the RSS glyph, white, on an orange rounded tile. The name is written
 
 `pnpm --filter web brand:assets` regenerates, and overwrites, every derivative: `favicon.svg`,
 `favicon.png`, `apple-touch-icon.png`, `pwa-192x192.png`, `pwa-512x512.png` and
-`maskable-icon-512x512.png` in `public/`; the header lockups `public/icons/logo-on-dark.svg` and
-`logo-on-light.svg`; the README lockups `.github/assets/logo-on-dark.png` and `logo-on-light.png`.
-Never edit a derivative by hand: change the master and run the command. The lockups take the
-wordmark colour from `--text-primary` of each theme in `variables.css`.
+`maskable-icon-512x512.png` in `public/`; the in-app lockup `src/components/ui/logo/lockup.svg`; the
+README lockups `.github/assets/logo-on-dark.png` and `logo-on-light.png`. Never edit a derivative by
+hand: change the master and run the command. The README lockups take the wordmark colour from
+`--text-primary` of Ember in each mode in `variables.css`.
+
+The in-app lockup is themeable: `Logo` renders it inline, its tile filled with `--logo-tile` and its
+wordmark with `currentColor` (`--text-primary`). The static derivatives keep the master's tile
+colour, which is Ember's `--logo-tile`.
 
 Usage:
 
-- Edit the mark only in `logo.svg`. The tile colour belongs to the logo; it is not a UI token.
+- Edit the mark only in `logo.svg`. In the app, the tile colour comes from `--logo-tile`, which every
+  palette and the custom accent define so that the white glyph reaches 3:1 (§2).
 - Keep the mark at 16 px or larger, with clear space of at least a quarter of its size.
-- Never recolour, outline, rotate or stretch the mark, and never place it on an `--accent` fill.
+- Never outline, rotate or stretch the mark, never recolour its glyph, and never place it on an
+  `--accent` fill.
 - The maskable icon scales the glyph to 80% so that it survives the platform's crop; the
   apple-touch icon is full bleed because iOS rounds the corners itself.
 

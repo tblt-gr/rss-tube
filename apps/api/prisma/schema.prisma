@@ -167,6 +167,8 @@ model Settings {
   hideNoDescriptionGlobal Boolean @default(false) @map("hide_no_description_global")
   autoDeleteEnabled       Boolean @default(false) @map("auto_delete_enabled")
   skipShortsOnImport      Boolean @default(true) @map("skip_shorts_on_import")
+  themePalette            String  @default("ember") @map("theme_palette")
+  accentColor             String? @map("accent_color")
 
   @@map("settings")
 }

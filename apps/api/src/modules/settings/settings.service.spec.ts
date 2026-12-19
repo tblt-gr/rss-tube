@@ -32,6 +32,8 @@ const DEFAULT_ROW = {
   defaultPlaybackSpeed: 1.0,
   hideNoDescriptionGlobal: false,
   autoDeleteEnabled: false,
+  themePalette: 'ember',
+  accentColor: null,
 }
 
 describe('SettingsService', () => {
@@ -70,8 +72,30 @@ describe('SettingsService', () => {
         defaultPlaybackSpeed: 1.0,
         hideNoDescriptionGlobal: false,
         autoDeleteEnabled: false,
+        themePalette: 'ember',
+        accentColor: null,
         googleApiKeyConfigured: false,
       })
+    })
+
+    it('should create the row with the default theme and no custom accent', async () => {
+      prisma.settings.upsert.mockResolvedValue(DEFAULT_ROW)
+
+      await service.findOne()
+
+      expect(prisma.settings.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: expect.objectContaining({ themePalette: 'ember', accentColor: null }),
+        }),
+      )
+    })
+
+    it('should fall back to the default palette when the stored one is unknown', async () => {
+      prisma.settings.upsert.mockResolvedValue({ ...DEFAULT_ROW, themePalette: 'removed' })
+
+      const result = await service.findOne()
+
+      expect(result.themePalette).toBe('ember')
     })
 
     it('should expose googleApiKeyConfigured when GOOGLE_API_KEY is set', async () => {
@@ -94,6 +118,8 @@ describe('SettingsService', () => {
         hideNoDescriptionGlobal: false,
         autoDeleteEnabled: false,
         skipShortsOnImport: true,
+        themePalette: 'ember',
+        accentColor: null,
       })
 
       const result = await service.findOne()
@@ -112,6 +138,19 @@ describe('SettingsService', () => {
 
       expect(result.feedColumns).toBe(5)
       expect(feedService.updateSchedule).not.toHaveBeenCalled()
+    })
+
+    it('should persist the theme palette and the custom accent colour', async () => {
+      const updatedRow = { ...DEFAULT_ROW, themePalette: 'tide', accentColor: '#3366ff' }
+      prisma.settings.upsert.mockResolvedValueOnce(DEFAULT_ROW)
+      prisma.settings.upsert.mockResolvedValueOnce(updatedRow)
+
+      const result = await service.update({ themePalette: 'tide', accentColor: '#3366ff' })
+
+      expect(prisma.settings.upsert).toHaveBeenLastCalledWith(
+        expect.objectContaining({ update: { themePalette: 'tide', accentColor: '#3366ff' } }),
+      )
+      expect(result).toMatchObject({ themePalette: 'tide', accentColor: '#3366ff' })
     })
 
     it('should call feedService.updateSchedule when refreshIntervalMinutes changes', async () => {

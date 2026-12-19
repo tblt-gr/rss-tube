@@ -1,16 +1,17 @@
-import { useThemeStore } from '@/stores/theme-store'
+import lockup from './lockup.svg?raw'
+import styles from './Logo.module.css'
 
 interface LogoProps {
   className?: string
 }
 
 export function Logo({ className }: LogoProps) {
-  const theme = useThemeStore((s) => s.theme)
   return (
-    <img
-      className={className}
-      src={theme === 'light' ? '/icons/logo-on-light.svg' : '/icons/logo-on-dark.svg'}
-      alt="RssTube"
+    <span
+      className={className ? `${styles.logo} ${className}` : styles.logo}
+      role="img"
+      aria-label="RssTube"
+      dangerouslySetInnerHTML={{ __html: lockup }}
     />
   )
 }

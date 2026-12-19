@@ -1,0 +1,130 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-radius: var(--border-radius-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.logo {
+  width: 36%;
+  max-width: var(--theme-preview-logo-width);
+}
+
+.search {
+  flex: 1;
+  height: var(--spacing-sm);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-4xl);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  width: 22%;
+  padding: var(--spacing-xs);
+}
+
+.navItem {
+  height: var(--spacing-sm);
+  border-radius: var(--border-radius-xs);
+  background: var(--bg-elevated);
+}
+
+.navItemActive {
+  background: var(--hover-color);
+  box-shadow: inset var(--theme-preview-hairline) 0 0 var(--accent);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.chip {
+  width: 18%;
+  height: var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-elevated);
+}
+
+.chipActive {
+  background: var(--text-primary);
+}
+
+.button {
+  width: 22%;
+  height: var(--spacing-sm);
+  margin-left: auto;
+  border-radius: var(--border-radius-3xl);
+  background: var(--accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-xs);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--theme-preview-hairline);
+}
+
+.thumbnail {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--border-radius-sm);
+  background: var(--bg-tertiary);
+}
+
+.progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  height: var(--theme-preview-hairline);
+  background: var(--progress-fill);
+}
+
+.title {
+  height: var(--spacing-xs);
+  border-radius: var(--border-radius-xs);
+  background: var(--text-primary);
+}
+
+.meta {
+  width: 60%;
+  height: var(--spacing-xs);
+  border-radius: var(--border-radius-xs);
+  background: var(--text-secondary);
+}

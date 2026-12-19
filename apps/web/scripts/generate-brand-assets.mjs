@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const web = new URL('../', import.meta.url)
@@ -38,15 +38,18 @@ const fullBleed = (glyphScale) => {
 }
 
 const LOCKUP_GAP = 12
-const lockup = (textColor) =>
+const lockup = (mark, textColor) =>
   svg(
     logoSize + LOCKUP_GAP + wordmarkWidth,
     logoSize,
-    inner(logo) +
+    mark +
       `<g transform="translate(${logoSize + LOCKUP_GAP} ${(logoSize - wordmarkHeight) / 2})">` +
       inner(wordmark).replaceAll('currentColor', textColor) +
       '</g>',
   )
+const themeableMark = inner(logo)
+  .replace(/ id="[^"]+"/g, '')
+  .replace(`fill="${tileColor}"`, 'style="fill: var(--logo-tile)"')
 
 const png = (source, height, target) =>
   sharp(Buffer.from(source), { density: (72 * height) / logoSize })
@@ -54,13 +57,11 @@ const png = (source, height, target) =>
     .png({ compressionLevel: 9 })
     .toFile(new URL(target, web).pathname)
 
-const lockupOnDark = lockup(textOnDark)
-const lockupOnLight = lockup(textOnLight)
+const lockupOnDark = lockup(inner(logo), textOnDark)
+const lockupOnLight = lockup(inner(logo), textOnLight)
 
-await mkdir(at('public/icons/'), { recursive: true })
 await copyFile(at('brand/logo.svg'), at('public/favicon.svg'))
-await writeFile(at('public/icons/logo-on-dark.svg'), lockupOnDark)
-await writeFile(at('public/icons/logo-on-light.svg'), lockupOnLight)
+await writeFile(at('src/components/ui/logo/lockup.svg'), lockup(themeableMark, 'currentColor'))
 
 await Promise.all([
   png(logo, 64, 'public/favicon.png'),

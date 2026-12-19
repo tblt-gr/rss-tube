@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ConfigTab } from '@/features/settings/config/ConfigTab'
+import { useThemeStore } from '@/stores/theme-store'
 
 const mockMutate = vi.fn()
 const mockPush = vi.fn()
@@ -24,6 +25,8 @@ const settingsData = {
   autoDeleteEnabled: false,
   hideWatchedGlobal: false,
   skipShortsOnImport: true,
+  themePalette: 'ember',
+  accentColor: null,
 }
 
 vi.mock('@/api/settings', () => ({
@@ -70,7 +73,7 @@ function renderConfigTab() {
 
 describe('ConfigTab', () => {
   beforeEach(() => {
-    mockMutate.mockClear()
+    mockMutate.mockReset()
     mockPush.mockClear()
     metadataTriggerMock.mockClear()
     metadataCancelMock.mockClear()
@@ -81,6 +84,7 @@ describe('ConfigTab', () => {
       isCancelling: false,
       progress: { current: 0, total: 0 },
     }
+    useThemeStore.getState().setAppearance({ palette: 'ember', accentColor: null })
     vi.useFakeTimers()
   })
 
@@ -259,9 +263,7 @@ describe('ConfigTab', () => {
   it('triggers a bulk channel metadata refresh from the feed card button', () => {
     renderConfigTab()
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'configTab.refreshChannelsMetadataButton' }),
-    )
+    fireEvent.click(screen.getByRole('button', { name: 'configTab.refreshChannelsMetadataButton' }))
 
     expect(metadataTriggerMock).toHaveBeenCalledTimes(1)
   })
@@ -314,5 +316,39 @@ describe('ConfigTab', () => {
 
     expect(mockPush).toHaveBeenCalledWith('configTab.saveError', 'error')
     expect((input as HTMLInputElement).value).toBe('15')
+  })
+
+  it('applies a palette immediately and saves it', () => {
+    renderConfigTab()
+
+    fireEvent.click(screen.getByRole('radio', { name: /themePicker.palette_tide/ }))
+
+    expect(document.documentElement.getAttribute('data-palette')).toBe('tide')
+    expect(mockMutate).toHaveBeenCalledWith({ themePalette: 'tide' }, expect.any(Object))
+  })
+
+  it('debounces the custom accent colour and saves only that field', () => {
+    renderConfigTab()
+
+    fireEvent.change(screen.getByLabelText('themePicker.accentLabel'), {
+      target: { value: '#1a237e' },
+    })
+    expect(mockMutate).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(500))
+
+    expect(useThemeStore.getState().accentColor).toBe('#1a237e')
+    expect(mockMutate).toHaveBeenCalledWith({ accentColor: '#1a237e' }, expect.any(Object))
+  })
+
+  it('restores the saved palette when saving it fails', () => {
+    mockMutate.mockImplementation((_dto: unknown, callbacks: { onError: () => void }) => {
+      callbacks.onError()
+    })
+    renderConfigTab()
+
+    fireEvent.click(screen.getByRole('radio', { name: /themePicker.palette_ink/ }))
+
+    expect(mockPush).toHaveBeenCalledWith('configTab.saveError', 'error')
+    expect(document.documentElement.getAttribute('data-palette')).toBe('ember')
   })
 })
