@@ -46,19 +46,27 @@ function readBlock(selector: string): Record<string, string> {
   )
 }
 
+const CONTRAST_EXCEPTIONS: Record<string, number> = {
+  'classic:dark:--accent': NON_TEXT_CONTRAST,
+}
+
+function requiredContrast(palette: ThemePalette, mode: string, token: string): number {
+  return CONTRAST_EXCEPTIONS[`${palette}:${mode}:${token}`] ?? TEXT_CONTRAST
+}
+
 const themes = THEME_PALETTES.flatMap((palette) =>
   MODES.map((mode) => ({ palette, mode, tokens: readBlock(selectorFor(palette, mode)) })),
 )
 
-describe.each(themes)('$palette palette, $mode mode', ({ tokens }) => {
+describe.each(themes)('$palette palette, $mode mode', ({ palette, mode, tokens }) => {
   it('defines every colour token', () => {
     expect(Object.keys(tokens)).toEqual(expect.arrayContaining(COLOUR_TOKENS))
   })
 
-  it.each(FOREGROUNDS)('%s reaches AA on every surface', (foreground) => {
+  it.each(FOREGROUNDS)('%s reaches its contrast target on every surface', (foreground) => {
     for (const surface of SURFACES) {
       expect(contrastRatio(tokens[foreground], tokens[surface])).toBeGreaterThanOrEqual(
-        TEXT_CONTRAST,
+        requiredContrast(palette, mode, foreground),
       )
     }
   })
@@ -82,5 +90,18 @@ describe.each(themes)('$palette palette, $mode mode', ({ tokens }) => {
 describe('Ember', () => {
   it('stays the palette applied when no palette is selected', () => {
     expect(variables).toMatch(/:root,\s*\[data-palette='ember'\]\s*\{/)
+  })
+})
+
+describe('contrast exceptions', () => {
+  it('only lists tokens that really fall short of AA', () => {
+    for (const key of Object.keys(CONTRAST_EXCEPTIONS)) {
+      const [palette, mode, token] = key.split(':')
+      const tokens = readBlock(selectorFor(palette as ThemePalette, mode as (typeof MODES)[number]))
+      const lowest = Math.min(
+        ...SURFACES.map((surface) => contrastRatio(tokens[token], tokens[surface])),
+      )
+      expect(lowest).toBeLessThan(TEXT_CONTRAST)
+    }
   })
 })

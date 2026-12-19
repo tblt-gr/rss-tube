@@ -68,10 +68,15 @@ the dark mode:
 
 | Token (dark mode) | Original value | Why it was adjusted                                      |
 | ----------------- | -------------- | -------------------------------------------------------- |
-| `--accent`        | `#f03000`      | 3.6:1 as text on the surfaces                            |
 | `--danger`        | `#f03000`      | 3.6:1 as text on the surfaces                            |
-| `--on-accent`     | white          | 4.1:1 on the red fill, and lower once it is lightened    |
 | `--on-danger`     | white          | 4.1:1 on the danger fill, and lower once it is lightened |
+| `--on-accent`     | white          | 4.1:1 on the accent fill                                 |
+
+`--accent` is the one deliberate exception: Classic keeps the original red `#f03000` in the dark
+mode, because any red light enough to reach 4.5:1 on its surfaces reads as orange. It reaches 3.6:1,
+which meets the 3:1 bar for icons, toggles, focus and progress, but not the text bar: links and
+accent-coloured text in Classic's dark mode are below AA. `styles/palettes.spec.ts` lists it in
+`CONTRAST_EXCEPTIONS`, so any other shortfall still fails the test.
 
 Classic's accent is the original red, so accent and destructive actions share a colour there, as
 they did before; its logo tile is the light-mode red.
@@ -114,11 +119,11 @@ accent because they derive from `--accent`; Classic's progress bar stays red.
 - **One brand colour.** `--accent` carries links, focus, toggles, progress bars and accent actions.
   `--danger` is reserved for destructive actions and errors, and never decorates.
 - **Contrast.** In every palette and both modes, `--text-primary`, `--text-secondary`, `--accent`
-  and `--danger` reach WCAG AA (4.5:1) on every surface from `--bg-primary` to `--bg-elevated`,
-  `--on-accent` / `--on-danger` reach it on their fill, and the white logo glyph reaches 3:1 on
-  `--logo-tile`. `styles/palettes.spec.ts` asserts these ratios for every predefined palette. Check
-  any new colour pair against the same bar: 4.5:1 for text, 3:1 for icons, control boundaries and
-  focus indicators.
+  and `--danger` reach WCAG AA (4.5:1) on every surface from `--bg-primary` to `--bg-elevated`
+  (except Classic's dark-mode accent, see Palettes above), `--on-accent` / `--on-danger` reach it on
+  their fill, and the white logo glyph reaches 3:1 on `--logo-tile`. `styles/palettes.spec.ts`
+  asserts these ratios for every predefined palette. Check any new colour pair against the same bar:
+  4.5:1 for text, 3:1 for icons, control boundaries and focus indicators.
 - **Fills.** Anything drawn on top of an `--accent` or `--danger` fill uses `--on-accent` or
   `--on-danger`, never a literal white: the accent is light in the dark mode and dark in the light
   one.
