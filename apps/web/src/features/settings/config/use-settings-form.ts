@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
+import { useThemeStore } from '@/stores/theme-store'
 import { useToastStore } from '@/stores/toast-store'
-import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import type { Settings, ThemePalette, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import type {
   FeedFormErrors,
   FeedFormValues,
@@ -15,6 +16,7 @@ export function useSettingsForm() {
   const { data: settings } = useSettings()
   const { mutate: saveSettings } = useUpdateSettings()
   const push = useToastStore((state) => state.push)
+  const setAppearance = useThemeStore((state) => state.setAppearance)
   const [feedForm, setFeedForm] = useState<FeedFormValues>({
     refreshIntervalMinutes: '15',
     feedPeriodDays: '30',
@@ -37,6 +39,8 @@ export function useSettingsForm() {
   const feedSavingCountRef = useRef(0)
   const interfaceSavingCountRef = useRef(0)
   const debounceTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+  const pendingSavesRef = useRef<Record<string, UpdateSettingsDto>>({})
+  const saveSettingsRef = useRef(saveSettings)
 
   useEffect(() => {
     if (!settings || hasInitialized.current) return
@@ -57,13 +61,23 @@ export function useSettingsForm() {
   }, [settings])
 
   useEffect(() => {
+    saveSettingsRef.current = saveSettings
+  }, [saveSettings])
+
+  useEffect(() => {
     const timers = debounceTimersRef.current
-    return () => Object.values(timers).forEach(clearTimeout)
+    const pendingSaves = pendingSavesRef.current
+    return () => {
+      Object.values(timers).forEach(clearTimeout)
+      const dto: UpdateSettingsDto = Object.assign({}, ...Object.values(pendingSaves))
+      if (Object.keys(dto).length > 0) saveSettingsRef.current(dto)
+    }
   }, [])
 
   const resetSettingsState = useCallback(() => {
     hasInitialized.current = false
     savedSettingsRef.current = undefined
+    useThemeStore.getState().allowSettingsSync()
   }, [])
 
   const revertToSaved = useCallback(() => {
@@ -81,9 +95,10 @@ export function useSettingsForm() {
       feedColumns: String(saved.feedColumns),
       defaultPlaybackSpeed: saved.defaultPlaybackSpeed,
     })
+    setAppearance({ palette: saved.themePalette, accentColor: saved.accentColor })
     setFeedErrors({})
     setInterfaceErrors({})
-  }, [])
+  }, [setAppearance])
 
   const save = useCallback(
     (dto: UpdateSettingsDto, section: 'feed' | 'interface') => {
@@ -111,12 +126,21 @@ export function useSettingsForm() {
     [push, revertToSaved, saveSettings, t],
   )
 
+  const cancelDebounced = useCallback((field: string) => {
+    clearTimeout(debounceTimersRef.current[field])
+    delete pendingSavesRef.current[field]
+  }, [])
+
   const saveDebounced = useCallback(
     (field: string, dto: UpdateSettingsDto, section: 'feed' | 'interface') => {
-      clearTimeout(debounceTimersRef.current[field])
-      debounceTimersRef.current[field] = setTimeout(() => save(dto, section), 500)
+      cancelDebounced(field)
+      pendingSavesRef.current[field] = dto
+      debounceTimersRef.current[field] = setTimeout(() => {
+        delete pendingSavesRef.current[field]
+        save(dto, section)
+      }, 500)
     },
-    [save],
+    [cancelDebounced, save],
   )
 
   function handleRefreshIntervalChange(value: string) {
@@ -127,7 +151,7 @@ export function useSettingsForm() {
         ...previous,
         refreshIntervalMinutes: t('configTab.validationMinRefresh'),
       }))
-      clearTimeout(debounceTimersRef.current.refreshIntervalMinutes)
+      cancelDebounced('refreshIntervalMinutes')
       return
     }
     if (number > 1440) {
@@ -135,7 +159,7 @@ export function useSettingsForm() {
         ...previous,
         refreshIntervalMinutes: t('configTab.validationMaxRefresh'),
       }))
-      clearTimeout(debounceTimersRef.current.refreshIntervalMinutes)
+      cancelDebounced('refreshIntervalMinutes')
       return
     }
     setFeedErrors((previous) => ({ ...previous, refreshIntervalMinutes: undefined }))
@@ -150,7 +174,7 @@ export function useSettingsForm() {
         ...previous,
         feedPeriodDays: t('configTab.validationMinPeriod'),
       }))
-      clearTimeout(debounceTimersRef.current.feedPeriodDays)
+      cancelDebounced('feedPeriodDays')
       return
     }
     if (number > 365) {
@@ -158,7 +182,7 @@ export function useSettingsForm() {
         ...previous,
         feedPeriodDays: t('configTab.validationMaxPeriod'),
       }))
-      clearTimeout(debounceTimersRef.current.feedPeriodDays)
+      cancelDebounced('feedPeriodDays')
       return
     }
     setFeedErrors((previous) => ({ ...previous, feedPeriodDays: undefined }))
@@ -173,7 +197,7 @@ export function useSettingsForm() {
         ...previous,
         feedColumns: t('configTab.validationMinFeedColumns'),
       }))
-      clearTimeout(debounceTimersRef.current.feedColumns)
+      cancelDebounced('feedColumns')
       return
     }
     if (number > 8) {
@@ -181,7 +205,7 @@ export function useSettingsForm() {
         ...previous,
         feedColumns: t('configTab.validationMaxFeedColumns'),
       }))
-      clearTimeout(debounceTimersRef.current.feedColumns)
+      cancelDebounced('feedColumns')
       return
     }
     setInterfaceErrors((previous) => ({ ...previous, feedColumns: undefined }))
@@ -191,6 +215,21 @@ export function useSettingsForm() {
   function handlePlaybackSpeedChange(value: number) {
     setInterfaceForm((previous) => ({ ...previous, defaultPlaybackSpeed: value }))
     saveDebounced('defaultPlaybackSpeed', { defaultPlaybackSpeed: value }, 'interface')
+  }
+
+  function handleThemePaletteChange(themePalette: ThemePalette) {
+    setAppearance({ palette: themePalette })
+    save({ themePalette }, 'interface')
+  }
+
+  function handleAccentColorChange(accentColor: string | null) {
+    setAppearance({ accentColor })
+    if (accentColor === null) {
+      cancelDebounced('accentColor')
+      save({ accentColor }, 'interface')
+      return
+    }
+    saveDebounced('accentColor', { accentColor }, 'interface')
   }
 
   function handleFeedToggle(
@@ -216,6 +255,8 @@ export function useSettingsForm() {
     handleFeedPeriodChange,
     handleFeedColumnsChange,
     handlePlaybackSpeedChange,
+    handleThemePaletteChange,
+    handleAccentColorChange,
     handleFeedToggle,
     resetSettingsState,
   }

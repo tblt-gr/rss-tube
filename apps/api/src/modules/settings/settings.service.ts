@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
-import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import {
+  DEFAULT_THEME_PALETTE,
+  isThemePalette,
+  type Settings,
+  type UpdateSettingsDto,
+} from '@shared/schemas/settings.schema'
 import { PrismaService } from '@database/prisma.service'
 import { FeedService } from '@modules/feed/feed.service'
-import {
-  DEFAULT_FEED_PERIOD_DAYS,
-  DEFAULT_REFRESH_INTERVAL_MINUTES,
-} from '@config/defaults'
+import { DEFAULT_FEED_PERIOD_DAYS, DEFAULT_REFRESH_INTERVAL_MINUTES } from '@config/defaults'
 import { DEFAULT_FEED_COLUMNS } from '@shared/constants'
 
 const SETTINGS_ID = 1
@@ -20,6 +22,8 @@ const DEFAULT_SETTINGS = {
   hideNoDescriptionGlobal: false,
   autoDeleteEnabled: false,
   skipShortsOnImport: true,
+  themePalette: DEFAULT_THEME_PALETTE,
+  accentColor: null,
 }
 
 @Injectable()
@@ -68,6 +72,8 @@ export class SettingsService {
     hideNoDescriptionGlobal: boolean
     autoDeleteEnabled: boolean
     skipShortsOnImport: boolean
+    themePalette: string
+    accentColor: string | null
   }): Settings {
     return {
       refreshIntervalMinutes: settings.refreshIntervalMinutes,
@@ -78,6 +84,10 @@ export class SettingsService {
       hideNoDescriptionGlobal: settings.hideNoDescriptionGlobal,
       autoDeleteEnabled: settings.autoDeleteEnabled,
       skipShortsOnImport: settings.skipShortsOnImport,
+      themePalette: isThemePalette(settings.themePalette)
+        ? settings.themePalette
+        : DEFAULT_THEME_PALETTE,
+      accentColor: settings.accentColor,
       googleApiKeyConfigured: Boolean(this.configService.get('GOOGLE_API_KEY')),
     }
   }

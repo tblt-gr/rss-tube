@@ -143,7 +143,7 @@ export function Header({ onMenuToggle, activeCategoryId = null }: HeaderProps) {
                   if (playerState === PLAYER_STATE.FULLSCREEN) minimize()
                 }}
               >
-                <Logo />
+                <Logo className={styles.mark} />
               </Link>
 
               {showRefreshButton && (
