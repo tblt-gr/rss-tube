@@ -1,4 +1,5 @@
-.container:focus, .container:focus-visible {
+.container:focus,
+.container:focus-visible {
   outline: none;
   border: none;
 }
@@ -17,7 +18,9 @@
   height: var(--player-mini-height);
   background: var(--bg-secondary);
   border-radius: var(--border-radius-lg);
-  box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 3px 6px 0 rgba(0, 0, 0, .2);
+  box-shadow:
+    0 2px 5px 0 rgba(0, 0, 0, 0.16),
+    0 3px 6px 0 rgba(0, 0, 0, 0.2);
   z-index: 51;
   display: flex;
   flex-direction: column;
@@ -55,7 +58,11 @@
 }
 
 .snapping {
-  transition: top 0.15s, right 0.15s, bottom 0.15s, left 0.15s;
+  transition:
+    top 0.15s,
+    right 0.15s,
+    bottom 0.15s,
+    left 0.15s;
 }
 
 /* Video area fills available height above the controls bar */
@@ -117,7 +124,7 @@
 }
 
 .container[data-state='fullscreen']:hover {
-  scrollbar-color:  var(--scrollbar-color) transparent;
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 /* 16/9 video wrapper */
@@ -272,7 +279,9 @@
 }
 
 .miniControls[data-mini-queue-open='true'] {
-  height: calc(var(--player-mini-extended-height) - (var(--player-mini-height) - var(--mini-controls-height)));
+  height: calc(
+    var(--player-mini-extended-height) - (var(--player-mini-height) - var(--mini-controls-height))
+  );
 }
 
 .miniControlsHeader {
@@ -319,7 +328,7 @@
 }
 
 .miniQueuePanel:hover {
-  scrollbar-color:  var(--scrollbar-color) transparent;
+  scrollbar-color: var(--scrollbar-color) transparent;
 }
 
 /* =========================================================
@@ -398,7 +407,7 @@
 }
 
 .iconButton.iconButtonActive {
-  color: var(--accent-blue);
+  color: var(--accent);
 }
 
 .saveToPlaylistButton {
@@ -447,7 +456,7 @@
 }
 
 .youtubeLink {
-  color: var(--accent-red);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -457,7 +466,7 @@
 }
 
 .youtubeLink:focus-visible {
-  outline: 2px solid var(--accent-red);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--border-radius-xs);
 }
@@ -473,11 +482,11 @@
 }
 
 .deleteVideoButton:hover {
-  color: var(--accent-red);
+  color: var(--danger);
 }
 
 .deleteVideoButton:focus-visible {
-  outline: 2px solid var(--accent-red);
+  outline: 2px solid var(--danger);
   outline-offset: 2px;
   border-radius: 2px;
 }

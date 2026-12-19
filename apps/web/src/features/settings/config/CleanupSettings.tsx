@@ -38,14 +38,14 @@ export function CleanupSettings({ onSettingsInvalidated }: CleanupSettingsProps)
       <div className={styles.fields}>
         <div className={styles.dangerZone}>
           {!showResetConfirm ? (
-            <Button variant="accent-red" onClick={() => setShowResetConfirm(true)}>
+            <Button variant="danger" onClick={() => setShowResetConfirm(true)}>
               {t('configTab.resetAllButton')}
             </Button>
           ) : (
             <div className={styles.confirmRow}>
               <p className={styles.dangerWarning}>{t('configTab.resetAllWarning')}</p>
               <div className={styles.confirmActions}>
-                <Button variant="accent-red" onClick={handleReset} disabled={isResetting}>
+                <Button variant="danger" onClick={handleReset} disabled={isResetting}>
                   {t('configTab.resetAllConfirm')}
                 </Button>
                 <Button

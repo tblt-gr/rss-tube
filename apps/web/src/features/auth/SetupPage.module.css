@@ -48,12 +48,12 @@
 
 .fieldError {
   font-size: var(--font-size-sm);
-  color: var(--accent-red);
+  color: var(--danger);
 }
 
 .error {
   font-size: var(--font-size-sm);
-  color: var(--accent-red);
+  color: var(--danger);
   text-align: center;
 }
 

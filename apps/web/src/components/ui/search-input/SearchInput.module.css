@@ -14,7 +14,7 @@
 }
 
 .searchInput:focus {
-  border-color: var(--accent-blue);
+  border-color: var(--accent);
 }
 
 .searchInput::-webkit-search-cancel-button {

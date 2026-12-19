@@ -209,7 +209,7 @@ export function TwoFactorSection() {
       <div className={styles.buttonRow}>
         {me?.totpEnabled ? (
           <>
-            <Button variant="accent-red" onClick={() => setFlow('disable')}>
+            <Button variant="danger" onClick={() => setFlow('disable')}>
               {t('accountTab.twoFactor.disableButton')}
             </Button>
             <Button onClick={() => setFlow('regenerate')}>

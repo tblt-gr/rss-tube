@@ -23,7 +23,7 @@
 }
 
 .collapsedTime {
-  color: var(--accent-blue);
+  color: var(--accent);
   font-weight: 500;
   cursor: pointer;
 }
@@ -65,7 +65,7 @@
 }
 
 .timecode {
-  color: var(--accent-blue);
+  color: var(--accent);
   font-weight: 500;
   flex-shrink: 0;
   width: var(--timecode-width, var(--item-size-md));

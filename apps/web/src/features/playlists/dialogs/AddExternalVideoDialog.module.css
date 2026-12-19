@@ -62,6 +62,6 @@
 
 .error {
   font-size: var(--font-size-sm);
-  color: var(--accent-red);
+  color: var(--danger);
   margin-top: var(--spacing-sm);
 }

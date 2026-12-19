@@ -41,6 +41,21 @@ Two themes, dark first:
 Only colour tokens are themed. Dimensions, typography, spacing, radii and transitions are shared by
 both themes.
 
+### Palette
+
+The palette is called **Ember**. Its accent comes from the logo tile (RSS orange) and its neutrals
+lean slightly warm, so that nothing in the interface borrows YouTube's greys, link blue or red.
+
+- **One brand colour.** `--accent` carries links, focus, toggles, progress bars and accent actions.
+  `--danger` is reserved for destructive actions and errors, and never decorates.
+- **Contrast.** In both themes, `--text-primary`, `--text-secondary`, `--accent` and `--danger` reach
+  WCAG AA (4.5:1) on every surface from `--bg-primary` to `--bg-elevated`, and `--on-accent` /
+  `--on-danger` reach it on their fill. Check any new colour pair against the same bar: 4.5:1 for
+  text, 3:1 for icons, control boundaries and focus indicators.
+- **Fills.** Anything drawn on top of an `--accent` or `--danger` fill uses `--on-accent` or
+  `--on-danger`, never a literal white: the accent is light in the dark theme and dark in the light
+  one.
+
 ### Colour tokens
 
 | Token                                            | Usage                                                                                |
@@ -53,14 +68,16 @@ both themes.
 | `--border-color`                                 | Separators, outlined controls                                                        |
 | `--border-light`                                 | Search-bar borders                                                                   |
 | `--text-primary` / `--text-secondary`            | Primary text / metadata, labels, muted text                                          |
-| `--accent-blue`                                  | Links, focus outline, primary accent actions                                         |
-| `--accent-red`                                   | Progress bar, destructive actions, error toasts                                      |
+| `--accent`                                       | Links, focus outline, toggles, progress bars, accent actions                         |
+| `--on-accent`                                    | Text and icons on an `--accent` fill (checkbox tick, switch thumb)                   |
+| `--danger`                                       | Destructive actions, error text, error toasts                                        |
+| `--on-danger`                                    | Text on a `--danger` fill                                                            |
 | `--hover-color`                                  | Generic hover surface                                                                |
 | `--hover-primary-color` / `--hover-danger-color` | Hover for accent and destructive controls                                            |
 | `--overlay-dark` / `--overlay-button`            | Now-playing overlay / buttons over thumbnails                                        |
 | `--scrollbar-color`                              | Scrollbar thumb on hover                                                             |
 
-`--box-shadow` and `--progress-bar-gradient` carry the two shared effects.
+`--box-shadow` carries the shared shadow.
 
 ## 3. Breakpoints
 
@@ -154,7 +171,7 @@ full opacity on hover or focus-within.
 `components/ui/button/` — height `--item-size-md`, pill radius `--border-radius-3xl`, gap
 `--spacing-sm`, hover transition `--transition-hover`. Two pseudo-elements provide the pressed
 overlay and the `press-ring` animation, both disabled under `prefers-reduced-motion`. Variants:
-`primary`, `secondary`, `secondary-outline`, `accent-blue`, `accent-red`, `danger`, `blurred`.
+`primary`, `secondary`, `secondary-outline`, `accent`, `danger`, `blurred`.
 
 `components/ui/icon-button/` — the circular counterpart (`--border-radius-round`), same pressed and
 ring treatment.
@@ -172,13 +189,13 @@ plain fill is identical to the outline). Playback transport controls are always 
 
 Height `--item-size-sm`, `--border-radius-md`, `--bg-elevated` background, `--font-size-md` / 500.
 Active state inverts to `--text-primary` on `--bg-primary`; muted chips drop to `opacity: 0.5`;
-removable chips gain a trailing button that turns `--accent-red` on hover.
+removable chips gain a trailing button that turns `--danger` on hover.
 
 ### Search bar (`components/ui/search-bar/`)
 
 Input and button share `--item-size-md`. The input is rounded on the left with
 `--border-radius-4xl`, the button mirrors it on the right; both are outlined with `--border-light`,
-and the input border turns `--accent-blue` on focus. A clear button is absolutely positioned inside
+and the input border turns `--accent` on focus. A clear button is absolutely positioned inside
 the field.
 
 ### Dialogs (`components/ui/dialog/`)
@@ -192,14 +209,14 @@ equal-width buttons. Focus is trapped by `use-focus-trap.ts` and restored on clo
 
 `position: fixed`, `--bg-surface`, `--border-radius-lg`, `--box-shadow`, `z-index: 61`, width fits
 content. Items are `--item-size-md` tall with `--icons-size-md` icons; destructive items use
-`--accent-red` with `--hover-danger-color` on hover; disabled items drop to `opacity: 0.5`.
+`--danger` with `--hover-danger-color` on hover; disabled items drop to `opacity: 0.5`.
 
 ### Toasts (`components/ui/toast/`)
 
 Bottom-anchored container at `z-index: 200`. A toast is a grid of message and action, `37px` tall
 (`52px` with a title), `width: min(420px, 90vw)`, `--bg-tertiary` background, fading in over 350 ms
 and out over 355 ms. An optional thumbnail bleeds to the leading edge. Error toasts use
-`--accent-red`; the action button uses `--accent-blue`.
+`--danger` with `--on-danger` text; the action button uses `--accent`.
 
 ### Player (`features/player/`)
 
@@ -241,9 +258,34 @@ transparent thumb that becomes `--scrollbar-color` on hover.
 The rules in [CONTRIBUTING.md](../CONTRIBUTING.md#accessibility) are binding for every component:
 semantic HTML, ARIA on interactive elements and modals, `Escape` to close, focus trapped in open
 modals and restored on close, contrast at least 4.5:1, `alt` on every image. Focus-visible outlines
-use `--accent-blue`.
+use `--accent`.
 
-## 10. Adding to the design system
+## 10. Logo
+
+The mark is the RSS glyph, white, on an orange rounded tile. The name is written `RssTube`.
+
+| File                                         | Role                                                                                     |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `apps/web/brand/logo.svg`                    | **Master.** The mark: tile (`#tile`) and glyph (`#glyph`)                                |
+| `apps/web/brand/wordmark.svg`                | `RssTube` in Oswald Bold, tight tracking, converted to outlines, coloured `currentColor` |
+| `apps/web/scripts/generate-brand-assets.mjs` | Builds every derivative from the two files above                                         |
+
+`pnpm --filter web brand:assets` regenerates, and overwrites, every derivative: `favicon.svg`,
+`favicon.png`, `apple-touch-icon.png`, `pwa-192x192.png`, `pwa-512x512.png` and
+`maskable-icon-512x512.png` in `public/`; the header lockups `public/icons/logo-on-dark.svg` and
+`logo-on-light.svg`; the README lockups `.github/assets/logo-on-dark.png` and `logo-on-light.png`.
+Never edit a derivative by hand: change the master and run the command. The lockups take the
+wordmark colour from `--text-primary` of each theme in `variables.css`.
+
+Usage:
+
+- Edit the mark only in `logo.svg`. The tile colour belongs to the logo; it is not a UI token.
+- Keep the mark at 16 px or larger, with clear space of at least a quarter of its size.
+- Never recolour, outline, rotate or stretch the mark, and never place it on an `--accent` fill.
+- The maskable icon scales the glyph to 80% so that it survives the platform's crop; the
+  apple-touch icon is full bleed because iOS rounds the corners itself.
+
+## 11. Adding to the design system
 
 1. If a value is used more than once, it belongs in `variables.css` as a token — not inlined.
 2. Never restate a token's value in this document or in another stylesheet.

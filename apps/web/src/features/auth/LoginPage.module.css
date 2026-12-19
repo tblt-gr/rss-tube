@@ -46,7 +46,7 @@
   background: none;
   border: none;
   padding: 0;
-  color: var(--accent-blue);
+  color: var(--accent);
   cursor: pointer;
   font-size: var(--font-size-md);
   margin-top: var(--spacing-sm);
@@ -58,7 +58,7 @@
 
 .error {
   font-size: var(--font-size-md);
-  color: var(--accent-red);
+  color: var(--danger);
   text-align: center;
 }
 

@@ -130,7 +130,7 @@
 }
 
 .danger {
-  color: var(--accent-red);
+  color: var(--danger);
 }
 
 .danger:hover:not(:disabled) {

@@ -42,8 +42,9 @@
   background: var(--bg-tertiary);
   border: 1px solid var(--text-secondary);
   box-sizing: border-box;
-  transition: background-color var(--transition-fast),
-  border-color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .thumb {
@@ -55,22 +56,23 @@
   height: var(--spacing-md);
   border-radius: var(--border-radius-round);
   background: var(--text-secondary);
-  transition: left var(--transition-fast),
-  width var(--transition-fast),
-  height var(--transition-fast),
-  background-color var(--transition-fast);
+  transition:
+    left var(--transition-fast),
+    width var(--transition-fast),
+    height var(--transition-fast),
+    background-color var(--transition-fast);
 }
 
 .input:checked ~ .track {
-  background: var(--accent-blue);
-  border-color: var(--accent-blue);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .input:checked ~ .track .thumb {
   left: 21px;
   width: var(--spacing-lg);
   height: var(--spacing-lg);
-  background: #fff;
+  background: var(--on-accent);
 }
 
 .control::after {
@@ -83,8 +85,9 @@
   height: var(--item-size-sm);
   border-radius: 50%;
   background: transparent;
-  transition: background var(--transition-fast),
-  left var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    left var(--transition-fast);
   pointer-events: none;
 }
 

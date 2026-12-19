@@ -19,7 +19,7 @@ export function NotFound({ sidebarOpen = true }: NotFoundProps) {
         <p className={styles.code}>404</p>
         <h1 className={styles.title}>{t('notFound.title')}</h1>
         <p className={styles.description}>{t('notFound.description')}</p>
-        <Button onClick={() => navigate('/')} variant="accent-blue">
+        <Button onClick={() => navigate('/')} variant="accent">
           <Icon name="home" aria-hidden />
           {t('notFound.backHome')}
         </Button>

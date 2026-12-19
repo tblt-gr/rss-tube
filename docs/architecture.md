@@ -1,6 +1,6 @@
 # Architecture
 
-RSSTube is a **single-user, single-instance** YouTube reader. It subscribes to public channel RSS
+RssTube is a **single-user, single-instance** YouTube reader. It subscribes to public channel RSS
 feeds, stores the resulting videos in PostgreSQL, and serves a React SPA that plays them through the
 YouTube embed player. There is no Google account, no multi-tenancy and no horizontal scaling.
 

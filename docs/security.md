@@ -6,7 +6,7 @@ in the [runbook](./runbook.md).
 
 ## 1. Threat model
 
-RSSTube is a **single-user, single-instance** self-hosted application. It holds no personal data
+RssTube is a **single-user, single-instance** self-hosted application. It holds no personal data
 beyond one account and a watch history, and it has no untrusted second user. That shapes everything
 below.
 

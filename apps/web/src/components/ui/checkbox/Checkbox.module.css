@@ -64,7 +64,7 @@
   grid-area: 1 / 1;
   width: 14px;
   height: 14px;
-  color: #fff;
+  color: var(--on-accent);
   opacity: 0;
   transition: opacity var(--transition-fast);
 }
@@ -74,15 +74,15 @@
   width: 10px;
   height: 2px;
   border-radius: 1px;
-  background: #fff;
+  background: var(--on-accent);
   opacity: 0;
   transition: opacity var(--transition-fast);
 }
 
 .input:checked ~ .box,
 .input:indeterminate ~ .box {
-  background-color: var(--accent-blue);
-  border-color: var(--accent-blue);
+  background-color: var(--accent);
+  border-color: var(--accent);
 }
 
 .input:checked:not(:indeterminate) ~ .box .check {
