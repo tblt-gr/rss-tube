@@ -29,14 +29,14 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--hover-color);
   backdrop-filter: blur(4px);
   border: none;
   transition: background var(--transition-hover);
 }
 
 .seeAll:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--hover-strong-color);
 }
 
 .carouselShell {

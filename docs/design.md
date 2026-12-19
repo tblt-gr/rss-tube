@@ -139,7 +139,8 @@ accent because they derive from `--accent`; Classic's progress bar stays red.
 | `--on-accent`                                    | Text and icons on an `--accent` fill (checkbox tick, switch thumb)                   |
 | `--danger`                                       | Destructive actions, error text, error toasts                                        |
 | `--on-danger`                                    | Text on a `--danger` fill                                                            |
-| `--hover-color`                                  | Generic hover surface                                                                |
+| `--hover-color`                                  | Generic hover surface, tinted by the palette                                         |
+| `--hover-strong-color`                           | Hover of filled secondary controls (buttons, icon buttons), tinted by the palette    |
 | `--hover-primary-color` / `--hover-danger-color` | Hover for accent and destructive controls                                            |
 | `--overlay-dark` / `--overlay-button`            | Now-playing overlay / buttons over thumbnails                                        |
 | `--scrollbar-color`                              | Scrollbar thumb on hover                                                             |

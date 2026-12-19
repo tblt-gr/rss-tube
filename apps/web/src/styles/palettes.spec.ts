@@ -19,6 +19,7 @@ const COLOUR_TOKENS = [
   '--on-accent',
   '--on-danger',
   '--hover-color',
+  '--hover-strong-color',
   '--scrollbar-color',
   '--logo-tile',
 ]

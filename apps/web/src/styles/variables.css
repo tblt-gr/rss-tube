@@ -139,7 +139,8 @@
   --on-accent: #1a0d04;
   --danger: #ff6b81;
   --on-danger: #1f0509;
-  --hover-color: rgba(255, 255, 255, 0.1);
+  --hover-color: rgba(255, 226, 204, 0.1);
+  --hover-strong-color: rgba(255, 226, 204, 0.2);
   --scrollbar-color: #7a736c;
   --logo-tile: #e8590c;
 }
@@ -159,7 +160,8 @@
   --on-accent: #ffffff;
   --danger: #b81d36;
   --on-danger: #ffffff;
-  --hover-color: #ebe7e1;
+  --hover-color: #ebe5dd;
+  --hover-strong-color: rgba(77, 44, 12, 0.1);
   --scrollbar-color: #a39c94;
   --logo-tile: #e8590c;
 }
@@ -179,7 +181,8 @@
   --on-accent: #032019;
   --danger: #ff6b81;
   --on-danger: #1f0509;
-  --hover-color: rgba(255, 255, 255, 0.1);
+  --hover-color: rgba(180, 236, 228, 0.1);
+  --hover-strong-color: rgba(180, 236, 228, 0.2);
   --scrollbar-color: #6f7b79;
   --logo-tile: #0e7c70;
 }
@@ -199,7 +202,8 @@
   --on-accent: #ffffff;
   --danger: #b81d36;
   --on-danger: #ffffff;
-  --hover-color: #e3ebe9;
+  --hover-color: #dce9e6;
+  --hover-strong-color: rgba(0, 72, 62, 0.1);
   --scrollbar-color: #97a4a1;
   --logo-tile: #0e7c70;
 }
@@ -219,7 +223,8 @@
   --on-accent: #0b0d2a;
   --danger: #ff6b81;
   --on-danger: #1f0509;
-  --hover-color: rgba(255, 255, 255, 0.1);
+  --hover-color: rgba(196, 202, 255, 0.1);
+  --hover-strong-color: rgba(196, 202, 255, 0.2);
   --scrollbar-color: #757890;
   --logo-tile: #4c52d4;
 }
@@ -239,7 +244,8 @@
   --on-accent: #ffffff;
   --danger: #b81d36;
   --on-danger: #ffffff;
-  --hover-color: #e9e9f2;
+  --hover-color: #e4e5f4;
+  --hover-strong-color: rgba(24, 28, 102, 0.1);
   --scrollbar-color: #9ea1b6;
   --logo-tile: #4c52d4;
 }
@@ -260,6 +266,7 @@
   --danger: #ff5226;
   --on-danger: #0f0f0f;
   --hover-color: rgba(255, 255, 255, 0.1);
+  --hover-strong-color: rgba(255, 255, 255, 0.2);
   --hover-danger-color: rgba(255, 0, 0, 0.12);
   --scrollbar-color: #717171;
   --progress-fill: linear-gradient(90deg, #f03000 80%, #ff2791);
@@ -282,6 +289,7 @@
   --danger: #cc0000;
   --on-danger: #ffffff;
   --hover-color: #e5e5e5;
+  --hover-strong-color: rgba(0, 0, 0, 0.1);
   --scrollbar-color: #aaaaaa;
   --progress-fill: linear-gradient(90deg, #cc0000 80%, #ff2791);
   --logo-tile: #cc0000;
