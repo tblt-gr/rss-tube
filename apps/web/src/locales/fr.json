@@ -701,7 +701,7 @@
     "sortOldest": "Les plus anciennes"
   },
   "themeToggle": {
-    "label": "Thème",
+    "label": "Mode",
     "dark": "Sombre",
     "light": "Clair",
     "switchToLight": "Passer en mode clair",

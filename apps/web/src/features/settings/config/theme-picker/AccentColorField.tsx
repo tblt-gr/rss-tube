@@ -42,6 +42,7 @@ export function AccentColorField({ onChange }: AccentColorFieldProps) {
           id="accent-color"
           className={styles.picker}
           type="color"
+          aria-describedby={adjustedModes.length > 0 ? 'accent-color-adjustments' : undefined}
           value={accentColor ?? themeAccent ?? FALLBACK_COLOR}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -54,7 +55,7 @@ export function AccentColorField({ onChange }: AccentColorFieldProps) {
           </Button>
         )}
       </div>
-      <div aria-live="polite">
+      <div id="accent-color-adjustments">
         {customAccent &&
           adjustedModes.map((mode) => (
             <p key={mode} className={styles.adjusted}>

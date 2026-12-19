@@ -701,7 +701,7 @@
     "sortOldest": "Oldest"
   },
   "themeToggle": {
-    "label": "Theme",
+    "label": "Mode",
     "dark": "Dark",
     "light": "Light",
     "switchToLight": "Switch to light mode",

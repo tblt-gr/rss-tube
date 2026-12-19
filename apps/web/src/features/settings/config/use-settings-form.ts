@@ -39,6 +39,8 @@ export function useSettingsForm() {
   const feedSavingCountRef = useRef(0)
   const interfaceSavingCountRef = useRef(0)
   const debounceTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+  const pendingSavesRef = useRef<Record<string, UpdateSettingsDto>>({})
+  const saveSettingsRef = useRef(saveSettings)
 
   useEffect(() => {
     if (!settings || hasInitialized.current) return
@@ -59,8 +61,17 @@ export function useSettingsForm() {
   }, [settings])
 
   useEffect(() => {
+    saveSettingsRef.current = saveSettings
+  }, [saveSettings])
+
+  useEffect(() => {
     const timers = debounceTimersRef.current
-    return () => Object.values(timers).forEach(clearTimeout)
+    const pendingSaves = pendingSavesRef.current
+    return () => {
+      Object.values(timers).forEach(clearTimeout)
+      const dto: UpdateSettingsDto = Object.assign({}, ...Object.values(pendingSaves))
+      if (Object.keys(dto).length > 0) saveSettingsRef.current(dto)
+    }
   }, [])
 
   const resetSettingsState = useCallback(() => {
@@ -115,12 +126,21 @@ export function useSettingsForm() {
     [push, revertToSaved, saveSettings, t],
   )
 
+  const cancelDebounced = useCallback((field: string) => {
+    clearTimeout(debounceTimersRef.current[field])
+    delete pendingSavesRef.current[field]
+  }, [])
+
   const saveDebounced = useCallback(
     (field: string, dto: UpdateSettingsDto, section: 'feed' | 'interface') => {
-      clearTimeout(debounceTimersRef.current[field])
-      debounceTimersRef.current[field] = setTimeout(() => save(dto, section), 500)
+      cancelDebounced(field)
+      pendingSavesRef.current[field] = dto
+      debounceTimersRef.current[field] = setTimeout(() => {
+        delete pendingSavesRef.current[field]
+        save(dto, section)
+      }, 500)
     },
-    [save],
+    [cancelDebounced, save],
   )
 
   function handleRefreshIntervalChange(value: string) {
@@ -131,7 +151,7 @@ export function useSettingsForm() {
         ...previous,
         refreshIntervalMinutes: t('configTab.validationMinRefresh'),
       }))
-      clearTimeout(debounceTimersRef.current.refreshIntervalMinutes)
+      cancelDebounced('refreshIntervalMinutes')
       return
     }
     if (number > 1440) {
@@ -139,7 +159,7 @@ export function useSettingsForm() {
         ...previous,
         refreshIntervalMinutes: t('configTab.validationMaxRefresh'),
       }))
-      clearTimeout(debounceTimersRef.current.refreshIntervalMinutes)
+      cancelDebounced('refreshIntervalMinutes')
       return
     }
     setFeedErrors((previous) => ({ ...previous, refreshIntervalMinutes: undefined }))
@@ -154,7 +174,7 @@ export function useSettingsForm() {
         ...previous,
         feedPeriodDays: t('configTab.validationMinPeriod'),
       }))
-      clearTimeout(debounceTimersRef.current.feedPeriodDays)
+      cancelDebounced('feedPeriodDays')
       return
     }
     if (number > 365) {
@@ -162,7 +182,7 @@ export function useSettingsForm() {
         ...previous,
         feedPeriodDays: t('configTab.validationMaxPeriod'),
       }))
-      clearTimeout(debounceTimersRef.current.feedPeriodDays)
+      cancelDebounced('feedPeriodDays')
       return
     }
     setFeedErrors((previous) => ({ ...previous, feedPeriodDays: undefined }))
@@ -177,7 +197,7 @@ export function useSettingsForm() {
         ...previous,
         feedColumns: t('configTab.validationMinFeedColumns'),
       }))
-      clearTimeout(debounceTimersRef.current.feedColumns)
+      cancelDebounced('feedColumns')
       return
     }
     if (number > 8) {
@@ -185,7 +205,7 @@ export function useSettingsForm() {
         ...previous,
         feedColumns: t('configTab.validationMaxFeedColumns'),
       }))
-      clearTimeout(debounceTimersRef.current.feedColumns)
+      cancelDebounced('feedColumns')
       return
     }
     setInterfaceErrors((previous) => ({ ...previous, feedColumns: undefined }))
@@ -205,7 +225,7 @@ export function useSettingsForm() {
   function handleAccentColorChange(accentColor: string | null) {
     setAppearance({ accentColor })
     if (accentColor === null) {
-      clearTimeout(debounceTimersRef.current.accentColor)
+      cancelDebounced('accentColor')
       save({ accentColor }, 'interface')
       return
     }

@@ -351,4 +351,30 @@ describe('ConfigTab', () => {
     expect(mockPush).toHaveBeenCalledWith('configTab.saveError', 'error')
     expect(document.documentElement.getAttribute('data-palette')).toBe('ember')
   })
+
+  it('sends the pending debounced changes when the page unmounts', () => {
+    const { unmount } = renderConfigTab()
+
+    fireEvent.change(screen.getByLabelText(/configTab.feedColumnsLabel/), {
+      target: { value: '6' },
+    })
+    fireEvent.change(screen.getByLabelText('themePicker.accentLabel'), {
+      target: { value: '#1a237e' },
+    })
+    unmount()
+
+    expect(mockMutate).toHaveBeenCalledTimes(1)
+    expect(mockMutate).toHaveBeenCalledWith({ feedColumns: 6, accentColor: '#1a237e' })
+  })
+
+  it('drops a pending change that became invalid before the page unmounts', () => {
+    const { unmount } = renderConfigTab()
+    const input = screen.getByLabelText(/configTab.feedColumnsLabel/)
+
+    fireEvent.change(input, { target: { value: '6' } })
+    fireEvent.change(input, { target: { value: '0' } })
+    unmount()
+
+    expect(mockMutate).not.toHaveBeenCalled()
+  })
 })
