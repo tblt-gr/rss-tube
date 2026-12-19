@@ -1,4 +1,9 @@
-<p align="center"><img src="apps/web/public/icons/RssTube-logo.png" alt="RssTube" height="80"></p>
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-on-dark.png">
+<img src=".github/assets/logo-on-light.png" alt="RssTube" height="80">
+</picture>
+</p>
 <h4 align="center">A self-hosted YouTube channel tracker powered by RSS feeds.</h4>
 
 <p align="center">
@@ -29,7 +34,7 @@ required**. Organize them into categories, filter out what you don't want to see
 everything from one interface, on your own server. Self-hosted, single-user, one `docker compose`
 away.
 
-https://github.com/user-attachments/assets/c37ef943-0082-4523-b8bf-f57cfb47ce2f
+https://github.com/user-attachments/assets/7c8084c9-312c-427c-b563-60cd75f5678c
 
 Browse every screen, grouped by feature, in the [screenshot gallery](./docs/screenshots.md).
 

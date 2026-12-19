@@ -5,8 +5,7 @@ import styles from './Button.module.css'
 
 export type ButtonVariant =
   | 'primary'
-  | 'accent-blue'
-  | 'accent-red'
+  | 'accent'
   | 'secondary'
   | 'secondary-outline'
   | 'blurred'
@@ -19,7 +18,15 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { variant = 'secondary-outline', icon, type = 'button', className, children, onClick, ...props },
+    {
+      variant = 'secondary-outline',
+      icon,
+      type = 'button',
+      className,
+      children,
+      onClick,
+      ...props
+    },
     ref,
   ) => {
     const triggerPressRing = usePressRing()

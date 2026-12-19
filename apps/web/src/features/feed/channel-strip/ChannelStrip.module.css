@@ -81,7 +81,9 @@
 
 @supports (animation-timeline: scroll()) {
   .stripTouch {
-    animation: strip-fade-left linear, strip-fade-right linear;
+    animation:
+      strip-fade-left linear,
+      strip-fade-right linear;
     animation-timeline: scroll(self inline);
   }
 }
@@ -171,7 +173,7 @@
 }
 
 .item:focus-visible {
-  outline: 2px solid var(--accent-blue);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--border-radius-sm);
 }

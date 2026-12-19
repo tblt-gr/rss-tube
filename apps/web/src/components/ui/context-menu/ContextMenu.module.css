@@ -27,7 +27,7 @@
 }
 
 .itemDanger {
-  color: var(--accent-red);
+  color: var(--danger);
 }
 
 .itemDanger:hover {

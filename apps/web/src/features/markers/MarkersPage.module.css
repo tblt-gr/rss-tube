@@ -56,7 +56,7 @@
 }
 
 .timecode {
-  color: var(--accent-blue);
+  color: var(--accent);
   font-weight: 500;
   flex-shrink: 0;
   font-size: var(--font-size-md);

@@ -1,18 +1,18 @@
 @keyframes fadein {
   from {
-    opacity: 0
+    opacity: 0;
   }
   to {
-    opacity: 1
+    opacity: 1;
   }
 }
 
 @keyframes fadeout {
   from {
-    opacity: 1
+    opacity: 1;
   }
   to {
-    opacity: 0
+    opacity: 0;
   }
 }
 
@@ -85,7 +85,12 @@
 }
 
 .toastError {
-  background: var(--accent-red);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.toastError .actionButton {
+  color: var(--on-danger);
 }
 
 .toastExiting {
@@ -93,7 +98,7 @@
 }
 
 .actionButton {
-  color: var(--accent-blue);
+  color: var(--accent);
   font-weight: 600;
   background: transparent;
   border: none;

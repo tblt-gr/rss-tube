@@ -9,8 +9,8 @@ export function Logo({ className }: LogoProps) {
   return (
     <img
       className={className}
-      src={theme === 'light' ? '/icons/RssTube-logo.dark.png' : '/icons/RssTube-logo.png'}
-      alt="RssTube Logo"
+      src={theme === 'light' ? '/icons/logo-on-light.svg' : '/icons/logo-on-dark.svg'}
+      alt="RssTube"
     />
   )
 }

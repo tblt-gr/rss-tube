@@ -39,8 +39,8 @@
 }
 
 .warning {
-  background: color-mix(in srgb, var(--accent-red) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent-red) 30%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
   border-radius: var(--border-radius-sm);
   padding: var(--spacing-md);
   display: flex;
@@ -50,7 +50,7 @@
 
 .warningText {
   font-size: var(--font-size-sm);
-  color: var(--accent-red);
+  color: var(--danger);
   margin: 0;
 }
 
@@ -80,7 +80,7 @@
   border: none;
   padding: 0;
   font-size: var(--font-size-md);
-  color: var(--accent-blue);
+  color: var(--accent);
   cursor: pointer;
   text-decoration: underline;
   margin-bottom: var(--spacing-md);

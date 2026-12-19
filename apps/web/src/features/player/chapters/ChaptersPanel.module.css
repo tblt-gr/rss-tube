@@ -17,7 +17,7 @@
 }
 
 .collapsedTime {
-  color: var(--accent-blue);
+  color: var(--accent);
   font-weight: 500;
   cursor: pointer;
 }
@@ -58,7 +58,7 @@
 
 .chapterButton.active {
   background: var(--bg-tertiary);
-  border-left-color: var(--accent-blue);
+  border-left-color: var(--accent);
 }
 
 .chapterButton.active .timecode,
@@ -67,7 +67,7 @@
 }
 
 .timecode {
-  color: var(--accent-blue);
+  color: var(--accent);
   font-weight: 500;
   flex-shrink: 0;
   width: var(--timecode-width, var(--item-size-md));

@@ -26,8 +26,8 @@ export function isOpenApiEnabled(nodeEnv: string | undefined): boolean {
 
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
-    .setTitle('RSSTube API')
-    .setDescription('HTTP API for RSSTube clients')
+    .setTitle('RssTube API')
+    .setDescription('HTTP API for RssTube clients')
     .setVersion('1.0.0')
     .addBearerAuth()
     .addCookieAuth(

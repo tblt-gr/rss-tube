@@ -43,7 +43,7 @@ function renderRoute(initialEntry: string) {
 
 describe('usePageTitle', () => {
   beforeEach(() => {
-    document.title = 'RSSTube'
+    document.title = 'RssTube'
     useAuthStore.setState({ authEnabled: true })
     usePlayerStore.setState({
       currentVideo: null,
@@ -53,9 +53,7 @@ describe('usePageTitle', () => {
       isPlaying: false,
       isMinimizing: false,
     })
-    mockUseCategories.mockReturnValue({ data: [] } as unknown as ReturnType<
-      typeof useCategories
-    >)
+    mockUseCategories.mockReturnValue({ data: [] } as unknown as ReturnType<typeof useCategories>)
     mockUseChannelByYoutubeId.mockReturnValue({ data: undefined } as unknown as ReturnType<
       typeof useChannelByYoutubeId
     >)

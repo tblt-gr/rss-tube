@@ -2,27 +2,28 @@
   color-scheme: dark;
 
   /* Colors */
-  --bg-primary: #0f0f0f;
-  --bg-secondary: #202020;
-  --bg-tertiary: #222222;
-  --bg-elevated: #282828;
-  --border-color: rgba(255,255,255,0.2);
-  --border-light: #2e2e2e;
-  --text-primary: #f1f1f1;
-  --text-secondary: #aaa;
-  --accent-blue: #338cff;
-  --accent-red: #f03000;
+  --bg-primary: #131211;
+  --bg-secondary: #1d1b19;
+  --bg-tertiary: #24211f;
+  --bg-elevated: #2d2a27;
+  --border-color: #48433e;
+  --border-light: #33302c;
+  --text-primary: #f3f0ec;
+  --text-secondary: #ada69e;
+  --accent: #ff8a4c;
+  --on-accent: #1a0d04;
+  --danger: #ff6b81;
+  --on-danger: #1f0509;
   --hover-color: rgba(255, 255, 255, 0.1);
-  --hover-primary-color: rgba(51, 140, 255, 0.12);
-  --hover-danger-color: rgba(255, 0, 0, 0.12);
+  --hover-primary-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  --hover-danger-color: color-mix(in srgb, var(--danger) 12%, transparent);
   --overlay-dark: rgba(0, 0, 0, 0.8);
   --overlay-button: rgba(0, 0, 0, 0.45);
-  --scrollbar-color: #717171;
+  --scrollbar-color: #7a736c;
   --bg-surface: var(--bg-tertiary);
 
   /* Effects */
   --box-shadow: 0 4px 32px 0 rgba(0, 0, 0, 0.1);
-  --progress-bar-gradient: linear-gradient(90deg, var(--accent-red) 80%, #ff2791);
 
   /* Layout dimensions */
   --header-height: 56px;
@@ -129,17 +130,19 @@
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg-primary: #f9f9f9;
+  --bg-primary: #faf8f5;
   --bg-secondary: #ffffff;
-  --bg-tertiary: #f0f0f0;
-  --bg-elevated: #e8e8e8;
-  --border-color: #d0d0d0;
-  --border-light: #e0e0e0;
-  --text-primary: #0f0f0f;
-  --text-secondary: #606060;
-  --accent-blue: #065fd4;
-  --accent-red: #cc0000;
-  --hover-color: #e5e5e5;
-  --scrollbar-color: #aaaaaa;
+  --bg-tertiary: #f1eee9;
+  --bg-elevated: #e8e4de;
+  --border-color: #d6d0c8;
+  --border-light: #e3ded7;
+  --text-primary: #1a1816;
+  --text-secondary: #5e5852;
+  --accent: #a34204;
+  --on-accent: #ffffff;
+  --danger: #b81d36;
+  --on-danger: #ffffff;
+  --hover-color: #ebe7e1;
+  --scrollbar-color: #a39c94;
   --bg-surface: var(--bg-primary);
 }

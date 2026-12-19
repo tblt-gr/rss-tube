@@ -56,5 +56,5 @@ span.chip {
 }
 
 .chipRemoveButton:hover {
-  color: var(--accent-red);
+  color: var(--danger);
 }

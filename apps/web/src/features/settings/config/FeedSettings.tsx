@@ -140,7 +140,7 @@ export function FeedSettings({
           <div className={styles.inlineAction}>
             {metadata.isRefreshing ? (
               <Button
-                variant="accent-red"
+                variant="danger"
                 icon="close"
                 onClick={metadata.cancel}
                 disabled={metadata.isCancelling || metadata.progress.total === 0}
@@ -174,7 +174,7 @@ export function FeedSettings({
             <div className={styles.inlineAction}>
               {videos.isRefreshing ? (
                 <Button
-                  variant="accent-red"
+                  variant="danger"
                   icon="close"
                   onClick={videos.cancel}
                   disabled={videos.isCancelling || videos.progress.total === 0}

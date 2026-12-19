@@ -11,7 +11,7 @@
 }
 
 .glass {
-  background: rgba(15, 15, 15, 0.8);
+  background: color-mix(in srgb, var(--bg-primary) 80%, transparent);
   backdrop-filter: blur(48px);
 }
 
@@ -22,7 +22,7 @@
 
 .logo img {
   width: 90px;
-  height: auto
+  height: auto;
 }
 
 .leftGroup {
@@ -67,8 +67,8 @@
   bottom: var(--spacing-xl);
   left: 50%;
   transform: translateX(-50%);
-  background: var(--accent-red);
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-danger);
   padding: var(--spacing-sm) var(--spacing-lg);
   border-radius: var(--border-radius-md);
   font-size: var(--font-size-md);

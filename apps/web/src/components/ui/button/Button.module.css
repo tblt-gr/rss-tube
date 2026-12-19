@@ -82,22 +82,13 @@
   opacity: 0.8;
 }
 
-.accent-blue {
+.accent {
   border: solid 1px var(--border-color);
-  color: var(--accent-blue);
+  color: var(--accent);
 }
 
-.accent-blue:hover:not(:disabled) {
+.accent:hover:not(:disabled) {
   background: var(--hover-primary-color);
-}
-
-.accent-red {
-  border: solid 1px var(--accent-red);
-  color: var(--accent-red);
-}
-
-.accent-red:hover:not(:disabled) {
-  background: var(--hover-danger-color);
 }
 
 .blurred {
@@ -124,8 +115,8 @@
 }
 
 .danger {
-  border: 1px solid var(--accent-red);
-  color: var(--accent-red);
+  border: 1px solid var(--danger);
+  color: var(--danger);
 }
 
 .danger:hover:not(:disabled) {
