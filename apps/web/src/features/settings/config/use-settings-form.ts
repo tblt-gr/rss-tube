@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettings, useUpdateSettings } from '@/api/settings'
+import { useThemeStore } from '@/stores/theme-store'
 import { useToastStore } from '@/stores/toast-store'
-import type { Settings, UpdateSettingsDto } from '@shared/schemas/settings.schema'
+import type { Settings, ThemePalette, UpdateSettingsDto } from '@shared/schemas/settings.schema'
 import type {
   FeedFormErrors,
   FeedFormValues,
@@ -15,6 +16,7 @@ export function useSettingsForm() {
   const { data: settings } = useSettings()
   const { mutate: saveSettings } = useUpdateSettings()
   const push = useToastStore((state) => state.push)
+  const setAppearance = useThemeStore((state) => state.setAppearance)
   const [feedForm, setFeedForm] = useState<FeedFormValues>({
     refreshIntervalMinutes: '15',
     feedPeriodDays: '30',
@@ -64,6 +66,7 @@ export function useSettingsForm() {
   const resetSettingsState = useCallback(() => {
     hasInitialized.current = false
     savedSettingsRef.current = undefined
+    useThemeStore.getState().allowSettingsSync()
   }, [])
 
   const revertToSaved = useCallback(() => {
@@ -81,9 +84,10 @@ export function useSettingsForm() {
       feedColumns: String(saved.feedColumns),
       defaultPlaybackSpeed: saved.defaultPlaybackSpeed,
     })
+    setAppearance({ palette: saved.themePalette, accentColor: saved.accentColor })
     setFeedErrors({})
     setInterfaceErrors({})
-  }, [])
+  }, [setAppearance])
 
   const save = useCallback(
     (dto: UpdateSettingsDto, section: 'feed' | 'interface') => {
@@ -193,6 +197,21 @@ export function useSettingsForm() {
     saveDebounced('defaultPlaybackSpeed', { defaultPlaybackSpeed: value }, 'interface')
   }
 
+  function handleThemePaletteChange(themePalette: ThemePalette) {
+    setAppearance({ palette: themePalette })
+    save({ themePalette }, 'interface')
+  }
+
+  function handleAccentColorChange(accentColor: string | null) {
+    setAppearance({ accentColor })
+    if (accentColor === null) {
+      clearTimeout(debounceTimersRef.current.accentColor)
+      save({ accentColor }, 'interface')
+      return
+    }
+    saveDebounced('accentColor', { accentColor }, 'interface')
+  }
+
   function handleFeedToggle(
     field: keyof Pick<
       FeedFormValues,
@@ -216,6 +235,8 @@ export function useSettingsForm() {
     handleFeedPeriodChange,
     handleFeedColumnsChange,
     handlePlaybackSpeedChange,
+    handleThemePaletteChange,
+    handleAccentColorChange,
     handleFeedToggle,
     resetSettingsState,
   }

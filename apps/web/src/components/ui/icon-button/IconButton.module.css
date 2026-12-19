@@ -134,7 +134,7 @@
 }
 
 .danger:hover:not(:disabled) {
-  background: rgba(255, 0, 0, 0.1);
+  background: var(--hover-danger-color);
 }
 
 .transparent {

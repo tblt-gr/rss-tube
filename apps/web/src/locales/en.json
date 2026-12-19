@@ -707,6 +707,19 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode"
   },
+  "themePicker": {
+    "label": "Colour theme",
+    "palette_ember": "Ember",
+    "palette_tide": "Tide",
+    "palette_ink": "Ink",
+    "palette_classic": "Classic",
+    "accentLabel": "Accent colour",
+    "accentFromTheme": "Theme accent",
+    "accentCustom": "Custom accent",
+    "accentReset": "Use the theme accent",
+    "accentAdjustedDark": "Adjusted to {{color}} in dark mode to stay readable",
+    "accentAdjustedLight": "Adjusted to {{color}} in light mode to stay readable"
+  },
   "search": {
     "placeholder": "Search",
     "ariaLabel": "Search",

@@ -55,6 +55,8 @@ are not supported for production deployments.
 - **Channel page** with sorting, search and a toggle to hide watched videos
 - **Import/export** with selective import, merge mode and per-step progress
 - **Settings**: auto-save on change and channel search
+- **Themes**: Ember, Tide, Ink and Classic palettes with live previews, in dark and light mode,
+  plus a custom accent colour kept readable (WCAG AA) automatically
 - **Real-time** WebSocket updates on refresh
 - **JWT authentication** with first-run setup, session management and refresh token rotation
 - **Two-factor authentication (2FA)** via TOTP with recovery codes

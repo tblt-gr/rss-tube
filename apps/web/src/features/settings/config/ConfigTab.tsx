@@ -25,6 +25,8 @@ export function ConfigTab() {
         isSaving={settingsForm.isInterfaceSaving}
         onFeedColumnsChange={settingsForm.handleFeedColumnsChange}
         onPlaybackSpeedChange={settingsForm.handlePlaybackSpeedChange}
+        onThemePaletteChange={settingsForm.handleThemePaletteChange}
+        onAccentColorChange={settingsForm.handleAccentColorChange}
       />
       <DataSettings onSettingsInvalidated={settingsForm.resetSettingsState} />
       <CleanupSettings onSettingsInvalidated={settingsForm.resetSettingsState} />

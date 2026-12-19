@@ -31,7 +31,7 @@
 }
 
 .title mark {
-  background-color: rgba(51, 140, 255, 0.3);
+  background-color: color-mix(in srgb, var(--accent) 30%, transparent);
   color: inherit;
   border-radius: var(--border-radius-xs);
 }

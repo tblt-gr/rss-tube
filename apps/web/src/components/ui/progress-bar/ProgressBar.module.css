@@ -5,5 +5,5 @@
 .fill {
   height: 100%;
   transition: width var(--progress-bar-transition, 0.3s ease);
-  background: var(--accent);
+  background: var(--progress-fill);
 }

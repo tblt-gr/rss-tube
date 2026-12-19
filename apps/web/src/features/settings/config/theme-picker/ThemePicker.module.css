@@ -1,0 +1,74 @@
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-md);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--theme-preview-width), 1fr));
+  gap: var(--spacing-md);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  z-index: 1;
+}
+
+.frame {
+  display: block;
+  padding: var(--spacing-xs);
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  transition: border-color var(--transition-fast);
+}
+
+.option:hover .frame {
+  border-color: var(--text-secondary);
+}
+
+.input:checked ~ .frame {
+  border-color: var(--accent);
+}
+
+.input:focus-visible ~ .frame {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-md);
+  color: var(--text-secondary);
+}
+
+.input:checked ~ .name {
+  color: var(--text-primary);
+  font-weight: 500;
+}
